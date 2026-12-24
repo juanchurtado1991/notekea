@@ -132,7 +132,7 @@ class FrameSnapshotChatModelTest {
                                 TurnTask(case.task),
                                 indexed.path,
                                 notes,
-                                TurnSetup.relevantOf(case.task, remembered, route.isWeb),
+                                remembered,
                                 isChange,
                                 emptyList(),
                                 today
