@@ -253,7 +253,7 @@ class UpdateWebSourcesTest {
     }
 
     @Test
-    fun `a page read another way whose article was replaced is changed, unless the person wrote in the note`() = runTest {
+    fun `a page read another way whose article was replaced is changed, unless the person edited the note`() = runTest {
         val found = listOf("matters", "is good").map { written ->
             val path = clippedSleep("Sleep matters.\n\nIt heals.")
             contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"").replace("matters", written)
