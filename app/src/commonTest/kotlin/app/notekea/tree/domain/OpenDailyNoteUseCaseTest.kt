@@ -3,6 +3,8 @@ package app.notekea.tree.domain
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.CalendarNames
+import app.notekea.core.domain.time.FakeCalendarLanguages
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
@@ -130,6 +132,33 @@ class OpenDailyNoteUseCaseTest {
                 Outcome.Failure(NotesError.OperationFailed("2026-10-27.md"))
             ),
             Triple(empty, store.texts[RelativePath("2026-10-26.md")], refused)
+        )
+    }
+
+    @Test
+    fun `a day named in another language is opened, and a new one is named and filled in that language`() = runTest {
+        settings.dailyNotes = DailyNoteSettings(
+            "",
+            "dddd D MMMM YYYY",
+            "Day",
+            listOf(FakeCalendarLanguages.FRENCH, CalendarNames.ENGLISH)
+        )
+
+        store.texts[RelativePath("Day.md")] = "# {{date:dddd}}"
+        val monday = RelativePath("lundi 26 octobre 2026.md")
+        val sunday = RelativePath("Sunday 25 October 2026.md")
+        operations.existing += listOf(monday, sunday)
+
+        val opened = listOf(26, 25, 27).map { openDailyNote(VAULT, CalendarDate(2026, 10, it)) }
+        val tuesday = RelativePath("mardi 27 octobre 2026.md")
+
+        assertEquals(
+            listOf(
+                Outcome.Success(FollowedLink(monday, false)),
+                Outcome.Success(FollowedLink(sunday, false)),
+                Outcome.Success(FollowedLink(tuesday, true))
+            ) to "# mardi",
+            opened to store.texts[tuesday]
         )
     }
 
