@@ -53,19 +53,20 @@ class RewrittenAppendTest {
         )
     }
 
-    // Suite3 web 5 (batch 17b, 2026-12-12): one tip added twice, worded twice; a tip of its own stays apart.
+    // Two lines of small letters that differ in one word were taken for one said again, and the first was lost.
     @Test
-    fun `text that says again what the earlier said takes its place, text of its own does not`() {
-        val first = appended("Pinch off the top cluster of leaves to prevent basil from flowering.")
-        val again = appended(TIP)
-        val other = appended("Water basil early in the morning and keep the soil moist.")
+    fun `lines that differ in a word are both kept, in any language, and so is one said in other words`() {
+        val pairs = listOf(
+            "llamar a la oficina para revisar el presupuesto del jardín el próximo lunes" to
+                "llamar a la oficina para revisar el presupuesto del jardín el próximo martes",
+            "ring the clinic about the results of the last test before monday" to
+                "ring the clinic about the results of the first test before monday",
+            "Pinch off the top cluster of leaves to prevent basil from flowering." to TIP
+        )
 
         assertEquals(
-            listOf(first, null),
-            listOf(
-                ChangeChecks.corrected(again, listOf(first)),
-                ChangeChecks.corrected(other, listOf(first))
-            )
+            listOf<PlannedStep?>(null, null, null),
+            pairs.map { (one, other) -> ChangeChecks.corrected(appended(other), listOf(appended(one))) }
         )
     }
 
