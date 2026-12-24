@@ -68,4 +68,29 @@ class MomentFormatTest {
             ).map { (text, pattern) -> format.parseDate(text, pattern) }
         )
     }
+
+    @Test
+    fun `a date is written and read with the names of the language it is given`() {
+        val french = MomentFormat(FakeCalendarLanguages.FRENCH)
+        val christmas = CalendarDate(2026, 12, 25)
+
+        assertEquals(
+            listOf("vendredi 25 décembre 2026", christmas, null),
+            listOf(
+                french.format(LocalMoment(christmas), "dddd D MMMM YYYY"),
+                french.parseDate("vendredi 25 décembre 2026", "dddd D MMMM YYYY"),
+                french.parseDate("jeudi 25 décembre 2026", "dddd D MMMM YYYY")
+            )
+        )
+    }
+
+    @Test
+    fun `a name is read whatever its case and however its accents are written`() {
+        val french = MomentFormat(FakeCalendarLanguages.FRENCH)
+
+        assertEquals(
+            listOf(CalendarDate(2026, 12, 25), CalendarDate(2026, 12, 25)),
+            listOf("25 Décembre 2026", "25 de\u0301cembre 2026").map { french.parseDate(it, "D MMMM YYYY") }
+        )
+    }
 }
