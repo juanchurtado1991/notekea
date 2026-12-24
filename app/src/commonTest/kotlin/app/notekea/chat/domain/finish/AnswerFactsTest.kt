@@ -71,6 +71,35 @@ class AnswerFactsTest {
         }
 
     @Test
+    fun `the names of a conclusion are read once, though the answer written again loses one too`() = runTest {
+        val engine = FakeLlmEngine()
+
+        engine.reply = { messages ->
+            when {
+                messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
+                messages.first().text.startsWith("You list the names") -> """{"names":["Stein"]}"""
+                else -> "Laut Notiz liefert der Anbieter den Quarz in sechs Wochen."
+            }
+        }
+
+        AgentFinalAnswer(engine).written(
+            TurnTask("wann wird geliefert?"),
+            foundOf("read Küche:\nAnbieter Stein, Quarz in sechs Wochen, laut Notiz."),
+            "Laut Notiz liefert der Anbieter Stein den Quarz in sechs Wochen.",
+            emptyList(),
+            {}
+        )
+
+        assertEquals(
+            listOf(1, 1),
+            listOf(
+                engine.generated.count { it.first().text.startsWith("You list the names") },
+                engine.generated.count { it.last().text.startsWith(AGAIN) }
+            )
+        )
+    }
+
+    @Test
     fun `a name is in a text that writes its words, whatever their case or ending`() {
         val read = "llamar a marta ruiz mañana"
 
