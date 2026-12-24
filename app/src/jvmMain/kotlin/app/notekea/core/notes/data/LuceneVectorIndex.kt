@@ -67,9 +67,7 @@ class LuceneVectorIndex(
     ): Outcome<Unit, IndexError> = write(vaultPath) { writer ->
         writer.deleteDocuments(Term(NOTE, note.value))
         // Told from the whole note: a chunk may be a list of names.
-        val language = languages.of(chunks.joinToString("\n") { textOf(it) }) {
-            DirectoryReader.open(writer).use { languagesIn(it) }
-        }
+        val language = checkNotNull(languages.named(EARLIER_LANGUAGE))
 
         chunks.zip(other = vectors).forEach { (chunk, vector) ->
             writer.addDocument(documentOf(chunk, language, vector))
