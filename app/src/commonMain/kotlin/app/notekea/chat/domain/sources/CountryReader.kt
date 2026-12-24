@@ -29,7 +29,7 @@ internal class CountryReader(
             code == CountryPrompt.ANY -> CountryReading.Anywhere
             written.isBlank() -> CountryReading.NotSaid
             words.isBlank() || countryNameOf(code) == null -> CountryReading.Unread
-            else -> CountryReading.In(SearchPlace(code, words))
+            else -> CountryReading.In(SearchPlace(words, code))
         }
     }
 
