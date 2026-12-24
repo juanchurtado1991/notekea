@@ -47,7 +47,7 @@ enum class CardKind(
         "what one only looks up when needed: a phone number, an address"
     ),
     YES_OR_NO(
-        false,
+        true,
         "only whether something is so or not: the whole answer is a yes or a no, in any language"
     ),
     RESTATED(false, "the answer only says again what the question says");
