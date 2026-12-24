@@ -17,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /*
  * Dates as people read them, in the interface's language (5.2): "Nov 11, 2026" or "11 nov 2026". File names and
- * Obsidian's formats keep MomentFormat, whose month names are Obsidian's English ones.
+ * Obsidian's formats keep MomentFormat, whose names are English or the vault's own.
  */
 
 private val PREVIEW_DATE = CalendarDate(2026, 11, 11)
