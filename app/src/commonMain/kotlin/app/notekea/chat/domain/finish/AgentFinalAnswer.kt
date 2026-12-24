@@ -155,7 +155,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         room: Int,
         onText: suspend (String) -> Unit
     ): String {
-        val lost = lostOf(asked, first, conclusion, looked, isBrief)
+        // The conclusion's names, read when an answer may have lost one, and once for both.
+        val names = mutableMapOf<String, List<String>>()
+
+        val lost = lostOf(asked, first, conclusion, looked, isBrief, names)
         if (lost.isEmpty()) return first
 
         val second = try {
@@ -174,7 +177,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         }
 
         val isBetter = !AnswerPrompt.isNotFoundReply(second) &&
-            lostOf(asked, second, conclusion, looked, isBrief).size < lost.size
+            lostOf(asked, second, conclusion, looked, isBrief, names).size < lost.size
 
         if (!isBetter) onText(first)
         return if (isBetter) second else first
@@ -185,15 +188,17 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         answer: String,
         conclusion: String,
         looked: List<Found>,
-        isBrief: Boolean
+        isBrief: Boolean,
+        names: MutableMap<String, List<String>>
     ): List<String> {
         if (isBrief) return AnswerFacts.notesLost(conclusion, looked, answer)
 
         val capitals = AnswerFacts.capitalsLost(conclusion, looked, answer, asked)
-        val names = if (capitals.isEmpty()) emptyList() else answerNames.of(conclusion).orEmpty()
-        val namesLost = capitals.filter { word -> names.any { AnswerFacts.isNameIn(word, it) } }
+        val figures = AnswerFacts.lost(conclusion, looked, answer)
+        if (capitals.isEmpty()) return figures
 
-        return AnswerFacts.lost(conclusion, looked, answer) + namesLost
+        val written = names.getOrPut(conclusion) { answerNames.of(conclusion).orEmpty() }
+        return figures + capitals.filter { word -> written.any { AnswerFacts.isNameIn(word, it) } }
     }
 
     // The answer [messages] ask for, shown as it is written, as an answer from the notes always was; a failing model
