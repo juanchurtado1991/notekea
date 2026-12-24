@@ -1,13 +1,16 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
@@ -75,11 +78,27 @@ class NoneValueTest {
         )
     }
 
+    @Test
+    fun `a value of a note the turn read with its tool is taken, and not before it is read`() = runTest {
+        val plan = RelativePath("Plan.md")
+        val store = FakeNoteContentStore().apply { texts[plan] = "Home goes first, priority: highest." }
+        val task = TurnTask("set the priority of Home as its plan says")
+        val context = ToolContext(VAULT, listOf(entry("Home.md"), entry(plan.value)), task, null)
+
+        val unread = said("highest", context)
+        replyOf(ReadTool(NoteTextCache(store)), context, ReadTool.NOTE to "Plan")
+
+        assertEquals(
+            listOf(false, true),
+            listOf(unread, said("highest", context)).map { it.startsWith("set_property: added") }
+        )
+    }
+
     // "my sister" is Rosa by the memory, and the value was refused each time it was given.
     @Test
     fun `a value the memory says is taken, and no other`() = runTest {
         val memory = listOf(MemoryLine(MemorySection.PEOPLE, "Mi hermana es Rosa", null))
-        val context = contextOf("pon a mi hermana de responsable de Home", memory)
+        val context = contextOf("pon a mi hermana en la priority de Home", memory)
 
         assertEquals(
             listOf(true, false),
@@ -92,7 +111,7 @@ class NoneValueTest {
         assertEquals(
             listOf(true, true, true, true, false, false),
             listOf("True", "yes", "2026-12-24T10:00", "2026-12-24T10:00:00Z", "null", "2026-12-24 or so")
-                .map { said(it, contextOf("mark Home as finished")).startsWith("set_property: added") }
+                .map { said(it, contextOf("set the priority of Home")).startsWith("set_property: added") }
         )
     }
 }
