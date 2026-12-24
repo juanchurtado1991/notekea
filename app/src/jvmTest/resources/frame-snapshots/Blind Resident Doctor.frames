@@ -42,7 +42,8 @@ found	Boards/Exam registration.md
 found	Rotations/Schedule.md
 found	Boards/Study plan.md
 found	Boards/Schedule.md
-reply	7675891e1ea754b83a1520ec	{\n  "count": "one",\n  "words": "step 3 day 1",\n  "which": "",\n  "thing": "item"\n}
+said	step 3 day 1
+reply	5c5895063764203ddb27d56a	{\n  "count": "one",\n  "words": "step 3 day 1",\n  "which": "",\n  "thing": "item"\n}
 reply	f607cae3297c92304edd7f3a	{"pick": "N1"}
 decision	ONE by PICK: Boards/Exam registration.md
 end
@@ -54,7 +55,8 @@ found	Boards/Study plan.md
 found	Journal/2026-11-02.md
 found	Boards/Weak topics.md
 found	Boards/Schedule.md
-reply	594a3c04d3c871ff94c77a76	{\n  "count": "every",\n  "words": "timed practice forms",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	e0b15a09a22be736308f3852	{\n  "count": "every",\n  "words": "my timed practice forms",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	when do I present my abstract?
@@ -64,7 +66,8 @@ found	Research/Conference trip.md
 found	Research/Data collection log.md
 found	Research/Abstract - Thiazide hyponatremia.md
 found	People/Priya Raman.md
-reply	86afd4152a060525362b33e3	{\n  "count": "one",\n  "words": "my abstract",\n  "which": "",\n  "thing": "item"\n}
+said	when do i present my abstract?
+reply	cd14ac825d4e874f97c33c84	{\n  "count": "one",\n  "words": "my abstract",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Research/Abstract - Thiazide hyponatremia.md
 end
 task	how much do I owe on my federal loans in total right now?
@@ -73,7 +76,8 @@ today	2026-11-11
 found	Finance/Student loans.md
 found	Finance/Budget.md
 found	Finance/PSLF.md
-reply	3fbb37e5723fad3716b274c2	{\n  "count": "one",\n  "words": "my federal loans",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	56015dc49e9775b7f887016d	{\n  "count": "one",\n  "words": "my federal loans",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finance/Student loans.md
 end
 task	how many more qualifying payments do I need for PSLF?
@@ -81,7 +85,8 @@ change	false
 today	2026-11-11
 found	Finance/PSLF.md
 found	Finance/Student loans.md
-reply	5646d3510ea58758af10e904	{\n  "count": "one",\n  "words": "qualifying payments",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	9bb11bcae35ae41df325ddfb	{\n  "count": "one",\n  "words": "qualifying payments",\n  "which": "",\n  "thing": "item"\n}
 reply	a776e2066bd9aedc9e832c02	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Finance/PSLF.md
 end
@@ -91,8 +96,9 @@ today	2026-11-11
 found	Rotations/Cardiology CCU.md
 found	Rotations/Call shifts.md
 found	Boards/Schedule.md
-reply	50bc91dd32a126b94439abd8	{\n  "count": "one",\n  "words": "weekend sign-out",\n  "which": "on CCU",\n  "thing": "item"\n}
+said	
 reply	8e99ddeb55aea01ae081ece0	{\n  "pick": "N1"\n}
+reply	a41c4c8c3cbe652746123345	{\n  "count": "one",\n  "words": "weekend sign-out",\n  "which": "on CCU",\n  "thing": "item"\n}
 decision	ONE by PICK: Rotations/Cardiology CCU.md
 end
 task	how many hours of call do I have left this month?
@@ -103,7 +109,8 @@ found	Journal/2026-11-09.md
 found	Finance/Moonlighting.md
 found	Boards/Study plan.md
 day	month
-reply	d06b914670b000b81f603e21	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
+said	this month
+reply	55765d17300af633c4a54801	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	how many days from when I submitted the abstract to my poster session?
@@ -113,7 +120,8 @@ found	Research/Conference trip.md
 found	People/Grace Kim.md
 found	Research/Abstract - Thiazide hyponatremia.md
 found	Research/Data collection log.md
-reply	aec19cc56939caff8b15a550	{\n  "count": "several",\n  "words": "the abstract, my poster session",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	05e95647be239f15bc4fc0a1	{\n  "count": "several",\n  "words": "the abstract, my poster session",\n  "which": "",\n  "thing": "item"\n}
 reply	d0af4ab13a1a808ebb90a07b	{\n  "picks": [\n    "N2",\n    "N4"\n  ]\n}
 decision	SEVERAL by NONE: Research/Conference trip.md ; Research/Data collection log.md
 end
@@ -123,7 +131,8 @@ today	2026-11-11
 found	Finance/Budget.md
 found	Finance/Student loans.md
 found	Finance/PSLF.md
-reply	4c36ff58adc34fbeade72bfb	{\n  "count": "several",\n  "words": "monthly expenses",\n  "which": "not counting loan payments",\n  "thing": "item"\n}
+said	
+reply	904385ad7391f1020c848d6f	{\n  "count": "several",\n  "words": "monthly expenses",\n  "which": "not counting loan payments",\n  "thing": "item"\n}
 reply	f65864908fda9fd8b49e4142	{\n  "picks": [\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Finance/Budget.md
 end
@@ -134,7 +143,8 @@ found	Journal/2026-11-06.md
 found	Rotations/Cardiology CCU.md
 found	People/Daniel Kim.md
 found	Cases/Case 03 - Endocarditis.md
-reply	d56c6bed45a3667c5888a771	{\n  "count": "one",\n  "words": "Daniel Kim",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	a61d1150605f9ec3c8f6b827	{\n  "count": "one",\n  "words": "Daniel Kim",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Daniel Kim.md
 end
 task	how many percentile points did I go up on the ITE vs last year
@@ -144,8 +154,9 @@ found	Boards/ITE results.md
 found	Boards/Study plan.md
 found	Boards/Practice scores.md
 found	Home.md
+said	
+reply	336ee26c7e341bc2e9d2d181	{\n  "count": "one",\n  "words": "the ITE",\n  "which": "last year",\n  "thing": "item"\n}
 reply	72a4b973606c1409543a0995	{"pick": "N1"}
-reply	cdbc8ecc3dd8a119aa57595b	{\n  "count": "one",\n  "words": "the ITE",\n  "which": "last year",\n  "thing": "item"\n}
 decision	ONE by PICK: Boards/ITE results.md
 end
 task	how much moonlighting money am I still owed?
@@ -154,9 +165,9 @@ today	2026-11-11
 found	Finance/Budget.md
 found	Finance/Student loans.md
 found	Home.md
-reply	3101639340378c874d8916d1	{\n  "count": "one",\n  "words": "moonlighting money",\n  "which": "",\n  "thing": "item"\n}
-reply	fd9a5eb0894b90d40e0149fd	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+said	
+reply	d3e85114b6c392b0ac54de90	{\n  "count": "one",\n  "words": "moonlighting money",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finance/Moonlighting.md
 end
 task	what grew in the blood cultures in my endocarditis case?
 change	false
@@ -164,7 +175,8 @@ today	2026-11-11
 found	Cases/Case 03 - Endocarditis.md
 found	Rotations/Cardiology CCU.md
 found	Home.md
-reply	372e6e3eaea0ae812ba16569	{\n  "count": "one",\n  "words": "my endocarditis case",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	e154f9bc54bfacb22b247bdd	{\n  "count": "one",\n  "words": "my endocarditis case",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Cases/Case 03 - Endocarditis.md
 end
 task	how much can I get from the travel grant?
@@ -174,8 +186,9 @@ found	Research/Conference trip.md
 found	Research/Budget.md
 found	Finance/Budget.md
 found	Finance/Student loans.md
-reply	3ec9e9ed6841262bead444c9	{\n  "count": "one",\n  "words": "the travel grant",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	4e1afc16cd50bd6216db3c02	{\n  "pick": "N1"\n}
+reply	d7d9e4c2c0133ab82ffaa21d	{\n  "count": "one",\n  "words": "the travel grant",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Research/Conference trip.md
 end
 task	how many CCS cases was I aiming to do before the exam?
@@ -184,9 +197,9 @@ today	2026-11-11
 found	Boards/Study plan.md
 found	Boards/Schedule.md
 found	Boards/Exam registration.md
-reply	687f487bf5254296db322bb2	{\n  "pick": "N9"\n}
-reply	77818aada0966ff2760e8ac4	{\n  "count": "one",\n  "words": "CCS cases",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Boards/Schedule.md
+said	
+reply	63010b2000db88beceb647f2	{\n  "count": "one",\n  "words": "CCS cases",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Cases/Case 01 - DKA.md ; Cases/Case 02 - Hyponatremia SIADH.md ; Cases/Case 03 - Endocarditis.md ; Cases/Case 04 - AKI on CKD.md ; Cases/Case 05 - Syncope.md ; Cases/Case 06 - Hyponatremia beer potomania.md
 end
 task	what was my step 3 score?
 change	false
@@ -195,7 +208,8 @@ found	Boards/Practice scores.md
 found	Boards/Study plan.md
 found	Home.md
 found	Boards/ITE results.md
-reply	1cf910a863a19b3969b96a1d	{\n  "count": "one",\n  "words": "my step 3 score",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	361a50202e0e96882f010b96	{\n  "count": "one",\n  "words": "my step 3 score",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Boards/Practice scores.md
 end
 task	what time is my return flight from chicago?
@@ -206,8 +220,9 @@ found	Rotations/Call shifts.md
 found	Research/Budget.md
 found	Rotations/Cardiology CCU.md
 found	Journal/2026-11-09.md
+said	
 reply	85e932151bc6021c7eb8895a	{\n  "pick": "not said"\n}
-reply	b8865c0ebfcbe273a8b7dafb	{\n  "count": "one",\n  "words": "my return flight from chicago",\n  "which": "",\n  "thing": "item"\n}
+reply	d3204fcadc9ef6f79e6e4ad6	{\n  "count": "one",\n  "words": "my return flight from chicago",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	what was the patient's name in the DKA case?
@@ -216,8 +231,9 @@ today	2026-11-11
 found	Cases/Case 01 - DKA.md
 found	Home.md
 found	Cases/Case 03 - Endocarditis.md
+said	
+reply	2b776b295c7ec4b12d22be96	{\n  "count": "one",\n  "words": "the DKA case",\n  "which": "",\n  "thing": "item"\n}
 reply	6fa92357df5cd95ee0db6fb1	{\n  "pick": "N1"\n}
-reply	9173bbe6956fc01d373dece4	{\n  "count": "one",\n  "words": "the DKA case",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Cases/Case 01 - DKA.md
 end
 task	add a todo to my CCU note: return the CCU badge by monday
@@ -227,8 +243,9 @@ found	Rotations/Cardiology CCU.md
 found	Journal/2026-11-02.md
 found	Rotations/Call shifts.md
 day	mon
+said	by monday
+reply	09616050f8c117a664e14c93	{\n  "count": "one",\n  "words": "my CCU note",\n  "which": "",\n  "thing": "new"\n}
 reply	3826cfd52ec18c764b382938	{\n  "pick": "N1"\n}
-reply	d4dfc2ce33d19abaadcf94ca	{\n  "count": "one",\n  "words": "my CCU note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Rotations/Cardiology CCU.md
 end
 task	the abstract got in! set its status to accepted
@@ -238,8 +255,9 @@ found	Research/Abstract - Thiazide hyponatremia.md
 found	Research/Data collection log.md
 found	Research/Conference trip.md
 found	Boards/Study plan.md
-reply	00a85d0ed6ba02c9af89f56c	{\n  "count": "one",\n  "words": "the abstract",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Research/Abstract - Thiazide hyponatremia.md
+said	
+reply	ee3b860e34eeec3ee35759d9	{\n  "count": "one",\n  "words": "the abstract",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Research/Abstract - Thiazide hyponatremia.md { - [x] Submitted 2026-09-15 | - [ ] Decision expected by the end of November | - [ ] Poster draft to [[Grace Kim]] }
 end
 task	tag the endocarditis case #infectious-disease
 change	true
@@ -247,7 +265,8 @@ today	2026-11-11
 found	Cases/Case 03 - Endocarditis.md
 found	Rotations/Cardiology CCU.md
 found	Home.md
-reply	eb3c66fc446527a60fa9f0b4	{\n  "count": "one",\n  "words": "the endocarditis case",\n  "which": "#infectious-disease",\n  "thing": "note"\n}
+said	
+reply	96d17d6f469c570e9002e325	{\n  "count": "one",\n  "words": "the endocarditis case",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Cases/Case 03 - Endocarditis.md
 end
 task	add to today's journal: pre-rounded on 9 patients before 6am
@@ -259,8 +278,9 @@ found	Boards/Study plan.md
 found	Journal/2026-11-06.md
 found	Journal/2026-11-11.md
 day	today
-reply	154a410bc93f9b1b0cba64a2	{\n  "count": "one",\n  "words": "today's journal",\n  "which": "",\n  "thing": "new"\n}
+said	today
 reply	a12be855537b79ab5eeee72d	{\n  "pick": "N4"\n}
+reply	e57b4bbce3cf5c120d092ae0	{\n  "count": "one",\n  "words": "today's journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-11.md
 end
 task	make a new note called Step 3 snapshot with my exam dates and my practice form scores
@@ -270,8 +290,9 @@ found	Boards/Practice scores.md
 found	Home.md
 found	Boards/Study plan.md
 found	Boards/Weak topics.md
+said	
 reply	39024dc865adc43ef1087340	{\n  "pick": "N1"\n}
-reply	8f060202178299e14236b38a	{\n  "count": "one",\n  "words": "Step 3 snapshot",\n  "which": "",\n  "thing": "note"\n}
+reply	44c6dc5aede574f60982952f	{\n  "count": "one",\n  "words": "Step 3 snapshot",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Boards/Exam registration.md
 end
 task	move the night float note into an Archive folder
@@ -280,7 +301,8 @@ today	2026-11-11
 found	Rotations/Night float.md
 found	Home.md
 found	Rotations/Schedule.md
-reply	21e7118623944179b9fb077b	{\n  "count": "one",\n  "words": "the night float note",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	9ee5e8a4cfa9d1a93ede1ada	{\n  "count": "one",\n  "words": "the night float note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Rotations/Night float.md
 end
 task	rename the syncope case to Case 05 - Vasovagal syncope
@@ -289,7 +311,8 @@ today	2026-11-11
 found	Cases/Case 05 - Syncope.md
 found	Rotations/Cardiology CCU.md
 found	Home.md
-reply	522f54f7d8c5b4cd3b2397cd	{\n  "count": "one",\n  "words": "the syncope case",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	7a8c32a7f33c59d7c7de1370	{\n  "count": "one",\n  "words": "the syncope case",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Cases/Case 05 - Syncope.md
 end
 task	form D was actually 75 not 74, fix it
@@ -300,10 +323,10 @@ found	Journal/2026-11-02.md
 found	Boards/Weak topics.md
 found	Research/Budget.md
 found	Boards/Study plan.md
-reply	173a93d836685dde923b1f3a	{\n  "count": "one",\n  "words": "form D",\n  "which": "",\n  "thing": "item"\n}
-reply	9e038e118ef80237f22de5d7	{\n  "E1": "no",\n  "E2": "no"\n}
+said	
+reply	82b5e8f1f76b027809268bfc	{\n  "count": "one",\n  "words": "form D",\n  "which": "",\n  "thing": "item"\n}
 reply	a26d6e41ced0ef1fda8a7b37	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Journal/2026-11-02.md
+decision	ONE by PICK: Journal/2026-11-02.md { - [x] Add Form D to [[Practice scores]] }
 end
 task	tag every case from the CCU with #ccu
 change	true
@@ -311,7 +334,8 @@ today	2026-11-11
 found	Cases/Case 03 - Endocarditis.md
 found	Cases/Case 05 - Syncope.md
 found	Rotations/Cardiology CCU.md
-reply	b559fe88c6d4c8675f0b7a11	{\n  "count": "every",\n  "words": "case from the CCU",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	bf69e54f54fa19429d505492	{\n  "count": "every",\n  "words": "case from the CCU",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to every attending's note: send a holiday card
@@ -322,7 +346,8 @@ found	Rotations/Cardiology CCU.md
 found	People/Adaeze Okafor.md
 found	Finance/Student loans.md
 found	People/Daniel Kim.md
-reply	75afd32a34f57e62c99b5100	{\n  "count": "every",\n  "words": "attending's note",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	777405c9754e40baeecf304e	{\n  "count": "every",\n  "words": "attending's note",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
 task	put a task in the conference trip note: apply for the travel grant by 11/24
@@ -332,7 +357,8 @@ found	Research/Conference trip.md
 found	Research/Budget.md
 found	Research/Abstract - Thiazide hyponatremia.md
 day	11-24
-reply	71a3511ed0e8d2b6d6975f96	{\n  "count": "one",\n  "words": "the conference trip note",\n  "which": "",\n  "thing": "new"\n}
+said	by 11/24
+reply	b3ebac9869dda66f36324396	{\n  "count": "one",\n  "words": "the conference trip note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Research/Conference trip.md
 end
 task	tag the cases I already presented at morning report with #presented
@@ -343,7 +369,8 @@ found	Cases/Case 01 - DKA.md
 found	Cases/Case 03 - Endocarditis.md
 found	Cases/Case 05 - Syncope.md
 found	Cases/Case 06 - Hyponatremia beer potomania.md
-reply	7878af3806e3979d1b6ca17b	{\n  "count": "every",\n  "words": "the cases I already presented at morning report",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	543da320d91b9e82ad0a3356	{\n  "count": "every",\n  "words": "cases I already presented at morning report",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to my schedule: print it and stick it on the fridge
@@ -353,8 +380,9 @@ found	Rotations/Cardiology CCU.md
 found	Boards/Schedule.md
 found	Boards/Study plan.md
 found	Boards/Exam registration.md
-reply	6ebe3e7940c205a45b59c229	{\n  "count": "one",\n  "words": "my schedule",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Boards/Schedule.md ; Rotations/Schedule.md
+said	
+reply	8ec25a483bc7e70998f3bfb9	{\n  "count": "one",\n  "words": "my schedule",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Boards/Schedule.md ; Rotations/Schedule.md
 end
 task	change the food line in my budget to 450
 change	true
@@ -362,8 +390,10 @@ today	2026-11-11
 found	Finance/Budget.md
 found	Research/Budget.md
 found	Finance/Student loans.md
-reply	f14afd498a7845860775bab3	{\n  "count": "one",\n  "words": "the food line",\n  "which": "in my budget",\n  "thing": "item"\n}
-decision	ONE by WORDS: Finance/Budget.md ; Research/Budget.md
+said	
+reply	1c504283bb2806be98e5b51c	{\n  "pick": "N1"\n}
+reply	a470f29b8c791cc31738e5a6	{\n  "count": "one",\n  "words": "the food line",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Finance/Budget.md ; Research/Budget.md
 end
 task	update Dr. Kim's pager to 4-2290
 change	true
@@ -371,8 +401,9 @@ today	2026-11-11
 found	People/Daniel Kim.md
 found	People/Grace Kim.md
 found	People/Adaeze Okafor.md
-reply	4bc7099f4769f30bfa6a5a6c	{\n  "count": "one",\n  "words": "Dr. Kim's pager",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: People/Daniel Kim.md ; People/Grace Kim.md
+said	
+reply	cb7b75ef84cfbebf6804e2d5	{\n  "count": "one",\n  "words": "Dr. Kim's pager",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: People/Daniel Kim.md ; People/Grace Kim.md
 end
 task	move my overnight call to 2026-11-29
 change	true
@@ -382,9 +413,9 @@ found	Rotations/Cardiology CCU.md
 found	Rotations/Schedule.md
 found	Home.md
 day	2026-11-29
-reply	1c27c1dc6976720a81aad4e1	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
-reply	350de89f4d548abc625be365	{\n  "count": "one",\n  "words": "my overnight call",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Rotations/Call shifts.md { - [ ] 2026-11-13 (Fri) — CCU overnight call, 19:00–07:00 | - [ ] 2026-11-21 (Sat) — Wards overnight call (cross-cover), 19:00–07:00 }
+said	2026-11-29
+reply	5dcde6a8394afa544ff2d2ce	{\n  "count": "one",\n  "words": "my overnight call",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Rotations/Call shifts.md { - [ ] 2026-11-13 (Fri) — CCU overnight call, 19:00–07:00 | - [ ] 2026-11-21 (Sat) — Wards overnight call (cross-cover), 19:00–07:00 | - [x] 2026-11-01 — CCU overnight call }
 end
 task	mark my moonlighting shift as paid
 change	true
@@ -393,19 +424,19 @@ found	Finance/Budget.md
 found	Finance/Student loans.md
 found	Finance/Moonlighting.md
 found	People/Marcus Bell.md
-reply	30a5cb8d4ebb5ce137875f1c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "yes"\n}
-reply	4b1c3f6d111df6b646b2effb	{\n  "count": "one",\n  "words": "my moonlighting shift",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	6d7e6f43185bbb4d010961cc	{\n  "count": "one",\n  "words": "my moonlighting shift",\n  "which": "",\n  "thing": "item"\n}
 reply	b16e2179370f0863bca1bdf2	{\n  "pick": "N1"\n}
-decision	ONE by ENTRY: Finance/Moonlighting.md { | 2026-10-26 | Quincy urgent care | 8 | $120/h | $960 | unpaid | | | 2026-11-02 | Somerville urgent care | 9 | $120/h | $1,080 | unpaid | | | 2026-11-09 | Telehealth | 4 | $95/h | $380 | unpaid | }
+decision	ONE by PICK: Finance/Moonlighting.md { | 2026-09-13 | Quincy urgent care | 8 | $120/h | $960 | paid | | | 2026-10-04 | Somerville urgent care | 10 | $120/h | $1,200 | paid | | | 2026-10-18 | Telehealth | 6 | $95/h | $570 | paid | | | 2026-10-26 | Quincy urgent care | 8 | $120/h | $960 | unpaid | | | 2026-11-02 | Somerville urgent care | 9 | $120/h | $1,080 | unpaid | | | 2026-11-09 | Telehealth | 4 | $95/h | $380 | unpaid | }
 end
 task	set the interest rate on my federal loan to 6.1%
 change	true
 today	2026-11-11
 found	Finance/Student loans.md
 found	Finance/Budget.md
-reply	8119a78cff3887fb0c1d53d1	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
-reply	f9c77ef66ef08800043d7d23	{\n  "count": "one",\n  "words": "my federal loan",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Finance/Student loans.md { | Direct Unsubsidized | federal | 6.28% | $142,380 | income-driven plan | | | Perkins | federal | 5.00% | $0 | paid off 2026-03-14 | | | Grad PLUS | federal | 7.54% | $60,200 | income-driven plan | | - Federal loans stay federal. Refinancing them would kill PSLF, and Fenmore is a nonprofit | - Never pay extra on the federal loans while going for PSLF. Extra money goes to the emergency | - Federal servicer: online account, autopay on the 5th of the month. | - Interest on the federal loans is not paid off by the income-driven payment, so the balance }
+said	
+reply	5821c6627826e49428351dce	{\n  "count": "one",\n  "words": "my federal loan",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finance/Student loans.md { | Perkins | federal | 5.00% | $0 | paid off 2026-03-14 | | | Direct Unsubsidized | federal | 6.28% | $142,380 | income-driven plan | | | Grad PLUS | federal | 7.54% | $60,200 | income-driven plan | | - Federal loans stay federal. Refinancing them would kill PSLF, and Fenmore is a nonprofit | - Never pay extra on the federal loans while going for PSLF. Extra money goes to the emergency | - Federal servicer: online account, autopay on the 5th of the month. | - Interest on the federal loans is not paid off by the income-driven payment, so the balance }
 end
 task	push the conference deadline to 2026-11-30
 change	true
@@ -416,9 +447,9 @@ found	Boards/Practice scores.md
 found	Rotations/Cardiology CCU.md
 found	People/Grace Kim.md
 day	2026-11-30
-reply	553cf674c300a26bd342e144	{\n  "count": "one",\n  "words": "the conference deadline",\n  "which": "",\n  "thing": "item"\n}
-reply	6bd592f818e06513ee2246c6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Research/Conference trip.md { - Poster session B: Saturday 2026-12-05, 14:30–16:00, Hall C | - Flight out: 2026-12-04, BOS → ORD, 08:15 | - Travel grant application due 2026-11-24 (up to $1,500, residents only) | - Poster PDF upload due 2026-11-28 }
+said	2026-11-30
+reply	0d8266bdb529b2505cb2ee3a	{\n  "count": "one",\n  "words": "the conference deadline",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Research/Conference trip.md { - Travel grant application due 2026-11-24 (up to $1,500, residents only) | - Poster PDF upload due 2026-11-28 }
 end
 task	tag my hyponatremia case #teaching
 change	true
@@ -426,8 +457,9 @@ today	2026-11-11
 found	Cases/Case 06 - Hyponatremia beer potomania.md
 found	Cases/Case 02 - Hyponatremia SIADH.md
 found	Cases/Case 01 - DKA.md
-reply	43f9d0664e072a8e722c64e7	{\n  "count": "one",\n  "words": "my hyponatremia case",\n  "which": "#teaching",\n  "thing": "note"\n}
-decision	ONE by WORDS: Cases/Case 02 - Hyponatremia SIADH.md ; Cases/Case 06 - Hyponatremia beer potomania.md
+said	
+reply	db716dba245b4beaa926b0bf	{\n  "count": "one",\n  "words": "my hyponatremia case",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NONE: Cases/Case 02 - Hyponatremia SIADH.md ; Cases/Case 06 - Hyponatremia beer potomania.md
 end
 task	what did the nephro Dr. Kim say about my abstract?
 change	false
@@ -437,7 +469,8 @@ found	Journal/2026-11-06.md
 found	Rotations/Nephrology consults.md
 found	Research/Conference trip.md
 found	Home.md
-reply	a3cce6f9816dc23294414a36	{\n  "count": "one",\n  "words": "my abstract",\n  "which": "the nephro Dr. Kim",\n  "thing": "item"\n}
+said	
+reply	dcee53a3e133a3d233226fce	{\n  "count": "one",\n  "words": "my abstract",\n  "which": "the nephro Dr. Kim",\n  "thing": "item"\n}
 decision	ONE by NAMES: Research/Abstract - Thiazide hyponatremia.md
 end
 task	add redo missed cardiology Qs to my boards schedule
@@ -447,7 +480,8 @@ found	Boards/Weak topics.md
 found	Boards/Study plan.md
 found	Home.md
 found	Boards/Schedule.md
-reply	9051ab50b500c012e54456d8	{\n  "count": "one",\n  "words": "my boards schedule",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	6621e2e1c91322908ab90bb8	{\n  "count": "one",\n  "words": "my boards schedule",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Boards/Schedule.md
 end
 task	tag both hyponatremia cases #renal
@@ -456,8 +490,9 @@ today	2026-11-11
 found	Cases/Case 02 - Hyponatremia SIADH.md
 found	Cases/Case 06 - Hyponatremia beer potomania.md
 found	Research/Abstract - Thiazide hyponatremia.md
-reply	22c8b1e580460aa914698c3b	{\n  "count": "several",\n  "words": "hyponatremia cases",\n  "which": "",\n  "thing": "note"\n}
+said	
 reply	764eddc2195627f2d7adb333	{\n  "picks": [\n    "N2",\n    "N6"\n  ]\n}
+reply	d584c1d52ee5cfaaddcfe977	{\n  "count": "several",\n  "words": "both hyponatremia cases",\n  "which": "",\n  "thing": "note"\n}
 decision	SEVERAL by NONE: Cases/Case 02 - Hyponatremia SIADH.md ; Cases/Case 06 - Hyponatremia beer potomania.md
 end
 task	the Quincy shift finally got paid, update it
@@ -468,10 +503,9 @@ found	Journal/2026-11-02.md
 found	Research/Budget.md
 found	Rotations/Night float.md
 found	Journal/2026-11-09.md
-reply	af9652580619281c8f022cf3	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
-reply	c5b4f04848bd265d8205cb3a	{\n  "count": "one",\n  "words": "the Quincy shift",\n  "which": "",\n  "thing": "item"\n}
-reply	cc0564e9c44facf4d4032772	{\n  "pick": "N2"\n}
-decision	ONE by ENTRY: Finance/Moonlighting.md { | 2026-10-26 | Quincy urgent care | 8 | $120/h | $960 | unpaid | | | 2026-09-13 | Quincy urgent care | 8 | $120/h | $960 | paid | }
+said	
+reply	3a740bd4b4b51ddd4c0e423c	{\n  "count": "one",\n  "words": "the Quincy shift",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Rotations/Call shifts.md { - [ ] 2026-11-13 (Fri) — CCU overnight call, 19:00–07:00 | - [ ] 2026-11-15 (Sun) — CCU 24h call, 07:00–07:00 | - [ ] 2026-11-21 (Sat) — Wards overnight call (cross-cover), 19:00–07:00 | - [ ] 2026-11-27 (Fri) — Holiday 24h call (Thanksgiving weekend), 07:00–07:00 | - [ ] 2026-12-19 (Sat) — Wards 24h call, 07:00–07:00 | - [x] 2026-10-25 — CCU 24h call | - [x] 2026-11-01 — CCU overnight call | - [x] 2026-11-08 — CCU 24h call (covered for [[Priya Raman]]) | - Post-call days: go home by 12:00, no exceptions. | - Bring the charger and the spare scrubs in the blue bag. }
 end
 task	how much of my conference money haven't I spent yet?
 change	false
@@ -480,6 +514,7 @@ found	Research/Budget.md
 found	Research/Conference trip.md
 found	Home.md
 found	Finance/Budget.md
-reply	9bb2aff48563a721cac08c5e	{\n  "count": "one",\n  "words": "my conference money",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	cca5bb406f55a94efd850deb	{\n  "count": "one",\n  "words": "my conference money",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Research/Conference trip.md
 end

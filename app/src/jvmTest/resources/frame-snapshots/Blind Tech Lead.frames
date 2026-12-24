@@ -42,7 +42,8 @@ found	Admin/Budget.md
 found	Hiring/Budget.md
 found	Home.md
 found	Projects/Ledger Migration.md
-reply	09023050a738facf8a80595e	{\n  "count": "every",\n  "words": "conferences this year",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	c9c73a9013ad34b714b73edd	{\n  "count": "every",\n  "words": "conferences this year",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how much of the team budget is left if I only count what's been paid?
@@ -51,7 +52,8 @@ today	2026-11-11
 found	Admin/Budget.md
 found	Hiring/Budget.md
 found	Projects/Ledger Migration.md
-reply	04557122469b605e5d1d29fe	{\n  "count": "one",\n  "words": "the team budget",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	fff4de093b906b75e7334139	{\n  "count": "one",\n  "words": "the team budget",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Admin/Budget.md
 end
 task	how many points did we complete in total over the last 3 finished sprints?
@@ -63,7 +65,8 @@ found	Projects/Sprint 45.md
 found	Projects/Sprint 47.md
 found	Admin/Log/2026-11-09.md
 day	3000-01-01-3000y
-reply	b92ef2d2578433777cf48a92	{\n  "count": "every",\n  "words": "the last 3 finished sprints",\n  "which": "",\n  "thing": "item"\n}
+said	over the last 3 finished sprints
+reply	e0d279b857274ffa098949f5	{\n  "count": "every",\n  "words": "the last 3 finished sprints",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how many days till payouts v2 goes GA?
@@ -74,7 +77,8 @@ found	People/Priya Raman.md
 found	Projects/Payouts v2.md
 found	Decisions/ADR-013 Idempotency keys.md
 found	People/Omar Haddad.md
-reply	71e925fd72c166676d72dabf	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	138ee5423893bf1c37bf7af2	{\n  "count": "none",\n  "words": "payouts v2",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	how many days from today to the ledger cutover?
@@ -82,8 +86,10 @@ change	false
 today	2026-11-11
 found	Projects/Ledger Migration.md
 found	People/Priya Castell.md
-reply	ce33e5ce3165e2a0adacc01b	{\n  "count": "one",\n  "words": "the ledger cutover",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Projects/Ledger Migration.md
+said	from today to the ledger cutover
+reply	505aa56b23b3bbd0b544910f	{\n  "pick": "N2"\n}
+reply	eb626f88d3ed899876e3c219	{\n  "count": "one",\n  "words": "the ledger cutover",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Projects/Ledger Migration.md
 end
 task	how many duplicate payouts did we end up with in the september incident?
 change	false
@@ -91,8 +97,9 @@ today	2026-11-11
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	Projects/Ledger Migration.md
 found	Projects/Sprint 44.md
-reply	1d6f28a2d3a8021108135caa	{\n  "count": "one",\n  "words": "the september incident",\n  "which": "",\n  "thing": "item"\n}
+said	september
 reply	8af5d1df36c9b0f8f64535fe	{\n  "pick": "N1"\n}
+reply	b592cb5d123980331b35b8f7	{\n  "count": "one",\n  "words": "the september incident",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Incidents/2026-09-18 Duplicate payouts.md
 end
 task	what's the rollback window for the ledger cutover?
@@ -100,15 +107,18 @@ change	false
 today	2026-11-11
 found	Projects/Ledger Migration.md
 found	Decisions/Open questions.md
-reply	eccc773529c252e551603349	{\n  "count": "one",\n  "words": "the ledger cutover",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Projects/Ledger Migration.md
+said	
+reply	e0365d36808927a62ba4166f	{\n  "count": "one",\n  "words": "the ledger cutover",\n  "which": "",\n  "thing": "item"\n}
+reply	ee61e44f3334b98e854e1f1f	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
 end
 task	what TTL did we settle on for idempotency keys?
 change	false
 today	2026-11-11
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	Decisions/ADR-013 Idempotency keys.md
-reply	a095d5710ed09cefc92721be	{\n  "count": "one",\n  "words": "idempotency keys",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	577054f7a2230e746a573fa7	{\n  "count": "one",\n  "words": "idempotency keys",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Decisions/ADR-013 Idempotency keys.md
 end
 task	why is the fraud rules engine paused and when do we look at it again?
@@ -117,8 +127,9 @@ today	2026-11-11
 found	Decisions/ADR-014 Pause fraud rules engine.md
 found	Projects/Fraud Rules Engine.md
 found	People/Omar Haddad.md
-reply	24f450c857f114c1e10c94c6	{\n  "count": "one",\n  "words": "the fraud rules engine",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Decisions/ADR-014 Pause fraud rules engine.md
+said	
+reply	5fa94af0bc078c0bf094e6fe	{\n  "count": "one",\n  "words": "the fraud rules engine",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Projects/Fraud Rules Engine.md
 end
 task	total incident time this quarter, in minutes?
 change	false
@@ -128,7 +139,8 @@ found	Incidents/2026-10-27 Webhook delays.md
 found	Projects/Sprint 44.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 day	--03
-reply	be8f90ee68c1c5b954953f47	{\n  "count": "every",\n  "words": "incident time this quarter",\n  "which": "",\n  "thing": "item"\n}
+said	this quarter
+reply	937c5543c1516fd3c6f4a821	{\n  "count": "every",\n  "words": "incident time this quarter",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	which postmortem action items are still open across all incidents?
@@ -138,7 +150,8 @@ found	Incidents/2026-10-27 Webhook delays.md
 found	Incidents/2026-11-06 Card auth timeout.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	Admin/Log/2026-11-10.md
-reply	3ca32255dc933bc96c73d1b6	{\n  "count": "every",\n  "words": "postmortem action items",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	cec3f5b4b5021c009b068991	{\n  "count": "every",\n  "words": "postmortem action items",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	which of the books I finished did I rate higher?
@@ -148,7 +161,8 @@ found	Reading/Reading list.md
 found	Reading/Ledgers at Scale.md
 found	Reading/The Calm Pager.md
 found	Projects/Ledger Migration.md
-reply	04ba0ce8b078ab4fc7e0d3bd	{\n  "count": "every",\n  "words": "books I finished",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	b777796169e445cfe2d63354	{\n  "count": "every",\n  "words": "books I finished",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	when would Amira start if she takes the offer?
@@ -158,8 +172,9 @@ found	Hiring/Amira Selby.md
 found	Hiring/Budget.md
 found	Admin/Log/2026-11-09.md
 found	Hiring/Pipeline.md
-reply	7e42773f0b6d79e5160f9b37	{\n  "count": "one",\n  "words": "Amira",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	844949f776ba5d1dbdfbf718	{\n  "pick": "N1"\n}
+reply	e252df9c0bfa87881b24dd55	{\n  "count": "one",\n  "words": "Amira",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Hiring/Amira Selby.md
 end
 task	what got carried over from sprint 46?
@@ -169,7 +184,8 @@ found	Projects/Sprint 46.md
 found	Projects/Ledger Migration.md
 found	Home.md
 found	Admin/Log/2026-11-09.md
-reply	c5a8bd716db9cb0387b6bce7	{\n  "count": "one",\n  "words": "sprint 46",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	2975adfc5f56a6dbb955597c	{\n  "count": "one",\n  "words": "sprint 46",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Projects/Sprint 46.md
 end
 task	when does Elena want the headcount case?
@@ -180,8 +196,9 @@ found	Admin/Budget.md
 found	People/Priya Raman.md
 found	People/Priya Castell.md
 found	Home.md
-reply	0f827df32c3f58f90289632d	{\n  "count": "one",\n  "words": "the headcount case",\n  "which": "Elena",\n  "thing": "item"\n}
+said	when does elena want the headcount case?
 reply	40f5e690550d1f16d7b0840a	{\n  "pick": "N1"\n}
+reply	da12e3228f46be28f6c20182	{\n  "count": "one",\n  "words": "the headcount case",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Admin/Log/2026-11-10.md
 end
 task	what signing bonus did we offer Amira?
@@ -191,8 +208,9 @@ found	Hiring/Amira Selby.md
 found	Hiring/Budget.md
 found	Admin/Log/2026-11-09.md
 found	Hiring/Pipeline.md
-reply	685bdf3669da1ae0a1ecf7f9	{\n  "count": "one",\n  "words": "Amira",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	a312a492b3177cce0cef74a3	{\n  "pick": "not said"\n}
+reply	cd42c94d609a496cf58fa900	{\n  "count": "one",\n  "words": "Amira",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	how much did we pay Swarmline in 2025?
@@ -204,7 +222,8 @@ found	Hiring/Budget.md
 found	Projects/Sprint 45.md
 found	Projects/Sprint 46.md
 day	2025-01-01
-reply	8c1787f937e19c4bd2a3c8b8	{\n  "count": "one",\n  "words": "Swarmline",\n  "which": "in 2025",\n  "thing": "item"\n}
+said	in 2025
+reply	4d02da754fa62bee1027b2fc	{\n  "count": "one",\n  "words": "Swarmline",\n  "which": "",\n  "thing": "item"\n}
 reply	edb8a972005ae098933c329d	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -215,7 +234,8 @@ found	Incidents/2026-11-06 Card auth timeout.md
 found	Decisions/ADR-016 Rate limiter for card API.md
 found	Admin/Log/2026-11-10.md
 found	Home.md
-reply	104c53d7b847fa2ea5c86fd6	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	18d7ddf3e73d90a9cd77f231	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	add a task to sprint 47: load test the payouts scheduler
@@ -225,7 +245,8 @@ found	Projects/Payouts v2.md
 found	Projects/Sprint 46.md
 found	People/Priya Raman.md
 found	Projects/Sprint 44.md
-reply	6cc18926ecd74f886dc8546f	{\n  "count": "one",\n  "words": "sprint 47",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	f16326b036c146c60bb0dc17	{\n  "count": "one",\n  "words": "sprint 47",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Projects/Sprint 47.md
 end
 task	mark ADR-015 as accepted
@@ -235,8 +256,9 @@ found	Decisions/ADR-014 Pause fraud rules engine.md
 found	Decisions/ADR-012 Event sourcing for ledger.md
 found	Decisions/ADR-013 Idempotency keys.md
 found	Decisions/ADR-015 Postgres partitioning.md
-reply	4e5ddd3b203a3fb14d4f4682	{\n  "count": "one",\n  "words": "ADR-015",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Decisions/ADR-015 Postgres partitioning.md
+said	
+reply	fe10851196bbef93b7bb50ea	{\n  "count": "one",\n  "words": "ADR-015",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Decisions/ADR-015 Postgres partitioning.md { - Does the snapshot job need to be partition-aware? }
 end
 task	tag The Calm Pager with #oncall
 change	true
@@ -244,7 +266,8 @@ today	2026-11-11
 found	Reading/The Calm Pager.md
 found	Incidents/On-call rota.md
 found	Reading/Reading list.md
-reply	06d5d5a933b9b62453301f8f	{\n  "count": "one",\n  "words": "The Calm Pager",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	162a1271d3b2bf3512b9b510	{\n  "count": "one",\n  "words": "The Calm Pager",\n  "which": "",\n  "thing": "note"\n}
 reply	e9b0e6cc6b0ed10f046e58a6	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Reading/The Calm Pager.md
 end
@@ -256,7 +279,8 @@ found	Hiring/Budget.md
 found	Admin/Log/2026-11-09.md
 found	Hiring/Pipeline.md
 day	today
-reply	95078098523510880502c475	{\n  "count": "one",\n  "words": "her note",\n  "which": "Amira",\n  "thing": "new"\n}
+said	today
+reply	3a8270aeaaba0d4cc31021b9	{\n  "count": "one",\n  "words": "her note",\n  "which": "",\n  "thing": "new"\n}
 reply	a26b760893aa86dace5d12a7	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Hiring/Pipeline.md
 end
@@ -267,7 +291,8 @@ found	Home.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	Projects/Ledger Migration.md
 found	Projects/Sprint 46.md
-reply	0a18fb70a61b63236e5dee48	{\n  "count": "one",\n  "words": "Q4 incidents",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	81da3cbdcd6449f93797815f	{\n  "count": "one",\n  "words": "Q4 incidents",\n  "which": "",\n  "thing": "note"\n}
 reply	d4fab11a188f73f1c036af2f	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -277,9 +302,9 @@ today	2026-11-11
 found	Projects/Fraud Rules Engine.md
 found	Decisions/ADR-014 Pause fraud rules engine.md
 found	People/Omar Haddad.md
-reply	562523ef65b50014395bd4e2	{\n  "count": "one",\n  "words": "the fraud rules engine note",\n  "which": "",\n  "thing": "note"\n}
-reply	81dd95a273341d38063c4264	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Projects/Fraud Rules Engine.md
+said	
+reply	8ee302e33343f43503ca02e3	{\n  "count": "one",\n  "words": "the fraud rules engine note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Projects/Fraud Rules Engine.md
 end
 task	rename sprint 47 to Sprint 47 - Payouts beta prep
 change	true
@@ -288,7 +313,8 @@ found	Projects/Sprint 46.md
 found	Home.md
 found	Projects/Payouts v2.md
 found	Projects/Sprint 47.md
-reply	922a0016bc3d58d69fdb73c4	{\n  "count": "one",\n  "words": "sprint 47",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	5a57b2cff80a1dd369c6dafb	{\n  "count": "one",\n  "words": "sprint 47",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Projects/Sprint 47.md
 end
 task	move Leo Ferraz's phone screen to 15:00
@@ -298,9 +324,9 @@ found	Hiring/Leo Ferraz.md
 found	Hiring/Pipeline.md
 found	Hiring/Leo Brandt.md
 found	Projects/Sprint 47.md
-reply	038f991bb249f895ccd76aad	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
-reply	7486ed0d78f0cfc85701a057	{\n  "count": "one",\n  "words": "Leo Ferraz's phone screen",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Hiring/Leo Ferraz.md { - Technical phone screen on 2026-11-12 at 10:30 with me (see [[Pipeline]]). }
+said	15:00
+reply	cd56fe4d10d95b7d53bbb08b	{\n  "count": "one",\n  "words": "Leo Ferraz's phone screen",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Hiring/Leo Ferraz.md { - Technical phone screen on 2026-11-12 at 10:30 with me (see [[Pipeline]]). }
 end
 task	tag the note of every candidate still in the process with #active
 change	true
@@ -310,7 +336,8 @@ found	Hiring/Leo Brandt.md
 found	Hiring/Pipeline.md
 found	Projects/Ledger Migration.md
 found	Hiring/Leo Ferraz.md
-reply	bdf6a57dc861409da93e66b8	{\n  "count": "every",\n  "words": "candidate still in the process",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	ee5431caea6b16c4c4a1392c	{\n  "count": "every",\n  "words": "candidate still in the process",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a 'schedule review' task to every ADR that's still proposed
@@ -321,7 +348,8 @@ found	Decisions/ADR-016 Rate limiter for card API.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	Decisions/Open questions.md
 found	Projects/Ledger Migration.md
-reply	b8506de4c57a08e44ab14caf	{\n  "count": "every",\n  "words": "ADR that's still proposed",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	ab40edf1221c0397005b7cfb	{\n  "count": "every",\n  "words": "ADR that's still proposed",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
 task	mark the Lintora invoice as paid in the team budget
@@ -331,16 +359,18 @@ found	Admin/Budget.md
 found	Admin/Vendor renewals.md
 found	Hiring/Budget.md
 found	Home.md
-reply	7f290efc2aac432b987b6620	{\n  "count": "one",\n  "words": "the team budget",\n  "which": "the Lintora invoice",\n  "thing": "item"\n}
-reply	94e6afc55be98c0cf6eff4ec	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no"\n}
-decision	ONE by ENTRY: Admin/Budget.md { | Lintora code review bot | annual | 2100 | unpaid, invoice due 2026-11-30 | }
+said	
+reply	dcd7146e681f75e1f1f18060	{\n  "pick": "not said"\n}
+reply	f59d58269743926b0bacaeee	{\n  "count": "one",\n  "words": "the Lintora invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
 end
 task	link the duplicate payouts postmortem to ADR-013
 change	true
 today	2026-11-11
 found	Decisions/ADR-013 Idempotency keys.md
 found	Incidents/2026-09-18 Duplicate payouts.md
-reply	eb0a6fc3e6d741d7190371f6	{\n  "count": "one",\n  "words": "the duplicate payouts postmortem",\n  "which": "to ADR-013",\n  "thing": "note"\n}
+said	
+reply	c3f2b612f9f804b23f38d0d6	{\n  "count": "one",\n  "words": "the duplicate payouts postmortem",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Incidents/2026-09-18 Duplicate payouts.md
 end
 task	add a task to the budget note: double-check the numbers before month end
@@ -349,8 +379,9 @@ today	2026-11-11
 found	Projects/Ledger Migration.md
 found	Hiring/Budget.md
 found	Incidents/2026-09-18 Duplicate payouts.md
-reply	bedee31c752451f955ee8006	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Admin/Budget.md ; Hiring/Budget.md
+said	before month end
+reply	0162afda7d96ecac19f9e8a5	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Admin/Budget.md ; Hiring/Budget.md
 end
 task	move my 1:1 with Priya to Friday 11:00
 change	true
@@ -361,8 +392,9 @@ found	People/Jonas Weller.md
 found	Admin/Log/2026-11-10.md
 found	People/Omar Haddad.md
 day	fri
-reply	0c5761c55ff25e7522c5a57d	{\n  "count": "one",\n  "words": "my 1:1 with Priya",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: People/Priya Castell.md ; People/Priya Raman.md
+said	friday 11:00
+reply	3536e3154d5e64a53f668594	{\n  "count": "one",\n  "words": "my 1:1 with Priya",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: People/Priya Castell.md ; People/Priya Raman.md
 end
 task	reschedule Leo's interview to Monday at 10
 change	true
@@ -373,8 +405,9 @@ found	Incidents/On-call rota.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	People/Omar Haddad.md
 day	mon
-reply	a3825ecc54466d5612c63ec6	{\n  "count": "one",\n  "words": "Leo's interview",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Hiring/Leo Brandt.md ; Hiring/Leo Ferraz.md
+said	monday at 10
+reply	65ee8d1a410be19792feba3a	{\n  "count": "one",\n  "words": "Leo's interview",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Hiring/Leo Brandt.md ; Hiring/Leo Ferraz.md
 end
 task	push the renewal back two weeks
 change	true
@@ -383,9 +416,9 @@ found	Projects/Ledger Migration.md
 found	Admin/Vendor renewals.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 day	-2w
-reply	3fbbe6798ec2cda706989414	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
-reply	b4594ec19ce509fc819a9fa3	{\n  "count": "one",\n  "words": "the renewal",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Admin/Vendor renewals.md { | Pagerly | Paging and on-call | 2027-01-20 | 60 days | Platform org pays; we own the config | | | Swarmline | Load testing | 2026-12-01 | 30 days | Quote for 2027: 4100 USD | | | Lintora | Code review bot | 2026-11-30 | 14 days | Still unsure we want it | }
+said	back two weeks
+reply	2eddbd1e35cd77a4867ef108	{\n  "count": "one",\n  "words": "the renewal",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Admin/Vendor renewals.md { | Swarmline | Load testing | 2026-12-01 | 30 days | Quote for 2027: 4100 USD | | | Lintora | Code review bot | 2026-11-30 | 14 days | Still unsure we want it | | | Pagerly | Paging and on-call | 2027-01-20 | 60 days | Platform org pays; we own the config | | - [ ] Decide on Lintora before the notice period ends | - [ ] Ask Swarmline for a multi-year discount }
 end
 task	swap my next on-call week with Jonas
 change	true
@@ -394,9 +427,9 @@ found	Incidents/On-call rota.md
 found	Admin/Log/2026-11-09.md
 found	People/Jonas Weller.md
 found	People/Priya Castell.md
-reply	53a606ee3b02016289dbdc07	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
-reply	7c0298807bb12de22171cd72	{\n  "count": "one",\n  "words": "my next on-call week",\n  "which": "with Jonas",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Incidents/On-call rota.md { | 2026-11-23 | Dana (me) | | | 2026-10-26 | Dana (me) | | | 2026-11-02 | Omar Haddad | | | 2026-11-09 | Priya Raman | | | 2026-11-16 | Jonas Weller | | | 2026-11-30 | Priya Castell | | | 2026-12-07 | Jonas Weller | | | 2026-12-14 | Priya Raman | | | 2026-12-21 | Dana (me) | | | 2026-12-28 | Priya Castell | | - 2026-12-07: Omar Haddad → Jonas Weller (Omar on parental leave). | - 2026-12-28: Omar Haddad → Priya Castell (Omar on parental leave). }
+said	
+reply	f7fcf2ed1dcf9e081c3e231b	{\n  "count": "one",\n  "words": "my next on-call week",\n  "which": "with Jonas",\n  "thing": "item"\n}
+decision	ONE by NAMES: Incidents/On-call rota.md { | 2026-11-16 | Jonas Weller | | | 2026-12-07 | Jonas Weller | | - 2026-12-07: Omar Haddad → Jonas Weller (Omar on parental leave). }
 end
 task	push the payouts milestone back a week
 change	true
@@ -407,9 +440,9 @@ found	People/Jonas Weller.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	People/Omar Haddad.md
 day	-1week
-reply	db6a70ff73329329fa5f3288	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
-reply	e6ea594bab7e943dacdc09fe	{\n  "count": "one",\n  "words": "the payouts milestone",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Projects/Payouts v2.md { | M1 Design review | Architecture sign-off with Platform | 2026-09-15 | done | | | M2 Sandbox launch | Sandbox API open to partners | 2026-10-30 | done | | | M3 Beta | Live with 5 pilot merchants | 2026-12-04 | planned | | | M4 GA | General availability | 2027-02-15 | planned | }
+said	back a week
+reply	9abe33d0587e07f5bb781ab4	{\n  "count": "one",\n  "words": "the payouts milestone",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Projects/Payouts v2.md { | M1 Design review | Architecture sign-off with Platform | 2026-09-15 | done | | | M2 Sandbox launch | Sandbox API open to partners | 2026-10-30 | done | | | M3 Beta | Live with 5 pilot merchants | 2026-12-04 | planned | | | M4 GA | General availability | 2027-02-15 | planned | }
 end
 task	mark the open action item from the webhook postmortem as done
 change	true
@@ -418,10 +451,10 @@ found	Incidents/2026-10-27 Webhook delays.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	Incidents/2026-11-06 Card auth timeout.md
 found	Projects/Sprint 46.md
-reply	ab32bf43ea439ca87c5416a7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no"\n}
-reply	efa6c386b7ecddd533791eab	{\n  "count": "one",\n  "words": "the open action item from the webhook postmortem",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	4f4fe2ed974f4056507a3a9c	{\n  "count": "one",\n  "words": "the open action item from the webhook postmortem",\n  "which": "",\n  "thing": "item"\n}
 reply	f14c9dab2346d231e4902660	{\n  "pick": "N2"\n}
-decision	ONE by ENTRY: Incidents/2026-10-27 Webhook delays.md { - [ ] Add queue depth alert on the webhook queue — Omar Haddad | - [ ] Add retry jitter to the webhook backfill job — Jonas Weller }
+decision	ONE by PICK: Incidents/2026-10-27 Webhook delays.md { - Severity: SEV2 | - Duration: 47 minutes | - On-call: [[Priya Raman]] | - [x] Raise the dispatcher pool size and add per-endpoint limits — Omar Haddad | - [ ] Add queue depth alert on the webhook queue — Omar Haddad | - [ ] Add retry jitter to the webhook backfill job — Jonas Weller }
 end
 task	what's the total hiring budget for this year?
 change	false
@@ -429,7 +462,8 @@ today	2026-11-11
 found	Hiring/Budget.md
 found	Hiring/Pipeline.md
 found	Home.md
-reply	c69645d7dd5d6d5dc0684721	{\n  "count": "one",\n  "words": "the hiring budget",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	60dad1cf3160eda003c1c74a	{\n  "count": "one",\n  "words": "the hiring budget",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Hiring/Budget.md
 end
 task	add a task for Priya Castell: review the rollback plan by 2026-11-20
@@ -441,7 +475,8 @@ found	People/Priya Raman.md
 found	Incidents/On-call rota.md
 found	Incidents/2026-11-06 Card auth timeout.md
 day	2026-11-20
-reply	8d8e196d60bb27562ef47dbc	{\n  "count": "one",\n  "words": "Priya Castell",\n  "which": "",\n  "thing": "new"\n}
+said	by 2026-11-20
+reply	5abc8878b0d53235c3cd45c3	{\n  "count": "one",\n  "words": "Priya Castell",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: People/Priya Castell.md
 end
 task	add 'should Jonas own the cutover runbook?' to my open questions
@@ -452,8 +487,9 @@ found	Projects/Ledger Migration.md
 found	Decisions/Open questions.md
 found	Projects/Open questions.md
 found	Incidents/2026-09-18 Duplicate payouts.md
-reply	7c98c8c44023d64b2fb73830	{\n  "count": "one",\n  "words": "my open questions",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Decisions/Open questions.md ; Projects/Open questions.md
+said	
+reply	0186e8c4ec5535c0732cab99	{\n  "count": "one",\n  "words": "my open questions",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Decisions/Open questions.md ; Projects/Open questions.md
 end
 task	what time is the onsite with Leo?
 change	false
@@ -463,8 +499,9 @@ found	Hiring/Pipeline.md
 found	Hiring/Tomas Reyes.md
 found	Hiring/Leo Ferraz.md
 found	Incidents/On-call rota.md
-reply	79f339de6f5143c700f77d78	{\n  "count": "one",\n  "words": "the onsite with Leo",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Hiring/Leo Brandt.md
+said	
+reply	e5dc974ef8db35a6d8622ab2	{\n  "count": "one",\n  "words": "the onsite with Leo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Hiring/Leo Brandt.md ; Hiring/Leo Ferraz.md
 end
 task	when's my next on-call week?
 change	false
@@ -474,7 +511,8 @@ found	Hiring/Leo Brandt.md
 found	People/Jonas Weller.md
 found	Admin/Log/2026-11-09.md
 day	week
-reply	952bc867fb34f21591138049	{\n  "count": "one",\n  "words": "my next on-call week",\n  "which": "",\n  "thing": "item"\n}
+said	next
+reply	dd26ee0baee433ebcd70cb15	{\n  "count": "one",\n  "words": "my next on-call week",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Incidents/On-call rota.md
 end
 task	tag both Priyas' notes with #promo-cycle
@@ -484,7 +522,8 @@ found	People/Priya Castell.md
 found	People/Priya Raman.md
 found	Projects/Ledger Migration.md
 found	Projects/Payouts v2.md
+said	
+reply	289c82dd0a7ac5213d687d54	{\n  "count": "several",\n  "words": "Priyas' notes",\n  "which": "",\n  "thing": "note"\n}
 reply	5190d5f75d6d2a7403adcbee	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
-reply	66a1eb6c795cb107d96783cb	{\n  "count": "several",\n  "words": "Priyas' notes",\n  "which": "",\n  "thing": "note"\n}
 decision	SEVERAL by NONE: People/Priya Castell.md ; People/Priya Raman.md
 end

@@ -41,7 +41,8 @@ found	Applications/Application List.md
 found	Financial Aid/Sound Valley Offer.md
 found	Applications/Northbridge Institute of Technology.md
 found	Financial Aid/Budget.md
-reply	551fb2c10459ab3c30cd09a0	{\n  "count": "none",\n  "words": "app fees",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	c5fc4e838210cf40cf1cc1e4	{\n  "count": "none",\n  "words": "app fees",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	how much do I still owe in application fees?
@@ -51,7 +52,8 @@ found	Applications/Application List.md
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Financial Aid/Sound Valley Offer.md
 found	Applications/Checklist.md
-reply	01949c1b6b703fc9c57188cd	{\n  "count": "one",\n  "words": "application fees",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	e9bc91a5ab69ae48068a1437	{\n  "count": "one",\n  "words": "application fees",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Applications/Application List.md
 end
 task	what's my SAT superscore?
@@ -61,7 +63,8 @@ found	Applications/Test Scores.md
 found	Applications/Northbridge Institute of Technology.md
 found	Applications/Checklist.md
 found	Applications/Application List.md
-reply	a9325f7f2ef952e0575d07d7	{\n  "count": "one",\n  "words": "my SAT superscore",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	39a114ddd8d92a9ed55b6b5b	{\n  "count": "one",\n  "words": "my SAT superscore",\n  "which": "",\n  "thing": "item"\n}
 reply	bf6724a4dc8193a2e1f3d66d	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Applications/Test Scores.md
 end
@@ -71,7 +74,8 @@ today	2026-11-11
 found	Applications/Test Scores.md
 found	People/Ruth Abernathy.md
 found	Applications/Northbridge Institute of Technology.md
-reply	78ee8ab462d41e47a8c71fc5	{\n  "count": "one",\n  "words": "my average AP score",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	1c7285a9ad00858f5daf11b9	{\n  "count": "one",\n  "words": "my average AP score",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Applications/Test Scores.md
 end
 task	what would sound valley actually cost me per year after grants and scholarships, not counting loans or work-study?
@@ -81,7 +85,8 @@ found	Financial Aid/Sound Valley Offer.md
 found	Financial Aid/Net Price Estimates.md
 found	Applications/Application List.md
 found	Visits/Budget.md
-reply	778e2e95013ea8131868ed3e	{\n  "count": "one",\n  "words": "sound valley",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	abd5e769d386ed0cbc75e339	{\n  "count": "one",\n  "words": "sound valley",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Financial Aid/Sound Valley Offer.md
 end
 task	which school has the lowest estimated net price?
@@ -92,8 +97,9 @@ found	Applications/Rainier State University.md
 found	Visits/Rainier State Tour.md
 found	People/Grace Lee.md
 found	Applications/Cascade Pacific University.md
-reply	c3c17bfe4060fc7833e51f8b	{\n  "count": "every",\n  "words": "school",\n  "which": "",\n  "thing": "item"\n}
-decision	EVERY by NONE: 
+said	
+reply	a37d32fc7d331d4180604721	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
 end
 task	how many days between when I submitted the FAFSA and when the Sound Valley offer came?
 change	false
@@ -102,7 +108,8 @@ found	Financial Aid/FAFSA and CSS Profile.md
 found	Financial Aid/Sound Valley Offer.md
 found	Essays/Personal Statement.md
 found	Applications/Application List.md
-reply	7702aebfa8134aec0b2e274b	{\n  "count": "several",\n  "words": "the FAFSA and the Sound Valley offer",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	16dc5a2126d2b31c0fe89bbb	{\n  "count": "several",\n  "words": "the FAFSA and the Sound Valley offer",\n  "which": "",\n  "thing": "item"\n}
 reply	8ed1e6a95b5d4195eba035f2	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Financial Aid/FAFSA and CSS Profile.md ; Financial Aid/Sound Valley Offer.md
 end
@@ -113,9 +120,9 @@ found	Scholarships/Washington Futures Scholarship.md
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Applications/Northbridge Institute of Technology.md
 found	Essays/Personal Statement.md
-reply	1fd4b7caa6154aaaa63eab82	{\n  "pick": "not said"\n}
-reply	42d7ed9801e7d42e3ad17b79	{\n  "count": "one",\n  "words": "the washington futures deadline",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+said	until the washington futures deadline
+reply	a693e85c28a1d510e99156e3	{\n  "count": "one",\n  "words": "the washington futures deadline",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Scholarships/Washington Futures Scholarship.md
 end
 task	what's the word limit for the rainier state honors essay?
 change	false
@@ -125,8 +132,9 @@ found	Applications/Rainier State University.md
 found	Scholarships/Washington Futures Scholarship.md
 found	Visits/Rainier State Tour.md
 found	Essays/Personal Statement.md
+said	
+reply	570546cf1a7c470c9afbfcf4	{\n  "count": "one",\n  "words": "the rainier state honors essay",\n  "which": "",\n  "thing": "item"\n}
 reply	a1243dfa97b3f3314ea9f0a7	{\n  "pick": "N1"\n}
-reply	ead3a0b070b54409873bb746	{\n  "count": "one",\n  "words": "the rainier state honors essay",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Applications/Rainier State University.md
 end
 task	what did mr ortiz want from me for his rec letter?
@@ -137,7 +145,8 @@ found	Journal/2026-11-04.md
 found	Journal/2026-10-21.md
 found	Applications/Recommendation Letters.md
 found	Applications/Northbridge Institute of Technology.md
-reply	cfb32691ea1702a7dce55c74	{\n  "count": "one",\n  "words": "mr ortiz",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	3e5fe679e04f9f026a87680e	{\n  "count": "one",\n  "words": "mr ortiz",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Daniel Ortiz.md
 end
 task	how many words is the latest draft of my personal statement?
@@ -148,7 +157,8 @@ found	Essays/Personal Statement.md
 found	Essays/Supplements.md
 found	Essays/Feedback Log.md
 found	People/Ruth Abernathy.md
-reply	568e1a6b5e79459279f7d8f9	{\n  "count": "one",\n  "words": "the latest draft of my personal statement",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	6dc627bfbd525b146917e818	{\n  "count": "one",\n  "words": "the latest draft of my personal statement",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Essays/Personal Statement.md
 end
 task	what's our SAI?
@@ -159,8 +169,9 @@ found	Scholarships/Lakeview PTSA Senior Award.md
 found	Essays/Personal Statement.md
 found	Home.md
 found	Applications/Test Scores.md
+said	
+reply	25eab07e20ab0eecce1c255c	{\n  "count": "one",\n  "words": "our SAI",\n  "which": "",\n  "thing": "item"\n}
 reply	84bfa6855ac4d4f764eca3c0	{"pick": "N1"}
-reply	d06eac1244f946bf19483d8d	{\n  "count": "one",\n  "words": "our SAI",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Financial Aid/FAFSA and CSS Profile.md
 end
 task	who's interviewing me for northbridge?
@@ -171,8 +182,9 @@ found	Journal/2026-11-10.md
 found	Journal/2026-10-21.md
 found	Applications/Northbridge Institute of Technology.md
 found	Essays/Feedback Log.md
-reply	3fb719428c9cc7ced6bcf743	{\n  "count": "one",\n  "words": "northbridge",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	ac9c702dbedffd6b26c3430b	{\n  "pick": "not said"\n}
+reply	da9586154154e91d90953612	{\n  "count": "one",\n  "words": "northbridge",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	how much have the campus visits actually cost so far, not counting refunds?
@@ -181,7 +193,8 @@ today	2026-11-11
 found	Home.md
 found	Visits/Budget.md
 found	Visits/Campus Visits.md
-reply	7294a428b630caf8eac19ddf	{\n  "count": "one",\n  "words": "the campus visits",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	47787a1f279dd9b4780041f5	{\n  "count": "one",\n  "words": "the campus visits",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Visits/Campus Visits.md
 end
 task	which tour did I rate higher, cascade pacific or rainier state?
@@ -192,8 +205,9 @@ found	Applications/Test Scores.md
 found	Essays/Supplements.md
 found	Visits/Cascade Pacific Tour.md
 found	Visits/Rainier State Tour.md
-reply	1d234989f7ac61321e86b488	{\n  "count": "several",\n  "words": "cascade pacific or rainier state",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	cef861d06c055aa07d1a4a2a	{\n  "picks": [\n    "N4",\n    "N5"\n  ]\n}
+reply	e7f2a5f8cee4f50e5af4d5fa	{\n  "count": "several",\n  "words": "cascade pacific or rainier state",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Visits/Cascade Pacific Tour.md ; Visits/Rainier State Tour.md
 end
 task	how much is the greenlake award worth?
@@ -203,7 +217,8 @@ found	Scholarships/Greenlake Civic League Award.md
 found	Scholarships/Checklist.md
 found	Financial Aid/Sound Valley Offer.md
 found	Journal/2026-11-04.md
-reply	a19f1ead0eee76c1d9609f79	{\n  "count": "one",\n  "words": "the greenlake award",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	293f47e824cb2f770f1fc754	{\n  "count": "one",\n  "words": "the greenlake award",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Scholarships/Greenlake Civic League Award.md
 end
 task	what was my PSAT score?
@@ -212,7 +227,8 @@ today	2026-11-11
 found	Applications/Test Scores.md
 found	Applications/Northbridge Institute of Technology.md
 found	Applications/Checklist.md
-reply	da7535936ba12678b595a509	{\n  "count": "one",\n  "words": "my PSAT score",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	959da8b2aea9705a541781b3	{\n  "count": "one",\n  "words": "my PSAT score",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Applications/Test Scores.md
 end
 task	when does cascade pacific release ED decisions?
@@ -222,7 +238,8 @@ found	Applications/Cascade Pacific University.md
 found	People/Grace Lee.md
 found	People/Hannah Lee.md
 found	Applications/Application List.md
-reply	6a520e246420517861b15d2c	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	3753a2215889bea196d891ca	{\n  "count": "none",\n  "words": "cascade pacific",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	what's hannah lee's phone number?
@@ -232,7 +249,8 @@ found	People/Hannah Lee.md
 found	People/Grace Lee.md
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Essays/Feedback Log.md
-reply	ec5b166d1b0f10b405bc6b47	{\n  "count": "one",\n  "words": "hannah lee",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	2f680e5518da61affabc5386	{\n  "count": "one",\n  "words": "hannah lee",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Hannah Lee.md
 end
 task	I just submitted Rainier State, set its status to submitted
@@ -243,9 +261,10 @@ found	Essays/Supplements.md
 found	Applications/Application List.md
 found	People/Grace Lee.md
 found	Essays/Personal Statement.md
+said	
 reply	35bcf46280790dd3a4de3411	{\n  "pick": "N1"\n}
-reply	8f1aa1708c3fcee5694b9908	{\n  "count": "one",\n  "words": "Rainier State",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Applications/Rainier State University.md
+reply	39151135d071ad9cc2e33d4d	{\n  "count": "one",\n  "words": "Rainier State",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Applications/Rainier State University.md { - Fee still unpaid. | - Engineering admits directly into the major, which is a big plus. | - Honors College: separate essay. The prompt and the word limit were explained at the info session; | - Net price estimate is the lowest on my list, see [[Net Price Estimates]]. }
 end
 task	tag the pacific robotics grant #stem
 change	true
@@ -254,7 +273,8 @@ found	Scholarships/Pacific Robotics Grant.md
 found	Scholarships/Checklist.md
 found	Scholarships/Washington Futures Scholarship.md
 found	Visits/Rainier State Tour.md
-reply	4a149f51d49a69b0489d6f6b	{\n  "count": "one",\n  "words": "the pacific robotics grant",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	dfd54ec696a5f2eca68df4c1	{\n  "count": "one",\n  "words": "the pacific robotics grant",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Scholarships/Pacific Robotics Grant.md
 end
 task	add to Dr. Abernathy's note that she prefers printed drafts with wide margins
@@ -264,8 +284,9 @@ found	People/Ruth Abernathy.md
 found	Essays/Personal Statement.md
 found	Essays/Feedback Log.md
 found	Applications/Northbridge Institute of Technology.md
-reply	9c2b53fa42b57c4b92de9530	{\n  "count": "one",\n  "words": "Dr. Abernathy's note",\n  "which": "",\n  "thing": "new"\n}
+said	
 reply	c136cd9575407f96d0c2a0d4	{\n  "pick": "N1"\n}
+reply	d11659f194b97f65b718ce92	{\n  "count": "one",\n  "words": "Dr. Abernathy's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: People/Ruth Abernathy.md
 end
 task	make a new note called Fees Paid listing the application fees I've already paid
@@ -275,8 +296,9 @@ found	People/Hannah Lee.md
 found	Applications/Application List.md
 found	Applications/Checklist.md
 found	Visits/Budget.md
+said	
 reply	6ea7cda7d08234b9156fc9db	{\n  "pick": "N1"\n}
-reply	839c9973ff8229d1688c9852	{\n  "count": "one",\n  "words": "Fees Paid",\n  "which": "",\n  "thing": "note"\n}
+reply	821f463f9659e405e5b0919a	{\n  "count": "one",\n  "words": "Fees Paid",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Applications/Application List.md
 end
 task	move the PTSA senior award note into the financial aid folder
@@ -286,8 +308,9 @@ found	Scholarships/Checklist.md
 found	Scholarships/Lakeview PTSA Senior Award.md
 found	Home.md
 found	Financial Aid/FAFSA and CSS Profile.md
-reply	513d32cb7be20411c36ce264	{\n  "count": "one",\n  "words": "the PTSA senior award note",\n  "which": "",\n  "thing": "note"\n}
+said	
 reply	7c0970ed3781d8d3503e3476	{\n  "pick": "N1"\n}
+reply	c7a23b7d8c70444ad0b55e0b	{\n  "count": "one",\n  "words": "the PTSA senior award note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Scholarships/Lakeview PTSA Senior Award.md
 end
 task	rename Feedback Log to Essay Feedback Log
@@ -297,8 +320,9 @@ found	Essays/Feedback Log.md
 found	Essays/Personal Statement.md
 found	People/Ruth Abernathy.md
 found	Essays/Why Northbridge.md
+said	
 reply	74c9af2000fd4f07efc9d562	{\n  "pick": "N1"\n}
-reply	d13b904d21ee52b0a43e046e	{\n  "count": "one",\n  "words": "Feedback Log",\n  "which": "",\n  "thing": "note"\n}
+reply	a6017ddba6ff998f7a7cac19	{\n  "count": "one",\n  "words": "Feedback Log",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Essays/Feedback Log.md
 end
 task	tag every scholarship whose deadline is still this year with #urgent
@@ -311,7 +335,8 @@ found	Scholarships/Pacific Robotics Grant.md
 found	Scholarships/Lakeview PTSA Senior Award.md
 day	--20
 day	year
-reply	6aca863f9a6daccec08c65be	{\n  "count": "every",\n  "words": "scholarship whose deadline is still this year",\n  "which": "",\n  "thing": "note"\n}
+said	this year
+reply	4dd8cf6c78e638ec1396edf1	{\n  "count": "every",\n  "words": "scholarship whose deadline is still this year",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task 'send thank-you card' to the note of each recommender whose letter is already submitted
@@ -320,7 +345,8 @@ today	2026-11-11
 found	Applications/Recommendation Letters.md
 found	People/Daniel Ortiz.md
 found	People/Grace Lee.md
-reply	5b8e53bb7748539cd8161f5f	{\n  "count": "every",\n  "words": "recommender whose letter is already submitted",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	e8fc844b68725c3029ab75a3	{\n  "count": "every",\n  "words": "recommender whose letter is already submitted",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
 task	drop my rainier state tour rating to 6
@@ -330,9 +356,9 @@ found	Visits/Rainier State Tour.md
 found	Visits/Campus Visits.md
 found	Applications/Rainier State University.md
 found	Essays/Supplements.md
-reply	d45b34cdab57a1e85fec3614	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
-reply	fec2c94a15dd997c9cd572bc	{\n  "count": "one",\n  "words": "my rainier state tour",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Visits/Rainier State Tour.md
+said	
+reply	323823860e59c92a9bb0370f	{\n  "count": "one",\n  "words": "my rainier state tour",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Visits/Rainier State Tour.md { - Huge campus, a lot of walking. The tour was almost two hours. | - The engineering quad is on the far side, next to the agriculture buildings. | - Dorms: the newer ones are suites with four people, the old ones are doubles with a shared bathroom | - Dining hall was better than I expected; there is a late-night place open until 1:00. | - The rec center has a climbing wall and an indoor track. | - Direct admission into the major, no pre-major like at Cascade Pacific. | - Class sizes for intro courses are big (around 200), then drop to 30 or 40 in the major. | - Senior capstone projects are with local companies; one team built an irrigation controller for | - The robotics club is small and mostly juniors. They seemed happy to get new people. | - Co-op is not built in, but there are summer internships. | - The price. It is the lowest estimate on my list by a lot. | - The engineering professors talked to us like future students, not like customers. }
 end
 task	add to my nov 10 journal that i submitted the css profile
 change	true
@@ -340,7 +366,8 @@ today	2026-11-11
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Journal/2026-11-10.md
 day	11-10
-reply	0fe2711f9e2f44a29f8b41ba	{\n  "count": "one",\n  "words": "my nov 10 journal",\n  "which": "",\n  "thing": "new"\n}
+said	nov 10
+reply	16641abafcfc520511987101	{\n  "count": "one",\n  "words": "my nov 10 journal",\n  "which": "",\n  "thing": "new"\n}
 reply	b47b39de98c7a1744a4722fa	{"pick": "N6"}
 decision	ONE by PICK: Journal/2026-11-10.md
 end
@@ -352,8 +379,9 @@ found	Journal/2026-11-08.md
 found	Financial Aid/Sound Valley Offer.md
 found	Applications/Application List.md
 found	Visits/Budget.md
-reply	01338556b36a4e746a3050c9	{\n  "count": "several",\n  "words": "the sound valley offer, rainier state's estimate",\n  "which": "",\n  "thing": "note"\n}
+said	
 reply	67faba6024f6d9ef2d9d9822	{\n  "picks": [\n    "N5",\n    "N4",\n    "N7"\n  ]\n}
+reply	7bec37729833d9138dcb141c	{\n  "count": "several",\n  "words": "the sound valley offer, rainier state's estimate",\n  "which": "",\n  "thing": "note"\n}
 decision	SEVERAL by NONE: Financial Aid/Sound Valley Offer.md ; Financial Aid/Net Price Estimates.md ; Journal/2026-11-08.md
 end
 task	Dr. Abernathy's letter is in, mark it submitted in my rec letters
@@ -363,10 +391,10 @@ found	People/Ruth Abernathy.md
 found	Applications/Recommendation Letters.md
 found	Journal/2026-11-10.md
 found	Applications/Northbridge Institute of Technology.md
+said	
+reply	3ab31f86e1ff83fcf3fc87c3	{\n  "count": "one",\n  "words": "Dr. Abernathy's letter",\n  "which": "",\n  "thing": "item"\n}
 reply	4a9c0d70650ea5f2a6185abf	{\n  "pick": "N2"\n}
-reply	5a1ccc160c481c209ff894dc	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	a3103876c8f592669019633f	{\n  "count": "one",\n  "words": "Dr. Abernathy's letter",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Applications/Recommendation Letters.md { | [[Ruth Abernathy]] | AP English Language teacher | 2026-09-10 | in progress, promised by 2026-11-14 | Northbridge, Cascade Pacific | }
+decision	ONE by PICK: Applications/Recommendation Letters.md { | [[Ruth Abernathy]] | AP English Language teacher | 2026-09-10 | in progress, promised by 2026-11-14 | Northbridge, Cascade Pacific | }
 end
 task	add 'ask Dad to proofread' to my checklist
 change	true
@@ -376,8 +404,9 @@ found	Journal/2026-11-08.md
 found	Visits/Rainier State Tour.md
 found	Home.md
 found	Scholarships/Checklist.md
-reply	8b1c649469ae80697511d6df	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Applications/Checklist.md ; Scholarships/Checklist.md
+said	
+reply	f2f59d32ef7f7387b5b91442	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Applications/Checklist.md ; Scholarships/Checklist.md
 end
 task	add a $60 line for train tickets to my budget
 change	true
@@ -385,8 +414,9 @@ today	2026-11-11
 found	Financial Aid/Budget.md
 found	Visits/Budget.md
 found	Applications/Application List.md
-reply	5b7bd995451894e9c64c4337	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Financial Aid/Budget.md ; Visits/Budget.md
+said	
+reply	ac730277d7bc84ac994fba3a	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Financial Aid/Budget.md ; Visits/Budget.md
 end
 task	delete the parking line from my budget
 change	true
@@ -396,8 +426,9 @@ found	Visits/Budget.md
 found	Home.md
 found	Essays/Feedback Log.md
 found	Essays/Personal Statement.md
-reply	c0be75ffb10173fe066fced0	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Financial Aid/Budget.md ; Visits/Budget.md
+said	
+reply	695235add5eedee336880697	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Financial Aid/Budget.md ; Visits/Budget.md
 end
 task	move my meeting with Ms. Lee to 15:00
 change	true
@@ -407,9 +438,9 @@ found	People/Hannah Lee.md
 found	Journal/2026-10-21.md
 found	Applications/Interviews.md
 found	Essays/Personal Statement.md
-reply	4adf3edda4cc179ba8dae52c	{\n  "count": "one",\n  "words": "my meeting with Ms. Lee",\n  "which": "",\n  "thing": "item"\n}
-reply	78f6cc08acce83f4174f399e	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
-decision	ONE by ENTRY: People/Grace Lee.md { - **Next: 2026-11-13, 10:15** — midyear report plan and a check of the Rainier State honors essay. }
+said	15:00
+reply	ea4efd68d3e135d12a4cda87	{\n  "count": "one",\n  "words": "my meeting with Ms. Lee",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: People/Grace Lee.md ; People/Hannah Lee.md
 end
 task	add to Ms. Lee's note that she's out sick next week
 change	true
@@ -420,8 +451,9 @@ found	People/Hannah Lee.md
 found	Journal/2026-11-08.md
 found	Applications/Recommendation Letters.md
 day	+1week
-reply	d51175a91ab076203ed6d241	{\n  "count": "one",\n  "words": "Ms. Lee's note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: People/Grace Lee.md ; People/Hannah Lee.md
+said	next week
+reply	33239f947238e49e7b3dc870	{\n  "count": "one",\n  "words": "Ms. Lee's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: People/Grace Lee.md ; People/Hannah Lee.md
 end
 task	push the interview to 17:00
 change	true
@@ -431,9 +463,9 @@ found	Applications/Interviews.md
 found	Applications/Northbridge Institute of Technology.md
 found	Visits/Rainier State Tour.md
 found	Journal/2026-10-21.md
-reply	a3b092755997ece5193a364f	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	be992bf98d0724346a9c7616	{\n  "count": "one",\n  "words": "the interview",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Applications/Interviews.md { - **Northbridge Institute of Technology** — 2026-11-14, 16:00, alumni interview at Ravenna Commons café. | - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. | - **Harbor Bay College** — 2026-12-03, 15:00, phone call with a student ambassador. }
+said	17:00
+reply	b23674166e453f8e9fd369c1	{\n  "count": "one",\n  "words": "the interview",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Applications/Interviews.md { - **Northbridge Institute of Technology** — 2026-11-14, 16:00, alumni interview at Ravenna Commons café. | - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. | - **Harbor Bay College** — 2026-12-03, 15:00, phone call with a student ambassador. | - Practice the "tell me about yourself" answer with [[Hannah Lee]]. | - Bring the robotics build log on the tablet, not the paper copy. | - Questions to ask: co-op programs, first-year housing, maker space hours. }
 end
 task	change the campus visit time to 10:00
 change	true
@@ -441,9 +473,9 @@ today	2026-11-11
 found	Visits/Campus Visits.md
 found	Visits/Cascade Pacific Tour.md
 found	Visits/Rainier State Tour.md
-reply	44332eaf7df12bf98a4bb34d	{\n  "count": "one",\n  "words": "the campus visit",\n  "which": "",\n  "thing": "item"\n}
-reply	8c728e10388dbf33d675da76	{\n  "E1": "no",\n  "E2": "yes"\n}
-decision	ONE by ENTRY: Visits/Campus Visits.md { - 2026-12-02, 11:00 — Olympic Coast University campus tour and engineering lab. | - 2026-11-21, 16:00 — Evergreen Ridge College overnight visit, hosted by a current student. }
+said	10:00
+reply	a5bb0b91e4f8a339a191ef63	{\n  "count": "one",\n  "words": "the campus visit",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Visits/Campus Visits.md { | 2026-07-18 | Northbridge Institute of Technology | — | virtual tour only | | | 2026-08-05 | Cascade Pacific University | see [[Cascade Pacific Tour]] | drove down with Dad | | | 2026-09-19 | Sound Valley University | 8/10 | ferry ride, small classes | | | 2026-10-12 | Rainier State University | see [[Rainier State Tour]] | bus, stayed one night | | - 2026-11-21, 16:00 — Evergreen Ridge College overnight visit, hosted by a current student. | - 2026-12-02, 11:00 — Olympic Coast University campus tour and engineering lab. | - 2026-12-05, 09:30 — Sound Valley University admitted students day. }
 end
 task	mark the why-us supplement as second draft
 change	true
@@ -451,7 +483,8 @@ today	2026-11-11
 found	Essays/Supplements.md
 found	Applications/Northbridge Institute of Technology.md
 found	Essays/Feedback Log.md
-reply	346e4acccb9fafe3d27645f7	{\n  "count": "one",\n  "words": "the why-us supplement",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	f5a3debd23f4cf9654553b8f	{\n  "count": "one",\n  "words": "the why-us supplement",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Essays/Supplements.md
 end
 task	add 'request final transcript' to my applications checklist
@@ -461,8 +494,9 @@ found	Applications/Checklist.md
 found	Scholarships/Checklist.md
 found	Home.md
 found	Applications/Application List.md
+said	
+reply	52e6a4f0e47267431aee91df	{\n  "count": "one",\n  "words": "my applications checklist",\n  "which": "",\n  "thing": "new"\n}
 reply	beb193c256b13c859b10f566	{\n  "pick": "N3"\n}
-reply	cc3bb60559c4da840bfe1d3d	{\n  "count": "one",\n  "words": "my applications checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Applications/Checklist.md
 end
 task	move the olympic coast interview to 19:00
@@ -473,9 +507,9 @@ found	People/Hannah Lee.md
 found	Visits/Campus Visits.md
 found	Scholarships/Washington Futures Scholarship.md
 found	Applications/Test Scores.md
-reply	6e86f8d066d9a045319b2a58	{\n  "E1": "no",\n  "E2": "yes"\n}
-reply	fdf2ce915e6db3a712fc0ec5	{\n  "count": "one",\n  "words": "the olympic coast interview",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Applications/Interviews.md { - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. }
+said	19:00
+reply	d903416dd729e50bf04c4849	{\n  "count": "one",\n  "words": "the olympic coast interview",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Applications/Interviews.md { - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. }
 end
 task	how much is parking in both my budgets together?
 change	false
@@ -484,8 +518,9 @@ found	Financial Aid/Budget.md
 found	Visits/Budget.md
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Applications/Northbridge Institute of Technology.md
+said	
 reply	17aec272377cc66a2b40305e	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
-reply	593281668b23c268ccf78fbf	{\n  "count": "several",\n  "words": "both my budgets",\n  "which": "",\n  "thing": "item"\n}
+reply	4fd9329f6816f3f96ce53223	{\n  "count": "several",\n  "words": "both my budgets",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Financial Aid/Budget.md ; Visits/Budget.md
 end
 task	move my session with hannah lee to 18:00
@@ -496,9 +531,9 @@ found	People/Hannah Lee.md
 found	Journal/2026-11-04.md
 found	Applications/Interviews.md
 found	Essays/Personal Statement.md
-reply	23afb492c9a1db46df714f69	{\n  "count": "one",\n  "words": "my session with hannah lee",\n  "which": "",\n  "thing": "item"\n}
-reply	d5e613454174dab513f6fbb4	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+said	18:00
+reply	a26af1bf3d003c7521b7aa4c	{\n  "count": "one",\n  "words": "my session with hannah lee",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Hannah Lee.md { - 2026-06-24 — #1 school list | - 2026-07-20 — #2 personal statement topic | - 2026-08-12 — #3 activities list | - 2026-09-16 — #4 ED or not | - 2026-10-15 — #5 Why Northbridge | - 2026-10-27 — #6 interview practice | - 2026-11-04 — #7 Harbor Bay community essay | - **Next: 2026-11-16, 17:00** — #8 Why Olympic Coast and Why Evergreen Ridge outlines (Zoom) | - On early decision: ED at Cascade Pacific is a real boost, their ED admit rate was 41% against 23% | - Treat Northbridge as a reach and keep the regular list strong. }
 end
 task	what did ms lee, my counselor at lakeview, say about ED?
 change	false
@@ -508,6 +543,7 @@ found	Home.md
 found	Essays/Personal Statement.md
 found	People/Hannah Lee.md
 found	Journal/2026-10-21.md
-reply	b6a7540449a3fea982c35a6e	{\n  "count": "one",\n  "words": "ms lee",\n  "which": "my counselor at lakeview",\n  "thing": "item"\n}
+said	
+reply	edac73dd3d985c7a786ff1db	{\n  "count": "one",\n  "words": "ms lee",\n  "which": "my counselor at lakeview",\n  "thing": "item"\n}
 decision	ONE by NAMES: Scholarships/Lakeview PTSA Senior Award.md
 end

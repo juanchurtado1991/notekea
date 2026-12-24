@@ -38,7 +38,8 @@ today	2026-11-11
 found	Business/Mossback Revenue.md
 found	Home.md
 found	Journal/2026-11-10.md
-reply	06f92b3fb3025dddeab12566	{\n  "count": "every",\n  "words": "all the stores",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	2fb3fe041beaf6c9dcbb3aca	{\n  "count": "every",\n  "words": "all the stores",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	which month was mossback's best, all stores together?
@@ -48,7 +49,8 @@ found	Business/Mossback Revenue.md
 found	Journal/2026-11-10.md
 found	Marketing/Newsletter.md
 found	Business/Meetings.md
-reply	10b93eca4f7c0d006c3a2dd0	{\n  "count": "several",\n  "words": "all stores",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	21644ef5a919bcf9ab5872e3	{\n  "count": "several",\n  "words": "all stores",\n  "which": "",\n  "thing": "item"\n}
 reply	d7ab73b007c93ce740663146	{"picks": ["N1"]}
 decision	SEVERAL by NONE: Business/Mossback Revenue.md
 end
@@ -58,7 +60,8 @@ today	2026-11-11
 found	Contracts/Sam Okafor Contract.md
 found	People/Sam Okafor.md
 found	Journal/2026-11-03.md
-reply	cedc7c4ce6a95a7b6412ddc7	{\n  "count": "one",\n  "words": "sam okafor",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	3ebadaa6c26d754e12d404ef	{\n  "count": "one",\n  "words": "sam okafor",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Sam Okafor.md
 end
 task	what do all my hardware orders add up to, leaving out the refunded one?
@@ -68,7 +71,8 @@ found	Business/Hardware Orders.md
 found	Home.md
 found	Business/Mossback Revenue.md
 found	Contracts/Lou Bastien Contract.md
-reply	0bc9b4edb7ab15ef9ba1482c	{\n  "count": "every",\n  "words": "hardware orders",\n  "which": "leaving out the refunded one",\n  "thing": "item"\n}
+said	
+reply	b9b6a63855006fa52b3d0324	{\n  "count": "every",\n  "words": "hardware orders",\n  "which": "leaving out the refunded one",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how many days until the bank meeting?
@@ -79,7 +83,8 @@ found	Contracts/Sam Okafor Contract.md
 found	Business/Mossback Revenue.md
 found	People/Sam Okafor.md
 found	Journal/2026-11-06.md
-reply	f7ae08014045b9e036f26f7d	{\n  "count": "one",\n  "words": "the bank meeting",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	6c1cf5b6490cb86712124067	{\n  "count": "one",\n  "words": "the bank meeting",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Business/Meetings.md
 end
 task	how long did the fishing softlock take to fix?
@@ -88,7 +93,8 @@ today	2026-11-11
 found	Game/Bug Tracker.md
 found	Playtests/Playtest 2026-10-05.md
 found	Game/Feature Backlog.md
-reply	585a190d6a86005990cef08f	{\n  "count": "one",\n  "words": "the fishing softlock",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	3c7a9e23e9d577d26f2093c8	{\n  "count": "one",\n  "words": "the fishing softlock",\n  "which": "",\n  "thing": "item"\n}
 reply	65c85ba5dc88a16d4b67025a	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Game/Bug Tracker.md
 end
@@ -100,7 +106,8 @@ found	Business/Store Page Launch Checklist.md
 found	Playtests/Playtest 2026-10-26.md
 found	Journal/2026-11-09.md
 found	Marketing/Ideas.md
-reply	9ab5e40ef8cba046181eaf1d	{\n  "count": "one",\n  "words": "the festival deadline",\n  "which": "",\n  "thing": "item"\n}
+said	before the festival deadline
+reply	415c529f2e1214efc421d2d0	{\n  "count": "one",\n  "words": "the festival deadline",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Business/Festival Submission.md
 end
 task	did i pay the festival fee yet?
@@ -111,7 +118,8 @@ found	Game/Budget.md
 found	Business/Festival Submission.md
 found	Contracts/Priya Nair Contract.md
 found	People/Priya Nair.md
-reply	527a3bc678ea79b7d3e1c74e	{\n  "count": "one",\n  "words": "the festival fee",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	be19261d449a7347d4a8fa83	{\n  "count": "one",\n  "words": "the festival fee",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Business/Festival Submission.md
 end
 task	which tester found the save bug?
@@ -122,9 +130,9 @@ found	Game/Bug Tracker.md
 found	Playtests/Playtest 2026-09-14.md
 found	Business/Festival Submission.md
 found	Playtests/Playtest 2026-10-05.md
-reply	8f754700b648289e818d1ce2	{\n  "pick": "N3"\n}
-reply	ce52da56ba9677bc00082495	{\n  "count": "one",\n  "words": "tester",\n  "which": "found the save bug",\n  "thing": "item"\n}
-decision	ONE by PICK: Playtests/Playtest 2026-09-14.md
+said	
+reply	cca5b274c281218bb2856681	{\n  "count": "none",\n  "words": "the save bug",\n  "which": "",\n  "thing": "item"\n}
+decision	NONE by NONE: 
 end
 task	how much hp does the drowned keeper have?
 change	false
@@ -132,7 +140,8 @@ today	2026-11-11
 found	Game/Design Document.md
 found	Game/Feature Backlog.md
 found	Contracts/Sam Okafor Contract.md
-reply	7024f6bcd2bebe25cf5d681b	{\n  "count": "none",\n  "words": "the drowned keeper",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	9390543015cbb155b10d9f7a	{\n  "count": "none",\n  "words": "the drowned keeper",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	what's tidewell's internal resolution again
@@ -142,7 +151,8 @@ found	Game/Design Document.md
 found	Game/Budget.md
 found	Journal/2026-11-06.md
 found	Journal/2026-11-10.md
-reply	33f27469f7c29c30ad8dcc97	{\n  "count": "one",\n  "words": "tidewell's internal resolution",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	7da4dbb1f0dd29d69dc4a8a3	{\n  "count": "one",\n  "words": "tidewell's internal resolution",\n  "which": "",\n  "thing": "item"\n}
 reply	f7a39e7fd2938c9488e717da	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -153,7 +163,8 @@ found	Playtests/Playtest 2026-10-05.md
 found	Playtests/Playtest 2026-09-14.md
 found	Playtests/Playtest 2026-10-26.md
 found	Marketing/Newsletter.md
-reply	09675d72162e44bed708ecc1	{\n  "count": "every",\n  "words": "my playtests",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	5d0cb5c5cb20ad7842c9bbf5	{\n  "count": "every",\n  "words": "my playtests",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	which critical bugs are still open?
@@ -162,7 +173,8 @@ today	2026-11-11
 found	Game/Bug Tracker.md
 found	Business/Festival Submission.md
 found	Playtests/Playtest 2026-10-05.md
-reply	7d60fd01c794b80b317a796b	{\n  "count": "every",\n  "words": "critical bugs",\n  "which": "still open",\n  "thing": "item"\n}
+said	
+reply	1de86801e6692b9332d0be05	{\n  "count": "every",\n  "words": "critical bugs",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how many copies of mossback did i sell on the eshop in may?
@@ -171,7 +183,8 @@ today	2026-11-11
 found	Business/Mossback Revenue.md
 found	Home.md
 day	--05
-reply	cd70ced9ffe9345413ef0bac	{\n  "count": "one",\n  "words": "mossback",\n  "which": "on the eshop in may",\n  "thing": "item"\n}
+said	in may
+reply	c1a8806e4345d15ecf263db1	{\n  "count": "one",\n  "words": "mossback",\n  "which": "on the eshop in may",\n  "thing": "item"\n}
 decision	ONE by NAMES: Business/Mossback Revenue.md
 end
 task	what's priya's hourly rate?
@@ -181,7 +194,8 @@ found	People/Priya Nair.md
 found	Contracts/Priya Nair Contract.md
 found	Contracts/Sam Okafor Contract.md
 found	Game/Design Document.md
-reply	15eb4cc4f6291f70309baf41	{\n  "count": "one",\n  "words": "priya",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	24925295a0c226a46272f046	{\n  "count": "one",\n  "words": "priya",\n  "which": "",\n  "thing": "item"\n}
 reply	b0d722b1e2dd4e8dded83247	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -193,8 +207,9 @@ found	Business/Meetings.md
 found	Game/Design Document.md
 found	People/Sam Okafor.md
 found	People/Theo Marchand.md
+said	
 reply	0600687e6e12c7e3f58cc8c6	{\n  "pick": "not said"\n}
-reply	d4fb7a79cf2ad1777c3cc66d	{\n  "count": "one",\n  "words": "brightkite",\n  "which": "",\n  "thing": "item"\n}
+reply	1fc10eba72e06cc4eb504473	{\n  "count": "one",\n  "words": "brightkite",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	add 'translate the store description to French' to the store page checklist
@@ -204,7 +219,8 @@ found	Business/Store Page Launch Checklist.md
 found	Home.md
 found	Game/Feature Backlog.md
 found	Game/Bug Tracker.md
-reply	0ba800b9e4eed18c7f1b0f56	{\n  "count": "one",\n  "words": "the store page checklist",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	168c29a9f000272346c60d03	{\n  "count": "one",\n  "words": "the store page checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Business/Store Page Launch Checklist.md
 end
 task	set the design doc's status to review
@@ -214,8 +230,9 @@ found	Game/Design Document.md
 found	Contracts/Lou Bastien Contract.md
 found	Contracts/Priya Nair Contract.md
 found	Business/Store Page Launch Checklist.md
-reply	9a0c990de7475d9dc427bb99	{\n  "count": "one",\n  "words": "the design doc",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Game/Design Document.md
+said	
+reply	fe4df835dbd7fec9c499b092	{\n  "count": "one",\n  "words": "the design doc",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Game/Design Document.md { - **Odile** — the player. Quiet, stubborn, carries the lantern. | - **Old Corentin** — the missing keeper. Appears in letters and in the last region. | - **Marguerite** — runs the harbour shop, gives the upgrades. | - **The twins (Anouk and Basile)** — kids who follow Odile around and leave hints. | - **The Drowned Keeper** — the final boss, what is left of the bargain. | 1. Day: explore a region, talk to villagers, gather driftwood and oil. | 2. Dusk: a bell rings; the tide timer starts. | 3. Night: the tide rises. Reach the region's lighthouse, solve its light puzzle, and relight it. | 4. Morning: the region is safe; spend oil and driftwood at Marguerite's shop. | | 1 | Forest | Forest | basics, lantern, first tide | | | 2 | Harbour | Harbour | boats as moving platforms | | - Co-op mode — cut on 2026-07-08, too much work for one person. }
 end
 task	tag theo's note with #playtester
 change	true
@@ -225,9 +242,9 @@ found	Playtests/Playtest 2026-09-14.md
 found	People/Theo Marchand.md
 found	Game/Bug Tracker.md
 found	Playtests/Playtest 2026-10-26.md
-reply	720690594e89cfa3c5a11681	{\n  "pick": "N1"\n}
-reply	83e8fcb25e6841f3b9d2a096	{\n  "count": "one",\n  "words": "theo's note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: People/Theo Marchand.md
+said	
+reply	5280566616d813453c2fedaf	{\n  "count": "one",\n  "words": "theo's note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: People/Theo Marchand.md
 end
 task	add a line to the festival submission note: trailer exported on 2026-11-11
 change	true
@@ -237,9 +254,9 @@ found	People/Sam Delisle.md
 found	Game/Bug Tracker.md
 found	Journal/2026-11-09.md
 day	2026-11-11
-reply	3c76dda9ee962772ed58ef6f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
-reply	72a3791347813850e4b4c626	{\n  "count": "one",\n  "words": "the festival submission note",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Business/Festival Submission.md { - [ ] Trailer under 90 seconds }
+said	2026-11-11
+reply	75d770edd78d436cee5ef31e	{\n  "count": "one",\n  "words": "the festival submission note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Business/Festival Submission.md
 end
 task	make a note called Unpaid Invoices listing every invoice i haven't paid yet
 change	true
@@ -249,7 +266,8 @@ found	Contracts/Sam Okafor Contract.md
 found	Contracts/Sam Delisle Contract.md
 found	Game/Budget.md
 found	People/Sam Okafor.md
-reply	ceb5ca2d6620818d40f02b96	{\n  "count": "every",\n  "words": "invoice i haven't paid yet",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	da34a65dad60373f58c72189	{\n  "count": "every",\n  "words": "invoice i haven't paid yet",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	move hana's note into the Business folder
@@ -260,9 +278,9 @@ found	People/Hana Brodeur.md
 found	Game/Budget.md
 found	Business/Meetings.md
 found	Business/Budget.md
-reply	1051a49d59347b8675de6667	{\n  "pick": "N7"\n}
-reply	270a984255e66d32fdafcb69	{\n  "count": "one",\n  "words": "hana's note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: People/Hana Brodeur.md
+said	
+reply	b83ff0f708f8e23e12edea98	{\n  "count": "one",\n  "words": "hana's note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: People/Hana Brodeur.md
 end
 task	rename Mossback Revenue to Mossback Revenue 2026
 change	true
@@ -270,8 +288,9 @@ today	2026-11-11
 found	Business/Mossback Revenue.md
 found	Home.md
 found	Journal/2026-11-10.md
-reply	57ad9b76d28d14887dba2107	{\n  "count": "one",\n  "words": "Mossback Revenue",\n  "which": "",\n  "thing": "note"\n}
+said	
 reply	cb84683becd3f7239c72f564	{\n  "pick": "N1"\n}
+reply	e562893b76b2b45dd34a42c7	{\n  "count": "one",\n  "words": "Mossback Revenue",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Business/Mossback Revenue.md
 end
 task	change B-05 severity to high
@@ -280,7 +299,8 @@ today	2026-11-11
 found	Game/Bug Tracker.md
 found	Playtests/Playtest 2026-10-05.md
 found	Game/Feature Backlog.md
-reply	28dd86331324e90728cea43a	{\n  "count": "one",\n  "words": "B-05",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	9811113093ef6592756a0e12	{\n  "count": "one",\n  "words": "B-05",\n  "which": "",\n  "thing": "item"\n}
 reply	dec6ebe638ce1d2c172a3c00	{"pick": "not said"}
 decision	ONE by PICK: 
 end
@@ -292,7 +312,8 @@ found	Contracts/Sam Okafor Contract.md
 found	Contracts/Priya Nair Contract.md
 found	Contracts/Lou Bastien Contract.md
 found	People/Sam Okafor.md
-reply	34bd60f3ee62b14b16226b95	{\n  "count": "every",\n  "words": "contract that still has an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	33df0e2831bd70c9cb6c5c32	{\n  "count": "every",\n  "words": "contract that still has an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to the backlog for each open critical bug, with the bug id
@@ -301,7 +322,8 @@ today	2026-11-11
 found	Game/Bug Tracker.md
 found	Game/Design Document.md
 found	Business/Festival Submission.md
-reply	514076d936e6a3d276ca746d	{\n  "count": "every",\n  "words": "open critical bug",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	19d2d3275046e5d2728b1a0a	{\n  "count": "every",\n  "words": "open critical bug",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
 task	set the festival submission status to submitted
@@ -311,9 +333,9 @@ found	Business/Festival Submission.md
 found	Home.md
 found	Journal/2026-11-09.md
 found	Marketing/Trailer Plan.md
-reply	2c55cdc37dc6345dd6d78965	{\n  "count": "one",\n  "words": "the festival submission",\n  "which": "",\n  "thing": "item"\n}
-reply	a342d1f55092fc7af24e4f68	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Business/Festival Submission.md { - Submission deadline: 2026-12-04, 23:59 Eastern | - Fee: 85 CAD, or 60 CAD early bird until 2026-11-15 }
+said	
+reply	86992340bb1a0a898733f204	{\n  "count": "one",\n  "words": "the festival submission",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Business/Festival Submission.md { - Submission deadline: 2026-12-04, 23:59 Eastern | - Fee: 85 CAD, or 60 CAD early bird until 2026-11-15 | - Category: "Upcoming — first showing" | - [ ] Playable build, 15 to 20 minutes | - [ ] Trailer under 90 seconds | - [ ] Five screenshots | - [ ] Press kit link | - [ ] One paragraph about the studio }
 end
 task	add a task to my meetings note: bring the october receipts to the accountant
 change	true
@@ -322,7 +344,8 @@ found	People/Hana Brodeur.md
 found	Business/Meetings.md
 found	Home.md
 day	--10
-reply	a38786d5a6acfc53aacff69c	{\n  "count": "one",\n  "words": "my meetings note",\n  "which": "",\n  "thing": "new"\n}
+said	october
+reply	5dc4cc3dc86f8876182b0f70	{\n  "count": "one",\n  "words": "my meetings note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Business/Meetings.md
 end
 task	mark sam's last invoice as paid
@@ -333,10 +356,10 @@ found	Contracts/Sam Okafor Contract.md
 found	People/Sam Okafor.md
 found	Contracts/Lou Bastien Contract.md
 found	Contracts/Priya Nair Contract.md
-reply	b93d9d8b2aec39a4a91d7fc2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
-reply	d01f057c9a63c433bb3071f4	{\n  "count": "one",\n  "words": "sam's last invoice",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	d69c7edd552d6c87f318a240	{\n  "pick": "N3"\n}
-decision	ONE by ENTRY: People/Sam Okafor.md { - 2026-11-04 — sent the enemy batch, invoice SO-04. | - Bills by the hour, invoices at the end of each batch }
+reply	fa721e804693a12f47300cf9	{\n  "count": "one",\n  "words": "sam's last invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: People/Sam Okafor.md { - Bills by the hour, invoices at the end of each batch | - 2026-11-04 — sent the enemy batch, invoice SO-04. }
 end
 task	add a task to send sam the new palette
 change	true
@@ -346,8 +369,9 @@ found	Journal/2026-11-09.md
 found	People/Sam Okafor.md
 found	Contracts/Sam Okafor Contract.md
 found	Game/Feature Backlog.md
+said	
 reply	48d94b7f2bea7fb31c3e2023	{\n  "pick": "N1"\n}
-reply	563c3ad26a55bd3b85413bfe	{\n  "count": "one",\n  "words": "the new palette",\n  "which": "",\n  "thing": "new"\n}
+reply	571ebb565cee672dbcdb996e	{\n  "count": "one",\n  "words": "the new palette",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Game/Art Style.md
 end
 task	push sam's contract end date to 2027-03-31
@@ -357,8 +381,9 @@ found	Contracts/Sam Delisle Contract.md
 found	Contracts/Sam Okafor Contract.md
 found	People/Sam Okafor.md
 day	2027-03-31
-reply	8cb7c7a82bd2d4fc8579df5f	{\n  "count": "one",\n  "words": "sam's contract",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Contracts/Lou Bastien Contract.md ; Contracts/Priya Nair Contract.md ; Contracts/Sam Delisle Contract.md ; Contracts/Sam Okafor Contract.md
+said	2027-03-31
+reply	8e3c9432827c10ed66abb4fe	{\n  "count": "one",\n  "words": "sam's contract",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Contracts/Lou Bastien Contract.md ; Contracts/Priya Nair Contract.md ; Contracts/Sam Delisle Contract.md ; Contracts/Sam Okafor Contract.md
 end
 task	add the tag #finance to my budget note
 change	true
@@ -366,8 +391,9 @@ today	2026-11-11
 found	Game/Budget.md
 found	Business/Budget.md
 found	Home.md
-reply	90e85bcec2c379bbdb1b2955	{\n  "count": "one",\n  "words": "my budget note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Business/Budget.md ; Game/Budget.md
+said	
+reply	99fe840587f679498eadf9b0	{\n  "count": "one",\n  "words": "my budget note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NONE: Business/Budget.md ; Game/Budget.md
 end
 task	rename my ideas note to Brainstorm
 change	true
@@ -376,9 +402,9 @@ found	Game/Feature Backlog.md
 found	Game/Ideas.md
 found	Home.md
 found	Game/Design Document.md
-reply	1d662379eaf6b62b8e44b6e5	{\n  "pick": "N1"\n}
-reply	c6adddaa5ea3934defc92f87	{\n  "count": "one",\n  "words": "my ideas note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Game/Ideas.md ; Marketing/Ideas.md
+said	
+reply	052a0fb884c3c0955d7bb4e4	{\n  "count": "one",\n  "words": "my ideas note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NONE: Game/Ideas.md ; Marketing/Ideas.md
 end
 task	move the appointment to friday at 2pm
 change	true
@@ -388,10 +414,10 @@ found	Game/Design Document.md
 found	Game/Feature Backlog.md
 found	Playtests/Playtest 2026-10-05.md
 day	fri
+said	friday at 2pm
 reply	23cbe713fe2ea53dee32ab61	{"pick": "N1"}
-reply	50e1d688cd910f7890e1a6f2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-reply	c5603a1cbbeea59cc2eb3f5f	{\n  "count": "one",\n  "words": "the appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Business/Meetings.md { - **2026-11-19, 10:00** — [[Hana Brodeur]], accountant. Quarterly tax installment review, at her office. | - **2026-11-24, 15:30** — Brightkite Publishing, video call with Mireille from their scouting team. They saw the | - **2026-12-02, 09:15** — Bank, small business advisor. Line of credit for the launch months. | - 2026-10-15, 14:00 — Hana Brodeur, Q3 review. Everything fine, keep the receipts monthly. }
+reply	6a05935e00153c9095b535d3	{\n  "count": "one",\n  "words": "the appointment",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Business/Meetings.md { - **2026-11-19, 10:00** — [[Hana Brodeur]], accountant. Quarterly tax installment review, at her office. | - **2026-11-24, 15:30** — Brightkite Publishing, video call with Mireille from their scouting team. They saw the | - **2026-12-02, 09:15** — Bank, small business advisor. Line of credit for the launch months. | - 2026-10-15, 14:00 — Hana Brodeur, Q3 review. Everything fine, keep the receipts monthly. }
 end
 task	cancel the pending order
 change	true
@@ -401,9 +427,9 @@ found	Game/Design Document.md
 found	Playtests/Playtest 2026-09-14.md
 found	Game/Feature Backlog.md
 found	Game/Bug Tracker.md
-reply	132612a2483c9d4edeb8be51	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes"\n}
-reply	e56cfeb7433728f8f72059e3	{\n  "count": "one",\n  "words": "the pending order",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Business/Hardware Orders.md { | HW-103 | 27-inch monitor | 2026-10-20 | 329.99 | pending | | | HW-104 | Capture card | 2026-10-28 | 179.50 | pending | | | HW-105 | Replacement pen display | 2026-11-05 | 699.00 | pending | }
+said	
+reply	b4655e488d2dfbcebad4d464	{\n  "count": "one",\n  "words": "the pending order",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Business/Hardware Orders.md { | HW-103 | 27-inch monitor | 2026-10-20 | 329.99 | pending | | | HW-104 | Capture card | 2026-10-28 | 179.50 | pending | | | HW-105 | Replacement pen display | 2026-11-05 | 699.00 | pending | }
 end
 task	tag the playtest note #archived
 change	true
@@ -412,9 +438,9 @@ found	Playtests/Playtest 2026-09-14.md
 found	Playtests/Playtest 2026-10-05.md
 found	Playtests/Playtest 2026-10-26.md
 found	Game/Bug Tracker.md
-reply	1984f363b6cc415bc8cb94c9	{\n  "pick": "not said"\n}
-reply	9015f8e01ad46195e6c1959a	{\n  "count": "one",\n  "words": "the playtest note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: 
+said	
+reply	cfb0009e0667866aa5ed7722	{\n  "count": "one",\n  "words": "the playtest note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NONE: Playtests/Playtest 2026-09-14.md ; Playtests/Playtest 2026-10-05.md ; Playtests/Playtest 2026-10-26.md
 end
 task	mark the critical bug as fixed
 change	true
@@ -422,10 +448,10 @@ today	2026-11-11
 found	Game/Bug Tracker.md
 found	Business/Festival Submission.md
 found	Game/Feature Backlog.md
+said	
 reply	40349794027662e9925aac97	{\n  "pick": "N1"\n}
-reply	55bd88d98accc96ec62dfb4a	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "yes"\n}
-reply	bb14c3a2b6efb5ea83b8028c	{\n  "count": "one",\n  "words": "the critical bug",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Game/Bug Tracker.md { | B-03 | Save file corrupts when quitting during an autosave | critical | open | 2026-09-14 | | | | B-09 | Boss phase 2 skips if hit during the transition | critical | open | 2026-11-08 | | }
+reply	f512c429f285087bc66e7a72	{\n  "count": "one",\n  "words": "the critical bug",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Game/Bug Tracker.md { | B-03 | Save file corrupts when quitting during an autosave | critical | open | 2026-09-14 | | | | B-06 | Fishing minigame softlock when the line snaps | critical | fixed | 2026-10-05 | 2026-10-21 | | | B-09 | Boss phase 2 skips if hit during the transition | critical | open | 2026-11-08 | | }
 end
 task	how much do i still owe the sam who does the character sprites?
 change	false
@@ -434,8 +460,9 @@ found	People/Sam Okafor.md
 found	Home.md
 found	Contracts/Sam Okafor Contract.md
 found	Game/Art Style.md
-reply	03101f1c9b9566a1ef2828ea	{\n  "count": "one",\n  "words": "the sam",\n  "which": "who does the character sprites",\n  "thing": "item"\n}
+said	
 reply	305e9efe1af9a63dbfb25629	{\n  "pick": "N3"\n}
+reply	9d91d5ff67d5bfb8efe3fbf4	{\n  "count": "one",\n  "words": "the sam",\n  "which": "who does the character sprites",\n  "thing": "item"\n}
 decision	ONE by PICK: Contracts/Sam Okafor Contract.md
 end
 task	mark sam delisle's lighthouse invoice as paid
@@ -446,9 +473,9 @@ found	Journal/2026-11-09.md
 found	Contracts/Sam Okafor Contract.md
 found	People/Sam Delisle.md
 found	People/Sam Okafor.md
-reply	140af90281c8431a58e057da	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
-reply	8a359c9abf1c015f3ddf8b82	{\n  "count": "one",\n  "words": "sam delisle's lighthouse invoice",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: People/Sam Delisle.md { - 2026-11-02 — Lighthouse tileset delivered. }
+said	
+reply	5d9e374c1da0f78eb11a3b12	{\n  "count": "one",\n  "words": "sam delisle's lighthouse invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Sam Delisle.md { - 2026-11-02 — Lighthouse tileset delivered. }
 end
 task	add the tag #finance to the tidewell budget
 change	true
@@ -456,7 +483,8 @@ today	2026-11-11
 found	Game/Budget.md
 found	Game/Design Document.md
 found	Game/Feature Backlog.md
-reply	a4fc9b8c48c837ccb2db94de	{\n  "count": "one",\n  "words": "the tidewell budget",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	e396ece363a471e394f41988	{\n  "count": "one",\n  "words": "the tidewell budget",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Game/Budget.md
 end
 task	add 'devlog video every month' to the marketing ideas note
@@ -467,8 +495,8 @@ found	Marketing/Ideas.md
 found	Game/Ideas.md
 found	Game/Feature Backlog.md
 day	month
-reply	3cdcbda768850c535b7702e4	{\n  "pick": "N2"\n}
-reply	6e7f26f6833cebe1b383e3c2	{\n  "count": "one",\n  "words": "the marketing ideas note",\n  "which": "",\n  "thing": "new"\n}
+said	every month
+reply	260c68c49de5adcd64bf4d74	{\n  "count": "one",\n  "words": "the marketing ideas note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Marketing/Ideas.md
 end
 task	how much are all my pending hardware orders together?
@@ -478,6 +506,7 @@ found	Business/Hardware Orders.md
 found	Home.md
 found	Contracts/Sam Delisle Contract.md
 found	Contracts/Priya Nair Contract.md
-reply	14e0e375fec6cbbc65f0d188	{\n  "count": "every",\n  "words": "pending hardware orders",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	77687017c13cec7664457a4f	{\n  "count": "every",\n  "words": "pending hardware orders",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end

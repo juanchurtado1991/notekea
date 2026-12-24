@@ -35,7 +35,8 @@ change	false
 today	2026-11-11
 found	Permisos/Permiso La Reina.md
 found	Proyectos/Casa La Reina.md
-reply	74f23e3509eb1f02391d1798	{\n  "count": "one",\n  "words": "el permiso de la casa la reina",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	3d863984cc4cccb15e16e408	{\n  "count": "one",\n  "words": "el permiso de la casa la reina",\n  "which": "",\n  "thing": "item"\n}
 reply	e965a70fee7d5cf635d7f3a7	{\n  "pick": "N5"\n}
 decision	ONE by PICK: Permisos/Permiso La Reina.md
 end
@@ -45,8 +46,9 @@ today	2026-11-11
 found	Estudio/Honorarios.md
 found	Cotizaciones/Cotizaciones La Reina.md
 found	Home.md
-reply	24267e9fbe33b189d85a35dc	{\n  "count": "one",\n  "words": "el honorario de La Reina",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Proyectos/Casa La Reina.md
+said	
+reply	842c3ad5147a1d50655382a0	{\n  "count": "one",\n  "words": "el honorario de La Reina",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Bitácora/2026-10-07 Visita La Reina.md ; Bitácora/2026-10-21 Visita La Reina.md
 end
 task	cuántos m2 suman mis cuatro proyectos?
 change	false
@@ -54,8 +56,9 @@ today	2026-11-11
 found	Proyectos/Ampliación Ñuñoa.md
 found	Proyectos/Casa Peñalolén.md
 found	Proyectos/Remodelación Providencia.md
+said	
 reply	10a6496604b7e722b9bfec26	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3",\n    "N4"\n  ]\n}
-reply	f0b75e35fe9b4bffa7dd60b9	{\n  "count": "several",\n  "words": "mis cuatro proyectos",\n  "which": "",\n  "thing": "item"\n}
+reply	80548df119e1f2ba4db6c30e	{\n  "count": "several",\n  "words": "mis cuatro proyectos",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Proyectos/Ampliación Ñuñoa.md ; Proyectos/Casa La Reina.md ; Proyectos/Casa Peñalolén.md ; Proyectos/Remodelación Providencia.md
 end
 task	cuál cotización de ventanas de La Reina sale más barata con la instalación incluida?
@@ -64,8 +67,9 @@ today	2026-11-11
 found	Cotizaciones/Cotizaciones La Reina.md
 found	Proyectos/Casa La Reina.md
 found	Personas/Jorge Salinas.md
+said	
 reply	540b8e7c1e261da951c23206	{\n  "picks": [\n    "N3"\n  ]\n}
-reply	cbe265a8b8a73abef93157f1	{\n  "count": "several",\n  "words": "cotización de ventanas de La Reina",\n  "which": "con la instalación incluida",\n  "thing": "item"\n}
+reply	72f7471f05590f666a7c05c5	{\n  "count": "several",\n  "words": "cotización de ventanas de La Reina",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Cotizaciones/Cotizaciones La Reina.md
 end
 task	cuántos días pasaron entre que ingresé el permiso de Ñuñoa y el acta de observaciones?
@@ -76,15 +80,17 @@ found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Estudio/Honorarios.md
 found	Proyectos/Ampliación Ñuñoa.md
 found	Permisos/Permiso La Reina.md
+said	
 reply	6af6df720866e5d59fa1e1b3	{\n  "picks": [\n    "N3",\n    "N4"\n  ]\n}
-reply	a1db8b666f2d5d6aba90b849	{\n  "count": "several",\n  "words": "el permiso de Ñuñoa and el acta de observaciones",\n  "which": "",\n  "thing": "item"\n}
+reply	c7c45d88a5a6492046d5ecd7	{\n  "count": "several",\n  "words": "el permiso de Ñuñoa and el acta de observaciones",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Permisos/Permiso Ñuñoa.md ; Proyectos/Ampliación Ñuñoa.md
 end
 task	según mis apuntes de la ordenanza, qué vidrio tiene que llevar una baranda de vidrio?
 change	false
 today	2026-11-11
 found	Permisos/Ordenanza local - extracto.md
-reply	e94a8655f2c0db9c19464f47	{\n  "count": "one",\n  "words": "la ordenanza",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	cb8b1271f22b9a11517912b2	{\n  "count": "one",\n  "words": "la ordenanza",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Permisos/Ordenanza local - extracto.md
 end
 task	de qué madera va a ser el deck de la terraza de Rodrigo?
@@ -92,8 +98,10 @@ change	false
 today	2026-11-11
 found	Proyectos/Casa La Reina.md
 found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
-reply	6a9415d95c13c3180d2a3870	{\n  "count": "one",\n  "words": "el deck de la terraza de Rodrigo",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
+said	
+reply	40b4338f5a6c27960594528d	{\n  "pick": "not said"\n}
+reply	bb22d00892bcb4450a33beae	{\n  "count": "one",\n  "words": "el deck de la terraza de Rodrigo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
 end
 task	quién hace el cálculo estructural de Peñalolén?
 change	false
@@ -102,8 +110,9 @@ found	Cotizaciones/Cotización estructura Peñalolén.md
 found	Permisos/Permiso Peñalolén.md
 found	Bitácora/2026-11-04 Visita Peñalolén.md
 found	Proyectos/Casa Peñalolén.md
+said	
 reply	1b30fd6e0fa78667a9d5e8c6	{\n  "pick": "N2"\n}
-reply	d6a83688e62e0b561d1e95f8	{\n  "count": "one",\n  "words": "cálculo estructural de Peñalolén",\n  "which": "",\n  "thing": "item"\n}
+reply	b11cb559470feb175808ec1f	{\n  "count": "one",\n  "words": "cálculo estructural de Peñalolén",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Cotizaciones/Cotización estructura Peñalolén.md
 end
 task	cuánto me debe Patricia de la cuota vencida?
@@ -112,8 +121,9 @@ today	2026-11-11
 found	Estudio/Honorarios.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Home.md
+said	
+reply	537f8912fc40191c87046473	{\n  "count": "one",\n  "words": "Patricia",\n  "which": "",\n  "thing": "item"\n}
 reply	6e74919654212db54c1925ae	{\n  "pick": "not said"\n}
-reply	9aae39277167f292c9030a5d	{\n  "count": "one",\n  "words": "Patricia",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	cuánto duraron en promedio las reuniones con clientes que ya tuve este mes?
@@ -123,7 +133,8 @@ found	Bitácora/Agenda noviembre.md
 found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Personas/Rodrigo Muñoz.md
 found	Proyectos/Casa La Reina.md
-reply	1ee10ab1f8d35e89eda5fa1e	{\n  "count": "every",\n  "words": "reuniones con clientes",\n  "which": "que ya tuve este mes",\n  "thing": "item"\n}
+said	este mes
+reply	11951680a064d1fc9e8b120c	{\n  "count": "every",\n  "words": "reuniones con clientes",\n  "which": "que ya tuve este mes",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	qué proyecto me paga más honorario por m2?
@@ -132,7 +143,8 @@ today	2026-11-11
 found	Estudio/Honorarios.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Cotizaciones/Cotización estructura Peñalolén.md
-reply	79a0de383a97298f68a8c7d3	{\n  "count": "every",\n  "words": "proyecto",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	ab6ce6c696d246e36ea4e855	{\n  "count": "every",\n  "words": "proyecto",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuántos días faltan para que venza la cuota 4 de La Reina?
@@ -143,8 +155,9 @@ found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Cotizaciones/Cotizaciones La Reina.md
 found	Estudio/Horas octubre.md
 found	Permisos/Permiso La Reina.md
-reply	9ebb37c9201700f99d934d78	{\n  "count": "one",\n  "words": "la cuota 4 de La Reina",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Proyectos/Casa La Reina.md
+said	
+reply	991964d78e28b8af40d625bc	{\n  "count": "one",\n  "words": "la cuota 4 de La Reina",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Bitácora/2026-10-07 Visita La Reina.md ; Bitácora/2026-10-21 Visita La Reina.md
 end
 task	cuántas horas facturables le hice a Peñalolén en octubre?
 change	false
@@ -154,7 +167,8 @@ found	Cotizaciones/Cotización estructura Peñalolén.md
 found	Home.md
 found	Estudio/Honorarios.md
 day	--10
-reply	3c6d7ec05fcd063e18ebcfec	{\n  "count": "one",\n  "words": "Peñalolén",\n  "which": "en octubre",\n  "thing": "item"\n}
+said	en octubre
+reply	1cc498a73c5d2671cbdb6337	{\n  "count": "one",\n  "words": "Peñalolén",\n  "which": "en octubre",\n  "thing": "item"\n}
 reply	49944a0a4b41cb198c7309a5	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -164,7 +178,8 @@ today	2026-11-11
 found	Permisos/Permiso La Reina.md
 found	Proyectos/Casa La Reina.md
 found	Estudio/Honorarios.md
-reply	53841520f84f496c06ee6c9a	{\n  "count": "one",\n  "words": "el permiso de La Reina",\n  "which": "desde el ingreso",\n  "thing": "item"\n}
+said	
+reply	8e411509724f86a388358f4a	{\n  "count": "one",\n  "words": "el permiso de La Reina",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Permisos/Permiso La Reina.md
 end
 task	de qué color quiere Patricia la fachada?
@@ -172,8 +187,10 @@ change	false
 today	2026-11-11
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Proyectos/Casa La Reina.md
-reply	8610c8af388334b26acd5230	{\n  "count": "one",\n  "words": "la fachada",\n  "which": "Patricia",\n  "thing": "item"\n}
-decision	ONE by WORDS: Bitácora/2026-10-29 Reunión Patricia Muñoz.md
+said	
+reply	6e9d329b6089a4f26217a912	{\n  "count": "one",\n  "words": "la fachada",\n  "which": "Patricia",\n  "thing": "item"\n}
+reply	d52f2cd3a9832801a8bc7313	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
 end
 task	cuál es el teléfono de Jorge Salinas?
 change	false
@@ -182,7 +199,8 @@ found	Personas/Jorge Salinas.md
 found	Proyectos/Casa La Reina.md
 found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Personas/Jorge Pizarro.md
-reply	dc43ce6ddcdc689e3e444db2	{\n  "count": "one",\n  "words": "Jorge Salinas",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	c6bda5843956da70bfdeaa77	{\n  "count": "one",\n  "words": "Jorge Salinas",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personas/Jorge Salinas.md
 end
 task	cuánto costó al final la obra de Providencia?
@@ -191,8 +209,10 @@ today	2026-11-11
 found	Proyectos/Remodelación Providencia.md
 found	Estudio/Honorarios.md
 found	Cotizaciones/Cotizaciones Ñuñoa.md
-reply	143d9694ee85039806dfc8d5	{\n  "count": "one",\n  "words": "la obra de Providencia",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Proyectos/Remodelación Providencia.md
+said	
+reply	00ce122bd693f3f37f29ee69	{\n  "count": "one",\n  "words": "la obra de Providencia",\n  "which": "",\n  "thing": "item"\n}
+reply	66963bdc1b4c9009dbef7427	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Proyectos/Remodelación Providencia.md
 end
 task	cuántos m2 tiene el terreno de Peñalolén?
 change	false
@@ -201,8 +221,9 @@ found	Proyectos/Casa Peñalolén.md
 found	Cotizaciones/Cotización estructura Peñalolén.md
 found	Bitácora/2026-11-04 Visita Peñalolén.md
 found	Estudio/Honorarios.md
+said	
+reply	891739a944f844eb072f3b50	{\n  "count": "one",\n  "words": "el terreno de Peñalolén",\n  "which": "",\n  "thing": "item"\n}
 reply	a21d39e1440d8f6e44c0588e	{\n  "pick": "not said"\n}
-reply	bed115768172e98970286ef6	{\n  "count": "one",\n  "words": "el terreno de Peñalolén",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	agrega una tarea a Casa La Reina: revisar impermeabilización de la terraza antes del 20 de noviembre
@@ -213,7 +234,8 @@ found	Bitácora/2026-10-21 Visita La Reina.md
 found	Proyectos/Casa La Reina.md
 found	Permisos/Permiso La Reina.md
 day	2011-11-20
-reply	c40ae5c9fb53d34f8a2bc9ff	{\n  "count": "one",\n  "words": "Casa La Reina",\n  "which": "",\n  "thing": "new"\n}
+said	antes del 20 de noviembre
+reply	747307d49947192e3b3c4dff	{\n  "count": "one",\n  "words": "Casa La Reina",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Proyectos/Casa La Reina.md
 end
 task	cambia el status de Remodelación Providencia a cerrado
@@ -223,9 +245,9 @@ found	Proyectos/Remodelación Providencia.md
 found	Estudio/Horas octubre.md
 found	Home.md
 found	Bitácora/2026-10-28 Visita Providencia.md
-reply	24ad6bc19fb79d3166a8ee48	{\n  "count": "one",\n  "words": "Remodelación Providencia",\n  "which": "",\n  "thing": "item"\n}
-reply	dd3e636c066575f3f1f17685	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Proyectos/Remodelación Providencia.md { - Obra: de 2026-04-06 a 2026-08-14 | - Postventa: [[2026-10-28 Visita Providencia]] }
+said	
+reply	7bdbeb1afee3b41a3d0d8e25	{\n  "count": "one",\n  "words": "Remodelación Providencia",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Proyectos/Remodelación Providencia.md { - Presupuesto de obra: $31.400.000 (cotización de [[Jorge Salinas]], febrero 2026) | - Obra: de 2026-04-06 a 2026-08-14 | - Postventa: [[2026-10-28 Visita Providencia]] | - [ ] Entregar carpeta final con garantías | - [x] Corregir sello del receptáculo de ducha }
 end
 task	ponle el tag #urgente al permiso de Ñuñoa
 change	true
@@ -234,7 +256,8 @@ found	Permisos/Permiso Ñuñoa.md
 found	Proyectos/Ampliación Ñuñoa.md
 found	Cotizaciones/Cotizaciones Ñuñoa.md
 found	Bitácora/2026-11-10 Visita Ñuñoa.md
-reply	ed18df57cd3b775cf698304e	{\n  "count": "one",\n  "words": "el permiso de Ñuñoa",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	8da9b33beef520bed0f5e08d	{\n  "count": "one",\n  "words": "el permiso de Ñuñoa",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Permisos/Permiso Ñuñoa.md
 end
 task	en la visita de ayer a Ñuñoa agrega que Pizarro confirmó el inicio de obra para el 23 de noviembre
@@ -245,7 +268,8 @@ found	Cotizaciones/Cotizaciones Ñuñoa.md
 found	Personas/Jorge Pizarro.md
 found	Proyectos/Ampliación Ñuñoa.md
 day	2024-11-23
-reply	f51230ea49489e338c53f450	{\n  "count": "one",\n  "words": "la visita de ayer a Ñuñoa",\n  "which": "",\n  "thing": "new"\n}
+said	23 de noviembre
+reply	9b40d2fa0c6e993f5d9af203	{\n  "count": "one",\n  "words": "la visita de ayer a Ñuñoa",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Bitácora/2026-11-10 Visita Ñuñoa.md
 end
 task	hazme una nota Resumen cobranza con las cuotas vencidas de todos los proyectos
@@ -254,7 +278,8 @@ today	2026-11-11
 found	Estudio/Honorarios.md
 found	Home.md
 found	Permisos/Ordenanza local - extracto.md
-reply	b33c26bc9bc5bcdd260dd610	{\n  "count": "every",\n  "words": "todos los proyectos",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	dd62d735b1178add726fc423	{\n  "count": "every",\n  "words": "todos los proyectos",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	mueve la cotización de estructura de Peñalolén a la carpeta Proyectos
@@ -264,7 +289,8 @@ found	Cotizaciones/Cotización estructura Peñalolén.md
 found	Permisos/Permiso Peñalolén.md
 found	Home.md
 found	Estudio/Honorarios.md
-reply	19d80d1db96cef4559640933	{\n  "count": "one",\n  "words": "la cotización de estructura de Peñalolén",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	c0c52a180aea4426c69e0857	{\n  "count": "one",\n  "words": "la cotización de estructura de Peñalolén",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Cotizaciones/Cotización estructura Peñalolén.md
 end
 task	renombra Agenda noviembre a Agenda noviembre 2026
@@ -273,8 +299,9 @@ today	2026-11-11
 found	Bitácora/Agenda noviembre.md
 found	Home.md
 found	Proyectos/Casa La Reina.md
+said	
+reply	16b36be994d20db5de1d8915	{\n  "count": "one",\n  "words": "Agenda noviembre",\n  "which": "",\n  "thing": "note"\n}
 reply	da350334a3019dfe2cef77b6	{\n  "pick": "N1"\n}
-reply	fdfaffdac45568623087c5c1	{\n  "count": "one",\n  "words": "Agenda noviembre",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Bitácora/Agenda noviembre.md
 end
 task	marca como pagada la cuota 2 de Patricia
@@ -282,9 +309,10 @@ change	true
 today	2026-11-11
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Estudio/Honorarios.md
-reply	31460a784f7cbafdd1600596	{\n  "E1": "no",\n  "E2": "no"\n}
-reply	bfe5bf11357fc9a3fd5affb2	{\n  "count": "one",\n  "words": "la cuota 2 de Patricia",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Bitácora/2026-10-29 Reunión Patricia Muñoz.md
+said	
+reply	5a8fb8a5878345a0378d1d7f	{\n  "pick": "N2"\n}
+reply	6d078a1552b2454db9164355	{\n  "count": "one",\n  "words": "la cuota 2 de Patricia",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Personas/Patricia Muñoz.md { - Correo: patricia.munoz.profe@correo.cl | - Teléfono: +56 9 5531 2084 | - Prefiere reuniones en la tarde, después de clases. }
 end
 task	ponle el tag #moroso a las notas de los clientes que tienen alguna cuota vencida
 change	true
@@ -293,7 +321,8 @@ found	Estudio/Honorarios.md
 found	Home.md
 found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
-reply	340fe7a029d6b5e57c70b11c	{\n  "count": "every",\n  "words": "las notas de los clientes que tienen alguna cuota vencida",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	8785b2f6169035057eb9bef7	{\n  "count": "every",\n  "words": "las notas de los clientes que tienen alguna cuota vencida",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	pasa la reunión con Daniela a las 11:00
@@ -303,10 +332,10 @@ found	Bitácora/Agenda noviembre.md
 found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Bitácora/2026-10-28 Visita Providencia.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
+said	a las 11:00
 reply	398e7946c638e8301188db10	{\n  "pick": "N4"\n}
-reply	87a8e098c7347b1de580121b	{\n  "count": "one",\n  "words": "la reunión con Daniela",\n  "which": "",\n  "thing": "item"\n}
-reply	e7212355d77ff99242cac5a3	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
-decision	ONE by ENTRY: Bitácora/Agenda noviembre.md { - 2026-11-12 09:00 — [[Daniela Soto]] — entrega de la carpeta final }
+reply	58b05b4ff7066ed601ba653a	{\n  "count": "one",\n  "words": "la reunión con Daniela",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Bitácora/Agenda noviembre.md { - 2026-11-12 09:00 — [[Daniela Soto]] — entrega de la carpeta final }
 end
 task	enlaza la visita del 4 de noviembre con la cotización de estructura
 change	true
@@ -317,8 +346,9 @@ found	Cotizaciones/Cotización estructura Peñalolén.md
 found	Permisos/Permiso Peñalolén.md
 found	Bitácora/2026-11-04 Visita Peñalolén.md
 day	11-04
-reply	03afdddb732dded9fd390141	{\n  "count": "several",\n  "words": "la visita del 4 de noviembre, la cotización de estructura",\n  "which": "",\n  "thing": "note"\n}
+said	4 de noviembre
 reply	3a53997c5a142f08626cf2e9	{\n  "picks": [\n    "N4",\n    "N9"\n  ]\n}
+reply	e7e8f2ca490b29ce28b819a3	{\n  "count": "several",\n  "words": "la visita del 4 de noviembre, la cotización de estructura",\n  "which": "",\n  "thing": "note"\n}
 decision	SEVERAL by NONE: Bitácora/2026-11-04 Visita Peñalolén.md ; Cotizaciones/Cotización estructura Peñalolén.md
 end
 task	crea una carpeta Archivo y mueve ahí Remodelación Providencia
@@ -328,7 +358,8 @@ found	Proyectos/Remodelación Providencia.md
 found	Home.md
 found	Estudio/Horas octubre.md
 found	Bitácora/2026-10-28 Visita Providencia.md
-reply	a20112aef393d3ded85db429	{\n  "count": "one",\n  "words": "Remodelación Providencia",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	fb3e3283d369bb30fce8fdc6	{\n  "count": "one",\n  "words": "Remodelación Providencia",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Proyectos/Remodelación Providencia.md
 end
 task	sube el arriendo del presupuesto a $800.000
@@ -338,9 +369,10 @@ found	Estudio/Presupuesto.md
 found	Personal/Presupuesto.md
 found	Estudio/Honorarios.md
 found	Cotizaciones/Cotizaciones Ñuñoa.md
-reply	34b83d7ecd63d591a0894267	{\n  "count": "one",\n  "words": "el arriendo",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	8aa6ea086f8ab71fc95efea3	{\n  "count": "one",\n  "words": "el arriendo",\n  "which": "",\n  "thing": "item"\n}
 reply	fc2f36cf4c7f7556f5fc4ec9	{\n  "pick": "N2"\n}
-decision	ONE by WORDS: Estudio/Presupuesto.md ; Personal/Presupuesto.md
+decision	ONE by NONE: Estudio/Presupuesto.md ; Personal/Presupuesto.md
 end
 task	agrega una tarea a la nota de Muñoz: enviar planos firmados
 change	true
@@ -350,8 +382,9 @@ found	Proyectos/Ampliación Ñuñoa.md
 found	Permisos/Permiso Peñalolén.md
 found	Permisos/Permiso Ñuñoa.md
 found	Bitácora/2026-11-10 Visita Ñuñoa.md
-reply	f96e377ab0ddeaed5e6173c9	{\n  "count": "one",\n  "words": "la nota de Muñoz",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Bitácora/2026-10-29 Reunión Patricia Muñoz.md ; Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md ; Personas/Patricia Muñoz.md ; Personas/Rodrigo Muñoz.md
+said	
+reply	1f3a02ca8fd3bbfb98ac8d67	{\n  "count": "one",\n  "words": "la nota de Muñoz",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Bitácora/2026-10-29 Reunión Patricia Muñoz.md ; Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md ; Personas/Patricia Muñoz.md ; Personas/Rodrigo Muñoz.md
 end
 task	cambia el correo de Jorge en su nota a jorge@obrasnuevas.cl
 change	true
@@ -361,8 +394,9 @@ found	Personas/Jorge Salinas.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Proyectos/Casa La Reina.md
-reply	cc6335ebf75d9f7acda480bc	{\n  "count": "one",\n  "words": "el correo de Jorge",\n  "which": "en su nota",\n  "thing": "item"\n}
-decision	ONE by WORDS: Personas/Jorge Pizarro.md ; Personas/Jorge Salinas.md
+said	
+reply	da677b85ea692e6561d213e9	{\n  "count": "one",\n  "words": "el correo de Jorge",\n  "which": "en su nota",\n  "thing": "item"\n}
+decision	ONE by NONE: Personas/Jorge Pizarro.md ; Personas/Jorge Salinas.md
 end
 task	corre la reunión con Rodrigo una hora más tarde
 change	true
@@ -371,9 +405,9 @@ found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Personas/Patricia Muñoz.md
 found	Bitácora/Agenda noviembre.md
 found	Proyectos/Casa La Reina.md
-reply	24a2d2f606ce7daad82a132b	{\n  "count": "one",\n  "words": "la reunión con Rodrigo",\n  "which": "",\n  "thing": "item"\n}
-reply	ee66b7b2b1a19d663d2fcc68	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md { - Rodrigo quiere ver muestras de cerámica en persona; reunión el 2026-11-13. | - Adicionales: deck de la terraza y canalización para paneles solares; los revisamos el 2026-11-19. }
+said	una hora mas tarde
+reply	24b361d6b0a72fc5650e7475	{\n  "count": "one",\n  "words": "la reunión con Rodrigo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md { - Avance de obra: en plazo según [[Jorge Salinas]]. | - Rodrigo quiere ver muestras de cerámica en persona; reunión el 2026-11-13. | - Recordarle que la cuota 4 de los honorarios vence a fin de mes ([[Honorarios]]). | - Adicionales: deck de la terraza y canalización para paneles solares; los revisamos el 2026-11-19. }
 end
 task	en la cotización de ventanas anota que piden 50% de anticipo
 change	true
@@ -382,8 +416,9 @@ found	Personas/Jorge Pizarro.md
 found	Cotizaciones/Cotizaciones La Reina.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Cotizaciones/Cotizaciones Ñuñoa.md
-reply	7aea6bafff0a7b1141504445	{\n  "count": "one",\n  "words": "la cotización de ventanas",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Cotizaciones/Cotizaciones La Reina.md ; Cotizaciones/Cotizaciones Ñuñoa.md ; Cotizaciones/Cotización estructura Peñalolén.md
+said	
+reply	574ece5e22e7b92a3266415c	{\n  "count": "one",\n  "words": "la cotización de ventanas",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Cotizaciones/Cotizaciones La Reina.md ; Cotizaciones/Cotizaciones Ñuñoa.md ; Cotizaciones/Cotización estructura Peñalolén.md
 end
 task	renombra Presupuesto a Presupuesto 2026
 change	true
@@ -393,7 +428,8 @@ found	Proyectos/Remodelación Providencia.md
 found	Estudio/Horas octubre.md
 found	Home.md
 found	Personal/Presupuesto.md
-reply	3a6bd181490d01fee0ceb870	{\n  "count": "one",\n  "words": "Presupuesto",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	4ae6e5dadf985fed6acfca94	{\n  "count": "one",\n  "words": "Presupuesto",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Estudio/Presupuesto.md
 end
 task	cambia el status del proyecto de Muñoz a pausado
@@ -403,8 +439,9 @@ found	Proyectos/Ampliación Ñuñoa.md
 found	Proyectos/Casa La Reina.md
 found	Home.md
 found	Bitácora/Agenda noviembre.md
-reply	d37c3e2e1eec8e30db51da0a	{\n  "count": "one",\n  "words": "el proyecto de Muñoz",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Bitácora/2026-10-29 Reunión Patricia Muñoz.md ; Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md ; Personas/Patricia Muñoz.md ; Personas/Rodrigo Muñoz.md
+said	
+reply	6e31b0cd1c5e50dc92cb50b0	{\n  "count": "one",\n  "words": "el proyecto de Muñoz",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Bitácora/2026-10-29 Reunión Patricia Muñoz.md ; Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md ; Personas/Patricia Muñoz.md ; Personas/Rodrigo Muñoz.md
 end
 task	marca la observación de la DOM como subsanada
 change	true
@@ -414,10 +451,10 @@ found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Proyectos/Casa La Reina.md
 found	Bitácora/Agenda noviembre.md
 found	Permisos/Ordenanza local - extracto.md
-reply	20b219750c675b483eac9bb9	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
+said	
 reply	3d848d87b22ecd7d120a5692	{\n  "pick": "N4"\n}
-reply	74405ecb459eb1a32d31cdd6	{\n  "count": "one",\n  "words": "la observación de la DOM",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Bitácora/Agenda noviembre.md { - 2026-11-05 15:00 — [[Patricia Muñoz]] — llamada por las observaciones de la DOM — duró 50 min }
+reply	7cb5f9d85302db8d8563aed5	{\n  "count": "one",\n  "words": "la observación de la DOM",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Bitácora/Agenda noviembre.md { - 2026-11-05 15:00 — [[Patricia Muñoz]] — llamada por las observaciones de la DOM — duró 50 min }
 end
 task	cambia el monto de la cotización de Jorge a $5.900.000
 change	true
@@ -427,8 +464,9 @@ found	Cotizaciones/Cotizaciones Ñuñoa.md
 found	Proyectos/Remodelación Providencia.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Personas/Jorge Pizarro.md
-reply	2eedde6e078ad1c2e2b968a3	{\n  "count": "one",\n  "words": "la cotización de Jorge",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Personas/Jorge Pizarro.md ; Personas/Jorge Salinas.md
+said	
+reply	dc01165a23dc5c75f015e1b5	{\n  "count": "one",\n  "words": "la cotización de Jorge",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Personas/Jorge Pizarro.md ; Personas/Jorge Salinas.md
 end
 task	sube el arriendo del presupuesto del estudio a $950.000
 change	true
@@ -436,9 +474,9 @@ today	2026-11-11
 found	Personal/Presupuesto.md
 found	Estudio/Presupuesto.md
 found	Home.md
-reply	40e406bda1332d00d1bf1581	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	f3563ce91dfd815c87333c76	{\n  "count": "one",\n  "words": "el presupuesto del estudio",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Estudio/Presupuesto.md { | Arriendo oficina | $890.000 | }
+said	
+reply	590a1ed9cd72e896f9f19e64	{\n  "count": "one",\n  "words": "el presupuesto del estudio",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Estudio/Presupuesto.md { | Arriendo oficina | $890.000 | | | Licencias de software | $214.000 | | | Contador | $150.000 | | | Internet y teléfono | $48.000 | | | Movilización y estacionamientos | $125.000 | | | Plotter e impresiones | $45.000 | }
 end
 task	agrega una tarea a Patricia Muñoz: enviar acta firmada a la DOM
 change	true
@@ -447,7 +485,8 @@ found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Permisos/Permiso Ñuñoa.md
 found	Proyectos/Ampliación Ñuñoa.md
 found	Bitácora/2026-11-10 Visita Ñuñoa.md
-reply	2257050458e3e90dddc03e31	{\n  "count": "one",\n  "words": "Patricia Muñoz",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	30c82eb756b70641c53b7bd9	{\n  "count": "one",\n  "words": "Patricia Muñoz",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personas/Patricia Muñoz.md
 end
 task	cuál es el correo de Jorge Pizarro?
@@ -457,7 +496,8 @@ found	Personas/Jorge Pizarro.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Bitácora/2026-11-10 Visita Ñuñoa.md
 found	Personas/Jorge Salinas.md
-reply	1aeafed4df630aa2c61f1a9b	{\n  "count": "one",\n  "words": "Jorge Pizarro",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	df43057dc24c9c722b55a647	{\n  "count": "one",\n  "words": "Jorge Pizarro",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personas/Jorge Pizarro.md
 end
 task	mueve la reunión con Rodrigo del 19 a las 17:00
@@ -468,9 +508,9 @@ found	Bitácora/Agenda noviembre.md
 found	Personas/Patricia Muñoz.md
 found	Proyectos/Casa La Reina.md
 day	19-00
-reply	610a66aef46e41e4e8eba801	{\n  "count": "one",\n  "words": "la reunión con Rodrigo",\n  "which": "",\n  "thing": "item"\n}
-reply	99375788ea35aa974dbc6df4	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md { - Rodrigo quiere ver muestras de cerámica en persona; reunión el 2026-11-13. | - Adicionales: deck de la terraza y canalización para paneles solares; los revisamos el 2026-11-19. }
+said	del 19 a las 17:00
+reply	79d6e324cc671770369c5921	{\n  "count": "one",\n  "words": "la reunión con Rodrigo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md { - Avance de obra: en plazo según [[Jorge Salinas]]. | - Rodrigo quiere ver muestras de cerámica en persona; reunión el 2026-11-13. | - Recordarle que la cuota 4 de los honorarios vence a fin de mes ([[Honorarios]]). | - Adicionales: deck de la terraza y canalización para paneles solares; los revisamos el 2026-11-19. }
 end
 task	cuánto cotizaron los dos Jorge para la ampliación de Ñuñoa?
 change	false
@@ -479,7 +519,8 @@ found	Cotizaciones/Cotizaciones Ñuñoa.md
 found	Personas/Jorge Pizarro.md
 found	Estudio/Honorarios.md
 found	Personas/Jorge Salinas.md
+said	
+reply	4ffb193238eae06a4b238c5e	{\n  "count": "several",\n  "words": "los dos Jorge",\n  "which": "",\n  "thing": "item"\n}
 reply	b89116bd03296098c45f7d9b	{\n  "picks": [\n    "N2"\n  ]\n}
-reply	d3dd6208d8d34c65af4c4315	{\n  "count": "several",\n  "words": "los dos Jorge",\n  "which": "para la ampliación de Ñuñoa",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Cotizaciones/Cotizaciones Ñuñoa.md
 end

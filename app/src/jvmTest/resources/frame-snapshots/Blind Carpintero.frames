@@ -40,7 +40,8 @@ found	Encargos/Mesa comedor Zubiaurre.md
 found	Clientes/Iñaki Larrea.md
 found	Diario/2026-11-09.md
 found	Encargos/Librería Larrea.md
-reply	41f38a40a25c7db2b8f44192	{\n  "count": "several",\n  "words": "la señal de Iñaki Zubiaurre and la de Iñaki Larrea",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	a1bf470a472e6bb3c0b37321	{\n  "count": "several",\n  "words": "la señal de Iñaki Zubiaurre and la de Iñaki Larrea",\n  "which": "",\n  "thing": "item"\n}
 reply	d4852c15bc58ff96791ec2ff	{\n  "picks": [\n    "N2",\n    "N3",\n    "N4"\n  ]\n}
 decision	SEVERAL by NONE: Clientes/Iñaki Zubiaurre.md ; Encargos/Librería Larrea.md ; Encargos/Mesa comedor Zubiaurre.md
 end
@@ -52,7 +53,8 @@ found	Taller/Registro de horas octubre.md
 found	Home.md
 found	Taller/Herramientas.md
 found	Personal/Gastos casa noviembre.md
-reply	c9ed33800af694fd71263817	{\n  "count": "every",\n  "words": "visita al taller de la furgoneta",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	29208d0eef49ff53b58d433a	{\n  "count": "every",\n  "words": "visita al taller de la furgoneta",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	¿cuánto gasté en octubre en compras que no fueran madera? sin contar lo devuelto
@@ -61,7 +63,8 @@ today	2026-11-11
 found	Compras/Pedido maderas octubre.md
 found	Compras/Facturas de compra 2026.md
 day	--10
-reply	393c147e86dd83d84d8d4a20	{\n  "count": "every",\n  "words": "compras que no fueran madera",\n  "which": "octubre",\n  "thing": "item"\n}
+said	octubre
+reply	de14570785ed2d373f176ece	{\n  "count": "every",\n  "words": "compras que no fueran madera",\n  "which": "sin contar lo devuelto",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	¿cuánto les debo todavía a los proveedores?
@@ -71,8 +74,10 @@ found	Compras/Pedido maderas octubre.md
 found	Compras/Proveedores.md
 found	Encargos/Cuna Sáez.md
 found	Home.md
-reply	ad2c985e5e9cf9308f7ae44f	{\n  "count": "every",\n  "words": "los proveedores",\n  "which": "",\n  "thing": "item"\n}
-decision	EVERY by NONE: 
+said	
+reply	1e117aa3d597a35322c30f61	{\n  "picks": [\n    "N4"\n  ]\n}
+reply	ea4bd0b94ab428d8026ebe79	{\n  "count": "several",\n  "words": "los proveedores",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Home.md
 end
 task	¿cuántas horas llevo apuntadas este mes?
 change	false
@@ -81,7 +86,8 @@ found	Taller/Registro de horas octubre.md
 found	Taller/Registro de horas noviembre.md
 found	Taller/Normas de seguridad.md
 day	--03
-reply	9856fa527e1325cb89910cf4	{\n  "count": "every",\n  "words": "este mes",\n  "which": "",\n  "thing": "item"\n}
+said	este mes
+reply	c5ee6f6bd558ace44ca4e51b	{\n  "count": "every",\n  "words": "este mes",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	¿cuál fue mi media de horas por semana en octubre?
@@ -91,7 +97,8 @@ found	Taller/Registro de horas octubre.md
 found	Home.md
 found	Taller/Registro de horas noviembre.md
 day	--10
-reply	bd980992937c7ec2e5766000	{\n  "count": "every",\n  "words": "octubre",\n  "which": "",\n  "thing": "item"\n}
+said	en octubre
+reply	692a122a8bb4bec5e76484fd	{\n  "count": "every",\n  "words": "octubre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	¿cuántos días me quedan para entregar la barra del Txoko?
@@ -101,7 +108,8 @@ found	Encargos/Barra Txoko Berria.md
 found	Diario/2026-11-06.md
 found	Taller/Registro de horas noviembre.md
 found	Diario/2026-11-10.md
-reply	cb70b7de50e5e3dabdd33464	{\n  "count": "one",\n  "words": "la barra del Txoko",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	0b824911fb4427eb0162d085	{\n  "count": "one",\n  "words": "la barra del Txoko",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Encargos/Barra Txoko Berria.md
 end
 task	¿cuánto llevo gastado en casa este mes sin contar el alquiler?
@@ -111,7 +119,8 @@ found	Personal/Gastos casa noviembre.md
 found	Home.md
 found	Personal/Mantenimiento.md
 found	Clientes/Koldo Arrieta.md
-reply	60afe844f8d92d5930b28dcd	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+said	este mes
+reply	70621b8a066ef5c198ca07f4	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	¿qué encargos tengo que entregar en diciembre?
@@ -123,7 +132,8 @@ found	Encargos/Librería Larrea.md
 found	Encargos/Banco jardín Arrieta.md
 found	Clientes/Restaurante Txoko Berria.md
 day	--12
-reply	316d450cfcac473682262627	{\n  "count": "every",\n  "words": "encargos",\n  "which": "en diciembre",\n  "thing": "item"\n}
+said	en diciembre
+reply	d35d856b5b3edc1256196820	{\n  "count": "every",\n  "words": "encargos",\n  "which": "en diciembre",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	¿qué acabado va a llevar la cuna de Begoña?
@@ -133,7 +143,8 @@ found	Diario/2026-11-09.md
 found	Encargos/Cuna Sáez.md
 found	Clientes/Begoña Sáez.md
 found	Compras/Pedidos pendientes.md
-reply	7fc01e8781e07c16d25f6dbf	{\n  "count": "one",\n  "words": "la cuna de Begoña",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	157d9e0cc077e1d402f942a5	{\n  "count": "one",\n  "words": "la cuna de Begoña",\n  "which": "",\n  "thing": "item"\n}
 reply	dc7dee113082741c52d26ca2	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Diario/2026-11-09.md
 end
@@ -145,14 +156,16 @@ found	Diario/2026-11-06.md
 found	Clientes/Restaurante Txoko Berria.md
 found	Diario/2026-11-10.md
 found	Home.md
-reply	445246f14f34c277eadea107	{\n  "count": "one",\n  "words": "el Txoko",\n  "which": "lo de la barra",\n  "thing": "item"\n}
+said	
+reply	fa10fe42f0df506a3e90ff37	{\n  "count": "one",\n  "words": "el Txoko",\n  "which": "para lo de la barra",\n  "thing": "item"\n}
 decision	ONE by NAMES: Encargos/Barra Txoko Berria.md
 end
 task	¿qué mascarilla tengo que ponerme para cortar MDF?
 change	false
 today	2026-11-11
 found	Taller/Normas de seguridad.md
-reply	ce7e07c579010a1c47a649d4	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	57db82a81371eea5a89cf7a8	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	¿cada cuánto le cambio el filtro al aspirador de virutas?
@@ -161,9 +174,10 @@ today	2026-11-11
 found	Taller/Normas de seguridad.md
 found	Taller/Mantenimiento.md
 found	Taller/Herramientas.md
-reply	9f9d83b11932b13970da839e	{\n  "count": "one",\n  "words": "el filtro",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	4776221bf66556fe725b71d0	{\n  "count": "one",\n  "words": "el filtro",\n  "which": "",\n  "thing": "item"\n}
 reply	a1baea83cca45f3395f478aa	{\n  "pick": "N2"\n}
-decision	ONE by WORDS: Taller/Mantenimiento.md ; Personal/Mantenimiento.md
+decision	ONE by NONE: Taller/Mantenimiento.md ; Personal/Mantenimiento.md
 end
 task	¿a qué altura va al final la barra del Txoko?
 change	false
@@ -171,7 +185,8 @@ today	2026-11-11
 found	Encargos/Barra Txoko Berria.md
 found	Diario/2026-11-10.md
 found	Diario/2026-11-06.md
-reply	d5b9b96c26f450fe38807e7d	{\n  "count": "one",\n  "words": "la barra del Txoko",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	69c2ef79d1e9ff0d3405c043	{\n  "count": "one",\n  "words": "la barra del Txoko",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Encargos/Barra Txoko Berria.md
 end
 task	¿a qué hora tengo el médico?
@@ -180,7 +195,8 @@ today	2026-11-11
 found	Personal/Citas.md
 found	Taller/Registro de horas noviembre.md
 found	Taller/Registro de horas octubre.md
-reply	8a384ba831da50d2ffeb9497	{\n  "count": "one",\n  "words": "el médico",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	0acae57713c0d14018574d3c	{\n  "count": "one",\n  "words": "el médico",\n  "which": "",\n  "thing": "item"\n}
 reply	d4d95fa9f673c9e109e905be	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Personal/Citas.md
 end
@@ -191,8 +207,9 @@ found	Diario/2026-10-28.md
 found	Compras/Facturas de compra 2026.md
 found	Compras/Pedido herrajes noviembre.md
 found	Compras/Proveedores.md
+said	
+reply	5db7c039b03d352c6708ec76	{\n  "count": "several",\n  "words": "Herrajes Deusto",\n  "which": "",\n  "thing": "item"\n}
 reply	7966c7f455dde9bb957d6846	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
-reply	abbe73ea28292b07f6808f0c	{\n  "count": "several",\n  "words": "Herrajes Deusto",\n    "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Diario/2026-10-28.md ; Compras/Facturas de compra 2026.md
 end
 task	¿cuánto cobro yo por hora?
@@ -203,7 +220,8 @@ found	Personal/Gastos casa noviembre.md
 found	Compras/Facturas de compra 2026.md
 found	Taller/Registro de horas noviembre.md
 found	Compras/Pedido herrajes noviembre.md
-reply	7d8a8d1b8fe1e503c02db0fb	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	e6314280e302590ea34e72bb	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	¿qué teléfono tiene Koldo Arrieta?
@@ -212,7 +230,8 @@ today	2026-11-11
 found	Clientes/Koldo Arrieta.md
 found	Encargos/Banco jardín Arrieta.md
 found	Clientes/Iñaki Zubiaurre.md
-reply	e11e51249f4b36fea4a5762a	{\n  "count": "one",\n  "words": "Koldo Arrieta",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	caa90fadcde229a90ebb85ee	{\n  "count": "one",\n  "words": "Koldo Arrieta",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clientes/Koldo Arrieta.md
 end
 task	¿cuánto me costó la ingletadora?
@@ -223,8 +242,9 @@ found	Taller/Mantenimiento.md
 found	Compras/Facturas de compra 2026.md
 found	Encargos/Barra Txoko Berria.md
 found	Personal/Gastos casa noviembre.md
-reply	01c3b8856aa0fda08521a95b	{\n  "count": "one",\n  "words": "la ingletadora",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	108dd56f01a97a758ab7d443	{\n  "pick": "N1"\n}
+reply	ac40cfd3248c1804da354b1f	{\n  "count": "one",\n  "words": "la ingletadora",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Taller/Herramientas.md
 end
 task	pon la etiqueta #impago a todos los clientes que tengan alguna factura pendiente
@@ -235,7 +255,8 @@ found	Clientes/Iñaki Larrea.md
 found	Compras/Facturas de compra 2026.md
 found	Clientes/Restaurante Txoko Berria.md
 found	Compras/Pedidos pendientes.md
-reply	701b5f826f6be135fe6cbd62	{\n  "count": "every",\n  "words": "clientes que tengan alguna factura pendiente",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	0ee258a543746ebe20daa3e7	{\n  "count": "every",\n  "words": "clientes que tengan alguna factura pendiente",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	añade a la mesa de Zubiaurre una tarea: comprar cola de poliuretano
@@ -245,7 +266,8 @@ found	Encargos/Mesa comedor Zubiaurre.md
 found	Clientes/Iñaki Zubiaurre.md
 found	Diario/2026-11-09.md
 found	Taller/Ideas de diseño.md
-reply	9d3810807d88dfcce97acb12	{\n  "count": "one",\n  "words": "la mesa de Zubiaurre",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	bd61720e503c8ccf068d9f40	{\n  "count": "one",\n  "words": "la mesa de Zubiaurre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Encargos/Mesa comedor Zubiaurre.md
 end
 task	pon el armario de Amaia en estado montaje
@@ -255,9 +277,10 @@ found	Encargos/Armario empotrado Uriarte.md
 found	Diario/2026-11-10.md
 found	Clientes/Amaia Uriarte.md
 found	Diario/2026-10-28.md
-reply	1959d5b16eb17aa0dacb7900	{\n  "count": "one",\n  "words": "el armario de Amaia",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	2c61cccc2dcb2ebc42ae1c18	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Encargos/Armario empotrado Uriarte.md
+reply	2f38af583c02503bdab914f6	{\n  "count": "one",\n  "words": "el armario de Amaia",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Encargos/Armario empotrado Uriarte.md { | Tableros DM | 620 € | | | Roble para frentes | 540 € | | | Herrajes (bisagras, guías) | 380 € | | | Lacado | 460 € | | | Mano de obra | 2.200 € | | | **Total** | **4.200 €** | | - Señal: 1.400 € cobrada el 2026-09-28 (factura F-2026-033). | - Entrega y montaje: 2026-11-27. | - [x] Medición en obra | - [x] Cuerpos montados en el taller | - [ ] Frentes de roble | - [ ] Montaje en el piso }
 end
 task	etiqueta con #urgente el encargo sin entregar que tenga la entrega más cercana
 change	true
@@ -266,7 +289,8 @@ found	Encargos/Cuna Sáez.md
 found	Encargos/Librería Larrea.md
 found	Encargos/Mesa comedor Zubiaurre.md
 found	Compras/Pedidos pendientes.md
-reply	b308c58cb604acc7ed8621ca	{\n  "count": "every",\n  "words": "el encargo sin entregar que tenga la entrega más cercana",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	bbb2a96a0723d665aa1e8424	{\n  "count": "every",\n  "words": "el encargo sin entregar que tenga la entrega más cercana",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	añade al diario de ayer: Amaia confirma el montaje el día 27
@@ -277,8 +301,9 @@ found	Diario/2026-11-06.md
 found	Diario/2026-11-10.md
 found	Diario/2026-10-28.md
 day	-1d
-reply	16b263f733845c510cd70b64	{\n  "count": "one",\n  "words": "el diario de ayer",\n  "which": "",\n  "thing": "new"\n}
+said	ayer
 reply	668467b447eb3de02b463a93	{\n  "pick": "N6"\n}
+reply	9d12a47cae1d0b1b3b76eee5	{\n  "count": "one",\n  "words": "el diario de ayer",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Diario/2026-11-10.md
 end
 task	hazme una nota Entregas diciembre con los encargos que entrego en diciembre y su fecha
@@ -289,7 +314,8 @@ found	Encargos/Librería Larrea.md
 found	Encargos/Mesa comedor Zubiaurre.md
 found	Encargos/Banco jardín Arrieta.md
 day	12-01
-reply	a853a42dbf86d539d26de1ae	{\n  "count": "one",\n  "words": "Entregas diciembre",\n  "which": "",\n  "thing": "note"\n}
+said	diciembre
+reply	2df1220461777406babe6190	{\n  "count": "one",\n  "words": "Entregas diciembre",\n  "which": "",\n  "thing": "note"\n}
 reply	f15c438c3a94e39469817255	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Encargos/Cuna Sáez.md
 end
@@ -300,7 +326,8 @@ found	Taller/Ideas de diseño.md
 found	Taller/Normas de seguridad.md
 found	Diario/2026-11-10.md
 found	Clientes/Iñaki Zubiaurre.md
-reply	18b35dddf6737de3e37f41d1	{\n  "count": "one",\n  "words": "Ideas de diseño",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	569384ff84ab6b9bda1324dc	{\n  "count": "one",\n  "words": "Ideas de diseño",\n  "which": "",\n  "thing": "note"\n}
 reply	f46e74bbcd18876021614adb	{"pick": "N1"}
 decision	ONE by PICK: Taller/Ideas de diseño.md
 end
@@ -310,7 +337,8 @@ today	2026-11-11
 found	Compras/Pedido maderas octubre.md
 found	Compras/Pedidos pendientes.md
 found	Compras/Facturas de compra 2026.md
-reply	cb70f513c401fbd2e642593f	{\n  "count": "one",\n  "words": "Pedido maderas octubre",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	4b4d07365292c3cecd15b5b6	{\n  "count": "one",\n  "words": "Pedido maderas octubre",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Compras/Pedido maderas octubre.md
 end
 task	la ITV cámbiala a las 10:30
@@ -320,10 +348,10 @@ found	Personal/Citas.md
 found	Taller/Registro de horas noviembre.md
 found	Diario/2026-10-28.md
 found	Diario/2026-11-09.md
-reply	05361cff2d7cdcced14a0205	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+said	a las 10:30
+reply	18db6bdbface5c5b34d9148a	{\n  "count": "one",\n  "words": "la ITV",\n  "which": "",\n  "thing": "item"\n}
 reply	2cef56846fe6a11a634370a0	{\n  "pick": "N1"\n}
-reply	319278ca61506042ca673c85	{\n  "count": "one",\n  "words": "la ITV",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Personal/Citas.md { - 2026-11-25 10:00 · ITV de la furgoneta, estación de Zamudio }
+decision	ONE by PICK: Personal/Citas.md { - 2026-11-25 10:00 · ITV de la furgoneta, estación de Zamudio }
 end
 task	en la ficha de Begoña Sáez pon la propiedad telefono: 600 123 987
 change	true
@@ -331,14 +359,16 @@ today	2026-11-11
 found	Encargos/Cuna Sáez.md
 found	Clientes/Begoña Sáez.md
 found	Diario/2026-11-09.md
-reply	9873aab78db82b5a30e4374d	{\n  "count": "one",\n  "words": "Begoña Sáez",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by NAMES: Clientes/Begoña Sáez.md
+said	
+reply	7ddc201f24dd2490b4fc4ccd	{\n  "count": "one",\n  "words": "Begoña Sáez",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clientes/Begoña Sáez.md { - Email: begona.saez@example.com | - Vive en Basurto. Espera su primer hijo para enero. | - [[Cuna Sáez]] | | F-2026-042 | Señal cuna | 300 € | pendiente | }
 end
 task	añade a las normas de seguridad, en lo de la tupí: nunca usarla sin el protector
 change	true
 today	2026-11-11
 found	Taller/Normas de seguridad.md
-reply	7a3da28c7da0781357ef7ad7	{\n  "count": "one",\n  "words": "las normas de seguridad",\n  "which": "en lo de la tupí",\n  "thing": "new"\n}
+said	
+reply	a6c8e5eb1dfdf838133348f3	{\n  "count": "one",\n  "words": "las normas de seguridad",\n  "which": "en lo de la tupí",\n  "thing": "new"\n}
 decision	ONE by NAMES: Taller/Normas de seguridad.md
 end
 task	pon #nogal a todos los encargos que lleven nogal
@@ -348,7 +378,8 @@ found	Encargos/Barra Txoko Berria.md
 found	Encargos/Librería Larrea.md
 found	Clientes/Iñaki Larrea.md
 found	Compras/Pedidos pendientes.md
-reply	313b585497bbee5ad6fc7fd3	{\n  "count": "every",\n  "words": "los encargos que lleven nogal",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	225ee8209a0fc033501c9e95	{\n  "count": "every",\n  "words": "los encargos que lleven nogal",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	añade una tarea para llamar a Iñaki el viernes
@@ -360,8 +391,9 @@ found	Clientes/Iñaki Zubiaurre.md
 found	Encargos/Cuna Sáez.md
 found	Diario/2026-11-09.md
 day	fri
-reply	33fdd4c08b68a495eb4f771d	{\n  "count": "one",\n  "words": "Iñaki",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Clientes/Iñaki Larrea.md ; Clientes/Iñaki Zubiaurre.md
+said	el viernes
+reply	fd9ae9c7141e4f4a252195a3	{\n  "count": "one",\n  "words": "Iñaki",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Clientes/Iñaki Larrea.md ; Clientes/Iñaki Zubiaurre.md
 end
 task	cambia la entrega del encargo de Iñaki al 15 de diciembre
 change	true
@@ -370,8 +402,9 @@ found	Encargos/Librería Larrea.md
 found	Encargos/Mesa comedor Zubiaurre.md
 found	Clientes/Iñaki Larrea.md
 day	12-15
-reply	459a90a8ef1e0b9e325dd18c	{\n  "count": "one",\n  "words": "el encargo de Iñaki",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Clientes/Iñaki Larrea.md ; Clientes/Iñaki Zubiaurre.md
+said	al 15 de diciembre
+reply	e66f06c162884cb7400154b4	{\n  "count": "one",\n  "words": "el encargo de Iñaki",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Clientes/Iñaki Larrea.md ; Clientes/Iñaki Zubiaurre.md
 end
 task	pon en mantenimiento una tarea para el lunes: comprar repuestos
 change	true
@@ -382,9 +415,10 @@ found	Compras/Pedidos pendientes.md
 found	Diario/2026-11-03.md
 found	Personal/Mantenimiento.md
 day	mon
-reply	b936072446dbcd277f7df4e0	{\n  "count": "one",\n  "words": "una tarea",\n  "which": "para el lunes",\n  "thing": "item"\n}
+said	para el lunes
+reply	b8a832052e7506008633bbad	{\n  "count": "one",\n  "words": "una tarea",\n  "which": "",\n  "thing": "new"\n}
 reply	ce98d8f96e0eafff37a08279	{\n  "pick": "N3"\n}
-decision	ONE by WORDS: Personal/Mantenimiento.md ; Taller/Mantenimiento.md
+decision	ONE by NONE: Personal/Mantenimiento.md ; Taller/Mantenimiento.md
 end
 task	añade la etiqueta #revisado a mi nota de mantenimiento
 change	true
@@ -393,8 +427,9 @@ found	Personal/Mantenimiento.md
 found	Taller/Mantenimiento.md
 found	Taller/Normas de seguridad.md
 found	Diario/2026-11-03.md
-reply	9f212aff4834e266ed69a521	{\n  "count": "one",\n  "words": "mi nota de mantenimiento",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Taller/Mantenimiento.md
+said	
+reply	795fd566b23f1dd722631138	{\n  "count": "one",\n  "words": "mi nota de mantenimiento",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NONE: Personal/Mantenimiento.md ; Taller/Mantenimiento.md
 end
 task	pasa la cita al miércoles que viene
 change	true
@@ -404,9 +439,9 @@ found	Taller/Registro de horas octubre.md
 found	Diario/2026-11-03.md
 found	Diario/2026-11-09.md
 day	+1wed
-reply	84766beab05c6fa8b166a39c	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item"\n}
-reply	da3ccff668cc056ba18c62a9	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Personal/Citas.md { - 2026-11-16 09:15 · Médico de cabecera, ambulatorio de Deusto (resultados del análisis) | - 2026-11-19 12:00 · Gestoría Ortuzar: IVA y facturas del trimestre | - 2026-11-25 10:00 · ITV de la furgoneta, estación de Zamudio }
+said	al miercoles que viene
+reply	14db8e0b560bac0d01f4ab80	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/Citas.md { - 2026-11-16 09:15 · Médico de cabecera, ambulatorio de Deusto (resultados del análisis) | - 2026-11-19 12:00 · Gestoría Ortuzar: IVA y facturas del trimestre | - 2026-11-25 10:00 · ITV de la furgoneta, estación de Zamudio }
 end
 task	marca el pedido como recibido
 change	true
@@ -414,8 +449,9 @@ today	2026-11-11
 found	Compras/Pedidos pendientes.md
 found	Compras/Pedido maderas octubre.md
 found	Compras/Pedido herrajes noviembre.md
-reply	66676dab0cb2618133dc21c7	{\n  "count": "one",\n  "words": "el pedido",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Compras/Pedido herrajes noviembre.md ; Compras/Pedido maderas octubre.md ; Compras/Pedidos pendientes.md
+said	
+reply	b03b3c18724abbeaf3485cf4	{\n  "count": "one",\n  "words": "el pedido",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Compras/Pedido herrajes noviembre.md ; Compras/Pedido maderas octubre.md ; Compras/Pedidos pendientes.md
 end
 task	apunta en pedidos pendientes que he pedido 10 tablones a Maderas, llegan el lunes
 change	true
@@ -425,7 +461,8 @@ found	Compras/Pedido maderas octubre.md
 found	Compras/Facturas de compra 2026.md
 found	Compras/Proveedores.md
 day	mon
-reply	07654a59e76817fc28d5eabe	{\n  "count": "one",\n  "words": "pedidos pendientes",\n  "which": "",\n  "thing": "new"\n}
+said	llegan el lunes
+reply	15ec77ead259e29ed8548c0e	{\n  "count": "one",\n  "words": "pedidos pendientes",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Compras/Pedidos pendientes.md
 end
 task	cambia a 450 € la factura de compra que tengo pendiente
@@ -434,9 +471,9 @@ today	2026-11-11
 found	Compras/Facturas de compra 2026.md
 found	Personal/Gastos casa noviembre.md
 found	Compras/Pedidos pendientes.md
-reply	1f0174f68ede69df8f60c627	{\n  "count": "one",\n  "words": "la factura de compra",\n  "which": "que tengo pendiente",\n  "thing": "item"\n}
-reply	bc40a30c46e92566bf2b014f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "yes",\n  "E10": "yes"\n}
-decision	ONE by ENTRY: Compras/Facturas de compra 2026.md { | 2026-11-05 | Herrajes Deusto | Tiradores de latón | 96 € | pendiente | | | 2026-11-07 | Maderas Nervión | Tableros DM 19 mm | 410 € | pendiente | }
+said	
+reply	512c15abcce4ade0262e3e89	{\n  "count": "one",\n  "words": "la factura de compra",\n  "which": "que tengo pendiente",\n  "thing": "item"\n}
+decision	ONE by NAMES: Compras/Facturas de compra 2026.md { | 2026-11-05 | Herrajes Deusto | Tiradores de latón | 96 € | pendiente | | | 2026-11-07 | Maderas Nervión | Tableros DM 19 mm | 410 € | pendiente | }
 end
 task	en la nota de Iñaki Larrea añade una tarea: cobrar la factura de las sillas
 change	true
@@ -445,7 +482,8 @@ found	Diario/2026-11-03.md
 found	Clientes/Iñaki Larrea.md
 found	Encargos/Librería Larrea.md
 found	Compras/Pedido herrajes noviembre.md
-reply	abf5027eb6994f5927c09410	{\n  "count": "one",\n  "words": "la nota de Iñaki Larrea",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	98f23a50a1aa9e5dc0202cff	{\n  "count": "one",\n  "words": "la nota de Iñaki Larrea",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Clientes/Iñaki Larrea.md
 end
 task	¿de qué madera es la librería de Iñaki?
@@ -456,8 +494,9 @@ found	Clientes/Iñaki Larrea.md
 found	Diario/2026-11-03.md
 found	Encargos/Mesa comedor Zubiaurre.md
 found	Diario/2026-11-09.md
-reply	b16ba2dab3cd93ee8a1b3b4f	{\n  "count": "one",\n  "words": "la librería de Iñaki",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Clientes/Iñaki Larrea.md
+said	
+reply	70b60ddea917be382ed9dc57	{\n  "count": "one",\n  "words": "la librería de Iñaki",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Clientes/Iñaki Larrea.md ; Clientes/Iñaki Zubiaurre.md
 end
 task	en Personal/Mantenimiento apunta que hay que cambiar los neumáticos de la furgoneta antes de diciembre
 change	true
@@ -467,8 +506,9 @@ found	Home.md
 found	Taller/Mantenimiento.md
 found	Personal/Formación.md
 day	--12
+said	antes de diciembre
 reply	474c3e07709f170970bb4a0d	{\n  "pick": "N1"\n}
-reply	871280bd9da55781fb40dd4b	{\n  "count": "one",\n  "words": "los neumáticos de la furgoneta",\n  "which": "",\n  "thing": "new"\n}
+reply	91676bbd24d0e248cb421d32	{\n  "count": "one",\n  "words": "los neumáticos de la furgoneta",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personal/Mantenimiento.md
 end
 task	mueve la cita de la gestoría al viernes 20
@@ -478,9 +518,9 @@ found	Personal/Citas.md
 found	Taller/Registro de horas noviembre.md
 found	Encargos/Barra Txoko Berria.md
 day	2000-00-20
-reply	3351e282ef84fb41b1506c49	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
-reply	71aa91afc3356c3aeb6422a2	{\n  "count": "one",\n  "words": "la cita de la gestoría",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Personal/Citas.md { - 2026-11-19 12:00 · Gestoría Ortuzar: IVA y facturas del trimestre }
+said	al viernes 20
+reply	2c6d5511ea1a3872a087cb6e	{\n  "count": "one",\n  "words": "la cita de la gestoría",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/Citas.md { - 2026-11-19 12:00 · Gestoría Ortuzar: IVA y facturas del trimestre }
 end
 task	marca como recibidos los dos pedidos de Herrajes Deusto
 change	true
@@ -488,7 +528,8 @@ today	2026-11-11
 found	Compras/Pedidos pendientes.md
 found	Compras/Pedido herrajes noviembre.md
 found	Compras/Proveedores.md
+said	
 reply	61a5ec69cb333452ce2bf636	{\n  "picks": [\n    "N3"\n  ]\n}
-reply	e6d32cf3108a99dafe4bb8c3	{\n  "count": "several",\n  "words": "los dos pedidos de Herrajes Deusto",\n  "which": "",\n  "thing": "item"\n}
+reply	74fd852d9141a963c56319c3	{\n  "count": "several",\n  "words": "los dos pedidos de Herrajes Deusto",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Compras/Pedidos pendientes.md
 end
