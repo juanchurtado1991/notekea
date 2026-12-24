@@ -5,12 +5,15 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.understand.Asked
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** A task's due day, given as a code, is the date the app counts from it. */
@@ -47,5 +50,30 @@ class TaskDueTest {
 
         assertTrue(DayCode.HOW in said)
         assertEquals(emptyList(), context.work.changes)
+    }
+
+    // The suites of 2026-12-24: the card had no day, and its line, written after, said the task was due today.
+    @Test
+    fun `a day the request does not name is out of the proposal the model reads, and it is told so`() = runTest {
+        val untimed = ToolContext(
+            VAULT,
+            listOf(entry("Home.md")),
+            TurnTask("agrega una tarea a Home: comprar los billetes"),
+            null,
+            CalendarDate(2026, 12, 22),
+            reading = Asked("", setOf(AskedChange.ADD_TASK))
+        )
+
+        val said = replyOf(
+            ChangeTools.addTask,
+            untimed,
+            "note" to "Home",
+            "text" to "comprar los billetes",
+            "due" to "today"
+        )
+
+        assertEquals(null, untimed.work.changes.single()[ActionField.DUE])
+        assertFalse("2026-12-22" in said)
+        assertTrue("no due day" in said)
     }
 }

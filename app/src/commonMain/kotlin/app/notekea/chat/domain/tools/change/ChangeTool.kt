@@ -79,11 +79,14 @@ class ChangeTool(
         val isUnread = due != null && CalendarDate.ofExactIso(due) == null
         if (isUnread) return ToolResult("$name: not added. ${DayCode.unread(due)}")
 
-        val written = AsWritten.of(
-            called,
-            optional,
-            context,
-            words
+        val written = UnaskedDue.of(
+            AsWritten.of(
+                called,
+                optional,
+                context,
+                words
+            ),
+            context
         )
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
@@ -242,8 +245,8 @@ class ChangeTool(
             ?.let { " The tag is \"$it\", as the task writes it." }
             .orEmpty()
 
-        val said = leftOutOf(step = step, called = called) + pastedOf(context) +
-            tickLeftOf(context)
+        val said = leftOutOf(step = step, called = called) + dueLeftOf(step, called) +
+            pastedOf(context) + tickLeftOf(context)
 
         return ToolResult(
             "$name: added.$replaced$kept$said The proposal now holds:\n$proposal\nIf the task asks for a " +
@@ -333,6 +336,12 @@ class ChangeTool(
         return " Left out, as the task does not name it: $named.$after"
     }
 
+    // Said as it is added: the card's line, written after, would tell of a day the task does not have.
+    private fun dueLeftOf(step: PlannedStep, called: PlannedStep): String {
+        val isLeft = called[ActionField.DUE] != null && step[ActionField.DUE] == null
+        return if (isLeft) UNDATED else ""
+    }
+
     // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}". A due
     // day as its date, the last of a week or a month.
     private fun writtenOf(call: ToolCall, field: ActionField, context: ToolContext): String {
@@ -391,6 +400,8 @@ class ChangeTool(
     private companion object {
         const val TICKS_NOTHING =
             " A rewrite leaves each task's box as it is: call complete_task now for the one the task asks done."
+
+        const val UNDATED = " The task has no due day, as the request names none: do not say it has one."
 
         const val TARGET_CHARS = 60
 
