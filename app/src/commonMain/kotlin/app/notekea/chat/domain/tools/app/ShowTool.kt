@@ -65,7 +65,7 @@ class ShowTool(
         )
 
         if (checked is Outcome.Failure) {
-            val said = ChangeChecks.said(checked.error, call)
+            val said = ChangeChecks.said(checked.error)
             return Outcome.Failure(ToolResult("($name: not shown, $said. Correct it and call $name again.)"))
         }
 

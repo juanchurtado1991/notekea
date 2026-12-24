@@ -90,7 +90,8 @@ class ChangeTool(
             earlier
         )
 
-        if (refused != null) return toldOf(refused, context)
+        val untaken = refused ?: UnwrittenValue.refusedOf(name, step, context)
+        if (untaken != null) return toldOf(untaken, context)
 
         // Held once for a question: notes the task may not mean, a word it does not write.
         val held = AppendedAgain
@@ -130,18 +131,10 @@ class ChangeTool(
         val written = fields
             .filter { it != ActionField.NOTES }
             .associateWith { writtenOf(call, it) }
-            .filterValues { isFilled(it, context.task) }
+            .filterValues { it.isNotEmpty() }
 
         val place = section?.let { mapOf(ActionField.SECTION to it) }.orEmpty()
         return PlannedStep(kind, written + place, call.list(ActionField.NOTES.written))
-    }
-
-    // Whether [value] fills its field: what a model writes in one it leaves empty ("none", "null", "n/a") does not,
-    // unless [task] writes it as the value ("set priority to none" was refused as no value, the code review of
-    // 2026-12-11).
-    private fun isFilled(value: String, task: TurnTask): Boolean {
-        val isNone = value.lowercase() in NONE
-        return value.isNotEmpty() && (!isNone || ChangeMisuse.isWritten(value, task.words))
     }
 
     // Why the step is not added, every time: the vault cannot take it, or the task does not ask it.
@@ -171,7 +164,7 @@ class ChangeTool(
                     return Refusal("$name: not added. $it")
                 }
 
-            val said = ChangeChecks.said(checked.error, call)
+            val said = ChangeChecks.said(checked.error)
 
             return Refusal(
                 "$name: not added, $said. Correct it and call $name again, or ask_user when the task does not say."
@@ -383,10 +376,6 @@ class ChangeTool(
         const val NAMED_NOTE = " The change is of the note named alone."
         const val PASTED_NOTE = " It holds the text the task gives, under its title: add nothing more to it."
 
-        // What a model writes in a field it leaves empty, in any language the person writes, as they are JSON's. The
-        // grammar lets it leave an optional one out but cannot forbid a word, and in a required one it says that there
-        // is none: taken for a value, "priority: none" would go on the card.
-        val NONE = setOf("none", "null", "n/a")
         val BARE = setOf(ActionField.TAG, ActionField.PROPERTY, ActionField.VALUE)
     }
 }
