@@ -7,7 +7,6 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.tools.CutList
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
@@ -41,17 +40,9 @@ internal object ChangeChecks {
     }
 
     /** Why a step is not added, in words that name what is wrong rather than a data class's text. */
-    fun said(problem: ActionProblem, call: ToolCall): String = when (problem) {
+    fun said(problem: ActionProblem): String = when (problem) {
         is ActionProblem.Missing -> {
-            val field = problem.field.written
-
-            val written = call.arguments[field]?.trim().orEmpty()
-
-            if (written.isEmpty()) {
-                "the $field is missing"
-            } else {
-                "the $field \"$written\" says no $field"
-            }
+            "the ${problem.field.written} is missing"
         }
 
         is ActionProblem.UnknownNote -> {

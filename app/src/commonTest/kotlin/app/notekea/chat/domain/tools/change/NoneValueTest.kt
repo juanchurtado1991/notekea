@@ -5,40 +5,70 @@ import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A "none" the task writes is the value, though a model writes "none" in a field it leaves empty. */
+/** A property's value in words is one the task, a note or what was read writes; any other is asked for. */
 class NoneValueTest {
-    private suspend fun said(task: String): String {
-        val context = ToolContext(
-            VAULT,
-            listOf(entry("Home.md")),
-            TurnTask(task),
-            null
-        )
+    private val started = NoteMetadata.NONE.copy(
+        properties = listOf(NoteProperty("priority", PropertyValue.Text("urgent")))
+    )
 
-        return replyOf(
-            ChangeTools.setProperty,
-            context,
-            "notes" to "Home",
-            "property" to "priority",
-            "value" to "none"
-        ).substringBefore(".")
-    }
+    private fun contextOf(task: String) = ToolContext(
+        VAULT,
+        listOf(entry("Home.md"), entry("Work.md", metadata = started)),
+        TurnTask(task),
+        null
+    )
+
+    private suspend fun said(value: String, context: ToolContext): String = replyOf(
+        ChangeTools.setProperty,
+        context,
+        "notes" to "Home",
+        "property" to "priority",
+        "value" to value
+    )
 
     @Test
-    fun `a none the task writes is the value, one it does not write is no value`() = runTest {
-        assertEquals(
-            listOf(
-                "set_property: added",
-                "set_property: not added, the value \"none\" says no value"
-            ),
-            listOf(
-                said("set the priority of Home to none"),
-                said("set a priority on Home")
+    fun `a none the task writes is the value, one it does not write is asked for, in any language, each time`() =
+        runTest {
+            val unsaid = contextOf("set a priority on Home")
+
+            assertEquals(
+                listOf(true, false, false, false),
+                listOf(
+                    said("none", contextOf("set the priority of Home to none")),
+                    said("none", unsaid),
+                    said("none", unsaid),
+                    said("keine", contextOf("gib Home eine priority"))
+                ).map { it.startsWith("set_property: added") }
             )
+
+            assertEquals(
+                true,
+                "ask the person for it with ask_user" in said("n/a", unsaid)
+            )
+        }
+
+    @Test
+    fun `a value a note holds for the property, one that was read, and one that is no word are taken`() = runTest {
+        val read = contextOf("set the priority of Home as its plan says").apply {
+            reads.add(RelativePath("Plan.md"), "Home goes first, priority: highest.")
+        }
+
+        assertEquals(
+            listOf(true, true, true, true),
+            listOf(
+                said("urgent", contextOf("set a priority on Home")),
+                said("highest", read),
+                said("2", contextOf("set a priority on Home")),
+                said("true", contextOf("set a priority on Home"))
+            ).map { it.startsWith("set_property: added") }
         )
     }
 }
