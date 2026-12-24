@@ -16,16 +16,14 @@ class JvmCalendarLanguages(
     private val computerLocale: Locale = Locale.getDefault()
 ) : CalendarLanguages {
     private val languages by lazy {
-        (listOf(computerLocale) + languagesAlone())
-            .filter { it.language.isNotEmpty() }
-            .flatMap {
-                listOf(
-                    namesOf(it, TextStyle.FULL, TextStyle.SHORT),
-                    namesOf(it, TextStyle.FULL_STANDALONE, TextStyle.SHORT_STANDALONE)
-                )
-            }.distinct()
-            .filter { it.hasNames }
+        (listOf(computerLocale) + languagesAlone()).map { waysOf(it) }.distinct()
     }
+
+    private fun waysOf(locale: Locale): List<CalendarNames> = listOf(
+        namesOf(locale, TextStyle.FULL, TextStyle.SHORT),
+        namesOf(locale, TextStyle.FULL_STANDALONE, TextStyle.SHORT_STANDALONE)
+    ).distinct()
+        .filter { locale.language.isNotEmpty() && it.hasNames }
 
     // Java answers with bare numbers for a language it has no names of that kind for.
     private val CalendarNames.hasNames: Boolean
@@ -33,7 +31,7 @@ class JvmCalendarLanguages(
             months.distinct().size == months.size &&
             weekdays.distinct().size == weekdays.size
 
-    override fun all(): List<CalendarNames> = languages
+    override fun all(): List<List<CalendarNames>> = languages
 
     // In a fixed order: where two languages read a vault alike, the same one names its new notes every time.
     private fun languagesAlone(): List<Locale> = Locale

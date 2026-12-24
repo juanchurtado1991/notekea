@@ -1,12 +1,15 @@
 package app.notekea.core.domain.time
 
-/** The languages a test gives, and how often they were asked for. */
-class FakeCalendarLanguages(private val languages: List<CalendarNames>) : CalendarLanguages {
+/** The languages a test gives, one of them the [computer]'s or none, and how often they were asked for. */
+class FakeCalendarLanguages(
+    private val languages: List<CalendarNames>,
+    var computer: CalendarNames? = null
+) : CalendarLanguages {
     var askedCount = 0
 
-    override fun all(): List<CalendarNames> {
+    override fun all(): List<List<CalendarNames>> {
         askedCount++
-        return languages
+        return listOf(listOfNotNull(computer)) + languages.map { listOf(it) }
     }
 
     companion object {
@@ -41,6 +44,49 @@ class FakeCalendarLanguages(private val languages: List<CalendarNames>) : Calend
             ),
             listOf("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"),
             listOf("lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."),
+            null
+        )
+
+        /** October is "octubre" in both, and November is not. */
+        val SPANISH = CalendarNames(
+            listOf(
+                "enero",
+                "febrero",
+                "marzo",
+                "abril",
+                "mayo",
+                "junio",
+                "julio",
+                "agosto",
+                "septiembre",
+                "octubre",
+                "noviembre",
+                "diciembre"
+            ),
+            listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"),
+            listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"),
+            listOf("lun", "mar", "mié", "jue", "vie", "sáb", "dom"),
+            null
+        )
+
+        val CATALAN = CalendarNames(
+            listOf(
+                "gener",
+                "febrer",
+                "març",
+                "abril",
+                "maig",
+                "juny",
+                "juliol",
+                "agost",
+                "setembre",
+                "octubre",
+                "novembre",
+                "desembre"
+            ),
+            listOf("gen.", "febr.", "març", "abr.", "maig", "juny", "jul.", "ag.", "set.", "oct.", "nov.", "des."),
+            listOf("dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge"),
+            listOf("dl.", "dt.", "dc.", "dj.", "dv.", "ds.", "dg."),
             null
         )
 

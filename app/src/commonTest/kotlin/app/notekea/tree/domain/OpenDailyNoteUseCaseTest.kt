@@ -162,6 +162,37 @@ class OpenDailyNoteUseCaseTest {
         )
     }
 
+    // The review of the word lists: a day whose name no language would write got a second note.
+    @Test
+    fun `the note known to be a day's is opened, and a new one that languages fill otherwise is filled in English`() =
+        runTest {
+            val listed = RelativePath("4th Dezember 2026.md")
+            val spanish = listOf(FakeCalendarLanguages.CATALAN, FakeCalendarLanguages.SPANISH)
+
+            settings.dailyNotes = DailyNoteSettings(
+                "",
+                "Do MMMM YYYY",
+                "Day",
+                spanish + CalendarNames.ENGLISH,
+                spanish,
+                mapOf(CalendarDate(2026, 12, 4) to listed)
+            )
+
+            store.texts[RelativePath("Day.md")] = "# {{date:dddd}} {{date:MMMM}}"
+            operations.existing += listed
+
+            val opened = listOf(CalendarDate(2026, 12, 4), CalendarDate(2026, 10, 27))
+                .map { openDailyNote(VAULT, it) }
+
+            val made = RelativePath("27 octubre 2026.md")
+
+            assertEquals(
+                listOf(FollowedLink(listed, false), FollowedLink(made, true)).map { Outcome.Success(it) } to
+                    "# Tuesday October",
+                opened to store.texts[made]
+            )
+        }
+
     companion object {
         private val TODAY = RelativePath("journal/2026-10-26.md")
     }
