@@ -73,6 +73,21 @@ class SqliteStepMemoryTest {
         )
     }
 
+    // A list of English and Spanish words left the need empty, and nothing was found.
+    @Test
+    fun `a need of common words alone finds the parts that write them, the rarest first`() = runTest {
+        memory.keep(
+            "turn",
+            0,
+            listOf("read Concert", "The notes of the melody are high.", "The stage is small.", "Doors open at eight.")
+        )
+
+        assertEquals(
+            listOf(StepChunk(0, 1), StepChunk(0, 2)),
+            memory.ranked("turn", "find the notes", setOf(0), 5)
+        )
+    }
+
     // A part under a fifth of the best one's rank was left out, though there was room for it.
     @Test
     fun `parts that share only the words most parts have come last, and none is left out while they fit`() = runTest {
