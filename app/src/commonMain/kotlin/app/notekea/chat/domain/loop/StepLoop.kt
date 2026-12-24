@@ -13,7 +13,6 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.ShowTool
 import app.notekea.chat.domain.tools.work.AnswerTool
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.tools.work.HandTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.Found
@@ -66,6 +65,9 @@ internal class StepLoop(
 
             val next = if (number + 1 >= RunTurnUseCase.MAX_STEPS) state.tools.ending() else state.tools
             val held = rules.heldOf(call, state, tool, next)
+
+            val unplaced = if (held == null) turnEnd.countryAskedOf(call, state) else null
+            if (unplaced != null) return emit(unplaced)
 
             when {
                 held != null -> {

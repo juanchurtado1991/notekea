@@ -162,41 +162,15 @@ class MemoryTurnTest {
 
     // The loop's eighth run: "my goals" asked back with "Goals 2027 (personal)" and "Goals 2027 (work)".
     @Test
-    fun `a question whose options add words to the notes the memory settles is not asked`() = runTest {
+    fun `a name the memory settles is no question the model is offered to ask`() = runTest {
         store.texts[VaultGuide.MEMORY] = memory
+        script()
 
-        engine.reply = { messages ->
-            val asked = messages.first().text
-
-            when {
-                asked.startsWith(ROUTER_PROMPT) -> {
-                    ROUTE
-                }
-
-                asked.startsWith(LOOP_PROMPT) && "Not asked" in messages.last().text -> {
-                    """{"tool":"answer","text":"8712-6650"}"""
-                }
-
-                asked.startsWith(LOOP_PROMPT) -> {
-                    WORDY_QUESTION
-                }
-
-                else -> {
-                    "Laura's phone is 8712-6650."
-                }
-            }
-        }
+        run()
 
         assertEquals(
-            true,
-            run().last() is AgentStep.Finished
+            false,
+            engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
         )
-    }
-
-    private companion object {
-        val ROUTE = RouteReply.of("ask")
-
-        const val WORDY_QUESTION = """{"tool":"ask_user","question":"Which?",""" +
-            """"options":"Laura Castro (friend)\nLaura Méndez (work)"}"""
     }
 }

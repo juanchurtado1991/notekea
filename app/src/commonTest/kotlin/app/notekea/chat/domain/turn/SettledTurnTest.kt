@@ -61,7 +61,7 @@ class SettledTurnTest {
     )
 
     @Test
-    fun `the note the frame says is told first, and an answer from the other one is held back`() = runTest {
+    fun `the note the frame says is told first, and read by the loop when the answer is from the other`() = runTest {
         val people = listOf(
             entry("People/Tomás Herrera.md"),
             entry(
@@ -80,27 +80,27 @@ class SettledTurnTest {
             calls = listOf(
                 """{"tool":"read","note":"People/Tomás Herrera"}""",
                 """{"tool":"answer","text":"8890-3317"}""",
-                """{"tool":"read","note":"People/Tomás Vargas"}""",
                 """{"tool":"answer","text":"8712-6650"}""",
                 """{"tool":"answer","text":"8712-6650"}"""
             )
         )
 
         assertEquals(
-            listOf(true, true),
+            listOf(true, true, true),
             listOf(
                 "The task means People/Tomás Vargas. Work on it" in prompts
                     .first()
                     .first()
                     .text,
-                "you have not read it. Read it and answer from it." in prompts[2].last().text
+                "People/Tomás Vargas, the note the task means, which you had not read" in prompts[2].last().text,
+                "phone: 8712-6650" in prompts[2].last().text
             )
         )
     }
 
     // The run after the bug hunt: "the budget" answered with both budgets, though one was the note meant.
     @Test
-    fun `an answer after reading the note meant and its namesake is told to keep to the one meant`() = runTest {
+    fun `a namesake of the note meant is not read, and its figures reach no answer`() = runTest {
         val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map {
             entry(it)
         }
@@ -119,44 +119,19 @@ class SettledTurnTest {
             calls = listOf(
                 """{"tool":"read","note":"Home/Budget 2026"}""",
                 """{"tool":"read","note":"Work/Budget 2026"}""",
-                """{"tool":"answer","text":"9,600 or 68,000 USD"}""",
                 """{"tool":"answer","text":"9,600 USD"}"""
             )
         )
 
-        assertEquals(
-            true,
-            "Answer from it alone" in prompts[3].last().text
-        )
-    }
-
-    // The run after the bug hunt: asked "the chess one or the other?", options that name no note.
-    @Test
-    fun `a question the note meant already answers is not asked, whatever its options say`() = runTest {
-        val people = listOf(
-            entry("People/Tomás Herrera.md"),
-            entry(
-                "People/Tomás Vargas.md",
-                metadata = tags("people", "club")
-            )
-        )
-
-        store.texts[people[1].file.path] = "# Tomás Vargas\n\nphone: 8712-6650"
-
-        val prompts = promptsOf(
-            "what is the phone number of Tomás from the chess club?",
-            people,
-            frame = chessClub,
-            calls = listOf(
-                """{"tool":"read","note":"People/Tomás Vargas"}""",
-                """{"tool":"ask_user","question":"Which?","options":["The chess one","The other"]}""",
-                """{"tool":"answer","text":"8712-6650"}"""
-            )
-        )
+        val last = prompts.last().last().text
 
         assertEquals(
-            true,
-            "Not asked: the task is a question" in prompts[2].last().text
+            listOf(3, true, false),
+            listOf(
+                prompts.size,
+                "not the note the task means, Home/Budget 2026" in last,
+                "68,000" in last
+            )
         )
     }
 

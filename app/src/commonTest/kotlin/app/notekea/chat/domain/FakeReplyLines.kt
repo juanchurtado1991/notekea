@@ -14,5 +14,9 @@ class FakeReplyLines : ReplyLines {
 
     override suspend fun whichOne(language: ReplyLanguage?): String = "Which one? (${tagOf(language)})"
 
+    override suspend fun whichCountry(language: ReplyLanguage?): String = "Which country? (${tagOf(language)})"
+
+    override suspend fun anywhere(language: ReplyLanguage?): String = "Anywhere (${tagOf(language)})"
+
     private fun tagOf(language: ReplyLanguage?): String = language?.tag ?: "app"
 }

@@ -5,12 +5,20 @@ import app.notekea.core.notes.domain.TextFolder
 /** The country a web search is made in, found by its English or Spanish name, as an ISO code. */
 object Countries {
     /** The ISO code of the country of the first place [text] names; null when it names none. */
-    fun codeIn(text: String): String? {
+    fun codeIn(text: String): String? = codeOf(text) { named, words -> isPlace(named, words, text) }
+
+    /**
+     * The same of what the person answers when asked for a country, where any name of one is it: "Jordan please", which
+     * in a request may be a person.
+     */
+    fun codeAnswered(answer: String): String? = codeOf(answer) { _, _ -> true }
+
+    private fun codeOf(text: String, isPlace: (named: MatchResult, words: String) -> Boolean): String? {
         val words = TextFolder.foldInPlace(text)
 
         val places = NAMED
             .findAll(input = words)
-            .filter { isPlace(it, words, text) }
+            .filter { isPlace(it, words) }
             .toList()
 
         // "Armenia, Quindío, Colombia": a place is written from the small to the large, its parts joined by commas,

@@ -1,78 +1,86 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.actions.LineMatch
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.tools.work.Told
+import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 
-/** An end with nothing behind it: a question with nothing to ask, or an answer or a proposal with no change made. */
+/** An end with nothing behind it: a question with nothing to ask, or an answer to a change asked and not made. */
 internal object NeedlessEnd {
     /**
-     * A question with nothing to ask: the frame leaves nothing open, the person was asked, or the pages are read. For
-     * good of a question the task itself is, or once the pages are read ("which source shall I use?" is rarely
-     * right); any other is asked when asked again, as it may lack something no tool finds.
+     * Whether nothing is left to ask the person: the turn only answers, and its frame leaves nothing open, the person
+     * was asked, or its pages are read. A note the model only guessed settles nothing.
      */
-    fun askedOf(state: TurnState): Hold? {
-        // With no frame, nothing says a question is needless.
-        val isSettled = state.frame?.let { !it.isOpen || it.isAsked } == true
+    fun hasNothingToAsk(state: TurnState): Boolean {
+        val isAnswering = state.kind in ANSWERING && !canChange(state)
+        val frame = state.frame
+
+        val isSettled =
+            frame != null &&
+                !frame.isGuessed &&
+                (!frame.isOpen || frame.isAsked)
 
         val hasPages = state.turn.web.pagesRead
             .isNotEmpty()
 
-        return when {
-            isSettled && state.kind == WorkKind.ASK -> Hold(NOT_ASKED_BACK, isForGood = true)
-            isSettled && state.told.add(Told.SETTLED_QUESTION) -> Hold(NOT_ASKED)
-            hasPages -> Hold(NOT_ASKED_OF_PAGES, isForGood = true)
-            else -> null
-        }
+        return isAnswering && (isSettled || (hasPages && frame?.isOpen != true))
     }
 
-    /** A proposal with no change added, in a work that changes. */
-    fun emptyOf(state: TurnState): String? = NOTHING_ADDED.takeIf { canChange(state) && hasNoChange(state) }
+    /** A question the person answered already, or one between notes the one the task means is among. */
+    fun askedOf(call: ToolCall, state: TurnState): String? {
+        val frame = state.frame ?: return null
+        val options = AskUserTool.optionsOf(call)
+
+        val isRepeated =
+            frame.isAsked &&
+                options.isNotEmpty() &&
+                options.none { LineMatch.of(frame.options, it) == LineMatch.None }
+
+        if (isRepeated) return ANSWERED
+
+        val meant = frame.takeIf { !it.isOpen && !it.isGuessed }?.meant ?: return null
+        val offered = options.map { state.turn.noteNamed(it) }
+        val isSettled = meant in offered && null !in offered
+
+        return if (isSettled) "(Not asked: the task means ${meant.bare()}. Do it with that note.)" else null
+    }
 
     /**
-     * An answer to a request that asks for a change or a note, with none made: "I have added these ideas to your note".
+     * An answer while a change or a note asked is still owed ([Asked.owed]): "I have added these ideas to your note".
      * Told once, as it may say why it cannot be done.
      */
-    fun answeredOf(state: TurnState): String? {
-        if (!hasNoChange(state)) return null
-
-        // Of a message that goes on with one before ("gracias!!"), the change may be that one's.
-        val isChange =
-            state.kind in CHANGING &&
-                canChange(state) &&
-                !state.reading?.changes.isNullOrEmpty() &&
-                state.task.earlier == null
-
-        val isNote = state.tools[ChangeTools.clip.name] != null && state.writes?.isInNote == true
-
-        return when {
-            isChange -> ONLY_ANSWERED
-            isNote -> NOTE_ONLY_ANSWERED
-            else -> null
-        }
+    fun answeredOf(state: TurnState): String? = when {
+        !hasNoChange(state) -> null
+        isChangeOwed(state) -> ONLY_ANSWERED
+        isNoteOwed(state) -> NOTE_ONLY_ANSWERED
+        else -> null
     }
+
+    /** Whether a change or a note asked is still owed and the turn has added none. */
+    fun isUnmade(state: TurnState): Boolean = hasNoChange(state) && (isChangeOwed(state) || isNoteOwed(state))
+
+    private fun isChangeOwed(state: TurnState): Boolean =
+        state.kind in CHANGING &&
+            canChange(state) &&
+            !state.reading?.owed.isNullOrEmpty()
+
+    private fun isNoteOwed(state: TurnState): Boolean =
+        state.tools[ChangeTools.clip.name] != null && state.reading?.owes?.isInNote == true
 
     private fun canChange(state: TurnState): Boolean = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
 
     private fun hasNoChange(state: TurnState): Boolean = state.turn.work.changes
         .isEmpty()
 
+    private val ANSWERING = setOf(WorkKind.ASK, WorkKind.WEB)
     private val CHANGING = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
 
-    private const val NOT_ASKED =
-        "(Not asked: the task names what it means, all of them, so there is nothing to choose. Do it with " +
-            "what the tools found. Ask only if something it needs cannot be found.)"
-
-    private const val NOT_ASKED_BACK =
-        "(Not asked: the task is a question, and nothing in it is left open. Answer it with what the tools found, " +
-            "and say plainly what the notes do not hold.)"
-
-    private const val NOT_ASKED_OF_PAGES =
-        "(Not asked: the pages are read, and the person waits for what they say. Do the task with what the " +
-            "tools found, and say plainly what the pages do not hold.)"
+    private const val ANSWERED = "(Not asked: the person answered that already. Go by their answer.)"
 
     private const val ONLY_ANSWERED =
         "(Not done: the task asks for a change, and an answer changes nothing. Call the tool of each change, then " +
@@ -82,8 +90,4 @@ internal object NeedlessEnd {
         "(Not done: the task asks for a note, and an answer writes nothing. For a new note, call " +
             "${ChangeTools.writeNote.name} with the pages' addresses among the notes; to a note the task names, " +
             "${ChangeTools.append.name} what the pages say, each with its number; then ${ProposeTool.NAME}.)"
-
-    private const val NOTHING_ADDED =
-        "(Nothing is added to the proposal yet, so there is nothing to confirm. Call the tool of each " +
-            "change first (write_note for a note to write), then propose.)"
 }

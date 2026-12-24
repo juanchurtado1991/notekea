@@ -1,11 +1,10 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.FrameReason
-import app.notekea.chat.domain.frame.FrameTarget
-import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.guards.TurnRule.Ban
 import app.notekea.chat.domain.guards.TurnRule.Correction
+import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ChatTool
@@ -133,7 +132,7 @@ class ChatRulesTest {
 
     // "Not searched: a person's phone is never looked up on the web", and then "nothing was searched, search first".
     @Test
-    fun `a search refused is not asked for again`() = runTest {
+    fun `a turn asked for the web is offered its end once a search was made or refused`() = runTest {
         val state = RulesOfApp.stateOf(
             "search the web for Laura Castro's phone number",
             tools,
@@ -147,35 +146,12 @@ class ChatRulesTest {
             mapOf(WebSearchTool.QUERY to "Laura Castro phone number")
         )
 
+        fun isEndOffered(): Boolean = OfferedTools.of(state, false)[AnswerTool.NAME] != null
+        val before = isEndOffered()
+
         assertNotNull(told(searched, state))
         assertNull(told(answer, state))
-    }
-
-    // "Read Work/Budget too, it is about the same topic", and then "leave Work/Budget out of the answer".
-    @Test
-    fun `a namesake the answer leaves out is not asked to be read`() = runTest {
-        val home = RelativePath("Home/Budget.md")
-        val work = RelativePath("Work/Budget.md")
-
-        val frame = TaskFrame(
-            listOf(FrameTarget(home)),
-            FrameCount.ONE,
-            listOf(home, work),
-            "my home budget",
-            reason = FrameReason.NAMES
-        )
-
-        val state = RulesOfApp.stateOf(
-            "what is in my home budget?",
-            tools,
-            listOf(home, work).map { entry(it.value) },
-            frame
-        )
-
-        state.turn.reads.add(home)
-        state.turn.reads.relate(listOf(work))
-
-        assertNull(told(answer, state))
+        assertEquals(listOf(false, true), listOf(before, isEndOffered()))
     }
 
     // Two rules told it, each once: an answer that says why the note cannot be written was held twice.
@@ -194,6 +170,26 @@ class ChatRulesTest {
             listOf(true, false),
             List(2) { told(answer, state) != null }
         )
+    }
+
+    // A question after the note was made was told that no change was made.
+    @Test
+    fun `a note asked before is owed until it is made or on the card that waits`() = runTest {
+        val reading = Asked("", setOf(AskedChange.NEW_NOTE), newest = emptySet())
+        val made = listOf(ActionStep(ActionKind.CREATE_NOTE))
+
+        val held = listOf(reading, reading.after(made), reading.after(emptyList(), made)).map {
+            val state = RulesOfApp.stateOf(
+                "write a note about figs",
+                listOf(AnswerTool(), ChangeTools.clip),
+                kind = WorkKind.WEB,
+                reading = it
+            )
+
+            told(answer, state) != null
+        }
+
+        assertEquals(listOf(true, false, false), held)
     }
 
     @Test

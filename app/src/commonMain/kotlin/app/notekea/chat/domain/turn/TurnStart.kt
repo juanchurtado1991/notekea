@@ -5,13 +5,16 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.context.ShownFile
 import app.notekea.chat.domain.context.StepMemory
+import app.notekea.chat.domain.finish.CountryQuestion
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.ModelWordsReader
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ToolContext
@@ -38,8 +41,11 @@ internal class TurnStart(
     private val frames: FrameSource,
     private val stepMemory: StepMemory?,
     private val sourceSites: SourceSites?,
-    private val vaultSettings: VaultSettingsReader?
+    private val vaultSettings: VaultSettingsReader?,
+    replyLines: ReplyLines? = null
 ) {
+    private val countryQuestion = replyLines?.let { CountryQuestion(it) }
+
     /** What [task] means, of the notes it may look in: asked of a note or a folder, only those there. */
     suspend fun frameOf(
         task: String,
@@ -85,7 +91,7 @@ internal class TurnStart(
             task,
             openNote,
             today = CalendarDate.ofIso(context.today),
-            country = TurnSetup.countryOf(task.text, remembered),
+            country = answeredCountryOf(task) ?: TurnSetup.countryOf(task.text, remembered),
             trust = SourceTrust(sourceSites?.sitesOf(vaultPath).orEmpty(), remembered),
             frame = frame,
             scope = scope,
@@ -99,7 +105,7 @@ internal class TurnStart(
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
             waiting = context.waiting.map { it.kind }.toSet(),
-            reading = route.asked?.after(context.done),
+            reading = route.asked?.after(context.done, context.waiting),
             words = words,
             templates = vaultSettings?.templates(vaultPath)?.folder ?: TemplateSettings.DEFAULT_FOLDER
         )
@@ -139,6 +145,11 @@ internal class TurnStart(
             shown
         )
     }
+
+    // Only of the answer to that question: a country typed for another says nothing of where to search.
+    private suspend fun answeredCountryOf(task: TurnTask): String? = countryQuestion
+        ?.answeredIn(task)
+        ?.let { Countries.codeAnswered(it) }
 
     // The task as each step's prompt holds it, its file cut to the room it leaves ([ShownFile]).
     private suspend fun shownOf(task: TurnTask, system: String, context: ActionContext): String {

@@ -24,22 +24,20 @@ internal object ChatRules {
     private val SEARCHES = setOf(Move.SEARCH_WEB)
     private val CONCLUSIONS = ANSWERS + Move.LOOK
 
+    // Before any other rule: what a conclusion says is worth looking at only once what it needs is read.
+    private val unread: List<TurnRule> = listOf(
+        Correction("a conclusion from text unread", CONCLUSIONS, STANDS, null, EVERY_TIME) { call, state ->
+            MustRead.concludedOf(call, state)
+        }
+    )
+
     private val questions = listOf(
-        told("a choice of notes unread", ASKS, YIELDS, Move.READ_NOTE) { call, state ->
-            UnreadChoice.of(call, state)
-        },
-        told("a place asked", ASKS, YIELDS, null) { call, state ->
-            PlaceAsked.of(call, state)
-        },
-        Correction("a needless question", ASKS, YIELDS, null, EVERY_TIME) { _, state ->
-            NeedlessEnd.askedOf(state)
+        told("a needless question", ASKS, YIELDS, null) { call, state ->
+            NeedlessEnd.askedOf(call, state)
         }
     )
 
     private val proposals = listOf(
-        told("an empty proposal", PROPOSES, YIELDS, Move.CHANGE) { _, state ->
-            NeedlessEnd.emptyOf(state)
-        },
         told("a waiting change lost", PROPOSES, YIELDS, Move.CHANGE) { _, state ->
             WaitingChanges.heldOf(state)
         }
@@ -52,19 +50,6 @@ internal object ChatRules {
         banned("an own note searched", SEARCHES) { call, state ->
             WebChecks.ownNoteSearched(call, state)
         },
-        told("a shop with no country", SEARCHES, STANDS, Move.ASK) { call, state ->
-            WebChecks.countryUnknown(call, state)
-        },
-        told("a page written from notes", CHANGES, STANDS, null) { call, state ->
-            WebChecks.pageWritten(call, state)
-        },
-        told("a page unread", Move.ENDS, YIELDS, Move.READ_PAGE) { _, state ->
-            WebChecks.pagesUnread(state)
-        },
-        told("a web never searched", Move.ENDS, YIELDS, Move.SEARCH_WEB) { _, state ->
-            WebChecks.neverSearched(state)
-        },
-        // After the web's: what a note is written from is looked up first.
         told("a change only answered", ANSWERS, YIELDS, Move.CHANGE) { _, state ->
             NeedlessEnd.answeredOf(state)
         }
@@ -73,12 +58,6 @@ internal object ChatRules {
     private val meant = listOf(
         told("another note changed", CHANGES, STANDS, null) { call, state ->
             FrameChoice.changedOf(call, state)
-        },
-        told("the meant note unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
-            MustRead.meantOf(state)
-        },
-        told("a namesake in the answer", ANSWERS, STANDS, null) { _, state ->
-            FrameChoice.mixedOf(state)
         },
         told("several notes, some unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.severalOf(state)
@@ -98,23 +77,8 @@ internal object ChatRules {
         }
     )
 
-    fun of(
-        members: ConditionMembers,
-        isAnswered: suspend (state: TurnState, summary: String) -> Boolean
-    ): TurnRules = TurnRules(
-        unread(isAnswered) + questions + proposals + web + meant + written + looked(members)
-    )
-
-    // Before any other rule: what a conclusion says is worth looking at only once what it needs is read.
-    private fun unread(
-        isAnswered: suspend (state: TurnState, summary: String) -> Boolean
-    ): List<TurnRule> = listOf(
-        Correction("a conclusion from text unread", CONCLUSIONS, STANDS, null, EVERY_TIME) { call, state ->
-            MustRead.concludedOf(call, state)
-        },
-        Correction("a page unread and nothing answered", ANSWERS, STANDS, null, EVERY_TIME) { call, state ->
-            MustRead.pageOf(call, state, isAnswered)
-        }
+    fun of(members: ConditionMembers): TurnRules = TurnRules(
+        unread + questions + proposals + web + meant + written + looked(members)
     )
 
     // Looked at last, as it asks the model about the notes; it remembers what it looked at.

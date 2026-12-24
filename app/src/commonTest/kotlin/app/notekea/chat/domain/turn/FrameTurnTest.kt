@@ -29,10 +29,10 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * The loop held to its frame, whatever the task's words: an open frame is asked at once, a settled one is not, and a
@@ -269,41 +269,34 @@ class FrameTurnTest {
         )
     }
 
+    // Dev, 2026-11-25: asked back of a question nothing left open, the Gemma E4B was right 0 times of 33.
     @Test
-    fun `a question where the frame says which note is held once, and the turn answers`() = runTest {
-        script(ASK, ANSWER)
+    fun `an answer is not offered ask_user where nothing is left open, and is where the note is a guess`() = runTest {
+        script(ANSWER, ANSWER)
 
-        val end = run(frameOf(FrameCount.ONE, listOf(work))).last()
+        val isOffered = listOf(false, true).map { isGuessed ->
+            engine.options.clear()
+
+            run(TaskFrame(listOf(FrameTarget(work, isGuessed = isGuessed)), FrameCount.ONE, listOf(home, work)))
+
+            engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
+        }
 
         assertEquals(
-            true,
-            end is AgentStep.Finished
+            listOf(false, true),
+            isOffered
         )
     }
 
-    // Dev, 2026-11-25: asked back of a question nothing left open, the Gemma E4B was right 0 times of 33.
     @Test
-    fun `a question nothing left open is never asked back, and ask_user is no longer offered`() = runTest {
-        script(ASK, ASK)
+    fun `a question between the note guessed and another is asked`() = runTest {
+        script(ASK, ANSWER)
 
-        val end = run(frameOf(FrameCount.ONE, listOf(work))).last()
-
-        val offered = engine
-            .options
-            .drop(n = 1)
-            .mapNotNull { it.jsonSchema }
-            .filter {
-                "\"answer\"" in it
-            }
+        val guessed = TaskFrame(listOf(FrameTarget(work, isGuessed = true)), FrameCount.ONE, listOf(home, work))
 
         assertEquals(
-            listOf(false, false),
-            listOf(
-                end is AgentStep.Asked,
-                offered.drop(n = 1).any {
-                    "ask_user" in it
-                }
-            )
+            true,
+            run(guessed).last() is AgentStep.Asked
         )
     }
 

@@ -1,6 +1,10 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameSource
+import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.change.ChangeTools
@@ -17,7 +21,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
-import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -26,10 +29,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.WebResult
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.FrameSource
-import app.notekea.chat.domain.frame.FrameTarget
-import app.notekea.chat.domain.frame.TaskFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -180,19 +179,13 @@ class WebRouteTest {
         )
     }
 
-    // The Costa Rica bug: told to ask where the person lives, the question was held as "never searched".
+    // The Costa Rica bug: the question of where the person lives was held as "never searched".
     @Test
-    fun `the question of where the person lives, asked for by the loop, is asked before the search`() = runTest {
-        val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
-
+    fun `the question of where the person lives is asked before the search`() = runTest {
         val steps = run(
             "find where to buy a soil moisture sensor online",
             "web",
-            listOf(
-                buy,
-                """{"tool":"ask_user","question":"Which country?","options":["Costa Rica","Another"]}""",
-                buy
-            )
+            listOf("""{"tool":"web_search","query":"buy soil moisture sensor"}""")
         )
 
         assertEquals(
@@ -216,7 +209,7 @@ class WebRouteTest {
     }
 
     @Test
-    fun `a note written from the notes is not given the web, nor held for never searching it`() = runTest {
+    fun `a note written from the notes is not given the web, nor kept from ending for never searching it`() = runTest {
         store.texts[RelativePath("Learning/Online course.md")] = "# Online course\n\nWeek 1: Kotlin."
 
         run(
@@ -237,13 +230,8 @@ class WebRouteTest {
             }
 
         assertEquals(
-            listOf(false, false),
-            listOf(
-                WebSearchTool.NAME in schema,
-                engine.loopTasks().any {
-                    "nothing was searched" in it
-                }
-            )
+            listOf(false, true),
+            listOf(WebSearchTool.NAME in schema, "\"${ProposeTool.NAME}\"" in schema)
         )
     }
 

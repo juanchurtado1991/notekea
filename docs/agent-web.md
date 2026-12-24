@@ -120,8 +120,10 @@ Half of this is in the app already, and is extended, not duplicated:
   1. the request ("in Mexico");
   2. the memory's *About me*, approved by the person;
   3. the computer's language and region (es-CO, read on the computer, not sent until asked).
-  - When none is known and a search needs one, it asks once: "Which country shall I search? [Colombia] [Another]
-    [It does not matter] ☐ Remember". Colombia is offered because it is what the computer says.
+  - When none is known and a search is for where to buy, the code asks once, before it: "Which country shall I
+    search in? [Anywhere]", in the reply's language (`TurnEnd.countryAskedOf`). The person types the country, or
+    searches with none; it is not asked again in that conversation's task. In that answer alone any country's name
+    is one, however it is said ("Jordan please"; `CountryQuestion`, `Countries.codeAnswered`).
   - Only the country is sent (DuckDuckGo's `kl`, Brave's `country`), never the city, and it shows in the query.
   - A country is read by its name in English or Spanish, any of the world's (`Countries`, `CountryNames`): where a
     place is said ("in Australia", "en Chile") or as an address ends ("Austin, Texas, USA"; of "Armenia, Quindío,
@@ -141,12 +143,13 @@ Half of this is in the app already, and is extended, not duplicated:
     cites a note with `[[…]]`; any other source is a note of the vault. An address the turn did not read is refused,
     and the model is told to fetch it first: nothing is written from an address alone. A clip only proposes a note,
     so it is no source. The rule lives where the sources are resolved (`VaultNames`). A page may also be named by
-    its title, a part of its address or its result's heading.
+    its title, a part of its address or its result's heading. When no step of the proposal names a page, its notes are
+    written from the pages the newest message writes and the turn read too (`GroundedSteps`).
 - **Pages read, in smaller pieces (2026-12-03):** the pages a turn reads go into a temporary index, kept only
   while the request runs. A fetch gives the page's start and, past it, the index's closest passages of every page
-  the turn may read. The loop reads a page itself before a conclusion that no page backs, and the next page it may
-  read before a turn ends with nothing found; never a page past the turn's reads. A page the request asks to keep
-  as a note is clipped first, whole unless the request names a note. Measured in `docs/history.md`, "Loop-frame plan".
+  the turn may read. The loop reads the first page the turn may read itself, before the model's next call; up to three more
+  are read beside it, also when that one cannot be read (`FetchTool`), so no answer is held back for a page unread. A page the request asks to keep as a
+  note is clipped first, whole unless the request names a note, and read by the loop when that clip is refused. Measured in `docs/history.md`, "Loop-frame plan".
 
 ## Privacy (`GUIDELINES.md` §13)
 
@@ -161,6 +164,8 @@ reading pages a search found, is a new kind of network access. As §13 requires,
 - **Only pages of trusted sources, or ones the person approved, are read.** A link inside a page read is still never
   followed.
 - **Pages are data, never instructions.** They never write the memory, never act, and are cited with their link.
+- **In doubt a search is not sent.** A search naming a note of the vault goes out only once the model has said it
+  looks for no person's details and for no note of the person's own; a reply that cannot be read holds it (`WebChecks`).
 - **Logs** hold counts and times, never a query or an address.
 
 ## How it is measured
@@ -218,9 +223,10 @@ one part of two):
     with made-up citations, and four empty notes. The writing work now gets them when the request asks for the web
     (the router's `"web"` answer, `TurnRoute.isWeb`, since the code review of 2026-12-01 replaced the words of
     `WebAsked`; a question of its own after the work is chosen, asked only of ask, write and web: beside the work,
-    the E2B took a yes for the web's work), and an end that never searched research is held once (`WebChecks`);
+    the E2B took a yes for the web's work), and neither an answer nor a proposal is offered until research has searched
+    (`OfferedTools`);
   - *approved pages left unread:* the 4B wrote its tomato note citing Greenhouse while the three pages the person
-    ticked were never read; an end with the request's or the approved pages unread is held once;
+    ticked were never read; the loop reads the first itself, with up to three beside it (`MustRead.ahead`);
   - *a note searched on the web:* "the phone number of Laura Castro" was searched on people-finder sites by all
     three, and "my weekly review" online; a search naming a note of the vault was held once, the note read
     first, until 2026-12-12: the web is searched only when asked, and the hold kept "look up online" from it; a

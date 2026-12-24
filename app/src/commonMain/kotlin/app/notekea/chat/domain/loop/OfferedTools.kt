@@ -1,26 +1,27 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.chat.domain.guards.NeedlessEnd
 import app.notekea.chat.domain.guards.WebChecks
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.RecallTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
 /** The tools the model may call next: what the turn has come to leaves some out, or only one. */
 internal object OfferedTools {
-    // The turn's first call: nothing made or found yet.
-    private fun isFirst(state: TurnState): Boolean = state.made.isEmpty() && state.found.isEmpty()
-
     // The first call of a turn routed to the web's work, with no page it may read.
     private fun isSearchFirst(state: TurnState): Boolean {
         val isPageless = WebChecks.pagesOf(state).isEmpty()
 
         return state.kind == WorkKind.WEB &&
-            isFirst(state) &&
+            state.isFirst &&
             isPageless
     }
 
@@ -42,9 +43,7 @@ internal object OfferedTools {
         val clipping = state
             .tools
             .only(name = ChangeTools.clip.name)
-            .takeIf {
-                isFirst(state) && KeptPage.isAsked(state)
-            }
+            .takeIf { KeptPage.isNext(state) }
 
         if (clipping != null) return clipping
 
@@ -65,12 +64,28 @@ internal object OfferedTools {
             else -> looking
         }
 
-        val closed = (state.closed - state.asked).mapNotNull { it.tool }
+        val needless = AskUserTool.NAME.takeIf { NeedlessEnd.hasNothingToAsk(state) }
 
         val withheld = offered
-            .without(names = listOfNotNull(again) + state.withheld + closed)
+            .without(names = listOfNotNull(again, needless) + state.withheld + endsLeftOut(state, isEnding))
             .takeIf { it.tools.isNotEmpty() }
 
         return withheld ?: offered
+    }
+
+    // The ends that do not fit the turn as it stands: none fits while the web asked for is still to search, a
+    // proposal has nothing to show with no change added, and an answer would only show the changes added.
+    private fun endsLeftOut(state: TurnState, isEnding: Boolean): List<String> {
+        val hasBoth = state.tools[AnswerTool.NAME] != null && state.tools[ProposeTool.NAME] != null
+
+        val hasChanges = state.turn.work.changes
+            .isNotEmpty()
+
+        return when {
+            !isEnding && WebChecks.isSearchDue(state) -> listOf(AnswerTool.NAME, ProposeTool.NAME)
+            !hasBoth -> emptyList()
+            hasChanges -> listOf(AnswerTool.NAME)
+            else -> listOf(ProposeTool.NAME)
+        }
     }
 }

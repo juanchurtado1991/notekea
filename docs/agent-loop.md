@@ -528,9 +528,13 @@ fixed in general, not for its task:
 - The model made the same call again and again: a call made again is told, and its tool is withdrawn for the next
   call; three repeats and only changing or ending tools are left. A change asked again is told it is already in
   the proposal.
-- It proposed with nothing added, or asked what to put in a note: told once, and asked again.
-- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): a question is held back
-  once unless the task points at one thing it does not name ("the project", "tag it"; `SingularTask`).
+- It proposed with nothing added: one end is offered at a time, a proposal once a change is added and an answer
+  before (`OfferedTools`), so writing has `answer` too. An answer to a change still owed is written knowing that
+  none was made (`TurnEnd`), as one refused is. It is owed when the newest message asks for it, or one before did and
+  it is neither made nor on the card that waits (`Asked.owed`).
+- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): work that only
+  answers is not offered `ask_user` once its frame leaves nothing open or its pages are read (`OfferedTools`), and a
+  change's question between notes is held back once when the task already says which (`NeedlessEnd`).
 - It changed several notes when the task said "the" one: the change is held back once with the question to ask.
 - A bare name several notes share is told with their paths; found notes are listed by their quoted paths.
 - The router sent "find my recipes and tag them" to ask, which cannot tag: a request that changes anything is
@@ -575,7 +579,8 @@ the even-numbered ones stay unseen and say whether the tuning holds. What the od
   now shows the whole proposal so far and says to add nothing the task does not ask for; a tag or a property name
   the task does not write is held back once (`ChangeTool`).
 - It asked the person to choose among notes it had not read ("which meeting is about the sidebar?"). Such a
-  question is held back once, the model told which options it has not read (`UnreadChoice`).
+  question was held back once; since 2026-12-23 it is asked, as an answer whose frame leaves nothing open is not
+  offered `ask_user`.
 - It could not see which notes have a property ("the notes with a status"): `list` now gives each note's
   properties' names.
 

@@ -4,7 +4,6 @@ import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
@@ -17,7 +16,6 @@ import app.notekea.chat.domain.tools.work.AskUserTool
  */
 internal enum class Move(val tool: String? = null) {
     READ_NOTE(ReadTool.NAME),
-    READ_PAGE(FetchTool.NAME),
     SEARCH_WEB(WebSearchTool.NAME),
     ASK(AskUserTool.NAME),
     ANSWER(AnswerTool.NAME),
@@ -27,9 +25,6 @@ internal enum class Move(val tool: String? = null) {
     LOOK;
 
     companion object {
-        /** The moves that end the turn. */
-        val ENDS = setOf(ASK, ANSWER, PROPOSE, OTHER_END)
-
         fun of(call: ToolCall, tool: ChatTool): Move =
             entries.firstOrNull { it.tool == call.name } ?: when (tool.effect) {
                 ToolEffect.PROPOSES -> CHANGE

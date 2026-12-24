@@ -1,5 +1,8 @@
 package app.notekea.chat.domain.tools.lookup
 
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.turn.TurnTask
@@ -51,6 +54,37 @@ class TopicNotesTest {
         assertEquals(
             listOf(false, true, true),
             found
+        )
+    }
+
+    // "Read Work/Budget too, it is about the same topic", of a task about the home budget.
+    @Test
+    fun `a namesake of the note meant is never said to be of its topic`() = runTest {
+        val home = RelativePath("Home/Budget.md")
+        val work = RelativePath("Work/Budget.md")
+        store.texts[home] = "The budget of the house is 9,600."
+        store.texts[work] = "The budget of the office is 68,000."
+
+        val related = listOf(false, true).map { isGuessed ->
+            val context = ToolContext(
+                VAULT,
+                listOf(home, work).map { entry(it.value, metadata = tags("money")) },
+                TurnTask("what is in my home budget?"),
+                null,
+                frame = TaskFrame(
+                    listOf(FrameTarget(home, isGuessed = isGuessed)),
+                    FrameCount.ONE,
+                    listOf(home, work)
+                )
+            )
+
+            ReadTool(NoteTextCache(store)).run(ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to home.bare())), context)
+            context.reads.related
+        }
+
+        assertEquals(
+            listOf(emptyList(), listOf(work)),
+            related
         )
     }
 
