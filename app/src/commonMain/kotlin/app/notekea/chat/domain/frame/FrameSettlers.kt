@@ -63,7 +63,7 @@ internal object FrameSettlers {
         val said = if (reply.which in told) newest else task
 
         return FrameGroups.settledOf(told.joinToString(" "), group)
-            ?: FrameGroups.settledOf(withoutLines(said, group), group)
+            ?: FrameGroups.settledOf(said, group)
     }
 
     // The one of [group] whose name writes the day the thing is told by: "yesterday's meeting".
@@ -74,10 +74,4 @@ internal object FrameSettlers {
     ): FrameCandidates.Candidate? = group
         .filter { days.isIn("${reply.words} ${reply.which}") && days.isWrittenIn(it.path.nameWithoutExtension) }
         .singleOrNull()
-
-    // [task] without the lines of a note the person chose: "Laptop for work" is no word for Work/Budget.
-    private fun withoutLines(task: String, group: List<FrameCandidates.Candidate>): String = TaskPart
-        .answersIn(task)
-        .filter { answer -> group.any { answer in it.entries } }
-        .fold(task) { said, line -> said.replace(line, "") }
 }

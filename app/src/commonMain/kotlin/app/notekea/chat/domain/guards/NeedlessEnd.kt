@@ -22,7 +22,6 @@ internal object NeedlessEnd {
 
         val isSettled =
             frame != null &&
-                !frame.isGuessed &&
                 (!frame.isOpen || frame.isAsked)
 
         val hasPages = state.turn.web.pagesRead
@@ -43,7 +42,7 @@ internal object NeedlessEnd {
 
         if (isRepeated) return ANSWERED
 
-        val meant = frame.takeIf { !it.isOpen && !it.isGuessed }?.meant ?: return null
+        val meant = frame.takeIf { !it.isOpen }?.meant ?: return null
         val offered = options.map { state.turn.noteNamed(it) }
         val isSettled = meant in offered && null !in offered
 

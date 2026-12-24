@@ -133,9 +133,8 @@ class RunTurnUseCase(
         // once; work on the web that touches no note there is, is about none of them.
         val frame = start
             .frameOf(said.changedBy(context.done).text, vaultPath, notes, spoken, route, remembered, openNote, scope)
-            ?.let { it.copy(isAsked = said.wasAsked(it.options)) }
 
-        val isOfWeb = route.kind == WorkKind.WEB && route.asked?.touchesNotes == false
+        val isOfWeb = route.kind == WorkKind.WEB
         val isChoice = frame?.openNotes.orEmpty().isNotEmpty() && !isOfWeb
 
         if (frame != null && isChoice && !frame.isAsked) {

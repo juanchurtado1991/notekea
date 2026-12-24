@@ -1,8 +1,5 @@
 package app.notekea.chat.domain.frame
 
-import app.notekea.core.domain.time.CalendarDate
-import kotlin.math.abs
-
 /**
  * The entries of a note a change to one of them could be about, all by the code: those that write every word the task
  * says its thing by, themselves, by the heading they are under or by their note's name. One is it; several are for
@@ -36,34 +33,14 @@ internal object FrameEntries {
         // "The december session", "yesterday's visit": told by a day, which the entries write as a date.
         val dated = if (days.isIn(said)) open.filter { days.isWrittenIn(it) } else emptyList()
 
-        return offered(dated.ifEmpty { open }, days)
+        return dated.ifEmpty { open }.take(MOST)
     }
-
-    // At most [MOST] of [entries], in the note's order: of dated ones the nearest to the day it is asked on, as a log
-    // of a year opens with those no one moves any more.
-    private fun offered(entries: List<String>, days: AskedDays): List<String> {
-        val today = days.today?.let { CalendarDate.ofIso(it) }
-        if (entries.size <= MOST || today == null) return entries.take(MOST)
-
-        val kept = entries
-            .sortedBy { entry -> dayIn(entry)?.let { abs(it.epochDay - today.epochDay) } ?: Long.MAX_VALUE }
-            .take(MOST)
-            .toSet()
-
-        return entries.filter { it in kept }
-    }
-
-    private fun dayIn(entry: String): CalendarDate? =
-        CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
 
     // [entries] when they are several: one that does not fit the words is no choice, and is never settled on.
     private fun choiceOf(entries: List<String>): List<String> = entries.takeIf { it.size > 1 }.orEmpty()
 
     // The words of [text], its initials, its words joined by hyphens and its numbers and codes.
-    private fun wordsOf(text: String): Set<String> = FrameWords.of(text = text) +
-        FrameWords.initialsOf(text) +
-        FrameWords.compoundsOf(text) +
-        FrameWords.codesOf(text)
+    private fun wordsOf(text: String): Set<String> = FrameWords.of(text = text)
 
     // More are no choice to click.
     private const val MOST = 12

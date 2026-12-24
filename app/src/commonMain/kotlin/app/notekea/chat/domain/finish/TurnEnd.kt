@@ -70,7 +70,6 @@ internal class TurnEnd(
 
         val isLeft =
             isUnplaced &&
-                question.answeredIn(state.task) == null &&
                 WebSearchTool.isBuying(query, state.turn)
 
         if (!isLeft) return null
@@ -205,11 +204,7 @@ internal class TurnEnd(
         summary: String,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
-        val looked = state.found.filter { it.isResult }
-        val isEmptyHanded = looked.isNotEmpty() && looked.all { it.result.isEmpty }
-        val isUnmade = NeedlessEnd.isUnmade(state) && !isEmptyHanded
-
-        return if (state.refused.isNotEmpty() || isUnmade) {
+        return if (state.refused.isNotEmpty() || NeedlessEnd.isUnmade(state)) {
             unchanged(state, summary, report)
         } else {
             answered(state, summary, report)

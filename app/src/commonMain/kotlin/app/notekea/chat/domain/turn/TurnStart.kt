@@ -66,8 +66,7 @@ internal class TurnStart(
         frames,
         scope != null,
         openNote,
-        route.asked?.days.orEmpty(),
-        route.asked?.timed.orEmpty()
+        route.asked?.days.orEmpty()
     )
 
     suspend fun FlowCollector<AgentStep>.started(

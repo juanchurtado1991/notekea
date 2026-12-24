@@ -102,7 +102,7 @@ class TaskFramer(
             ?.let { FrameSettlers.meantOf(task, it, memory, reply, days) }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
-        if (fits.isNotEmpty()) return meantOf(task, reply, fits, days) to reason
+        if (fits.size == 1) return meantOf(task, reply, fits, days) to reason
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.

@@ -81,7 +81,6 @@ data class TaskFrame(
      * mixes none in. None of a guess, as the note meant may be one of them.
      */
     val namesakes: Set<RelativePath> = meant
-        ?.takeUnless { isGuessed }
         ?.let { one ->
             others.filterTo(mutableSetOf()) { FrameWords.isNamesake(it, one) }
         }.orEmpty()
