@@ -1,5 +1,6 @@
 package app.notekea.settings.di
 
+import app.notekea.settings.domain.FindSettingUseCase
 import app.notekea.settings.domain.GetDiagnosticsUseCase
 import app.notekea.settings.presentation.about.AboutViewModel
 import app.notekea.settings.presentation.appearance.AppearanceViewModel
@@ -16,6 +17,7 @@ import org.koin.dsl.module
 
 val settingsModule = module {
     factoryOf(::GetDiagnosticsUseCase)
+    factoryOf(::FindSettingUseCase)
     viewModelOf(::AppearanceViewModel)
     viewModelOf(::AboutViewModel)
     viewModelOf(::SettingsHelpViewModel)
