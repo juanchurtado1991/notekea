@@ -155,8 +155,8 @@ class LuceneVectorIndex(
         val stored = searcher.storedFields()
 
         return searcher.search(chunks, count).scoreDocs.associate { found ->
-            val index = stored.document(found.doc).getField(CHUNK).numericValue().toInt()
-            index to vectorOf(searcher.indexReader, found.doc)
+            val index = stored.document(found.doc).getField(CHUNK)
+            index.numericValue().toInt() to vectorOf(searcher.indexReader, found.doc)
         }
     }
 

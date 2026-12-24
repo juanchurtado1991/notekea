@@ -175,10 +175,11 @@ class DailyNoteLanguagesTest {
         )
     }
 
-    private fun languagesOf(format: String, vararg names: String): List<CalendarNames> = languages.of(
-        names.map { RelativePath(it + RelativePath.MARKDOWN_EXTENSION) },
-        DailyNoteSettings("", format, null)
-    ).languages
+    private fun languagesOf(format: String, vararg names: String): List<CalendarNames> {
+        val settings = DailyNoteSettings("", format, null)
+        val found = languages.of(names.map { RelativePath(it + RelativePath.MARKDOWN_EXTENSION) }, settings)
+        return found.languages
+    }
 
     // The new note of each of [days], in a vault with the notes [names].
     private fun newNamesOf(format: String, names: List<String>, vararg days: CalendarDate): List<String> {
