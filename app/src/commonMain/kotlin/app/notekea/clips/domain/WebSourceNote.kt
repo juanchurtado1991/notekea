@@ -120,7 +120,7 @@ object WebSourceNote {
         return marked(head + WebClipNote.ORIGINAL + ending + ending + body + ending)
     }
 
-    /** The clipped note [text] saying under its source which article it keeps, so one written in later is told apart. */
+    /** The clipped note [text] saying under its source which article it keeps, so a later edit is told apart. */
     fun marked(text: String): String =
         withMark(text, ArticleMark(ArticleMark.EXTRACTION, hashOf(originalOf(text))))
 
