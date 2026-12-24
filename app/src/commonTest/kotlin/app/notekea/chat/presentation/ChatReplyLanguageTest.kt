@@ -7,6 +7,7 @@ import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -28,6 +29,7 @@ class ChatReplyLanguageTest : ViewModelTestBase() {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("talk")
                 !asked.startsWith(ReadingReply.ASKED) -> ANSWER
+                WEB_LEAD in said -> ReadingReply.of(language = "English")
                 "inglés" in said -> ReadingReply.of(language = "English")
                 "recetas" in said -> ReadingReply.of(language = "Spanish")
                 else -> ReadingReply.of()
@@ -72,6 +74,21 @@ class ChatReplyLanguageTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a button that words its task in English is replied to in the chat's language`() = runTest(testDispatcher) {
+        val viewModel = ready(chatViewModel(engine), emptyList())
+        val asked = ask(viewModel, SPANISH_QUESTION)
+        send(viewModel, ChatIntent.OnWebSearch(asked.id, "Buscar en la web"))
+
+        val entry = viewModel.state.value.entries
+            .last()
+
+        assertEquals(
+            listOf("$WEB_LEAD$SPANISH_QUESTION", ReplyLanguage.SPANISH),
+            listOf(entry.task.said, entry.language)
+        )
+    }
+
+    @Test
     fun `a chat reopened goes on in its language`() = runTest(testDispatcher) {
         val turn = ChatTurn(
             SPANISH_QUESTION,
@@ -90,6 +107,7 @@ class ChatReplyLanguageTest : ViewModelTestBase() {
 
     private companion object {
         const val SPANISH_QUESTION = "¿qué recetas tengo para la cena de esta noche?"
+        const val WEB_LEAD = "Search the web: "
         const val ANSWER = "Tienes la receta de arepas."
     }
 }
