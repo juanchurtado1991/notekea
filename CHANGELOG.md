@@ -118,6 +118,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A text you ask the chat to note down is always in the note, as you wrote it. When the chat looked for it in a
+  note about something else, it answered that your notes did not have it and the text was lost.
 - A note changed or deleted by another app at the very moment it opens is noticed, not taken for unchanged.
 - Opening another vault with Ctrl+O asks about unsaved text first, as closing the window does, and the vault stays open if
   you answer no.
