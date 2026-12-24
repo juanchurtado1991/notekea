@@ -58,7 +58,11 @@ data class MemoryLine(
     private companion object {
         const val PHRASE = "[\"“«]([^\"”»]+)[\"”»]"
         val QUOTED = Regex(PHRASE)
-        val NAME = Regex("$PHRASE(?:(?:,| and) $PHRASE)* (?:is|are) (?:\\[\\[[^\\]]+]]|the folder `[^`]+`)\\.?")
+        val FOLDER = MarkdownPatterns.codeOpeningWith("\\S")
+
+        val NAME = Regex(
+            "$PHRASE(?:(?:,| and) $PHRASE)* (?:is|are) (?:${MarkdownPatterns.WIKI_LINK.pattern}|the folder $FOLDER)\\.?"
+        )
 
         // Where the first wiki link of [text] starts: the phrases before it are what it means.
         fun firstLinkAt(text: String): Int = MarkdownPatterns.WIKI_LINK
