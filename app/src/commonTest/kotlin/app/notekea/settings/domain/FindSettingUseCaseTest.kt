@@ -7,7 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The setting a text is about, as the chat model picks it: only among the ones offered, or none. */
+/** The setting a question is about, as the chat model picks it, or none. */
 class FindSettingUseCaseTest {
     private val model = FakeLlmEngine()
     private val findSetting = FindSettingUseCase(model)
@@ -27,20 +27,19 @@ class FindSettingUseCaseTest {
     }
 
     @Test
-    fun `a text about no setting, one not offered and a model that fails show none`() = runTest {
+    fun `a question about no setting, an answer that is none and a model that fails show none`() = runTest {
         model.reply = { """{"setting":"NONE"}""" }
         val none = findSetting("what can you do?")
-        model.reply = { """{"setting":"SYNC_TOKEN"}""" }
-        val notOffered = findSetting("the token", listOf(SettingsPlace.APPEARANCE_MODE))
+        model.reply = { """{"setting":"SYNC_KEY"}""" }
+        val unknown = findSetting("the token")
         model.failure = LlmError.NoModel
 
-        assertEquals(listOf(null, null, null), listOf(none, notOffered, findSetting("the token")))
+        assertEquals(listOf(null, null, null), listOf(none, unknown, findSetting("the token")))
     }
 
     @Test
-    fun `nothing to ask, or no setting to offer, asks no model`() = runTest {
+    fun `nothing to ask asks no model`() = runTest {
         findSetting(" ")
-        findSetting("the tips", emptyList())
 
         assertEquals(0, model.generated.size)
     }
