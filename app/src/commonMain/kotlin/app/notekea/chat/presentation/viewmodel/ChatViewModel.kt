@@ -9,6 +9,7 @@ import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.replies.AnswerHelpUseCase
 import app.notekea.chat.domain.replies.ConverseUseCase
 import app.notekea.chat.domain.replies.DescribeVaultUseCase
+import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.turn.RunTurnUseCase
@@ -52,7 +53,8 @@ class ChatViewModel(
     preferencesStore: AppPreferencesStore,
     replyLines: ReplyLines,
     sourceSites: SourceSites,
-    documentReader: DocumentReader
+    documentReader: DocumentReader,
+    vaultGuide: VaultGuide
 ) : BaseViewModel<ChatState, ChatIntent, ChatEffect>(ChatState()) {
 
     private val host = ChatHost(
@@ -92,6 +94,7 @@ class ChatViewModel(
             host,
             runTurn,
             preferencesStore,
+            vaultGuide,
             replyLines
         ),
         router,
