@@ -77,7 +77,7 @@ class TaskFramerTest {
             val ours = framed("setz 40 in unser Budget", "unser Budget", """{"name":"2"}""")
             val trip = framed("add 40 to the trip budget", "the trip budget", """{"name":"none"}""")
             val unread = framed("add 40 to my budget", "my budget", "")
-            val shown = engine.generated.last().last().text
+            val asked = engine.generated.last()
 
             assertEquals(
                 listOf(
@@ -91,7 +91,7 @@ class TaskFramerTest {
 
             assertEquals(
                 "Names:\n1: \"the budget\"\n2: \"das Budget\"\n\nRequest: add 40 to my budget",
-                shown
+                asked.last().text
             )
         }
 
