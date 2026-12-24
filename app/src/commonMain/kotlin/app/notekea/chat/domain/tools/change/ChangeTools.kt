@@ -13,7 +13,7 @@ object ChangeTools {
         "a new note written from what you read: its title, the notes to write it from (notes of " +
             "the vault, or the address of a page you fetched in this task), and in text one sentence saying " +
             "what it must hold (a table of…, a summary of…). Never the note's own text: the app writes it " +
-            "afterwards from those notes and pages, citing each.",
+            "afterwards from those notes and pages, citing each. A folder only when the task names one.",
         ActionKind.WRITE_FROM_NOTES,
         listOf(ActionField.TITLE, ActionField.NOTES, ActionField.TEXT, ActionField.FOLDER),
         setOf(ActionField.FOLDER)
@@ -57,7 +57,7 @@ object ChangeTools {
             "choice or ask for one. Every step is in an arrow. " +
             "Ideas in kinds with no arrow between them (a SWOT, pros and cons) are a heading each, `## Strengths`, " +
             "with its ideas a line each under it. The app draws it. A chart made is changed by drawing it " +
-            "again whole, with the same title and folder.",
+            "again whole, with the same title and folder. A folder only when the task names one.",
         ActionKind.CREATE_CHART,
         listOf(ActionField.TITLE, ActionField.TEXT, ActionField.FOLDER),
         setOf(ActionField.FOLDER)
