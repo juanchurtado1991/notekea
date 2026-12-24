@@ -261,8 +261,7 @@ class LuceneVectorIndex(
     // What each language makes of [word] is one word to the score, as rare as its commonest form: in the few notes of
     // one language it is not worth less than passing by in another.
     private fun wordQuery(word: String, spoken: List<NoteLanguage>): Query? {
-        val earlier = languages.named(EARLIER_LANGUAGE)?.termsOf(word)?.firstOrNull()
-        val forms = spoken.mapNotNull { it.indexedTermOf(word) } + listOfNotNull(earlier)
+        val forms = spoken.mapNotNull { it.indexedTermOf(word) }
         if (forms.isEmpty()) return null
         val query = SynonymQuery.Builder(TEXT)
         forms.forEach { query.addTerm(Term(TEXT, it)) }
