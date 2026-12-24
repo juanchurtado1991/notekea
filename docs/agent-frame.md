@@ -14,8 +14,8 @@ the heading they are under. Words are matched by their stem; no word list says w
 ## 2. How many things (`FrameQuestions.countOf`)
 
 The model is asked, from the task's words and the memory alone, with no notes shown: one, several, every or none; the
-task's own words for the thing and what else tells it apart; and whether it is a whole note, an entry already written
-in one, or something new. A reply that cannot be read is no frame, and nothing is held back for it.
+task's own words for the thing and what else tells it apart; whether it is a whole note, an entry already written in
+one, or something new; and whether it only points at its note, naming none ("that note"). A reply that cannot be read is no frame, and nothing is held back for it.
 
 - **Several:** the model lists the notes the task names.
 - **Every, none:** nothing more is asked.
@@ -39,7 +39,8 @@ tells the kinds apart there, a note whose name writes another's whole name and m
 "Marco Brandt") is about it, and no choice (`FrameGroups.rivalsOf`).
 
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
-among the notes the chat is on, when the task names none ("that note"). That pick is marked as a guess
+among the notes the chat is on, when the task names none; one that only points at its note is given no set at all, or
+"that note" would be Related notes. That pick is marked as a guess
 (`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same four rules.
 

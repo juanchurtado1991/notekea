@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.frame
 
-import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
@@ -19,14 +18,6 @@ internal object FrameWords {
             it.length >= LONG || (it.length >= NAME && it.first().isUpperCase())
         }.map { TextFolder.fold(it) }
         .toSet()
-
-    /** [text] without the word for a note itself, in the app's two languages ("that note" is "that"). */
-    fun withoutNoteWord(text: String): String = WORD
-        .replace(input = text) { match ->
-            val word = TextFolder.fold(match.value)
-            if (holds(NOTE_WORDS, word)) "" else match.value
-        }.replace(StringPatterns.WHITESPACE, " ")
-        .trim()
 
     /** The words of three letters [text] writes in any case: one names a note only as a word of its path, "lab". */
     fun shortOf(text: String): Set<String> = WORD
@@ -143,9 +134,6 @@ internal object FrameWords {
     private val WORD = Regex("[\\p{L}\\p{N}]+")
     private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*+")
     private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
-
-    // Words, as a note may be called "Notes": only what the word means tells "that note" from a name.
-    private val NOTE_WORDS = setOf("note", "nota")
 
     private const val LONG = 4
     private const val NAME = 3

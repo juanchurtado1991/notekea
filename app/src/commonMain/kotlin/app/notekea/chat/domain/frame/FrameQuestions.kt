@@ -17,17 +17,22 @@ internal class FrameQuestions(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
-    /** How many things [task] means, its own words for them, and whether the thing is an item inside a note. */
+    /**
+     * How many things [task] means, its own words for them, whether the thing is an item inside a note, and whether it
+     * only points at its note.
+     */
     suspend fun countOf(task: String, memory: List<MemoryLine>): FrameCountReply? {
         val counts = FrameCount.entries.joinToString(",") { "\"${it.written}\"" }
         val things = "\"${FramePrompts.NOTE}\",\"${FramePrompts.ITEM}\",\"${FramePrompts.NEW}\""
+        val pointed = "\"${FramePrompts.YES}\",\"${FramePrompts.NO}\""
 
         val fields = asked(
             FramePrompts.COUNT,
             "${remembered(memory)}Request: $task",
             "{\"type\":\"object\",\"properties\":{\"$COUNT\":{\"enum\":[$counts]}," +
-                "\"$WORDS\":{\"type\":\"string\"},\"$WHICH\":{\"type\":\"string\"},\"$THING\":{\"enum\":[$things]}}," +
-                "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\"]}"
+                "\"$WORDS\":{\"type\":\"string\"},\"$WHICH\":{\"type\":\"string\"},\"$THING\":{\"enum\":[$things]}," +
+                "\"$POINTED\":{\"enum\":[$pointed]}}," +
+                "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\",\"$POINTED\"]}"
         ) ?: return null
 
         val count = FrameCount.entries.firstOrNull {
@@ -39,7 +44,8 @@ internal class FrameQuestions(
             fields[WORDS].orEmpty(),
             fields[WHICH].orEmpty(),
             fields[THING] == FramePrompts.ITEM,
-            fields[THING] == FramePrompts.NEW
+            fields[THING] == FramePrompts.NEW,
+            fields[POINTED] == FramePrompts.YES
         )
     }
 
@@ -172,6 +178,7 @@ internal class FrameQuestions(
         const val WORDS = "words"
         const val THING = "thing"
         const val WHICH = "which"
+        const val POINTED = "pointed"
         const val MEETS = "meets"
         const val NAME = "name"
 
