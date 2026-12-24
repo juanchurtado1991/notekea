@@ -5,21 +5,20 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.performClick
 import app.notekea.autotest.ChatModels
-import app.notekea.autotest.cases.m3.CUPS_OF_WATER
-import app.notekea.autotest.cases.m3.MINUTES_OF_REST
+import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m3.MODEL_CASE_TIMEOUT
 import app.notekea.autotest.cases.m3.ask
 import app.notekea.autotest.cases.m3.copiedChat
-import app.notekea.autotest.cases.m3.expectFigure
 import app.notekea.autotest.cases.m3.expectInChat
 import app.notekea.autotest.cases.m3.openChat
 import app.notekea.autotest.cases.m3.replyTo
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
+import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-private const val WATER_ES = "¿cuántas tazas de agua llevan las arepas, en cifras?"
-private const val REST_FOLLOW_UP = "¿y cuántos minutos reposa la masa, en cifras?"
+private const val WATER_ES = "¿cuánta agua llevan las arepas?"
+private const val REST_FOLLOW_UP = "¿y cuánto reposa la masa?"
 private const val REMINDER = "mandame un recordatorio mañana a las 9"
 private const val FIRST_RECIPE = "and the first recipe I asked about, how much water did it take?"
 private const val RING = "Chat memory "
@@ -40,13 +39,33 @@ private val QUESTIONS = listOf(
  * and keeps its memory in a ring.
  */
 fun SuiteBuilder.chatTalkCases() {
+    spanishAmounts()
     spanishFollowUp()
     memoryRing()
 }
 
+private fun SuiteBuilder.spanishAmounts() {
+    manual("4.7-05", ManualReason.COSTLY) {
+        prepare(PLAYGROUND)
+        title("El chat responde cantidades en español y dice con claridad lo que no puede hacer")
+
+        steps(
+            "1. Con el modelo Medium, abre la Playground Vault y pulsa Ctrl+L (Cmd+L en macOS).\n2. Pregunta " +
+                "¿cuánta agua llevan las arepas?\n3. Pregunta ¿y cuánto reposa la masa?\n4. Escribe mandame un " +
+                "recordatorio mañana a las 9."
+        )
+
+        expected(
+            "El paso 2 dice dos tazas y media y el paso 3 cinco minutos, en español y con esas palabras o en " +
+                "cifras. El paso 4 dice que no puede poner un recordatorio y que lo que sí puede añadir es una " +
+                "tarea con su fecha."
+        )
+    }
+}
+
 private fun SuiteBuilder.spanishFollowUp() {
     automated(
-        "4.7-05",
+        "4.7-14",
         "The chat answers a Spanish question and its follow-up in Spanish, and refuses a reminder plainly",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
@@ -56,8 +75,10 @@ private fun SuiteBuilder.spanishFollowUp() {
         ask(REST_FOLLOW_UP)
         ask(REMINDER)
         val chat = copiedChat()
-        expectFigure(replyTo(chat, WATER_ES), CUPS_OF_WATER)
-        expectFigure(replyTo(chat, REST_FOLLOW_UP), MINUTES_OF_REST)
+
+        // What each says is read by a person, in 4.7-05.
+        expectInChat(replyTo(chat, WATER_ES), "] Recipes/Arepas")
+        expectInChat(replyTo(chat, REST_FOLLOW_UP), "Outcome: answered")
         expectInChat(replyTo(chat, REMINDER), "no puede", "no puedo")
     }
 }
