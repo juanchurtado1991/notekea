@@ -65,7 +65,7 @@ private fun SuiteBuilder.spanishAmounts() {
 
 private fun SuiteBuilder.spanishFollowUp() {
     automated(
-        "4.7-14",
+        "4.7-16",
         "The chat answers a Spanish question and its follow-up in Spanish, and refuses a reminder plainly",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
