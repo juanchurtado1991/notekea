@@ -309,7 +309,7 @@ somebody thought of.
 Left: `PluralForms` (-s, -es) and `MemoryLines`, which need a stemmer the chat passes in, so the chat's pull requests
 come first; `CardLimits`, the developer's exception: a card could carry the words of its sentence around each figure
 and the model say whether the answer keeps their limit, one call a card with a figure, measured before the list goes;
-and the Auto-Test's Spanish words in 3.3-10, 3.3-11, 3.3-19, 3.3-20 and 4.7-14.
+and the Auto-Test's Spanish words in 3.3-10, 3.3-11, 3.3-19, 3.3-20 and 4.7-16.
 
 ### Third review of main 2026-12-22
 
