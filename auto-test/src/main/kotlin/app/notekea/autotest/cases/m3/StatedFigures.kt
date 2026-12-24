@@ -9,7 +9,7 @@ import java.text.Normalizer
 internal object StatedFigures {
     private val NOT_STATED = Regex("""^\s*\d+[.)]\s|\[\d+]""", RegexOption.MULTILINE)
     private val FRACTION_SIGN = Regex("""[¼-¾⅐-⅞]""")
-    private const val FIGURE = """(?:(?:(\d+)[\s\u00A0\u202F]+)?(\d+)/(\d+)|\d+(?:[.,]\d+)?)"""
+    private const val FIGURE = """(?:(?:(\d+)[\s\u00A0\u202F]+)?(\d+)/(\d+)|\d+(?:[.]\d+)?)"""
 
     // Up to the unit there is no other figure, nor the end of the sentence.
     private const val UNTIL_UNIT = """(?=[^\d.\n]*?\b"""
