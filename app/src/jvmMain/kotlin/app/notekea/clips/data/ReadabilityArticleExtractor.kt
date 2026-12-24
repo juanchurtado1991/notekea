@@ -68,7 +68,6 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     // The article as Markdown blocks, without what the page draws around it nor its title said again.
     private fun blocksOf(root: Element, title: String?): List<String> {
         root.select(CHROME).remove()
-        contentsOf(root).forEach { it.remove() }
         trailsOf(root).forEach { it.remove() }
 
         root
