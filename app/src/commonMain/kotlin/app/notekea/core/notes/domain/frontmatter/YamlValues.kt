@@ -186,10 +186,7 @@ internal object YamlValues {
         end: Int
     ): Boolean = (start until end).all { text[it].isWhitespace() }
 
-    /**
-     * [text] as an inline list item, quoted when a comma, bracket or brace would break it: `see [[Note]]` bare is no
-     * YAML.
-     */
+    /** [text] as an inline list item, quoted when a comma, bracket or brace would break it, as a note link's do. */
     fun writtenInline(text: String, quote: Char? = null): String = written(
         text,
         quote ?: QUOTE.takeIf {

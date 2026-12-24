@@ -30,8 +30,8 @@ class JvmCalendarLanguages(
     private val CalendarNames.hasNames: Boolean
         get() =
             (months + shortMonths + weekdays + shortWeekdays).none { name -> name.all { it.isDigit() } } &&
-            months.distinct().size == months.size &&
-            weekdays.distinct().size == weekdays.size
+                months.distinct().size == months.size &&
+                weekdays.distinct().size == weekdays.size
 
     override fun all(): List<List<CalendarNames>> = languages
 
