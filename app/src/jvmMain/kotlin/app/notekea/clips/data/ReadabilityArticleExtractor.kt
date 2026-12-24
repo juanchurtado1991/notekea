@@ -193,7 +193,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             ".vector-menu, .mw-portlet, .mw-jump-link, .catlinks, .printfooter, .mw-references-wrap, #p-lang-btn, " +
             "devsite-toc, devsite-feedback, devsite-bookmark, devsite-page-rating"
 
-        const val CHROME = "$STANDARD, $PROGRAMS"
+        const val CHROME = "$STANDARD, $PROGRAMS, [class*=cookie], [class*=feedback], [id*=sidebar]"
         const val TITLE_CHARS = 60
     }
 }
