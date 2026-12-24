@@ -1,0 +1,57 @@
+package app.notekea.core.notes.domain.templates
+
+import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.CalendarNames
+import app.notekea.core.domain.time.MomentFormat
+
+/** What [language] makes of names in [format]. */
+internal class DatedNames(val language: CalendarNames, private val format: String) {
+    private val momentFormat = MomentFormat(language)
+
+    fun mayRead(name: String): Boolean = momentFormat.mayBeDate(name, format)
+
+    /** The day [name] is, whatever follows its number in a language whose ordinals are not known. */
+    fun dateOf(name: String): CalendarDate? = momentFormat.parseDate(name, format)
+
+    /** A day written `3rd` is English, and no word of a language whose own ordinals are not known. */
+    fun reads(name: String): Boolean {
+        if (dateOf(name) == null) return false
+        if (language.ordinals != null) return true
+        val ordinal = momentFormat.ordinalIn(name, format) ?: return true
+        return ordinal !in CalendarNames.ENGLISH.ordinals.orEmpty()
+    }
+
+    /**
+     * With the ordinals of the [names] this language reads: a day written there as it is there, and any other with the
+     * mark most days have. A mark one day alone has is that day's ("1er"), so the others get their number.
+     */
+    fun learnedFrom(names: List<String>): DatedNames {
+        if (language.ordinals != null) return this
+        val written = names.filter { reads(it) }.mapNotNull { momentFormat.ordinalIn(it, format) }
+        if (written.isEmpty()) return this
+
+        val byDay = written.groupBy { numberOf(it) }
+        val mark = sharedMark(written.toSet())
+
+        val ordinals = (1..CalendarNames.DAYS_IN_LONGEST_MONTH).map { day ->
+            byDay[day.toString()]?.let { mostCommon(it) } ?: (day.toString() + mark)
+        }
+
+        return DatedNames(language.copy(ordinals = ordinals), format)
+    }
+
+    private fun sharedMark(ordinals: Set<String>): String {
+        val days = ordinals.groupBy({ it.removePrefix(numberOf(it)) }, { numberOf(it) })
+        val most = days.values.maxOf { it.size }
+        val mark = days.filterValues { it.size == most }.keys.singleOrNull()
+        return mark?.takeIf { most > 1 }.orEmpty()
+    }
+
+    private fun numberOf(ordinal: String): String = ordinal.takeWhile { it.isDigit() }
+
+    private fun mostCommon(written: List<String>): String = written
+        .groupingBy { it }
+        .eachCount()
+        .maxBy { it.value }
+        .key
+}
