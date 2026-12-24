@@ -204,9 +204,13 @@ measured after step 2.
 - **Every line, while they fit.** `MemoryLines.given` gives the turn the whole memory, with no model call and nothing
   matched: which lines bear on the task is the model's to read, as no measure of their words tells it in every
   language. The loop's prompt has no room for a memory without end (8,192 tokens at most, `ModelProfile`):
-  - At most 1,500 characters reach the prompt, after the instructions, under their own heading: "What the person
+  - At most 3,000 bytes reach the prompt (`MemoryLines.MOST_BYTES`; about 1,000 tokens in any script, an eighth of
+    the prompt, as the reply, the tools and the vault's names take over half of it and what a turn finds needs the
+    rest), after the instructions, under their own heading: "What the person
     approved for you to remember. Their request wins over it."
-  - Past them the last lines are left out, *How I like answers* and *About me* the last of all. A name of the memory
+  - Past them the last lines are left out, *How I like answers* and *About me* the last of all, and never in
+    silence: the card that keeps a line says the memory no longer fits, asking for a line left out again says it is
+    one, and Settings → Chat memory marks each. A name of the memory
     still settles its note, as the frame reads every line.
 - **A name settles a note only when the request says it.** Written whole, the code settles it (`FrameMemory`); said with
   other small words ("my garden budget" for "the garden budget"), a small question to the model says which name it is
