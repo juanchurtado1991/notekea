@@ -89,7 +89,8 @@ class DailyNoteLanguagesTest {
     @Test
     fun `a name two languages give to different months is read by the one that reads the other days`() {
         val settings = DailyNoteSettings("", "D MMMM YYYY", null)
-        val notes = listOf("23 listopad 2026.md", "5 grudzień 2026.md").map { RelativePath(it) }
+        // The last path is read first: the name two languages give, before any other day says which one it is.
+        val notes = listOf("23 listopad 2026.md", "15 grudzień 2026.md").map { RelativePath(it) }
         val polish = languages.of(notes, settings)
 
         assertEquals(
