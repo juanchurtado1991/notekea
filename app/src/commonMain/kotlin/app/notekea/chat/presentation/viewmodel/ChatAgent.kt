@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnSetup
@@ -28,6 +29,7 @@ internal class ChatAgent(
     private val host: ChatHost,
     private val runTurn: RunTurnUseCase,
     private val preferencesStore: AppPreferencesStore,
+    private val vaultGuide: VaultGuide,
     replyLines: ReplyLines
 ) {
     private val rememberedReply = RememberedReply(replyLines)
@@ -139,7 +141,7 @@ internal class ChatAgent(
         }
 
         step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER } -> {
-            step.copy(summary = rememberedReply.of(step.steps, language))
+            step.copy(summary = rememberedReply.of(step.steps, vaultGuide.memoryOf(vaultPath, host.notes), language))
         }
 
         else -> {
