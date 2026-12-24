@@ -16,7 +16,7 @@ class JvmCalendarLanguages(
     private val computerLocale: Locale = Locale.getDefault()
 ) : CalendarLanguages {
     private val languages by lazy {
-        (listOf(computerLocale) + languagesAlone()).map { waysOf(it) }.distinct()
+        (languagesAlone() + computerLocale).map { waysOf(it) }.distinct()
     }
 
     private fun waysOf(locale: Locale): List<CalendarNames> {
