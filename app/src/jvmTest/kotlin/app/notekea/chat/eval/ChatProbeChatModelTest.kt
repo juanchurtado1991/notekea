@@ -375,7 +375,8 @@ class ChatProbeChatModelTest {
             FakeAppPreferencesStore(),
             ResourceReplyLines(),
             FakeSourceSites(sites = emptyList()),
-            TikaDocumentReader(dispatchers)
+            TikaDocumentReader(dispatchers),
+            VaultGuide(cache)
         )
     }
 
