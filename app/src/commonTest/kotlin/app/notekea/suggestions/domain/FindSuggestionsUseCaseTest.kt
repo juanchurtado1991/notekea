@@ -195,6 +195,21 @@ class FindSuggestionsUseCaseTest {
         )
     }
 
+    // Names were looked for up to five words long.
+    @Test
+    fun `a name is a mention however many words it has`() {
+        val texts = mapOf(
+            "Places/La casa de mi abuela Rosa.md" to "A house",
+            "Notes/Viaje.md" to "Fuimos a la casa de mi abuela Rosa ayer."
+        )
+
+        assertEquals(
+            listOf(listOf("La casa de mi abuela Rosa")),
+            find(look = lookOf(texts), kinds = setOf(SuggestionKind.MENTIONS))
+                .map { found -> (found as Suggestion.Mentions).targets.map { it.nameWithoutExtension } }
+        )
+    }
+
     // The seventh review of 2026-12-20: a line's opening marks were LineMarks' one mark, so a name after `**` or
     // `- **` was taken for one written with its capital mid-sentence; digits alone are a word (`12345 Rent`).
     @Test
