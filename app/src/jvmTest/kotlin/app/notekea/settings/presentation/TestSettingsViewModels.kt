@@ -3,6 +3,7 @@ package app.notekea.settings.presentation
 import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.appearance.domain.FakeAppearanceStore
 import app.notekea.core.domain.time.FakeLocalCalendar
+import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.logging.domain.FakeLogStore
 import app.notekea.core.logging.domain.FakeTextClipboard
@@ -15,6 +16,7 @@ import app.notekea.core.platform.domain.FakeSystemEnvironment
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.suggestions.domain.FakeSuggestionPreferencesStore
+import app.notekea.settings.domain.FindSettingUseCase
 import app.notekea.settings.domain.GetDiagnosticsUseCase
 import app.notekea.settings.presentation.about.AboutViewModel
 import app.notekea.settings.presentation.appearance.AppearanceViewModel
@@ -65,6 +67,7 @@ fun testSettingsViewModels(
     ),
     SettingsHelpViewModel(
         { _, _, _ -> emptyFlow() },
+        FindSettingUseCase(FakeLlmEngine()),
         FakeModelReadinessSource()
     )
 )
