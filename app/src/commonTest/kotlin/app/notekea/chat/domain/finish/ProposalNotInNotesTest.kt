@@ -45,7 +45,9 @@ class ProposalNotInNotesTest {
     private suspend fun endOf(
         draft: () -> String,
         text: String = AREPAS,
-        held: String = "all"
+        held: String = "all",
+        request: String = "crea una nota sobre ranas",
+        what: String = "lo que sé de las ranas"
     ): AgentStep {
         store.texts[recipes] = text
 
@@ -58,7 +60,7 @@ class ProposalNotInNotesTest {
             ActionKind.WRITE_FROM_NOTES,
             mapOf(
                 ActionField.TITLE to "Ranas",
-                ActionField.TEXT to "lo que sé de las ranas"
+                ActionField.TEXT to what
             ),
             listOf(recipes.value)
         )
@@ -66,7 +68,7 @@ class ProposalNotInNotesTest {
         return check.stepOf(
             AgentProposal(steps = listOf(frogs)),
             emptyList(),
-            TurnTask("crea una nota sobre ranas"),
+            TurnTask(request),
             ProposalVault(
                 VAULT,
                 listOf(entry(recipes.value)),
@@ -127,6 +129,53 @@ class ProposalNotInNotesTest {
             endOf(drafts::removeFirst)
         )
         assertEquals(0, drafts.size)
+    }
+
+    // "anota esto: …", its text on a line of its own as the reading leaves it, and a note about something else.
+    @Test
+    fun `a text the person gives is the note, whatever the notes hold and however the model asks it`() = runTest {
+        val texts = listOf(
+            "take note of this:" to "The boiler is serviced on Friday, call Olga first.",
+            "anota esto:" to "La caldera se revisa el viernes; llama antes a Olga.",
+            "これをメモして：" to "金曜日にボイラーの点検。"
+        )
+
+        texts.forEach { (asked, given) ->
+            listOf(given, "a summary of it").forEach { what ->
+                val end = endOf({ AnswerPrompt.NOT_FOUND }, request = "$asked\n$given", what = what)
+                val step = assertIs<AgentStep.Proposed>(end).steps.single()
+
+                assertEquals("# Ranas\n\n$given\n", step.content.single().text)
+                assertEquals(true, step.isGiven)
+            }
+        }
+    }
+
+    @Test
+    fun `a text the model repeats as the note's goes in as the person wrote it, never written again`() = runTest {
+        val given = "Call Olga first: [[Boiler]] on Friday."
+
+        val end = endOf(
+            { "The boiler man comes on Friday, and Olga is to be called." },
+            request = "take note of this:\n$given",
+            what = "call olga first: [[Boiler]] on friday"
+        )
+
+        val step = assertIs<AgentStep.Proposed>(end).steps.single()
+        assertEquals("# Ranas\n\n$given\n", step.content.single().text)
+        assertEquals(0, engine.generated.size)
+    }
+
+    @Test
+    fun `lines under a request that names its note may say how to write it, and the model writes it`() = runTest {
+        val end = endOf(
+            { "Cornmeal, water and salt, kneaded and grilled ([[Arepas]])." },
+            request = "a note from Arepas\nwith the ingredients",
+            what = "with the ingredients"
+        )
+
+        val step = assertIs<AgentStep.Proposed>(end).steps.single()
+        assertEquals(true, "Cornmeal" in step.content.single().text)
     }
 
     private companion object {

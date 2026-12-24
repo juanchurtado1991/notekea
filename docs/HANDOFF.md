@@ -127,6 +127,12 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-25, `refactor/chat-checks-plain`, a text given is the note:** "anota esto: …" with `write_note` and a note about
+something else ended as "not in your notes", the text lost. Now the text the request gives (`TurnTask.given`) is the
+note when the model repeats it as what to write (`DictatedNote`), and whenever its sources give no text
+(`ComposeNotesUseCase.givenOr`). Open: the lines under a request may only say how to write the note ("include the
+prices"), and nothing tells them from its text; with sources that say nothing, the card shows those lines.
+
 **2026-12-25, `refactor/chat-rules-plain` (one pull request), the fourth of the developer's goal of taking what is
 fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what error
 it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the wrong
