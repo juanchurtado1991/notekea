@@ -9,10 +9,7 @@ import app.notekea.core.domain.time.CalendarDate
  */
 data class AskedDays(val today: String?, val named: List<String> = emptyList(), val said: String = "") {
     /** Whether the words for a [thing] tell it by a day: "yesterday's meeting", never "the meeting", moved to Friday. */
-    fun isIn(thing: String): Boolean {
-        val days = FrameWords.of(said)
-        return FrameWords.of(thing).any { FrameWords.holds(days, it) }
-    }
+    fun isIn(thing: String): Boolean = false
 
     /** Whether [text] writes a date of a day, a month or a period the request names. */
     fun isWrittenIn(text: String): Boolean = CalendarDate.ISO_DAY_ALONE

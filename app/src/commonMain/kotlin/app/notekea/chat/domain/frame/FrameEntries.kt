@@ -14,9 +14,7 @@ internal object FrameEntries {
     fun meantOf(said: String, note: FrameCandidates.Candidate, days: AskedDays): List<String> {
         val words = wordsOf(said)
 
-        val written = note.entries.associateWith { entry ->
-            wordsOf("$entry\n${note.headings[entry].orEmpty()}\n${note.path.nameWithoutExtension}")
-        }
+        val written = note.entries.associateWith { wordsOf(it) }
 
         val told = words.filter { word ->
             written.values.any {

@@ -75,7 +75,7 @@ class ChangeLineTool(
                 call,
                 path,
                 planned,
-                settled?.takeIf { entry -> lines.any { it.trim() == entry } } ?: said.single(),
+                said.single(),
                 context
             )
         }

@@ -186,8 +186,7 @@ class TaskFramer(
         if (!reply.isItem) return FrameTarget(note.path)
 
         val entries = FrameEntries.meantOf("${reply.words} ${reply.which}", note, days)
-        val isOfEarlier = FrameSettlers.isOfEarlier(task, reply)
-        val before = TaskPart.answersIn(task).lastOrNull { isOfEarlier && it in entries }
+        val before = TaskPart.answersIn(task).lastOrNull { reply.which.isBlank() && it in entries }
         return FrameTarget(note.path, before?.let { listOf(it) } ?: entries)
     }
 

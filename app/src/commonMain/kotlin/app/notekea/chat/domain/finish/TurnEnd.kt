@@ -8,7 +8,6 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
-import app.notekea.chat.domain.guards.NeedlessEnd
 import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
@@ -204,16 +203,10 @@ internal class TurnEnd(
         state: TurnState,
         summary: String,
         report: suspend (AgentStep) -> Unit
-    ): AgentStep {
-        val looked = state.found.filter { it.isResult }
-        val isEmptyHanded = looked.isNotEmpty() && looked.all { it.result.isEmpty }
-        val isUnmade = NeedlessEnd.isUnmade(state) && !isEmptyHanded
-
-        return if (state.refused.isNotEmpty() || isUnmade) {
-            unchanged(state, summary, report)
-        } else {
-            answered(state, summary, report)
-        }
+    ): AgentStep = if (state.refused.isNotEmpty()) {
+        unchanged(state, summary, report)
+    } else {
+        answered(state, summary, report)
     }
 
     // The final answer, written from what the turn [found], else from all it found as far as the context goes.

@@ -17,7 +17,7 @@ internal object FrameSettlers {
         reply: FrameCountReply,
         days: AskedDays
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
-        val named = group.singleOrNull() ?: namedOf(task, group, reply) ?: datedOf(group, reply, days)
+        val named = group.singleOrNull() ?: namedOf(task, group) ?: datedOf(group, reply, days)
         if (named != null) return listOf(named) to FrameReason.NAMES
 
         val remembered = FrameMemory.settledOf(task, group, memory)
@@ -25,46 +25,15 @@ internal object FrameSettlers {
 
         val rivals = FrameGroups.rivalsOf(group)
 
-        val chosen = if (isOfEarlier(task, reply)) chosenOf(task, rivals) else null
-        if (chosen != null) return listOf(chosen) to FrameReason.NAMES
-
-        val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }
-
-        return if (talked.size == 1) talked to FrameReason.TALKED else rivals to FrameReason.NONE
+        return rivals to FrameReason.NONE
     }
-
-    /**
-     * Whether what the person chose for an earlier message of [task] is what its newest means too ("better on
-     * Saturday"): it says no word for the thing the earlier ones and their answers did not, and tells it from no other.
-     */
-    fun isOfEarlier(task: String, reply: FrameCountReply): Boolean {
-        val earlier = FrameWords.of(TaskPart.earlierIn(task))
-        return reply.which.isBlank() && FrameWords.of(reply.words).all { FrameWords.holds(earlier, it) }
-    }
-
-    // The one of [rivals] the person chose last, asked which.
-    private fun chosenOf(
-        task: String,
-        rivals: List<FrameCandidates.Candidate>
-    ): FrameCandidates.Candidate? = TaskPart
-        .answersIn(task)
-        .asReversed()
-        .firstNotNullOfOrNull { answer -> rivals.firstOrNull { FrameCandidates.optionOf(it) == answer } }
 
     // The one of [group] named by the words the newest message says the thing by, else by the task's. Not by an earlier
     // message's when the newest tells its thing from another: "and the other budget?" after Home/Budget is not Home's.
     private fun namedOf(
         task: String,
-        group: List<FrameCandidates.Candidate>,
-        reply: FrameCountReply
-    ): FrameCandidates.Candidate? {
-        val newest = TaskPart.newestIn(task)
-        val told = listOf(reply.words, reply.which).filter { it.isNotBlank() && newest.contains(it, true) }
-        val said = if (reply.which in told) newest else task
-
-        return FrameGroups.settledOf(told.joinToString(" "), group)
-            ?: FrameGroups.settledOf(withoutLines(said, group), group)
-    }
+        group: List<FrameCandidates.Candidate>
+    ): FrameCandidates.Candidate? = FrameGroups.settledOf(withoutLines(task, group), group)
 
     // The one of [group] whose name writes the day the thing is told by: "yesterday's meeting".
     private fun datedOf(

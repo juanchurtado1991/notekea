@@ -21,8 +21,7 @@ internal object ChatHistoryMappers {
                     if (it.isGood) GOOD else BAD
                 },
                 expected = turn.feedback?.expected?.name,
-                language = turn.language,
-                asked = turn.asked?.let { TurnAskedMappers.toDto(it) }
+                language = turn.language
             )
         },
         summary = conversation.summary,

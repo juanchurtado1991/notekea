@@ -37,7 +37,7 @@ internal object MustRead {
         val canRead = state.tools[ReadTool.NAME] != null
         if (!canRead || call.name !in CONCLUDING) return null
 
-        val (note, why) = namedOf(call, state) ?: meantOf(state) ?: searchedOf(state) ?: return null
+        val (note, why) = namedOf(call, state) ?: searchedOf(state) ?: return null
 
         return Hold(
             "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)",
@@ -83,7 +83,7 @@ internal object MustRead {
     // that one was refused.
     private fun pageAhead(state: TurnState): String? {
         val page = WebChecks.pagesOf(state).firstOrNull() ?: return null
-        val isKept = WebChecks.isClipped(state) || KeptPage.isNext(state)
+        val isKept = WebChecks.isClipped(state) || KeptPage.isAsked(state)
 
         val isLeft =
             isKept ||
@@ -108,12 +108,6 @@ internal object MustRead {
     private fun namedOf(call: ToolCall, state: TurnState): Pair<RelativePath, String>? = UnreadConclusion
         .noteOf(call, state)
         ?.let { it to "names ${it.bare()}, which you had not read" }
-
-    // Once, as the note named is.
-    private fun meantOf(state: TurnState): Pair<RelativePath, String>? = FrameChoice
-        .unreadOf(state)
-        ?.takeIf { state.told.add(Told.UNREAD_NAMED, it.value) }
-        ?.let { it to "is not from ${it.bare()}, the note the task means, which you had not read" }
 
     // With nothing read, the first note the search showed, once.
     private fun searchedOf(state: TurnState): Pair<RelativePath, String>? {

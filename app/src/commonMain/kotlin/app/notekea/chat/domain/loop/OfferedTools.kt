@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.loop
 
-import app.notekea.chat.domain.guards.NeedlessEnd
 import app.notekea.chat.domain.guards.WebChecks
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.tools.ToolRegistry
@@ -9,7 +8,6 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.RecallTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
@@ -64,10 +62,8 @@ internal object OfferedTools {
             else -> looking
         }
 
-        val needless = AskUserTool.NAME.takeIf { NeedlessEnd.hasNothingToAsk(state) }
-
         val withheld = offered
-            .without(names = listOfNotNull(again, needless) + state.withheld + endsLeftOut(state, isEnding))
+            .without(names = listOfNotNull(again) + state.withheld + endsLeftOut(state))
             .takeIf { it.tools.isNotEmpty() }
 
         return withheld ?: offered
@@ -75,14 +71,13 @@ internal object OfferedTools {
 
     // The ends that do not fit the turn as it stands: none fits while the web asked for is still to search, a
     // proposal has nothing to show with no change added, and an answer would only show the changes added.
-    private fun endsLeftOut(state: TurnState, isEnding: Boolean): List<String> {
+    private fun endsLeftOut(state: TurnState): List<String> {
         val hasBoth = state.tools[AnswerTool.NAME] != null && state.tools[ProposeTool.NAME] != null
 
         val hasChanges = state.turn.work.changes
             .isNotEmpty()
 
         return when {
-            !isEnding && WebChecks.isSearchDue(state) -> listOf(AnswerTool.NAME, ProposeTool.NAME)
             !hasBoth -> emptyList()
             hasChanges -> listOf(AnswerTool.NAME)
             else -> listOf(ProposeTool.NAME)

@@ -39,11 +39,11 @@ internal object FrameCandidates {
         Candidate(
             path,
             gistOf(text),
-            entries.map { it.line }.distinct(),
+            entries.map { it.line.take(ENTRY) }.distinct(),
             linesOf(task, text),
             text.lineSequence().firstOrNull(::isTitle).orEmpty(),
             entries.associate {
-                it.line to it.heading
+                it.line.take(ENTRY) to it.heading
             }
         )
     }

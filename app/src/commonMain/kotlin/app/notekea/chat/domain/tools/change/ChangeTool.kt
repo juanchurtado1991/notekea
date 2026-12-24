@@ -15,7 +15,6 @@ import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.turn.TurnTask
-import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 
@@ -342,28 +341,8 @@ class ChangeTool(
         return when (field) {
             in BARE -> ChangeChecks.writtenOf(text)
             ActionField.DUE -> dueOf(text, context.today)
-            ActionField.TEXT -> if (kind == ActionKind.COMPLETE_TASK) settledTaskOf(call, context) ?: text else text
             else -> text
         }
-    }
-
-    // The open task the frame settled, as its note writes it; null when it settled none, or the proposal ticks it.
-    private fun settledTaskOf(call: ToolCall, context: ToolContext): String? {
-        val note = context.noteNamed(call.text(ActionField.NOTE.written))
-        val entry = context.frame?.entryOf(note)?.let { LineEdit.textOf(it) } ?: return null
-
-        val ticked = context.work.changes
-            .filter { it.kind == ActionKind.COMPLETE_TASK }
-            .map { it[ActionField.TEXT] }
-
-        return context.notes
-            .firstOrNull { it.file.path == note }
-            ?.metadata
-            ?.tasks
-            .orEmpty()
-            .filter { !it.isDone && it.text !in ticked }
-            .firstOrNull { it.text.trim() == entry }
-            ?.text
     }
 
     // What the person is shown of a field: the words written, a due day as its date.

@@ -45,11 +45,10 @@ class FetchTool(
         // A page read beside another is not read again: it is given as it was read.
         val known = context.web.pagesRead.firstOrNull { it.address == url }
         val fetched = if (known != null) Outcome.Success(known) else taken(url, context.web)
-        val beside = besideOf(url = url, context = context).mapNotNull { taken(it, context.web).valueOrNull() }
+        besideOf(url = url, context = context).forEach { taken(it, context.web) }
         val failure = fetched.errorOrNull()
 
-        // In place of a page that could not be read, the first read beside it.
-        val read = fetched.valueOrNull() ?: beside.firstOrNull() ?: return ToolResult(failure.orEmpty())
+        val read = fetched.valueOrNull() ?: return ToolResult(failure.orEmpty())
         context.web.shown += read.address
 
         // What the model reads is the page's start and, further on in it and in the other pages read, the parts

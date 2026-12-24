@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ChangeTools
@@ -35,13 +34,6 @@ internal object NeedlessEnd {
     fun askedOf(call: ToolCall, state: TurnState): String? {
         val frame = state.frame ?: return null
         val options = AskUserTool.optionsOf(call)
-
-        val isRepeated =
-            frame.isAsked &&
-                options.isNotEmpty() &&
-                options.none { LineMatch.of(frame.options, it) == LineMatch.None }
-
-        if (isRepeated) return ANSWERED
 
         val meant = frame.takeIf { !it.isOpen && !it.isGuessed }?.meant ?: return null
         val offered = options.map { state.turn.noteNamed(it) }
@@ -79,8 +71,6 @@ internal object NeedlessEnd {
 
     private val ANSWERING = setOf(WorkKind.ASK, WorkKind.WEB)
     private val CHANGING = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
-
-    private const val ANSWERED = "(Not asked: the person answered that already. Go by their answer.)"
 
     private const val ONLY_ANSWERED =
         "(Not done: the task asks for a change, and an answer changes nothing. Call the tool of each change, then " +
