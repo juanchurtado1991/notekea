@@ -204,10 +204,11 @@ class StudiedTextTest {
     }
 
     // The code review of 2026-12-20 (S8): a note's own property said "sí" was a fact to study, as the property's
-    // yes or no were "true", "false", "yes" and "no", while the note's text said a "sí" was no fact.
+    // yes or no were "true", "false", "yes" and "no", while the note's text said a "sí" was no fact. Since 2026-12-23
+    // only YAML's own words are told here: the model sorts the card of any other (CardKind.YES_OR_NO).
     @Test
-    fun `a property that only says yes or no, in any of the ways the cards read it, is no fact of the note`() {
-        val text = "---\ntravel insurance bought: sí\nguide booked for the trip: yes.\n---\n# Trip"
+    fun `a property that only says yes or no as YAML writes it is no fact of the note`() {
+        val text = "---\ntravel insurance bought: off\nguide booked for the trip: yes.\n---\n# Trip"
 
         assertEquals(
             emptyList(),
