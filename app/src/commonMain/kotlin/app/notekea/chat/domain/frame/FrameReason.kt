@@ -2,7 +2,10 @@ package app.notekea.chat.domain.frame
 
 /** What settled the note a task means: the code, or the model's own pick. */
 enum class FrameReason {
-    /** The code: the task writes a word of one note's name or folder alone, or the person chose it when asked. */
+    /**
+     * The task's words: the code found a word of one note's name or folder alone, or the model, asked which of the
+     * set's rivals they tell; or the person chose it when asked.
+     */
     NAMES,
 
     /** A name of the person's memory the task says means one note of the set ("Laura" is [[Laura Castro]]). */
