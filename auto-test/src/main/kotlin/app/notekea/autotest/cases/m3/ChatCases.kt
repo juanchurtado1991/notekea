@@ -52,7 +52,7 @@ private fun SuiteBuilder.answerWithCitations() {
         ask(WATER)
         val reply = replyTo(copiedChat(), WATER)
         expectInChat(reply, "Outcome: answered")
-        expectInChat(reply, *TWO_AND_A_HALF)
+        expectFigure(reply, CUPS_OF_WATER)
         expectInChat(reply, "] Recipes/Arepas")
         click("Arepas")
         expectText(AREPAS_FLOUR, true)
@@ -84,7 +84,7 @@ private fun SuiteBuilder.scopes() {
         val rest = replyTo(chat, REST)
 
         expectInChat(rest, "Scope: folder (Recipes)")
-        expectInChat(rest, *FIVE_MINUTES)
+        expectFigure(rest, MINUTES_OF_REST)
 
         expectOnlyFrom(rest, "Recipes/")
 
