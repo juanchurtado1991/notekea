@@ -42,6 +42,8 @@ class HtmlMarkdownTest {
 
         assertEquals(
             listOf(
+                // One link alone may be the article's: nothing but its class says it is not.
+                "[Docs](https://x.com/docs)",
                 "A **theme** is made of *files*, see [the files](https://x.com/docs/files).",
                 filler.repeat(6).trim(),
                 "### Steps",
@@ -120,6 +122,36 @@ class HtmlMarkdownTest {
                 "### El horno",
                 "Doce minutos a 180 grados.",
                 "- La masa lleva avena\n- Una nota aparte"
+            ),
+            article.value.paragraphs
+        )
+    }
+
+    // The review of the word lists: a paragraph that was only a link to a page above this one was taken for its trail.
+    @Test
+    fun `a link to a page above stays in the article, alone before it or among others after its first words`() {
+        val page =
+            """
+            <html><head><title>Galletas de avena</title></head><body><main>
+              <h1>Galletas de avena</h1>
+              <div><a href="/">Inicio</a> › <a href="/recetas">Recetas</a></div>
+              <h2>Antes</h2>
+              <p><a href="/recetas">Lee antes la masa base</a></p>
+              <p>${filler.repeat(6)}</p>
+              <p><a href="/">Portada</a> <a href="/recetas">Más recetas</a></p>
+            </main></body></html>
+            """.trimIndent()
+
+        val article = ReadabilityArticleExtractor().extract(
+            page = FetchedPage("https://x.com/recetas/galletas", page)
+        ) as Outcome.Success
+
+        assertEquals(
+            listOf(
+                "### Antes",
+                "[Lee antes la masa base](https://x.com/recetas)",
+                filler.repeat(6).trim(),
+                "[Portada](https://x.com/) [Más recetas](https://x.com/recetas)"
             ),
             article.value.paragraphs
         )
