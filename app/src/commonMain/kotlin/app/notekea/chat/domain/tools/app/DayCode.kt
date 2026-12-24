@@ -12,7 +12,8 @@ internal object DayCode {
     const val HOW = "a code that puts the person's words as they are, never a date you worked out: 2026-03-25, 03-25 " +
         "(month-day, no year said), 2026-03 (a month), --03 (a month, no year said), today, +1d (tomorrow), -2w, " +
         "+3m (3 months, not minutes), +1y, tue (the coming Tuesday), +1tue (next week's), -1tue (the last one), " +
-        "week, month or year (this one), +1week (the next), -1month (the last), 2026-03-25-1w (a week before that day)"
+        "week, month or year (this one), +1week (the next), -1month (the last), 2026-03-25+1w (a week later than " +
+        "that day), 2026-03-25-1w (a week earlier)"
 
     /** Said of [code] when it is no day the calendar has. */
     fun unread(code: String): String = "I cannot tell which day $code is. Write it as $HOW."
