@@ -63,8 +63,6 @@ class SettingsHelpViewModel(
         }
 
         answer = launchGuarded(::failed) {
-            findSetting(question)?.let { shown(it) }
-
             helper
                 .answer(question = question, topic = topic, history = history)
                 .collect { step -> show(step) }
