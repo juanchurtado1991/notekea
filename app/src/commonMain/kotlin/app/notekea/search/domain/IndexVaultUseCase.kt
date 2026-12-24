@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.IndexRunError
+import app.notekea.core.notes.domain.index.NoteChunk
 import app.notekea.core.notes.domain.index.VectorIndex
 import app.notekea.core.notes.domain.index.embedChunks
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +17,8 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Brings a vault's search index up to date with its [notes] as [PlanIndexUseCase] decides: a note is embedded only when
- * its text changed ([ContentHash]), then marked done, so a stopped run resumes. A model or index failure stops the run;
+ * its text changed ([ContentHash]), and put again with the vectors it has when only the reading of its words did; then
+ * marked done, so a stopped run resumes. A model or index failure stops the run;
  * an unexpected failure on one note only skips it.
  */
 class IndexVaultUseCase(
@@ -28,7 +30,10 @@ class IndexVaultUseCase(
     private val indexStateStore: IndexStateStore
 ) {
     /** The index version: a change of model, of chunking or of how words are read indexes every note again. */
-    val version: String get() = "${textEmbedder.modelId}/chunks-$CHUNKING_VERSION/words-$WORDS_VERSION"
+    val version: String get() = "$embeddingVersion$WORDS$WORDS_VERSION"
+
+    // What a note's vectors come from, beside its text.
+    private val embeddingVersion: String get() = "${textEmbedder.modelId}/chunks-$CHUNKING_VERSION"
 
     operator fun invoke(
         vaultPath: String,
@@ -48,11 +53,7 @@ class IndexVaultUseCase(
             indexStateStore.delete(vaultPath, path)
         }
 
-        val hashes = held.associate { note ->
-            note.file.path to note.contentHash.takeIf {
-                note.version == version && note.skipReason == null
-            }
-        }
+        val indexed = held.filter { it.skipReason == null }.associateBy { it.file.path }
 
         // Counted over the whole vault: a run that resumes shows how far the index is, not a new count from zero.
         var progress = IndexProgress(
@@ -67,7 +68,7 @@ class IndexVaultUseCase(
             val step = indexGuarded(
                 vaultPath,
                 file,
-                hashes[file.path]
+                indexed[file.path]
             )
 
             progress = progress.after(step, file.path)
@@ -83,17 +84,17 @@ class IndexVaultUseCase(
     private suspend fun indexGuarded(
         vaultPath: String,
         file: NoteFile,
-        heldHash: String?
+        held: IndexedNote?
     ): NoteStep = try {
-        indexNote(vaultPath, file, heldHash)
+        indexNote(vaultPath, file, held)
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (exception: Exception) {
         NoteStep.Skipped(SkipReason.FAILED, exception)
     }
 
-    /** What indexing [file] did: indexed it again, found its text as indexed ([heldHash]), skipped it, or failed. */
-    private suspend fun indexNote(vaultPath: String, file: NoteFile, heldHash: String?): NoteStep {
+    /** What indexing [file] did: indexed it again, found its text as indexed ([held]), skipped it, or failed. */
+    private suspend fun indexNote(vaultPath: String, file: NoteFile, held: IndexedNote?): NoteStep {
         if ((file.size ?: 0) > MAX_NOTE_BYTES) {
             return leftOut(
                 vaultPath,
@@ -107,12 +108,12 @@ class IndexVaultUseCase(
             ?: return NoteStep.Skipped(SkipReason.UNREADABLE)
 
         val hash = ContentHash.of(text)
-        val isUnchanged = heldHash == hash
+        val sameText = held?.takeIf { it.contentHash == hash }
 
-        val step = if (isUnchanged) {
-            NoteStep.Unchanged
-        } else {
-            embedAndPut(vaultPath, file, text)
+        val step = when {
+            sameText?.version == version -> NoteStep.Unchanged
+            sameText?.version?.substringBefore(WORDS) == embeddingVersion -> putAgain(vaultPath, file, text)
+            else -> embedAndPut(vaultPath, file, text)
         }
 
         if (step is NoteStep.Indexed || step is NoteStep.Unchanged) {
@@ -151,6 +152,16 @@ class IndexVaultUseCase(
         return NoteStep.Skipped(reason)
     }
 
+    /** [file], whose [text] is the one indexed, with the vectors it has: only its words are read again. */
+    private suspend fun putAgain(vaultPath: String, file: NoteFile, text: String): NoteStep {
+        val vectors = vectorIndex.vectorsOf(vaultPath, file.path).valueOrNull().orEmpty()
+
+        // A chunk too long for the model has none, and stays out as before.
+        val kept = chunkNote(file.path, text).filter { it.index in vectors }
+        if (kept.isEmpty()) return embedAndPut(vaultPath, file, text)
+        return put(vaultPath, file, kept, kept.map { vectors.getValue(it.index) })
+    }
+
     private suspend fun embedAndPut(vaultPath: String, file: NoteFile, text: String): NoteStep {
         val chunks = chunkNote(file.path, text)
 
@@ -167,17 +178,17 @@ class IndexVaultUseCase(
             is Outcome.Failure -> return failedEmbedding(embedded.error)
         }
 
-        return when (
-            vectorIndex.put(
-                vaultPath,
-                file.path,
-                kept,
-                vectors
-            )
-        ) {
-            is Outcome.Success -> NoteStep.Indexed
-            is Outcome.Failure -> NoteStep.Failed(IndexRunError.Index)
-        }
+        return put(vaultPath, file, kept, vectors)
+    }
+
+    private suspend fun put(
+        vaultPath: String,
+        file: NoteFile,
+        chunks: List<NoteChunk>,
+        vectors: List<FloatArray>
+    ): NoteStep = when (vectorIndex.put(vaultPath, file.path, chunks, vectors)) {
+        is Outcome.Success -> NoteStep.Indexed
+        is Outcome.Failure -> NoteStep.Failed(IndexRunError.Index)
     }
 
     private fun failedEmbedding(error: EmbeddingError): NoteStep = when (error) {
@@ -227,7 +238,9 @@ class IndexVaultUseCase(
         // Raise it when ChunkNoteUseCase cuts notes differently, so every note is chunked again.
         private const val CHUNKING_VERSION = 2
 
-        // Raise it when the index reads words differently, so no note keeps the ones it held.
+        // Raise it when the index reads words differently, so no note keeps the ones it held. A note found by the old
+        // ones is found by them until it is put again.
+        private const val WORDS = "/words-"
         private const val WORDS_VERSION = 2
     }
 }
