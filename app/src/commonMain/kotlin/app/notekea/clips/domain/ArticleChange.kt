@@ -8,6 +8,9 @@ enum class ArticleChange {
     /** The page lost its article: a wall, or a "not found" that answers as a page. */
     GONE,
 
+    /** The page is read another way than when it was clipped, which is all that sets the two apart. */
+    REREAD,
+
     /** The page changed, and so did its article in the note: that text is the person's now. */
     EDITED,
 
