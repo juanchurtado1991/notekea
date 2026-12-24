@@ -27,7 +27,8 @@ object TokenEstimate {
         character: Char
     ): Boolean = !character.isLetterOrDigit() && !character.isWhitespace()
 
-    private fun isUnspaced(character: Char): Boolean = character.code >= FIRST_UNSPACED && UNSPACED_SCRIPTS.any {
+    /** Whether [character] is of a script that writes no space between its words. */
+    fun isUnspaced(character: Char): Boolean = character.code >= FIRST_UNSPACED && UNSPACED_SCRIPTS.any {
         character.code in it
     }
 
