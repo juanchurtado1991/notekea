@@ -79,7 +79,7 @@ class NoneValueTest {
     @Test
     fun `a value the memory says is taken, and no other`() = runTest {
         val memory = listOf(MemoryLine(MemorySection.PEOPLE, "Mi hermana es Rosa", null))
-        val context = contextOf("pon a mi hermana de responsable de Home", memory)
+        val context = contextOf("pon a mi hermana en la priority de Home", memory)
 
         assertEquals(
             listOf(true, false),
@@ -92,7 +92,7 @@ class NoneValueTest {
         assertEquals(
             listOf(true, true, true, true, false, false),
             listOf("True", "yes", "2026-12-24T10:00", "2026-12-24T10:00:00Z", "null", "2026-12-24 or so")
-                .map { said(it, contextOf("mark Home as finished")).startsWith("set_property: added") }
+                .map { said(it, contextOf("set the priority of Home")).startsWith("set_property: added") }
         )
     }
 }
