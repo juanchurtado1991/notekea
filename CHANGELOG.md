@@ -109,6 +109,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Search finds a word in another of its forms in 36 languages, not only Spanish: "Haus" finds "Häuser". The first time
+  a vault is opened with this version it is indexed again, once.
+- The daily note opens the one you have when its name is in another language (`mardi 22 décembre 2026`), and a new one
+  is named in the language of those you have, instead of making a second note in English.
+- A clipped page keeps a section that was taken for a menu or a cookie notice by a word of its hidden names, and
+  leaves out breadcrumbs and tables of contents in any language.
+- Ask about Settings shows the setting your question is about in whatever language you ask it, with a chat model.
+- Suggestions sees a note's name after an apostrophe or before one in any language (`l'Hogao`, `Ankara'da`), and names
+  of more than five words.
+- Study cards are not made of a property that only says yes or no, in any language, not just English and Spanish.
 - Opening another vault with Ctrl+O asks about unsaved text first, as closing the window does, and the vault stays open if
   you answer no.
 - A picture, video or file that takes a while to attach goes where you asked for it, never over what you wrote meanwhile.

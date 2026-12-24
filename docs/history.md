@@ -275,6 +275,33 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### Word lists outside the chat 2026-12-23
+
+`fix/word-lists`. The developer: a list of words that decides something is fragile, it works only in the languages
+somebody thought of.
+
+- **Daily notes:** a vault whose format writes names (`dddd D MMMM`) got a second note in English beside "mardi 22
+  décembre 2026". The languages are now learned from the notes there are. Only the computer's locale has its regional
+  names, a format with no year is not read as a date, and a new vault's first note is in English.
+- **Clips:** words in class names (`cookie`, `share`) took out content, "cookie-recipe" too. HTML's and ARIA's roles,
+  and the exact names of a few programs (MediaWiki), decide now. A menu with neither stays in the clip: more text,
+  never less.
+- **Settings:** 181 phrases became one line for each setting, chosen by the model.
+- **Search:** the Spanish stemmer read every language. Each note has a field in its language, and a question is read
+  as each field reads its notes. Lucene has 36 languages; in Polish, Ukrainian, Chinese, Japanese or Korean the words
+  are kept whole. A note of a few words, or of two languages, may be read in the wrong one.
+- **Mentions:** only the English "'s" was taken off. An ending with no apostrophe (Finnish "Rosan") is still not seen,
+  and "Brien" is seen in "O'Brien": it is a suggestion, the person accepts it.
+- **Cards:** "yes", "no", "sí" and "si" were the words of a flag. YAML's own stay in the code; the model that sorts
+  each card tells the rest, and a card it cannot sort stays, as before.
+- **Auto-Test:** ten ways of writing two figures. The questions ask for digits, and the figure stated is compared; a
+  figure the note does not have fails the case.
+
+Left: `PluralForms` (-s, -es) and `MemoryLines`, which need a stemmer the chat passes in, so the chat's pull requests
+come first; `CardLimits`, the developer's exception: a card could carry the words of its sentence around each figure
+and the model say whether the answer keeps their limit, one call a card with a figure, measured before the list goes;
+and the Auto-Test's Spanish words in 3.3-05, 3.3-07, 3.3-10, 3.3-11 and 4.7-05.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed
