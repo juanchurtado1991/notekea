@@ -2,13 +2,16 @@ package app.notekea.tree.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.createMissingFolders
+import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.TemplateFiller
 import kotlin.time.Clock
@@ -17,7 +20,7 @@ import kotlin.time.Clock
  * Opens the daily note of `date`, today's where the user is when it is null, creating it when it does not exist yet: in
  * the folder and with the name of the vault's Daily notes settings, in the language its daily notes are named in, its
  * missing folders created too, starting from the settings' template filled in ([TemplateFiller]), or empty when there
- * is none or it cannot be read. A day that has its note in any of the vault's languages gets no second one.
+ * is none or it cannot be read. A day that has its note, in whatever language it is named, gets no second one.
  */
 class OpenDailyNoteUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
@@ -46,7 +49,7 @@ class OpenDailyNoteUseCase(
             )
         }
 
-        val path = places.first()
+        val path = noteFileOperations.placeOf(vaultPath, dailyNotes.pathOf(day, settings))
 
         createMissingFolders(
             noteFileOperations,
@@ -77,15 +80,7 @@ class OpenDailyNoteUseCase(
                     vaultPath,
                     RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
                 )
-            }?.let {
-                template.fill(
-                    it,
-                    now.copy(day),
-                    path.nameWithoutExtension,
-                    settings.format,
-                    language = settings.languages.first()
-                )
-            }
+            }?.let { filled(it, now.copy(day), path, settings) }
 
         if (!text.isNullOrEmpty()) {
             val written = noteContentStore.write(vaultPath, path, text)
@@ -95,5 +90,22 @@ class OpenDailyNoteUseCase(
         return Outcome.Success(
             FollowedLink(path, true)
         )
+    }
+
+    // In the language of the note's name; in English when several may be it and they fill the template otherwise.
+    private fun filled(
+        text: String,
+        moment: LocalMoment,
+        path: RelativePath,
+        settings: DailyNoteSettings
+    ): String {
+        fun filledIn(language: CalendarNames): String =
+            template.fill(text, moment, path.nameWithoutExtension, settings.format, language = language)
+
+        return dailyNotes
+            .writersOf(moment.date, settings)
+            .map { filledIn(it) }
+            .distinctBy { it.lowercase() }
+            .singleOrNull() ?: filledIn(CalendarNames.ENGLISH)
     }
 }

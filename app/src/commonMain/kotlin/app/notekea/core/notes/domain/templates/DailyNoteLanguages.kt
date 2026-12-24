@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain.templates
 
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.CalendarLanguages
 import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.MomentFormat
@@ -12,85 +13,116 @@ import app.notekea.core.notes.domain.RelativePath
  */
 class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
     /**
-     * The language that reads most of [notes] first, English on a tie and when none is needed. The platform's languages
-     * are only asked for when a note looks like a date English cannot read.
+     * [settings] with the languages that read [notes], the one that reads most first and English on a tie, and with the
+     * days found among them. The platform's languages are only asked for when a note looks like a date English cannot
+     * read.
      */
-    fun of(notes: Collection<RelativePath>, settings: DailyNoteSettings): List<CalendarNames> {
+    fun of(notes: Collection<RelativePath>, settings: DailyNoteSettings): DailyNoteSettings {
         val format = settings.format
+        if (!MomentFormat.hasNames(format)) return settings
+
         val english = DatedNames(CalendarNames.ENGLISH, format)
-        if (!MomentFormat.hasNames(format)) return listOf(english.language)
-
-        val names = notes
-            .filter { it.isMarkdown }
-            .mapNotNull { it.insideNamed(RelativePath(settings.folder)) }
-            .map { RelativePath.withoutMarkdownExtension(it) }
-            .filter { english.mayRead(it) }
-
+        val paths = namesOf(notes, settings.folder).filterKeys { english.mayRead(it) }
+        val names = paths.keys.toList()
         val unread = names.filterNot { english.reads(it) }
-        if (unread.isEmpty()) return listOf(english.language)
+        if (unread.isEmpty()) return settings
 
-        return (listOf(english) + readersOf(unread, format))
-            .sortedByDescending { reader -> names.count { reader.reads(it) } }
-            .map { it.learnedFrom(names) }
+        val platform = platformReaders(format)
+
+        val groups = (listOf(listOf(english)) + readersOf(unread, names, platform))
+            .sortedByDescending { group -> names.count { group.first().reads(it) } }
+            .map { group -> group.map { it.learnedFrom(names) } }
+
+        val readers = groups.flatten()
+
+        return settings.copy(
+            languages = readers.map { it.language }.distinct(),
+            writers = groups.first().map { it.language },
+            days = daysOf(paths, readers, platform.flatten())
+        )
     }
 
-    /** The fewest languages that read what can be read of [unread]: each is the one that reads most of what is left. */
-    private fun readersOf(unread: List<String>, format: String): List<DatedNames> {
-        val candidates = calendarLanguages
-            .all()
+    // The name of each note in [folder], the last path first: of two for one day, the first is what a map keeps.
+    private fun namesOf(notes: Collection<RelativePath>, folder: String): Map<String, RelativePath> = notes
+        .filter { it.isMarkdown }
+        .sortedByDescending { it.value }
+        .mapNotNull { path ->
+            path.insideNamed(RelativePath(folder))?.let { RelativePath.withoutMarkdownExtension(it) to path }
+        }.toMap()
+
+    // Each language's ways to write its names, the computer's own language first.
+    private fun platformReaders(format: String): List<List<DatedNames>> = calendarLanguages.all().map { ways ->
+        ways
             .flatMap { if (MomentFormat.hasShortNames(format)) it.spellings() else listOf(it) }
             .distinct()
             .map { DatedNames(it, format) }
+    }
 
-        val chosen = mutableListOf<DatedNames>()
+    /** The languages that read [unread], those that read as many of [names] as each other together. */
+    private fun readersOf(
+        unread: List<String>,
+        names: List<String>,
+        platform: List<List<DatedNames>>
+    ): List<List<DatedNames>> {
+        val chosen = mutableListOf<List<DatedNames>>()
         var left = unread
 
         while (left.isNotEmpty()) {
-            val best = candidates
-                .filter { it.reads(left.first()) }
-                .maxByOrNull { reader -> left.count { reader.reads(it) } }
-
-            if (best != null) chosen += best
-            left = left.drop(1).filterNot { best?.reads(it) == true }
+            val alike = bestReadersOf(left.first(), names, platform)
+            if (alike.isNotEmpty()) chosen += alike
+            left = left.drop(1).filterNot { name -> alike.any { it.reads(name) } }
         }
 
         return chosen
     }
 
-    /** What [language] makes of names in [format]. */
-    private class DatedNames(val language: CalendarNames, private val format: String) {
-        private val momentFormat = MomentFormat(language)
+    /**
+     * The languages that read [name] and most of [names]: the computer's alone when it is one of them, and none when
+     * they take a name for different days ("23 listopad" is in October in Croatian and in November in Polish).
+     */
+    private fun bestReadersOf(
+        name: String,
+        names: List<String>,
+        platform: List<List<DatedNames>>
+    ): List<DatedNames> {
+        fun countOf(reader: DatedNames): Int = names.count { reader.reads(it) }
 
-        fun mayRead(name: String): Boolean = momentFormat.mayBeDate(name, format)
+        val readers = platform.map { ways -> ways.filter { it.reads(name) }.maxByOrNull { countOf(it) } }
+        val most = readers.filterNotNull().maxOfOrNull { countOf(it) } ?: return emptyList()
+        val computers = readers.first()?.takeIf { countOf(it) == most }
+        if (computers != null) return listOf(computers)
 
-        /** A day written `3rd` is English, and no word of a language whose own ordinals are not known. */
-        fun reads(name: String): Boolean {
-            if (momentFormat.parseDate(name, format) == null) return false
-            if (language.ordinals != null) return true
-            val ordinal = momentFormat.ordinalIn(name, format) ?: return true
-            return ordinal !in CalendarNames.ENGLISH.ordinals.orEmpty()
-        }
-
-        /** [language] with its ordinals as [names] write them: the same day's, or the mark most days have. */
-        fun learnedFrom(names: List<String>): CalendarNames {
-            if (language.ordinals != null) return language
-            val written = names.mapNotNull { momentFormat.ordinalIn(it, format) }
-            if (written.isEmpty()) return language
-
-            val byDay = written.groupBy { ordinal -> ordinal.takeWhile { it.isDigit() } }
-            val mark = mostCommon(written.map { ordinal -> ordinal.dropWhile { it.isDigit() } })
-
-            return language.copy(
-                ordinals = (1..CalendarNames.DAYS_IN_LONGEST_MONTH).map { day ->
-                    byDay[day.toString()]?.let { mostCommon(it) } ?: (day.toString() + mark)
-                }
-            )
-        }
-
-        private fun mostCommon(written: List<String>): String = written
-            .groupingBy { it }
-            .eachCount()
-            .maxBy { it.value }
-            .key
+        val alike = readers.filterNotNull().filter { countOf(it) == most }
+        val isClear = names.all { read -> datesOf(read, alike.filter { it.reads(read) }).size <= 1 }
+        return if (isClear) alike else emptyList()
     }
+
+    /**
+     * The note of each day: what the first of [readers] that reads its name says, and for a name none of them reads
+     * ("4th Dezember 2026") what all the [platform]'s languages that can agree on. Of two notes of a day, the one in
+     * the first language.
+     */
+    private fun daysOf(
+        paths: Map<String, RelativePath>,
+        readers: List<DatedNames>,
+        platform: List<DatedNames>
+    ): Map<CalendarDate, RelativePath> {
+        val byReader = paths.entries.groupBy { (name) -> readers.firstOrNull { it.reads(name) } }
+
+        val dated = readers.reversed().fold(datedIn(byReader[null].orEmpty(), platform)) { days, reader ->
+            days + datedIn(byReader[reader].orEmpty(), listOf(reader))
+        }
+
+        return dated.toMap()
+    }
+
+    private fun datedIn(
+        notes: List<Map.Entry<String, RelativePath>>,
+        readers: List<DatedNames>
+    ): List<Pair<CalendarDate, RelativePath>> = notes.mapNotNull { (name, path) ->
+        datesOf(name, readers).singleOrNull()?.let { it to path }
+    }
+
+    private fun datesOf(name: String, readers: List<DatedNames>): Set<CalendarDate> =
+        readers.mapNotNull { it.dateOf(name) }.toSet()
 }

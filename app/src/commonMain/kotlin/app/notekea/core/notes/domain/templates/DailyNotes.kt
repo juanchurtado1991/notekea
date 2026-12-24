@@ -5,6 +5,7 @@ import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A date's note is its name in the settings' format plus `.md`, in the settings' folder; a note is a daily note when
@@ -15,15 +16,22 @@ class DailyNotes {
 
     /** The path a new note of [date] gets. */
     fun pathOf(date: CalendarDate, settings: DailyNoteSettings): RelativePath =
-        pathIn(settings.languages.first(), date, settings)
+        pathIn(writersOf(date, settings).first(), date, settings)
 
-    /** Every path the vault may have [date]'s note at, one per language its notes are named in, [pathOf]'s first. */
-    fun pathsOf(date: CalendarDate, settings: DailyNoteSettings): List<RelativePath> = settings.languages
-        .map { pathIn(it, date, settings) }
-        // One language's October may be the name of another's November.
-        .filter { dateOf(it, settings) == date }
-        .plus(pathOf(date, settings))
-        .distinct()
+    /** The languages a new note of [date] is in: the settings' writers when they name it alike, English when not. */
+    fun writersOf(date: CalendarDate, settings: DailyNoteSettings): List<CalendarNames> = settings.writers
+        .takeIf { writers -> writers.distinctBy { nameKeyOf(pathIn(it, date, settings).value) }.size == 1 }
+        ?: listOf(CalendarNames.ENGLISH)
+
+    /** Every path the vault may have [date]'s note at: the note known to be its, then one per language it may be in. */
+    fun pathsOf(date: CalendarDate, settings: DailyNoteSettings): List<RelativePath> {
+        val named = settings.languages
+            .map { pathIn(it, date, settings) }
+            // One language's October may be the name of another's November.
+            .filter { dateOf(it, settings) == date }
+
+        return (listOfNotNull(settings.days[date], pathOf(date, settings)) + named).distinct()
+    }
 
     private fun pathIn(language: CalendarNames, date: CalendarDate, settings: DailyNoteSettings): RelativePath {
         val name = formatIn(language).format(LocalMoment(date), settings.format)
