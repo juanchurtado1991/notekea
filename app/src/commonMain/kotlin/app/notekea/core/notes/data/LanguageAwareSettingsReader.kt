@@ -25,7 +25,7 @@ class LanguageAwareSettingsReader(
         withLanguages(vaultPath, settings.dailyNotesOrDefault(vaultPath))
 
     private suspend fun withLanguages(vaultPath: String, daily: DailyNoteSettings): DailyNoteSettings {
-        if (!MomentFormat.hasNames(daily.format)) return daily
+        if (MomentFormat.hasNames(daily.format)) return daily
         val listing = noteScanner.scan(vaultPath).valueOrNull() ?: return daily
         val notes = listing.files.map { it.path }
         return withContext(dispatchers.default) { languages.of(notes, daily) }
