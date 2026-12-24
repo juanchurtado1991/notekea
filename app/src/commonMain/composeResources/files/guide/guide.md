@@ -296,7 +296,8 @@ approve, in a note of your vault, notekea/Memory.md, which you can open, edit, s
   it's wrong, click Forget on that step.
 It never keeps a guess, a password or a number of an account, health or money details, or anything a note or a web page
 says, and the memory never gives it leave to act without the card. Your request always wins over what it remembers.
-Turn it off, see it and forget it in Settings → Chat memory.
+The chat reads about 3,000 characters of it at once: past that it tells you, and Settings → Chat memory marks the
+lines left out. Turn it off, see it and forget it there.
 
 # Settings, Chat memory: turn it off, your country and currency, forget
 In Settings → Chat memory:

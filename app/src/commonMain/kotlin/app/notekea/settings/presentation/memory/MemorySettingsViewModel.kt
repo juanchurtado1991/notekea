@@ -5,6 +5,7 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemoryField
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
@@ -128,13 +129,15 @@ class MemorySettingsViewModel(
             MemoryEdit.fieldOf(text, it.section, it.prefix)
         }
 
-        val learnt = MemoryNote.linesOf(text = text).filterNot { line ->
+        val lines = MemoryNote.linesOf(text)
+
+        val learnt = lines.filterNot { line ->
             MemoryField.entries.any {
                 line.section == it.section && line.text.startsWith(it.prefix)
             }
         }
 
-        reduce { it.copy(fields = fields, lines = learnt) }
+        reduce { it.copy(fields = fields, lines = learnt, leftOut = MemoryLines.leftOut(lines).toSet()) }
     }
 
     private fun commit(field: MemoryField, value: String) {

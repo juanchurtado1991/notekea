@@ -13,6 +13,9 @@ import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.memory.domain.MemoryNote
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -25,7 +28,12 @@ import kotlin.test.assertEquals
 class RememberKeptTest : ViewModelTestBase() {
     private val runner = FakeActionRunner()
 
-    private fun TestScope.statusOf(work: String, change: String, request: String): ActionStatus? {
+    private fun TestScope.statusOf(
+        work: String,
+        change: String,
+        request: String,
+        memory: String = ""
+    ): ActionStatus? {
         var calls = 0
         val engine = FakeLlmEngine()
         engine.scoreOf = { _, _ -> 1f }
@@ -52,7 +60,13 @@ class RememberKeptTest : ViewModelTestBase() {
             }
         }
 
-        val viewModel = ready(chatViewModel(engine, runner = runner), emptyList())
+        val store = FakeNoteContentStore()
+        store.texts[MemoryNote.PATH] = memory
+
+        val viewModel = ready(
+            chatViewModel(engine, store, runner = runner),
+            listOf(entry(MemoryNote.PATH.value))
+        )
 
         ask(viewModel, request)
 
@@ -89,6 +103,23 @@ class RememberKeptTest : ViewModelTestBase() {
                 "I'll remember that: my dentist is Dr. Ruiz. (en)"
             ),
             listOf(remembered, created, runner.ran.size, replies.first())
+        )
+    }
+
+    @Test
+    fun `the card says when the memory is longer than a turn is given`() = runTest(testDispatcher) {
+        val long = List(40) { "- The notes of the team number $it go in the folder of the year they were written in" }
+
+        listOf("- I like tea", long.joinToString("\n")).forEach {
+            statusOf("organize", REMEMBER, "remember that my dentist is Dr. Ruiz", it)
+        }
+
+        assertEquals(
+            listOf(
+                "I'll remember that: my dentist is Dr. Ruiz. (en)",
+                "I'll remember that: my dentist is Dr. Ruiz. (en) Memory full (en)"
+            ),
+            replies
         )
     }
 

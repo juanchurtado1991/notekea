@@ -361,6 +361,7 @@
     <string name="settings_memory_new_notes">Notas nuevas en</string>
     <string name="settings_memory_learnt">Lo que el chat aprendió</string>
     <string name="settings_memory_where">Se guarda en notekea/Memory.md, en esta bóveda. Haz clic derecho en una línea para olvidarla.</string>
+    <string name="settings_memory_left_out">Queda fuera: la memoria es más larga de lo que el chat puede leer de una vez. Olvida las líneas que ya no necesites.</string>
     <string name="settings_memory_empty">Nada todavía. Cuando el chat pregunte qué nota quieres decir, marca Recordar, o di «recuerda que…».</string>
     <string name="settings_memory_forget">Olvidar</string>
     <string name="settings_memory_cancel">Cancelar</string>
@@ -713,6 +714,7 @@
     <string name="model_none_message">Descarga un modelo en Ajustes para chatear con tus notas. Funciona en esta computadora; tus notas no salen de ella.</string>
     <string name="model_none_title">Todavía no hay modelo de IA</string>
     <string name="chat_remembered">Lo recordaré: %1$s.</string>
+    <string name="chat_memory_full">Mi memoria ya es más larga de lo que puedo leer de una vez, así que algunas líneas quedan fuera: Ajustes → Memoria del chat muestra cuáles, y allí puedes olvidar lo que ya no necesites.</string>
     <string name="chat_not_found">No encontré esto en tus notas.</string>
     <string name="chat_person_withheld">No busco a personas particulares en internet.</string>
     <string name="chat_which_one">¿A cuál te refieres?</string>
