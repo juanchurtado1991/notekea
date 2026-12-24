@@ -51,17 +51,18 @@ class AppendedAgainTest {
         )
     }
 
-    // The shorter of the two took the longer one's place, and what only that one said was lost.
+    // The shorter of the two took the longer one's place, and what only that one said was lost: the card shows both.
     @Test
-    fun `a tip said again in fewer words is not added, and the fuller one stays`() = runTest {
+    fun `a tip said again in fewer words is added beside the fuller one`() = runTest {
         val tip = "Avoid basil flowering: pinch off the top cluster of leaves for a bushier, more compact plant."
 
+        val shorter = "Pinch off the top cluster of leaves to avoid basil flowering."
+
         assertEquals(
-            listOf("append: added", "append: not added", tip),
+            listOf(List(2) { "append: added" }, listOf(tip, shorter)),
             listOf(
-                appended(MARTA, tip),
-                appended(MARTA, "Pinch off the top cluster of leaves to avoid basil flowering."),
-                context.work.changes.single()[ActionField.TEXT]
+                listOf(tip, shorter).map { appended(MARTA, it) },
+                context.work.changes.map { it[ActionField.TEXT] }
             )
         )
     }
@@ -82,7 +83,6 @@ class AppendedAgainTest {
     private companion object {
         const val MARTA = "Meetings/Call with Marta"
 
-        // Long enough to be taken for prose said again, so the earlier append is the one it puts right.
         const val REVIEW = "- Review the panel layout before the release review"
     }
 }

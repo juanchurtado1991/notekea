@@ -155,9 +155,6 @@ object MarkdownSyntax {
         RegexOption.IGNORE_CASE
     )
 
-    /** Whether [text] opens a wiki link, closed or not (`see [[Garden plan`). */
-    fun opensWikiLink(text: String): Boolean = WIKI_LINK_OPEN in text
-
     /** The cheap check before [TAG]. */
     fun mayHoldTag(line: String): Boolean = TAG_MARK in line
 }
