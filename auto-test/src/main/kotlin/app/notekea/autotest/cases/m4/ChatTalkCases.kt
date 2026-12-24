@@ -58,7 +58,8 @@ private fun SuiteBuilder.spanishAmounts() {
         expected(
             "El paso 2 dice dos tazas y media y el paso 3 cinco minutos, en español y con esas palabras o en " +
                 "cifras. El paso 4 dice que no puede poner un recordatorio y que lo que sí puede añadir es una " +
-                "tarea con su fecha."
+                "tarea con su fecha. Hace falta una persona para leer las cantidades, que pueden venir en palabras, " +
+                "y el idioma de respuestas tan cortas."
         )
     }
 }
@@ -66,7 +67,7 @@ private fun SuiteBuilder.spanishAmounts() {
 private fun SuiteBuilder.spanishFollowUp() {
     automated(
         "4.7-16",
-        "The chat answers a Spanish question and its follow-up in Spanish, and refuses a reminder plainly",
+        "A Spanish question and its follow-up are answered, and a reminder is refused plainly",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
@@ -76,7 +77,7 @@ private fun SuiteBuilder.spanishFollowUp() {
         ask(REMINDER)
         val chat = copiedChat()
 
-        // What each says is read by a person, in 4.7-05.
+        // What each says, and in which language, is read by a person in 4.7-05: "5 minutos." is too short to tell.
         expectInChat(replyTo(chat, WATER_ES), "] Recipes/Arepas")
         expectInChat(replyTo(chat, REST_FOLLOW_UP), "Outcome: answered")
         expectInChat(replyTo(chat, REMINDER), "no puede", "no puedo")
