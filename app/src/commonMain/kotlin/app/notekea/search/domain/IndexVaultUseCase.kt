@@ -112,7 +112,7 @@ class IndexVaultUseCase(
 
         val step = when {
             sameText?.version == version -> NoteStep.Unchanged
-            sameText?.version?.substringBefore(WORDS) == embeddingVersion -> putAgain(vaultPath, file, text)
+            sameText?.version?.substringBefore(WORDS) == embeddingVersion -> embedAndPut(vaultPath, file, text)
             else -> embedAndPut(vaultPath, file, text)
         }
 
