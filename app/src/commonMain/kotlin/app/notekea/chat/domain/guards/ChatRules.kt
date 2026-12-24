@@ -61,9 +61,6 @@ internal object ChatRules {
         },
         told("several notes, some unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.severalOf(state)
-        },
-        told("notes of the topic unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
-            MustRead.topicOf(state)
         }
     )
 

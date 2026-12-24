@@ -74,11 +74,14 @@ internal object UnreadConclusion {
         return isWritten && TurnSources.namedAt(line, name) != null
     }
 
-    // The lines the notes read so far gave, as the model was shown them.
+    // The lines the notes read so far gave, as the model was shown them, without those given of the notes on their
+    // topic: a few lines of "Suppliers" are not the note, and a total, or "there is no other", may need the rest.
     private fun readLinesOf(state: TurnState): List<String> = state
         .found
         .filter { it.isOf(ReadTool.NAME) }
-        .flatMap { it.text.lines() }
+        .map { read ->
+            state.turn.reads.givenInPart.fold(read.text) { text, part -> text.replace(part, "") }
+        }.flatMap { it.lines() }
 
     private const val MIN_NAME = 4
 }

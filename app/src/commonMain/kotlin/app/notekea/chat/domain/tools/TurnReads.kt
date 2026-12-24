@@ -3,14 +3,15 @@ package app.notekea.chat.domain.tools
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a turn read: notes with text, notes without, and unread notes on the topic of one read that write the task's
- * words ([related]).
+ * What a turn read: notes with text, notes without, and the notes on the topic of one read whose lines it was given
+ * ([related]).
  */
 class TurnReads {
     private val held = mutableListOf<RelativePath>()
     private val blank = mutableListOf<RelativePath>()
     private val empty = mutableListOf<String>()
     private val topic = mutableListOf<RelativePath>()
+    private val parts = mutableListOf<String>()
     private val outlined = mutableListOf<RelativePath>()
 
     val read: List<RelativePath> get() = held.distinct()
@@ -29,10 +30,14 @@ class TurnReads {
     /** The notes read that held no text, when none read held any: what a note would be written blind from. */
     val blind: List<String> get() = empty.distinct().takeIf { held.isEmpty() }.orEmpty()
 
-    val related: List<RelativePath> get() = topic.distinct() - opened
+    val related: List<RelativePath> get() = topic.distinct()
 
-    fun relate(notes: List<RelativePath>) {
+    /** What the reads gave of the [related] notes: a part of each, no proof of what the whole says. */
+    val givenInPart: List<String> get() = parts
+
+    fun relate(notes: Collection<RelativePath>, given: String) {
         topic += notes
+        parts += given
     }
 
     fun add(note: RelativePath) {
