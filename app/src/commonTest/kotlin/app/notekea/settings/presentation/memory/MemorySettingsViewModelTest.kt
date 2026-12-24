@@ -113,7 +113,8 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
             store.texts[MemoryNote.PATH] = long.joinToString("\n") { "- $it" }
             val viewModel = viewModelOf()
             advanceUntilIdle()
-            val marked = viewModel.state.value.leftOut.map { it.text }
+            val before = viewModel.state.value
+            val marked = before.leftOut.map { it.text }
 
             marked.forEach { viewModel.onIntent(MemorySettingsIntent.OnForget(it)) }
             advanceUntilIdle()
