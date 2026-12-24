@@ -11,14 +11,12 @@ import app.notekea.chat.domain.guards.AnswerFigures
 import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
-import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.change.TemplateNote
-import app.notekea.chat.domain.tools.change.UnaskedDue
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
@@ -311,22 +309,6 @@ internal class TurnEnd(
                 .isEmpty() &&
             !AnswerFigures.isWorked(state)
 
-    // Whether the request names a time, as it was read once, or the text it gives does, asked only for a task due
-    // today. A request or a text that could not be read is taken to name one.
-    private suspend fun isTimed(state: TurnState): Boolean {
-        val reading = state.reading ?: return true
-        if (reading.isTimed) return true
-
-        val given = state.task.given ?: return false
-        val today = state.turn.today?.iso
-
-        val isDueToday = state.turn.work.changes.any {
-            it[ActionField.DUE] == today
-        }
-
-        return isDueToday && state.turn.wordsFor(WordsQuestions.WHEN, given) != ""
-    }
-
     // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
     private suspend fun reviewed(
         summary: String,
@@ -367,12 +349,7 @@ internal class TurnEnd(
                 // task's.
                 TemplateNote
                     .dated(
-                        UnaskedDue.of(
-                            state.turn.work.changes,
-                            isTimed(state),
-                            state.reading?.days.orEmpty(),
-                            state.turn.today
-                        ),
+                        state.turn.work.changes,
                         state.turn
                     ).map { linkedOf(it, state) },
                 state.turn.web.linked(summary),

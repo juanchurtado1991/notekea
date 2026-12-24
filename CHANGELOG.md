@@ -114,6 +114,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat no longer says that a task is due today when you named no day: the task had none, and only the line beside
+  the card said so.
 - A note changed or deleted by another app at the very moment it opens is noticed, not taken for unchanged.
 - Auto-Test: a case that scrolls to a row waits for a list still loading, and the embeds' order is read again when an
   embed loads in the middle of it. Both failed at random on macOS.
