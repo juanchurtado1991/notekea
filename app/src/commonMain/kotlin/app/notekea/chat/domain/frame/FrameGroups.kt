@@ -15,7 +15,35 @@ internal object FrameGroups {
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         isAloneSet: Boolean = true
-    ): List<List<FrameCandidates.Candidate>> {
+    ): List<List<FrameCandidates.Candidate>> =
+        listOfNotNull(fitOf(task, candidates, isAloneSet)?.takeIf { !isAlikeAlone(it) }?.notes)
+
+    /**
+     * The one note whose name the task writes only alike: "my recipe note" for Recipes, but "plan" for "planta" too. No
+     * set, as whether it is the one meant is for the model to say; picked, the task's words settle it as well.
+     */
+    fun alikeOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>,
+        isAloneSet: Boolean = true
+    ): FrameCandidates.Candidate? = fitOf(task, candidates, isAloneSet)
+        ?.takeIf { isAlikeAlone(it) }
+        ?.notes
+        ?.single()
+
+    // The notes whose names write every one of the words of the task that any name writes.
+    private class Fit(val notes: List<FrameCandidates.Candidate>, val words: List<String>)
+
+    private fun isAlikeAlone(fit: Fit): Boolean {
+        val alone = fit.notes.singleOrNull() ?: return false
+        return fit.words.any { !writes(alone, it) }
+    }
+
+    private fun fitOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>,
+        isAloneSet: Boolean
+    ): Fit? {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris would be no set.
         val names = namedOf(FrameWords.namesOf(task), candidates, ::writes)
@@ -30,16 +58,13 @@ internal object FrameGroups {
             named.all { isNamed(candidate, it) }
         }
 
-        // One note whose name writes a word only alike ("planta" for "plan") is for the model to say.
-        val isDoubted = full.size == 1 && named.any { !writes(full.single(), it) }
-
         // One name writing them all among others writing some is that note, as its name settles a set; so is the one
         // note whose name writes the task's words, alone: "the retreat" is Blue Mountains Retreat, not the Bookings
         // the model picked. Not a person's name: many notes are about her, as "Dr. Abernathy's letter" is in the
         // recommendation letters, not Ruth Abernathy.
         val isSet = holding.size >= 2 || (isAloneSet && names.isEmpty())
 
-        return listOf(full).filter { isSet && !isDoubted && it.isNotEmpty() }
+        return if (isSet && full.isNotEmpty()) Fit(full, named) else null
     }
 
     /**
