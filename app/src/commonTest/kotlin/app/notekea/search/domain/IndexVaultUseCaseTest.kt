@@ -139,6 +139,32 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
         )
     }
 
+    // The review of the word lists: the index read words another way, and every vault was embedded again for it.
+    @Test
+    fun `an index whose words were read another way is put again with the vectors it has`() = runTest {
+        val notes = write(AREPAS to "Corn.", DUNE to "Water.")
+        indexVault(VAULT, notes).last()
+
+        val earlier = indexVault.version.substringBefore("/words-")
+        states.read(VAULT).forEach { states.save(VAULT, it.copy(version = earlier)) }
+        val vectors = index.notes.getValue(VAULT).mapValues { (_, chunks) -> chunks.map { it.second.toList() } }
+        index.puts.clear()
+        embedder.embedded.clear()
+
+        val last = indexVault(VAULT, notes).last()
+
+        assertEquals(
+            listOf<Any>(2, listOf(DUNE, AREPAS), emptyList<String>(), vectors, setOf(indexVault.version)),
+            listOf<Any>(
+                last.indexed,
+                index.puts,
+                embedder.embedded,
+                index.notes.getValue(VAULT).mapValues { (_, chunks) -> chunks.map { it.second.toList() } },
+                states.read(VAULT).map { it.version }.toSet()
+            )
+        )
+    }
+
     @Test
     fun `another model indexes every note again`() = runTest {
         val notes = write(AREPAS to "Corn.", DUNE to "Water.")
