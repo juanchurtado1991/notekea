@@ -27,8 +27,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     /**
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
      * it looked nothing up or the model fails, and with none the model's failure. Of no note ([isOfNoNote]), one
-     * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all. The
-     * [pages] read are cited by the number each is listed with.
+     * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all.
      */
     suspend fun written(
         task: TurnTask,
@@ -41,8 +40,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         isFromWeb: Boolean = false,
         isOfNoNote: Boolean = false,
         isOfEach: Boolean = false,
-        short: String = "",
-        pages: List<String> = emptyList()
+        short: String = ""
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { it.isResult }
@@ -56,8 +54,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             found,
             conclusion,
             language,
-            short,
-            pages
+            short
         )
 
         val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS

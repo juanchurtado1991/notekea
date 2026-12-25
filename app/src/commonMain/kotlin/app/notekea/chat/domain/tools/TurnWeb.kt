@@ -46,11 +46,8 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
     // The nth is cited as `[@n]`: a page keeps its number however many are read after it.
     private val cited: List<ReadPage> get() = (answered + texts).distinctBy { it.address }
 
-    /** The pages read, each with the number it is cited by, as the model is told them: `[@2] https://…`. */
-    val numbered: List<String> get() {
-        val read = texts.map { it.address }.toSet()
-        return numbersOf { it.address in read }
-    }
+    /** The mark the page read at [address] is cited by, `[@2]`, told where its text is given. */
+    fun markOf(address: String): String = SourceMarks.of(cited.indexOfFirst { it.address == address } + 1)
 
     /** Every page a text may cite, the last answer's too, each with its number. */
     val citable: List<String> get() = numbersOf { true }

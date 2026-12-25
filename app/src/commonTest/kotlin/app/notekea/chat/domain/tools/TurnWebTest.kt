@@ -17,11 +17,11 @@ class TurnWebTest {
 
         assertEquals(
             listOf(
-                listOf("[@1] $basil", "[@2] $herbs"),
+                listOf("[@1]", "[@2]"),
                 "- Cut them [basil.example.org]($basil).\n- Pinch them [herbs.example.net]($herbs)\n- Water."
             ),
             listOf(
-                web.numbered,
+                listOf(basil, herbs).map { web.markOf(it) },
                 web.linked("- Cut them [@1].\n- Pinch them [@2]\n- Water [@3].")
             )
         )

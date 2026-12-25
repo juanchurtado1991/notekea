@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.prompt
 
+import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
@@ -15,9 +16,9 @@ object FoundAnswerPrompt {
         ", and a page's as a Markdown link to its whole address, [site](https://…), never \"page 1\" or a " +
             "site's name alone"
 
-    // The pages read are listed by number and the code writes their links.
+    // A page read is given with the mark it is cited by, and the code writes its link.
     private const val NUMBERED =
-        ", and a page's by its number in the list of pages read, like [@2], never \"page 2\" or a site's name alone"
+        ", and a page's by the mark beside its address, like [@2], never \"page 2\" or a site's name alone"
 
     private const val NO_PAGES = " by its name, never as a link: no web page was read"
 
@@ -87,25 +88,22 @@ object FoundAnswerPrompt {
 
     /**
      * The messages that write a task's answer from what its moves [found], in [language] when it is known, as [short]
-     * as the task's own words say; the [pages] read are cited by the number each is listed with.
+     * as the task's own words say.
      */
     fun answer(
         task: String,
         found: List<String>,
         conclusion: String = "",
         language: String? = null,
-        short: String = "",
-        pages: List<String> = emptyList()
+        short: String = ""
     ): List<ChatMessage> {
         val seen = found.joinToString("\n\n")
 
         val cited = when {
-            pages.isNotEmpty() -> NUMBERED
+            SourceMarks.numbersIn("$task\n$seen").isNotEmpty() -> NUMBERED
             AnswerLinks.ADDRESS.containsMatchIn("$task\n$seen") -> PAGES
             else -> NO_PAGES
         }
-
-        val listed = if (pages.isEmpty()) "" else "\n\nPages read:\n${pages.joinToString("\n")}"
 
         return listOf(
             ChatMessage(
@@ -117,7 +115,7 @@ object FoundAnswerPrompt {
             ),
             ChatMessage(
                 ChatRole.USER,
-                "Task: $task\n\nFound:\n$seen$listed" +
+                "Task: $task\n\nFound:\n$seen" +
                     conclusion
                         .takeIf { it.isNotBlank() }
                         ?.let {
