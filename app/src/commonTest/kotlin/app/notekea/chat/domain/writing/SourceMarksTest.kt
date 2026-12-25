@@ -86,6 +86,22 @@ class SourceMarksTest {
         )
     }
 
+    // The review of 2026-12-25: only the due date was known, and the link after any other field cut them all off.
+    @Test
+    fun `the link of a task goes before every field at its end, in any order`() {
+        val fields = listOf(
+            "🔁 every 2 weeks on Monday, Friday ⏫ 🛫 2026-12-01 ⏳ 2026-12-02 📅 2026-12-30 ^water",
+            "📅 2026-12-30 🔁 every week when done",
+            "🔽 ➕ 2026-12-01 #home 🆔 a-1 ⛔ b2, c3 🏁 delete",
+            "❌ 2026-12-30 🔺\uFE0F"
+        )
+
+        assertEquals(
+            fields.map { "- [ ] Water #garden [[Soup]] $it" },
+            fields.map { linked("- [ ] Water #garden $it [@1]") }
+        )
+    }
+
     // The review of 2026-12-25: "r ^2 [@1] in all" lost its place, taken for a block id.
     @Test
     fun `what would end a line stays where it is written inside one`() {
