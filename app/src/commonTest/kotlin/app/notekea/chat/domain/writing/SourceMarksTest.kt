@@ -86,6 +86,16 @@ class SourceMarksTest {
         )
     }
 
+    // The review of 2026-12-25: "r ^2 [@1] in all" lost its place, taken for a block id.
+    @Test
+    fun `what would end a line stays where it is written inside one`() {
+        assertEquals(
+            listOf("The area is r ^2 [[Soup]] in all", "Sown 📅 2026-12-30 [[Soup]] or later  ", "Leaves [[Soup]] ^tip  "),
+            listOf("The area is r ^2 [@1] in all", "Sown 📅 2026-12-30 [@1] or later  ", "Leaves ^tip [@1]  ")
+                .map { linked(it) }
+        )
+    }
+
     // Main kept addresses in a block of code as they are; so are the marks, which some languages write.
     @Test
     fun `code is left to the letter, in a block, in a line or plain, and what is beside it is linked`() {

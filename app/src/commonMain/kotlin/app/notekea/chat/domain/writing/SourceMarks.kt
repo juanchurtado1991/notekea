@@ -10,23 +10,29 @@ internal object SourceMarks {
     // One mark, of one source or several: "[@1]", "[@1, @3]". After an "@" it is a list of code's: "@[@1, @2]".
     private const val MARK = """(?<!@)\[@\d{1,3}(?:[ \t]*[,;][ \t]*@?\d{1,3})*]"""
 
-    // Marks in a row with the spaces before them, the brackets around them alone, and the space before a full stop;
-    // what must end the line goes with them when they are written after it.
-    private val RUN = Regex(
-        "(${LineEnding.PATTERN})" +
-            """([ \t]*)(\([ \t]*)?($MARK(?:[ \t]*,?[ \t]*$MARK)*)([ \t]*\))?(?:[ \t]+(?=[.,;:!?]+(?:\s|$)))?"""
-    )
+    // Marks in a row with the spaces before them and the brackets around them alone.
+    private const val MARKS_ALONE = """([ \t]*)(\([ \t]*)?($MARK(?:[ \t]*,?[ \t]*$MARK)*)([ \t]*\))?"""
+
+    // With the space before a full stop too.
+    private val RUN = Regex("""$MARKS_ALONE(?:[ \t]+(?=[.,;:!?]+(?:\s|$)))?""")
+
+    // A line that ends in marks, and the blanks after them.
+    private val MARKED_LINE = Regex("""^(.*?)($MARKS_ALONE)([ \t]*)$""", RegexOption.MULTILINE)
 
     // A mark still being written, or cut short, at the very end: " [@", "([@1, ". A lone "[" is any text's.
     private val UNFINISHED = Regex("""[ \t]*(?:\([ \t]*)?(?<!@)\[@[\d@,;\[ \t]*$""")
 
     private val NUMBER = Regex("""\d+""")
 
-    private const val ENDING = 1
-    private const val BEFORE = 2
-    private const val OPEN = 3
-    private const val MARKS = 4
-    private const val CLOSE = 5
+    private const val BEFORE = 1
+    private const val OPEN = 2
+    private const val MARKS = 3
+    private const val CLOSE = 4
+
+    // The groups of [MARKED_LINE]: what the line says, its marks, and the blanks after them.
+    private const val SAID = 1
+    private const val LINE_MARKS = 2
+    private const val BLANKS = 7
 
     /** The mark of source [number], as the model is shown it. */
     fun of(number: Int): String = "[@$number]"
@@ -43,18 +49,26 @@ internal object SourceMarks {
     }
 
     /**
-     * [text] with each mark as [linkOf] its number, after a space; a mark of no source goes with its brackets, and so
-     * does one left unfinished at the end.
+     * [text] with each mark as [linkOf] its number, after a space and before what must end its line ([LineEnding]); a
+     * mark of no source goes with its brackets, and so does one left unfinished at the end.
      */
     fun linked(text: String, linkOf: (number: Int) -> String?): String {
-        val code = MarkdownCode.rangesOf(text)
+        val whole = replaced(text, UNFINISHED) { "" }
 
-        val whole = UNFINISHED.replace(text) { mark ->
-            if (MarkdownCode.isWithin(mark.range, code)) mark.value else ""
+        val placed = replaced(whole, MARKED_LINE) { line ->
+            val (said, marks, blanks) = listOf(SAID, LINE_MARKS, BLANKS).map { line.groupValues[it] }
+            LineEnding.linked(said, marks) + blanks
         }
 
-        return RUN.replace(whole) { run ->
-            if (MarkdownCode.isWithin(run.range, code)) run.value else shownOf(run, whole, linkOf)
+        return replaced(placed, RUN) { shownOf(it, placed, linkOf) }
+    }
+
+    // [text] with each match of [marked] as [shown] says, those in code left to the letter.
+    private fun replaced(text: String, marked: Regex, shown: (MatchResult) -> String): String {
+        val code = MarkdownCode.rangesOf(text)
+
+        return marked.replace(text) { match ->
+            if (MarkdownCode.isWithin(match.range, code)) match.value else shown(match)
         }
     }
 
@@ -79,7 +93,7 @@ internal object SourceMarks {
             else -> " "
         }
 
-        return space + shown + run.groupValues[ENDING]
+        return space + shown
     }
 
     /** [text] with no mark, where a link has no place. */
