@@ -96,7 +96,7 @@ class FetchToolTest {
                 listOf(listOf(written, OTHER_SHOP), true, true),
                 listOf(
                     read,
-                    "From $OTHER_SHOP:\n$OTHER_PAGE" in first,
+                    "From [@2] $OTHER_SHOP:\n$OTHER_PAGE" in first,
                     second.lines()[1] == OTHER_PAGE
                 )
             )
@@ -119,7 +119,7 @@ class FetchToolTest {
         assertEquals(
             listOf(
                 true,
-                "From $written, under \"Shipping\":",
+                "From [@1] $written, under \"Shipping\":",
                 true
             ),
             listOf(
@@ -137,7 +137,7 @@ class FetchToolTest {
 
         assertEquals(
             listOf(page, true),
-            listOf(lines[1], "[@1] $written" in lines[lines.lastIndex - 1])
+            listOf(lines[1], lines.first().startsWith("fetch [@1] \"$written\""))
         )
     }
 
