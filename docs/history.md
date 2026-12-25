@@ -309,6 +309,22 @@ answered in words was asked again.
 It was written on `refactor/chat-rules`, over the days and the language as the model said them. Both were left out
 (below), so here the country's question is in the language `SpokenLanguage` tells.
 
+### What the chat corrected or listed 2026-12-23 to 2026-12-25
+
+`refactor/chat-checks-plain`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
+table with each decision is in `docs/HANDOFF.md`.
+
+The review of the result found defects in the fixes themselves. A name of the memory was asked about before the open
+note was meant. Of twenty entries, the one nearest the words was left out of its own question. "Luisa" proved "Luis". A
+memory longer than a turn is given was cut in silence. A small note picked by the model was a guess though the request
+wrote its name in another form. And a text given with "note this down" was lost when the notes beside it were about
+something else.
+
+It was written on `refactor/chat-checks`, over the days and the language as the model said them. Both were left out
+(below), so here a day is read by `DatePhrases`, and the lines the code writes are in the language `SpokenLanguage`
+tells.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the

@@ -156,8 +156,8 @@ would take it as settled. Six layers, each with its test:
    2026-12-10: a card to confirm left what they asked to remember unkept). Every other change waits for Do it.
 4. **Where it came from, on every line.** The hidden comment says when it was learnt and how (asked back, you
    said, you corrected, you undid).
-5. **Seen whenever it is used.** A turn whose note a line of the memory settled says so in its steps ("From your memory: 'Laura' is
-   Laura Castro"). An **"This is wrong"** button there opens a card that corrects or forgets the line, in one
+5. **Seen whenever it is used.** A turn whose note a line of the memory settled says so in its steps ("From your memory:
+   'Laura' is Laura Castro"). An **"This is wrong"** button there opens a card that corrects or forgets the line, in one
    click. A wrong memory is seen the first time it matters and fixed in one place.
 6. **The memory grants no permissions.** It holds meanings and preferences, never leave to act. "Delete without
    asking" or "search the web without telling me" may be a line of the memory, and changes nothing: the code
@@ -206,12 +206,12 @@ measured after step 2.
   language. The loop's prompt has no room for a memory without end (8,192 tokens at most, `ModelProfile`):
   - At most 3,000 bytes reach the prompt (`MemoryLines.MOST_BYTES`; about 1,000 tokens in any script, an eighth of
     the prompt, as the reply, the tools and the vault's names take over half of it and what a turn finds needs the
-    rest), after the instructions, under their own heading: "What the person
-    approved for you to remember. Their request wins over it."
+    rest), after the instructions, under their own heading: "What the person approved for you to remember. Their
+    request wins over it."
   - Past them the last lines are left out, *How I like answers* and *About me* the last of all, and never in
     silence: the card that keeps a line says the memory no longer fits, asking for a line left out again says it is
-    one, and Settings → Chat memory marks each. A name of the memory
-    still settles its note, as the frame reads every line.
+    one, and Settings → Chat memory marks each. A name of the memory still settles its note, as the frame reads every
+    line.
 - **A name settles a note only when the request says it.** Written whole, the code settles it (`FrameMemory`); said with
   other small words ("my garden budget" for "the garden budget"), a small question to the model says which name it is
   (`FramePrompts.NAMED`), asked only where the person would be asked which note instead, and never when the

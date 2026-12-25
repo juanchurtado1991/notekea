@@ -17,7 +17,8 @@ only alike opens a choice and never settles one.
 
 The model is asked, from the task's words and the memory alone, with no notes shown: one, several, every or none; the
 task's own words for the thing and what else tells it apart; whether it is a whole note, an entry already written in
-one, or something new; and whether it only points at its note, naming none ("that note"). A reply that cannot be read is no frame, and nothing is held back for it.
+one, or something new; and whether it only points at its note, naming none ("that note"). A reply that cannot be read
+is no frame, and nothing is held back for it.
 
 - **Several:** the model lists the notes the task names.
 - **Every, none:** nothing more is asked.
@@ -46,11 +47,11 @@ tells the kinds apart there, a note whose name writes another's whole name and m
 "Marco Brandt") is about it, and no choice (`FrameGroups.rivalsOf`).
 
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
-among the notes the chat is on, when the task names none, not even in another form; one that only points at its note is given no set at all, or
-"that note" would be Related notes. That pick is marked as a guess
-(`TaskFrame.isGuessed`), and no turn is held to it, unless it is the one note whose name the task writes in another
-form ("my recipe note" for Recipes, `FrameGroups.alikeOf`). A note picked that has namesakes, or that a name in the task ties
-to others of its kind, is a set too, and goes through the same rules.
+among the notes the chat is on, when the task names none, not even in another form; one that only points at its note is
+given no set at all, or "that note" would be Related notes. That pick is marked as a guess (`TaskFrame.isGuessed`), and
+no turn is held to it, unless it is the one note whose name the task writes in another form ("my recipe note" for
+Recipes, `FrameGroups.alikeOf`). A note picked that has namesakes, or that a name in the task ties to others of its
+kind, is a set too, and goes through the same rules.
 
 ## 4. Which entry (`FrameEntries`)
 
