@@ -30,7 +30,7 @@ worktree held. The 4-bit is 55–58 of 68 on batches 17l–17n: goal point 3 is 
 a property's line is numbered after the note's name for the cards (`StudiedText`); the last answer goes whole, up to
 1 500 characters, to the next turn (`ConversationMemory`); the tasks range is kept only when the request names a day
 or a period, decided by the code (`DatePhrases.isTimeNamed`); text appended from the last answer cites that answer's
-pages (`AnswerCited`). Reverted after measuring: the in-turn chart idea hold (`DroppedIdeas`), and the tasks tool's
+pages (`AnswerCited`, since 2026-12-25 by their numbers, `SourceMarks`). Reverted after measuring: the in-turn chart idea hold (`DroppedIdeas`), and the tasks tool's
 description telling the range (17l: 56 of 68). Still failing on 3-bit: suite3 6 (a made-up decision, flaky), 9 (a
 summary leaves two meetings out), 15 (no card for a `season` property), 17 and 40 (an answer leaves out a detail its
 note or its draft has), held-out web 5 (a tip with no page link). Next: goal point 2 (a new batch by an agent with no
@@ -50,7 +50,7 @@ is not met. Its causes were fixed in general: a task's due day of today is left 
 (`UnaskedDue`); a question of where a change goes is held back once (`PlaceAsked`). The 4-bit run of 17t (57 of 68)
 showed a change's text listed to the model cut mid-word and finished in pieces; it is now cut at a word and said whole
 (`ShownText`). A line cites a page that writes its words in another form (`PageCited`, five-letter stems, four shared
-at least). Batch 17x: 62 of 68 on 3-bit (91.2 %, 82.1–95.9 %), the pool at or above main (17w: 384 and 389). That
+at least; gone on 2026-12-25, as the model cites pages by number). Batch 17x: 62 of 68 on 3-bit (91.2 %, 82.1–95.9 %), the pool at or above main (17w: 384 and 389). That
 batch has been seen, so a later batch for point 2 must be new. Left on 3-bit: suite3 6, 9, 15, 17, 40, held-out web 5.
 
 **2026-12-13, evening, batches 18b to 18h (#261 merged 18b and 18c):** the copied chat writes a proposed note's
@@ -127,7 +127,33 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-23, `fix/main-review-3` (one pull request), round 2 of the reviews of main, and the first of the four of the developer's goal of taking what is fragile out of the chat:** 36 defects and what reviewing their fixes found (`docs/history.md`, "Third review of main 2026-12-22"). What to know to go on: a vault is left only through its close guard; every wiki link is written by `LinkResolver.linkTo` for the note that holds it; a change of remote stays open in the vault's Git settings until the app's settings are saved, is taken back whole before that, and nothing syncs while it is open (`JGitStart`); a day with no year is settled by `YearlessDay`; a clipped note keeps the mark of its article (`article-hash`). Left open: a changed line cannot be changed back, nor two lines swapped, in one card of the chat; "every morning" said in Spanish is read as tomorrow, as `DatePhrases` reads days by lists of words (the next pull request takes them out); a partial model download has no Cancel after a restart; a comment inside a property's list written on one line is dropped when the list is spread; pasting from Excel, LibreOffice and Firefox was built from their documented formats and not tried with them; and if the app is killed while the files of another remote are being written, before Git records the merge, those already written stay and look like the person's. Measured the same day against main, the 12B at 3 bits: 777 of 874 pool tasks right against 778 (seeds 10 and 11: 391 of 439 and 386 of 435, main 392 and 386), and the eight suites of conversations word for word the same. The one task lost was looked into: main counts as right a card that writes a new row over the row of a finished job, as a second change of a line took the place of the first; now the chat asks which line. A first measurement gave 776: `search` told how many more notes match by one word of their properties, which sent the model to notes of other matters, so that list is cut without a count, as the passages are. The smoke test by hand is not run.
+**2026-12-25, `refactor/chat-cites-by-number` (one pull request), the second of the developer's goal of taking what is
+fragile out of the chat:** the model points at a source by its number, in a mark no note holds (`[@2]`, `SourceMarks`),
+and the code writes the link. What to know to go on: pages have one number for the whole turn (`TurnWeb`), so a number
+means the same in the answer, the card and the text added to a note; each page read is given with its mark beside its
+text (`FetchTool`), not in a list under it; a text added with none of the pages it could cite, the last answer's too, is
+held once and asked for its page (`PageUncited`); a mark in code, or in the note's own line, is left alone, and a link
+goes before what must end its line (`LineEnding`); a note of one source has its link once, under its text; an answer
+keeps only links to addresses the turn has seen (`AnswerLinks`). **The citations' own measurement against main is
+pending**, and the smoke test by hand is not run. Beside it, a note changed on disk right as it opens is noticed, and
+two races of the Auto-Test are fixed: `CaseScope.scrollTo` waits for a list still loading (the red Nightly of macOS, case
+2.11-01), and the embeds' order is measured again when a text leaves the page (main's red Mac of 2026-12-23, case
+1.15-01).
+
+**Decided 2026-12-25, days as codes and the language named by the model are left out:** both were built on
+`refactor/chat-says-in-codes`, beside the citations, measured with the 12B at 3 bits and judged blind, and both lost to
+main:
+
+- 24 December, 98 conversations: main 78 right, days 73, days and language 71.
+- 25 December, of the 85 that differ: main 77 right, days 74, days and language 66.
+- 25 December, 60 new conversations, the whole pull request, of the 54 that differ: main 44 right, 7 with errors and 3
+  with something missing; the pull request 41, 11 and 2.
+
+So main's lists of words for days (`DatePhrases`) and for the language (`SpokenLanguage`) stay, as exceptions to the rule
+against word lists. To take them out, a model would have to read days and language as well in a call of its own as it
+does now, which the 12B at 3 bits did not.
+
+**2026-12-23, `fix/main-review-3` (one pull request), round 2 of the reviews of main, and the first of the four of the developer's goal of taking what is fragile out of the chat:** 36 defects and what reviewing their fixes found (`docs/history.md`, "Third review of main 2026-12-22"). What to know to go on: a vault is left only through its close guard; every wiki link is written by `LinkResolver.linkTo` for the note that holds it; a change of remote stays open in the vault's Git settings until the app's settings are saved, is taken back whole before that, and nothing syncs while it is open (`JGitStart`); a day with no year is settled by `YearlessDay`; a clipped note keeps the mark of its article (`article-hash`). Left open: a changed line cannot be changed back, nor two lines swapped, in one card of the chat; "every morning" said in Spanish is read as tomorrow, as `DatePhrases` reads days by lists of words (taking them out was measured and left out, above); a partial model download has no Cancel after a restart; a comment inside a property's list written on one line is dropped when the list is spread; pasting from Excel, LibreOffice and Firefox was built from their documented formats and not tried with them; and if the app is killed while the files of another remote are being written, before Git records the merge, those already written stay and look like the person's. Measured the same day against main, the 12B at 3 bits: 777 of 874 pool tasks right against 778 (seeds 10 and 11: 391 of 439 and 386 of 435, main 392 and 386), and the eight suites of conversations word for word the same. The one task lost was looked into: main counts as right a card that writes a new row over the row of a finished job, as a second change of a line took the place of the first; now the chat asks which line. A first measurement gave 776: `search` told how many more notes match by one word of their properties, which sent the model to notes of other matters, so that list is cut without a count, as the passages are. The smoke test by hand is not run.
 
 **2026-12-22, `fix/main-review-2` (one pull request), round 1 of a cycle the developer set:** review the whole of
 main, fix, measure, merge, and again, until a whole review of the merged main finds no crash, no security fault,
@@ -158,7 +184,7 @@ when a step is left out or placed elsewhere are `PlanPaths`'s; closing the windo
 by lists of words; a word languages share now counts for each, and one language must have a word of its own to win
 ("notes de la réunion" is still told as Spanish). That is an exception to the rule against word lists: the version
 without them (`refactor/no-word-lists`) makes the model name the language in every request, which changes every prompt
-and needs its own measurement. A save in the milliseconds of a sync's merge itself is not protected, tasks after a line
+and needs its own measurement (made on 2026-12-24 and 25: it lost, so the lists stay, above). A save in the milliseconds of a sync's merge itself is not protected, tasks after a line
 of over 1 MiB can have wrong places, and on a chat card a rename left out whose old name a new note takes makes the plan
 fail and be taken back. Measured against main on the same day with the 12B: the exams give the same 778 of 874, and
 three of the 138 conversations differ, all right in both; in the one looked into, the page's text keeps its spaces now.

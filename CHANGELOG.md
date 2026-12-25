@@ -110,6 +110,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A note changed or deleted by another app at the very moment it opens is noticed, not taken for unchanged.
+- Auto-Test: a case that scrolls to a row waits for a list still loading, and the embeds' order is read again when an
+  embed loads in the middle of it. Both failed at random on macOS.
 - Opening another vault with Ctrl+O asks about unsaved text first, as closing the window does, and the vault stays open if
   you answer no.
 - A picture, video or file that takes a while to attach goes where you asked for it, never over what you wrote meanwhile.
@@ -147,6 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   leads to its passage, and a list cut short says how many are left out.
 - In the chat, the model says which note or web page a line is from and Notekea writes its link, and an answer keeps no
   link to an address the chat has not seen. A note written from one source links it once, under its text.
+- In the chat, the link to a page goes before a task's date and a block's id, so both still work, and code in a note is
+  left as it is.
 - The sidebar and the open tabs follow the folders the chat moves, renames or deletes, and each note made from a template
   keeps its own.
 - A link that cannot be opened says so instead of closing the window. Web, mail and Obsidian links open at once, a link
