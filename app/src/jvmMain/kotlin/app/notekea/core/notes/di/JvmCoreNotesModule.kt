@@ -3,6 +3,7 @@ package app.notekea.core.notes.di
 import app.notekea.core.documents.data.DocumentAwareContentStore
 import app.notekea.core.documents.data.TikaDocumentReader
 import app.notekea.core.documents.domain.DocumentReader
+import app.notekea.core.notes.data.LanguageAwareSettingsReader
 import app.notekea.core.notes.data.LuceneVectorIndex
 import app.notekea.core.notes.data.NioNoteFileAttributes
 import app.notekea.core.notes.data.NoteLocks
@@ -24,6 +25,7 @@ import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.VaultSettingsWriter
 import app.notekea.core.notes.domain.index.VectorIndex
+import app.notekea.core.notes.domain.templates.DailyNoteLanguages
 import app.notekea.core.platform.data.launchCommand
 import app.notekea.core.platform.domain.PlatformConventions
 import okio.FileSystem
@@ -97,7 +99,12 @@ val jvmCoreNotesModule = module {
     }
 
     single<VaultSettingsReader> {
-        ObsidianVaultSettingsReader(fileSystem = FileSystem.SYSTEM, dispatchers = get())
+        LanguageAwareSettingsReader(
+            settings = ObsidianVaultSettingsReader(fileSystem = FileSystem.SYSTEM, dispatchers = get()),
+            noteScanner = get(),
+            languages = DailyNoteLanguages(calendarLanguages = get()),
+            dispatchers = get()
+        )
     }
 
     single<NoteScanner> { OkioNoteScanner(fileSystem = FileSystem.SYSTEM, dispatchers = get()) }

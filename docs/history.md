@@ -275,6 +275,48 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### Word lists outside the chat 2026-12-23
+
+`fix/word-lists`. The developer: a list of words that decides something is fragile, it works only in the languages
+somebody thought of.
+
+- **Daily notes:** a vault whose format writes names (`dddd D MMMM`) got a second note in English beside "mardi 22
+  décembre 2026". The languages are now learned from the notes there are. Only the computer's locale has its regional
+  names, a format with no year is not read as a date, and a new vault's first note is in English. A day's note is first
+  looked for among the ones listed, whatever mix of languages names it. Languages that read the vault alike ("23
+  octubre" is Spanish and Catalan) write only the names they agree on; the others are in English, unless one of them is
+  the computer's. The same holds where English reads every note: "3 November 2026" is German too, and on a computer in
+  German the next month is "Dezember", even if the vault was in English. A note of another month tells them apart, or
+  its capitals (Dutch writes "november"). A mark after the number ("3.") is learned from two days or more. A vault that
+  cannot be listed gets English, as before.
+- **Clips:** words in class names (`cookie`, `share`) took out content, "cookie-recipe" too. HTML's and ARIA's roles,
+  and the exact names of a few programs (MediaWiki), decide now. A menu with neither stays in the clip: more text, never
+  less. A trail is two links or more, each above the next, before the first sentence: one link alone stays. As the text
+  of a page changed with it, a clip keeps the version of the reading (`article-hash: "2-…"`), and an update that finds
+  another only notes how the page reads now, unless a part of the article was replaced. So what a page added or took
+  away whole between the clip and that update is not told, and comes in with its next change; and a page read otherwise
+  inside a part (a heading without its "edit") is told as changed though it is not, as it looks the same as a word the
+  page changed.
+- **Settings:** 181 phrases became one line for each setting, chosen by the model from the question. The setting a
+  reply names is no longer shown: it took a second call.
+- **Search:** the Spanish stemmer read every language. Each note is read in its language into one field, so a word
+  weighs the same whatever the language of its note, and a word of the question is looked for as each of the vault's
+  languages reads it, against the notes of that language alone. A note too short to tell is read in the language most of
+  the vault is in. Lucene has 36 languages; in Polish, Ukrainian, Chinese, Japanese or Korean the words are kept whole.
+  A note of two languages is read in one.
+- **Mentions:** only the English "'s" was taken off. An ending with no apostrophe (Finnish "Rosan") is still not seen,
+  and "Brien" is seen in "O'Brien": it is a suggestion, the person accepts it.
+- **Cards:** "yes", "no", "sí" and "si" were the words of a flag. YAML's own stay in the code; the model that sorts
+  each card tells the rest, and a card it cannot sort stays, as before.
+- **Auto-Test:** ten ways of writing two amounts. No program reads "dos tazas y media" without a list, so a person reads
+  those replies, and the rest of each case stays automated in one of its own. One more case asks for an amount in
+  digits, and its figure and unit are checked.
+
+Left: `PluralForms` (-s, -es) and `MemoryLines`, which need a stemmer the chat passes in, so the chat's pull requests
+come first; `CardLimits`, the developer's exception: a card could carry the words of its sentence around each figure
+and the model say whether the answer keeps their limit, one call a card with a figure, measured before the list goes;
+and the Auto-Test's Spanish words in 3.3-10, 3.3-11, 3.3-19, 3.3-20 and 4.7-16.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed

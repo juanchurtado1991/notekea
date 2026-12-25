@@ -42,6 +42,8 @@ class HtmlMarkdownTest {
 
         assertEquals(
             listOf(
+                // One link alone may be the article's: nothing but its class says it is not.
+                "[Docs](https://x.com/docs)",
                 "A **theme** is made of *files*, see [the files](https://x.com/docs/files).",
                 filler.repeat(6).trim(),
                 "### Steps",
@@ -89,6 +91,89 @@ class HtmlMarkdownTest {
             ),
             article.value.paragraphs
         )
+    }
+
+    // Any element with "cookie", "sidebar" or "feedback" in its class or id was removed, whatever it held.
+    @Test
+    fun `an article keeps its text whatever its page calls its parts, without its table of contents`() {
+        val page =
+            """
+            <html><head><title>Galletas de avena</title></head><body><main>
+              <h1>Galletas de avena</h1>
+              <div><a href="/">Inicio</a> › <a href="/recetas">Recetas</a></div>
+              <ul><li><a href="#masa">La masa</a></li><li><a href="#horno">El horno</a></li></ul>
+              <div class="cookie-recipe"><h2 id="masa">1. La masa</h2><p>${filler.repeat(6)}</p></div>
+              <div id="sidebar-story" class="feedback">
+                <h2 id="horno">El horno</h2><p>Doce minutos a 180 grados.</p>
+              </div>
+              <ul><li><a href="#masa">La masa</a> lleva avena</li><li><a href="#nota">Una nota aparte</a></li></ul>
+              <div role="dialog">Aceptar todas</div>
+            </main></body></html>
+            """.trimIndent()
+
+        val article = ReadabilityArticleExtractor().extract(
+            page = FetchedPage("https://x.com/recetas/galletas", page)
+        ) as Outcome.Success
+
+        assertEquals(
+            listOf(
+                "### 1. La masa",
+                filler.repeat(6).trim(),
+                "### El horno",
+                "Doce minutos a 180 grados.",
+                "- La masa lleva avena\n- Una nota aparte"
+            ),
+            article.value.paragraphs
+        )
+    }
+
+    // The review of the word lists: a paragraph that was only a link to a page above this one was taken for its trail.
+    @Test
+    fun `a link to a page above stays in the article, alone before it or among others after its first words`() {
+        val page =
+            """
+            <html><head><title>Galletas de avena</title></head><body><main>
+              <h1>Galletas de avena</h1>
+              <div><a href="/">Inicio</a> › <a href="/recetas">Recetas</a></div>
+              <h2>Antes</h2>
+              <p><a href="/recetas">Lee antes la masa base</a></p>
+              <p>${filler.repeat(6)}</p>
+              <p><a href="/">Portada</a> <a href="/recetas">Más recetas</a></p>
+            </main></body></html>
+            """.trimIndent()
+
+        val article = ReadabilityArticleExtractor().extract(
+            page = FetchedPage("https://x.com/recetas/galletas", page)
+        ) as Outcome.Success
+
+        assertEquals(
+            listOf(
+                "### Antes",
+                "[Lee antes la masa base](https://x.com/recetas)",
+                filler.repeat(6).trim(),
+                "[Portada](https://x.com/) [Más recetas](https://x.com/recetas)"
+            ),
+            article.value.paragraphs
+        )
+    }
+
+    // With no class name to tell a menu by, one of long links in <main> passed for the article.
+    @Test
+    fun `a menu of long links is not taken for the article beside it`() {
+        val menu = (1..60).joinToString("") { number ->
+            "<li><a href=\"/recetas/$number\">Cómo se hacen las galletas número $number</a></li>"
+        }
+
+        val prose = (1..8).joinToString("") { "<p>${filler.repeat(6)}</p>" }
+
+        val page = "<html><head><title>Galletas de avena</title></head><body><main><ul>$menu</ul></main>" +
+            "<div><h1>Galletas de avena</h1>$prose</div></body></html>"
+
+        val article = ReadabilityArticleExtractor().extract(
+            page = FetchedPage("https://x.com/recetas/galletas", page)
+        ) as Outcome.Success
+
+        assertEquals(listOf(filler.repeat(6).trim()), article.value.paragraphs)
     }
 
     // Any short raised text was taken for a footnote: "10<sup>6</sup>" was clipped as "10".

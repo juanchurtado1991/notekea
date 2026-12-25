@@ -16,6 +16,9 @@ interface VectorIndex {
         vectors: List<FloatArray>
     ): Outcome<Unit, IndexError>
 
+    /** The vector of each chunk [note] has, by the chunk's index; empty when it has none. */
+    suspend fun vectorsOf(vaultPath: String, note: RelativePath): Outcome<Map<Int, FloatArray>, IndexError>
+
     suspend fun remove(vaultPath: String, note: RelativePath): Outcome<Unit, IndexError>
 
     suspend fun clear(vaultPath: String): Outcome<Unit, IndexError>

@@ -7,8 +7,16 @@ import app.notekea.core.notes.domain.index.IndexError
 import app.notekea.core.notes.domain.index.NoteChunk
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.apache.lucene.analysis.es.SpanishAnalyzer
+import org.apache.lucene.document.Document
+import org.apache.lucene.document.Field
+import org.apache.lucene.document.KnnFloatVectorField
+import org.apache.lucene.document.StoredField
+import org.apache.lucene.document.StringField
+import org.apache.lucene.document.TextField
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
+import org.apache.lucene.index.VectorSimilarityFunction
 import org.apache.lucene.store.FSDirectory
 import java.nio.file.Files
 import kotlin.io.path.listDirectoryEntries
@@ -17,7 +25,7 @@ import kotlin.test.assertEquals
 
 /**
  * The search index on real files, with vectors made by hand: found by meaning and by words (accents
- * and Spanish plurals aside), replaced, removed and cleared, kept on disk, one per vault.
+ * and a language's word endings aside), replaced, removed and cleared, kept on disk, one per vault.
  */
 class LuceneVectorIndexTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -60,6 +68,122 @@ class LuceneVectorIndexTest {
             listOf(listOf(SONG, AREPAS), listOf(SONG, AREPAS)),
             listOf(byMeaning, byWords)
         )
+    }
+
+    // Every note was read as a Spanish one: "Haus" did not find "Häuser", nor "книга" "книги".
+    @Test
+    fun `a word is found in another of its forms in the language of its note, whatever the question's`() = runTest(
+        testDispatcher
+    ) {
+        val index = index()
+        val house = RelativePath("Haus.md")
+        val books = RelativePath("Книги.md")
+
+        listOf(
+            house to "Die Häuser der Stadt und ihre Gärten",
+            books to "Это мои книги, и они не на столе",
+            SONG to "Una canción y sus recetas",
+            AREPAS to "The planets are in the night sky"
+        ).forEach { (note, text) -> index.put(VAULT, note, listOf(chunk(note, text)), listOf(EAST)) }
+
+        val found = listOf("Haus", "книга", "receta", "planet", "plan").map { word ->
+            val hits = (index.search(VAULT, word, EAST, 10, null) as Outcome.Success).value
+            hits.filter { it.hasWords }.map { it.note }
+        }
+
+        assertEquals(
+            listOf(listOf(house), listOf(books), listOf(SONG), listOf(AREPAS), emptyList()),
+            found
+        )
+    }
+
+    // The review of the word lists: each language had a field, and so its own weight for a word. "arepas", in all three
+    // Spanish notes, was worth nothing there, and a passing mention in one of the many English notes came first.
+    @Test
+    fun `the notes about a word come before one that mentions it, however few are in their language`() = runTest(
+        testDispatcher
+    ) {
+        val index = index()
+        val mention = RelativePath("Trip.md")
+        val spanish = (1..3).map { RelativePath("Recetas/Arepas $it.md") }
+        val english = (1..30).map { RelativePath("Notes/House $it.md") }
+
+        val texts = english.associateWith { "The house is on the hill and the river is near" } +
+            (mention to "We had arepas once on the long trip to the coast with the family, and then it was late") +
+            spanish.associateWith { "Las arepas que hace mi abuela son muy buenas: arepas de maíz con el queso" }
+
+        texts.forEach { (note, text) ->
+            val vector = if (note in english) EAST else NORTH
+            index.put(VAULT, note, listOf(chunk(note, text)), listOf(vector))
+        }
+
+        val hits = (index.search(VAULT, "arepas", EAST, 20, null) as Outcome.Success).value
+        val found = hits.filter { it.hasWords }.map { it.note }
+
+        assertEquals(spanish.toSet() to listOf(mention), found.take(3).toSet() to found.drop(3))
+    }
+
+    // The second review of the word lists: English makes "gener" of "general" and Spanish of "género", and Spanish
+    // makes "not" of "notes".
+    @Test
+    fun `a word is never found by what another language makes of a different one`() = runTest(testDispatcher) {
+        val index = index()
+        val house = RelativePath("House.md")
+        val novel = RelativePath("Novela.md")
+
+        listOf(
+            house to "The general is in the house and it is not on the hill",
+            novel to "El género de la novela es el de los años y con una trama"
+        ).forEach { (note, text) -> index.put(VAULT, note, listOf(chunk(note, text)), listOf(EAST)) }
+
+        val found = listOf("general", "género", "notes").map { word ->
+            val hits = (index.search(VAULT, word, EAST, 10, null) as Outcome.Success).value
+            hits.filter { it.hasWords }.map { it.note }
+        }
+
+        assertEquals(listOf(listOf(house), listOf(novel), emptyList()), found)
+    }
+
+    // The review of the word lists: the notes of an index made before were found by no word until all were put again.
+    @Test
+    fun `a note put before the languages is found by its words, and gives its vectors to be put again`() = runTest(
+        testDispatcher
+    ) {
+        val index = index()
+        index.clear(VAULT)
+        val folder = root.listDirectoryEntries().single()
+
+        FSDirectory.open(folder).use { directory ->
+            IndexWriter(directory, IndexWriterConfig(SpanishAnalyzer())).use { writer ->
+                listOf(NORTH, EAST).forEachIndexed { place, vector -> writer.addDocument(earlier(place, vector)) }
+            }
+        }
+
+        index.put(VAULT, SONG, listOf(chunk(SONG, "The slow guitar is on the wall")), listOf(NORTH))
+
+        val hits = (index.search(VAULT, "receta", EAST, 10, null) as Outcome.Success).value
+        val vectors = (index.vectorsOf(VAULT, AREPAS) as Outcome.Success).value
+        val none = (index.vectorsOf(VAULT, RelativePath("None.md")) as Outcome.Success).value
+
+        assertEquals(
+            listOf(setOf(AREPAS), mapOf(0 to NORTH.toList(), 1 to EAST.toList()), emptyMap<Int, FloatArray>()),
+            listOf(
+                hits.filter { it.hasWords }.map { it.note }.toSet(),
+                vectors.mapValues { it.value.toList() },
+                none
+            )
+        )
+    }
+
+    // A chunk as the index held it when all were read as Spanish.
+    private fun earlier(place: Int, vector: FloatArray) = Document().apply {
+        add(StringField("note", AREPAS.value, Field.Store.YES))
+        add(StoredField("chunk", place))
+        add(StoredField("headings", ""))
+        add(StoredField("start", 0))
+        add(StoredField("end", 1))
+        add(TextField("text", "Mis recetas", Field.Store.NO))
+        add(KnnFloatVectorField("vector", vector, VectorSimilarityFunction.DOT_PRODUCT))
     }
 
     @Test

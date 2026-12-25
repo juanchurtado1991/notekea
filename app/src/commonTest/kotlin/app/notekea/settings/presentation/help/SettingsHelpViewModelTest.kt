@@ -1,11 +1,14 @@
 package app.notekea.settings.presentation.help
 
+import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.FakeModelReadinessSource
+import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.core.settings.domain.SettingsTopic
+import app.notekea.settings.domain.FindSettingUseCase
 import app.notekea.settings.domain.SettingsHelpError
 import app.notekea.settings.domain.SettingsHelpExchange
 import app.notekea.settings.domain.SettingsHelpStep
@@ -22,6 +25,8 @@ import kotlin.test.assertEquals
 /** Settings → Sync's help: questions answered, follow-ups, no model, Stop. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsHelpViewModelTest : ViewModelTestBase() {
+    private val model = FakeLlmEngine()
+
     @Test
     fun `a question is answered under it, and the next one is asked with it`() = runTest(testDispatcher) {
         val asked = mutableListOf<List<SettingsHelpExchange>>()
@@ -34,6 +39,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                     SettingsHelpStep.Reply("A key for $question")
                 )
             },
+            FindSettingUseCase(model),
             FakeModelReadinessSource()
         )
 
@@ -80,6 +86,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                 calls++
                 flowOf(SettingsHelpStep.Failed(SettingsHelpError.NoModel))
             },
+            FindSettingUseCase(model),
             FakeModelReadinessSource()
         )
 
@@ -102,6 +109,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                     awaitCancellation()
                 }
             },
+            FindSettingUseCase(model),
             FakeModelReadinessSource()
         )
 
@@ -125,35 +133,46 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
 
     // The developer's request of 2026-11-11: the chat opens the setting it is about, as an intent opens a screen.
     @Test
-    fun `the setting a question names is shown at once, one its reply names after it, and Show again`() =
+    fun `the setting a question is about is shown before the reply, none for one about none, and Show again`() =
         runTest(testDispatcher) {
+            model.reply = { messages ->
+                when (messages.last().text) {
+                    "¿dónde va la dirección del repositorio?" -> """{"setting":"SYNC_ADDRESS"}"""
+                    "¿y el token?" -> """{"setting":"SYNC_TOKEN"}"""
+                    else -> """{"setting":"NONE"}"""
+                }
+            }
+
             val viewModel = SettingsHelpViewModel(
                 { _, _, _ ->
                     flowOf(SettingsHelpStep.Reply("Paste the access token GitHub gave you."))
                 },
+                FindSettingUseCase(model),
                 FakeModelReadinessSource()
             )
 
             ask(viewModel, "¿dónde va la dirección del repositorio?")
 
-            val byQuestion = viewModel.state.value.spotlight
-
+            val first = viewModel.state.value.spotlight
             ask(viewModel, "and then?")
-
-            val byReply = viewModel.state.value.spotlight
+            val none = viewModel.state.value.spotlight
+            ask(viewModel, "¿y el token?")
+            val second = viewModel.state.value.spotlight
             val again = SettingsHelpIntent.OnShow(SettingsPlace.SYNC_ADDRESS)
             viewModel.onIntent(again)
 
             assertEquals(
                 listOf<Any?>(
                     SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 1),
+                    SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 1),
                     SettingsSpotlight(SettingsPlace.SYNC_TOKEN, 2),
                     SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 3),
-                    listOf(SettingsPlace.SYNC_ADDRESS, SettingsPlace.SYNC_TOKEN)
+                    listOf(SettingsPlace.SYNC_ADDRESS, null, SettingsPlace.SYNC_TOKEN)
                 ),
                 listOf(
-                    byQuestion,
-                    byReply,
+                    first,
+                    none,
+                    second,
                     viewModel.state.value.spotlight,
                     viewModel.state.value.exchanges
                         .map { it.place }
@@ -162,22 +181,25 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `without a model the setting a question names is still shown`() = runTest(testDispatcher) {
-        val viewModel = SettingsHelpViewModel(
-            { _, _, _ ->
-                flowOf(SettingsHelpStep.Failed(SettingsHelpError.NoModel))
-            },
-            FakeModelReadinessSource()
-        )
+    fun `a model that fails to tell the setting shows none, and the question is still answered`() =
+        runTest(testDispatcher) {
+            model.failure = LlmError.EngineFailed
 
-        ask(viewModel, "how do I change the theme?")
+            val viewModel = SettingsHelpViewModel(
+                { _, _, _ ->
+                    flowOf(SettingsHelpStep.Reply("In Appearance."))
+                },
+                FindSettingUseCase(model),
+                FakeModelReadinessSource()
+            )
 
-        assertEquals(
-            SettingsPlace.APPEARANCE_THEME,
-            viewModel.state.value.spotlight
-                ?.place
-        )
-    }
+            ask(viewModel, "how do I change the theme?")
+
+            assertEquals(
+                listOf<Any?>(null, "In Appearance.", false),
+                viewModel.state.value.let { listOf(it.spotlight, it.exchanges.last().reply, it.isAnswering) }
+            )
+        }
 
     // Regression (the developer, 2026-12-18): with a model that cannot answer, the field took a question anyway.
     @Test
@@ -191,6 +213,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                     calls++
                     flowOf(SettingsHelpStep.Reply("In Appearance."))
                 },
+                FindSettingUseCase(model),
                 readiness
             )
 

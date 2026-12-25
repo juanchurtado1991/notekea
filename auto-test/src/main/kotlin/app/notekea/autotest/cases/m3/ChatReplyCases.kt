@@ -22,7 +22,7 @@ internal fun SuiteBuilder.chatReplyCases() {
 
 private fun SuiteBuilder.notFound() {
     automated(
-        "3.3-05",
+        "3.3-19",
         "A question the notes do not answer is declined, in the question's language",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
@@ -36,7 +36,6 @@ private fun SuiteBuilder.notFound() {
         expectInChat(dentist, "Outcome: not_found")
         expectNoSources(dentist)
         val water = replyTo(chat, WATER_ES)
-        expectInChat(water, *TWO_AND_A_HALF)
         expectInChat(water, " tazas", " taza")
         expectInChat(water, "] Recipes/Arepas")
     }
@@ -44,7 +43,7 @@ private fun SuiteBuilder.notFound() {
 
 private fun SuiteBuilder.talkAndFollowUps() {
     automated(
-        "3.3-07",
+        "3.3-20",
         "The chat talks, follows the conversation and looks further",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
@@ -66,10 +65,8 @@ private fun SuiteBuilder.talkAndFollowUps() {
         expectInChat(hello, "hola", "¡")
         expectNoSources(hello)
 
-        expectInChat(
-            replyTo(chat, FOLLOW_UP),
-            *FIVE_MINUTES
-        )
+        // How long it rests is read by a person, in 3.3-07.
+        expectInChat(replyTo(chat, FOLLOW_UP), "Outcome: answered")
 
         val opinion = replyTo(chat, OPINION)
 

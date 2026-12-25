@@ -1,56 +1,64 @@
 package app.notekea.core.domain.time
 
-/**
- * Dates written and read with Moment.js format strings, as Obsidian names daily notes and fills templates, with English
- * names. Bracketed text and non-token characters are written as they are.
- */
-class MomentFormat {
-    // Daily notes read every note name with the same pattern: its tokens and regular expression are built once.
-    private val readers = mutableMapOf<String, Pair<List<Token>, Regex>>()
+import app.notekea.core.platform.composed
 
-    fun format(moment: LocalMoment, pattern: String): String = tokensOf(pattern = pattern)
-        .joinToString("") { token ->
-            if (token.isLiteral) {
-                token.text
-            } else {
-                write(token.text, moment)
-            }
-        }
+/**
+ * Dates written and read with Moment.js format strings, as Obsidian names daily notes and fills templates, with the
+ * names of [names]: English unless told otherwise. Bracketed text and non-token characters are written as they are.
+ */
+class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
+    // Daily notes read every note name with the same pattern: its tokens and regular expression are built once.
+    private val readers = mutableMapOf<String, Reader>()
+    private val shapes = mutableMapOf<String, Regex>()
+
+    fun format(moment: LocalMoment, pattern: String): String = written(tokensOf(pattern), moment, null)
 
     /**
-     * The date [text] names in [pattern], or null: only a real day whose name, written again with [pattern], is exactly
-     * [text].
+     * The date [text] names in [pattern], or null: only a real day whose name, written again with [pattern], is
+     * [text], whatever their case and however their accents are written.
      */
-    fun parseDate(text: String, pattern: String): CalendarDate? {
-        val (tokens, regex) = readers.getOrPut(pattern) { readerOf(pattern) }
+    fun parseDate(text: String, pattern: String): CalendarDate? = read(text, pattern)?.first
 
-        val values = regex
-            .matchEntire(text)
+    /** How [text], a date in [pattern], writes the number of its day (`3rd`, `1er`); null when it does not. */
+    fun ordinalIn(text: String, pattern: String): String? = read(text, pattern)?.second
+
+    // The date with its ordinal as written: a language whose ordinals are not known takes any.
+    private fun read(text: String, pattern: String): Pair<CalendarDate, String?>? {
+        val reader = readers.getOrPut(pattern) { readerOf(pattern) }
+        val key = keyOf(text)
+
+        val values = reader.regex
+            .matchEntire(key)
             ?.groupValues
             ?.drop(n = 1) ?: return null
 
-        val fields = tokens
-            .filterNot {
-                it.isLiteral || readPatternOf(token = it.text).startsWith(NON_CAPTURING)
-            }.map { it.text }
-            .zip(values)
-            .toMap()
+        val fields = reader.captured.zip(values).toMap()
 
-        val date = dateOf(fields) ?: return null
+        val date = dateOf(fields)?.takeIf { it.isValid } ?: return null
+        val ordinal = fields[DAY_ORDINAL]
+        val again = written(reader.tokens, LocalMoment(date), ordinal.takeIf { names.ordinals == null })
 
-        return date.takeIf {
-            it.isValid && format(moment = LocalMoment(it), pattern = pattern) == text
-        }
+        return (date to ordinal).takeIf { keyOf(again) == key }
     }
 
-    private fun readerOf(pattern: String): Pair<List<Token>, Regex> {
+    /** [ordinal] in place of the day's own, when it is given. */
+    private fun written(tokens: List<Token>, moment: LocalMoment, ordinal: String?): String = tokens
+        .joinToString("") { token ->
+            when {
+                token.isLiteral -> token.text
+                token.text == DAY_ORDINAL && ordinal != null -> ordinal
+                else -> write(token.text, moment)
+            }
+        }
+
+    private fun readerOf(pattern: String): Reader {
         val tokens = tokensOf(pattern)
 
         val regex = Regex(
             tokens.joinToString("", "^", "$") { token ->
                 if (token.isLiteral) {
                     Regex.escape(
-                        token.text
+                        keyOf(token.text)
                     )
                 } else {
                     readPatternOf(token.text)
@@ -58,7 +66,11 @@ class MomentFormat {
             }
         )
 
-        return tokens to regex
+        val captured = tokens
+            .filterNot { it.isLiteral || readPatternOf(it.text).startsWith(NON_CAPTURING) }
+            .map { it.text }
+
+        return Reader(tokens, regex, captured)
     }
 
     private fun dateOf(fields: Map<String, String>): CalendarDate? {
@@ -71,14 +83,11 @@ class MomentFormat {
         val dayOfYear = (fields[DAY_OF_YEAR_PADDED] ?: fields[DAY_OF_YEAR])?.toIntOrNull()
 
         val month = (fields[MONTH_PADDED] ?: fields[MONTH])?.toIntOrNull()
-            ?: fields[MONTH_NAME]?.let {
-                MONTH_NAMES.indexOf(element = it) + 1
-            }
-            ?: fields[MONTH_SHORT_NAME]?.let { name ->
-                MONTH_NAMES.indexOfFirst { it.startsWith(name) } + 1
-            }
+            ?: fields[MONTH_NAME]?.let { numberOf(it, names.months) }
+            ?: fields[MONTH_SHORT_NAME]?.let { numberOf(it, names.shortMonths) }
 
-        val day = (fields[DAY_PADDED] ?: fields[DAY] ?: fields[DAY_ORDINAL])?.toIntOrNull()
+        val day = (fields[DAY_PADDED] ?: fields[DAY])?.toIntOrNull()
+            ?: fields[DAY_ORDINAL]?.takeWhile { it.isDigit() }?.toIntOrNull()
 
         return when {
             month != null && day != null -> {
@@ -112,11 +121,11 @@ class MomentFormat {
             }
 
             MONTH_NAME -> {
-                MONTH_NAMES[date.month - 1]
+                names.months[date.month - 1]
             }
 
             MONTH_SHORT_NAME -> {
-                MONTH_NAMES[date.month - 1].take(SHORT_NAME_LENGTH)
+                names.shortMonths[date.month - 1]
             }
 
             MONTH_PADDED -> {
@@ -136,7 +145,7 @@ class MomentFormat {
             }
 
             DAY_ORDINAL -> {
-                date.day.toString() + ordinalSuffix(date.day)
+                names.ordinals?.get(date.day - 1) ?: date.day.toString()
             }
 
             DAY_PADDED -> {
@@ -155,12 +164,12 @@ class MomentFormat {
 
     private fun writeWeekOrTime(token: String, moment: LocalMoment): String {
         val (weekYear, week) = moment.date.isoWeek
-        val weekday = DAY_NAMES[moment.date.dayOfWeek - 1]
+        val weekday = names.weekdays[moment.date.dayOfWeek - 1]
         val twelveHour = (moment.hour + HOURS_IN_HALF_DAY - 1) % HOURS_IN_HALF_DAY + 1
 
         return when (token) {
             WEEKDAY_NAME -> weekday
-            WEEKDAY_SHORT_NAME -> weekday.take(SHORT_NAME_LENGTH)
+            WEEKDAY_SHORT_NAME -> names.shortWeekdays[moment.date.dayOfWeek - 1]
             WEEKDAY_MIN_NAME -> weekday.take(MIN_NAME_LENGTH)
             WEEKDAY_NUMBER -> (moment.date.dayOfWeek % CalendarDate.DAYS_IN_WEEK).toString()
             ISO_WEEK_YEAR -> weekYear.toString()
@@ -179,6 +188,22 @@ class MomentFormat {
         }
     }
 
+    /** Whether [text] may be a date in [pattern] in some language: its numbers and its literal text are in place. */
+    fun mayBeDate(text: String, pattern: String): Boolean = shapes
+        .getOrPut(pattern) {
+            val shape = tokensOf(pattern).joinToString("", "^", "$") {
+                if (it.isLiteral) Regex.escape(keyOf(it.text)) else shapeOf(it.text)
+            }
+
+            Regex(shape)
+        }.matches(keyOf(text))
+
+    private fun shapeOf(token: String): String = when (token) {
+        DAY_ORDINAL -> ANY_ORDINAL
+        MONTH_NAME, MONTH_SHORT_NAME -> ANY_TEXT
+        else -> readPatternOf(token)
+    }
+
     /** A captured group for the fields that name the date, a non-capturing one for the rest. */
     private fun readPatternOf(token: String): String = when (token) {
         YEAR -> {
@@ -194,19 +219,15 @@ class MomentFormat {
         }
 
         MONTH_NAME -> {
-            MONTH_NAMES.joinToString("|", "(", ")")
+            anyOf(names.months)
         }
 
         MONTH_SHORT_NAME -> {
-            MONTH_NAMES.joinToString(
-                "|",
-                "(",
-                ")"
-            ) { it.take(SHORT_NAME_LENGTH) }
+            anyOf(names.shortMonths)
         }
 
         DAY_ORDINAL -> {
-            "(\\d{1,2})(?:st|nd|rd|th)"
+            names.ordinals?.let { anyOf(it) } ?: ANY_ORDINAL
         }
 
         DAY_OF_YEAR_PADDED -> {
@@ -218,55 +239,24 @@ class MomentFormat {
         }
 
         else -> {
-            "$NON_CAPTURING.+?)"
+            ANY_TEXT
         }
     }
 
-    private fun ordinalSuffix(day: Int): String = when {
-        day % CENTURY in TEENS -> TH
-        day % TEN == 1 -> ST
-        day % TEN == 2 -> ND
-        day % TEN == THREE -> RD
-        else -> TH
-    }
+    private fun anyOf(written: List<String>): String = written.joinToString("|", "(", ")") { Regex.escape(keyOf(it)) }
 
-    /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
-    private fun tokensOf(pattern: String): List<Token> {
-        val tokens = mutableListOf<Token>()
-        var index = 0
+    /** From 1, as months are counted. */
+    private fun numberOf(name: String, written: List<String>): Int = written.indexOfFirst { keyOf(it) == name } + 1
 
-        while (index < pattern.length) {
-            if (pattern[index] == ESCAPE_OPEN) {
-                val end = pattern
-                    .indexOf(
-                        char = ESCAPE_CLOSE,
-                        startIndex = index
-                    ).takeIf { it > 0 } ?: pattern.length
+    // As the disk is asked for a name: "Décembre", its accent joined or apart, is "décembre".
+    private fun keyOf(text: String): String = text.composed().lowercase()
 
-                tokens += Token(
-                    pattern.substring(
-                        index + 1,
-                        end
-                    ),
-                    true
-                )
-
-                index = end + 1
-                continue
-            }
-
-            val token = TOKENS.firstOrNull { pattern.startsWith(it, index) }
-
-            tokens += Token(
-                token ?: pattern[index].toString(),
-                token == null
-            )
-
-            index += token?.length ?: 1
-        }
-
-        return tokens
-    }
+    /** [captured] are the tokens whose text the groups of [regex] hold, in their order. */
+    private class Reader(
+        val tokens: List<Token>,
+        val regex: Regex,
+        val captured: List<String>
+    )
 
     private data class Token(
         val text: String,
@@ -280,6 +270,8 @@ class MomentFormat {
         /** The format of `{{time}}` in Obsidian's templates. */
         const val SHORT_TIME = "HH:mm"
         private const val AM = "AM"
+        private const val ANY_ORDINAL = "(\\d{1,2}[^\\d\\s]*)"
+        private const val ANY_TEXT = "(?:.+?)"
         private const val CENTURY = 100
         private const val CENTURY_START = 2000
         private const val DAY = "D"
@@ -306,19 +298,12 @@ class MomentFormat {
         private const val MONTH_PADDED = "MM"
         private const val MONTH_SHORT_NAME = "MMM"
         private const val MONTHS_IN_QUARTER = 3
-        private const val ND = "nd"
         private const val NON_CAPTURING = "(?:"
         private const val PM = "PM"
         private const val QUARTER = "Q"
-        private const val RD = "rd"
         private const val SECOND = "s"
         private const val SECOND_PADDED = "ss"
-        private const val SHORT_NAME_LENGTH = 3
         private const val SHORT_YEAR = "YY"
-        private const val ST = "st"
-        private const val TEN = 10
-        private const val TH = "th"
-        private const val THREE = 3
         private const val TWELVE_HOUR = "h"
         private const val TWELVE_HOUR_PADDED = "hh"
         private const val WEEKDAY_MIN_NAME = "dd"
@@ -328,22 +313,6 @@ class MomentFormat {
         private const val YEAR = "YYYY"
         private const val YEAR_DIGITS = 4
         private const val ZERO = '0'
-        private val TEENS = 11..13
-        private val DAY_NAMES = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-        private val MONTH_NAMES = listOf(
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December"
-        )
         private val TOKENS = listOf(
             YEAR,
             SHORT_YEAR,
@@ -375,5 +344,51 @@ class MomentFormat {
             MERIDIEM_UPPER,
             MERIDIEM_LOWER
         )
+        private val SHORT_NAMES = setOf(MONTH_SHORT_NAME, WEEKDAY_SHORT_NAME)
+        private val NAMES = SHORT_NAMES + setOf(MONTH_NAME, WEEKDAY_NAME, WEEKDAY_MIN_NAME, DAY_ORDINAL)
+
+        /** Whether [pattern] writes something that changes with the language. */
+        fun hasNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in NAMES }
+
+        /** Whether [pattern] writes a month or a weekday shortened, which one language does in several ways. */
+        fun hasShortNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in SHORT_NAMES }
+
+        /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
+        private fun tokensOf(pattern: String): List<Token> {
+            val tokens = mutableListOf<Token>()
+            var index = 0
+
+            while (index < pattern.length) {
+                if (pattern[index] == ESCAPE_OPEN) {
+                    val end = pattern
+                        .indexOf(
+                            char = ESCAPE_CLOSE,
+                            startIndex = index
+                        ).takeIf { it > 0 } ?: pattern.length
+
+                    tokens += Token(
+                        pattern.substring(
+                            index + 1,
+                            end
+                        ),
+                        true
+                    )
+
+                    index = end + 1
+                    continue
+                }
+
+                val token = TOKENS.firstOrNull { pattern.startsWith(it, index) }
+
+                tokens += Token(
+                    token ?: pattern[index].toString(),
+                    token == null
+                )
+
+                index += token?.length ?: 1
+            }
+
+            return tokens
+        }
     }
 }

@@ -27,6 +27,7 @@ fun SuiteBuilder.chatCases() {
     noModel()
     dropFile()
     chatReplyCases()
+    chatAmountCases()
     chatWorkCases()
     chatHelpCases()
 }
@@ -43,7 +44,7 @@ private fun SuiteBuilder.chatShortcut() {
 
 private fun SuiteBuilder.answerWithCitations() {
     automated(
-        "3.3-02",
+        "3.3-17",
         "A question is answered from the notes as it is written, with citations that open the passage",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
@@ -52,7 +53,6 @@ private fun SuiteBuilder.answerWithCitations() {
         ask(WATER)
         val reply = replyTo(copiedChat(), WATER)
         expectInChat(reply, "Outcome: answered")
-        expectInChat(reply, *TWO_AND_A_HALF)
         expectInChat(reply, "] Recipes/Arepas")
         click("Arepas")
         expectText(AREPAS_FLOUR, true)
@@ -61,7 +61,7 @@ private fun SuiteBuilder.answerWithCitations() {
 
 private fun SuiteBuilder.scopes() {
     automated(
-        "3.3-03",
+        "3.3-18",
         "This note and This folder ask only of the open note or its folder",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
@@ -84,7 +84,6 @@ private fun SuiteBuilder.scopes() {
         val rest = replyTo(chat, REST)
 
         expectInChat(rest, "Scope: folder (Recipes)")
-        expectInChat(rest, *FIVE_MINUTES)
 
         expectOnlyFrom(rest, "Recipes/")
 

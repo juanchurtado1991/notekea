@@ -1,169 +1,44 @@
 package app.notekea.core.settings.domain
 
 /**
- * Every setting a user can be shown: its section ([topic]) and the [words] people use for it, in English and Spanish.
+ * Every setting a user can be shown: its section ([topic]) and what it does ([about]), as the chat model reads it to
+ * tell which one a question is about, whatever language it is asked in.
  */
 enum class SettingsPlace(
     val topic: SettingsTopic,
-    val words: List<String>
+    val about: String
 ) {
-    CHAT_MEMORY_ON(
-        SettingsTopic.CHAT_MEMORY,
-        listOf("chat memory", "remember", "memory", "memoria", "recordar", "recuerda", "what the chat knows")
-    ),
-    CHAT_MEMORY_FORGET_ALL(
-        SettingsTopic.CHAT_MEMORY,
-        listOf("forget everything", "forget", "olvidar todo", "olvidar", "borrar la memoria", "clear memory")
-    ),
-    GENERAL_LANGUAGE(
-        SettingsTopic.GENERAL,
-        listOf("language", "idioma", "english", "inglés", "spanish", "español", "lenguaje")
-    ),
-    GENERAL_OPEN_LAST_VAULT(
-        SettingsTopic.GENERAL,
-        listOf("last vault", "at startup", "when it starts", "último vault", "al iniciar", "al abrir")
-    ),
-    GENERAL_SHOW_WELCOME(
-        SettingsTopic.GENERAL,
-        listOf("welcome", "onboarding", "bienvenida", "tutorial", "first run", "primeros pasos")
-    ),
-    EDITOR_TEXT_SIZE(
-        SettingsTopic.EDITOR,
-        listOf("text size", "font size", "bigger text", "smaller text", "tamaño de letra", "letra", "fuente")
-    ),
-    EDITOR_LINE_WIDTH(
-        SettingsTopic.EDITOR,
-        listOf("line width", "wide", "narrow", "ancho de línea", "ancho", "angosto", "columna")
-    ),
+    CHAT_MEMORY_ON(SettingsTopic.CHAT_MEMORY, "whether the chat remembers things between conversations"),
+    CHAT_MEMORY_FORGET_ALL(SettingsTopic.CHAT_MEMORY, "erase everything the chat remembers"),
+    GENERAL_LANGUAGE(SettingsTopic.GENERAL, "the language of the app's menus and buttons"),
+    GENERAL_OPEN_LAST_VAULT(SettingsTopic.GENERAL, "open the last vault when the app starts"),
+    GENERAL_SHOW_WELCOME(SettingsTopic.GENERAL, "show the first-run welcome again"),
+    EDITOR_TEXT_SIZE(SettingsTopic.EDITOR, "how big a note's text is"),
+    EDITOR_LINE_WIDTH(SettingsTopic.EDITOR, "how wide a note's lines are"),
     PROPERTIES_NEW_NOTE(
         SettingsTopic.PROPERTIES,
-        listOf(
-            "new note properties",
-            "created date",
-            "fecha de creación",
-            "propiedades de cada nota",
-            "due date"
-        )
+        "the properties every new note gets, such as its creation date, due date or tags"
     ),
-    PROPERTIES_STATUSES(
-        SettingsTopic.PROPERTIES,
-        listOf("statuses", "status", "estados", "estado", "add a status", "agregar estado")
-    ),
-    PROPERTIES_CUSTOM(
-        SettingsTopic.PROPERTIES,
-        listOf(
-            "custom property",
-            "custom properties",
-            "propiedad personalizada",
-            "propiedades personalizadas",
-            "new property",
-            "nueva propiedad"
-        )
-    ),
-    FILES_ATTACHMENTS(
-        SettingsTopic.FILES,
-        listOf("attachments folder", "attachments", "adjuntos", "carpeta de adjuntos", "images folder")
-    ),
-    FILES_DAILY_FOLDER(
-        SettingsTopic.FILES,
-        listOf("daily notes folder", "daily notes", "notas diarias", "carpeta de notas diarias", "journal")
-    ),
-    FILES_DAILY_FORMAT(
-        SettingsTopic.FILES,
-        listOf("date format", "formato de fecha", "yyyy", "fecha de la nota")
-    ),
-    FILES_TEMPLATES(
-        SettingsTopic.FILES,
-        listOf("templates folder", "templates", "plantillas", "carpeta de plantillas")
-    ),
-    SHORTCUTS_LIST(
-        SettingsTopic.SHORTCUTS,
-        listOf("shortcuts", "keyboard shortcuts", "atajos", "atajos de teclado", "teclas")
-    ),
-    ABOUT_VERSION(
-        SettingsTopic.ABOUT,
-        listOf("version", "versión", "which version", "qué versión", "update", "actualizar")
-    ),
-    ABOUT_DIAGNOSTICS(
-        SettingsTopic.ABOUT,
-        listOf("diagnostics", "diagnóstico", "report a bug", "reportar un error", "logs", "registros")
-    ),
-    ABOUT_PRIVACY(
-        SettingsTopic.ABOUT,
-        listOf(
-            "privacy",
-            "privacidad",
-            "my data",
-            "mis datos",
-            "telemetry",
-            "telemetría",
-            "licenses",
-            "licencias"
-        )
-    ),
-    APPEARANCE_MODE(
-        SettingsTopic.APPEARANCE,
-        listOf("mode", "dark mode", "light mode", "modo", "modo oscuro", "modo claro", "oscuro", "claro")
-    ),
-    APPEARANCE_REDUCE_MOTION(
-        SettingsTopic.APPEARANCE,
-        listOf("reduce motion", "motion", "animations", "animaciones", "movimiento", "reducir movimiento")
-    ),
-    APPEARANCE_SYSTEM_ACCENT(
-        SettingsTopic.APPEARANCE,
-        listOf(
-            "accent color",
-            "system accent",
-            "highlight color",
-            "color de acento",
-            "color del sistema",
-            "acento"
-        )
-    ),
-    APPEARANCE_THEME(
-        SettingsTopic.APPEARANCE,
-        listOf("theme", "themes", "color theme", "colors", "tema", "temas", "colores")
-    ),
-    AI_MODEL_SIZE(
-        SettingsTopic.AI_MODEL,
-        listOf("download the model", "download", "recommended", "descargar", "descargo", "recomendado")
-    ),
-    AI_MODEL_OTHER_SIZES(
-        SettingsTopic.AI_MODEL,
-        listOf(
-            "other sizes",
-            "compact",
-            "standard",
-            "powerful",
-            "otros tamaños",
-            "compacto",
-            "estándar",
-            "potentes",
-            "tamaños"
-        )
-    ),
-    AI_MODEL_FOLDER(
-        SettingsTopic.AI_MODEL,
-        listOf("models folder", "where are the models", "carpeta de modelos", "dónde se guardan")
-    ),
-    SYNC_ADDRESS(
-        SettingsTopic.SYNC,
-        listOf("repository address", "address", "https address", "url", "dirección", "direccion")
-    ),
-    SYNC_TOKEN(
-        SettingsTopic.SYNC,
-        listOf("token", "access token", "personal access token", "contraseña", "password", "llave")
-    ),
-    SYNC_AUTO(
-        SettingsTopic.SYNC,
-        listOf("sync by itself", "automatically", "automatic sync", "automático", "automáticamente")
-    ),
-    SYNC_INTERVAL(
-        SettingsTopic.SYNC,
-        listOf("look for changes", "how often", "minutes", "cada cuánto", "minutos", "intervalo")
-    ),
-    SYNC_CONNECT(
-        SettingsTopic.SYNC,
-        listOf("connect", "sync now", "stop syncing", "conectar", "conecto", "sincronizar ahora")
-    )
+    PROPERTIES_STATUSES(SettingsTopic.PROPERTIES, "the statuses a note can have, and adding or removing one"),
+    PROPERTIES_CUSTOM(SettingsTopic.PROPERTIES, "properties of the person's own, and making a new one"),
+    FILES_ATTACHMENTS(SettingsTopic.FILES, "the folder for attachments, such as pictures"),
+    FILES_DAILY_FOLDER(SettingsTopic.FILES, "the folder for daily notes, the journal"),
+    FILES_DAILY_FORMAT(SettingsTopic.FILES, "how the date is written in a daily note's name"),
+    FILES_TEMPLATES(SettingsTopic.FILES, "the folder for templates"),
+    SHORTCUTS_LIST(SettingsTopic.SHORTCUTS, "the list of keyboard shortcuts"),
+    ABOUT_VERSION(SettingsTopic.ABOUT, "which version of the app this is"),
+    ABOUT_DIAGNOSTICS(SettingsTopic.ABOUT, "copy the diagnostics and logs for reporting a bug"),
+    ABOUT_PRIVACY(SettingsTopic.ABOUT, "what happens to the person's data, telemetry and the licenses"),
+    APPEARANCE_MODE(SettingsTopic.APPEARANCE, "dark, light or the system's mode"),
+    APPEARANCE_REDUCE_MOTION(SettingsTopic.APPEARANCE, "fewer animations"),
+    APPEARANCE_SYSTEM_ACCENT(SettingsTopic.APPEARANCE, "use the system's accent color"),
+    APPEARANCE_THEME(SettingsTopic.APPEARANCE, "the color theme"),
+    AI_MODEL_SIZE(SettingsTopic.AI_MODEL, "download the recommended AI model"),
+    AI_MODEL_OTHER_SIZES(SettingsTopic.AI_MODEL, "the other sizes of the AI model, smaller or more powerful"),
+    AI_MODEL_FOLDER(SettingsTopic.AI_MODEL, "the folder where the AI models are kept"),
+    SYNC_ADDRESS(SettingsTopic.SYNC, "the address of the repository to sync with"),
+    SYNC_TOKEN(SettingsTopic.SYNC, "the access token, used as the password to sync"),
+    SYNC_AUTO(SettingsTopic.SYNC, "sync by itself, without being asked"),
+    SYNC_INTERVAL(SettingsTopic.SYNC, "how often to look for changes, in minutes"),
+    SYNC_CONNECT(SettingsTopic.SYNC, "connect to the repository, sync now or stop syncing")
 }

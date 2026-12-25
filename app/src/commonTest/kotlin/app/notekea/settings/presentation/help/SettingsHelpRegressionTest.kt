@@ -1,9 +1,11 @@
 package app.notekea.settings.presentation.help
 
+import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.core.settings.domain.SettingsTopic
+import app.notekea.settings.domain.FindSettingUseCase
 import app.notekea.settings.domain.SettingsHelpError
 import app.notekea.settings.domain.SettingsHelpStep
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,10 +20,15 @@ import kotlin.test.assertEquals
 /** A closed dialog kept its spotlight, a reply's words jumped sections, and errors were mute. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsHelpRegressionTest : ViewModelTestBase() {
+    private val model = FakeLlmEngine()
+
     @Test
     fun `closing Settings leaves nothing to show when it opens again`() = runTest(testDispatcher) {
+        model.reply = { """{"setting":"APPEARANCE_MODE"}""" }
+
         val viewModel = SettingsHelpViewModel(
             { _, _, _ -> flowOf(SettingsHelpStep.Reply("Mode is in Appearance.")) },
+            FindSettingUseCase(model),
             FakeModelReadinessSource()
         )
 
@@ -37,20 +44,23 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a reply's words show a setting only in the section open`() = runTest(testDispatcher) {
+    fun `a reply's words show no setting, and a question asks for its setting once`() = runTest(testDispatcher) {
+        model.reply = { messages ->
+            val isReply = "Medium" in messages.last().text
+            if (isReply) """{"setting":"APPEARANCE_MODE"}""" else """{"setting":"NONE"}"""
+        }
+
         val viewModel = SettingsHelpViewModel(
             { _, _, _ ->
                 flowOf(SettingsHelpStep.Reply("Claro, el tamaño Medium va bien en esta computadora."))
             },
+            FindSettingUseCase(model),
             FakeModelReadinessSource()
         )
 
         ask(viewModel, "¿qué elijo?", SettingsTopic.AI_MODEL)
-        val shown = viewModel.state.value.spotlight
-            ?.place
 
-        val isInSection = shown == null || shown.topic == SettingsTopic.AI_MODEL
-        assertEquals(true, isInSection)
+        assertEquals(null to 1, viewModel.state.value.spotlight to model.generated.size)
     }
 
     @Test
@@ -59,6 +69,7 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
             { _, _, _ ->
                 flow { error("The guide could not be read") }
             },
+            FindSettingUseCase(model),
             FakeModelReadinessSource()
         )
 

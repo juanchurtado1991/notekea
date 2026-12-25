@@ -218,6 +218,90 @@ class UpdateWebSourcesTest {
             )
         }
 
+    // The review of the word lists: the extractor gave more of each page, and every clip was taken for changed.
+    @Test
+    fun `a page read another way is not a changed page, and its next change is`() = runTest {
+        val url = "https://y.com/sleep"
+        val path = RelativePath("web sources/Sleep.md")
+
+        val runs = listOf(true, false).map { isMarked ->
+            note(path.value, url, "Sleep matters.\n\nIt heals.", isMarked = isMarked)
+            contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"")
+
+            val steps = listOf(
+                "Sleep matters.\n\nA part left out before.\n\nIt heals.",
+                "Sleep matters.\n\nA part left out before.\n\nIt heals.",
+                "Sleep matters.\n\nA part left out before.\n\nIt heals, they say."
+            ).map { article ->
+                articles[url] = article
+                update("/vault", path, "2026-11-13").toList().last() to WebSourceNote.originalOf(textOf(path.value))
+            }
+
+            steps
+        }
+
+        val same = UpdateStep.Done(unchanged = 1) to "Sleep matters.\n\nIt heals."
+        val last = "Sleep matters.\n\nA part left out before.\n\nIt heals, they say."
+
+        assertEquals(
+            listOf(
+                listOf(same, same, UpdateStep.Done(listOf(path)) to last),
+                listOf(same, same, UpdateStep.Done(listOf(path), copied = listOf(path)) to last)
+            ),
+            runs
+        )
+    }
+
+    // The second review of the word lists: a page that read the same left the old mark, and its next change, months
+    // later, was taken for another way of reading it.
+    @Test
+    fun `an unchanged page brings an old mark up to date, so what the page adds later is a change`() = runTest {
+        val path = RelativePath("web sources/Sleep.md")
+        val article = "Sleep sorts what was learned."
+        val more = "$article\n\nIt heals."
+
+        val runs = listOf(true, false).map { isMarked ->
+            articles["https://y.com/sleep"] = article
+            note(path.value, "https://y.com/sleep", article, isMarked = isMarked)
+            val current = WebSourceNote.marked(textOf(path.value))
+            contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"")
+
+            val unchanged = update("/vault", path, "2026-11-13").toList().last()
+            val isUpToDate = textOf(path.value) == current
+            articles["https://y.com/sleep"] = more
+            val changed = update("/vault", path, "2026-11-13").toList().last()
+
+            listOf(unchanged, isUpToDate, changed, WebSourceNote.originalOf(textOf(path.value)))
+        }
+
+        val told = listOf(UpdateStep.Done(unchanged = 1), true, UpdateStep.Done(listOf(path)), more)
+        assertEquals(listOf(told, told), runs)
+    }
+
+    @Test
+    fun `a page read another way whose article was replaced is changed, unless the person edited the note`() = runTest {
+        val found = listOf("matters", "is good").map { written ->
+            val path = clippedSleep("Sleep matters.\n\nIt heals.")
+            contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"").replace("matters", written)
+
+            listOf("Sleep sorts.\n\nMore.\n\nIt heals.", "Sleep sorts.\n\nMore.\n\nIt heals us.").map { article ->
+                articles["https://y.com/sleep"] = article
+                update("/vault", path, "2026-11-13").toList().last()
+            }
+        }
+
+        val path = RelativePath("web sources/Sleep.md")
+        val changed = UpdateStep.Done(listOf(path))
+
+        assertEquals(
+            listOf(
+                listOf(changed, changed),
+                listOf(UpdateStep.Done(unchanged = 1), UpdateStep.Done(edited = listOf(path)))
+            ),
+            found
+        )
+    }
+
     @Test
     fun `a note without the original text's heading is the person's own, and never gets the article`() = runTest {
         val path = RelativePath("web sources/Sleep.md")
