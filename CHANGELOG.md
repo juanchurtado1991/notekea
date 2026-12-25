@@ -118,6 +118,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat finds the topic of its guide for a "how do I" asked in any language, and says it does not know what the guide
+  does not cover instead of saying that Notekea cannot do it.
+- The country of a web search is understood in any language, by its name or a city of it.
+- The chat is given all you asked it to remember, not only the lines that share a word with your request. When the
+  memory is longer than it can be given, the card says so and Settings, Chat memory, marks the lines left out.
+- A document attached to a note is read from the folder its link names, never another of the same name.
+- Two texts added to a note in one request are both kept unless one holds all of the other.
+- A property is not given a value that no one wrote: the chat asks for it.
 - A text you ask the chat to note down is always in the note, as you wrote it. When the chat looked for it in a
   note about something else, it answered that your notes did not have it and the text was lost.
 - A note changed or deleted by another app at the very moment it opens is noticed, not taken for unchanged.
