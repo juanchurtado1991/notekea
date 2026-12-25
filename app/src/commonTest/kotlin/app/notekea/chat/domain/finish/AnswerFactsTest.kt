@@ -173,6 +173,18 @@ class AnswerFactsTest {
         return answer.text to told
     }
 
+    // The review of 2026-12-25: the answer was written again for a number that only says which page it is from.
+    @Test
+    fun `a page's mark the answer leaves out is no figure lost`() {
+        val lost = AnswerFacts.lost(
+            "Water it every 14 days [@12].",
+            foundOf("From [@12] https://a.example.org: water it every 14 days."),
+            "Water it often."
+        )
+
+        assertEquals(listOf("14"), lost)
+    }
+
     // Suite 28 (2026-12-15): asked about the Lisbon trip, the answer was written again for not saying Lisbon.
     @Test
     fun `a name the task itself says is not lost`() {

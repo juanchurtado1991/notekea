@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.domain.figures.FigureValues
 
 /**
@@ -132,8 +133,9 @@ internal object AnswerFigures {
                 listOfNotNull(it, (it * PERCENT).takeIf { share -> share <= MOST_SHARE })
             }
 
+        // A page's mark is its number, no figure.
         return FigureValues
-            .writtenIn(text = text)
+            .writtenIn(SourceMarks.without(text))
             .filter { written ->
                 written.count { it.isDigit() } >= MIN_DIGITS
             }.filter { written ->

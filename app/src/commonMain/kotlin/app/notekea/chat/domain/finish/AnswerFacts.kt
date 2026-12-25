@@ -2,6 +2,7 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
@@ -173,9 +174,9 @@ internal object AnswerFacts {
     }
 
     // A date written whole (2026-10-30), or a figure of two digits or more (450, 2000, 9:30), each as a whole token:
-    // one digit alone is a list's number or a count said in words as often.
+    // one digit alone is a list's number or a count said in words as often, and a page's mark is no figure.
     private fun factsOf(text: String): List<String> = FACT
-        .findAll(input = text)
+        .findAll(SourceMarks.without(text))
         .map { it.value }
         .filter { fact ->
             fact.count { it.isDigit() } >= MIN_DIGITS

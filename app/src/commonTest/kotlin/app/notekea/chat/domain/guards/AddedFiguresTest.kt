@@ -54,6 +54,21 @@ class AddedFiguresTest {
         )
     }
 
+    // The review of 2026-12-25: the tenth page's mark was a figure no tool gave, and held the text back.
+    @Test
+    fun `a page's mark is no figure, and a figure beside it still is one`() {
+        val held = listOf("| Paint | [@12] |", "Paint it [@1,2].", "| Paint | 9950 [@12] |").map { text ->
+            AnswerFigures.heldOf(appended(text), stateOf())?.told.orEmpty()
+        }
+
+        assertEquals(
+            listOf(false, false, true),
+            held.map { it.isNotEmpty() }
+        )
+
+        assertEquals(true, "says 9950, which" in held.last())
+    }
+
     // Practice web of 2026-12-17: "Plant in [Sowing Month]" went on the card beside the line that says it.
     @Test
     fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() =
