@@ -234,7 +234,7 @@ class PageNumbersTest {
     }
 
     @Test
-    fun `an answer is asked for with each page's mark beside its text, and shown with their links while it is written`() = runTest {
+    fun `an answer is asked for with each page's mark beside its text, and shown with its link as written`() = runTest {
         val steps = run(
             listOf(
                 """{"tool":"fetch","url":"$PAGE"}""",
@@ -251,7 +251,7 @@ class PageNumbersTest {
             listOf(
                 (steps.last() as? AgentStep.Finished)?.summary,
                 written.last(),
-                engine.generated.last { "Found:" in it.last().text }.last().text.let { "fetch [@2] \"$PAGE\"" in it }
+                engine.generated.any { "Found:\nfetch [@2] \"$PAGE\"" in it.last().text }
             )
         )
     }
