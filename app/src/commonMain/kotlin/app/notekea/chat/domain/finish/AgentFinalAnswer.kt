@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.answer.SumsChecked
-import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
@@ -108,13 +107,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // Sums written out are done again: a small model adds badly.
         val text = SumsChecked.corrected(kept)
 
-        val answer = AnswerLinks
-            .kept(
-                answer = ToolTraces.without(text),
-                known = (Found.textsOf(looked) + task.text).joinToString("\n")
-            ).ifEmpty { summary }
-
-        return FoundAnswer(answer, held)
+        return FoundAnswer(ToolTraces.without(text).trim().ifEmpty { summary }, held)
     }
 
     // A model that fails on the answer leaves the move's own [summary]; with none, its [failure] ends the turn: an

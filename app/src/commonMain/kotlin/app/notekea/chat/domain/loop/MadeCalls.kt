@@ -50,11 +50,11 @@ internal object MadeCalls {
         val before = state.turn.work.changes
         state.foundAt[key] = state.found.size
 
-        state.found += Found(
-            StepRecall.resultOf(call, tool, state),
-            FoundOrigin.RESULT,
-            call
-        )
+        val result = StepRecall.resultOf(call, tool, state)
+        state.found += Found(result, FoundOrigin.RESULT, call)
+
+        // What a change gives back is the model's own text.
+        if (!isChange) state.turn.web.see(result.forModel, call.arguments.values.joinToString("\n"))
 
         // A change not added (refused, or held back with a question) may be asked again as it was.
         // The changes are compared, not their count: a change put in an earlier one's place leaves the

@@ -58,9 +58,22 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
         return SourceMarks.linked(text) { pages.getOrNull(it - 1)?.link }
     }
 
-    /** Whether [text] says which page it is from: by its mark, or by a link of its own. */
-    fun isCited(text: String): Boolean =
-        MarkdownPatterns.WEB_ADDRESS.containsMatchIn(text) || SourceMarks.numbersIn(text).any { it in 1..cited.size }
+    private val told = mutableSetOf<String>()
+
+    /** The pages an address may lead to ([ReadPage.pageOf]): those the turn was given ([see]) and those it may cite. */
+    val seen: Set<String> get() = told + cited.map { ReadPage.pageOf(it.address) }
+
+    /** Keeps the addresses of [text], given to the model; those of the [call] it answers are the model's own. */
+    fun see(text: String, call: String = "") {
+        told += ReadPage.pagesIn(text) - ReadPage.pagesIn(call)
+    }
+
+    /** Whether [text] says which page it is from: by its mark, or by an address the turn has [seen]. */
+    fun isCited(text: String): Boolean {
+        val pages = seen
+        val isLinked = ReadPage.pagesIn(text).any { it in pages }
+        return isLinked || SourceMarks.numbersIn(text).any { it in 1..cited.size }
+    }
 
     /** The chat's last [answer] as the model reads it: each link by its page's mark, the pages listed under it. */
     fun withNumbers(answer: String): String {

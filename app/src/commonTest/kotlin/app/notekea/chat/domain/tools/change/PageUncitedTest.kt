@@ -58,6 +58,14 @@ class PageUncitedTest {
         )
     }
 
+    // The review of 2026-12-25: any address passed for a citation, one mistyped too, and was saved in the note.
+    @Test
+    fun `a text with an address the turn never saw is asked for its page as one with none`() = runTest {
+        val mistyped = "Open from 09:30 to 17:30 [monastery.example.pt](https://monastery.example.pt/hour)."
+
+        assertEquals(listOf(false, true), told(listOf(page), mistyped, mistyped))
+    }
+
     // "add that to my note" after an answer from the web: the text went in with no page, and nothing was said.
     @Test
     fun `the pages the last answer links are asked about as the ones read are, all by their numbers`() = runTest {

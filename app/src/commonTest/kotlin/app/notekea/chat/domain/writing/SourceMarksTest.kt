@@ -106,8 +106,8 @@ class SourceMarksTest {
     @Test
     fun `what would end a line stays where it is written inside one`() {
         assertEquals(
-            listOf("The area is r ^2 [[Soup]] in all", "Sown 📅 2026-12-30 [[Soup]] or later  ", "Leaves [[Soup]] ^tip  "),
-            listOf("The area is r ^2 [@1] in all", "Sown 📅 2026-12-30 [@1] or later  ", "Leaves ^tip [@1]  ")
+            listOf("The area is r ^2 [[Soup]] in all", "Sown 📅 2026-12-30 [[Soup]] or later", "Leaves [[Soup]] ^tip  "),
+            listOf("The area is r ^2 [@1] in all", "Sown 📅 2026-12-30 [@1] or later", "Leaves ^tip [@1]  ")
                 .map { linked(it) }
         )
     }

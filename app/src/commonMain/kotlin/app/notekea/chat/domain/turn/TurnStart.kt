@@ -108,6 +108,9 @@ internal class TurnStart(
 
         val shown = shownOf(task, system, named)
 
+        // What every step's prompt holds: the person's messages, memory and instructions, and the chat so far.
+        turn.web.see(LoopPrompt.fixedOf(system, task.text, named))
+
         return TurnState(
             named,
             system,

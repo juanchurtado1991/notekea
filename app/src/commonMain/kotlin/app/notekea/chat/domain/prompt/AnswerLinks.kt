@@ -11,13 +11,11 @@ import app.notekea.core.web.domain.WebHost
  */
 internal object AnswerLinks {
     /**
-     * [answer] without the links to an address [known] (the task and what the turn found) never writes: its words stay
-     * when they write something the turn has seen ("Budget 2026", a note read), and go with it when they do not
-     * ("site", "aquí") or are a tool's call written out ("read \"Rosa Quesada\"").
+     * [answer] without its links to any page but the [pages] seen, by default those [known] (the task and what the
+     * turn found) writes: a link's words stay when they write something of [known] ("Budget 2026", a note read), and
+     * go with it when they do not ("site", "aquí") or are a tool's call written out ("read \"Rosa Quesada\"").
      */
-    fun kept(answer: String, known: String): String {
-        val pages = ReadPage.pagesIn(known)
-
+    fun kept(answer: String, known: String, pages: Set<String> = ReadPage.pagesIn(known)): String {
         // "[https://…]", an address in a link's brackets alone, is made the link it stands for, so it can be opened.
         val linked = BARE.replace(answer) { bare ->
             val address = bare.groupValues[1]

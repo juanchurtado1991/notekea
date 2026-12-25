@@ -8,6 +8,7 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.guards.AnswerFigures
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.tools.ChatTool
@@ -53,7 +54,7 @@ internal class TurnEnd(
         return when (tool.name) {
             AskUserTool.NAME -> {
                 AgentStep.Asked(
-                    state.turn.web.linked(call.text(AskUserTool.QUESTION)),
+                    saidOf(call.text(AskUserTool.QUESTION), state),
                     AskUserTool
                         .optionsOf(call = call)
                         .map { optionOf(SourceMarks.without(it), state) },
@@ -187,7 +188,10 @@ internal class TurnEnd(
     ): AgentStep {
         val written = writtenOf(state, summary, report, found)
         if (written.failure != null) return AgentStep.Failed(written.failure)
-        val text = state.turn.web.linked(written.text)
+
+        // An answer that was only a link taken out gives way to the move's own.
+        val text = saidOf(written.text, state)
+            .ifEmpty { if (written.text.isEmpty()) "" else saidOf(summary, state) }
 
         val isLacked = isLacked(
             written.copy(text),
@@ -363,7 +367,7 @@ internal class TurnEnd(
                         ),
                         state.turn
                     ).map { linkedOf(it, state) },
-                state.turn.web.linked(summary)
+                saidOf(summary, state)
             ),
             state.turn.reads.sources
         )
@@ -394,6 +398,18 @@ internal class TurnEnd(
             isPrivate -> step.copy(isWebOffered = false)
             else -> step.copy(webTopic = webQueryOf(state.task.words))
         }
+    }
+
+    // What the turn says to the person, whichever way it ends: each page's mark its link, and no link to an address
+    // neither the turn nor the person gave.
+    private fun saidOf(text: String, state: TurnState): String {
+        val known = Found.textsOf(state.found.filter { it.isResult }) + state.task.text
+
+        return AnswerLinks.kept(
+            state.turn.web.linked(text),
+            known.joinToString("\n"),
+            state.turn.web.seen
+        )
     }
 
     // What the model wrote in [step]: a text for a note has its pages' links, the note's own line is as the note has

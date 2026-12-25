@@ -38,6 +38,21 @@ class TurnWebTest {
     }
 
     @Test
+    fun `an address cites a page only when the turn was given it, not when the model's own call wrote it`() {
+        val web = TurnWeb()
+        web.see("The person's: `https://ana.example.org/a`. Found: https://b.example.org/b")
+        web.see("fetch \"https://made.example.org/up\": not allowed.", "https://made.example.org/up")
+
+        val cited = listOf(
+            "Cut them [here](https://ana.example.org/a#top).",
+            "Cut them https://b.example.org/b/",
+            "Cut them [here](https://made.example.org/up)."
+        ).map { web.isCited(it) }
+
+        assertEquals(listOf(true, true, false), cited)
+    }
+
+    @Test
     fun `numbers, note links and footnotes of the person's are left as written`() {
         val text = "See figure [1], [[12]], [text][1] and `arr[1]`.\n\n[1]: https://a.example.org\n[^2]: Mine."
 

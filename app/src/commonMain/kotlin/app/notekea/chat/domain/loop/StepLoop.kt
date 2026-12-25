@@ -72,6 +72,7 @@ internal class StepLoop(
                     read(number, held.reads, state)
                     val mustStop = notMade(call, ToolResult(held.told), state)
                     state.found += held.given.map { Found(it, FoundOrigin.RESULT) }
+                    held.given.forEach { state.turn.web.see(it.forModel) }
                     if (mustStop) return unread(state)
                 }
 

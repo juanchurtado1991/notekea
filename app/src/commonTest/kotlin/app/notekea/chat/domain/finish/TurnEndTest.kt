@@ -274,6 +274,25 @@ class TurnEndTest {
         )
     }
 
+    // The review of 2026-12-25: only an answer the model wrote from what it found lost its made-up links.
+    @Test
+    fun `an answer that looked nothing up and a card's line have no link to an address never seen`() = runTest {
+        val madeUp = "([aquí](https://x.org/made-up))"
+        script("ask", emptyList(), """{"tool":"answer","text":"No book is marked as read $madeUp."}""")
+        val answer = (run("which books have I read?").last() as AgentStep.Finished).summary
+
+        script(
+            "organize",
+            listOf("""{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""),
+            """{"tool":"propose","summary":"Added the tag later to Dune $madeUp."}"""
+        )
+
+        assertEquals(
+            listOf(NONE_READ, "Added the tag later to Dune."),
+            listOf(answer, (run("tag Dune with later").last() as AgentStep.Proposed).summary)
+        )
+    }
+
     private companion object {
         const val WRITTEN = "Sapiens has the read tag."
         const val CONCLUDED = "Sapiens already has the read tag set."
