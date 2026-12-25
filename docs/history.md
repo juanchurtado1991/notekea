@@ -295,6 +295,21 @@ moved each time some were left out (below). It stands on main's: a day in the wo
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations
 are written and mended as main does.
 
+### The rules of the chat 2026-12-23 to 2026-12-25
+
+`refactor/chat-rules-on-main`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
+`ChatRules` held back what the model did wrong and told it to try again. Each was looked at for a way to prevent its
+error before, and ten went that way, after the two that went with the question of which note. The table with each
+decision is in `docs/HANDOFF.md`.
+
+The review of the result found defects at the edges of a conversation. A change already made was still owed in the next
+message, a page that could not be read kept the others from being read, a page of an earlier message went into a new
+note, and the country was read anywhere in the answers, not only in the one to its question. A question the person had
+answered in words was asked again.
+
+It was written on `refactor/chat-rules`, over days, language and citations said in fixed forms. All three were left out
+(below), so here the country's question is in the language `SpokenLanguage` tells, and links and citations are main's.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the
