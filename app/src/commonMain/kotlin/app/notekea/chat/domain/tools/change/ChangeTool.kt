@@ -79,14 +79,11 @@ class ChangeTool(
         val isUnread = due != null && CalendarDate.ofExactIso(due) == null
         if (isUnread) return ToolResult("$name: not added. ${DayCode.unread(due)}")
 
-        val written = UnaskedDue.of(
-            AsWritten.of(
-                called,
-                optional,
-                context,
-                words
-            ),
-            context
+        val written = AsWritten.of(
+            called,
+            optional,
+            context,
+            words
         )
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
@@ -339,7 +336,7 @@ class ChangeTool(
     // Said as it is added: the card's line, written after, would tell of a day the task does not have.
     private fun dueLeftOf(step: PlannedStep, called: PlannedStep): String {
         val isLeft = called[ActionField.DUE] != null && step[ActionField.DUE] == null
-        return if (isLeft) UNDATED else ""
+        return if (isLeft && false) UNDATED else ""
     }
 
     // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}". A due
