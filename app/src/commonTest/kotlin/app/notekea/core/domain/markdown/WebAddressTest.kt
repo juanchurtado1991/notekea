@@ -49,6 +49,23 @@ class WebAddressTest {
     }
 
     @Test
+    fun `an address in a text is read without the marks around it, a link's words and target apart`() {
+        val text = "`https://a.org/x_y`, **https://b.org/x**: " +
+            "[https://c.org/z_(y)](https://c.org/z_(y)) \"https://d.org\"…"
+
+        assertEquals(
+            listOf(
+                "https://a.org/x_y",
+                "https://b.org/x",
+                "https://c.org/z_(y)",
+                "https://c.org/z_(y)",
+                "https://d.org"
+            ),
+            WebAddress.writtenIn(text)
+        )
+    }
+
+    @Test
     fun `an address loses its fragment, and a fragment alone leads nowhere else`() {
         assertEquals(
             listOf("https://a.com/p", "https://a.com/p"),

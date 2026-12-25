@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.prompt
 
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
@@ -101,7 +102,7 @@ object FoundAnswerPrompt {
 
         val cited = when {
             SourceMarks.numbersIn("$task\n$seen").isNotEmpty() -> NUMBERED
-            AnswerLinks.ADDRESS.containsMatchIn("$task\n$seen") -> PAGES
+            ReadPage.pagesIn("$task\n$seen").isNotEmpty() -> PAGES
             else -> NO_PAGES
         }
 

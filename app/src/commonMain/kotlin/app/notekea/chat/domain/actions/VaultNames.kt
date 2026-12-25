@@ -4,12 +4,10 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
-import app.notekea.core.notes.domain.links.percentDecoded
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
@@ -319,15 +317,9 @@ internal class VaultNames(
         val wanted = UrlsNamed.writtenIn(address).first()
 
         return pages.firstOrNull {
-            samePage(address = it.address) == samePage(wanted)
+            ReadPage.pageOf(it.address) == ReadPage.pageOf(wanted)
         } ?: throw ProblemFound(ActionProblem.PageUnread(wanted))
     }
-
-    // An address as it names its page, however it is written: without the place in the page ("#History"), its last
-    // "/", its case, or its letters written as codes ("T%C3%BAnel" is "Túnel").
-    private fun samePage(address: String): String = percentDecoded(
-        target = WebAddress.withoutFragment(address)
-    ).trimEnd('/').lowercase()
 
     private fun folderOf(name: String): RelativePath = oneOf(
         name.trim().trim('/'),

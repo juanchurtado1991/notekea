@@ -61,6 +61,24 @@ class AnswerLinksTest {
         )
     }
 
+    // The review of 2026-12-25: right links went, as each side was read with its own idea of what an address is.
+    @Test
+    fun `a page seen keeps its link however the note and the answer write its address`() {
+        val answers = listOf(
+            "It is on [GitHub](https://github.com/a/b)." to "Code: `https://github.com/a/b`",
+            "It is on [Plants](https://x.org/c)." to "**https://x.org/c** and _https://x.org/d_",
+            "Opened in 1980 [history](https://x.org/tunnel#History)." to "fetch https://x.org/tunnel: 1980",
+            "It is [there](https://es.wikipedia.org/wiki/T%C3%BAnel)." to "See https://es.wikipedia.org/wiki/Túnel.",
+            "It is [there](https://es.wikipedia.org/wiki/Túnel)." to "See https://es.wikipedia.org/wiki/T%C3%BAnel.",
+            "By Ana [it](https://x.org/a_(b))." to "[https://x.org/a_(b)](https://x.org/a_(b))"
+        )
+
+        assertEquals(
+            answers.map { (answer, _) -> answer },
+            answers.map { (answer, known) -> AnswerLinks.kept(answer, known) }
+        )
+    }
+
     // The first batch's web 4 (2026-12-15): "09:30-17:30 [https://…/hours]" could not be opened.
     @Test
     fun `an address in brackets alone is made a link, and a whole link stays as it is`() {

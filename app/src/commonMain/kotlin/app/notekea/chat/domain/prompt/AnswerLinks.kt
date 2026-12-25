@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.frame.FrameWords
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.web.domain.WebHost
 
@@ -9,16 +10,13 @@ import app.notekea.core.web.domain.WebHost
  * notes with a link it made up, "[site](https://example.com/greenhouse)".
  */
 internal object AnswerLinks {
-    /** A web address, as a task, a search or a page read writes it. */
-    val ADDRESS = Regex("https?://[^\\s)\\]>\"']+")
-
     /**
      * [answer] without the links to an address [known] (the task and what the turn found) never writes: its words stay
      * when they write something the turn has seen ("Budget 2026", a note read), and go with it when they do not
      * ("site", "aquí") or are a tool's call written out ("read \"Rosa Quesada\"").
      */
     fun kept(answer: String, known: String): String {
-        val addresses = addressesIn(known)
+        val pages = ReadPage.pagesIn(known)
 
         // "[https://…]", an address in a link's brackets alone, is made the link it stands for, so it can be opened.
         val linked = BARE.replace(answer) { bare ->
@@ -31,7 +29,7 @@ internal object AnswerLinks {
         return LINK
             .replace(input = linked) { link ->
                 val words = link.groupValues[WORDS].trim()
-                val isKnown = addressesIn(link.groupValues[WHERE]).all { it in addresses }
+                val isKnown = ReadPage.pagesIn(link.groupValues[WHERE]).all { it in pages }
 
                 val isUnseen = FrameWords.of(text = words).none {
                     it in seen
@@ -49,12 +47,6 @@ internal object AnswerLinks {
             .replace(DROPPED, "")
             .trim()
     }
-
-    // Without the stop of the sentence an address ends, or the slash at its own end.
-    private fun addressesIn(text: String): Set<String> = ADDRESS
-        .findAll(input = text)
-        .map { it.value.trimEnd('.', ',', ';', ':', '/') }
-        .toSet()
 
     private const val BEFORE = 1
     private const val WORDS = 2

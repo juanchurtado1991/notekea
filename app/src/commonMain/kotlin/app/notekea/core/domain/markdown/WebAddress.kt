@@ -14,6 +14,19 @@ object WebAddress {
         RegexOption.IGNORE_CASE
     )
 
+    // What a sentence, or bold and code around an address, may put after it.
+    private const val STOPS = "?!.,:;*_~'…"
+
+    // An address in any text, a link's too: it also ends at a quote or a square bracket, so a link whose words are its
+    // address holds two.
+    private val WRITTEN = Regex(
+        "https?://(?:[$STOPS]*+(?:[^\\s<>()\\[\\]`|\"$STOPS]++|\\([^\\s<>()]*+\\)))++",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** The addresses [text] writes, alone, in a link, in code or in bold, each without what stands around it. */
+    fun writtenIn(text: String): List<String> = WRITTEN.findAll(text).map { it.value }.toList()
+
     /** A web autolink between `<` and `>`: group 1 holds the address. */
     val BRACKETED = bracketedOf("https?://")
 
