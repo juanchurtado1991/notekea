@@ -160,7 +160,7 @@ class FrameEntriesTest {
             listOf(visits.entries.take(11) + visits.entries.last(), visits.entries.take(11) + visits.entries.last()),
             listOf(
                 fits("la visita de Luis", visits),
-                FrameEntries.meantOf("la visita de Luis", visits, AskedDays(null))
+                FrameEntries.meantOf("la visita de Luis", visits, today = null)
             )
         )
     }
