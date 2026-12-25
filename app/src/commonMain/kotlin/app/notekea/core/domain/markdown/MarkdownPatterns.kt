@@ -58,6 +58,16 @@ object MarkdownPatterns {
     /** `[text](https://…)`: group 1 the text, 2 the address, with no space and one level of parentheses at most. */
     val WEB_LINK = Regex("$TEXT_BODY\\((https?://(?:[^()\\s]++|\\([^()\\s]*+\\))++)\\)")
 
+    /**
+     * The pattern [bracketed], a text in its own brackets, with the target that makes it a link if one follows, which
+     * the text's end may cut: `[@1](https://…)`.
+     */
+    fun withTarget(bracketed: String): String =
+        "(?:$bracketed)(?:\\((?:[^\\s()]++|\\([^\\s()]*+\\))*+(?:\\)|\\z))?"
+
+    /** The pattern [text] between square brackets, the last of them cut by the text's end or not: `[[@1]]`. */
+    fun inBrackets(text: String): String = "\\[[ \\t]*+(?:$text)[ \\t]*+(?:]|\\z)"
+
     /** With the groups of [MARKDOWN_LINK]. */
     val MARKDOWN_EMBED = Regex("(!)$MARKDOWN_BODY")
 

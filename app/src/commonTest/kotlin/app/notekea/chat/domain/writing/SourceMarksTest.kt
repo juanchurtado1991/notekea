@@ -105,6 +105,31 @@ class SourceMarksTest {
         )
     }
 
+    // The review of 2026-12-25: a model told to link writes the mark as a link's words, or in a note link's brackets.
+    @Test
+    fun `a mark written as a link is one link, the address beside it left out`() {
+        assertEquals(
+            listOf(
+                "Leeks [[Soup]].",
+                "Leeks [[Soup]] [[Bread]], then",
+                "Leeks ([[Soup]]).",
+                "Leeks [[Soup]]",
+                "Leeks [[Soup]]",
+                "Leeks.",
+                "Leeks [[Soup]]"
+            ),
+            listOf(
+                "Leeks [@1](https://x.org/a_(3)/2019).",
+                "Leeks [[@1], [@2]], then",
+                "Leeks ([@1](https://x.org/a)).",
+                "Leeks [[@1]]",
+                "Leeks [[@1]](https://x.org/a)",
+                "Leeks [@9](https://x.org/a).",
+                "Leeks [@1](https://x.or"
+            ).map { linked(it) }
+        )
+    }
+
     // Main kept addresses in a block of code as they are; so are the marks, which some languages write.
     @Test
     fun `code is left to the letter, in a block, in a line or plain, and what is beside it is linked`() {

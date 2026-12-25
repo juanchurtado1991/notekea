@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.MarkdownCode
+import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
  * The mark the model points at a numbered page or source with, `[@2]`: a sign no note writes, so a person's own `[2]`,
@@ -8,10 +9,18 @@ import app.notekea.core.domain.markdown.MarkdownCode
  */
 internal object SourceMarks {
     // One mark, of one source or several: "[@1]", "[@1, @3]". After an "@" it is a list of code's: "@[@1, @2]".
-    private const val MARK = """(?<!@)\[@\d{1,3}(?:[ \t]*[,;][ \t]*@?\d{1,3})*]"""
+    private const val MARK = """(?<!@)\[@\d{1,3}(?:[ \t]*[,;][ \t]*@?\d{1,3})*+]"""
+
+    // Marks in a row, each as a link's words or not: "[@1](https://…)". The code writes the link, so the address goes.
+    // Possessive, or many of them would overflow the stack.
+    private val ONE = MarkdownPatterns.withTarget(MARK)
+    private val ROW = """$ONE(?:[ \t]*,?[ \t]*$ONE)*+"""
+
+    // In a note link's brackets too: "[[@1]]".
+    private val WRAPPED = MarkdownPatterns.withTarget(MarkdownPatterns.inBrackets(ROW))
 
     // Marks in a row with the spaces before them and the brackets around them alone.
-    private const val MARKS_ALONE = """([ \t]*)(\([ \t]*)?($MARK(?:[ \t]*,?[ \t]*$MARK)*)([ \t]*\))?"""
+    private val MARKS_ALONE = """([ \t]*+)(\([ \t]*+)?($WRAPPED|$ROW)([ \t]*\))?"""
 
     // With the space before a full stop too.
     private val RUN = Regex("""$MARKS_ALONE(?:[ \t]+(?=[.,;:!?]+(?:\s|$)))?""")
@@ -20,8 +29,10 @@ internal object SourceMarks {
     private val MARKED_LINE = Regex("""^(.*?)($MARKS_ALONE)([ \t]*)$""", RegexOption.MULTILINE)
 
     // A mark still being written, or cut short, at the very end: " [@", "([@1, ". A lone "[" is any text's.
-    private val UNFINISHED = Regex("""[ \t]*(?:\([ \t]*)?(?<!@)\[@[\d@,;\[ \t]*$""")
+    private const val CUT = """(?<!@)\[@[\d@,;\[ \t]*"""
+    private val UNFINISHED = Regex("""[ \t]*+(?:\([ \t]*+)?(?:$CUT|${MarkdownPatterns.inBrackets(CUT)})$""")
 
+    private val ONE_MARK = Regex(MARK)
     private val NUMBER = Regex("""\d+""")
 
     private const val BEFORE = 1
@@ -99,8 +110,10 @@ internal object SourceMarks {
     /** [text] with no mark, where a link has no place. */
     fun without(text: String): String = linked(text) { null }
 
-    private fun numbersOf(run: MatchResult): List<Int> = NUMBER
+    // The marks' own: an address beside one has numbers too.
+    private fun numbersOf(run: MatchResult): List<Int> = ONE_MARK
         .findAll(run.groupValues[MARKS])
+        .flatMap { NUMBER.findAll(it.value) }
         .map { it.value.toInt() }
         .toList()
 }
