@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.domain.time.CalendarDate
@@ -23,11 +24,17 @@ internal object LineEnding {
     // the line's end, past the tags among them.
     private val AT_END = Regex("(?:[ \\t]*$FIELD(?:[ \\t]+${MarkdownSyntax.TAG.pattern})*|$BLOCK_ID)*$")
 
+    // Web links in a row at the end, in their brackets or not: "It opens at 9. ([a.org](https://a.org))".
+    private val LINKS_AT_END = Regex("(?:[ \\t(]*+${MarkdownPatterns.WEB_LINK.pattern}[ \\t),]*+)++$")
+
     /** [line] with [link] in it, before what must end it. */
     fun linked(line: String, link: String): String {
         val end = startOf(line)
         return line.take(end) + link + line.drop(end)
     }
+
+    /** What [line] says, without what must end it nor the links of its pages before it. */
+    fun saidIn(line: String): String = line.take(startOf(line)).replace(LINKS_AT_END, "")
 
     // Where what must end [line] starts, the space before it too: its end when nothing must.
     private fun startOf(line: String): Int {

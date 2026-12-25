@@ -120,4 +120,24 @@ class ListedLineTest {
             ListedLine.of(remark, "- [ ] [[Dune]]\n- [x] [[Sapiens]]")
         )
     }
+
+    // The review of 2026-12-25: the page's link after its full stop made a remark an item, and a task to do.
+    @Test
+    fun `a sentence is one with its page linked after it, under a list or under tasks`() {
+        val link = "[a.org](https://a.org/x)"
+
+        val remarks = listOf(
+            "It opens at 9. $link" to "- Dune\n- Sapiens",
+            "It opens at 9. ($link) $link ^open" to "- Dune\n- Sapiens",
+            "- Ana recommended it. $link" to "- [ ] [[Dune]]\n- [x] [[Sapiens]]"
+        )
+
+        // Under sentences with their pages linked, one more is the next item.
+        val listed = ListedLine.of("It opens at 9. $link", "- It is far. $link\n- It is cheap. $link")
+
+        assertEquals(
+            remarks.map { (text, _) -> text } + "- It opens at 9. $link",
+            remarks.map { (text, body) -> ListedLine.of(text, body) } + listed
+        )
+    }
 }

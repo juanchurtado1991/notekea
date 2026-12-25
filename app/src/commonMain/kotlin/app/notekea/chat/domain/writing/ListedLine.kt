@@ -38,7 +38,7 @@ internal object ListedLine {
                 !marks.isNumbered &&
                 !marks.isTask &&
                 isShort(it) &&
-                !it.trimEnd().endsWith('.')
+                !isSentence(it)
         }
 
         val isBoxes = last.size == ITEMS && last.all {
@@ -56,6 +56,9 @@ internal object ListedLine {
             marksAfter(item = last.last()) + LineMarks.of(it).text.trim()
         }
     }
+
+    // Whether [line] ends as a sentence does, what follows it aside: the page it is from, a date, a block id.
+    private fun isSentence(line: String): Boolean = LineEnding.saidIn(line.trimEnd()).trimEnd().endsWith('.')
 
     // As it is read: the address of a link in it is not part of its length.
     private fun isShort(line: String): Boolean = MarkdownPatterns.withLinksShown(line).length <= MOST
@@ -109,8 +112,8 @@ internal object ListedLine {
         }
 
         // A sentence that ends as none of the list's items does is a paragraph of its own.
-        val isSentence = line.endsWith('.') && !last.last().trimEnd().endsWith('.')
-        if (isSentence && !isItem) return text
+        val isRemark = isSentence(line) && !isSentence(last.last())
+        if (isRemark && !isItem) return text
 
         val marks = if (isItem) "" else marksAfter(last.last())
         return marks + if (link == null) line else LineEnding.linked(line, " ($link)")
