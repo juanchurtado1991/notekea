@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   again, and the change is made to the line you chose. The buttons are still there when the chat is opened again, and
   another request typed instead of choosing is worked on by itself. "Yesterday's meeting" is found by its date, with
   no question.
+- Asked to search the web for where to buy something, the chat asks which country to search in when it knows none, with
+  an Anywhere button, once for each request.
+- An answer to a change you asked for that was not made says that nothing was changed.
+- A web search that names a note of yours is not sent when the chat could not tell whether it is private.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
 - A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
   address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the

@@ -127,6 +127,46 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-25, `refactor/chat-rules-plain` (one pull request), the fourth of the developer's goal of taking what is
+fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what error
+it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the wrong
+option, or by asking the person. Of the 24 rules, two went with the question of which note, ten go here, and twelve
+stay. It was written over the days and the language as the model said them, which are left out (below), and brought here
+without them. What to know to go on: `OfferedTools` offers one end at a time and none before the web asked for is
+searched; `MustRead.ahead` reads the first page and the note meant; `Asked.owed` is what the messages ask and is neither
+made nor on the card that waits; the country of a shop is asked by the code, once (`TurnEnd.countryAskedOf`). A new
+check must say why its error cannot be prevented before, and bring its measurement (`GUIDELINES.md` §16). Checked by
+reading only: it is not compiled nor its tests run yet. **Its measurement against main is pending**, and so is that of
+the six rules marked "being measured", each switched off: until then they stay. The smoke test by hand is not run (new
+case 4.7-15).
+
+| Rule | Decision | Why, and what prevents its error now |
+|---|---|---|
+| A person's details searched | Stays | Privacy. A search whose question of privacy cannot be read is not sent |
+| An own note searched | Stays | Privacy, the same |
+| A waiting change lost | Stays | Protects the person's changes: a new card would drop those of the one that waits |
+| Another note changed | Stays | Protects notes: the change would go to a note the task does not mean. A new note written from others is not held |
+| A blank left to fill | Stays | Protects notes: a text with a blank would be saved as it is. It only shows once the text is written |
+| A conclusion from text unread | Stays | The loop reads the note itself; which one is known only once the model concludes |
+| A needless question | Stays, being measured | Work that only answers is not offered `ask_user` with nothing left open; the rule is left for a question answered already, or between notes the one meant is among |
+| A change only answered | Stays, being measured | An answer that made no change also says so (`TurnEnd`) |
+| Several notes, some unread | Stays, being measured | Whole notes read for the model crowd out the rest (pool of 2026-12-22, 383 against 386) |
+| Notes of the topic unread | Stays, being measured | The same |
+| A figure no tool gave | Stays, being measured | A figure is known to be wrong only once it is written |
+| Notes left out | Stays, being measured | Each note is looked at against the task's condition once the answer names some |
+| Must ask | Gone | The code asks which note or line, before this pull request (`refactor/chat-asks-plain`) |
+| A change of several | Gone | The same |
+| A choice of notes unread | Gone | The code asks which note, and an answer with nothing open is not offered a question |
+| A place asked | Gone | A new note, cards or a chart with no folder named are placed by the app. If the model asks where, it is asked |
+| An empty proposal | Gone | A proposal is not offered with no change added (`OfferedTools`) |
+| A shop with no country | Gone | The code asks the country before the search, with a button for anywhere (`CountryQuestion`) |
+| A page written from notes | Gone | The pages the newest message writes are added to the note's sources (`GroundedSteps`) |
+| A page unread | Gone | The loop reads the first page the turn may read, also after a clip refused (`MustRead.ahead`) |
+| A page unread and nothing answered | Gone | Up to three more pages are read beside the first (`FetchTool`) |
+| A web never searched | Gone | No end is offered until the web asked for is searched (`OfferedTools`) |
+| The meant note unread | Gone | The loop reads it (`MustRead.concludedOf`) |
+| A namesake in the answer | Gone | The tools that look never show another note of the name of the one meant (`ToolContext`) |
+
 **2026-12-25, `refactor/chat-asks-plain` (one pull request), the third of the developer's goal of taking what is fragile
 out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the request's words
 fit. One alone, the open note or the one the memory names is used; several are shown, each with its button, and the

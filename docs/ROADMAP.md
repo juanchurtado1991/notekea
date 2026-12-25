@@ -251,6 +251,12 @@ Built in #142:
   `AnswerLinks`). Gone with it: `PageLinks`, `SiteLinks`, `CitedOnce`, `PageCited` and `AnswerCited`. Days given as
   codes and a reply's language named by the model were built with it, measured and left out: the lists of words for both
   stay (`DatePhrases`, `SpokenLanguage`).
+- **Rules of the chat, prevented before (2026-12-25, `refactor/chat-rules-plain`):** a rule that holds the model's call
+  back costs a step and hides a design that lets the error happen. Ten more of the 24 go, as the code does it, the wrong
+  option is not offered or the person is asked: one end is offered at a time, the loop reads the page and the note
+  meant, the namesakes of a note are not shown, and the country of a shop is asked, with a button for anywhere. Twelve
+  stay, six of them being measured. The decision on each is in `docs/HANDOFF.md`, and a new check must say why its error
+  cannot be prevented before (`GUIDELINES.md` §16).
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
