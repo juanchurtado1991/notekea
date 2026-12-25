@@ -72,8 +72,7 @@ internal class TurnEnd(
                 question.answeredIn(state.task) == null &&
                 WebSearchTool.isBuying(query, state.turn)
 
-        if (!isLeft) return null
-        return question.of(state.context.language?.let { ReplyLanguage.named(it) })
+        return if (isLeft) question.of(ReplyLanguage.named(state.context.language)) else null
     }
 
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
