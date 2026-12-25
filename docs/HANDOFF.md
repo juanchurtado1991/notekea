@@ -134,9 +134,11 @@ and four a second one did, were fixed the same way. What each site does now and 
 again once, with the vectors it has (`IndexVaultUseCase.WORDS_VERSION`), and the old ones find it until then;
 `ArticleMark.EXTRACTION` goes up whenever the extractor gives other text of the same page (a page read otherwise inside
 a paragraph or a heading is then still told as changed, once); and the packaged app is about 10 MB larger
-(`jdk.localedata`, the names of days and months). To measure with the model before relying on it: the retrieval
-evaluation and the chat's pools (the index reads words differently), the cards' (one more kind to sort into), the
-setting a question lights (4.2-06, its accuracy and its time: one short call before each reply, none after it). The
+(`jdk.localedata`, the names of days and months). Measured on 2026-12-24 against main of the same day, the 12B at 3 bits: the chat's
+pools 776 of 874 against 777; the retrieval evaluation 73 of 80 against 74 at five, with the right note first in 58
+against 55 (mean reciprocal rank 0.807 against 0.794); the cards' kinds agree with the developer's reviews in 99 of 120
+against 100; and the setting a question lights right in 24 of 24, in six languages, a second each
+(`FindSettingChatModelTest`). Not measured: reading a page of the web again with the new extractor, by hand. The
 Auto-Test cases that read an amount are now for a person (3.3-02, 3.3-03, 3.3-05, 3.3-07, 4.7-05), and what else they
 checked runs as 3.3-17 to 3.3-20 and 4.7-16; only 3.3-21, asked in digits, checks an amount by itself. Open:
 `PluralForms` and `MemoryLines`, which the chat uses, and `CardLimits`.
