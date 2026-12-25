@@ -133,18 +133,24 @@ and the code writes the link. What to know to go on: pages have one number for t
 means the same in the answer, the card and the text added to a note; each page read is given with its mark beside its
 text (`FetchTool`), not in a list under it; a text added with none of the pages it could cite, the last answer's too, is
 held once and asked for its page (`PageUncited`); a mark in code, or in the note's own line, is left alone, and a link
-goes before what must end its line (`LineEnding`); a note of one source has its link once, under its text; an answer
-keeps only links to addresses the turn has seen (`AnswerLinks`). **The citations' own measurement against main is
-pending**, and the smoke test by hand is not run. Beside it, a note changed on disk right as it opens is noticed, and
-two races of the Auto-Test are fixed: `CaseScope.scrollTo` waits for a list still loading (the red Nightly of macOS, case
-2.11-01), and the embeds' order is measured again when a text leaves the page (main's red Mac of 2026-12-23, case
-1.15-01).
+goes before what must end its line (`LineEnding`: a block id, every field of the Tasks plugin's, a row's last pipe); a
+note of one source has its link once, under its text. Addresses are read by `WebAddress.writtenIn` and compared by
+`ReadPage.pageOf`, everywhere pages are told apart. What a turn says to the person, however it ends, keeps only Markdown
+links to pages the turn was given or the person wrote (`TurnEnd.saidOf`, `TurnWeb.seen`, `AnswerLinks`). Not covered: an
+address written alone, with no link's brackets, is left in an answer; an answer shows its made-up link while it is being
+written; and a text for a note is never cut, only asked for its page once, when the turn has pages to cite and it names
+none of them nor an address seen, so given again as it was it is saved as it is. An independent review found nine
+defects, fixed one a commit; those fixes were checked by reading and are not compiled or run yet. **The citations' own
+measurement against main is pending**, and the smoke test by hand is not run. Beside it, a note changed on disk right as
+it opens is noticed, and two races of the Auto-Test are fixed: `CaseScope.scrollTo` waits for a list still loading (the
+red Nightly of macOS, case 2.11-01), and the embeds' order is measured again when a text leaves the page (main's red Mac
+of 2026-12-23, case 1.15-01).
 
 **Decided 2026-12-25, days as codes and the language named by the model are left out:** both were built on
 `refactor/chat-says-in-codes`, beside the citations, measured with the 12B at 3 bits and judged blind, and both lost to
 main:
 
-- 24 December, 98 conversations: main 78 right, days 73, days and language 71.
+- 24 December, 98 conversations run, of the 86 that differ: main 78 right, days 73, days and language 71.
 - 25 December, of the 85 that differ: main 77 right, days 74, days and language 66.
 - 25 December, 60 new conversations, the whole pull request, of the 54 that differ: main 44 right, 7 with errors and 3
   with something missing; the pull request 41, 11 and 2.

@@ -147,10 +147,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one, and a change means the line written exactly so before another like it.
 - In the chat, code in a note it writes keeps its comments and brackets, links to documents of the vault work, a source
   leads to its passage, and a list cut short says how many are left out.
-- In the chat, the model says which note or web page a line is from and Notekea writes its link, and an answer keeps no
-  link to an address the chat has not seen. A note written from one source links it once, under its text.
-- In the chat, the link to a page goes before a task's date and a block's id, so both still work, and code in a note is
-  left as it is.
+- In the chat, the model says which note or web page a line is from and Notekea writes its link. An answer, a question
+  or a card's line keeps no link to a page neither you nor the chat's notes and searches gave, however its address is
+  written. A note written from one source links it once, under its text.
+- In the chat, the link to a page goes before a task's dates, priority and recurrence and a block's id, and inside a
+  table's last cell, so all still work, and code in a note is left as it is.
 - The sidebar and the open tabs follow the folders the chat moves, renames or deletes, and each note made from a template
   keeps its own.
 - A link that cannot be opened says so instead of closing the window. Web, mail and Obsidian links open at once, a link

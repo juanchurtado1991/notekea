@@ -244,11 +244,13 @@ Built in #142:
   over what the person wrote. With Automatic sync off nothing moves until Sync now, and the refs of another repository
   are never taken for this one's.
 - **The model points, the code writes the link (2026-12-25, `refactor/chat-cites-by-number`):** the links the model
-  wrote were mended after it, by the words a line and a page share. Now a note or a page it reads has a number, the model
-  points at it with a mark, `[@2]`, and the code writes its link (`SourceMarks`, `TurnWeb`). A text added with none of
-  the pages it could cite is asked for its page once (`PageUncited`). Gone with it: `PageLinks`, `SiteLinks`,
-  `CitedOnce`, `PageCited` and `AnswerCited`. Days given as codes and a reply's language named by the model were built
-  with it, measured and left out: the lists of words for both stay (`DatePhrases`, `SpokenLanguage`).
+  wrote were mended after it, by the words a line and a page share. Now a note or a page it reads has a number, the
+  model points at it with a mark, `[@2]`, and the code writes its link (`SourceMarks`, `TurnWeb`). A text added with
+  none of the pages it could cite, by its mark or by an address the turn has seen, is asked for its page once
+  (`PageUncited`). Whatever a turn says to the person loses its links to addresses never seen (`TurnEnd`,
+  `AnswerLinks`). Gone with it: `PageLinks`, `SiteLinks`, `CitedOnce`, `PageCited` and `AnswerCited`. Days given as
+  codes and a reply's language named by the model were built with it, measured and left out: the lists of words for both
+  stay (`DatePhrases`, `SpokenLanguage`).
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
