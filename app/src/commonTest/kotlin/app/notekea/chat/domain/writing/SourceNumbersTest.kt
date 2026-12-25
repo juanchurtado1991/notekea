@@ -89,6 +89,18 @@ class SourceNumbersTest {
         )
     }
 
+    @Test
+    fun `a note that ends in a table keeps its last row, its mark written after it or in it`() = runTest {
+        store.texts[soup] = "The oven takes 45 min."
+        store.texts[bread] = "The pan takes 20 min."
+        engine.reply = { "| Tool | Time |\n| --- | --- |\n| Pan | 20 min [@2] |\n| Oven | 45 min | [@1]" }
+
+        assertEquals(
+            "| Tool | Time |\n| --- | --- |\n| Pan | 20 min [[Bread]] |\n| Oven | 45 min [[Soup]] |",
+            bodyOf(listOf(soup, bread))
+        )
+    }
+
     // The numbers a source writes are its own: read as they are, and copied into the note they are no source's.
     @Test
     fun `the numbers and links a source writes reach the model and the note to the letter`() = runTest {

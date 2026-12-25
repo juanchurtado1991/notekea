@@ -94,6 +94,13 @@ object TableRow {
         .substring(startIndex = LineMarks.of(line).itemTextStart)
         .takeIf { opensRow(it) }
 
+    /** Where the pipe that closes [line]'s last cell is, past a quote's or a list item's marks; null when none does. */
+    fun closingPipeOf(line: String): Int? {
+        val row = rowOf(line) ?: return null
+        val last = cellRanges(row, linkPipe = LinkPipe.IN_CELL)?.lastOrNull() ?: return null
+        return line.length - row.length + last.last + 1
+    }
+
     /** Every `|` but an escaped one (`\|`). */
     fun pipesOf(row: String): List<Int> = row.indices.filter {
         row[it] == PIPE && row.getOrNull(index = it - 1) != ESCAPE

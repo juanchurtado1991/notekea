@@ -96,6 +96,15 @@ class SourceMarksTest {
         )
     }
 
+    // The review of 2026-12-25: past the last pipe it made a cell more, and the row was left out as one cut short.
+    @Test
+    fun `a mark after a table's row goes in its last cell`() {
+        assertEquals(
+            listOf("| Oven | 45 min [[Soup]] |\n| Pan | [[Rye|rye]] ([[Bread]]) |", "> | Oven | 45 [[Soup]] |  "),
+            listOf("| Oven | 45 min | [@1]\n| Pan | [[Rye|rye]] | ([@2])", "> | Oven | 45 | [@1]  ").map { linked(it) }
+        )
+    }
+
     // Main kept addresses in a block of code as they are; so are the marks, which some languages write.
     @Test
     fun `code is left to the letter, in a block, in a line or plain, and what is beside it is linked`() {
