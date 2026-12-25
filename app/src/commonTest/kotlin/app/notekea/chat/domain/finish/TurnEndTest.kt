@@ -1,8 +1,17 @@
 package app.notekea.chat.domain.finish
 
+import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.CheckPlanUseCase
+import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.DateTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -10,9 +19,11 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.GenerationOptions
@@ -27,8 +38,10 @@ import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
@@ -291,6 +304,37 @@ class TurnEndTest {
             listOf(NONE_READ, "Added the tag later to Dune."),
             listOf(answer, (run("tag Dune with later").last() as AgentStep.Proposed).summary)
         )
+    }
+
+    // The review of 2026-12-25: without the brackets the person wrote in it, the task was in no note.
+    @Test
+    fun `a task ticked is told as its note writes it, whatever it has in brackets`() = runTest {
+        val task = NoteTask(-1, -1, "Water [@1] the beds", false)
+        val garden = entry("Garden.md", metadata = NoteMetadata.NONE.copy(tasks = listOf(task)))
+
+        val state = TurnState(
+            ActionContext("2026-12-01"),
+            "",
+            ToolRegistry(emptyList()),
+            ToolContext(VAULT, listOf(garden), TurnTask("tick Water [@1] the beds"), null),
+            ContextBudget(engine, 4_096, "", 500)
+        )
+
+        state.turn.work.change(
+            PlannedStep(
+                ActionKind.COMPLETE_TASK,
+                mapOf(ActionField.NOTE to "Garden", ActionField.TEXT to task.text)
+            )
+        )
+
+        val turnEnd = TurnEnd(
+            AgentFinalAnswer(engine),
+            ProposalCheck(CheckPlanUseCase(), ComposeNotesUseCase(engine, cache, GhostTextNotesReader())),
+            ProposalReview(engine, GhostModelJson())
+        )
+
+        val card = turnEnd.unread(state) {} as AgentStep.Proposed
+        assertEquals(task.text, card.steps.single().text)
     }
 
     private companion object {

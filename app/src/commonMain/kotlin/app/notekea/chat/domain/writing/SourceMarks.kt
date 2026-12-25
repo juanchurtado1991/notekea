@@ -61,17 +61,25 @@ internal object SourceMarks {
 
     /**
      * [text] with each mark as [linkOf] its number, after a space and before what must end its line ([LineEnding]); a
-     * mark of no source goes with its brackets, and so does one left unfinished at the end.
+     * mark of no source goes with its brackets, and so does one left unfinished at the end. The marks of numbers in
+     * [own], a note's own words, stay.
      */
-    fun linked(text: String, linkOf: (number: Int) -> String?): String {
+    fun linked(text: String, own: Set<Int> = emptySet(), linkOf: (number: Int) -> String?): String {
         val whole = replaced(text, UNFINISHED) { "" }
 
         val placed = replaced(whole, MARKED_LINE) { line ->
             val (said, marks, blanks) = listOf(SAID, LINE_MARKS, BLANKS).map { line.groupValues[it] }
-            LineEnding.linked(said, marks) + blanks
+            val isOwn = own.containsAll(numbersIn(marks))
+            if (isOwn) line.value else LineEnding.linked(said, marks) + blanks
         }
 
-        return replaced(placed, RUN) { shownOf(it, placed, linkOf) }
+        return replaced(placed, RUN) { run ->
+            if (own.containsAll(numbersOf(run))) {
+                run.value
+            } else {
+                shownOf(run, placed) { if (it in own) of(it) else linkOf(it) }
+            }
+        }
     }
 
     // [text] with each match of [marked] as [shown] says, those in code left to the letter.

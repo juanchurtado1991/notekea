@@ -52,10 +52,13 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
     /** Every page a text may cite, the last answer's too, each with its number. */
     val citable: List<String> get() = numbersOf { true }
 
-    /** [text] of the model's with each page's mark ([SourceMarks]) made its link, a mark of no page dropped. */
-    fun linked(text: String): String {
+    /**
+     * [text] of the model's with each page's mark ([SourceMarks]) made its link, a mark of no page dropped; one the
+     * [line] of the note it is written from has already stays as it is.
+     */
+    fun linked(text: String, line: String = ""): String {
         val pages = cited
-        return SourceMarks.linked(text) { pages.getOrNull(it - 1)?.link }
+        return SourceMarks.linked(text, SourceMarks.numbersIn(line).toSet()) { pages.getOrNull(it - 1)?.link }
     }
 
     private val told = mutableSetOf<String>()

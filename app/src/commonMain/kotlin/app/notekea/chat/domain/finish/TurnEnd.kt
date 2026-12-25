@@ -412,14 +412,22 @@ internal class TurnEnd(
         )
     }
 
-    // What the model wrote in [step]: a text for a note has its pages' links, the note's own line is as the note has
-    // it, and any other field has no mark of them.
+    // What the model wrote in [step]: a text for a note has its pages' links, what finds a line of a note is as the
+    // note has it, and any other field has no mark of them.
     private fun linkedOf(step: PlannedStep, state: TurnState): PlannedStep = step.copy(
         fields = step.fields.mapValues { (field, written) ->
             when {
-                field == ActionField.LINE -> written
-                field == ActionField.TEXT && step.kind in CITING -> state.turn.web.linked(written)
-                else -> SourceMarks.without(written)
+                field == ActionField.LINE || (field == ActionField.TEXT && step.kind in FOUND_BY_TEXT) -> {
+                    written
+                }
+
+                field == ActionField.TEXT && step.kind in CITING -> {
+                    state.turn.web.linked(written, step[ActionField.LINE].orEmpty())
+                }
+
+                else -> {
+                    SourceMarks.without(written)
+                }
             }
         }
     )
@@ -448,6 +456,9 @@ internal class TurnEnd(
 
     companion object {
         private val CITING = setOf(ActionKind.APPEND_TEXT, ActionKind.ADD_TASK, ActionKind.CHANGE_LINE)
+
+        // The changes whose text is a line there already: a task ticked, a fact forgotten.
+        private val FOUND_BY_TEXT = setOf(ActionKind.COMPLETE_TASK, ActionKind.FORGET)
 
         // The works whose answer may say the notes lack it: the web can answer them, or write the note.
         private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)

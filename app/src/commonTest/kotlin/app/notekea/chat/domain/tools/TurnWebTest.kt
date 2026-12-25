@@ -38,6 +38,17 @@ class TurnWebTest {
     }
 
     @Test
+    fun `the marks a note's own line has stay to the letter, and the others of the new line are links`() {
+        val web = TurnWeb(lastAnswer = "([a.example.org]($basil)) ([b.example.org]($herbs))")
+        val line = "Boil[@1] for 3 min ^tip [@1]"
+
+        assertEquals(
+            listOf("Boil[@1] for 5 min ^tip [@1]", "Boil[@1] for 5 min [@1] [herbs.example.net]($herbs) ^tip"),
+            listOf("Boil[@1] for 5 min ^tip [@1]", "Boil[@1] for 5 min ^tip [@1] [@2]").map { web.linked(it, line) }
+        )
+    }
+
+    @Test
     fun `an address cites a page only when the turn was given it, not when the model's own call wrote it`() {
         val web = TurnWeb()
         web.see("The person's: `https://ana.example.org/a`. Found: https://b.example.org/b")

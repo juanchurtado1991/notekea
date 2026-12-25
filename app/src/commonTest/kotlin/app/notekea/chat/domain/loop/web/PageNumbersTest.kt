@@ -168,7 +168,8 @@ class PageNumbersTest {
         )
     }
 
-    // The line is how the change is found in the note: without its brackets it was in no note.
+    // The line is how the change is found in the note: without its brackets it was in no note. In the new one they
+    // are the person's as well, never a page's number.
     @Test
     fun `the note's own line is told as the note has it, whatever it writes in brackets`() = runTest {
         val line = LINE.replace("[2]", "[@1]")
@@ -181,13 +182,8 @@ class PageNumbersTest {
             line
         )
 
-        assertEquals(
-            line,
-            (steps.last() as AgentStep.Proposed)
-                .steps
-                .single()
-                .line
-        )
+        val changed = (steps.last() as AgentStep.Proposed).steps.single()
+        assertEquals(listOf<String?>(line, text), listOf(changed.line, changed.text))
     }
 
     @Test
