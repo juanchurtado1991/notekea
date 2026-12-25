@@ -62,8 +62,7 @@ object MarkdownPatterns {
      * The pattern [bracketed], a text in its own brackets, with the target that makes it a link if one follows, which
      * the text's end may cut: `[@1](https://…)`.
      */
-    fun withTarget(bracketed: String): String =
-        "(?:$bracketed)(?:\\((?:[^\\s()]++|\\([^\\s()]*+\\))*+(?:\\)|\\z))?"
+    fun withTarget(bracketed: String): String = "(?:$bracketed)(?:\\((?:[^\\s()]++|\\([^\\s()]*+\\))*+(?:\\)|\\z))?"
 
     /** The pattern [text] between square brackets, the last of them cut by the text's end or not: `[[@1]]`. */
     fun inBrackets(text: String): String = "\\[[ \\t]*+(?:$text)[ \\t]*+(?:]|\\z)"
