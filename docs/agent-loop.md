@@ -590,7 +590,7 @@ the even-numbered ones stay unseen and say whether the tuning holds. What the od
 Two of the wider tasks it got wrong after that tuning showed a fault of the loop itself: a change refused the same
 way (a template written "none") was asked again until the steps ran out, as a refusal never counted as a call made
 again. A change refused twice the same way now counts as made again and is not offered for the next call. A field written
-none, null or n/a was left out by a list of those words; since 2026-12-23 the tools say when to leave an optional field
+none, null or n/a was left out by a list of those words; since 2026-12-25 the tools say when to leave an optional field
 out, and a property's value in words that neither the person, the notes nor what was read write is asked for
 (`UnwrittenValue`).
 
