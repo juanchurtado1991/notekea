@@ -5,6 +5,7 @@ import app.notekea.autotest.clickInTree
 import app.notekea.autotest.expectFolder
 import app.notekea.autotest.expectNaming
 import app.notekea.autotest.expectNotInTree
+import app.notekea.autotest.expectOrderInTree
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.renameInTree
 import app.notekea.autotest.rightClickInTree
