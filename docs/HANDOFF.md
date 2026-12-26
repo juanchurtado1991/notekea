@@ -148,12 +148,15 @@ What to know to go on:
 - Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
   its thing is told by, is written by it and no other line writes all of those too. The model is no longer asked which
   line. The first measurement (12B, seed 10, `c973efce9`: 371 of 439 against main's 391) lost by asking with one line
-  named, by asking on a mere question, and by taking a line that shares only "la". **It is to be measured again.**
-- What that rule does not know. A long word that says nothing ("para", "with") still counts among the words for the
-  thing; in the rest of the request it counts only when no other note shown writes it, so in a vault of one or two
-  notes it may settle a line. A new value that is a word of a line ("to 10:00", beside the visit at 10:00) names that
-  line. The rarest short word of the thing is the one that counts, so in a very small vault "the gym" may be asked.
-  Nothing better was found without a word list or a share of lines chosen by eye.
+  named, by asking on a mere question, and by taking a line that shares only "la". Measured again on the 54 cases that
+  had changed alone (`a14b52627`), 33 were right, against main's 37 and 17 before. What it still asked needlessly is
+  mended after that, **not measured yet**, and the whole pool is to be measured.
+- What that rule does not know. A word counts when no more lines of the notes shown write it than the commonest of the
+  words that name the thing and its note. So in a vault of one or two notes "with", or "it", may tell a line, and a
+  long one among the words for the thing ("para") always counts. A new value that is a word of a line ("to 10:00",
+  beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
+- Of several notes of a kind, the one whose lines alone write what a change says is meant only when the model picks it
+  too: a thing to add ("buy milk") may be in one of them by chance. When it does not, they are asked about.
 - A question that fits several notes reads them, twelve at most, and is not told when there are more.
 - The question says "Which one do you mean?", not the thing it is about.
 - Changes already added when the turn asks which line are not on a card: the whole request is worked on again with the

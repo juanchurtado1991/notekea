@@ -328,7 +328,9 @@ The first measurement (2026-12-26, the 12B, seed 10, at `c973efce9`) gave 371 of
 one line named by the rest of the request, asked before reading on requests that only ask, and changed a line that
 shared "la" with the request, or none of its words. One rule took the place of the three it had: a changed line is asked
 about unless the request writes words of it that no other line writes all of. The model is no longer asked which line,
-a question reads the notes that fit, and a name only one of several notes writes hints at that note.
+a question reads the notes that fit, and the same rule hints at the one of several notes whose lines write what is said.
+The first form of it counted a plain word only when no other note wrote it, and asked about rows whose words the other
+notes on the same thing write too; it counts now by how common the word is beside those for the thing.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
