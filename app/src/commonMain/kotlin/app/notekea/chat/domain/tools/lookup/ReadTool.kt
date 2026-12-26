@@ -93,21 +93,25 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         return ToolResult(
             "read \"$shown\" ($words words$with):\n$properties" +
-                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$apart$also",
-            notes = named,
-            beside = also
+                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$also$apart",
+            notes = named
         )
     }
 
     // What the notes on the same topic say in the task's words (`docs/agent-loop.md`, "Figures and topics"): a note's
-    // name alone is no reason to read it.
+    // name alone is no reason to read it. Each is given once a turn.
     private suspend fun topicOf(note: NoteEntry, text: String, context: ToolContext): String {
         val topic = TopicNotes.of(note, text, context, noteTextCache)
-        if (topic.isEmpty()) return ""
+        val given = topic - context.reads.related
+        if (given.isEmpty()) return ""
 
-        context.reads.relate(topic.keys)
+        val said = given.entries.joinToString(prefix = TOPIC, separator = "", postfix = ")") { (path, lines) ->
+            // Quoted, as a table's row or a task of another note is none of the note read.
+            "\n- ${path.bare()}:" + lines.joinToString("") { "\n  \"$it\"" }
+        }
 
-        return topic.values.joinToString(PARAGRAPH, TOPIC)
+        context.reads.relate(given.keys, said)
+        return said
     }
 
     private fun unreadOf(read: ReadNote): String = read
@@ -159,8 +163,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         private const val NOTE_CHARS = 2_500
 
         private const val TOPIC =
-            "\n\n(Also about this, by its links or tags: notes you have not read, with only their lines that write " +
-                "the task's words. Read one for the rest.)\n\n"
-        private const val PARAGRAPH = "\n\n"
+            "\n(Also about this, by its links or tags: notes you have not read, with only their lines that write the " +
+                "task's words. Read one for the rest."
     }
 }

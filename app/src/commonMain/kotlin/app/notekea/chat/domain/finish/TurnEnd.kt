@@ -265,8 +265,7 @@ internal class TurnEnd(
             text,
             state.turn.passages,
             state.turn.reads.read,
-            state.short.isNotEmpty() && !isLacked,
-            state.turn.reads.related
+            state.short.isNotEmpty() && !isLacked
         )
 
         val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)
@@ -365,16 +364,13 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         answer: String = ""
     ): AgentStep {
-        val fitted = fittedOf(state)
-        val isCut = review.review(state, Found.textsOf(fitted))
+        val fitted = Found.textsOf(fittedOf(state))
+        val isCut = review.review(state, fitted)
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
-        val said = when {
-            answer.isBlank() -> if (isCut) "" else ToolTraces.ofChange(summary)
-            // A figure no tool gave, beside one a tool did: written again from what was found, as any answer is.
-            AnswerFigures.workedFor(answer, state) != null -> writtenOf(state, answer, report, fitted).text
-            else -> answer
+        val said = answer.ifBlank {
+            if (isCut) "" else ToolTraces.ofChange(summary)
         }
 
         return proposed(

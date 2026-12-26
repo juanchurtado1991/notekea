@@ -18,7 +18,7 @@ internal object LineFigures {
         if (!found.isOf(ReadTool.NAME)) return emptyList()
 
         return found
-            .own
+            .text
             .lines()
             .drop(n = 1)
             .flatMap { ofLine(it) }

@@ -10,8 +10,8 @@ import app.notekea.core.platform.ComposedPlaces
 import app.notekea.core.platform.composed
 
 /**
- * The sources an answer of the loop is shown with: the passages its searches gave, the notes it read whole and those
- * whose lines came beside one read, only those of the notes the answer names, numbered in the order it names them (a note read whole opens as its source);
+ * The sources an answer of the loop is shown with: the passages its searches gave and the notes it read whole, only
+ * those of the notes the answer names, numbered in the order it names them (a note read whole opens as its source);
  * and the tables it found that it is from ([tablesOf]).
  */
 internal object TurnSources {
@@ -19,14 +19,13 @@ internal object TurnSources {
         answer: String,
         passages: List<AnswerSource>,
         read: List<RelativePath>,
-        isShort: Boolean = false,
-        related: Set<RelativePath> = emptySet()
+        isShort: Boolean = false
     ): List<AnswerSource> {
         if (answer.isBlank()) return emptyList()
 
         val passed = passages.map { it.note }.toSet()
 
-        val whole = (read + related)
+        val whole = read
             .filterNot {
                 it in passed
             }.map {

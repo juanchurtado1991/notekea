@@ -10,7 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The notes on the topic of a note read: those it links or that share a tag with it, when they write a word of the
- * task, each with what is given of it ([TopicLines]). One given this turn is not given again.
+ * task, each with its lines that do ([TopicLines]).
  */
 internal object TopicNotes {
     suspend fun of(
@@ -18,12 +18,12 @@ internal object TopicNotes {
         text: String,
         context: ToolContext,
         cache: NoteTextCache
-    ): Map<RelativePath, String> {
+    ): Map<RelativePath, List<String>> {
         val words = FrameWords.of(context.task.text)
         val isAboutNothing = words.isEmpty() || isBlank(text)
         if (isAboutNothing) return emptyMap()
 
-        val known = context.reads.read.toSet() + context.reads.related + note.file.path
+        val read = context.reads.read.toSet() + note.file.path
 
         val tags = note.allTags.map { it.lowercase() }.toSet()
 
@@ -37,21 +37,19 @@ internal object TopicNotes {
             val isNear = path in linked || other.allTags.any { it.lowercase() in tags }
 
             path.isMarkdown &&
-                path !in known &&
+                path !in read &&
                 isNear
         }
 
         if (near.isEmpty() || near.size > MOST_NEAR) return emptyMap()
 
-        val bodies = cache
+        return cache
             .textsOf(vaultPath = context.vaultPath, notes = near)
-            .mapValues { (_, near) -> near.body }
-
-        return TopicLines
-            .of(bodies, words)
-            .entries
+            .asSequence()
+            .map { (path, near) -> path to TopicLines.of(near.body, words) }
+            .filter { (_, lines) -> lines.isNotEmpty() }
             .take(MOST)
-            .associate { it.toPair() }
+            .toMap()
     }
 
     // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet, or

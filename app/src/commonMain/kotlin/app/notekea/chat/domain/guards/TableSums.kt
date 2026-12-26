@@ -24,7 +24,7 @@ internal object TableSums {
         val table = found
             .asReversed()
             .filter { it.isOf(ReadTool.NAME) && name in it.result.notes }
-            .firstNotNullOfOrNull { tableIn(it.own, row.size) }
+            .firstNotNullOfOrNull { tableIn(it.text, row.size) }
             ?: return null
 
         val (header, all) = table

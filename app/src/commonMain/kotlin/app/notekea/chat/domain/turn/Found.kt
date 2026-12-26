@@ -14,9 +14,6 @@ internal class Found(
 
     val text: String get() = result.forModel
 
-    /** [text] without the lines given of other notes ([ToolResult.beside]). */
-    val own: String get() = result.own
-
     /** Whether it is something the turn looked up, not a line of the loop's own. */
     val isResult: Boolean get() = origin.isResult
 
