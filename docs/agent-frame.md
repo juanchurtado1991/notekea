@@ -80,8 +80,11 @@ line too. Where it is comes from its headings
 when that heading is gone and the line is written once. A line in several places that nothing settled is not changed:
 the model is told each with its headings, which both tools take back as the line, to call again or to ask, unless the
 task means every one. What each stands for is kept with the question (`TurnWork.offered`).
-What is said of a line is matched whole first, then without its marks, then without its dates and Markdown
-(`LinePlace.named`).
+Three readings are kept apart. **A choice:** the person's answer is a line only when it is one of the lines the question
+offered, as the note writes it (`TaskFramer.linesAsked`); an answer in free words ("Milk", to "To what?") never is.
+**A copy:** the model's, of a line it was shown, is matched whole first, then without its marks, then without its dates
+and Markdown, with or without its headings; several alike are none (`LinePlace.copied`). **Words:** those that only hold
+some of a line's are `TaskMatch.closest`'s, and never read a line already meant.
 
 ## 5. The question (`TurnEnd.askedOf`)
 
