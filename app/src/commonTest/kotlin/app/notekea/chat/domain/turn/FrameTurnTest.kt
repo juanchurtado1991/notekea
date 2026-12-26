@@ -54,12 +54,12 @@ class FrameTurnTest {
     )
 
     // The model's first call is [first]; once the loop has told it anything, its next one is [then].
-    private fun script(first: String, then: String) {
+    private fun script(first: String, then: String, work: String = "ask") {
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of(work)
                 asked.startsWith(LOOP_PROMPT) && "(Not" in messages.last().text -> then
                 asked.startsWith(LOOP_PROMPT) -> first
                 else -> "The total is 900."
@@ -298,10 +298,10 @@ class FrameTurnTest {
     // "The second" names neither: asked again in the same words, the person could only click.
     @Test
     fun `a choice answered in words is not asked again, and the model reads what was offered`() = runTest {
-        script(ANSWER, ANSWER)
+        script(ANSWER, ANSWER, "organize")
 
         val options = listOf("Home/Budget", "Work/Budget")
-        val asked = TurnTask("what is the total of the budget?").answered("Which one?", "the second", options)
+        val asked = TurnTask("tag the budget").answered("Which one?", "the second", options)
         val end = run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last()
 
         val system = engine.generated
@@ -310,21 +310,21 @@ class FrameTurnTest {
             .text
 
         assertEquals(
-            listOf(true, true),
-            listOf(end is AgentStep.Finished, "in this order: Home/Budget; Work/Budget" in system)
+            listOf(false, true),
+            listOf(end is AgentStep.Asked, "in this order: Home/Budget; Work/Budget" in system)
         )
     }
 
     @Test
     fun `a choice answered in words is not asked again by the model either`() = runTest {
-        script(ASK, ANSWER)
+        script(ASK, ANSWER, "organize")
 
         val options = listOf("Home/Budget", "Work/Budget")
-        val asked = TurnTask("what is the total of the budget?").answered("Which one?", "the second", options)
+        val asked = TurnTask("tag the budget").answered("Which one?", "the second", options)
 
         assertEquals(
-            true,
-            run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last() is AgentStep.Finished
+            false,
+            run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last() is AgentStep.Asked
         )
     }
 
