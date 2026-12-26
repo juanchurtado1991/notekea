@@ -25,9 +25,8 @@ internal object OfferedTools {
             isPageless
     }
 
-    /** What [next], the tools the next call may be, leaves once the turn must end: only those that change or end. */
-    fun leftOf(state: TurnState, next: ToolRegistry = state.tools): ToolRegistry =
-        if (state.mustEnd) next.ending() else next
+    /** The tools the next call may be: once the turn must end, only those that change or end. */
+    fun leftOf(state: TurnState): ToolRegistry = if (state.mustEnd) state.tools.ending() else state.tools
 
     fun of(state: TurnState, isEnding: Boolean): ToolRegistry {
         // The web's work with no page to read starts by searching: its first call is offered the search alone, so
