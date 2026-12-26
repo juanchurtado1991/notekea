@@ -117,20 +117,35 @@ object LineEdit {
     }
 
     /**
-     * [text] with the open task [task] ticked; null when none is where it is looked for, or several that differ. Of
-     * those that read the same the first, once [section] says where: with none, it was the only one of the note.
+     * [text] with the open task [task] ticked; null when none is where it is looked for, or several that differ. One
+     * written so and done since is the one meant, never another that reads like it. Of those that read the same the
+     * first, once [section] says where: with none, it was the only one of the note.
      */
     fun done(text: String, task: String, section: String? = null): String? = edited(text, ::ticked) { body ->
-        val open = openIn(body, task, section)
+        val open = if (writtenIn(body, task, section).isEmpty()) {
+            openIn(body, task, section)
+        } else {
+            openWrittenIn(body, task, section)
+        }
+
         val isOne = open.size == 1 || (section != null && open.distinctBy { textOf(it.value) }.size == 1)
         open.firstOrNull()?.takeIf { isOne }
     }
 
-    /** The open ones of the tasks of [body] that [task] means ([TaskMatch.closest]) where it may be ([LinePlace]). */
-    fun openIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> {
+    /** The open tasks of [body] the words [task] mean ([TaskMatch.openOf]) where it may be ([LinePlace]). */
+    fun openIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> =
+        TaskMatch.openOf(tasksIn(body, task, section), task, true, { isOpen(it.value) }) { textOf(it.value) }
+
+    /** The open tasks of [body] that are [task] itself, a line found already, where it may be ([LinePlace]). */
+    fun openWrittenIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> =
+        writtenIn(body, task, section).filter { isOpen(it.value) }
+
+    private fun writtenIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> =
+        tasksIn(body, task, section).filter { textOf(it.value) == task.trim() }
+
+    private fun tasksIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> {
         val fenced = NoteEntries.fencedIn(body)
-        val tasks = LinePlace.under(body, task, section).filter { boxOf(it.value).isNotEmpty() && !fenced[it.index] }
-        return TaskMatch.closest(tasks, task, true) { textOf(it.value) }.filter { isOpen(it.value) }
+        return LinePlace.under(body, task, section).filter { boxOf(it.value).isNotEmpty() && !fenced[it.index] }
     }
 
     /** [line] with its open task box ticked. */

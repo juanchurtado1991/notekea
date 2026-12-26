@@ -28,19 +28,16 @@ internal object LinePlace {
     }
 
     /**
-     * The [items] that [said] names, by what each [nameOf] writes: those written so, else those written so but for
-     * their marks and box, else those that say the same but for their dates and Markdown. One that says it as written
-     * is never taken for another that says it nearly.
+     * Those of [items], lines the model was shown, that its [copy] of one is, with or without the headings it is under:
+     * written so, else so but for the marks and box, else but for the dates and Markdown too. One written so is never
+     * taken for another nearly so, and several alike are all told. Never for the person's words: "Milk" may be no line.
      */
-    fun <T> named(items: List<T>, said: String, nameOf: (T) -> String): List<T> = READINGS
-        .map { read -> items.filter { read(said).isNotEmpty() && read(nameOf(it)) == read(said) } }
-        .firstOrNull { it.isNotEmpty() }
+    fun <T> copied(items: List<T>, copy: String, entryOf: (T) -> FrameEntry): List<T> = READINGS
+        .map { read ->
+            val said = read(copy)
+            items.filter { said.isNotEmpty() && (read(entryOf(it).line) == said || read(entryOf(it).label) == said) }
+        }.firstOrNull { it.isNotEmpty() }
         .orEmpty()
-
-    /** The one of [items], lines offered to choose, that [said] is: with its headings, or alone when one reads so. */
-    fun <T> chosen(items: List<T>, said: String, entryOf: (T) -> FrameEntry): T? =
-        named(items, said) { entryOf(it).label }.singleOrNull()
-            ?: named(items, said) { entryOf(it).line }.singleOrNull()
 
     /** [entry] where [body] writes it now; null when it is gone. */
     fun now(body: List<String>, entry: FrameEntry): FrameEntry? {
