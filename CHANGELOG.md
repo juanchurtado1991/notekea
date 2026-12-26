@@ -120,7 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The chat finds the topic of its guide for a "how do I" asked in any language, and says it does not know what the guide
   does not cover instead of saying that Notekea cannot do it.
-- The chat's search shows the plurals and other forms of a word in 36 languages ("libro" and "libri"), apart from the
+- The chat's search shows the plurals and other forms of a word in many languages ("libro" and "libri"), apart from the
   notes that write it as you asked, so a word that only looks like it is not taken for the same.
 - The country of a web search is understood in any language, by its name or a city of it.
 - The chat is given all you asked it to remember, not only the lines that share a word with your request. When the

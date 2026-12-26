@@ -57,11 +57,24 @@ object TextFolder {
             .filter { it.length >= minLength }
             .toList()
 
-    /** The runs of letters and digits of [text], lowercase, with their accents: a language tells an ending by them. */
-    fun writtenWords(text: String): List<String> = WORD
-        .findAll(input = text.composed().lowercase())
-        .map { it.value }
-        .toList()
+    /**
+     * The runs of letters and digits of [text], lowercase, with their accents: a language tells an ending by them. Read
+     * letter by letter, as a search does it to every note and [WORD] takes several times longer.
+     */
+    fun writtenWords(text: String): List<String> = buildList {
+        val lowered = text.composed().lowercase()
+        var start = 0
+
+        lowered.forEachIndexed { index, char ->
+            // A letter of a rare script is two characters, each half of it.
+            if (!char.isLetterOrDigit() && !char.isSurrogate()) {
+                if (index > start) add(lowered.substring(start, index))
+                start = index + 1
+            }
+        }
+
+        if (start < lowered.length) add(lowered.substring(start))
+    }
 
     /**
      * The words of [said] of [minLength] letters or more that [text] does not write, in any case. Each is looked for

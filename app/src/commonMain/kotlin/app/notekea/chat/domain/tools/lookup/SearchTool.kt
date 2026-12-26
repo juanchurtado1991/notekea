@@ -76,7 +76,12 @@ class SearchTool(
             .textsOf(context.vaultPath, context.lookedNotes)
             .mapValues { (_, text) -> text.body }
 
-        val written = texts.filterValues { TextFolder.missingIn(it, said).isEmpty() }
+        // Looked for as letters first: few notes hold them, and only those are split into words.
+        val written = texts.filterValues { text ->
+            val folded = TextFolder.fold(text)
+            words.all { it in folded } && TextFolder.missingIn(text, said).isEmpty()
+        }
+
         val names = written.keys.map { it.bare() }.sorted()
 
         val every = names.takeIf { it.isNotEmpty() }?.let {
