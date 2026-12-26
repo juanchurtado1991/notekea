@@ -20,6 +20,7 @@ import app.notekea.shell.domain.GetNoteCoverUseCase
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceEffect
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -261,6 +262,25 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
         viewModel.onIntent(WorkspaceIntent.OnSidePanelResize(360))
         advanceUntilIdle()
         assertEquals(360, preferences.sidePanel.widthDp)
+    }
+
+    // The Auto-Test's 1.9-06, now and then: a panel hidden right before closing was back in the next run.
+    @Test
+    fun `closing waits for the panel and the tabs to be saved`() = runTest(testDispatcher) {
+        val viewModel = started()
+        val closed = CompletableDeferred<Unit>()
+        preferences.sidePanelSaveMillis += SLOW_SAVE_MILLIS
+        workspaces.writeMillis += SLOW_SAVE_MILLIS
+
+        viewModel.onIntent(WorkspaceIntent.OnSidePanelToggle)
+        viewModel.onIntent(WorkspaceIntent.OnOpen(AREPAS))
+        viewModel.onIntent(WorkspaceIntent.OnFlushRequest(closed))
+        closed.await()
+
+        assertEquals(
+            false to viewModel.state.value.workspace,
+            preferences.sidePanel.isVisible to workspaces.workspaces[VAULT]
+        )
     }
 
     @Test

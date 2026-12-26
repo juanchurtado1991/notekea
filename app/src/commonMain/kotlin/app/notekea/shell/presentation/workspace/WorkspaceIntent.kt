@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.IntSize
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.presentation.FeedIntent
+import kotlinx.coroutines.CompletableDeferred
 
 sealed interface WorkspaceIntent {
     sealed interface SidePanel : WorkspaceIntent
@@ -84,6 +85,9 @@ sealed interface WorkspaceIntent {
     data class OnCardHidden(val path: RelativePath) :
         WorkspaceIntent,
         FeedIntent
+
+    /** The vault or the window closes: [done] completes once the side panel and the tabs are saved as they are. */
+    data class OnFlushRequest(val done: CompletableDeferred<Unit>) : WorkspaceIntent
 
     /** `Mod+Shift+\`, the toolbar's Outline or the panel's hide button. */
     data object OnSidePanelToggle : SidePanel

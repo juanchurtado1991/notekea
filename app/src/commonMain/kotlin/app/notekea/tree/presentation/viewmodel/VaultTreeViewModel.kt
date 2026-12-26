@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.TimeSource
 
 /**
@@ -83,6 +85,9 @@ class VaultTreeViewModel(
     // Whether the vault's files are known from the disk, not only remembered, or will not be: its scan failed.
     private val isScanned = MutableStateFlow(false)
 
+    private val savingPreferences = Mutex()
+    private var arePreferencesRestored = false
+
     private val renaming = TreeRenaming(
         host,
         vaultPath,
@@ -98,6 +103,7 @@ class VaultTreeViewModel(
             try {
                 val preferences = treePreferencesStore.read(vaultPath)
                 updateTree { it.copy(preferences = preferences) }
+                arePreferencesRestored = true
                 launchGuarded(::showUnexpectedError) { savePreferences() }
                 dailyNotes.loadSettings()
                 templates.loadSettings()
@@ -149,7 +155,10 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnFlushRequest -> {
-                renaming.afterLinks { intent.done.complete(Unit) }
+                launchGuarded(::showUnexpectedError) {
+                    writePreferences()
+                    renaming.awaitLinks()
+                }.invokeOnCompletion { intent.done.complete(Unit) }
             }
 
             is VaultTreeIntent.OnDeleteRequest -> {
@@ -500,11 +509,16 @@ class VaultTreeViewModel(
         reduce { it.copy(isLoading = false, hasUnexpectedError = true) }
     }
 
-    /** Saves the preferences as they change after the restored ones, one write at a time, so the last one stays. */
+    /** Saves the preferences as they change after the restored ones. */
     private suspend fun savePreferences() {
-        state.map { it.preferences }.distinctUntilChanged().drop(1).collect { preferences ->
-            launchGuarded(::showUnexpectedError) { treePreferencesStore.write(vaultPath, preferences) }.join()
+        state.map { it.preferences }.distinctUntilChanged().drop(1).collect {
+            launchGuarded(::showUnexpectedError) { writePreferences() }.join()
         }
+    }
+
+    /** One write at a time, each of the latest preferences; none before the stored ones are back, or it loses them. */
+    private suspend fun writePreferences() = savingPreferences.withLock {
+        if (arePreferencesRestored) treePreferencesStore.write(vaultPath, state.value.preferences)
     }
 
     /** Applies [transform], and flattens the rows again if their tree, open folders or sort changed. */
