@@ -169,6 +169,35 @@ class LineEditTest {
         )
     }
 
+    // The review of 2026-12-25: with one copy left, the heading was ignored and the other day's line changed.
+    @Test
+    fun `a line gone from under its heading is not changed under another, nor one of two that nothing tells apart`() {
+        val left = "- Leite\n# Segunda\n- Pão\n# Sexta\n- Ovos"
+
+        assertEquals(
+            List(5) { null },
+            listOf(
+                LineEdit.changed(left, "- Pão", "Pão integral", "Sexta"),
+                LineEdit.removed(left, "- Pão", ""),
+                LineEdit.done("# Segunda\n- [ ] Pão\n# Sexta\n- [x] Pão", "Pão", "Sexta"),
+                LineEdit.changed("# Segunda\n- Pão\n# Sexta\n- Pão", "- Pão", "Pão integral"),
+                LineEdit.done("- [ ] Pão\n- [ ] Pão", "Pão")
+            )
+        )
+    }
+
+    @Test
+    fun `above the first heading is a place, and a heading renamed leaves the line written once`() {
+        assertEquals(
+            listOf("# A\n- Milk", "# Shops\n- Oat milk", null),
+            listOf(
+                LineEdit.removed("- Milk\n# A\n- Milk", "- Milk", ""),
+                LineEdit.changed("# Shops\n- Milk", "- Milk", "Oat milk", "Shop"),
+                LineEdit.changed("# Shops\n- Milk\n# B\n- Milk", "- Milk", "Oat milk", "Shop")
+            )
+        )
+    }
+
     @Test
     fun `a line written since with other marks is taken out, never one of two nor one ticked since`() {
         val texts = listOf("# A\n- Milk\n- Milk chocolate", "- Milk\n\n* Milk", "- [x] Milk")
