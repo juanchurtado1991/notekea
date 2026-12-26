@@ -614,6 +614,27 @@ class ChangeLineToolTest {
         assertEquals(listOf(0, 0), listOf(settled, free).map { it.work.changes.size })
     }
 
+    // The fifth review, 2026-12-26: the one done hid the one still to do, told apart by its date.
+    @Test
+    fun `a task still to do is ticked though one done reads the same, unless the done one is meant`() = runTest {
+        val texts = listOf("Call mom 📅 2026-12-21", "Call mom", "Call mom 📅 2026-12-28")
+        val tasks = texts.mapIndexed { at, text -> NoteTask(at, 0, text, at < 2) }
+        store.texts[day] = "# Home\n- [x] ${texts[0]}\n- [x] ${texts[1]}\n- [ ] ${texts[2]}\n"
+
+        val free = contextOf(tasks = tasks)
+        val byDate = contextOf(tasks = tasks)
+        val settled = contextOf("- [x] Call mom", "Home", tasks = tasks)
+
+        ticked(free, "Call mom")
+        ticked(byDate, texts[0])
+        ticked(settled, "Call mom")
+
+        assertEquals(
+            listOf(listOf(texts[2]), emptyList(), emptyList()),
+            listOf(free, byDate, settled).map { context -> context.work.changes.map { it[ActionField.TEXT] } }
+        )
+    }
+
     @Test
     fun `another line only an earlier message names is not changed for the newest`() = runTest {
         store.texts[day] = "# Friday\n- Gym 30\n- Interview total 900\n"
