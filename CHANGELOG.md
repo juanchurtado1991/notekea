@@ -455,6 +455,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   act outside the app.
 - A row the chat adds after the table that ends a note joins the table instead of starting a broken one
   after a blank line.
+- The Auto-Test tells that the chat answered in Spanish by the language of the reply alone: two cases looked for words
+  that were in the question itself, so they always passed.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Anota esto: el dentista me dijo que vuelva en marzo" makes a note of it; it was kept in the chat's memory
