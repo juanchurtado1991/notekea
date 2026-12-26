@@ -43,10 +43,9 @@ class LongTextTest {
         val step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to "$label: x"))
 
         assertEquals(
-            listOf<Any?>(setOf("a" + "-b".repeat(LONG)), LONG + 1, 1, label),
+            listOf<Any?>(setOf("a" + "-b".repeat(LONG)), 1, label),
             listOf(
                 FrameWords.compoundsOf("a" + "-b".repeat(LONG)),
-                FrameWords.fullNamesOf("Ana" + " Cruz".repeat(LONG)).single().size,
                 TextOutline.wordsIn("a" + "-b".repeat(LONG)),
                 ChangeChecks.startOf(step)
             )

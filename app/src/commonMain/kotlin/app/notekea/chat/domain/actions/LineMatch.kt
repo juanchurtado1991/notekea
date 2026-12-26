@@ -7,14 +7,15 @@ import app.notekea.core.domain.markdown.TableRow
 /**
  * The line of a note a change's words mean: the one written so, else found as [TaskMatch] finds a task, each line
  * without its marks ([LineEdit]) and Markdown; a task box written says which of lines told apart by theirs. Lines alike
- * that differ, in their marks too, are [Several], never the first of them; identical lines are the first, as changing
- * either reads the same.
+ * that differ, in their marks too, are [Several], never the first of them; identical lines are [One] with its copies,
+ * which are other places of the note: no change is made to one of them unless its place is said.
  */
 sealed interface LineMatch {
-    /** The line at index [at] of the lines looked in, as the note writes it. */
+    /** The line at index [at] of the lines looked in, as the note writes it, the first of its [copies]. */
     data class One(
         val at: Int,
-        val line: String
+        val line: String,
+        val copies: Int = 1
     ) : LineMatch
 
     data class Several(val lines: List<String>) : LineMatch
@@ -34,8 +35,8 @@ sealed interface LineMatch {
                 line.isNotBlank() && !isFrame(line)
             }
 
-            val written = changeable.firstOrNull { (_, line) -> line.trim() == wanted.trim() }
-            if (written != null) return One(written.index, written.value)
+            val written = changeable.filter { (_, line) -> line.trim() == wanted.trim() }
+            if (written.isNotEmpty()) return One(written.first().index, written.first().value, written.size)
 
             val tier = TaskMatch.closest(
                 changeable,
@@ -61,7 +62,7 @@ sealed interface LineMatch {
             return when {
                 first == null -> None
                 texts.size > 1 -> Several(texts)
-                else -> One(first.index, first.value)
+                else -> One(first.index, first.value, boxed.size)
             }
         }
     }
