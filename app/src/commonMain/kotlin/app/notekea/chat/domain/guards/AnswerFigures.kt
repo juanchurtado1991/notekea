@@ -8,7 +8,6 @@ import app.notekea.chat.domain.tools.app.DaysTool
 import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.work.Told
-import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.figures.FigureValues
 
@@ -89,13 +88,14 @@ internal object AnswerFigures {
     fun isWorked(state: TurnState): Boolean = workedOutOf(state).isNotEmpty()
 
     // The figures of [text] that nothing found, nor the task, the memory or today, writes. The loop's own lines back
-    // none: a hold saying "the text added says 2950, 360" would back the same wrong total called again.
+    // none: a hold saying "the text added says 2950, 360" would back the same wrong total called again. Nor do the
+    // lines given of a note not read: they are another note's, and not all of it.
     private fun unbackedOf(text: String, state: TurnState): List<String> {
         // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
         val said = state.memory.map { it.text } + state.context.today
         val results = state.found.filter { it.isResult }
 
-        val backed = (Found.textsOf(results) + state.task.text + said).flatMap { FigureValues.allIn(it) } +
+        val backed = (results.map { it.own } + state.task.text + said).flatMap { FigureValues.allIn(it) } +
             results.flatMap { LineFigures.workedOut(it) }
 
         // What was worked out may be said rounded, and a share as a percentage: 0.6667 as "67 %".
