@@ -92,40 +92,49 @@ object LineEdit {
      * like [old] where it is looked for ([LinePlace]: under [section], when said), or several do. Other lines and their
      * endings stay as they were.
      */
-    fun changed(text: String, old: String, new: String, section: String? = null): String? =
-        edited(
-            text,
-            old,
-            { line -> written(line, new) },
-            { there ->
-                val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
-                match?.takeIf { it.copies == 1 }?.let { there[it.at] }
-            },
-            section
-        )
+    fun changed(text: String, old: String, new: String, section: String? = null): String? = edited(
+        text,
+        old,
+        { line -> written(line, new) },
+        { there ->
+            val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
+            match?.takeIf { it.copies == 1 }?.let { there[it.at] }
+        },
+        section
+    )
 
     /**
      * [text] without the line [old], as written or else with other marks ("- Milk" for "Milk"), its task box the same;
      * null when it is missing where it is looked for, or there more than once. A line that only holds it ("Milk
      * chocolate") is never taken out.
      */
-    fun removed(text: String, old: String, section: String? = null): String? =
-        edited(
-            text,
-            old,
-            { null },
-            { there ->
-                there
-                    .filter { it.value.trim() == old.trim() }
-                    .ifEmpty { there.filter { isSameText(it.value, old) } }
-                    .singleOrNull()
-            },
-            section
-        )
+    fun removed(text: String, old: String, section: String? = null): String? = edited(
+        text,
+        old,
+        { null },
+        { there ->
+            there
+                .filter { it.value.trim() == old.trim() }
+                .ifEmpty { there.filter { isSameText(it.value, old) } }
+                .singleOrNull()
+        },
+        section
+    )
 
-    /** [text] with the open task [task] ticked; null when none reads like it where it is looked for, or several do. */
-    fun done(text: String, task: String, section: String? = null): String? =
-        edited(text, task, ::ticked, { there -> openIn(there, task).singleOrNull() }, section)
+    /**
+     * [text] with the open task [task] ticked, the first of those that read the same; null when none is where it is
+     * looked for, or several that differ.
+     */
+    fun done(text: String, task: String, section: String? = null): String? = edited(
+        text,
+        task,
+        ::ticked,
+        { there ->
+            val open = openIn(there, task)
+            open.firstOrNull()?.takeIf { first -> open.all { LinePlace.isSame(it.value, first.value) } }
+        },
+        section
+    )
 
     /** The open tasks of [there], lines with their places, that read like [task]: those written so, else closest. */
     fun openIn(there: List<IndexedValue<String>>, task: String): List<IndexedValue<String>> {

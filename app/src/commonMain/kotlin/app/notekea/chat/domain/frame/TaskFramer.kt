@@ -227,7 +227,8 @@ class TaskFramer(
 
         // The model picks among the one of before and those the newest message may name; else, by what was typed, among
         // the lines asked about, in their order ("the second one"); else those that write only some of the words.
-        val options = task.newest.typedReply?.options.orEmpty()
+        val typed = task.newest.typedReply
+        val options = typed?.options.orEmpty()
         val asked = options.mapNotNull { labelled(it, note) }
 
         val among = when {
