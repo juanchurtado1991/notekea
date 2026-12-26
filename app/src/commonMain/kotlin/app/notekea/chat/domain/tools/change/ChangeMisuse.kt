@@ -47,7 +47,7 @@ internal object ChangeMisuse {
     fun folderUnnamed(task: TurnTask, step: PlannedStep): Refusal? {
         val name = step[ActionField.FOLDER] ?: return null
         if (isWritten(name, task.words)) return null
-        return Refusal("The task does not name the folder. Ask the person for its name with ask_user.", isAsking = true)
+        return Refusal("The task does not name the folder. Ask the person for its name with ask_user.")
     }
 
     /** make_cards with nothing to make them from, or of a folder the task does not name. */
