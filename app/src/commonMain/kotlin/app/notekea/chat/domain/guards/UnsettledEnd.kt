@@ -34,7 +34,8 @@ internal object UnsettledEnd {
         }
 
         // The line the person chose is the thing, in whichever note: what else is changed is beside it.
-        val chosen = state.task.newest.choices.mapNotNull { it.chosen?.entry }
+        val chosen = state.task.newest.choices
+            .mapNotNull { it.chosen?.entry }
 
         val doubt = lines.firstNotNullOfOrNull { one ->
             val (on, line) = one
