@@ -195,14 +195,13 @@ class TaskFramerTest {
     }
 
     @Test
-    fun `the entries of an item the thing's words name are the person's to choose, or one the model picks`() = runTest {
+    fun `the entries of an item the thing's words name are the person's to choose, with no call for it`() = runTest {
         suspend fun named(thing: String) = frameOf(
             "move $thing to 11:00",
             listOf(dentist),
             mapOf(
                 FramePrompts.COUNT to """{"count":"one","words":"$thing","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.ENTRY to """{"pick":"E2"}"""
+                FramePrompts.PICK to """{"pick":"N1"}"""
             )
         )
 
@@ -216,7 +215,7 @@ class TaskFramerTest {
         )
 
         assertEquals(
-            setOf(FramePrompts.COUNT, FramePrompts.PICK, FramePrompts.ENTRY),
+            setOf(FramePrompts.COUNT, FramePrompts.PICK),
             engine.generated.map { it.first().text }.toSet()
         )
     }
@@ -449,10 +448,7 @@ class TaskFramerTest {
     // so the turn is not held to it; a note the task's words name is no guess.
     @Test
     fun `a picked note is a guess through its entries, a named one is not`() = runTest {
-        val replies = mapOf(
-            FramePrompts.PICK to """{"pick":"N1"}""",
-            FramePrompts.ENTRY to """{"pick":"E2"}"""
-        )
+        val replies = mapOf(FramePrompts.PICK to """{"pick":"N1"}""")
 
         val picked = frameOf(
             "move the filling to 11:00",
@@ -535,6 +531,31 @@ class TaskFramerTest {
             assertEquals(
                 listOf(listOf(home.path, work.path), null, shown.last().path, true),
                 listOf(budget?.openNotes, budget?.meant, trips?.meant, trips?.isGuessed)
+            )
+        }
+
+    // The first measurement, 2026-12-26: a grade of one pupil was asked between four gradebooks, one alone with her.
+    @Test
+    fun `of the notes open for a line, the one that alone writes its name is meant if the model takes it`() =
+        runTest {
+            val books = listOf(
+                candidate("Notas/Curso 1 notas.md", listOf("| Marta Ruiz | 58 |", "| Leo Gil | 71 |")),
+                candidate("Notas/Curso 3 notas.md", listOf("| Lena Ortiz | 66 |", "| Leo Sanz | 80 |"))
+            )
+
+            suspend fun framed(name: String, picked: String, isChange: Boolean = true) = frameOf(
+                "$name tiene un 76, ponlo en las notas",
+                books,
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"las notas","thing":"item"}""",
+                    FramePrompts.PICK to """{"pick":"$picked"}"""
+                ),
+                isChange
+            )?.meant
+
+            assertEquals(
+                listOf(books[1].path, null, null, null),
+                listOf(framed("Lena", "N2"), framed("Lena", "N1"), framed("Leo", "N2"), framed("Lena", "N2", false))
             )
         }
 

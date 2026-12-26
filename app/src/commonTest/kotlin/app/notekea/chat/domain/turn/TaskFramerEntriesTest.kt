@@ -65,8 +65,7 @@ class TaskFramerEntriesTest {
             listOf(appointments),
             mapOf(
                 FramePrompts.COUNT to """{"count":"one","words":"the GP appointment","which":"","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.ENTRY to """{"pick":"E1"}"""
+                FramePrompts.PICK to """{"pick":"N1"}"""
             )
         )
 
@@ -103,7 +102,7 @@ class TaskFramerEntriesTest {
     // The 12B's blind pool, seed 11, 2026-11-29: once the unmarked records were all left open, "move my call with
     // Tom Okafor" and "the Okafor invoice from 2026-10-20" were asked, though the task names the one.
     @Test
-    fun `the dated records that write the words and the date of the thing stay open, or the one is meant`() = runTest {
+    fun `a dated record changed is asked about with those the words and the date fit too`() = runTest {
         val calls = candidate(
             "Work/Calls.md",
             listOf(
@@ -113,30 +112,29 @@ class TaskFramerEntriesTest {
             )
         )
 
-        suspend fun open(thing: String): List<FrameEntry>? {
+        suspend fun asked(thing: String): List<FrameEntry>? {
             val frame = frameOf(
                 "move $thing to 16:00",
                 listOf(calls),
                 mapOf(
                     FramePrompts.COUNT to """{"count":"one","words":"$thing","which":"","thing":"item"}""",
-                    FramePrompts.PICK to """{"pick":"N1"}""",
-                    FramePrompts.ENTRY to """{"pick":"E1"}"""
+                    FramePrompts.PICK to """{"pick":"N1"}"""
                 )
             )
 
-            return frame?.openEntries?.ifEmpty { listOfNotNull(frame.entry) }
+            return frame?.doubting(calls.entries.first(), null)?.openEntries
         }
 
         assertEquals(
             listOf(
                 calls.entries.take(2),
-                calls.entries.take(1),
+                null,
                 calls.entries
             ),
             listOf(
-                open("my call with Tom Okafor"),
-                open("my call about the Okafor invoice from 2026-10-20"),
-                open("the call")
+                asked("my call with Tom Okafor"),
+                asked("my call about the Okafor invoice from 2026-10-20"),
+                asked("the call")
             )
         )
     }
