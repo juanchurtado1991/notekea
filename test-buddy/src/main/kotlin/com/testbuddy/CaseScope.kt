@@ -228,15 +228,18 @@ public class CaseScope internal constructor(
 
         val target = drawing(text, substring)
 
-        fun isMade() = ui.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()
+        val isMade = ui.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()
 
-        // The list may still be loading what it holds. Looked for again after the lists: going through a long one can
-        // take a slow machine all the time there is, and what loaded meanwhile was missed.
-        waitFor("expected a list holding \"$text\", none had it") {
-            isMade() || scrollLists(target) || isMade()
+        if (isMade) {
+            ui.onAllNodes(target).onFirst().performScrollTo()
+            return
         }
 
-        ui.onAllNodes(target).onFirst().performScrollTo()
+        if (!scrollLists(target)) {
+            throw CaseFailure("expected a list holding \"$text\", none had it")
+        }
+
+        awaitText(text, substring)
     }
 
     /** Waits until something shows [text] (or contains it, with [substring]). */
