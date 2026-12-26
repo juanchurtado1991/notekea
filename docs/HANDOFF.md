@@ -139,8 +139,8 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 - Cases 1.4-03 and 1.9-06 close Notekea right after a change, and the app did not wait for the sort, the side panel nor
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
-**2026-12-25, `refactor/chat-asks-on-main` (one pull request), the third of the developer's goal of taking what is
-**2026-12-25, `refactor/chat-asks-reviewed` (one pull request), the third of the developer's goal of taking what is
+
+**2026-12-25, `refactor/chat-asks-which-5` (one pull request), the third of the developer's goal of taking what is
 fragile out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the
 request's words fit. One that writes all that was said, the open note or the one the memory names is used; several are
 shown, each with its button: a note is asked about before any step, a line at the turn's end. When the only thing for
@@ -172,6 +172,9 @@ What to know to go on:
   change; an entry was written again in the heading above it, which nobody was asked about; a line of the day or the
   name said was asked about beside one that shares only a common word; and a line changed in another note than the one
   the frame took was not looked at.
+- On the tasks that had changed, `8f8cfead8` ties with main: 43 of 43 and 23 of 23, where `e0dd358bf` had 38 and 16. **The
+  whole pool with it is being measured**; what a review found after it (below, tasks done, answers in words, new values)
+  is not in that measurement.
 - What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
   write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with" may tell a line, and a long one among the words for the thing
   ("para") always counts. A new value that is a word of a line ("to 10:00",
@@ -181,13 +184,19 @@ What to know to go on:
 - A line changed in a note the frame does not mean is told from the lines of that note, when the request is of one line
   (`TaskFrame.isOfLine`). A second change the request asks for in another note, whose line writes none of its words, is
   asked about too.
-- A choice answered in one's own words is not asked again, wherever its lines are: the model works with the answer.
+- A line that was among the options of a question answered in one's own words is not asked about again for that request,
+  wherever it is and whatever was asked since: the model works with the answer. Another line in doubt is still asked
+  about.
+- A task marked done is looked at among those still to do alone: a copy of it done already is no other task.
 - A new value tells a line only when that line writes it already, before the change; the entries of a thing to add are
   not looked at.
 - An entry written again in a line that is none, a heading or a paragraph, is a change of that entry
-  (`AskedLine.copiedIn`): known by a long word or a name the change adds there that the entry writes, of the thing or not
-  said in the request. An entry of short words alone ("tea 9:00") is not known so. A heading put in other words, one of
-  them an open entry's and not the request's, asks with no need.
+  (`AskedLine.copiedIn`): known by a long word or a name of the thing that the change adds there and the entry writes.
+  One that writes none of them ("tea 9:00", or "9:00 Carla" for "the appointment") is not known so.
+- The day, the names and the codes of the thing say which line, and its other words what kind. In German every noun has
+  a capital, so each counts as a name there, and it errs towards asking. And they can let through the wrong line when
+  the model changes it: "move the december payment to the gardener", changed on the plumber's of december, is not
+  asked about when the gardener's is of another month.
 - An ordinary word of the request that one line alone happens to write tells it: "Mark the invoice as paid" and
   "- Mark's invoice 40". The model has to have chosen that line too, and it is no longer told so: the first word of a
   sentence is not read as a name, so "Ana paid hers" does not name Ana's line either, which is then asked about.

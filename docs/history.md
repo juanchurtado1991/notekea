@@ -284,6 +284,7 @@ Markdown was read, and shortcuts lost while a note was opening, as the tests gav
 was in the app: closing did not wait for the sort, the side panel nor the tabs to be saved. The review of the fix found
 three faults in it: a settings file that cannot be written left a rename's links half done, a tab renamed by the close
 was saved under its old name, and a click on a text about to change could act on another task or link.
+
 ### The chat asks which 2026-12-23 to 2026-12-25
 
 `refactor/chat-asks-reviewed`, part of the developer's goal of taking what is fragile out of the chat. In doubt the chat
@@ -355,6 +356,9 @@ A second seed gave 379 of 435 against 386, by the same cause and two more. "My v
 asked about with a line that writes only the lease: the day, a name or a code says which one, and a common word only
 what kind. And a line changed in another note than the frame's was not looked at, though that note had two like it: the
 doubt is of the note the line is in.
+Another reader found a task ticked that was read as its copy done already, and asked about after every click; a line
+answered about in words asked about again when the next question was another; and a new date taken for the entry of
+that date, copied. Each was mended in the same rule.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
