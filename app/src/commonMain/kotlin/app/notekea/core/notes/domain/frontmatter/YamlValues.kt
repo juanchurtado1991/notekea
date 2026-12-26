@@ -20,8 +20,8 @@ internal object YamlValues {
     private const val QUOTES = "'\""
     private const val SPECIAL_STARTS = "-?:,[]{}#&*!|>'\"%@`"
     private val SPECIAL_PARTS = listOf(": ", " #")
-    private val BOOLEANS = setOf("true", "false", "yes", "no", "on", "off")
-    private val TYPED_WORDS = BOOLEANS + setOf("null", "~")
+    private val BOOLEANS = setOf(TRUE, FALSE)
+    private val TYPED_WORDS = BOOLEANS + setOf("yes", "no", "on", "off", "null", "~")
     val BLOCK_SCALARS = setOf("|", ">", "|-", ">-", "|+", ">+")
     val LIST_KEYS = setOf("tags", "aliases", "cssclasses", "tag", "alias")
     val NUMBER = Regex("-?\\d+(\\.\\d+)?")
@@ -31,7 +31,10 @@ internal object YamlValues {
         "${CalendarDate.ISO_PATTERN}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
     )
 
-    /** Whether YAML reads [text] as a yes or no, or as a day with its time or none: a value that is no word. */
+    /**
+     * Whether [text] is true or false, or a day with its time or none: a value that is no word. "No" is one, which may
+     * say that there is none.
+     */
     fun isBooleanOrMoment(text: String): Boolean = text.lowercase() in BOOLEANS || DATE_LIKE.matches(text)
 
     fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)
