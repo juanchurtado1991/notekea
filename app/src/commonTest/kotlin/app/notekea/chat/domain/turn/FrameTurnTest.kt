@@ -35,7 +35,7 @@ import kotlin.test.assertEquals
 
 /**
  * The loop held to its frame, whatever the task's words: an open frame is asked at once, a settled one is not, and a
- * task about several is answered only once each note is read; no word list decides.
+ * question that fits several notes is answered only once each is read; no word list decides.
  */
 class FrameTurnTest {
     private val engine = FakeLlmEngine()
@@ -53,11 +53,12 @@ class FrameTurnTest {
     )
 
     // The model's first call is [first]; once the loop has told it anything, its next one is [then].
-    private fun script(first: String, then: String, work: String = "ask") {
+    private fun script(first: String, then: String, work: String = "ask", change: AskedChange? = null) {
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
+                change != null && ReadingReply.ASKED in asked -> ReadingReply.of(change)
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of(work)
                 asked.startsWith(LOOP_PROMPT) && "(Not" in messages.last().text -> then
                 asked.startsWith(LOOP_PROMPT) -> first
@@ -379,8 +380,8 @@ class FrameTurnTest {
     }
 
     @Test
-    fun `a choice answered in words is not asked again by the model either`() = runTest {
-        script(ANSWER, ANSWER)
+    fun `a choice answered in words is not offered to be asked again where the turn only answers`() = runTest {
+        script(ANSWER, ANSWER, change = AskedChange.EDIT_TEXT)
 
         val options = listOf("Home/Budget", "Work/Budget")
         val asked = TurnTask("tag the budget").answered("Which one?", "the second", options)

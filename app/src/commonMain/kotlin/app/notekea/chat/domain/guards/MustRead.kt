@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.CalculateTool
@@ -40,6 +41,19 @@ internal object MustRead {
             "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)",
             listOf(readOf(note))
         )
+    }
+
+    /**
+     * An answer to a question whose words fit several notes, with some of them unread: they are read in place of asking
+     * which ([TaskFrame.isRead]), so an answer from one alone would assume it.
+     */
+    fun fittingOf(state: TurnState): String? {
+        val frame = state.frame?.takeIf { it.isRead } ?: return null
+        val unread = frame.notes - state.turn.reads.opened
+        if (unread.isEmpty()) return null
+
+        return "(Not done: the task means each of ${namesOf(frame.notes)}, and you have not read " +
+            "${namesOf(unread)}. Read it, then answer from all of them.)"
     }
 
     // The first page the turn may read, while it has read none, once. One kept as a note is read by its clip, unless
@@ -94,6 +108,8 @@ internal object MustRead {
             ?.takeIf { isFirst }
             ?.let { it to "came from search results, which show only part of a note" }
     }
+
+    private fun namesOf(notes: Collection<RelativePath>): String = notes.joinToString { it.bare() }
 
     private fun fetchOf(page: String): ToolCall = ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to page))
 
