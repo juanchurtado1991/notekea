@@ -26,21 +26,23 @@ class SeveralSharedTest {
         goals
     )
 
-    private suspend fun said(task: String, count: FrameCount): String = ChangeTools.addTag.run(
-        ToolCall(
-            ChangeTools.addTag.name,
-            mapOf("notes" to "Personal/Goals 2027", "tag" to "2027")
-        ),
-        ToolContext(
-            VAULT,
-            listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
-                entry(it)
-            },
-            TurnTask(task),
-            null,
-            frame = frameOf(count)
-        )
-    ).forModel.substringBefore(".")
+    private suspend fun said(task: String, count: FrameCount): String = ChangeTools.addTag
+        .run(
+            ToolCall(
+                ChangeTools.addTag.name,
+                mapOf("notes" to "Personal/Goals 2027", "tag" to "2027")
+            ),
+            ToolContext(
+                VAULT,
+                listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
+                    entry(it)
+                },
+                TurnTask(task),
+                null,
+                frame = frameOf(count)
+            )
+        ).forModel
+        .substringBefore(".")
 
     @Test
     fun `both notes of a shared name are each meant, and one of them alone is asked about`() = runTest {

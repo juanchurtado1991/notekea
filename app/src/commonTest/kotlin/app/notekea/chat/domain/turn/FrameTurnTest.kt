@@ -402,14 +402,19 @@ class FrameTurnTest {
 
     @Test
     fun `a choice answered in words is not asked again by the model either`() = runTest {
-        script(ASK, ANSWER, "organize")
+        script(ANSWER, ANSWER)
 
         val options = listOf("Home/Budget", "Work/Budget")
         val asked = TurnTask("tag the budget").answered("Which one?", "the second", options)
 
+        val end = run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last()
+
         assertEquals(
-            false,
-            run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last() is AgentStep.Asked
+            listOf(true, false),
+            listOf(
+                end is AgentStep.Finished,
+                engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
+            )
         )
     }
 
