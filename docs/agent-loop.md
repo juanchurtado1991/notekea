@@ -532,9 +532,9 @@ fixed in general, not for its task:
   before (`OfferedTools`), so writing has `answer` too. An answer to a change still owed is written knowing that
   none was made (`TurnEnd`), as one refused is. It is owed when the newest message asks for it, or one before did and
   it is neither made nor on the card that waits (`Asked.owed`).
-- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): work that only
-  answers is not offered `ask_user` once its frame leaves nothing open or its pages are read (`OfferedTools`), and a
-  change's question between notes is held back once when the task already says which (`NeedlessEnd`).
+- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): work that only answers is
+  not offered `ask_user` once its frame leaves nothing open or its pages are read (`OfferedTools`). Any other question
+  is asked.
 - It changed several notes when the task said "the" one: the change is held back once with the question to ask.
 - A bare name several notes share is told with their paths; found notes are listed by their quoted paths.
 - The router sent "find my recipes and tag them" to ask, which cannot tag: a request that changes anything is
@@ -910,9 +910,10 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   2.500 €.
 - **`days`** (`DaysTool`) counts the days between two days. Each day can be a date as the notes write it or a phrase
   `DatePhrases` reads, such as "today" or "el 15 de noviembre".
-- **`AnswerFigures`** checks the answer. An answer whose figure (two digits or more) is in no tool result and not in
-  the task is held back once. The model is told to work it out with a tool from the lines it read, or to leave it
-  out.
+- **`AnswerFigures`** checks a text added to a note. One whose figure (two digits or more) is in no tool result and
+  not in the task is held back, twice at most. The model is told to work it out with a tool from the lines it read, or
+  to leave it out. An answer is not held back: when its conclusion gives such a figure and a tool worked one out, it
+  is written from the tool's.
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
 - **The question toolset** now holds `tally` and `days` too.
