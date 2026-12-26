@@ -99,6 +99,17 @@ class MemoryCheckTest {
         )
     }
 
+    @Test
+    fun `a line of the person's words is theirs in a script without spaces, and one that adds to them is not`() =
+        runTest {
+            val said = "レシピはキッチンにあると覚えて"
+
+            assertEquals(
+                listOf(null, "$UNSAID \"レシピは仕事にある\""),
+                listOf(problemOf("レシピはキッチンにある", said), problemOf("レシピは仕事にある", said))
+            )
+        }
+
     // "is the folder" is the file's own shape, and refused as words the person never said.
     @Test
     fun `a name in the memory's own shape is kept, and only the name has to be the person's`() = runTest {
