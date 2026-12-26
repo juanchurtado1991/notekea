@@ -4,17 +4,14 @@ import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 
 /**
- * What a call does, in the one vocabulary the rules share: what a rule holds back and what it asks for are both a
- * move, so two rules against each other are found by comparing them ([TurnRules]). [tool] is the one tool that makes
- * it, null when several do.
+ * What a call does, in the one vocabulary the rules share ([TurnRules]). [tool] is the one tool that makes it, null
+ * when several do.
  */
 internal enum class Move(val tool: String? = null) {
-    READ_NOTE(ReadTool.NAME),
     SEARCH_WEB(WebSearchTool.NAME),
     ANSWER(AnswerTool.NAME),
     PROPOSE(ProposeTool.NAME),
