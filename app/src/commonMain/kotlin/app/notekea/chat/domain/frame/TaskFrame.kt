@@ -74,7 +74,11 @@ data class TaskFrame(
 
     // The one of the lines left open that the request names. Told, never forced: the name may be the new value, as in
     // "give the shift to Marta".
-    private val named: FrameEntry? = targets.singleOrNull()?.asked?.named()?.takeIf { it in openEntries }
+    private val named: FrameEntry? = targets
+        .singleOrNull()
+        ?.asked
+        ?.named()
+        ?.takeIf { it in openEntries }
 
     private val offered: List<FrameEntry> =
         if (openEntries.isEmpty()) emptyList() else targets.flatMap { it.offered }.distinct()
