@@ -88,7 +88,7 @@ class TaskFrameTest {
     @Test
     fun `the loop is told the open line the request names, which stays open`() {
         val rows = candidate("Lavori/Preventivi.md", listOf("- Dana Conti, inviato", "- Ugo Rossi, inviato"))
-        val asked = AskedLine.of("il preventivo", "Dana ha detto sì", rows, listOf(rows), null)
+        val asked = AskedLine.of("il preventivo", "ha detto sì Dana", rows, listOf(rows), null)
         val open = frame(FrameCount.ONE, FrameTarget(rows.path, rows.entries, asked = asked))
 
         assertEquals(

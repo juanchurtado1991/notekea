@@ -227,9 +227,46 @@ class AskedLineTest {
 
         assertEquals(
             listOf(quotes.entries.first(), null, null, null),
-            listOf("Dana ha detto sì, segnalo", "Conti ha detto sì", "spostalo alle 10:00", "Pia ha detto sì").map {
+            listOf("ha detto sì Dana", "ha detto sì Conti", "spostalo alle 10:00", "ha detto sì Pia").map {
                 askedOf("il preventivo", quotes, it).named()
             }
+        )
+    }
+
+    // The review of 2026-12-26: "Mark the invoice as paid" was told to the model as Mark's.
+    @Test
+    fun `the first word of a sentence is no name, and one written so inside it is, as a code is anywhere`() {
+        val bills = candidate("Work/Bills.md", listOf("- Mark's hosting 40", "- Ana's hosting 50", "- B-07 domain 12"))
+        val said = listOf(
+            "Mark the invoice as paid",
+            "It came. Mark it as paid",
+            "Mark the invoice of Mark as paid",
+            "¿Ana ya pagó?",
+            "ya pagó Ana",
+            "B-07 is paid"
+        )
+
+        assertEquals(
+            listOf(null, null, bills.entries[0], null, bills.entries[1], bills.entries[2]),
+            said.map { askedOf("the invoice", bills, it).named() }
+        )
+    }
+
+    // The same review: "the garage invoice", between a garage door and a plumber's invoice, was either unasked.
+    @Test
+    fun `a line is not told from one that writes a word of the thing it does not, in any language`() {
+        val home = candidate("Home/Jobs.md", listOf("- garage door repair", "- plumber invoice", "- paint the fence"))
+        val casa = candidate("Casa/Lavori.md", listOf("- porta cantina", "- fattura idraulico", "- fattura cantina"))
+        val garage = askedOf("the garage invoice", home, "take the garage invoice off")
+        val cellar = askedOf("la fattura della cantina", casa, "togli la fattura della cantina")
+
+        assertEquals(
+            listOf(home.entries.slice(1..1), home.entries.take(1), emptyList()),
+            listOf(
+                garage.rivalsOf(home.entries[0]),
+                garage.rivalsOf(home.entries[1]),
+                cellar.rivalsOf(casa.entries[2])
+            )
         )
     }
 
