@@ -94,10 +94,9 @@ class AskedLine internal constructor(
             return fits.singleOrNull()?.let { group[whole.indexOf(it)] }
         }
 
-        // The long words for the thing tell a line, and so does a name of the rest the line writes as a name. Any
-        // other long one does when no more lines [shown] write it than the commonest of the words that name the thing
-        // and its [notes]: "labour" does beside "budget", and "with" is in many more. A short one is only of the
-        // thing, and no commoner than its rarest word: "gym" of "the gym class", never "the".
+        // A name or a code tells a line that writes it as one, and a long word for the thing any that writes it. Another
+        // long one does when no more lines [shown] write it than the commonest of the words that name the thing and its
+        // [notes]: "labour" does beside "budget", and "with" is in many more. A short word tells none.
         private fun toldBy(
             thing: String,
             rest: String,
@@ -110,23 +109,21 @@ class AskedLine internal constructor(
             val every = shown.flatMap { it.body + it.path.bare() }.map { FrameWords.everyOf(it) }
             val timesOf = { word: String -> every.count { FrameWords.holds(it, word) } }
 
-            val own = FrameWords.tellingOf(thing)
             val named = notes.flatMap { FrameWords.of("${it.path.bare()}\n${it.title}") }.toSet()
+            val own = longOf(thing)
             val most = (own + named).maxOfOrNull(timesOf) ?: 0
-            val all = FrameWords.everyOf(thing)
-            val least = all.minOfOrNull(timesOf) ?: 0
-
-            val short = all.filter { timesOf(it) <= least }
-            val long = FrameWords.tellingOf(rest).filter { timesOf(it) <= most }
 
             return AskedLine(
                 lines,
                 written,
-                own + short + long,
-                FrameWords.namesOf(rest),
-                own.filterNot { FrameWords.holds(named, it) }.toSet(),
+                own + longOf(rest).filter { timesOf(it) <= most },
+                FrameWords.namesOf("$thing\n$rest"),
+                FrameWords.tellingOf(thing).filterNot { FrameWords.holds(named, it) }.toSet(),
                 AskedDays(thing, today)
             )
         }
+
+        // The words of [text] that tell without their capitals: no name of three letters, which "The" is written as.
+        private fun longOf(text: String): Set<String> = FrameWords.tellingOf(text.lowercase())
     }
 }
