@@ -266,6 +266,29 @@ internal object WordsQuestions {
         )
     )
 
+    /** Whether the value of a property is left to the chat, now or when it asked for it. */
+    val LEFT_TO_CHAT = WordsQuestion(
+        listOf(
+            "left" to
+                "the words that leave it to the app to choose what to write. \"\" when the message gives the value, " +
+                "or names only what to fill in and says nothing of who chooses."
+        ),
+        listOf(
+            "mets une ambiance à ma note Lisbonne, celle que tu veux" to
+                """{"left":"celle que tu veux"}""",
+            "set a status on the trip note" to
+                """{"left":""}""",
+            "gib dem Rezept eine Schwierigkeit\nentscheide du" to
+                """{"left":"entscheide du"}""",
+            "pon la prioridad del plan en alta" to
+                """{"left":""}""",
+            "give the garden note a mood, whatever suits it" to
+                """{"left":"whatever suits it"}""",
+            "füge dem Buch einen Autor hinzu" to
+                """{"left":""}"""
+        )
+    )
+
     /** Whether what is written is to have places left empty. */
     val BLANKS = WordsQuestion(
         listOf(
