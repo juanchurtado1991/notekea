@@ -558,6 +558,27 @@ class TaskFramerTest {
         )
     }
 
+    // The review of 2026-12-26: "- milk", in the cabin's list, took the milk from the list that was open.
+    @Test
+    fun `the open note is meant though its namesake writes what is said, and with none open the model is asked`() =
+        runTest {
+            val home = candidate("Home/Shopping list.md", listOf("- bread"))
+            val cabin = candidate("Cabin/Shopping list.md", listOf("- milk"))
+            val replies = mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"the shopping list","thing":"new"}""",
+                FramePrompts.PICK to """{"pick":"N2"}"""
+            )
+
+            val frames = listOf(home.copy(isTalkedAbout = true), home).map {
+                frameOf("add milk to the shopping list", listOf(it, cabin), replies)
+            }
+
+            assertEquals(
+                listOf(home.path to FrameReason.TALKED, cabin.path to FrameReason.PICK),
+                frames.map { it?.meant to it?.reason }
+            )
+        }
+
     // The fifth review, 2026-12-26: 20 went to Home/Budget, chosen before, and nothing was asked of the lab's.
     @Test
     fun `a message that goes on names another note by its short folder, its initials or its short name`() = runTest {
