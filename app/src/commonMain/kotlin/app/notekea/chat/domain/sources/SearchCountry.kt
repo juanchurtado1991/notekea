@@ -3,9 +3,9 @@ package app.notekea.chat.domain.sources
 import app.notekea.chat.domain.turn.TaskPart
 
 /**
- * Where a turn's searches are made, each text read once, when the first search needs it: what was [answered] when
- * asked for the country, else the one the request [said] names, else the one the memory says the person [lives] in;
- * null when none says it.
+ * Where a turn's searches are made, each text read once, when a search needs it: the country its query names, else what
+ * was [answered] when asked for it, else the one the request [said] names, else the one the memory says the person
+ * [lives] in; null when none says it.
  */
 internal class SearchCountry(
     private val reader: CountryReader,
@@ -15,7 +15,8 @@ internal class SearchCountry(
 ) {
     private val read = mutableMapOf<String, CountryReading>()
 
-    suspend fun place(): SearchPlace? = answered?.let { answeredIn(it) }
+    suspend fun place(query: String): SearchPlace? = namedIn(query)
+        ?: answered?.let { answeredIn(it) }
         ?: namedIn(said)
         ?: lives.takeIf { it.isNotEmpty() }?.let { namedIn(it) }
 
