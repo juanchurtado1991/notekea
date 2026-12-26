@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -53,7 +54,7 @@ class TalkedAboutTest {
 
         return framer
             .frameOf(
-                "agrégale a esa nota la etiqueta lectura",
+                TurnTask("agrégale a esa nota la etiqueta lectura"),
                 candidates,
                 emptyList(),
                 isChange

@@ -213,7 +213,7 @@ internal object ChangeChecks {
         val open = tasks
             .filterNot {
                 it.isDone || it.text.isBlank()
-            }.map { "- ${it.text.trim()}" }
+            }.map { "- ${TaskMatch.textOf(it)}" }
             .let { CutList.inLines(it, MOST_TASKS) }
             .ifEmpty { "(none)" }
 
