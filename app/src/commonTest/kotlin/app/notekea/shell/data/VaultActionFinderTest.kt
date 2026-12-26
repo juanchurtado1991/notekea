@@ -255,20 +255,6 @@ class VaultActionFinderTest {
         )
     }
 
-    @Test
-    fun `of two tasks written the same neither is ticked when nothing says which`() = runTest {
-        val note = "- [ ] Call mom\n- [ ] Call mom\n"
-        store.texts[home] = note
-
-        finder.completeTask(
-            VAULT,
-            ActionStep(ActionKind.COMPLETE_TASK, listOf(home), text = "Call mom"),
-            listOf(task(3, 14, "Call mom"), task(18, 29, "Call mom"))
-        )
-
-        assertEquals(note, store.texts[home])
-    }
-
     // A8: a zip code lost its zero and a phone its plus in any YAML reader.
     @Test
     fun `only a plain decimal is written as a number, text that looks like one stays text`() = runTest {

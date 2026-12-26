@@ -13,11 +13,10 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 /**
  * The open task of a note a step's words mean: the one written so, else the task of those words, else the ones that
  * hold them, else the longest they hold (never for a card's words), Markdown and task dates left out. Tasks alike that
- * differ ("call": "Call mom", "Call dentist") are [Several], never the first of them; identical lines are [One] with
- * its copies, as [LineMatch] gives them.
+ * differ ("call": "Call mom", "Call dentist") are [Several], never the first of them; identical lines are the first.
  */
 sealed interface TaskMatch {
-    data class One(val task: NoteTask, val copies: Int = 1) : TaskMatch
+    data class One(val task: NoteTask) : TaskMatch
 
     data class Several(val texts: List<String>) : TaskMatch
 
@@ -42,7 +41,7 @@ sealed interface TaskMatch {
             return when {
                 tier.isEmpty() -> None
                 texts.size > 1 -> Several(texts)
-                else -> One(tier.first(), tier.size)
+                else -> One(tier.first())
             }
         }
 
