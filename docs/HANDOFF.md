@@ -172,9 +172,21 @@ What to know to go on:
   change; an entry was written again in the heading above it, which nobody was asked about; a line of the day or the
   name said was asked about beside one that shares only a common word; and a line changed in another note than the one
   the frame took was not looked at.
-- On the tasks that had changed, `8f8cfead8` ties with main: 43 of 43 and 23 of 23, where `e0dd358bf` had 38 and 16. **The
-  whole pool with it is being measured**; what a review found after it (below, tasks done, answers in words, new values)
-  is not in that measurement.
+- On the tasks that had changed, `8f8cfead8` ties with main: 43 of 43 and 23 of 23, where `e0dd358bf` had 38 and 16. At
+  `4405cf5c3` the conversations gave 92 right against 94, with three questions nobody needed, of one cause: the request
+  was in another language than the note, so it wrote no word of any line. The whole pool of that code: seed 10, **394 of
+  439 against main's 391**; seed 11, **388 of 435 against 386**. **What mends the three questions is not measured yet.**
+- Before asking about a line for want of any word of it, the model says the request in the note's language, not shown
+  the note, and the same rule judges by those words too (`LineDoubts`): two calls more, only where a question was about
+  to be asked, and one when the languages are the same. The languages are the model's to name: the app's lists
+  (`SpokenLanguage`) know six, and take a Dutch sentence with "in" for English. When the two languages share a word
+  that the line writes, the rule judges by that word alone, as in one language. The lines taken as chosen and the
+  words for the thing are those the frame was built with (`AskedLine.said`), so a click for an earlier message settles
+  nothing once the newest names another thing. A reply that leaves the words for the thing out is unread.
+- The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
+  synonym ("the baking" for "let it rest") is still asked about.
+- Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the
+  model, before any step, by another path.
 - What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
   write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with" may tell a line, and a long one among the words for the thing
   ("para") always counts. A new value that is a word of a line ("to 10:00",
@@ -251,8 +263,7 @@ What to know to go on:
 - A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
 - Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
   read ("last week") is asked about.
-- The frames (`FrameSnapshotTest`) were recorded again at `218e39853`, before the lines of a note stopped being a hint
-  of it: they are to be recorded once more. The smoke test by hand is not run.
+- The frames (`FrameSnapshotTest`) are recorded with this frame, at `4405cf5c3`. The smoke test by hand is not run.
 
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
