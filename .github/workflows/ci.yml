@@ -1,10 +1,14 @@
 name: CI
+concurrency:
+  group: r-${{ github.ref }}
+  cancel-in-progress: true
 on:
   pull_request:
 jobs:
   tests:
     name: Review tests (${{ matrix.code }})
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
