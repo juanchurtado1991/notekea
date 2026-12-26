@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.chat.domain.writing.LinePlace
+
 /**
  * Which of [lines], the entries of a note whose every line is [written], a request may be about, told by its own
  * [words], [names] and [days] alone, the words [needed] being of its thing. A line is told from the others when none of
@@ -44,6 +46,28 @@ class AskedLine internal constructor(
         val called = names.filter { name -> name.any { it.isLetter() } }
         val one = lines.singleOrNull { line -> FrameWords.namesOf(line.label).any { FrameWords.holds(called, it) } }
         return one?.takeIf { rivalsOf(it).isEmpty() }
+    }
+
+    /**
+     * The line that a change of [old], which is none of them, to [new] writes there again, the one that writes most of
+     * what it adds; null when it writes none. A word the [request] says beside its thing may be a new value: it alone
+     * copies no line.
+     */
+    fun copiedIn(old: String, new: String, request: String): FrameEntry? {
+        if (LinePlace.copied(lines, old) { it }.isNotEmpty()) return null
+        val had = FrameWords.everyOf(old)
+        val values = FrameWords.everyOf(request).filterNot { FrameWords.holds(needed, it) }
+        val added = (longOf(new) + FrameWords.namesSaidIn(new)).filterNot { FrameWords.holds(had, it) }
+
+        val copied = lines.associateWith { line ->
+            val written = FrameWords.everyOf(line.line)
+            added.filter { FrameWords.holds(written, it) }
+        }
+
+        return copied
+            .filterValues { words -> words.any { !FrameWords.holds(values, it) } }
+            .maxByOrNull { it.value.size }
+            ?.key
     }
 
     /** Whether the request writes a word of [line]. */
