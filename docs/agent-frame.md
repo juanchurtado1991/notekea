@@ -57,13 +57,14 @@ to others of its kind, is a set too, and goes through the same four rules.
 ## 4. Which entry (`AskedLine`)
 
 Only for a change to an entry already written. One rule says whether the request tells a line from the others: of the
-request's words, those the line writes, itself or by its headings, are not all written by another line too. A line that
-writes none is told from no other. The words are those of the whole newest message and of what was typed as an answer,
-of these kinds. The long ones for the thing count, and a name or a code the line writes as one. Any other long one
+request's words, those the line writes, itself or by its headings, are not all written by another line too, and no other writes a word of the thing it does not ("the garage invoice",
+between a garage door and a plumber's invoice). A line that writes none is told from no other. One the person chose is
+in no doubt. The words are those of the whole newest message and of what was typed as an answer,
+of these kinds. The long ones for the thing count, and a name or a code the line writes as one; the first word of a sentence is no name. Any other long one
 counts when no more lines of the notes shown write it than the commonest of the words that name the thing and its note:
 "labour" does beside "budget", and "with", in many more, does not. A short one never does: no count tells
 "gym" from "the" in short notes. The same rule reads the
-notes of a set, each as one line (`AskedLine.noteOf`): the one gradebook that writes Lena is a hint, for the model to
+notes of a set, each as one line (`AskedLine.noteOf`), when none of them is open, was worked on or chosen before: the one gradebook that writes Lena is a hint, for the model to
 back (§3). A day or a month in the words for the
 thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
 other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
@@ -104,8 +105,8 @@ path, with its title when that says what its name does not.
   (`TaskFrame.ofReading`).
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
   question when the turn changes nothing, writes the note again, or changes a line, open or not, an entry or a
-  paragraph, that the request does not tell from others: that line and those are offered (`TaskFrame.doubting`). Two
-  changes with one of them told ask nothing, nor does what the request asks to add (its reading, `AskedChange`), or a
+  paragraph, that the request does not tell from others: that line and those are offered (`TaskFrame.doubting`). Each
+  change is looked at, whatever the others are. Nothing is asked for what the request asks to add (its reading, `AskedChange`), nor for a
   heading (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
