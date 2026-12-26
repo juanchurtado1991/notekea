@@ -1,122 +1,126 @@
 # The task's frame
 
-The first step of every turn of the loop that works on notes, built on 2026-11-17 to replace the loop's word-list
-checks. Decided with the developer the same day: foundations, not patches (`AGENTS.md`).
+The first step of every turn of the loop that works on notes: what the task means, settled before anything is done.
+One rule holds it together: **only what the person chose, or one full match, is settled. Several that fit alike are
+the person's to choose, with one click.** What fits only in part is the model's to pick, or none, and that pick is
+forced on no change.
 
-## Why
+## 1. The candidates (`FrameCandidates`, `TurnFrames`)
 
-The loop scored about 88 % on the 259 tasks it was tuned on, but 62 % (4B) and 74 % (9B) on a vault written blind
-(`docs/eval.md`, "Fresh vault"). Much of the gap came from checks that read the task's words with lists and regular
-expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `MemoryChoice` and an unread-notes check, all
-gone since but `SharedNames`.
+Found by the code, in this order: the notes the person chose, those the memory links for the task's words, the open note
+and those the chat's last answer wrote, changed or cited, those whose name writes the day the task tells, those whose
+name or folder shares a word with it, and those the search finds. The model is shown the first 10, and 4 more that share
+a name with one of these; the code looks at every note the task names, past those too (`FrameGroups.wholeOf`). Only what
+the person wrote is read for names (`TurnTask.own`), never what the app asked. Each comes with its entries: list items,
+tasks and table rows, with the heading they are under. Words are matched by their stem; no word list says what a task
+means.
 
-- Each check was written against a failure the developer had seen ("the budget", "Laura's phone", "both of my Goals
-  2027 notes").
-- On new phrasings they asked when the task was clear, and did not ask when it named one entry of several ("change
-  the appointment to 11:00").
+## 2. How many things (`FrameQuestions.countOf`)
 
-## How it works
+The model is asked, from the task's words and the memory alone, with no notes shown: one, several, every or none; the
+task's own words for the thing and what else tells it apart; and whether it is a whole note, an entry already written
+in one, or something new. A reply that cannot be read is no frame, and nothing is held back for it.
 
-1. **The code finds the candidates** (`FrameCandidates`, `TurnFrames`). These are:
-   - the notes the memory links for the task's words;
-   - the open note;
-   - the notes the chat's last answer wrote, changed or cited (`TurnNotes`, `TurnSetup.nearOf`): "now format that
-     note" right after a recipe was written means the recipe (dogfood 2026-12-07). The open note and these are
-     marked `(talked about)` to the frame's model, which is told once what the mark means; with none, the list
-     reads as before. When the task's words name no note ("that note"), the model is first asked to pick among the
-     notes talked about alone, and may say none of them (`TaskFramer`);
-   - the notes whose name or folder shares a word with the task;
-   - the notes the hybrid search finds for it;
-   - every note sharing a name with one of those.
+- **Several:** the model lists the notes the task names.
+- **Every, none:** nothing more is asked.
+- **One:** the next steps.
 
-   That is at most 14 notes. Inside each note, the entries the task's words touch are shown too: list items, tasks
-   and table rows, by a word of their own or by the heading of their section. Words are matched by their stem (four
-   letters or more, or three with a capital for names). No word list says what the task means.
-2. **The code and the model settle what the task means** (`TaskFramer`, `FrameQuestions`, `FrameGroups`), changed
-   on 2026-11-18 by step 2.2 of `docs/history.md`, "Plan to the blind targets":
-   - **How many?** Asked of the model from the task's words and the memory alone, with no notes shown: one,
-     several, every or none; the task's own words for the thing; and whether the thing is an item inside a note
-     (an appointment, an order) or a whole note.
-   - **Which note, for one thing?** A set is the candidates whose names share a word of the task's words for the
-     thing (two Budget 2026, two Lauras). The code settles it first, in this order: a word or a number of one
-     note's path the task writes ("the work budget", "ADR-015"); a line of the memory that names one of them
-     ("Laura" is [[Laura Castro]]); a word of the task that only one of their notes writes ("Tomás from the chess
-     club"). When none of their notes writes a word of its own, the set stays open: nothing tells them apart. Only
-     when several do is the model asked, and it marks each of those yes or no under a grammar that requires every
-     id; the code counts. With no set, the model picks the one candidate the task is about, or none.
-   - **Which entry, for a change to an item?** The entries of the note meant, those the task's words touch or every
-     one when fewer than two are, are marked yes or no, and the code counts: one, that entry; several, open between
-     them; none, the whole note. A question's entries are not marked: it often adds them up.
-   - **Which ones, for several?** The model lists the notes the task names.
+## 3. Which note (`TaskFramer`, `FrameGroups`, `FrameSettlers`)
 
-   A reply that cannot be read is no frame. What was measured, on the frame alone (`FrameEvalChatModelTest`):
+The set is the candidates whose names write the task's words for its thing. One note alone is it when its name and
+folder write all of them ("focus time vs meetings" is not the template Meeting), or the thing is a line in it. Of several, one is meant only when:
 
-   | Design | Development exams, misses of 74 / false alarms of 319 (4B) |
-   |---|---|
-   | One question "which?", with "not said" offered (the model always picked one, or left a whole set open) | 37 / 52 |
-   | The model marks every note and entry; folder sets removed | 43 / 25 |
-   | The code tells namesakes apart by their own words; only changes mark entries | 36 / 15 |
+1. the person chose it, asked which, now or for an earlier message the newest goes on with, saying no other thing. This
+   is looked at before the set is made, as a note renamed since is not in it; when the newest message writes a word of
+   another note's name, the model picks between them;
+2. its name writes the day the thing is told by ("yesterday's meeting"), or a word or a number of its own name or
+   folder that the words for the thing write ("the work budget", "ADR-015"). When every name writes a day and none that
+   one, nothing below is looked at: they are asked;
+3. a line of the memory names it ("Laura" is [[Laura Castro]]);
+4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
+   nothing else to tell its thing apart ("the other budget" is not the one open).
 
-   The first design of all asked everything in one call: the 4B said "several" for "Laura Castro's email" and
-   listed every note it saw, and the tuned tasks that ask back fell from 24 of 24 to 10.
-3. **The code holds the turn to it** (`TaskFrame`). What it does depends on what the frame says:
+A word of the rest of the request that names one ("add the work laptop to the budget") is a hint: the model is asked,
+and the note is meant only when it picks it too, as a guess.
 
-   | Frame | What the loop does |
-   |---|---|
-   | Open: one meant, several fit | An end that does not ask is held, and the next call may only ask, with the frame's options (`UnsettledEnd`) |
-   | Settled: one meant, one fits | A question is held once (`NeedlessEnd`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`); never when the note meant is the model's own pick, which neither the words, the memory nor its marks settled (`TaskFrame.isGuessed`), which the prompt still names. A second new note under another title is held once, the first named (`NewNoteCheck`) |
-   | Several | An answer with one of them unread is held, told which (`MustRead.severalOf`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
-   | Every | Never asked which |
-   | None | A second new note under another title is held once, the first named (`NewNoteCheck`), as for one |
-   | No frame | Nothing is held back for it |
+Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
+Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
+tells the kinds apart there, a note whose name writes another's whole name and more ("2026-10-28 Marco Brandt" beside
+"Marco Brandt") is about it, and no choice; two meetings with him are one (`FrameGroups.rivalsOf`).
 
-   **Only rivals are left open** (`FrameGroups.rivalsOf`, 2026-11-25): the notes left open are those of one folder or
-   one name, two things of one kind. A meeting with Marco and the note on Marco, or an experiment and a paper about
-   its method, share a word and are no choice: the model picks the one the task is about, as with no set. On dev and
-   three samples of the pool, every set this closes had been asked wrongly, on both models.
+When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
+among the notes the chat is on, when the task names none ("that note"), with those whose names write some of its words
+(`FrameGroups.namedIn`). That pick is marked as a guess
+(`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
+to others of its kind, is a set too, and goes through the same four rules.
 
-   **A question is not asked back** (`NeedlessEnd`, 2026-11-25): when the task is a question and the frame leaves
-   nothing open, a question the model asks on its own is held every time, and `ask_user` is no longer offered. It
-   answers with what it found, and says what the notes do not hold. Asked back so, the E4B was right 0 times of 33.
+## 4. Which entry (`FrameEntries`)
 
-   **The last look** (`OtherTargets`, 2026-11-25): the frame judges before anything is read; when a change to one
-   thing is proposed, its note and its line are known. The code finds what else the request could be about: the notes
-   whose names write the same words of it, the entries of the changed line's section and kind (`NoteEntries`), and
-   those of another note that write more of the request than the line does (`RequestCover`). An entry lacking a name
-   or a number the line shares with the request is another thing. The model marks each, as in the frame, and several
-   marked hold the change, once, for the person to choose. Not looked at: the open note, one the memory names, and a
-   change the frame says is to several.
+Only for a change to an entry already written. An entry fits when it writes every word the task says its thing by,
+itself, by its headings or by its note's name; codes, dates and initials are matched whole. The long words are looked at
+first, then every word, however short ("gym", "gas"), among those they leave. A day or a month in the words for the
+thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
+other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
+does not read ("last week") tells none apart, and is asked.
 
-   **The look at a condition's notes** (`ConditionMembers`, 2026-12-04): when the frame says every note a condition
-   picks out ("tag the clients who owe") and the proposal changes whole notes (a tag, a property), the model chose the
-   notes in one go. Before it is proposed, each note it chose and each beside them in their folders (24 at most) is
-   read alone, and the model says whether it meets the request; the code compares. A choice they do not agree with is
-   held once, the model told which notes meet it and which do not. On the E4B's blind pool (seed 12), such tags were
-   the largest group of wrong changes: 7 of 28, notes that met the request left out or others tagged. An answer about
-   every such note gets the same look (2026-12-12): the unread notes of each folder where two or more were read (one
-   read note may be the context; two of a kind make the folder the condition's place), 24 at most, are marked one by
-   one, by the frame's words for the notes rather than the question, and those that meet them are named once, to be
-   read before the answer. "The decisions of the October meetings" was answered from the meetings whose text says
-   "decisions", the Budget meeting unread.
+One entry fits and writes every word said: it is the one. One that writes only some of them ("the electricity bill"
+where only the water bill is written) is the model's to pick, among those it is of, or none (`FrameQuestions.entryOf`):
+picked, the prompt names it and no change is held to it (`FrameTarget.isNear`); none, they are open. Several: they are
+open. The same line under two headings is two entries, each offered with its headings. None: the change is still to one
+of them, so those that write some of the words are open, else every one. Twelve are offered at most, of dated ones the
+nearest to today, and the question says when there are more; those not offered are open too (`FrameTarget.offered`). An entry chosen goes on being the one in the messages that
+go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
+("the haircut"). When the newest message writes a word or tells the day of another line, which the chosen one does not
+("and Berta's to the 30th"), the model picks between them; the words of the earlier messages displace nothing. Words that tell a day are answered by the line's date (`AskedDays.words`).
 
-   The loop's prompt says the frame in one line. A memory line naming a note the frame says the task does not mean
-   is not given (`TurnSetup.memoryOf`). The words of an open question become the memory's line once the person
-   picks one (`TaskFrame.rememberingOf`).
+It is the line `change_line` and `complete_task` act on (`TaskFrame.settledEntryOf`): a call that copies it wrong is
+still of it, and one of another line of the note is refused, naming the one chosen, unless the task's words name that
+line too. Where it is comes from its headings
+(`LinePlace`): it is looked for under them alone, above the first heading when it has none, and in the whole note only
+when that heading is gone and the line is written once. A line in several places that nothing settled is not changed:
+the model is told each with its headings, which both tools take back as the line, to call again or to ask, unless the
+task means every one. What each stands for is kept with the question (`TurnWork.offered`).
+Three readings are kept apart. **A choice:** the person's answer is a line only when it is one of the lines the question
+offered, as the note writes it (`TaskFramer.linesAsked`); an answer in free words ("Milk", to "To what?") never is.
+**A copy:** the model's, of a line it was shown, is matched whole first, then without its marks, then without its dates
+and Markdown, with or without its headings; several alike are none (`LinePlace.copied`). **Words:** those that only hold
+some of a line's are `TaskMatch.closest`'s, and never read a line already meant. Do it reads none: it acts on the card's
+own line, its date with it (`TaskMatch.writtenAs`), or says it could not. When the request only marks a task done, the
+lines open are the tasks still to do (`TaskFrame.ofOpenTasks`).
 
-## What it removed
+## 5. The question (`TurnEnd.askedOf`)
 
-These checks are gone, with the tests that described their word lists: `AmbiguousTask`, `ToldApart`,
-`SingularTask`, `MemoryChoice`, `TurnSetup.apartOf` and `settledOf`. The loop's prompt also lost its rules about
-"the" and "it".
+The code asks it, in the language of the reply, with the notes or the entries as buttons. A note is offered by its
+path, with its title when that says what its name does not.
 
-The checks that are about the loop's own calls, not the task's words, stay: `UnreadChoice` and `SharedNames`'
-message. `SameNoteQuestion` and the one-option question were removed on 2026-12-01: they changed no turn of the 12B
-on seeds 10–14 nor of the E4B on seed 12, and held back no call in any web task of the three models.
+- **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`); not when the work
+  is on the web alone.
+- **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
+  question when the turn changes nothing, or changes one of the open entries; what the request asks to add (its
+  reading, `AskedChange`), the note as a whole and any other line ask nothing (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
 
-`RouteWords`, which corrected the router's kind of work by words, is gone (the code review of 2026-12-01): the
-router's choice stands, and the router itself says whether a request asks for the web (`TurnRoute.isWeb`).
+What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
+looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
+answer typed instead ("the second") is read by the model against the lines offered, in their order. One that settles
+nothing is not asked the same again: the loop is told what was offered, in order, and works with the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of
+its own to work on alone, the model says (`TurnRouter.answeredOf`). The question, its options, what they stand for and
+its request are kept in the chat's history (`TurnAsked`), so it can be answered, and gone on with, when the chat is
+opened again. For notes, the task's words are offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
+
+## 6. What the loop is held to
+
+| Frame | What the loop does |
+|---|---|
+| One, settled | A question is held (`NeedlessEnd`). A change to another note it was shown, or an answer from one while the note meant is unread, is held once, unless the note is the model's own pick (`FrameChoice`). A second new note is held once (`NewNoteCheck`) |
+| Several | An answer with one of them unread is held (`MustRead.severalOf`). A shared name is read as each of them (`SharedNames`) |
+| Every | Never asked which. The notes the model chose, and those beside them, are each read and looked at against the condition (`ConditionMembers`) |
+| None | A second new note is held once (`NewNoteCheck`) |
+
+The loop's prompt says the frame in one line (`TaskFrame.described`). A memory line that names a note the task does not
+mean is not given (`TurnSetup.memoryOf`).
 
 ## Cost
 
-The frame is one more model call per turn, of at most 160 tokens of reply. The prompt is about 1,000 tokens with 14
-candidates.
+One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
+when a line fits only in part, or the rest of the request names a note; and one short one when a question back is
+answered by typing.

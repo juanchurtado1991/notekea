@@ -42,7 +42,7 @@ class WebOfferQueryTest {
         FrameSource { task, _, _, _, _, _, _, _ ->
             TaskFrame(
                 listOf(FrameTarget(arepas)).filter {
-                    "Arepas" in task
+                    "Arepas" in task.text
                 },
                 FrameCount.ONE,
                 listOf(arepas)

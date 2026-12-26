@@ -2,9 +2,6 @@ package app.notekea.chat.domain.frame
 
 /** What the frame's model is told for each question of [FrameQuestions]. */
 internal object FramePrompts {
-    // The notes or entries shown to be marked at most: a mark is about eight tokens of JSON.
-    const val MOST_MARKED = 12
-
     const val NOT_SAID = "not said"
     const val YES = "yes"
     const val NO = "no"
@@ -27,8 +24,8 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   with Pau to 11:00" -> "the appointment with Pau". For "every", the words that pick the notes out, with each condition
   they give, a date, a month, a tag or a folder: "what did I spend on trips in 2025" -> "trips in 2025".
 - which: what else the request says to tell it from another of the same name, copied as written, or "": "what did
-  Tomás, the one from the chess club, say about the hall" -> "the one from the chess club". Never what is asked about
-  it: "what's Laura's phone" -> "".
+  Tomás, the one from the chess club, say about the hall" -> "the one from the chess club"; "tag the other plan
+  too" -> "the other". Never what is asked about it: "what's Laura's phone" -> "".
 - thing: "new" when the request adds to a note something not yet written in it: a task, a reminder, a line, a row,
   an entry ("add a task to my recipe", "add Ana to Contactos", "log today's run", "add 45 for bags to the budget").
   "item" when it changes or asks about one line already written inside a note (an appointment moved, an order
@@ -36,24 +33,13 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   always when the request tags, links, renames or moves the note, reorders or sorts its lines, or sets a property of
   it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle")."""
 
-    const val MARK_NOTES =
-        """A request made to a notes app is about one thing in the person's notes, and each note below (N1, N2…)
-could be it. For each note, say "yes" when the request could be about that note: everything the request says about
-its thing matches the note, as far as its name and lines show. Say "no" when something the request says does not
-match it: another name, another place, another date, another kind of thing. The person's memory, when shown, says
-what their words mean. Reply with JSON: every note's id with "yes" or "no"."""
-
     const val PICK =
         """A request made to a notes app is about one thing in the person's notes. Reply with JSON, pick: the note
 below (N1, N2…) it is about, or "$NOT_SAID" when none of them is."""
 
-    const val MARK_ENTRIES =
-        """A request made to a notes app is about one entry of the note below: an appointment, an order, a row, a
-task. For each entry (E1, E2…), say "yes" when the request could be about it: everything the request says about its
-thing matches the entry, and what the request asks is still possible for it (an order already delivered cannot be
-marked delivered, a task done cannot be marked done). Say "no" when something the request says does not match it. A
-new value the request gives, such as a new time, date or amount to set, says nothing about which entry it is. Reply
-with JSON: every entry's id with "yes" or "no"."""
+    const val ENTRY =
+        """A request made to a notes app is about one line of a note. Reply with JSON, pick: the line below (E1, E2…)
+it is about, or "$NOT_SAID" when it is about none of them, or could be about more than one."""
 
     const val MEETS =
         """A request made to a notes app changes every note that meets what it says: the clients who owe, the
