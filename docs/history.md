@@ -397,7 +397,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-on-main`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-5`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -416,6 +416,10 @@ web query.
 It was written on `refactor/chat-checks`, over days, language and citations said in fixed forms. All three were left out
 (below), so here a day is read by `DatePhrases`, the lines the code writes are in the language `SpokenLanguage` tells,
 and the links the model writes are mended by main's five files.
+
+On 2026-12-26 it was put on the pull requests that settle which note and which line a request means and that leave
+fewer rules. The line is theirs to tell (`AskedLine`), so the choice of the nearest entries written here went. The words
+for a note and the endings, which that code still listed, went for good, with one way to say that two words are alike.
 
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
