@@ -93,10 +93,16 @@ object LineEdit {
      * endings stay as they were.
      */
     fun changed(text: String, old: String, new: String, section: String? = null): String? =
-        edited(text, old, section, { line -> written(line, new) }) { there ->
-            val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
-            match?.takeIf { it.copies == 1 }?.let { there[it.at] }
-        }
+        edited(
+            text,
+            old,
+            { line -> written(line, new) },
+            { there ->
+                val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
+                match?.takeIf { it.copies == 1 }?.let { there[it.at] }
+            },
+            section
+        )
 
     /**
      * [text] without the line [old], as written or else with other marks ("- Milk" for "Milk"), its task box the same;
@@ -104,16 +110,22 @@ object LineEdit {
      * chocolate") is never taken out.
      */
     fun removed(text: String, old: String, section: String? = null): String? =
-        edited(text, old, section, { null }) { there ->
-            there
-                .filter { it.value.trim() == old.trim() }
-                .ifEmpty { there.filter { isSameText(it.value, old) } }
-                .singleOrNull()
-        }
+        edited(
+            text,
+            old,
+            { null },
+            { there ->
+                there
+                    .filter { it.value.trim() == old.trim() }
+                    .ifEmpty { there.filter { isSameText(it.value, old) } }
+                    .singleOrNull()
+            },
+            section
+        )
 
     /** [text] with the open task [task] ticked; null when none reads like it where it is looked for, or several do. */
     fun done(text: String, task: String, section: String? = null): String? =
-        edited(text, task, section, ::ticked) { there -> openIn(there, task).singleOrNull() }
+        edited(text, task, ::ticked, { there -> openIn(there, task).singleOrNull() }, section)
 
     /** The open tasks of [there], lines with their places, that read like [task]: those written so, else closest. */
     fun openIn(there: List<IndexedValue<String>>, task: String): List<IndexedValue<String>> {
@@ -138,14 +150,14 @@ object LineEdit {
     private fun edited(
         text: String,
         line: String,
-        section: String?,
         edit: (String) -> String?,
-        find: (List<IndexedValue<String>>) -> IndexedValue<String>?
+        find: (List<IndexedValue<String>>) -> IndexedValue<String>?,
+        section: String?
     ): String? {
         val lines = text.split('\n')
         val start = bodyStartOf(lines)
         val body = lines.drop(start).map { it.removeSuffix("\r") }
-        val (at, found) = find(LinePlace.under(body, section, line)) ?: return null
+        val (at, found) = find(LinePlace.under(body, line, section)) ?: return null
         val ending = lines[start + at].removePrefix(found)
         val left = edit(found)?.let { listOf(it + ending) }.orEmpty()
         return (lines.take(start + at) + left + lines.drop(start + at + 1)).joinToString("\n")

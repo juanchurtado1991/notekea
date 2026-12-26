@@ -11,7 +11,7 @@ internal object LinePlace {
      * The lines of [body], with their places, where [line] may be: all of them with no [section], else those under it
      * alone, empty being above the first heading. With that heading gone, all of them again if one alone reads so.
      */
-    fun under(body: List<String>, section: String?, line: String): List<IndexedValue<String>> {
+    fun under(body: List<String>, line: String, section: String?): List<IndexedValue<String>> {
         val lines = body.withIndex().toList()
         if (section == null) return lines
         val sections = NoteEntries.sectionsOf(body)
