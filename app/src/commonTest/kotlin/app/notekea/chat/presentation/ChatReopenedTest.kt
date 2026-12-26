@@ -169,7 +169,10 @@ class ChatReopenedTest : ViewModelTestBase() {
         val moved = ActionStep(ActionKind.CHANGE_LINE, listOf(log), line = "- 12/09 Samuel", text = "- 12/11 Samuel")
         history.kept[VAULT] = Conversation(listOf(worked))
 
-        val done = started().state.value.entries
+        val done = started()
+            .state
+            .value
+            .entries
             .single()
             .copy(task = task, action = ChatAction(ActionStatus.DONE, steps = listOf(moved)))
 
