@@ -9,8 +9,8 @@ import app.notekea.core.notes.domain.TextFolder
 internal object DictatedNote {
     /**
      * The text of [step] as [request] writes it, null when it is to be written: the text the request gives the note
-     * ([TurnTask.given]) when the step repeats it, else the step's own when it has no source and says only words of
-     * the request.
+     * ([TurnTask.given]) when the step repeats it; with none given, the step's own when it has no source and says only
+     * words of the request. Of a text given, a step that says other words of the request would lose it.
      */
     fun textOf(step: ActionStep, request: TurnTask): String? {
         val text = step.text?.trim().orEmpty()
@@ -20,7 +20,7 @@ internal object DictatedNote {
         return when {
             given != null && isRepeated(given, text, step, request) -> given
             isUnsourced && given != null && MemoryLines.says(given, text) -> given
-            isUnsourced && MemoryLines.says(request.text, text) -> text
+            isUnsourced && given == null && MemoryLines.says(request.text, text) -> text
             else -> null
         }
     }

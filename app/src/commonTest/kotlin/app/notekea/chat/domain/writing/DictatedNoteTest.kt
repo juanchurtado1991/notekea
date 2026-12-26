@@ -82,6 +82,25 @@ class DictatedNoteTest {
         )
     }
 
+    // The words of the request's first line, all the model had put in the text, were the note, and what was pasted under
+    // it was lost.
+    @Test
+    fun `a step that says only the instruction's words does not leave out the text pasted under it`() = runTest {
+        val given = "The boiler is serviced on Friday, call Olga first."
+        val request = "write a note called Boiler with this:\n$given"
+
+        assertEquals(
+            List(3) { "# 2026-11-11\n\n$given\n" },
+            listOf("a note called Boiler", "a note called Boiler: call Olga first", "call Olga first").map { text ->
+                (composed(text, request) as Outcome.Success)
+                    .value
+                    .content
+                    .single()
+                    .text
+            }
+        )
+    }
+
     @Test
     fun `a dictated text is marked as the person's own`() = runTest {
         val written = composed("Samuel ganó el partido de fútbol 3 a 1.")
