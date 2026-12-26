@@ -10,13 +10,13 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.WholeWord
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.platform.countryNameOf
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 
 /**
- * A web search: the query is written from the request, never from the notes, in the turn's country when it has one. The
+ * A web search: the query is written from the request, never from the notes, in the country it or the turn names. The
  * results are someone else's text, cited by link, never followed.
  */
 class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
@@ -45,7 +45,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
 
         context.web.searched(query)
 
-        val searched = provider.search(query, context.country()?.code)
+        val searched = provider.search(query, context.country(writtenIn(call))?.code)
 
         if (searched is Outcome.Failure) {
             return ToolResult(
@@ -91,18 +91,17 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
         )
     }
 
-    // The query sent and shown. A search for where to buy something is made in the turn's country by its name too:
-    // the region alone still brings shops in the United States to a person living in Costa Rica.
+    // The query sent and shown. A search for where to buy something is made in its country by its name too: the region
+    // alone still brings shops in the United States to a person living in Costa Rica.
     private suspend fun queryOf(call: ToolCall, context: ToolContext): String {
-        val written = call
-            .text(name = QUERY)
-            .take(MOST_QUERY_CHARS)
+        val written = writtenIn(call)
+        if (written.isEmpty()) return written
 
-        val place = context.country()?.takeIf { written.isNotEmpty() } ?: return written
+        val place = context.country(written) ?: return written
         val name = place.code?.let { countryNameOf(it) } ?: place.words
         if (name.isEmpty()) return written
 
-        val isPlaced = WholeWord.isIn(written, place.words) || WholeWord.isIn(written, name)
+        val isPlaced = MemoryLines.says(written, place.words) || MemoryLines.says(written, name)
         return if (!isPlaced && isBuying(written, context)) "$written $name" else written
     }
 
@@ -118,6 +117,9 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
         private const val MOST_QUERY_CHARS = 120
         private const val READ_ALL = "fetch reads any of them"
         private const val READ_TRUSTED = "fetch reads only the trusted ones, the person approves the rest"
+
+        /** The query [call] writes, cut to the longest one sent. */
+        fun writtenIn(call: ToolCall): String = call.text(QUERY).take(MOST_QUERY_CHARS)
 
         /** Whether [query] looks for where to buy something: it is made in the person's country. */
         suspend fun isBuying(query: String, context: ToolContext): Boolean =
