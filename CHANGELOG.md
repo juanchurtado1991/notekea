@@ -718,8 +718,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when it says which, and works on each when it means several. It replaces the word lists that decided this
   (`AmbiguousTask`, `SingularTask`, `ToldApart`, `MemoryChoice`), which asked on clear requests and missed "the
   appointment" in a note of three.
-- An answer of the chat's loop waits for the notes about the same topic, by links or tags, that write the request's
-  words, and for a tool behind every figure it gives.
+- When the chat reads a note, it also sees what the notes about the same topic, by links or tags, say in the request's
+  words.
 
 - The chat's new loop reads a vault's instructions from `Notekea/Notekea.md`, in a folder of its own where the
   chat's memory will go too, instead of `Notekea.md` at the vault's root.

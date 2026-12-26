@@ -251,9 +251,9 @@ Built in #142:
   call back costs a step and hides a design that lets the error happen. Ten more of the 24 go, as the code does it,
   the wrong option is not offered or the person is asked: one end is offered at a time, the loop reads the page and
   the note meant, the namesakes of a note are not shown, and the country of a shop is asked, with a button for
-  anywhere. Three go as the result is no lower without them, and two are cut to what is written into a note. Nine
-  stay. The decision on each, with its measurement, is in `docs/HANDOFF.md`, and a new check must say why its error
-  cannot be prevented before (`GUIDELINES.md` §16).
+  anywhere. Three go as the result is no lower without them, and one as a note read now gives the lines of the notes
+  on its topic. Two are cut to what is written into a note. Eight stay. The decision on each, with its measurement,
+  is in `docs/HANDOFF.md`, and a new check must say why its error cannot be prevented before (`GUIDELINES.md` §16).
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
@@ -490,7 +490,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
    2. **Figures worked out by the app** (`docs/agent-loop.md`, "Figures and topics"):
       `tally` over checked lines, `days` between dates, and an answer's figures backed by a tool.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
-      before answering.
+      before answering. **Revised 2026-12-26** (`refactor/chat-rules-on-main`): a note read gives the lines of those
+      notes that write the task's words, and no answer waits for them.
    4. **The plan to the blind targets** (`docs/history.md`, "Plan to the blind targets"), under way: on 2026-11-19 the
       pool's first round is at 73.4 % (4B) and 75.0 % (9B), against targets of 85 % and 90 %.
 
