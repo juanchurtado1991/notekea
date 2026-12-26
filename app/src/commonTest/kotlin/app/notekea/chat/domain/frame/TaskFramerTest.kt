@@ -4,7 +4,6 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -535,76 +534,54 @@ class TaskFramerTest {
             )
         }
 
-    // The first measurement, 2026-12-26: a grade of one pupil was asked between four gradebooks, one alone with her.
+    // The second measurement, 2026-12-26: an appointment was moved in the one of two notes that wrote its words.
     @Test
-    fun `of the notes open for a line, the one that alone writes its name is meant if the model takes it`() = runTest {
+    fun `what the lines of a note write names it for nothing, and the person says which of those that fit`() = runTest {
         val books = listOf(
             candidate("Notas/Curso 1 notas.md", listOf("| Marta Ruiz | 58 |", "| Leo Gil | 71 |")),
             candidate("Notas/Curso 3 notas.md", listOf("| Lena Ortiz | 66 |", "| Leo Sanz | 80 |"))
         )
 
-        suspend fun framed(name: String, picked: String, isChange: Boolean = true) = frameOf(
-            "$name tiene un 76, ponlo en las notas",
-            books,
-            mapOf(
-                FramePrompts.COUNT to """{"count":"one","words":"las notas","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"$picked"}"""
-            ),
-            isChange
-        )?.meant
+        val lists = listOf(
+            candidate("Casa/Lista.md", listOf("- comprare il latte", "- chiamare Lucia")),
+            candidate("Lavoro/Lista.md", listOf("- chiedere a Marco la chiave", "- stampare i fogli"))
+        )
+
+        suspend fun opened(said: String, notes: List<FrameCandidates.Candidate>, words: String, thing: String) =
+            frameOf(
+                said,
+                notes,
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"$thing"}""",
+                    FramePrompts.PICK to """{"pick":"N2"}"""
+                )
+            )?.openNotes
 
         assertEquals(
-            listOf(books[1].path, null, null, null),
-            listOf(framed("Lena", "N2"), framed("Lena", "N1"), framed("Leo", "N2"), framed("Lena", "N2", false))
+            listOf(books, lists, lists).map { notes -> notes.map { it.path } },
+            listOf(
+                opened("Lena tiene un 76, ponlo en las notas", books, "las notas", "item"),
+                opened("nella lista, chiedere a Marco la chiave è fatto", lists, "lista", "item"),
+                opened("aggiungi alla lista: chiedere a Marco il preventivo", lists, "lista", "new")
+            )
         )
     }
 
     // The review of 2026-12-26: "- milk", in the cabin's list, took the milk from the list that was open.
     @Test
-    fun `the open note is meant though its namesake writes what is said, and with none open the model is asked`() =
-        runTest {
-            val home = candidate("Home/Shopping list.md", listOf("- bread"))
-            val cabin = candidate("Cabin/Shopping list.md", listOf("- milk"))
-            val replies = mapOf(
-                FramePrompts.COUNT to """{"count":"one","words":"the shopping list","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"N2"}"""
-            )
+    fun `the open note is meant though its namesake writes what is said`() = runTest {
+        val home = candidate("Home/Shopping list.md", listOf("- bread"), isTalkedAbout = true)
+        val cabin = candidate("Cabin/Shopping list.md", listOf("- milk"))
+        val count = """{"count":"one","words":"the shopping list","thing":"item"}"""
 
-            val frames = listOf(home.copy(isTalkedAbout = true), home).map {
-                frameOf("take milk off the shopping list", listOf(it, cabin), replies)
-            }
+        val frame = frameOf(
+            "take milk off the shopping list",
+            listOf(home, cabin),
+            mapOf(FramePrompts.COUNT to count, FramePrompts.PICK to """{"pick":"N2"}""")
+        )
 
-            assertEquals(
-                listOf(home.path to FrameReason.TALKED, cabin.path to FrameReason.PICK),
-                frames.map { it?.meant to it?.reason }
-            )
-        }
-
-    // The measurement of 2026-12-26: a task went to the one list whose lines wrote a word of it, unasked.
-    @Test
-    fun `what is to be added names no note by what its lines write, and what changes a line does, in any language`() =
-        runTest {
-            val lists = listOf(
-                candidate("Casa/Lista.md", listOf("- comprare il latte", "- chiamare Lucia")),
-                candidate("Lavoro/Lista.md", listOf("- chiedere a Marco la chiave", "- stampare i fogli"))
-            )
-
-            val framed = listOf(
-                "aggiungi alla lista: chiedere a Marco il preventivo" to "new",
-                "metti nella lista che Marco ha già la chiave" to "note",
-                "nella lista, chiedere a Marco la chiave è fatto" to "item"
-            ).map { (said, thing) ->
-                val count = """{"count":"one","words":"lista","thing":"$thing"}"""
-                val replies = mapOf(FramePrompts.COUNT to count, FramePrompts.PICK to """{"pick":"N2"}""")
-                frameOf(said, lists, replies)
-            }
-
-            val both = lists.map { it.path }
-            assertEquals(
-                listOf(null to both, null to both, lists[1].path to emptyList<RelativePath>()),
-                framed.map { it?.meant to it?.openNotes }
-            )
-        }
+        assertEquals(home.path to FrameReason.TALKED, frame?.meant to frame?.reason)
+    }
 
     // The fifth review, 2026-12-26: 20 went to Home/Budget, chosen before, and nothing was asked of the lab's.
     @Test

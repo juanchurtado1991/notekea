@@ -278,22 +278,31 @@ class AskedLineTest {
         )
     }
 
-    // The same measurement: of two notes of a kind, one alone writes what is said.
+    // The second measurement, 2026-12-26: the visit of the day said was asked about with one that writes its place.
     @Test
-    fun `the note whose lines write what is said is told from the others, and none by what no note writes`() {
-        val home = candidate("Casa/Compras.md", listOf("- [ ] fita isolante", "- [ ] sabão em pó"))
-        val shop = candidate("Oficina/Compras.md", listOf("- [ ] alicate em aço", "- [ ] sabão"))
-        val group = listOf(home, shop)
+    fun `a line of the day or the name said is told from one that writes only another word of the thing`() {
+        val visits = candidate("Home/Visits.md", listOf("- 2026-11-28 10:00 plumber", "- 2026-12-12 9:00 lease signed"))
+        val obra = candidate("Casa/Agenda.md", listOf("- Ana reunião 11:30", "- telhado: obra às 8:00"))
+        val both = candidate("Casa/Agenda.md", listOf("- Ana reunião 11:30", "- Ana telhado 8:00"))
+        val plumber = "my 2026-11-28 plumber appointment on the lease"
+        val roof = "a reunião da Ana sobre o telhado"
+
+        fun rivals(thing: String, note: FrameCandidates.Candidate) = note.entries.map {
+            askedOf(thing, note, "$MOVE $thing").rivalsOf(it)
+        }
 
         assertEquals(
-            listOf(shop, null, null),
-            listOf("comprei o alicate em aço", "comprei sabão", "anota pregos em aberto").map { said ->
-                AskedLine.noteOf("as compras", said, group, group, TODAY)
-            }
+            listOf(
+                listOf(emptyList(), visits.entries.take(1)),
+                listOf(emptyList(), obra.entries.take(1)),
+                listOf(both.entries.drop(1), both.entries.take(1))
+            ),
+            listOf(rivals(plumber, visits), rivals(roof, obra), rivals(roof, both))
         )
     }
 
     private companion object {
+        const val MOVE = "move"
         const val TODAY = "2026-11-28"
     }
 }
