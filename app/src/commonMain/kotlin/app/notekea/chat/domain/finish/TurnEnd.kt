@@ -372,8 +372,10 @@ internal class TurnEnd(
         // card shows the changes.
         val said = when {
             answer.isBlank() -> if (isCut) "" else ToolTraces.ofChange(summary)
+
             // A figure no tool gave, beside one a tool did: written again from what was found, as any answer is.
             AnswerFigures.workedFor(answer, state) != null -> writtenOf(state, answer, report, fitted).text
+
             else -> answer
         }
 
