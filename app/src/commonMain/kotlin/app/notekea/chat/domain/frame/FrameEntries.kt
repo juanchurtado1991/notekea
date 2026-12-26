@@ -50,8 +50,8 @@ internal object FrameEntries {
         said: String,
         one: T,
         all: List<T>,
-        today: String?,
         textOf: (T) -> String,
+        today: String?,
         wordsOf: (T) -> Set<String>
     ): List<T> {
         val own = wordsOf(one)
