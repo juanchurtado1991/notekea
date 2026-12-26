@@ -161,6 +161,13 @@ What to know to go on:
 - A call that names another line than the one chosen is refused, unless the task's own words name that line too. A new
   value that writes a word of another line ("rename Milk to Almond milk", beside "Almond cake") lets it through to the
   card, where the person sees it.
+- What is said of a line is read in one place (`LinePlace.named`): written so, else but for its marks, else but for its
+  dates and Markdown, and never the nearly alike when one is written so. Words that only hold some of a line's are
+  `TaskMatch.closest`'s, for both tools and Do it. A copy is not part of what a line is: two under one heading have no
+  words to be told by, and a step keeps no place, as the note may change before Do it.
+- A task done already is what its words mean, so none that only holds them is ticked in its place.
+- In a line's note a short word of the newest message ("la", "the") may still cost a call of the model, as "gas" and
+  "gym" name lines; between notes it no longer does.
 - One note alone is settled by its name only when it writes every long word said for it, or the thing is a line in it.
   Else the model picks it, as a
   guess that no change is held to.

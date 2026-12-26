@@ -44,17 +44,24 @@ internal object FrameEntries {
 
     /**
      * Those of [all] that [said], asked on [today], names and not [one]: they write a word of it, or the day it tells,
-     * that [one] does not. What is said may be of one of them, by what each [textOf] writes.
+     * that [one] does not. What is said may be of one of them, by the [wordsOf] what each [textOf] writes.
      */
-    fun <T> othersOf(said: String, one: T, all: List<T>, today: String?, textOf: (T) -> String): List<T> {
+    fun <T> othersOf(
+        said: String,
+        one: T,
+        all: List<T>,
+        wordsOf: (String) -> Set<String>,
+        today: String?,
+        textOf: (T) -> String
+    ): List<T> {
         val own = textOf(one)
-        val words = FrameWords.everyOf(said).filterNot { FrameWords.holds(FrameWords.everyOf(own), it) }
+        val words = wordsOf(said).filterNot { FrameWords.holds(wordsOf(own), it) }
         val days = AskedDays(said, today)
 
         return all.filter { it != one }.filter { other ->
             val text = textOf(other)
             val isOfDay = days.isWrittenIn(text) && !days.isWrittenIn(own)
-            isOfDay || FrameWords.everyOf(text).let { its -> words.any { FrameWords.holds(its, it) } }
+            isOfDay || wordsOf(text).let { its -> words.any { FrameWords.holds(its, it) } }
         }
     }
 

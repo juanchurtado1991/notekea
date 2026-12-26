@@ -311,6 +311,11 @@ answer: the tools now take back the name they give a line, and what it stands fo
 the Milk of both shops, as several things were read as every copy. And three requests were asked about with no need: a
 row added, a heading renamed, and a note written from others, held to the template Meeting for one word of its name.
 
+A fourth one found that a line was compared loosely in each of those places: of two waterings that differ only in their
+dates, clicking the second ticked the first. What is said of a line is now read by one function, written so before
+nearly so. Of thirty checkups one that was not offered could be taken out unasked: every line that fits is open, and
+only the offer is cut. "Sort my shopping list" was looked for among the open notes alone, and "la" reopened a choice.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations

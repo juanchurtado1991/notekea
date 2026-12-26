@@ -30,10 +30,10 @@ class CompleteTaskTool(
 
         val place = planned.labelled(said)
         val task = place?.let { LineEdit.textOf(it.line) } ?: said
-        val other = planned.otherSaid(name, listOf(task))
+        val other = planned.otherSaid(name, listOf(said))
         if (other != null) return other
 
-        val meant = planned.meantBy(listOf(task), place)
+        val meant = planned.meantBy(listOf(said), place)
         val wanted = meant?.let { LineEdit.textOf(it.line) } ?: task
         val open = LineEdit.openIn(planned.lines, wanted, meant?.section)
         val first = open.firstOrNull()

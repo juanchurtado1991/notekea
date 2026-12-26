@@ -482,7 +482,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       its note and its line, and goes on in the messages that go on with it, through its changes and a restart. One
       that fits only in part is the model's to pick, or none. A line the note writes in several places is changed only
       where it is said to be, and the card names its heading. After a choice, only the newest message may name another
-      thing, and a turn whose changes touch none of the lines left open asks nothing.
+      thing, and a turn whose changes touch none of the lines left open asks nothing. Two lines that
+      differ only in their dates are two (2026-12-26).
    2. **Figures worked out by the app** (`docs/agent-loop.md`, "Figures and topics"):
       `tally` over checked lines, `days` between dates, and an answer's figures backed by a tool.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read

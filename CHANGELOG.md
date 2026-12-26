@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   It shows twelve at most, and says when there are more. A line written under two headings is shown with each. The
   choice is kept: the messages that go on with it do not ask
   again, and the change is made to the line you chose, never to another that reads the same: the card names its
-  heading. Nothing is asked for what the change does not touch: a row added, or a heading renamed. The buttons are still there when the chat is opened again, and
+  heading. Two tasks that differ only
+  in their dates are told apart. Nothing is asked for what the change does not touch: a row added, or a heading renamed. The buttons are still there when the chat is opened again, and
   another request typed instead of choosing is worked on by itself. "Yesterday's meeting" is found by its date, with
   no question.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.

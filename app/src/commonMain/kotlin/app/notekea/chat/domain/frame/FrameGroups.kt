@@ -122,11 +122,18 @@ internal object FrameGroups {
         return named.isNotEmpty() && own.size > named.size && own.containsAll(named)
     }
 
-    // The words and numbers of a note's name.
-    private fun wholeNameOf(candidate: FrameCandidates.Candidate): Set<String> {
-        val name = candidate.path.nameWithoutExtension
-        return FrameWords.of(text = name) + FrameWords.numbersOf(name)
+    /** Those of [candidates] whose names write a word of [said], the word for a note alone left out. */
+    fun namedIn(said: String, candidates: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> {
+        val words = FrameWords.of(FrameWords.withoutNoteWord(said))
+        return candidates.filter { candidate -> words.any { isNamed(candidate, it) } }
     }
+
+    /** The words of [text] that may name a note: not "la", which says nothing though a name writes it. */
+    fun namingOf(text: String): Set<String> = FrameWords.of(text) + FrameWords.numbersOf(text)
+
+    // The words and numbers of a note's name.
+    private fun wholeNameOf(candidate: FrameCandidates.Candidate): Set<String> =
+        namingOf(candidate.path.nameWithoutExtension)
 
     // The [words] a name of [candidates] writes.
     private fun namedOf(

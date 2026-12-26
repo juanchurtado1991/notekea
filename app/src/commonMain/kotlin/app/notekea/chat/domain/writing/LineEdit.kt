@@ -122,18 +122,15 @@ object LineEdit {
      */
     fun done(text: String, task: String, section: String? = null): String? = edited(text, ::ticked) { body ->
         val open = openIn(body, task, section)
-        val isOne = open.size == 1 || (section != null && open.all { LinePlace.isSame(it.value, open.first().value) })
+        val isOne = open.size == 1 || (section != null && open.distinctBy { textOf(it.value) }.size == 1)
         open.firstOrNull()?.takeIf { isOne }
     }
 
-    /** The open tasks of [body] that read like [task] where it may be ([LinePlace]): those written so, else closest. */
+    /** The open ones of the tasks of [body] that [task] means ([TaskMatch.closest]) where it may be ([LinePlace]). */
     fun openIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> {
         val fenced = NoteEntries.fencedIn(body)
-        val open = LinePlace.under(body, task, section).filter { isOpen(it.value) && !fenced[it.index] }
-
-        return open
-            .filter { textOf(it.value) == task.trim() }
-            .ifEmpty { TaskMatch.closest(open, task, true) { textOf(it.value) } }
+        val tasks = LinePlace.under(body, task, section).filter { boxOf(it.value).isNotEmpty() && !fenced[it.index] }
+        return TaskMatch.closest(tasks, task, true) { textOf(it.value) }.filter { isOpen(it.value) }
     }
 
     /** [line] with its open task box ticked. */

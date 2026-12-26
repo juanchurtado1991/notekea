@@ -507,7 +507,7 @@ class ChangeLineToolTest {
         ticked(context, "- [ ] Water (Freitag)")
 
         assertEquals(listOf<Pair<String?, String?>>("Freitag" to "Laune: gut", "Freitag" to "Water"), context.placed())
-        assertEquals(FrameEntry("Laune: gut", "Freitag"), context.work.offered["Laune: gut (Freitag)"]?.entry)
+        assertEquals(FrameEntry("Laune: gut", "Freitag"), context.work.offered.last().entry)
     }
 
     // "Delete Milk and Eggs" took Lidl's out unasked: two things are not every copy of one.

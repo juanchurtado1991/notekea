@@ -61,25 +61,29 @@ class ChangeLineTool(
         val body = noteTextCache.bodyOf(context.vaultPath, entry).orEmpty()
         val planned = PlannedLines.of(body, path, context)
         val place = planned.labelled(written.last())
-        val said = if (place == null) written else written.dropLast(1) + place.line
+
+        // The headings the line was said with, copied into the new one, are no part of it.
+        val headings = place?.let { it.label.removePrefix(it.line) }.orEmpty()
+        val text = call.text(ActionField.TEXT.written).removeSuffix(headings)
+        val said = if (place == null) written else listOf(text, place.line).filter { it.isNotEmpty() }
         val changer = said.firstNotNullOfOrNull { planned.changerOf(it) }
         if (changer != null) return changedAlready(changer)
 
         // The entry the frame settled is the line, as the code showed it, and where; else the one a written line means.
-        val other = planned.otherSaid(name, said)
+        val other = planned.otherSaid(name, written)
         if (other != null) return other
-        val meant = planned.meantBy(said, place)
+        val meant = planned.meantBy(written, place)
 
         val there = LinePlace.under(planned.lines, meant?.line.orEmpty(), meant?.section)
         if (isRemoved) return removed(call, path, planned, there, meant?.line ?: said.single(), context)
 
         val lines = there.map { it.value }
-        val text = call.text(ActionField.TEXT.written)
 
         val found = (listOfNotNull(meant?.line) + said.reversed()).firstNotNullOfOrNull {
             matchOf(lines = lines, wanted = it, text = text) as? LineMatch.One
         } ?: return propertyOf(entry, said) ?: unfound(
             path,
+            planned,
             lines,
             said.last()
         )
@@ -191,6 +195,7 @@ class ChangeLineTool(
         val texts = alike.map { it.value.trim() }.distinct()
 
         if (texts.size > 1) {
+            planned.offer(texts)
             return ToolResult("$name: not added. ${severalOf(path, texts, wanted)}", isAsking = true)
         }
 
@@ -254,10 +259,16 @@ class ChangeLineTool(
         )
     }
 
-    private fun unfound(path: RelativePath, lines: List<String>, wanted: String): ToolResult {
+    private fun unfound(
+        path: RelativePath,
+        planned: PlannedLines,
+        lines: List<String>,
+        wanted: String
+    ): ToolResult {
         val match = LineMatch.of(lines, wanted)
 
         return if (match is LineMatch.Several) {
+            planned.offer(match.lines)
             ToolResult("$name: not added. ${severalOf(path, match.lines, wanted)}", isAsking = true)
         } else {
             ToolResult("$name: not added. ${noneOf(path, lines, wanted)}")
