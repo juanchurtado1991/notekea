@@ -95,13 +95,14 @@ about its own answer cost, is in `docs/dogfood-2026-12.md`, the last section. Th
 (`REMOVE_LINE`). Next: a look-up asked for that never reaches the web, the web not offered under some lacks, a change
 written in the body where a property holds it, answers longer than asked; then both fresh batches again and point 8.
 
-**2026-12-16, night, runs rules7 to rules18 (`refactor/chat-rules`): goal points 1 to 7 hold.** Suite 61/66 (92.4 %), both
-fresh batches 31 and 29 of 32 (29 pass), pool 386/435 and 392/439 (main 384 and 391), nothing unasked, nothing lost. The
-chat has no list of words that guesses what a request asks: the model reads the request once (`RequestReader`) and a rule
-asks a small question when it needs one (`WordsQuestions`); **never add a word list**. Rules are told by one engine
-(`TurnRules`), and a new one declares what it asks for and holds back, so two cannot work against each other. Rows and
-what was tried are in `docs/dogfood-2026-12.md`, the last section. Next is **point 8**: 998 s or less over the same 46
-conversations (1248 s before), with the suite, both batches and the pool no lower.
+**2026-12-16, night, runs rules7 to rules18 (`refactor/chat-rules`): goal points 1 to 7 hold.** Suite 61/66 (92.4 %),
+both fresh batches 31 and 29 of 32 (29 pass), pool 386/435 and 392/439 (main 384 and 391), nothing unasked, nothing
+lost. The chat has no list of words that guesses what a request asks: the model reads the request once
+(`RequestReader`) and a rule asks a small question when it needs one (`WordsQuestions`); **never add a word list**.
+Rules are told by one engine (`TurnRules`), and a new one declared what it asked for and held back (until 2026-12-26:
+no rule left asks for what another holds). Rows and what was tried are in `docs/dogfood-2026-12.md`, the last section.
+Next is **point 8**: 998 s or less over the same 46 conversations (1248 s before), with the suite, both batches and
+the pool no lower.
 
 **2026-12-19, `fix/chat-review-1219` (the developer's goal: fix the review of 2026-12-19 step by step, no worse than
 main):** 21 of the 23 bugs of the chat review of 2026-12-19 fixed, each with a test that fails without it, plus two more
@@ -146,10 +147,13 @@ seed. Of the two rules cut in half, what was measured is the whole rule switched
 
 **The notes of the topic unread**, seeds 10 and 11: with the rule, 372 and 357; with the lines of those notes that
 write the task's words given by the read (`TopicLines`), and the rule too, 375 and 361; with the lines and no rule,
-375 and 361. So the lines stay and the rule went. **One difference from what was measured:** there each note gave
-three lines of 200 characters at most, numbers chosen by eye; now it gives its best lines up to one part of a result,
-as the context already cuts them (`StepChunks.MOST_CHARS`, 700 characters). A note that writes the words on many short
-lines can give more than three. This is not measured alone: the pull request's measurement against main covers it.
+375 and 361. So the lines stay and the rule went. **What differs from what was measured**, not measured alone: the
+pull request's measurement against main covers it. There, each note gave three lines of 200 characters at most,
+numbers chosen by eye. Now each gives one paragraph under its own name, of the lines that fit in one part of a result
+as the turn's memory cuts them (`StepChunks.MOST_CHARS`, 700 characters), so its lines are never kept as another
+note's. A word is rare by all the notes near, not by one. The notes given already leave their places to others. A
+figure of those lines, or their sum, backs no text added to a note, nor a conclusion, until that note is read
+(`ToolResult.own`).
 
 Left open: a question the person answered in words of their own may be asked again by the model when the task is a
 change (the rule that held it never acted on either seed; the code's own question is never repeated, and the model is
@@ -164,7 +168,7 @@ measurement against main is pending**. The smoke test by hand is not run (new ca
 | Another note changed | Stays | 5 + 7 |  | Protects notes: the change would go to a note the task does not mean. A new note written from others is not held |
 | A blank left to fill | Stays |  |  | Protects notes: a text with a blank would be saved as it is. It only shows once the text is written |
 | A conclusion from text unread | Stays | 45 + 43 |  | The loop reads the note itself; which one is known only once the model concludes |
-| A figure no tool gave | Stays for a text added to a note; gone for an answer | 13 + 15 | 373, 357 | Protects notes: a made-up total would be saved. An answer is written from the figure a tool worked out, when there is one (`AnswerFigures.workedFor`) |
+| A figure no tool gave | Stays for a text added to a note; gone for an answer | 13 + 15 | 373, 357 | Protects notes: a made-up total would be saved. An answer is written from the figure a tool worked out, when there is one (`AnswerFigures.workedFor`), also beside a change (`TurnEnd`) |
 | Notes left out | Stays for a change to several notes; gone for an answer | 15 + 18 | 372, 358 | Protects notes: a tag or a property would miss some, or go on others. An answer is no longer looked at |
 | A needless question | Gone | 0 + 0 | 372, 357 | It never acted, and a question is better than an assumption. Work that only answers is not offered `ask_user` with nothing left open (`OfferedTools`) |
 | A change only answered | Gone | 7 + 6 | 372, 357 | No lower without it. An answer that made no change says so (`TurnEnd`), and writes nothing in a note |
@@ -275,8 +279,9 @@ A third review looked for bugs, leaks, patches and shorter code; what it found i
 unsaved text kept aside (`UnsavedDraftStore`, `WindowCloseGuard.mayClose`), one `NoteTextCache` per open vault, one
 file watcher per vault (`SharedFileWatcher`), pictures read while shown (`VaultPictures`, `ShownFiles`), one save for
 charts, undo that says what it left. What must be read before an answer is one rule
-(`MustRead`): the loop reads what a conclusion was drawn from unread, and tells the model to read the rest (read for it
-too, whole, the pool lost: 383 of 435 against 386). **Left:** a failed Remember, Forget or Trust is only logged (showing it needs a design); a draft kept
+(`MustRead`): the loop reads what a conclusion was drawn from unread, and until 2026-12-26 told the model to read the
+rest (read for it too, whole, the pool lost: 383 of 435 against 386); now a read gives their lines.
+**Left:** a failed Remember, Forget or Trust is only logged (showing it needs a design); a draft kept
 aside is found by the note's path, so renaming the note outside Notekea leaves it behind; a chart's embed is read again
 when scrolled back.
 

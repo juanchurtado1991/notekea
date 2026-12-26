@@ -922,14 +922,19 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
 
 When `read` reads a note, `TopicNotes` also looks at the note's neighbours: the notes it links, and the notes that
 share one of its tags. Of those that write a word of the task, `read` gives up to three, each with its lines that
-write the task's words (`TopicLines`), once a turn (`TurnReads.related`). Each line goes after its heading, the ones
-with the rarest words are chosen first, and together they are no longer than one part of a result, as the context cuts
-them (`StepChunks.MOST_CHARS`). A note's name alone is no reason to read it; what it says is there without another
-step. When more than 25 notes are near, their tag says nothing about the topic, and none is given.
+write the task's words (`TopicLines`), each note once a turn (`TurnReads.related`). Each line goes after its heading,
+and those with the words rarest in all the notes near are chosen first. What is given of a note is one paragraph that
+says whose it is and that it was not read, no longer than one part of a result as the turn's memory cuts them
+(`StepChunks.MOST_CHARS`), so it is never recalled as the text of the note read. A note's name alone is no reason to
+read it; what it says is there without another step. When more than 25 notes are near, their tag says nothing about
+the topic, and none is given.
 
 They are found by the note's own links and tags and by the task's words. No list says what a topic is. An answer is
-not held back for them. Those lines are never proof that the note was read (`TurnReads.givenInPart`): for a conclusion
-that names it, the loop reads it whole first (`MustRead.concludedOf`).
+not held back for them. Those lines are never proof that the note was read (`ToolResult.own` is a result without
+them): their figures, and the sums of them, back no text added to a note, and for a conclusion that names such a note
+the loop reads it whole first (`MustRead.concludedOf`). Three names ask for no reading: one under four letters, a
+template's, and one quoted with its figure from a note that was read. A note an answer names from its lines alone is
+still shown as its source.
 
 ## A memory of the turn's steps
 

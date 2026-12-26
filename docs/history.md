@@ -314,7 +314,9 @@ note, or changes several, is still looked at.
 
 The last one held an answer until the notes on the topic of one read were read too. A note read now gives the lines of
 those notes that write the task's words. With them the pool gained 3 and 4 tasks on its two seeds, the same with the
-rule and without it, so the rule went and the lines stayed.
+rule and without it, so the rule went and the lines stayed. A review then found that those lines passed for the note
+read: they backed a figure added to a note, and could be recalled under its name. A result now tells its own text from
+them.
 
 It was written on `refactor/chat-rules`, over days, language and citations said in fixed forms. All three were left out
 (below), so here the country's question is in the language `SpokenLanguage` tells, and links and citations are main's.
