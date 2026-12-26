@@ -111,6 +111,15 @@ class FrameTurnTest {
             )
         }
 
+    // The review of 2026-12-26: "open the budget" is no change and no question, and opened either of the two.
+    @Test
+    fun `what the app is asked to do with one of several notes asks which`() = runTest {
+        script(ANSWER, ANSWER, "app")
+        val ends = listOf(listOf(home, work), listOf(work)).map { run(frameOf(FrameCount.ONE, it), OPEN).last() }
+
+        assertEquals(listOf(true, false), ends.map { it is AgentStep.Asked })
+    }
+
     // The first measurement, 2026-12-26: four questions were asked back before a note was read. Nothing is at risk.
     @Test
     fun `a question that fits several notes reads each and answers, with nothing asked`() = runTest {
@@ -455,7 +464,8 @@ class FrameTurnTest {
     }
 
     private companion object {
-        val WORKS = listOf(WorkKind.ASK, WorkKind.ORGANIZE)
+        val OPEN = TurnTask("open the budget")
+        val WORKS = listOf(WorkKind.ASK, WorkKind.ORGANIZE, WorkKind.APP)
         const val CHANGE =
             """{"tool":"change_line","note":"Home/Budget","line":"Laune: gut","text":"Laune: schlecht"}"""
         const val ASK_PLACE = """{"tool":"ask_user","question":"Welche?","options":""" +

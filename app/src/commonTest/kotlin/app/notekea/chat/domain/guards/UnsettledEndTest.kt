@@ -101,12 +101,28 @@ class UnsettledEndTest {
         val paid = "marca como hecho el pago de"
 
         assertEquals(
-            listOf(emptyList(), listOf(lines[0], lines[2]), lines, lines + "Vence a las 11:00.", emptyList()),
+            listOf(emptyList(), listOf(lines[0], lines[2]), lines, lines + "Vence a las 11:00."),
             listOf(
                 askedOf("$paid Lena Ortiz", rows, lines[0]),
                 askedOf("$paid Lena", rows, lines[2]),
                 askedOf("marca como hecho el pago", rows, lines[1]),
-                askedOf("marca como hecho el pago", rows, "Vence a las 11:00."),
+                askedOf("marca como hecho el pago", rows, "Vence a las 11:00.")
+            )
+        )
+    }
+
+    // The review of 2026-12-26: one change told let another go to the card unasked.
+    @Test
+    fun `each change is told or asked about, whatever the others beside it are`() {
+        val rows = entriesOf("| Lena Ortiz | falta |", "| Marta Ruiz | falta |", "| Lena Vidal | falta |")
+        val lines = rows.map { it.line }
+        val paid = "marca como hecho el pago de"
+
+        assertEquals(
+            listOf(emptyList(), listOf(lines[0], lines[2]), lines + "Vence a las 11:00."),
+            listOf(
+                askedOf("$paid Marta y el de Lena Ortiz", rows, lines[1], lines[0]),
+                askedOf("$paid Marta y el de Lena", rows, lines[1], lines[0]),
                 askedOf("$paid Marta", rows, lines[1], "Vence a las 11:00.")
             )
         )

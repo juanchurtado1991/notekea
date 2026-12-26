@@ -126,7 +126,7 @@ class WhichOneTest {
     // The lines asked about at the end of a turn that changes [line].
     private fun askedOf(line: String, frame: TaskFrame?): List<String> {
         val asked = frame?.targets?.single()?.asked ?: return emptyList()
-        val open = frame.doubting(asked.lines.single { it.line == line }, TODAY)?.openEntries
+        val open = frame.doubting(asked.lines.single { it.line == line }, emptyList(), TODAY)?.openEntries
         return open.orEmpty().map { it.line }
     }
 
@@ -172,6 +172,36 @@ class WhichOneTest {
         assertEquals(
             listOf(null, rows, rows),
             listOf(frame?.entry, askedOf("- Gym 30", frame), frame?.options)
+        )
+    }
+
+    // The review of 2026-12-26: with the gym chosen, "to 9:00 with Marta" offered every line again.
+    @Test
+    fun `a line chosen and said again is still it, whatever else the message writes, until its thing is another`() =
+        runTest {
+            val path = RelativePath("Casa/Agenda.md")
+            val notes = mapOf(path.value to "- gym\n- tea with Marta\n- dentist")
+            val gym = Chosen(path, FrameEntry("- gym"))
+            val task = TurnTask("move the gym").answered("Which one?", "- gym", chosen = gym)
+
+            val same = frameOf(task.goingOn("change the gym to 9:00 with Marta"), notes, "the gym", note = "Agenda")
+            val other = frameOf(task.goingOn("and the dentist to 9:00"), notes, "the dentist", note = "Agenda")
+
+            assertEquals(listOf("- gym", "- dentist"), listOf(same, other).map { it?.entry?.line })
+        }
+
+    // What else the request changes is of its own words, once the person said which line its thing is.
+    @Test
+    fun `beside a line chosen, one the request names is not asked about, and one it does not is`() = runTest {
+        val path = RelativePath("Praxis/Plan.md")
+        val rows = listOf("- Besuch 9:00", "- Besuch 11:00", "- Anruf bei Greta", "- Anruf bei Uwe")
+        val task = TurnTask("streich den Besuch und verschieb den Anruf bei Greta auf Freitag")
+        val answered = task.answered("Which one?", rows[0], chosen = Chosen(path, FrameEntry(rows[0])))
+        val frame = frameOf(answered, mapOf(path.value to rows.joinToString("\n")), "den Besuch", note = "Plan")
+
+        assertEquals(
+            listOf(rows[0], emptyList<String>(), emptyList<String>(), listOf(rows[2], rows[3])),
+            listOf(frame?.entry?.line, askedOf(rows[0], frame), askedOf(rows[2], frame), askedOf(rows[3], frame))
         )
     }
 
@@ -252,7 +282,7 @@ class WhichOneTest {
         val task = TurnTask("sposta il corso alle 16:00")
 
         val frame = frameOf(task, notes, "il corso", note = "Corsi")
-        val asked = frame?.doubting(FrameEntry("La prova inizia alle 15:00.", "Prove"), TODAY)
+        val asked = frame?.doubting(FrameEntry("La prova inizia alle 15:00.", "Prove"), emptyList(), TODAY)
         val options = asked?.options.orEmpty()
 
         val answered = listOf(
