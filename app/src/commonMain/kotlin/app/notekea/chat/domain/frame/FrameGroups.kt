@@ -14,7 +14,8 @@ internal object FrameGroups {
     fun of(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
-        isAloneSet: Boolean = true
+        isAloneSet: Boolean = true,
+        isItem: Boolean = false
     ): List<List<FrameCandidates.Candidate>> {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris would be no set.
@@ -34,9 +35,9 @@ internal object FrameGroups {
         // the model picked. Not a person's name: many notes are about her, as "Dr. Abernathy's letter" is in the
         // recommendation letters, not Ruth Abernathy.
         // Alone it writes all that is said, its folder's words with it: of "focus time vs meetings", Templates/Meeting
-        // writes a word among others.
+        // writes a word among others. Those said for a line in it ([isItem]) are the line's as well.
         val said = FrameWords.of(FrameWords.withoutNoteWord(task))
-        val isWhole = holding.any { one -> said.all { FrameWords.holds(titleOf(one), it) } }
+        val isWhole = isItem || holding.any { one -> said.all { FrameWords.holds(titleOf(one), it) } }
         val isSet = holding.size >= 2 || (isAloneSet && names.isEmpty() && isWhole)
 
         return listOf(full).filter { isSet && it.isNotEmpty() }

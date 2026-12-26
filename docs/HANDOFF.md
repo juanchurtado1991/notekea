@@ -161,7 +161,8 @@ What to know to go on:
 - A call that names another line than the one chosen is refused, unless the task's own words name that line too. A new
   value that writes a word of another line ("rename Milk to Almond milk", beside "Almond cake") lets it through to the
   card, where the person sees it.
-- One note alone is settled by its name only when it writes every long word said for it. Else the model picks it, as a
+- One note alone is settled by its name only when it writes every long word said for it, or the thing is a line in it.
+  Else the model picks it, as a
   guess that no change is held to.
 - A heading taken out leaves its lines under the one before it: a line chosen there is found again only when it is
   written once.

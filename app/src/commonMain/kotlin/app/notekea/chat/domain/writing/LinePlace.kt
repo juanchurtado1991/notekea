@@ -30,10 +30,11 @@ internal object LinePlace {
         val new = LineEdit.written(line.orEmpty(), text.orEmpty()).trim()
 
         // A heading it is under may be the line written otherwise: the entry goes on, under the new one.
-        val title = LineMarks.of(line.orEmpty().trim()).takeIf { it.isSectionHeading }?.headingTitle
-        val isUnder = isChange && title != null && (section == null || entry.section.startsWith(section))
-        val newTitle = LineMarks.of(new).headingTitle
-        val now = if (isUnder) entry.copy(section = NoteEntries.renamed(entry.section, title, newTitle)) else entry
+        val old = LineMarks.of(line.orEmpty().trim())
+        val isUnder =
+            isChange && old.isSectionHeading && (section == null || entry.section.startsWith(section))
+        val headings = NoteEntries.renamed(entry.section, old.headingTitle, LineMarks.of(new).headingTitle)
+        val now = if (isUnder) entry.copy(section = headings) else entry
 
         val isHere = section == null || section == entry.section
         val isTask = kind == ActionKind.COMPLETE_TASK

@@ -498,14 +498,14 @@ class ChangeLineToolTest {
     // The third review, 2026-12-25: a paragraph is no entry, so the answer was found nowhere and asked again for ever.
     @Test
     fun `a line of any kind is changed where it is said with its headings, as the tool tells it`() = runTest {
-        store.texts[day] = "# Montag\nLaune: gut\n- [ ] Wasser\n# Freitag\nLaune: gut\n- [ ] Wasser\n"
+        store.texts[day] = "# Montag\nLaune: gut\n- [ ] Water\n# Freitag\nLaune: gut\n- [ ] Water\n"
         val context = contextOf()
 
         val told = said(context, "Laune: gut", "Laune: schlecht")
         said(context, told.lines().first { "Freitag" in it }, "Laune: schlecht")
-        ticked(context, "- [ ] Wasser (Freitag)")
+        ticked(context, "- [ ] Water (Freitag)")
 
-        assertEquals(listOf<Pair<String?, String?>>("Freitag" to "Laune: gut", "Freitag" to "Wasser"), context.placed())
+        assertEquals(listOf<Pair<String?, String?>>("Freitag" to "Laune: gut", "Freitag" to "Water"), context.placed())
         assertEquals(FrameEntry("Laune: gut", "Freitag"), context.work.offered["Laune: gut (Freitag)"]?.entry)
     }
 
