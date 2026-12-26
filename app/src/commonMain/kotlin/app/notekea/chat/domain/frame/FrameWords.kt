@@ -26,6 +26,9 @@ internal object FrameWords {
         .map { TextFolder.fold(it.value) }
         .toSet() + compoundsOf(text) + codesOf(text)
 
+    /** The words of [text] that may tell a thing: the long ones and names, initials, joined words and codes. */
+    fun tellingOf(text: String): Set<String> = of(text) + initialsOf(text) + compoundsOf(text) + codesOf(text)
+
     /** [text] without the word for a note itself, in the app's two languages ("that note" is "that"). */
     fun withoutNoteWord(text: String): String = WORD
         .replace(input = text) { match ->
