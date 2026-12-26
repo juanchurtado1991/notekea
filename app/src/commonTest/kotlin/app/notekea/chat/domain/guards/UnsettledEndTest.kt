@@ -14,7 +14,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Cards study the note whole: an entry left open holds back no cards, and still holds back a changed line. */
+/** An entry left open holds back a turn that changes one of those open or nothing, and no other change. */
 class UnsettledEndTest {
     private fun stateOf(step: PlannedStep): TurnState {
         val state = RulesOfApp.stateOf(
@@ -39,7 +39,7 @@ class UnsettledEndTest {
 
         val line = PlannedStep(
             ActionKind.CHANGE_LINE,
-            mapOf(ActionField.TEXT to "3 cups of warm water", ActionField.LINE to "2"),
+            mapOf(ActionField.TEXT to "3 cups of warm water", ActionField.LINE to "2½ cups of warm water"),
             listOf(NOTE)
         )
 
@@ -53,6 +53,21 @@ class UnsettledEndTest {
         assertEquals(
             listOf(false, true, false),
             held
+        )
+    }
+
+    // The measurement of 2026-12-25: a row added, and a heading renamed, asked which of the rows and tasks.
+    @Test
+    fun `what is added and a line that is no entry ask nothing, and no change at all does`() {
+        val row = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to "1 cup of milk"), listOf(NOTE))
+        val heading = mapOf(ActionField.LINE to "## Water", ActionField.TEXT to "## Agua")
+        val renamed = PlannedStep(ActionKind.CHANGE_LINE, heading, listOf(NOTE))
+        val taken = PlannedStep(ActionKind.REMOVE_LINE, mapOf(ActionField.LINE to "1 teaspoon of salt"), listOf(NOTE))
+        val none = stateOf(row).also { state -> state.turn.work.remove { true } }
+
+        assertEquals(
+            listOf(false, false, true, true),
+            listOf(stateOf(row), stateOf(renamed), stateOf(taken), none).map { UnsettledEnd.isOf(it) }
         )
     }
 
