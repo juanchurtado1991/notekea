@@ -1,29 +1,32 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.turn.TurnState
-import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.LinePlace
 
 /** An end made where the task means one entry of a note and its words fit several: the person is asked which. */
 internal object UnsettledEnd {
     /**
-     * Whether the turn of [state] may not end before the person says which entry. Changes to the note as a whole need
-     * no choice (a phone property on Begoña's note), nor does a new note or chart where the work is writing one, which
-     * changes none of them (a pie of the budget's four rows).
+     * Whether the turn of [state] may not end before the person says which entry: it changes one of those open, or
+     * nothing yet. What is added, the note as a whole and any other line of it need no choice.
      */
     fun isOf(state: TurnState): Boolean {
-        val hasOpen = state.frame
-            ?.openEntries
-            .orEmpty()
-            .isNotEmpty()
-
-        return hasOpen && !isOnNote(state)
+        val open = state.frame?.openEntries.orEmpty()
+        val changes = state.turn.work.changes
+        return open.isNotEmpty() && (changes.isEmpty() || changes.any { step -> isOn(step, open.map { it.line }) })
     }
 
-    // Whether the turn holds changes, every one of them to a note as a whole or a new file.
-    private fun isOnNote(state: TurnState): Boolean {
-        val changes = state.turn.work.changes
-        val newFiles = if (state.kind == WorkKind.WRITE) ActionKind.ONE_NEW_FILE else emptySet()
-        return changes.isNotEmpty() && changes.all { it.kind.isOnNote || it.kind in newFiles }
+    // Whether [step] changes one of [lines]; a note written again changes them all.
+    private fun isOn(step: PlannedStep, lines: List<String>): Boolean {
+        val line = when (step.kind) {
+            ActionKind.REWRITE_NOTE -> return true
+            ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> step[ActionField.LINE]
+            ActionKind.COMPLETE_TASK -> step[ActionField.TEXT]
+            else -> null
+        }
+
+        return line != null && lines.any { LinePlace.isSame(it, line) }
     }
 }
