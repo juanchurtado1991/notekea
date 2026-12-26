@@ -18,6 +18,7 @@ import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.view.ChatMessages
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import java.io.File
+import kotlinx.coroutines.launch
 import kotlin.test.Test
 
 class ChatFollowingProofTest {
@@ -48,15 +49,24 @@ class ChatFollowingProofTest {
                 if (drawn == 0) blanks++
             }
 
+            // The threads that parse Markdown are all at work on something else for a moment.
+            val held = java.util.concurrent.CountDownLatch(1)
+            val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
+            val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+            val isHeld = time % 2 == 1
+            if (isHeld) repeat(threads) { scope.launch { held.await() } }
+            Thread.sleep(50)
             answer += "\n\nThe last words."
             waitForIdle()
             val last = onNodeWithText("The last words.", true)
             val isThere = last.isDisplayed()
             val isInTree = onAllNodes(hasText("The last words.", true)).fetchSemanticsNodes().size
             val drawn = onAllNodes(hasText("Paragraph", true)).fetchSemanticsNodes().size
+            val list = onAllNodes(hasText("Start", true)).fetchSemanticsNodes().size
+            held.countDown()
             val later = runCatching { waitUntil(timeoutMillis = 5_000) { last.isDisplayed() } }.isSuccess
             val word = if (isThere) "ok" else "FAILED"
-            proof("$word chat #$time blanks=$blanks inTree=$isInTree paragraphs=$drawn shownWithin5s=$later")
+            proof("$word chat #$time held=$isHeld start=$list blanks=$blanks inTree=$isInTree paragraphs=$drawn shownWithin5s=$later")
         }
     }
 }

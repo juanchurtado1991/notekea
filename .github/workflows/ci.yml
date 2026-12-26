@@ -6,14 +6,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   proof:
-    name: Proof (${{ matrix.what }}, load ${{ matrix.load }})
+    name: Proof (${{ matrix.what }}, busy ${{ matrix.busy }})
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         what: [chat, template, personal, cases]
-        load: [0, 6]
+        busy: [io, default]
     env:
       PROOF_LOG: /tmp/proof.log
     steps:
@@ -26,9 +26,9 @@ jobs:
           else ./gradlew :auto-test:testClasses --console=plain; fi
       - name: Run
         env:
-          PROOF_TIMES: ${{ matrix.what == 'chat' && 150 || 40 }}
+          PROOF_BUSY: ${{ matrix.busy }}
+          PROOF_TIMES: ${{ matrix.what == 'chat' && 40 || 25 }}
         run: |
-          for i in $(seq 1 ${{ matrix.load }}); do (while :; do :; done) & done
           if [ "${{ matrix.what }}" = chat ]; then
             timeout 50m ./gradlew :app:jvmTest --tests '*ChatFollowingProofTest' --console=plain || true
           else
