@@ -298,6 +298,12 @@ and the model picks the rest, or none. And words of three letters were ignored i
 before. The same line under two headings is now asked with its heading, a day is looked at before the notes are cut,
 and a question the model asks with nothing to choose from is the code's.
 
+A second independent review found four ways left to change a line nobody chose. The heading of a line was looked at only
+while the note wrote it twice, so once one copy was ticked the other was changed; three copies of that rule are now one
+(`LinePlace`). "And Berta's to the 30th" moved the line chosen before. A call that named another real line had its text
+written over the chosen one. And a repeated line that nothing settled was changed at its first place. The card now
+names the heading of such a line.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations

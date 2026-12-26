@@ -133,7 +133,11 @@ request's words fit. One that writes all that was said, the open note or the one
 shown, each with its button: a note is asked about before any step, a line at the turn's end. When the only thing for
 one is a word of the rest of the request, or one line writes just some of the words, the model picks it or none, and
 that pick is forced on no change. What was chosen is kept as data (`Chosen`: the note's path, the line and its
-headings), never read back from the text: it follows its line and its note through every change, and a restart. A day a
+headings), never read back from the text: it follows its line and its note through the changes the chat makes, and a
+restart; not through a rewrite of the note that rewords the line, nor an edit by hand, after which the line is asked
+about again. Where a line is, is said by one function (`LinePlace`): under its headings and nowhere else, and in the
+whole note only when that heading is gone and the line is written once. A line written in several places is changed
+only when one is chosen, or the task means them all, and the card names its heading. A day a
 thing is told by is read by `DatePhrases` (`AskedDays`); the language, links and citations are main's.
 
 What to know to go on:
@@ -141,10 +145,16 @@ What to know to go on:
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
 - Short words count as any other, with no list of those that say nothing: "the gym" may be asked with a line that
-  writes "the". To tell them apart by the vault, a word's share of its lines would have to be measured.
+  writes "the". So is an article no line writes: "the yesterday's checkup" costs a call of the model to pick the one
+  line it fits. To tell them apart by the vault, a word's share of its lines would have to be measured.
 - Changes already added when the turn asks which line are not on a card: the whole request is worked on again with the
   answer. To keep them, the question would have to carry the plan, and the turn start from it.
-- A line written the same under two headings, changed with no line settled by the frame, is still the first one.
+- A line written twice under the same heading has no name to be offered by: no change of it alone is made, and the model
+  is told to write the note again or to ask. To choose one, the question would have to show the lines around it.
+- A message that goes on ("and Berta's to the 30th") and writes a word of another line costs a call of the model, which
+  says whether it is that line or the one chosen before; when it says neither, the lines are asked about. Between
+  notes, the earlier choice still wins unless the model tells the new one apart in its words.
+- A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
 - Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
   read ("last week") is asked about.
 - The recorded frames (`FrameSnapshotTest`) are to be made again, as the model is asked in new cases, and **its

@@ -67,8 +67,14 @@ open. The same line under two headings is two entries, each offered with its hea
 of them, so those that write some of the words are open, else every one. Twelve are offered at most, of dated ones the
 nearest to today, and the question says when there are more. An entry chosen goes on being the one in the messages that
 go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
-("the haircut"). It is the line `change_line` and `complete_task` act on, whatever line the call names
-(`TaskFrame.settledEntryOf`).
+("the haircut"). When the newest message writes a word of another line, which the chosen one does not ("and Berta's to
+the 30th"), the model picks between them. Words that tell a day are answered by the line's date (`AskedDays.words`).
+
+It is the line `change_line` and `complete_task` act on (`TaskFrame.settledEntryOf`): a call that copies it wrong is
+still of it, and one of another line of the note is refused, naming the one chosen. Where it is comes from its headings
+(`LinePlace`): it is looked for under them alone, above the first heading when it has none, and in the whole note only
+when that heading is gone and the line is written once. A line in several places that nothing settled is not changed:
+the model is told each with its headings, to ask, unless the task means several.
 
 ## 5. The question (`TurnEnd.askedOf`)
 
@@ -83,8 +89,8 @@ path, with its title when that says what its name does not.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
-answer typed instead ("the second") that settles nothing is not asked the same again: the loop is told what was offered,
-in order, and works with the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of
+answer typed instead ("the second") is read by the model against the lines offered, in their order. One that settles
+nothing is not asked the same again: the loop is told what was offered, in order, and works with the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of
 its own to work on alone, the model says (`TurnRouter.answeredOf`). The question, its options, what they stand for and
 its request are kept in the chat's history (`TurnAsked`), so it can be answered, and gone on with, when the chat is
 opened again. For notes, the task's words are offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
