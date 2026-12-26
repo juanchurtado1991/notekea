@@ -151,12 +151,19 @@ class MemoryTurnTest {
     }
 
     @Test
-    fun `without the memory the same task is asked back`() = runTest {
+    fun `without the memory the same task is of each note its name fits`() = runTest {
         script()
+        run()
+
+        val system = engine
+            .generated
+            .first { it.isLoopCall() }
+            .first()
+            .text
 
         assertEquals(
-            true,
-            run().last() is AgentStep.Asked
+            listOf(true, true, true),
+            listOf("fit each of:", "People/Laura Castro", "People/Laura Méndez").map { it in system }
         )
     }
 
