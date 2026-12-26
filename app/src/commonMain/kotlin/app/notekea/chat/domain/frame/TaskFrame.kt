@@ -20,7 +20,10 @@ data class TaskFrame(
     // The person was asked to choose between the [options] and answered in words the code settles nothing by.
     val isAsked: Boolean = false,
     // The notes the task's words fit, for a request that changes none: each is read, and nothing is asked.
-    val isRead: Boolean = false
+    val isRead: Boolean = false,
+    // The other notes the task names, by a word or a day the one it means does not write: "the work budget" copied into
+    // the home one.
+    private val named: Set<RelativePath> = emptySet()
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
@@ -67,7 +70,7 @@ data class TaskFrame(
 
     // The one of the lines left open that the request names. Told, never forced: the name may be the new value, as in
     // "give the shift to Marta".
-    private val named: FrameEntry? = targets
+    private val namedLine: FrameEntry? = targets
         .singleOrNull()
         ?.asked
         ?.named()
@@ -134,12 +137,12 @@ data class TaskFrame(
 
     /**
      * The notes that share the name of the one [meant] and are not it: the looking tools do not show them, so an answer
-     * mixes none in. None of a guess, as the note meant may be one of them.
+     * mixes none in. None of a guess, as the note meant may be one of them, nor one the task names too.
      */
     val namesakes: Set<RelativePath> = meant
         ?.takeUnless { isGuessed }
         ?.let { one ->
-            others.filterTo(mutableSetOf()) { FrameWords.isNamesake(it, one) }
+            others.filterTo(mutableSetOf()) { it !in named && FrameWords.isNamesake(it, one) }
         }.orEmpty()
 
     /**
@@ -168,7 +171,7 @@ data class TaskFrame(
 
         meant != null -> {
             "The task means ${meant.bare()}" + entry?.let { ", its entry \"${it.line}\"" }.orEmpty() +
-                named?.let { ", and names of its lines \"${it.line}\" alone" }.orEmpty() +
+                namedLine?.let { ", and names of its lines \"${it.line}\" alone" }.orEmpty() +
                 ". Work on it; never ask which note."
         }
 

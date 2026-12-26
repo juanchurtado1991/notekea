@@ -104,8 +104,20 @@ class TalkedAboutTest {
     fun `a question is asked of every note, as before, an open note being no that-note to it`() = runTest {
         assertEquals(
             listOf(readingList.path),
-            frameOf("N1", false)
+            frameOf("N1", false, pointed = "no")
         )
+    }
+
+    // The review of 2026-12-26: "what does this note say?" was answered from the notes that write "note".
+    @Test
+    fun `a question that points at the open note is of it, whatever other notes are named`() = runTest {
+        val others = listOf("this note" to "Ideas/Related notes.md", "diese Notiz" to "Ideen/Notiz Garten.md")
+
+        val framed = others.map { (words, path) ->
+            frameOf("N1", false, listOf(candidate(path), deepWork), words)
+        }
+
+        assertEquals(List(2) { listOf(deepWork.path) }, framed)
     }
 
     @Test
