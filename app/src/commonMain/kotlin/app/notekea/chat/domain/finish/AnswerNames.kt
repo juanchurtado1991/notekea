@@ -11,8 +11,10 @@ import app.notekea.core.llm.domain.ModelQuestion
 internal class AnswerNames(private val llmEngine: LlmEngine) {
     /** The names [text] writes; null when the model fails, its reply is not read, or it copies one [text] has not. */
     suspend fun of(text: String): List<String>? {
+        val tokens = llmEngine.countTokens(text) * EACH_TOKENS + SPARE_TOKENS
+
         val reply = ModelQuestion
-            .jsonOf(llmEngine, NamesPrompt.of(text), MAX_TOKENS, NamesPrompt.SCHEMA)
+            .jsonOf(llmEngine, NamesPrompt.of(text), tokens, NamesPrompt.SCHEMA)
             ?: return null
 
         val list = LIST.find(input = reply)?.groupValues?.last() ?: return null
@@ -33,7 +35,12 @@ internal class AnswerNames(private val llmEngine: LlmEngine) {
     }
 
     private companion object {
-        const val MAX_TOKENS = 160
+        // Room for every word of the text as a name: one and what parts it from the next are two tokens there at least,
+        // and four with its quotes and comma. A list cut short would not be read, and a true answer pass for made up.
+        const val EACH_TOKENS = 2
+
+        // The JSON around the list.
+        const val SPARE_TOKENS = 16
         val LIST = Regex("\"${NamesPrompt.NAMES}\"\\s*:\\s*\\[([^\\]]*)\\]")
         val NAME = Regex("\"([^\"]+)\"")
     }
