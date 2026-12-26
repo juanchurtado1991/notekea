@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tools.reading.NoteOpener
 import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.chat.domain.writing.ReadNote
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 
 /**
@@ -87,25 +88,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ?.let { ", with its attached ${it.joinToString()}" }
             .orEmpty()
 
-        // Notes on the same topic that write the task's words: an answer waits for them (`docs/agent-loop.md`, "Figures
-        // and topics").
-        val topic = TopicNotes.of(
-            note,
-            read.text,
-            context,
-            noteTextCache
-        )
-
-        context.reads.relate(topic)
-
-        val also = topic
-            .takeIf { it.isNotEmpty() }
-            ?.joinToString(
-                prefix = "\n(Also about this, by its links or tags: ",
-                postfix = ". Read them too.)"
-            ) { it.bare() }
-            .orEmpty()
-
+        val also = topicOf(note, read.text, context)
         val apart = TicksApart.of(note, context)
 
         return ToolResult(
@@ -113,6 +96,22 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
                 "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$also$apart",
             notes = named
         )
+    }
+
+    // What the notes on the same topic say in the task's words (`docs/agent-loop.md`, "Figures and topics"): a note's
+    // name alone is no reason to read it. Each is given once a turn.
+    private suspend fun topicOf(note: NoteEntry, text: String, context: ToolContext): String {
+        val topic = TopicNotes.of(note, text, context, noteTextCache)
+        val given = topic - context.reads.related
+        if (given.isEmpty()) return ""
+
+        val said = given.entries.joinToString(prefix = TOPIC, separator = "", postfix = ")") { (path, lines) ->
+            // Quoted, as a table's row or a task of another note is none of the note read.
+            "\n- ${path.bare()}:" + lines.joinToString("") { "\n  \"$it\"" }
+        }
+
+        context.reads.relate(given.keys, said)
+        return said
     }
 
     private fun unreadOf(read: ReadNote): String = read
@@ -162,5 +161,9 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         private const val SECTION_CHARS = 6_000
         private const val NO_TEXT = "nothing found: this note holds no text to work from."
         private const val NOTE_CHARS = 2_500
+
+        private const val TOPIC =
+            "\n(Also about this, by its links or tags: notes you have not read, with only their lines that write the " +
+                "task's words. Read one for the rest."
     }
 }

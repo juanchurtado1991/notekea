@@ -42,9 +42,8 @@ internal object LongNote {
         return "$headings$found\nWhat the note says is in all of it, not only in its first part."
     }
 
-    // The paragraphs that write the task's rarest words, in the note's order: a word every paragraph writes
-    // ("agreement" in a contract) tells none apart, so each word counts for less the more paragraphs write it. An
-    // accent the person left out is no matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto".
+    // The paragraphs that write the task's rarest words, in the note's order. An accent the person left out is no
+    // matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto".
     private fun writingOf(rest: String, task: String): List<String> {
         val words = TextFolder.WORD
             .findAll(task.lowercase())
@@ -68,18 +67,9 @@ internal object LongNote {
             }
         }
 
-        val writers = written
-            .flatten()
-            .groupingBy { it }
-            .eachCount()
-
-        val best = written
-            .mapIndexed { index, words ->
-                index to words.sumOf { 1.0 / writers.getValue(it) }
-            }.filter { it.second > 0.0 }
-            .sortedByDescending { it.second }
+        val best = RarestWords
+            .rankedOf(written)
             .take(n = PARAGRAPHS)
-            .map { it.first }
             .sorted()
 
         var left = CHARS

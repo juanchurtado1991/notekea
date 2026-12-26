@@ -10,7 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The notes on the topic of a note read: those it links or that share a tag with it, when they write a word of the
- * task.
+ * task, each with its lines that do ([TopicLines]).
  */
 internal object TopicNotes {
     suspend fun of(
@@ -18,10 +18,10 @@ internal object TopicNotes {
         text: String,
         context: ToolContext,
         cache: NoteTextCache
-    ): List<RelativePath> {
+    ): Map<RelativePath, List<String>> {
         val words = FrameWords.of(context.task.text)
         val isAboutNothing = words.isEmpty() || isBlank(text)
-        if (isAboutNothing) return emptyList()
+        if (isAboutNothing) return emptyMap()
 
         val read = context.reads.read.toSet() + note.file.path
 
@@ -41,18 +41,15 @@ internal object TopicNotes {
                 isNear
         }
 
-        if (near.isEmpty() || near.size > MOST_NEAR) return emptyList()
+        if (near.isEmpty() || near.size > MOST_NEAR) return emptyMap()
 
         return cache
             .textsOf(vaultPath = context.vaultPath, notes = near)
-            .filter { (_, near) ->
-                val written = FrameWords.of(near.body)
-
-                words.any { word ->
-                    written.any { FrameWords.isAlike(word, it) }
-                }
-            }.keys
+            .asSequence()
+            .map { (path, near) -> path to TopicLines.of(near.body, words) }
+            .filter { (_, lines) -> lines.isNotEmpty() }
             .take(MOST)
+            .toMap()
     }
 
     // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet, or

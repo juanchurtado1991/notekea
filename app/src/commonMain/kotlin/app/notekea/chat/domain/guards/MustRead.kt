@@ -13,10 +13,8 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The notes and pages a turn must read before it answers and has not. The loop itself reads what a conclusion was drawn
- * from unread; the notes on the topic of what was read, the model is told to read: it picks the part it needs, where
- * whole notes read for it crowd out the rest (pool of 2026-12-22, 383 against 386). `ChatRules` says how each stands
- * with the other rules.
+ * The notes and pages a turn must read before it answers and has not: the loop itself reads them. The notes on the
+ * topic of one read are not among them: the read gives their lines that write the task's words (`TopicLines`).
  */
 internal object MustRead {
     /**
@@ -42,17 +40,6 @@ internal object MustRead {
             "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)",
             listOf(readOf(note))
         )
-    }
-
-    /** An answer with notes unread on the topic of those read, that write the task's words. */
-    fun topicOf(state: TurnState): String? {
-        val related = state.turn.reads.related
-        if (related.isEmpty()) return null
-        val isOne = related.size == 1
-
-        return "(Not done: ${namesOf(related)} ${if (isOne) "is" else "are"} about the same topic as what you read " +
-            "and write the task's words, and you have not read ${if (isOne) "it" else "them"}. Read before you " +
-            "answer, above all before saying the notes do not hold something.)"
     }
 
     // The first page the turn may read, while it has read none, once. One kept as a note is read by its clip, unless
@@ -111,8 +98,6 @@ internal object MustRead {
     private fun fetchOf(page: String): ToolCall = ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to page))
 
     private fun readOf(note: RelativePath): ToolCall = ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to note.bare()))
-
-    private fun namesOf(notes: List<RelativePath>): String = notes.joinToString { it.bare() }
 
     // The calls that conclude from the text found: the answer, and the figures worked out from it.
     private val CONCLUDING = setOf(AnswerTool.NAME, TallyTool.NAME, DaysTool.NAME, CalculateTool.NAME)

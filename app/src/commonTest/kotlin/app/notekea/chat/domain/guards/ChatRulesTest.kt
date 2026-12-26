@@ -156,18 +156,13 @@ class ChatRulesTest {
     }
 
     @Test
-    fun `the notes on the topic of those read are told to be read, once`() = runTest {
+    fun `an answer is not held for a note on the topic of those read, whose lines the read gave`() = runTest {
         val plan = RelativePath("Care/Plan.md")
         val state = RulesOfApp.stateOf(TASK, tools, listOf(entry(plan.value)))
         state.turn.reads.add(RelativePath("People/Ana.md"))
-        state.turn.reads.relate(listOf(plan))
+        state.turn.reads.relate(setOf(plan), "")
 
-        val holds = List(2) { RulesOfApp.rules.heldOf(answer, state, AnswerTool()) }
-
-        assertEquals(
-            listOf(true, null),
-            holds.map { it?.told?.contains("you have not read it. Read before you answer") }
-        )
+        assertNull(told(answer, state))
     }
 
     private companion object {
