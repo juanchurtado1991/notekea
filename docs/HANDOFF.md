@@ -166,18 +166,22 @@ What to know to go on:
   alone, where main has 37 right, it went from 17 to 33 (`a14b52627`) and 36 (`bfd55d1fb`). `8ea1c8b72`,
   which counted a short word by how rare it is, gave 36 again: in short notes "the" is as rare as "gym", so no short
   word tells a line now.
-- The whole pool at `e0dd358bf` (12B, seed 10): **386 of 439 against main's 391**, 22 lost and 17 won; the conversations
-  93 right against 94, with 14 errors against 11. Two causes in the code, both of assuming instead of asking, are mended
-  after it and **not measured yet**: a thing to add went to the one of several notes whose lines wrote its words, and an
-  entry was written again in the heading above it, which nobody was asked about.
+- The whole pool at `e0dd358bf` (12B): seed 10, **386 of 439 against main's 391**, 22 lost and 17 won; seed 11, **379 of
+  435 against 386**; the conversations 93 right against 94, with 14 errors against 11. What was found in them is mended
+  after it and **not measured yet**: a note was settled by what its lines write, for a thing to add and for a line to
+  change; an entry was written again in the heading above it, which nobody was asked about; a line of the day or the
+  name said was asked about beside one that shares only a common word; and a line changed in another note than the one
+  the frame took was not looked at.
 - What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
   write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with" may tell a line, and a long one among the words for the thing
   ("para") always counts. A new value that is a word of a line ("to 10:00",
   beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
-- Of several notes of a kind, the one whose lines alone write what a change says is meant only when the model picks it
-  too, and only when the model reads the request as of a line already written (`FramePrompts.COUNT`, "item"). What is to
-  be added says nothing of its note, so "Lena got 76 in the gradebook", read as something new, asks between the
-  gradebooks though one alone writes Lena. A word of the note's name or folder is a hint for both, as in main.
+- What the lines of several notes write settles none of them: "Lena got 76 in the gradebook" asks between the gradebooks
+  though one alone writes Lena. A word of the note's name or folder is a hint, as in main.
+- A line changed in a note the frame does not mean is told from the lines of that note, when the request is of one line
+  (`TaskFrame.isOfLine`). A second change the request asks for in another note, whose line writes none of its words, is
+  asked about too.
+- A choice answered in one's own words is not asked again, wherever its lines are: the model works with the answer.
 - A new value tells a line only when that line writes it already, before the change; the entries of a thing to add are
   not looked at.
 - An entry written again in a line that is none, a heading or a paragraph, is a change of that entry
@@ -238,8 +242,8 @@ What to know to go on:
 - A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
 - Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
   read ("last week") is asked about.
-- The frames (`FrameSnapshotTest`) were recorded again at `218e39853`, before a thing to add stopped being hinted at by
-  the lines: one that differs only in that is to be recorded once more. The smoke test by hand is not run.
+- The frames (`FrameSnapshotTest`) were recorded again at `218e39853`, before the lines of a note stopped being a hint
+  of it: they are to be recorded once more. The smoke test by hand is not run.
 
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
