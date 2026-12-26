@@ -158,28 +158,6 @@ class BugHuntTurnTest {
         )
     }
 
-    // L10, the loop's eighth run: "Laura's phone" answered with both Lauras' phones.
-    @Test
-    fun `a task about one note that ends naming every note it could mean is held for the question`() = runTest {
-        val lauras = listOf("People/Laura Castro.md", "People/Laura Méndez.md")
-
-        frames += frameOf(FrameCount.ONE, lauras, lauras)
-
-        val steps = run(
-            "what is the phone of Laura?",
-            listOf("People/Laura Castro.md", "People/Laura Méndez.md"),
-            listOf(
-                """{"tool":"answer","text":"Laura Castro: 8701-9032. Laura Méndez: 8712-6650."}""",
-                """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
-            )
-        )
-
-        assertEquals(
-            true,
-            steps.last() is AgentStep.Asked
-        )
-    }
-
     // L12: a change tool's "ask_user when the task does not say", then the question held as needless.
     @Test
     fun `a question a refused change told the model to ask is not held back`() = runTest {

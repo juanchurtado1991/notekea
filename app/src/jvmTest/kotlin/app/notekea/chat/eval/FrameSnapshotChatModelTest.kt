@@ -129,7 +129,7 @@ class FrameSnapshotChatModelTest {
                             val isChange = route.kind == WorkKind.ORGANIZE || route.kind == WorkKind.WRITE
 
                             val inputs = frames.inputsOf(
-                                case.task,
+                                TurnTask(case.task),
                                 indexed.path,
                                 notes,
                                 TurnSetup.relevantOf(case.task, remembered, route.isWeb),

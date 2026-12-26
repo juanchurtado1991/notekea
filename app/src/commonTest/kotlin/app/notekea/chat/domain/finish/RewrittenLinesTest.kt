@@ -51,6 +51,23 @@ class RewrittenLinesTest {
     }
 
     @Test
+    fun `a line kept only under another heading is not the one changed`() {
+        val week = "# Lunedì\n- [ ] Acqua\n# Venerdì\n- [ ] Acqua"
+        val friday = listOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE, ActionKind.COMPLETE_TASK).map { kind ->
+            val isTask = kind == ActionKind.COMPLETE_TASK
+            val text = if (isTask) "Acqua" else "Acqua alle 9"
+            ActionStep(kind, listOf(trip), text = text, line = "- [ ] Acqua", section = "Venerdì")
+        }
+
+        val rewritten = rewrite("# Lunedì\n- [ ] Acqua\n# Venerdì\nNiente").copy(line = week)
+
+        assertEquals(
+            List(3) { ActionProblem.NotKept },
+            friday.map { RewrittenLines.problemOf(rewritten, listOf(it)) }
+        )
+    }
+
+    @Test
     fun `both go when the line is kept, or is one the plan adds`() {
         val kept = rewrite("# Trip\n\n- The train leaves at nine.\n- [ ] Buy the tickets")
         val added = change.copy(line = "Pack the tent")

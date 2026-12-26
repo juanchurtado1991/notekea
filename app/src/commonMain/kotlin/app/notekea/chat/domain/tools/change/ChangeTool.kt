@@ -11,8 +11,8 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.work.Told
-import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.domain.Outcome
 
 /**
@@ -49,12 +49,12 @@ class ChangeTool(
         }.filter { it.isNotEmpty() }
         .joinToString(", ")
 
-    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = run(call, context, null)
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = run(call, context, place = null)
 
-    /** As [run], in the place of [corrects], the proposal's change the caller knows this one puts right. */
-    suspend fun run(call: ToolCall, context: ToolContext, corrects: PlannedStep?): ToolResult {
+    /** As [run], of the line at [place]; with none, the change it corrects is found by what it says. */
+    internal suspend fun run(call: ToolCall, context: ToolContext, place: StepPlace?): ToolResult {
         val titled = NewNoteTitle.placed(
-            calledOf(call, context.task),
+            calledOf(call, context, place?.section),
             context.notes
         )
 
@@ -77,7 +77,7 @@ class ChangeTool(
         )
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
-        val earlier = corrects ?: ChangeChecks.corrected(written, context.work.changes)
+        val earlier = if (place == null) ChangeChecks.corrected(written, context.work.changes) else place.corrects
         val step = placedOf(written, earlier)
 
         // A chart drawn again in the turn replaces its first drawing, one chart kept, as any change put right
@@ -127,14 +127,15 @@ class ChangeTool(
         return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
-    private fun calledOf(call: ToolCall, task: TurnTask): PlannedStep = PlannedStep(
-        kind,
-        fields
+    private fun calledOf(call: ToolCall, context: ToolContext, section: String?): PlannedStep {
+        val written = fields
             .filter { it != ActionField.NOTES }
             .associateWith { writtenOf(call, it) }
-            .filterValues { isFilled(it, task) },
-        call.list(ActionField.NOTES.written)
-    )
+            .filterValues { isFilled(it, context.task) }
+
+        val place = section?.let { mapOf(ActionField.SECTION to it) }.orEmpty()
+        return PlannedStep(kind, written + place, call.list(ActionField.NOTES.written))
+    }
 
     // Whether [value] fills its field: what a model writes in one it leaves empty ("none", "null", "n/a") does not,
     // unless [task] writes it as the value ("set priority to none" was refused as no value, the code review of

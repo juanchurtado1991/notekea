@@ -226,7 +226,7 @@ internal class NoteWriter(
         val done = finder.completeTask(
             vaultPath,
             step,
-            CurrentTasks.of(text)
+            CurrentTasks.meantBy(step, text)
         )
 
         return when (done) {
@@ -252,12 +252,13 @@ internal class NoteWriter(
         val old = step.line.orEmpty()
 
         val after = if (step.kind == ActionKind.REMOVE_LINE) {
-            LineEdit.removed(before, old)
+            LineEdit.removed(before, old, step.section)
         } else {
             LineEdit.changed(
                 before,
                 old,
-                step.text.orEmpty()
+                step.text.orEmpty(),
+                step.section
             )
         } ?: return unknown
 

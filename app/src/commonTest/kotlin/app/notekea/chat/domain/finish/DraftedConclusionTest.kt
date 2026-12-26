@@ -94,7 +94,7 @@ class DraftedConclusionTest {
             FrameCount.ONE,
             listOf(launch, trip),
             "the launch",
-            reason = FrameReason.WORDS
+            reason = FrameReason.NAMES
         )
 
         return loopTurn(
