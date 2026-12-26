@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.finish.Remembering
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
@@ -24,10 +25,9 @@ import kotlin.test.assertEquals
 /** The "remember this" tick under the answers to a question back: one line kept per tick, wherever the list scrolls. */
 @OptIn(ExperimentalTestApi::class)
 class ChatAskedOptionsTest {
-    private val remembering = Remembering(
-        "Laura",
-        listOf(RelativePath("People/$CASTRO.md"))
-    )
+    private val castro = RelativePath("People/$CASTRO.md")
+    private val remembering = Remembering("Laura", listOf(castro))
+    private val choices = mapOf(CASTRO to Chosen(castro))
 
     @Test
     fun `a tick keeps one line, not one more for each click after the answer`() = runComposeUiTest {
@@ -39,7 +39,8 @@ class ChatAskedOptionsTest {
                     listOf(CASTRO, MENDEZ),
                     {},
                     { remembered += it },
-                    remembering
+                    remembering,
+                    choices
                 )
             }
         }
@@ -49,7 +50,7 @@ class ChatAskedOptionsTest {
         onNodeWithText(CASTRO).performClick()
 
         assertEquals(
-            listOfNotNull(remembering.lineFor(CASTRO)),
+            listOf(remembering.lineFor(castro)),
             remembered.toList()
         )
     }
@@ -70,7 +71,8 @@ class ChatAskedOptionsTest {
                                 listOf(CASTRO, MENDEZ),
                                 {},
                                 { remembered += it },
-                                remembering
+                                remembering,
+                                choices
                             )
                         }
 
@@ -92,7 +94,7 @@ class ChatAskedOptionsTest {
         onNodeWithText(CASTRO).performClick()
 
         assertEquals(
-            listOfNotNull(remembering.lineFor(CASTRO)),
+            listOf(remembering.lineFor(castro)),
             remembered.toList()
         )
     }

@@ -20,6 +20,12 @@ internal object FrameWords {
         }.map { TextFolder.fold(it) }
         .toSet()
 
+    /** Every word of [text], however short, with its codes and the words it joins whole; no "s" of "Ana's". */
+    fun everyOf(text: String): Set<String> = EVERY_WORD
+        .findAll(input = text)
+        .map { TextFolder.fold(it.value) }
+        .toSet() + compoundsOf(text) + codesOf(text)
+
     /** [text] without the word for a note itself, in the app's two languages ("that note" is "that"). */
     fun withoutNoteWord(text: String): String = WORD
         .replace(input = text) { match ->
@@ -141,6 +147,7 @@ internal object FrameWords {
     }
 
     private val WORD = Regex("[\\p{L}\\p{N}]+")
+    private val EVERY_WORD = Regex("(?<!['’])[\\p{L}\\p{N}]+|[\\p{L}\\p{N}]{2,}")
     private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*+")
     private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
 

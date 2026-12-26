@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
+import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolCall
@@ -67,22 +68,24 @@ class ChangeLineTool(
         // The entry the frame settled is the line, as the code showed it; else the one a written line means.
         val settled = context
             .frame
-            ?.entryOf(path)
-            ?.takeIf { planned.changerOf(it) == null }
+            ?.settledEntryOf(path)
+            ?.takeIf { planned.changerOf(it.line) == null }
 
         if (isRemoved) {
             return removed(
                 call,
                 path,
                 planned,
-                settled?.takeIf { entry -> lines.any { it.trim() == entry } } ?: said.single(),
+                settled?.takeIf { entry -> lines.any { it.trim() == entry.line } }
+                    ?: context.frame?.entryOf(path)?.takeIf { it.line == said.single().trim() }
+                    ?: FrameEntry(said.single()),
                 context
             )
         }
 
         val text = call.text(ActionField.TEXT.written)
 
-        val found = (listOfNotNull(settled) + said.reversed()).firstNotNullOfOrNull {
+        val found = (listOfNotNull(settled?.line) + said.reversed()).firstNotNullOfOrNull {
             matchOf(lines = lines, wanted = it, text = text) as? LineMatch.One
         } ?: return propertyOf(entry, said) ?: unfound(
             path,
@@ -181,10 +184,11 @@ class ChangeLineTool(
         call: ToolCall,
         path: RelativePath,
         planned: PlannedLines,
-        wanted: String,
+        entry: FrameEntry,
         context: ToolContext
     ): ToolResult {
         val lines = planned.lines
+        val wanted = entry.line
         val alike = removableOf(lines, wanted)
         val texts = alike.map { it.trim() }.distinct()
 
@@ -196,7 +200,8 @@ class ChangeLineTool(
             "$name: not added. ${noneOf(path, lines, wanted)}"
         )
 
-        if (alike.size > 1) {
+        // Under the headings the person chose it by, it is told from the others.
+        if (alike.size > 1 && entry.section.isEmpty()) {
             return ToolResult(
                 "$name: not added. ${path.bare()} writes \"$found\" ${alike.size} times, and $name " +
                     "cannot tell them apart: call ${ChangeTools.rewriteNote.name} with the one to leave out, by the " +

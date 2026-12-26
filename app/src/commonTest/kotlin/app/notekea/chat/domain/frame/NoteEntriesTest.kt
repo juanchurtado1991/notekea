@@ -23,14 +23,14 @@ class NoteEntriesTest {
 
         assertEquals(
             listOf(
-                listOf("1. Call the bank", "# Home"),
-                listOf("| Water | no |", "## Bills"),
-                listOf("- [ ] Pay the rent", "## Bills"),
-                listOf("* Keep the receipts", "## Bills")
+                listOf("1. Call the bank", "Home"),
+                listOf("| Water | no |", "Home › Bills"),
+                listOf("- [ ] Pay the rent", "Home › Bills"),
+                listOf("* Keep the receipts", "Home › Bills")
             ),
             NoteEntries
                 .of(text = text)
-                .map { listOf(it.line, it.heading) }
+                .map { listOf(it.line, it.section) }
         )
     }
 
@@ -51,9 +51,9 @@ class NoteEntriesTest {
         val text = "## Orders\n#galleries\n- One\n```\n# comment\n- code\n```\n- Two"
 
         assertEquals(
-            listOf("- One" to "## Orders", "- Two" to "## Orders"),
+            listOf("- One" to "Orders", "- Two" to "Orders"),
             NoteEntries.of(text = text).map {
-                it.line to it.heading
+                it.line to it.section
             }
         )
     }

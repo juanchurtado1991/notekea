@@ -65,7 +65,7 @@ class ScopedSearchTest {
         val lease = listOf(entry(LEASE.value))
 
         val found = listOf(true, false).map { isScoped ->
-            source.inputsOf(QUERY, VAULT, lease, emptyList(), false, emptyList(), null, isScoped).found
+            source.inputsOf(TurnTask(QUERY), VAULT, lease, emptyList(), false, emptyList(), null, isScoped).found
         }
 
         assertEquals(listOf(listOf(LEASE), emptyList()), found)
@@ -85,7 +85,7 @@ class ScopedSearchTest {
 
         listOf(setOf(LEASE), null).forEach { scope ->
             start.frameOf(
-                QUERY,
+                TurnTask(QUERY),
                 VAULT,
                 notes,
                 ActionContext("2026-11-14"),

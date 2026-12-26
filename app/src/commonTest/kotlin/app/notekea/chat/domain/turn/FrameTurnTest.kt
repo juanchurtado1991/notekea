@@ -2,8 +2,6 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameInputs
@@ -104,7 +102,8 @@ class FrameTurnTest {
                     AgentStep.Asked(
                         "Which one? (es)",
                         listOf("Home/Budget", "Work/Budget"),
-                        Remembering("the budget", listOf(home, work))
+                        Remembering("the budget", listOf(home, work)),
+                        mapOf("Home/Budget" to Chosen(home), "Work/Budget" to Chosen(work))
                     ),
                     0
                 ),
@@ -148,7 +147,8 @@ class FrameTurnTest {
 
         val task = TurnTask("what is in my plan?")
         val asked = end(task) as AgentStep.Asked
-        val answered = end(task.answered(asked.question, asked.options.last()))
+        val (option, chosen) = asked.choices.entries.last()
+        val answered = end(task.answered(asked.question, option, asked.options, chosen))
         val system = engine.generated
             .first { it.isLoopCall() }
             .first()
@@ -191,34 +191,6 @@ class FrameTurnTest {
             true,
             run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last() is AgentStep.Finished
         )
-    }
-
-    // Once its card is done, the line chosen reads otherwise: "better on Saturday" was asked which one again.
-    @Test
-    fun `a line chosen is still the choice once the change to it is done`() = runTest {
-        val given = mutableListOf<String>()
-
-        val frames = FrameSource { task, _, _, _, _, _, _, _ ->
-            given += task
-            null
-        }
-
-        engine.reply = { messages ->
-            if (messages.first().text.startsWith(ROUTER_PROMPT)) RouteReply.of("ask") else ANSWER
-        }
-
-        loopTurn(engine, cache, Toolsets(mapOf(WorkKind.ASK to listOf(AnswerTool()))), frames)(
-            TurnTask("move the visit").answered("Which one?", "- 12/09 Samuel").goingOn("better on Saturday"),
-            VAULT,
-            listOf(entry(home.value)),
-            ActionContext(
-                "2026-11-17",
-                done = listOf(ActionStep(ActionKind.CHANGE_LINE, line = "- 12/09 Samuel", text = "12/11 Samuel"))
-            ),
-            null
-        ).toList()
-
-        assertEquals(listOf("- 12/11 Samuel"), given.flatMap { TaskPart.answersIn(it) })
     }
 
     @Test

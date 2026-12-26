@@ -5,7 +5,8 @@ import kotlin.test.assertEquals
 
 /** The entries a change to one line of a note could be about, told by the words the task says it by. */
 class FrameEntriesTest {
-    private fun fits(said: String, note: FrameCandidates.Candidate) = FrameEntries.meantOf(said, note, TODAY)
+    private fun fits(said: String, note: FrameCandidates.Candidate): List<FrameEntry> =
+        FrameOffer.of(FrameEntries.fitOf(said, note, TODAY).entries, TODAY) { it.line }
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -137,7 +138,7 @@ class FrameEntriesTest {
 
         assertEquals(
             sessions.entries.subList(16, 28),
-            FrameEntries.meantOf("the session", sessions, TODAY)
+            fits("the session", sessions)
         )
     }
 

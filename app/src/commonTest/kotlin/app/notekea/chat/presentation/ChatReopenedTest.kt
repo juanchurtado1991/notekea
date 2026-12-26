@@ -6,13 +6,20 @@ import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.conversation.TurnItem
+import app.notekea.chat.domain.finish.Remembering
+import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.AgentMoveLine
+import app.notekea.chat.presentation.model.ChatAction
+import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -116,9 +123,11 @@ class ChatReopenedTest : ViewModelTestBase() {
     fun `a question back is asked with its options once the chat is opened again, and goes on with its request`() =
         runTest(testDispatcher) {
             val entries = listOf("- 12/01 Berta", "- 12/09 Samuel")
+            val log = RelativePath("Clinic/Log.md")
+            val lines = entries.associateWith { Chosen(log, FrameEntry(it, "December")) }
 
             val moved = TurnTask("move the visit in the log")
-                .answered("Which one?", "Clinic/Log", listOf("Clinic/Log", "Vet/Log"))
+                .answered("Which one?", "Clinic/Log", listOf("Clinic/Log", "Vet/Log"), Chosen(log))
                 .goingOn("to noon")
 
             val kept = ChatTurn(
@@ -128,7 +137,7 @@ class ChatReopenedTest : ViewModelTestBase() {
                 "Which one?",
                 emptyList(),
                 null
-            ).copy(asked = TurnAsked(moved, entries))
+            ).copy(asked = TurnAsked(moved, entries, lines, "the visit"))
 
             history.kept[VAULT] = ChatHistoryMappers.toDomain(
                 ChatHistoryMappers.toDto(Conversation(listOf(kept)))
@@ -140,10 +149,46 @@ class ChatReopenedTest : ViewModelTestBase() {
                 .single()
 
             assertEquals(
-                listOf(entries, moved.answered("Which one?", entries[1], entries), kept),
-                listOf(asked.options, asked.taskAnswered(entries[1]), asked.toTurn())
+                listOf(
+                    entries,
+                    moved.answered("Which one?", entries[1], entries, lines[entries[1]]),
+                    Remembering("the visit", listOf(log, log)),
+                    kept
+                ),
+                listOf(asked.options, asked.taskAnswered(entries[1]), asked.remembering, asked.toTurn())
             )
         }
+
+    // A second change to the line chosen, after a restart too, starts from the line as the first one left it.
+    @Test
+    fun `what was chosen is kept with a turn that asks nothing, as its done card left it`() = runTest(testDispatcher) {
+        val log = RelativePath("Clinic/Log.md")
+        val task = TurnTask("move the visit")
+            .answered("Which one?", "- 12/09 Samuel", chosen = Chosen(log, FrameEntry("- 12/09 Samuel")))
+
+        val moved = ActionStep(ActionKind.CHANGE_LINE, listOf(log), line = "- 12/09 Samuel", text = "- 12/11 Samuel")
+        history.kept[VAULT] = Conversation(listOf(worked))
+
+        val done = started().state.value.entries
+            .single()
+            .copy(task = task, action = ChatAction(ActionStatus.DONE, steps = listOf(moved)))
+
+        val left = listOf(done, done.copy(action = done.action?.copy(status = ActionStatus.UNDONE)))
+            .map { ChatHistoryMappers.toDto(Conversation(listOf(it.toTurn()))) }
+            .map { ChatHistoryMappers.toDomain(it).turns.single() }
+            .map { ChatEntry.of(it, 1) }
+
+        assertEquals(
+            listOf("- 12/11 Samuel" to null, "- 12/09 Samuel" to null),
+            left.map { entry ->
+                entry.task.choices
+                    .single()
+                    .chosen
+                    ?.entry
+                    ?.line to entry.askedBack
+            }
+        )
+    }
 
     @Test
     fun `a question is kept from the moment it is asked, as stopped until it is answered`() = runTest(testDispatcher) {
