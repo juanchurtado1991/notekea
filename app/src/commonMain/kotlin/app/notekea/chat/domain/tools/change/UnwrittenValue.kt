@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
@@ -9,14 +10,19 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
 
 /**
  * A property's value in words that no one wrote, which the person is asked for: the grammar makes the model write one,
- * so with none to give it writes that there is none ("none", "keine").
+ * so with none to give it writes that there is none ("none", "keine"). One the person leaves to the chat is taken: the
+ * card shows it before it is written.
  */
 internal object UnwrittenValue {
-    /** Why [step]'s value is not taken; null when it is written, or no word: a number, a day and time, a yes or no. */
-    fun refusedOf(tool: String, step: PlannedStep, context: ToolContext): Refusal? {
+    /**
+     * Why [step]'s value is not taken; null when it is written, left to the chat, or no word: a number, a day and
+     * time, true or false.
+     */
+    suspend fun refusedOf(tool: String, step: PlannedStep, context: ToolContext): Refusal? {
         val value = step[ActionField.VALUE] ?: return null
         val isWord = value.any { it.isLetter() } && !YamlValues.isBooleanOrMoment(value.trim())
         if (!isWord || isWritten(value, step, context)) return null
+        if (!context.wordsFor(WordsQuestions.LEFT_TO_CHAT).isNullOrEmpty()) return null
 
         return Refusal(
             "$tool: not added. The task does not write the value \"$value\", nor does anything you read. Write it as " +
