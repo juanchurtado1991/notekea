@@ -88,7 +88,7 @@ class AskedLine internal constructor(
             chosen: Set<FrameEntry> = emptySet()
         ): AskedLine {
             val written = NoteEntries.placedIn(note.body)
-            return toldBy(thing, rest, note.entries, written, listOf(note), shown, today, chosen)
+            return toldBy(thing, rest, note.entries, written, listOf(note), shown, chosen, today)
         }
 
         /**
@@ -103,7 +103,7 @@ class AskedLine internal constructor(
             today: String?
         ): FrameCandidates.Candidate? {
             val whole = group.map { note -> FrameEntry(note.entries.joinToString("\n") { it.label }) }
-            val asked = toldBy(thing, rest, whole, whole, group, shown, today, emptySet())
+            val asked = toldBy(thing, rest, whole, whole, group, shown, emptySet(), today)
             val fits = asked.mostOf(asked::toldOf)
             return fits.singleOrNull()?.let { group[whole.indexOf(it)] }
         }
@@ -118,8 +118,8 @@ class AskedLine internal constructor(
             written: List<FrameEntry>,
             notes: List<FrameCandidates.Candidate>,
             shown: List<FrameCandidates.Candidate>,
-            today: String?,
-            chosen: Set<FrameEntry>
+            chosen: Set<FrameEntry>,
+            today: String?
         ): AskedLine {
             val every = shown.flatMap { it.body + it.path.bare() }.map { FrameWords.everyOf(it) }
             val timesOf = { word: String -> every.count { FrameWords.holds(it, word) } }
