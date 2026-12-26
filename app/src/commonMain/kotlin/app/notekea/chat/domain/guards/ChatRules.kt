@@ -19,7 +19,6 @@ internal object ChatRules {
     private val PROPOSES = setOf(Move.PROPOSE)
     private val CHANGES = setOf(Move.CHANGE)
     private val CONCLUDES = ANSWERS + PROPOSES
-    private val WRITES = CONCLUDES + CHANGES
     private val SEARCHES = setOf(Move.SEARCH_WEB)
     private val CONCLUSIONS = ANSWERS + Move.LOOK
 
@@ -54,9 +53,9 @@ internal object ChatRules {
         }
     )
 
-    // AnswerFigures counts its own times: a wrong figure is told twice where a tool gave the right one.
+    // AnswerFigures counts its own times: a wrong figure is told twice.
     private val written = listOf(
-        Correction("a figure no tool gave", WRITES, STANDS, null, EVERY_TIME) { call, state ->
+        Correction("a figure no tool gave", CHANGES, STANDS, null, EVERY_TIME) { call, state ->
             AnswerFigures.heldOf(call, state)
         },
         told("a blank left to fill", CHANGES, STANDS, null, EVERY_TIME) { call, state ->

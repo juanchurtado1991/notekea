@@ -86,44 +86,31 @@ class AddedFiguresTest {
             )
         }
 
-    // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000, held once, then said so again.
+    // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000. An answer is never held for it: it is
+    // written from the figure worked out, which a text held is told as well.
     @Test
-    fun `a figure made up in an answer is held again when a tool worked one out`() {
+    fun `a figure made up in an answer gives way to the one a tool worked out, and holds no answer back`() = runTest {
         val sum = "calculate: (4500 + 300 + 2000 + 250) - (120 + 450 + 190) = 6290"
-        val worked = foundWorked(sum)
+
+        val state = stateOf().also {
+            it.found += listOf(foundWorked(sum), foundWorked("tally sum of 7: 7810", TallyTool.NAME))
+        }
+
+        // One the sum backs is what the answer is written from.
+        val concluded = listOf("Te quedan 3,000.", "Te quedan 6,290.").map {
+            AnswerFigures.workedFor(it, state)
+        }
 
         val answered = ToolCall(
             AnswerTool.NAME,
             mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total.")
         )
 
-        val unmade = foundOf("tally: not worked out, a difference is of 2 figures.").single()
-
-        val (told, untold) = listOf(worked, unmade).map { result ->
-            val state = stateOf().also { it.found += result }
-            List(3) { AnswerFigures.heldOf(answered, state)?.told.orEmpty() }
-        }
-
-        val state = stateOf().also {
-            it.found += listOf(worked, foundWorked("tally sum of 7: 7810", TallyTool.NAME))
-        }
-
-        // A conclusion with the figure still in it is not what the answer is written from; one the sum backs is.
-        val concluded = listOf("Te quedan 3,000.", "Te quedan 6,290.").map {
-            AnswerFigures.workedFor(it, state)
-        }
-
         assertEquals(
-            listOf(sum, null),
-            concluded
-        )
-
-        assertEquals(
-            listOf(2, 1, true),
-            listOf(
-                told.count { it.isNotEmpty() },
-                untold.count { it.isNotEmpty() },
-                "The tools gave: $sum." in told.first()
+            listOf(sum, null, null, true),
+            concluded + listOf(
+                RulesOfApp.rules.heldOf(answered, state, AnswerTool())?.told,
+                "The tools gave: $sum;" in AnswerFigures.heldOf(appended(MADE), state)?.told.orEmpty()
             )
         )
     }
