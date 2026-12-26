@@ -141,7 +141,7 @@ class FrameEvalChatModelTest {
                                 null
                             } else {
                                 TurnSetup.frameOf(
-                                    case.task,
+                                    TurnTask(case.task),
                                     indexed.path,
                                     notes,
                                     relevant,
