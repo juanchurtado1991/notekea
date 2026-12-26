@@ -227,7 +227,8 @@ class TaskFramer(
 
         // The model picks among the one of before and those the newest message may name; else, by what was typed, among
         // the lines asked about, in their order ("the second one"); else those that write only some of the words.
-        val asked = task.newest.typedReply?.options.orEmpty().mapNotNull { labelled(it, note) }
+        val options = task.newest.typedReply?.options.orEmpty()
+        val asked = options.mapNotNull { labelled(it, note) }
 
         val among = when {
             before != null -> listOf(before) + others
@@ -249,8 +250,9 @@ class TaskFramer(
 
     // The entry of [note] the person chose last in [task], where it is now ([LinePlace]); null when it is gone.
     private fun chosenIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? {
-        val entry = task.choices.firstOrNull { it.chosen?.note == note.path }?.chosen?.entry ?: return null
-        val lines = LinePlace.under(note.body, entry.section, entry.line)
+        val choice = task.choices.firstOrNull { it.chosen?.note == note.path }
+        val entry = choice?.chosen?.entry ?: return null
+        val lines = LinePlace.under(note.body, entry.line, entry.section)
         val at = lines.firstOrNull { it.value.trim() == entry.line }?.index ?: return null
         return entry.copy(section = NoteEntries.sectionsOf(note.body)[at])
     }
