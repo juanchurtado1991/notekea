@@ -189,6 +189,22 @@ class FrameTurnTest {
         )
     }
 
+    // The fifth review, 2026-12-26: "- [ ] Call mom", the family's, stood for the dated one above the first heading.
+    @Test
+    fun `an option written as a line is that one, and one that reads like two is neither`() = runTest {
+        val call = """{"tool":"change_line","note":"Home/Budget","line":"Call mom","text":"Call mom at 9"}"""
+        val ask = """{"tool":"ask_user","question":"Which?","options":["- [ ] Call mom","Another"]}"""
+        val dated = "- [ ] Call mom 📅 2026-12-30"
+
+        assertEquals(
+            listOf(mapOf("- [ ] Call mom" to Chosen(home, FrameEntry("- [ ] Call mom", "Family"))), emptyMap()),
+            listOf(
+                placesAsked("$dated\n\n# Family\n- [ ] Call mom", call, ask),
+                placesAsked("$dated\n\n# Family\n- [ ] Call mom 📅 2027-01-02", call, ask)
+            )
+        )
+    }
+
     // What each option stands for when, the budget written as [text], the model calls [change] and then [ask].
     private suspend fun placesAsked(text: String, change: String, ask: String): Map<String, Chosen>? {
         store.texts[home] = text
