@@ -60,13 +60,14 @@ internal class TurnEnd(
      */
     suspend fun countryAskedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {
         val question = countryQuestion ?: return null
+        val query = WebSearchTool.writtenIn(call)
 
         val isUnplaced =
             call.name == WebSearchTool.NAME &&
-                state.turn.country() == null &&
+                state.turn.country(query) == null &&
                 !question.isAnywhere(state.task)
 
-        val isLeft = isUnplaced && WebSearchTool.isBuying(call.text(WebSearchTool.QUERY), state.turn)
+        val isLeft = isUnplaced && WebSearchTool.isBuying(query, state.turn)
         return if (isLeft) question.of(ReplyLanguage.named(state.context.language)) else null
     }
 

@@ -1,8 +1,16 @@
 package app.notekea.chat.domain.sources
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.turn.TaskPart
+import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,7 +76,7 @@ class SearchCountryTest {
             SearchCountry(reader, "Zement in Wien kaufen", home, null),
             SearchCountry(reader, "Zement kaufen", home, null),
             SearchCountry(reader, "Zement kaufen", "", answered("by the sea"))
-        ).map { it.place()?.code }
+        ).map { it.place("cement")?.code }
 
         assertEquals(listOf("PE", "AT", "PT", null), places)
     }
@@ -79,7 +87,7 @@ class SearchCountryTest {
         runTest {
             suspend fun placeOf(answer: String, replied: String): SearchPlace? {
                 engine.reply = { messages -> if (answer in messages.last().text) replied else reply("", "") }
-                return SearchCountry(reader, "buy cement", "", answered(answer)).place()
+                return SearchCountry(reader, "buy cement", "", answered(answer)).place("cement")
             }
 
             assertEquals(
@@ -105,14 +113,56 @@ class SearchCountryTest {
     @Test
     fun `a request that says online does not say any country will do`() = runTest {
         engine.reply = { reply("online", "any") }
-        assertEquals(null, SearchCountry(reader, "buy a lamp online", "", null).place())
+        assertEquals(null, SearchCountry(reader, "buy a lamp online", "", null).place("lamp"))
     }
 
     @Test
-    fun `it is read once a turn`() = runTest {
+    fun `each text is read once a turn`() = runTest {
         engine.reply = { reply("", "") }
         val country = SearchCountry(reader, "buy cement", "", null)
-        repeat(3) { country.place() }
-        assertEquals(1, engine.generated.size)
+        repeat(3) { country.place("cement") }
+        assertEquals(2, engine.generated.size)
+    }
+
+    // "buy camera Japan" from a person living in Spain was sent as "buy camera Japan Spain", and searched there.
+    @Test
+    fun `a country the query itself names is where it is searched, whatever was answered or remembered`() = runTest {
+        engine.reply = { messages ->
+            val said = messages.last().text
+
+            when {
+                "Japan" in said -> reply("Japan", "JP")
+                "日本" in said -> reply("日本", "JP")
+                "Spain" in said -> reply("Spain", "ES")
+                else -> reply("", "")
+            }
+        }
+
+        val sent = mutableListOf<Pair<String, String?>>()
+
+        val tool = WebSearchTool { query, country ->
+            sent += query to country
+            Outcome.Success(emptyList())
+        }
+
+        listOf("buy camera Japan", "日本でカメラを買う", "buy camera").forEach { query ->
+            val country = SearchCountry(reader, "buy a camera for the trip", "I live in Spain", null)
+
+            val context = ToolContext(
+                VAULT,
+                emptyList(),
+                TurnTask("buy a camera for the trip"),
+                null,
+                country = country::place,
+                words = SaidWords(WordsQuestions.BUYING to listOf("buy"))
+            )
+
+            tool.run(ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to query)), context)
+        }
+
+        assertEquals(
+            listOf("buy camera Japan" to "JP", "日本でカメラを買う" to "JP", "buy camera Spain" to "ES"),
+            sent
+        )
     }
 }
