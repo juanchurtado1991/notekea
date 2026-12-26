@@ -49,9 +49,6 @@ internal object ChatRules {
         },
         banned("an own note searched", SEARCHES) { call, state ->
             WebChecks.ownNoteSearched(call, state)
-        },
-        told("a change only answered", ANSWERS, YIELDS, Move.CHANGE) { _, state ->
-            NeedlessEnd.answeredOf(state)
         }
     )
 
