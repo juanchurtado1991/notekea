@@ -269,7 +269,7 @@ class WhichOneTest {
         val task = asked.answered("Which one?", "- 10:00 Termin Ana", chosen = ana)
         val notes = mapOf(path.value to "- 11:00 Termin Ana\n- 10:00 Termin Luis")
 
-        val frame = frameOf(task.goingOn("besser 12:00"), notes, "den Termin um 10:00", note = "Dezember")
+        val frame = frameOf(task.goingOn("besser 12:00"), notes, "Termin 10:00", note = "Dezember")
 
         assertEquals(ana.entry, frame?.settledEntryOf(path))
     }
