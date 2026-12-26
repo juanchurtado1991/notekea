@@ -8,6 +8,7 @@ internal object FramePrompts {
     const val ITEM = "item"
     const val NOTE = "note"
     const val NEW = "new"
+    const val NONE = "none"
 
     const val COUNT =
         """You read a request made to a notes app and say how many things in the person's notes it is about. You
@@ -31,11 +32,26 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   "item" when it changes or asks about one line already written inside a note (an appointment moved, an order
   cancelled, a row or a payment marked, a task done). "note" when it is a whole note, a person or a document, and
   always when the request tags, links, renames or moves the note, reorders or sorts its lines, or sets a property of
-  it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle")."""
+  it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle").
+- pointed: "yes" when the request only points at the note it means, the one open or just talked about, and gives no name
+  for it, in any language ("this note", "tag that one", "add a line to it", "bu nota ekle"); "no" when it names a note,
+  a person or a thing ("Laura's note", "the note on the garden")."""
 
     const val PICK =
         """A request made to a notes app is about one thing in the person's notes. Reply with JSON, pick: the note
 below (N1, N2…) it is about, or "$NOT_SAID" when none of them is."""
+
+    const val NAMED =
+        """A person has names of their own for some of their notes. You read a request they make to a notes app and
+say which of those names it says. Reply with JSON, name: the number of the name the request says, as it is written or
+with other small words or endings ("my garden budget" says "the garden budget"); or "$NONE" when it says none of
+them, or tells its thing from the one named ("the trip budget" and "the other budget" do not say "the budget")."""
+
+    const val TOLD =
+        """A request made to a notes app names a thing that several notes are about. You are shown those notes by their
+paths. Reply with JSON, name: the number of the one note the request tells from the others, by a word for its folder or
+its name in any form or language ("mi receta de pan" says Recipes/Bread, not Shopping/Bread); or "$NONE" when the
+request fits them alike ("the bread note"), or only says it is another one ("the other bread note")."""
 
     const val MEETS =
         """A request made to a notes app changes every note that meets what it says: the clients who owe, the

@@ -11,14 +11,18 @@ internal class CountryQuestion(private val lines: ReplyLines) {
     suspend fun of(language: ReplyLanguage): AgentStep.Asked =
         AgentStep.Asked(lines.whichCountry(language), listOf(lines.anywhere(language)))
 
-    /** What the person answered to it in [task], the button or their own words; null when it was not asked. */
-    suspend fun answeredIn(task: TurnTask): String? {
-        // Known by its button, in whichever language it was asked.
+    /** What the person typed to it in [task]; null when it was not asked, or its button taken. */
+    suspend fun answeredIn(task: TurnTask): TaskPart.Answered? = answerIn(task)?.takeIf { it.answer !in it.options }
+
+    /** Whether the person took its button in [task], to search with no country. */
+    suspend fun isAnywhere(task: TurnTask): Boolean = answerIn(task)?.let { it.answer in it.options } == true
+
+    // Known by its button, in whichever language it was asked.
+    private suspend fun answerIn(task: TurnTask): TaskPart.Answered? {
         val buttons = ReplyLanguage.entries.map { listOf(lines.anywhere(it)) }
 
         return task.after
             .filterIsInstance<TaskPart.Answered>()
             .lastOrNull { it.options in buttons }
-            ?.answer
     }
 }

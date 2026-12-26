@@ -7,6 +7,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.model.WordsReader
+import app.notekea.chat.domain.sources.CountryPrompt
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -273,9 +274,15 @@ class WebChecksTest {
         )
     }
 
+    private fun countryOf(said: String): String = when {
+        "Jordan" in said -> """{"place":"Jordan","country":"JO"}"""
+        "Österreich" in said -> """{"place":"Österreich","country":"AT"}"""
+        else -> """{"place":"","country":""}"""
+    }
+
     // The web's third run: "buy soil moisture sensor" with no country known brought shops in the United States.
     @Test
-    fun `a search for where to buy with no country known asks which, once, whatever is answered`() = runTest {
+    fun `a search for where to buy with no country known asks which, again when none is answered`() = runTest {
         val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
 
         engine.reply = { messages ->
@@ -284,6 +291,7 @@ class WebChecksTest {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 asked == WordsQuestions.BUYING.system -> """{"buying":"buy"}"""
+                asked == CountryPrompt.SYSTEM -> countryOf(messages.last().text)
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(LOOP_PROMPT) -> DONE
@@ -300,9 +308,8 @@ class WebChecksTest {
         val asked = end(task) as AgentStep.Asked
         val before = searched.toList()
 
-        // "Jordan" may be a person's name in a request, never in this answer; one that names no country is not asked
-        // again.
-        val isAskedAgain = listOf(asked.options.single(), "by the sea", "Jordan", "Chile.").map { answer ->
+        // "by the sea" was searched for anywhere without a word; its button says anywhere.
+        val isAskedAgain = listOf(asked.options.single(), "am Meer", "Jordan", "Österreich.").map { answer ->
             end(task.answered(asked.question, answer, asked.options)) is AgentStep.Asked
         }
 
@@ -310,12 +317,11 @@ class WebChecksTest {
             listOf(
                 true,
                 emptyList<String>(),
-                listOf(false, false, false, false),
+                listOf(false, true, false, false),
                 listOf(
                     "buy soil moisture sensor",
-                    "buy soil moisture sensor",
                     "buy soil moisture sensor Jordan",
-                    "buy soil moisture sensor Chile"
+                    "buy soil moisture sensor Austria"
                 )
             ),
             listOf(asked.question.startsWith("Which country?"), before, isAskedAgain, searched)
@@ -535,7 +541,7 @@ class WebChecksTest {
 
         assertEquals(
             listOf(
-                listOf("read", "write_note", "web_search", "fetch", "clip", "answer"),
+                listOf("read", "write_note", "web_search", "fetch", "answer"),
                 listOf("read", "write_note", "web_search", "fetch", "clip", "answer"),
                 listOf("read", "write_note", "answer")
             ),

@@ -16,18 +16,28 @@ class AnswerHelpUseCase(
     private val llmEngine: LlmEngine,
     private val guideSource: HelpGuideSource
 ) {
+    private val topicReader = HelpTopicReader(llmEngine)
+
+    /**
+     * [opened] is the title of a topic read whatever the [question] is about, and [read] the topics it was found to be
+     * about already, which are not asked for again.
+     */
     operator fun invoke(
         question: String,
         request: String,
         history: List<ChatExchange>,
         shortcuts: Map<String, String>,
-        language: String? = null
+        language: String? = null,
+        opened: String? = null,
+        read: List<HelpTopic>? = null
     ): Flow<AnswerStep> = flow {
         val guide = guideSource.load()
+        val asked = listOf(question, request).filter { it.isNotBlank() }.distinct().joinToString("\n")
+        val open = guide.topics.filter { it.title == opened }
+        val topics = (open + (read ?: topicReader.topicsOf(asked, guide)).orEmpty()).distinct()
 
-        val found = (
-            guide.about(question = "$question $request").ifEmpty { guide.topics.take(1) }
-        ).map {
+        // Of no topic, or not read: the guide's first is its tour.
+        val found = topics.ifEmpty { guide.topics.take(1) }.map {
             it.copy(
                 text = HelpGuide.filled(it.text, shortcuts)
             )

@@ -20,6 +20,7 @@ import app.notekea.core.llm.domain.ReplyText
  */
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     private val heldReader = HeldReader(llmEngine)
+    private val answerNames = AnswerNames(llmEngine)
 
     // The person's memory is true as the notes are ("my sister" is Rosa). An answer from the web has more room, as its
     // links take it. Of no note: its frame found none the task is about, and no tool worked a figure out.
@@ -131,13 +132,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
     // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
     // the answer tells of and what was found backs it.
-    private fun isShortOfNotes(answer: String, summary: String, looked: List<Found>): Boolean {
+    private suspend fun isShortOfNotes(answer: String, summary: String, looked: List<Found>): Boolean {
         val lost = AnswerFacts.notesLost(summary, looked, answer)
         val dropped = AnswerFacts.notesLost(answer, looked, summary)
 
         return lost.isNotEmpty() &&
             dropped.isEmpty() &&
-            AnswerFacts.isBacked(summary, Found.textsOf(looked))
+            answerNames.isBacked(summary, Found.textsOf(looked))
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
@@ -154,20 +155,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         room: Int,
         onText: suspend (String) -> Unit
     ): String {
-        val lostOf = { answer: String ->
-            if (isBrief) {
-                AnswerFacts.notesLost(conclusion, looked, answer)
-            } else {
-                AnswerFacts.lost(
-                    conclusion,
-                    looked,
-                    answer,
-                    asked
-                )
-            }
-        }
+        // The conclusion's names, read when an answer may have lost one, and once for both.
+        val names = mutableMapOf<String, List<String>>()
 
-        val lost = lostOf(first)
+        val lost = lostOf(asked, first, conclusion, looked, isBrief, names)
         if (lost.isEmpty()) return first
 
         val second = try {
@@ -185,10 +176,29 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             return first
         }
 
-        val isBetter = !AnswerPrompt.isNotFoundReply(second) && lostOf(second).size < lost.size
+        val isBetter = !AnswerPrompt.isNotFoundReply(second) &&
+            lostOf(asked, second, conclusion, looked, isBrief, names).size < lost.size
 
         if (!isBetter) onText(first)
         return if (isBetter) second else first
+    }
+
+    private suspend fun lostOf(
+        asked: String,
+        answer: String,
+        conclusion: String,
+        looked: List<Found>,
+        isBrief: Boolean,
+        names: MutableMap<String, List<String>>
+    ): List<String> {
+        if (isBrief) return AnswerFacts.notesLost(conclusion, looked, answer)
+
+        val capitals = AnswerFacts.capitalsLost(conclusion, looked, answer, asked)
+        val figures = AnswerFacts.lost(conclusion, looked, answer)
+        if (capitals.isEmpty()) return figures
+
+        val written = names.getOrPut(conclusion) { answerNames.of(conclusion).orEmpty() }
+        return figures + capitals.filter { word -> written.any { AnswerFacts.isNameIn(word, it) } }
     }
 
     // The answer [messages] ask for, shown as it is written, as an answer from the notes always was; a failing model

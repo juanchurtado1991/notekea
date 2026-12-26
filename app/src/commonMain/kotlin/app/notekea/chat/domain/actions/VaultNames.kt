@@ -14,7 +14,7 @@ import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The vault's notes and folders by the names a person gives them: a note by its name without `.md` (or its path),
- * ignoring case, "this note" the [openNote]; a folder as [NamedFolders] says; a page by its address, among the
+ * ignoring case, [OPEN_NOTE] the [openNote]; a folder as [NamedFolders] says; a page by its address, among the
  * [pages] the turn read. Folders a plan creates count for its later steps, so "create Archive and move Retro" checks.
  */
 internal class VaultNames(
@@ -260,17 +260,16 @@ internal class VaultNames(
         return note.getOrNull() ?: chartOf(name) ?: note.getOrThrow()
     }
 
-    // The vault's chart [name] names, by its path or name; unless [isWhole], also by a part of its name in whole
-    // words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for "Ecosistema Qwen y Study
-    // Cards", or splits it at its "y" into two links.
+    // The vault's chart [name] names, by its path or name; one that several have is asked about. Unless [isWhole], also
+    // by a part of its name in whole words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for
+    // "Ecosistema Qwen y Study Cards", or splits it at its "y" into two links.
     private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
         val wanted = nameKeyOf(ChartFile.withoutExtension(MarkdownPatterns.targetOf(name).trim()))
 
         if (wanted.isEmpty()) return null
 
-        val named = charts.firstOrNull {
-            nameKeyOf(ChartFile.withoutExtension(it.value)) == wanted || nameKeyOf(ChartFile.nameOf(it)) == wanted
-        }
+        val named = charts.firstOrNull { nameKeyOf(ChartFile.withoutExtension(it.value)) == wanted }
+            ?: oneOf(name, charts.filter { nameKeyOf(ChartFile.nameOf(it)) == wanted })
 
         if (named != null || isWhole) return named
 
@@ -286,14 +285,12 @@ internal class VaultNames(
             .trim()
             .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
 
-        val isOpen = wanted.lowercase() in THIS_NOTE
-        if (isOpen) return openNote ?: throw ProblemFound(ActionProblem.UnknownNote(name))
-
         val key = nameKeyOf(wanted)
         val named = paths.filter { nameKeyOf(it.nameWithoutExtension) == key }
 
         return paths.firstOrNull { nameKeyOf(it.bare()) == key }
             ?: oneOf(wanted, named)
+            ?: openNote.takeIf { key == OPEN_NOTE }
             ?: alikeOf(wanted)
             ?: throw ProblemFound(ActionProblem.UnknownNote(name))
     }
@@ -470,14 +467,15 @@ internal class VaultNames(
 
     private class ProblemFound(val problem: ActionProblem) : RuntimeException()
 
-    private companion object {
-        const val MOST_CARDED = 10
-        val THIS_NOTE = setOf("this note", "esta nota", "la nota abierta", "the open note", "current note")
+    companion object {
+        /** The open note's one name in a call, told with the tools: a note really called so is itself. */
+        const val OPEN_NOTE = "this note"
+        private const val MOST_CARDED = 10
 
         // A result's heading as the loop writes it: the tool, then in quotes what it was called with.
-        val HEADED = Regex("^\\w+ \"(.+?)\"")
+        private val HEADED = Regex("^\\w+ \"(.+?)\"")
 
         // The fewest letters and digits of a name that says which page: fewer are in any address.
-        const val SPECIFIC_NAME = 8
+        private const val SPECIFIC_NAME = 8
     }
 }

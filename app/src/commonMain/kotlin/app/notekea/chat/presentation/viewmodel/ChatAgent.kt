@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnSetup
@@ -28,6 +29,7 @@ internal class ChatAgent(
     private val host: ChatHost,
     private val runTurn: RunTurnUseCase,
     private val preferencesStore: AppPreferencesStore,
+    private val vaultGuide: VaultGuide,
     replyLines: ReplyLines
 ) {
     private val rememberedReply = RememberedReply(replyLines)
@@ -87,7 +89,7 @@ internal class ChatAgent(
             }
 
             if (step is AgentStep.Replied) {
-                replies += replyOf(step.kind, task.text, scope)
+                replies += replyOf(step, task.text, scope)
             }
 
             // A failing model ends the turn as a failing answer does: on the question and on the chat.
@@ -139,7 +141,7 @@ internal class ChatAgent(
         }
 
         step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER } -> {
-            step.copy(summary = rememberedReply.of(step.steps, language))
+            step.copy(summary = rememberedReply.of(step.steps, vaultGuide.memoryOf(vaultPath, host.notes), language))
         }
 
         else -> {
@@ -149,11 +151,11 @@ internal class ChatAgent(
 
     // Talk asked of one note is about it ("what do you think of it?").
     private fun replyOf(
-        kind: WorkKind,
+        step: AgentStep.Replied,
         task: String,
         scope: Set<RelativePath>?
-    ): ChatReply = when (kind) {
-        WorkKind.HELP -> ChatReply.Help(task)
+    ): ChatReply = when (step.kind) {
+        WorkKind.HELP -> ChatReply.Help(task, step.topics)
         WorkKind.OVERVIEW -> ChatReply.Overview
         else -> ChatReply.Talk(scope?.singleOrNull())
     }

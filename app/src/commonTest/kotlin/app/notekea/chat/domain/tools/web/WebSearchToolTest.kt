@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.web
 
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.sources.SearchPlace
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
@@ -47,7 +48,7 @@ class WebSearchToolTest {
                     emptyList(),
                     TurnTask("look up how to water tomatoes in a greenhouse"),
                     null,
-                    country = "CO"
+                    country = { SearchPlace("en Colombia", "CO") }
                 )
             )
 
@@ -130,10 +131,14 @@ class WebSearchToolTest {
     @Test
     fun `a search for where to buy names the turn's country, and other searches are sent as written`() = runTest {
         val shown = listOf(
-            "buy soil moisture sensor",
-            "boiling point of water at 1200 m",
-            "comprar bicicleta eléctrica en Colombia"
-        ).map { query ->
+            "buy soil moisture sensor" to SearchPlace("in San José", "CR"),
+            "boiling point of water at 1200 m" to SearchPlace("in San José", "CR"),
+            "comprar bicicleta eléctrica en Colombia" to SearchPlace("Bogotá", "CO"),
+            "Zement kaufen Österreich" to SearchPlace("Österreich", "AT"),
+            "Zement kaufen" to SearchPlace("in Graz", "AT"),
+            "buy a lamp" to SearchPlace("Kurdistan", null),
+            "buy a lamp" to SearchPlace("", null)
+        ).map { (query, place) ->
             val call = ToolCall(
                 WebSearchTool.NAME,
                 mapOf(WebSearchTool.QUERY to query)
@@ -144,7 +149,7 @@ class WebSearchToolTest {
                 emptyList(),
                 TurnTask(query),
                 null,
-                country = "CR",
+                country = { place },
                 words = SaidWords(
                     WordsQuestions.BUYING to listOf(
                         query
@@ -163,7 +168,11 @@ class WebSearchToolTest {
             listOf(
                 "buy soil moisture sensor Costa Rica",
                 "boiling point of water at 1200 m",
-                "comprar bicicleta eléctrica en Colombia"
+                "comprar bicicleta eléctrica en Colombia",
+                "Zement kaufen Österreich",
+                "Zement kaufen Austria",
+                "buy a lamp Kurdistan",
+                "buy a lamp"
             ),
             sent.map { it.first }
         )

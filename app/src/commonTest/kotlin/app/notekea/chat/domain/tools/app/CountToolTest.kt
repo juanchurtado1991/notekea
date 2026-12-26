@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -55,7 +56,37 @@ class CountToolTest {
 
     private suspend fun said(what: String): String = replyOf(count, context, CountTool.WHAT to what)
 
-    // "completed tasks" counted every task, done or not: the count of tasks says how many of them are each.
+    private suspend fun figuresOf(of: String, where: ToolContext = context): String =
+        replyOf(count, where, CountTool.WHAT to CountTool.FIGURES, CountTool.OF to of)
+
+    // What to count was read by the English words "note", "word" and "task", whatever language the model wrote.
+    @Test
+    fun `what to count is one of a list the grammar holds, and a property or a word goes apart`() = runTest {
+        val schema = ToolRegistry(listOf(count)).schema()
+        val listed = "\"what\":{\"enum\":[\"notes\",\"words\",\"tasks\",\"open tasks\",\"done tasks\",\"figures\"]}"
+        val noted = priced("5").copy(properties = listOf(NoteProperty("Notizen", PropertyValue.Text("7"))))
+
+        val vault = ToolContext(
+            VAULT,
+            listOf(entry("Garten.md", metadata = noted)),
+            TurnTask("wie viele Notizen ergibt das?"),
+            null
+        )
+
+        assertEquals(
+            listOf(true, "count: Notizen sums 7 over 1 notes (Garten 7)."),
+            listOf(listed in schema, figuresOf("Notizen", vault))
+        )
+    }
+
+    @Test
+    fun `figures of nothing named are asked for`() = runTest {
+        assertEquals(
+            "count: say in of which property to sum, or the word the figures are written with.",
+            said("figures")
+        )
+    }
+
     @Test
     fun `tasks are counted with how many of them are open and how many done`() = runTest {
         assertEquals(
@@ -64,7 +95,7 @@ class CountToolTest {
                 "count: 2 open tasks in the vault.",
                 "count: 1 done tasks in the vault."
             ),
-            listOf("completed tasks", "open tasks", "done tasks").map { said(it) }
+            listOf("tasks", "open tasks", "done tasks").map { said(it) }
         )
     }
 
@@ -84,7 +115,8 @@ class CountToolTest {
                 TurnTask("how much did I spend those days in Tokyo?"),
                 null
             ),
-            CountTool.WHAT to "spent",
+            CountTool.WHAT to CountTool.FIGURES,
+            CountTool.OF to "spent",
             CountTool.WHERE to "Trip"
         )
 
@@ -104,7 +136,8 @@ class CountToolTest {
         val said = replyOf(
             count,
             ToolContext(VAULT, vault.map { entry(it) }, TurnTask("what did I spend in Málaga?"), null),
-            CountTool.WHAT to "spent",
+            CountTool.WHAT to CountTool.FIGURES,
+            CountTool.OF to "spent",
             CountTool.WHERE to "Trip"
         )
 
@@ -115,7 +148,32 @@ class CountToolTest {
     fun `a property's figures are summed as a person writes the sum`() = runTest {
         assertEquals(
             "count: cost sums 30.3 over 2 notes (Water 10.1, Power 20.2).",
-            said("cost")
+            figuresOf("cost")
+        )
+    }
+
+    // "open hours" counted the open tasks, and "meeting notes" every note of the vault, each called what was asked.
+    @Test
+    fun `a property or a thing that holds a word count knows is not taken for it`() = runTest {
+        val opened = NoteMetadata.NONE.copy(
+            properties = listOf(
+                NoteProperty("open hours", PropertyValue.Text("40"))
+            )
+        )
+
+        val shops = ToolContext(
+            VAULT,
+            context.notes + entry("Bakery.md", metadata = opened),
+            TurnTask("how many open hours do my shops add up to?"),
+            null
+        )
+
+        assertEquals(
+            listOf("count: open hours sums 40 over 1 notes (Bakery 40).", true),
+            listOf(
+                figuresOf("open hours", shops),
+                "\"meeting notes\" or writes it" in figuresOf("meeting notes", shops)
+            )
         )
     }
 }

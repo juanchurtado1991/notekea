@@ -11,8 +11,10 @@ import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.Found
@@ -39,6 +41,7 @@ import kotlin.test.assertNull
  */
 class ChatRulesTest {
     private val read = ReadTool(NoteTextCache(FakeNoteContentStore()))
+    private val fetch = FetchTool({ Outcome.Success("") }, pagePassagesOf())
     private val search = WebSearchTool({ _, _ -> Outcome.Success(emptyList()) })
     private val tools = listOf(read, search, AnswerTool(), AskUserTool())
 
@@ -181,7 +184,7 @@ class ChatRulesTest {
         val held = listOf(reading, reading.after(made), reading.after(emptyList(), made)).map {
             val state = RulesOfApp.stateOf(
                 "write a note about figs",
-                listOf(AnswerTool(), ChangeTools.clip),
+                listOf(AnswerTool(), fetch, ChangeTools.writeNote),
                 kind = WorkKind.WEB,
                 reading = it
             )

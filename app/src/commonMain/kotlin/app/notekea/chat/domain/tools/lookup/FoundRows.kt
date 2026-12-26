@@ -59,7 +59,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
                 .orEmpty()
 
             return ToolResult(
-                "${step.kind.written} ${step.request.orEmpty()}: nothing found$query.$nearby",
+                "${askedOf(step)}: nothing found$query.$nearby",
                 true
             )
         }
@@ -85,7 +85,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             .orEmpty()
 
         return ToolResult(
-            "$lead${step.kind.written} ${step.request.orEmpty()}:\n$lines$more$outside"
+            "$lead${askedOf(step)}:\n$lines$more$outside"
         )
     }
 
@@ -94,11 +94,12 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         return found.copy(rows = found.rows.filter { it.note in looked })
     }
 
+    // The result's heading, as every tool's: its name, and in quotes what it was asked.
+    private fun askedOf(step: ActionStep): String = step.kind.written + step.request?.let { " \"$it\"" }.orEmpty()
+
     // Why it found nothing, and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"
     // three times (the loop's fifth run). A query only chooses by properties.
     private fun failedOf(step: ActionStep, problem: ActionProblem): String {
-        val asked = "${step.kind.written} ${step.request.orEmpty()}".trim()
-
         val why = when (problem) {
             is ActionProblem.UnknownQuery -> {
                 problem.property?.let { "no property \"$it\" in the vault" }
@@ -112,7 +113,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
 
         val elsewhere = if (step.kind == ActionKind.FIND_NOTES) " $ELSEWHERE" else ""
 
-        return "$asked: nothing found, as $why.$elsewhere"
+        return "${askedOf(step)}: nothing found, as $why.$elsewhere"
     }
 
     // "(later, due 2027-01-15 (Friday))": the Tasks tab's group and the day the task writes.

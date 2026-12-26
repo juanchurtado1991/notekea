@@ -37,7 +37,7 @@ class SqliteStepMemory : StepMemory {
         val match = matchOf(need) ?: return@withLock emptyList()
         val driver = tables[space] ?: return@withLock emptyList()
 
-        val found = driver
+        driver
             .executeQuery(
                 null,
                 RANKED,
@@ -56,11 +56,8 @@ class SqliteStepMemory : StepMemory {
                 1
             ) { bindString(0, match) }
             .value
-
-        found
-            .filter {
-                it.entry in entries
-            }.take(most)
+            .filter { it.entry in entries }
+            .take(most)
     }
 
     override suspend fun forget(space: String) = lock.withLock {
@@ -76,9 +73,8 @@ class SqliteStepMemory : StepMemory {
     private fun matchOf(need: String): String? = WORD
         .findAll(input = need.lowercase())
         .map { it.value }
-        .filter {
-            it.length >= SHORTEST_WORD && it !in COMMON
-        }.distinct()
+        .filter { it.length >= SHORTEST_WORD }
+        .distinct()
         .joinToString(separator = " OR ") { word ->
             if (word.length > LONG_WORD) "\"${word.dropLast(2)}\"*" else "\"$word\""
         }.ifEmpty { null }
@@ -89,55 +85,13 @@ class SqliteStepMemory : StepMemory {
 
         val WORD = Regex("[\\p{L}\\p{N}]+")
 
-        // Words that say what to do with what is found, not what it is about.
-        val COMMON = setOf(
-            "the",
-            "and",
-            "for",
-            "with",
-            "what",
-            "how",
-            "make",
-            "write",
-            "note",
-            "notes",
-            "find",
-            "look",
-            "about",
-            "into",
-            "from",
-            "that",
-            "this",
-            "these",
-            "them",
-            "add",
-            "my",
-            "una",
-            "las",
-            "los",
-            "del",
-            "con",
-            "que",
-            "para",
-            "como",
-            "cómo",
-            "hazme",
-            "haz",
-            "nota",
-            "notas",
-            "busca",
-            "sobre",
-            "mis",
-            "tus"
-        )
-
         const val CREATE = "CREATE VIRTUAL TABLE step_chunk USING fts5(entry UNINDEXED, chunk UNINDEXED, text, " +
             "tokenize = 'unicode61 remove_diacritics 2')"
 
         const val INSERT = "INSERT INTO step_chunk (entry, chunk, text) VALUES (?, ?, ?)"
 
-        // Parts that rank alike come in the order they were kept.
-        const val RANKED =
-            "SELECT entry, chunk FROM step_chunk WHERE step_chunk MATCH ? ORDER BY bm25(step_chunk), entry, chunk"
+        // A lower rank is a better one; parts that rank alike come in the order they were kept.
+        const val RANKED = "SELECT entry, chunk FROM step_chunk " +
+            "WHERE step_chunk MATCH ? ORDER BY bm25(step_chunk), entry, chunk"
     }
 }

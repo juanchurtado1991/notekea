@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.core.domain.Outcome
@@ -82,6 +83,37 @@ class ChartLinkTargetTest {
         assertEquals(
             listOf(chart, RelativePath("Qwen.md")),
             targets
+        )
+    }
+
+    // The first of two charts was linked, whichever the person meant.
+    @Test
+    fun `a name two charts share leads to none, and its path to the one it names`() {
+        val charts = listOf("Home/Plan.canvas", "Work/Plan.canvas").map { RelativePath(it) }
+
+        val (shared, whole) = listOf("Plan", "Work/Plan").map { target ->
+            CheckPlanUseCase()(
+                listOf(
+                    PlannedStep(
+                        ActionKind.LINK_NOTES,
+                        mapOf(ActionField.NOTE to "Qwen 4", ActionField.TARGET to target)
+                    )
+                ),
+                listOf(entry("Qwen 4.md")),
+                null,
+                charts = charts
+            )
+        }
+
+        assertEquals(
+            listOf(
+                ActionProblem.SharedName("Plan", charts.map { it.value }),
+                charts.last()
+            ),
+            listOf(
+                (shared as? Outcome.Failure)?.error,
+                (whole as? Outcome.Success)?.value?.single()?.target
+            )
         )
     }
 }

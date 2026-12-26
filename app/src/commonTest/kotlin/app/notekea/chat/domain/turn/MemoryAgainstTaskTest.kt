@@ -2,6 +2,7 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.finish.AgentFinalAnswer
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameReason
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -41,6 +42,27 @@ class MemoryAgainstTaskTest {
         assertEquals(
             listOf(emptyList(), listOf(budget)),
             listOf(given(home), given(work))
+        )
+    }
+
+    // Every line is given now: a step for each said the turn had used what it only had.
+    @Test
+    fun `a line is said to be used when its name settled the note, never when it was only given`() {
+        fun used(task: String, meant: RelativePath, reason: FrameReason) = TurnSetup.usedOf(
+            task,
+            listOf(budget),
+            TaskFrame(listOf(FrameTarget(meant)), FrameCount.ONE, listOf(home, work), reason = reason)
+        )
+
+        assertEquals(
+            listOf(listOf(budget), listOf(budget), emptyList(), emptyList(), emptyList()),
+            listOf(
+                used("add 40 to my budget", work, FrameReason.MEMORY),
+                used("add 40 to the budget", work, FrameReason.PICK),
+                used("add 40 to the work expenses", work, FrameReason.PICK),
+                used("add 40 to the work budget", work, FrameReason.NAMES),
+                used("add 40 to the budget", home, FrameReason.PICK)
+            )
         )
     }
 

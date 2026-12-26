@@ -1,29 +1,10 @@
 package app.notekea.chat.domain.replies
 
 import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.notes.domain.TextFolder
 
-/** The app's guide as [HelpTopic]s, one per `# ` heading with its `words:` and `try:` lines. */
+/** The app's guide as [HelpTopic]s, one per `# ` heading with its `try:` line. */
 class HelpGuide(val topics: List<HelpTopic>) {
-    /** Up to [max] topics about [question], the closest first; none when nothing matches. */
-    fun about(question: String, max: Int = MAX_TOPICS): List<HelpTopic> {
-        val asked = TextFolder.spaced(question)
-
-        return topics
-            .map { topic ->
-                topic to (topic.words + topic.title).sumOf { phrase ->
-                    val words = TextFolder.spaced(phrase)
-                    if (words.isNotBlank() && words in asked) words.length else 0
-                }
-            }.filter { (_, score) -> score > 0 }
-            .sortedByDescending { (_, score) -> score }
-            .take(n = max)
-            .map { (topic, _) -> topic }
-    }
-
     companion object {
-        private const val MAX_TOPICS = 3
-        private const val WORDS = "words:"
         private const val TRY = "try:"
         private val SHORTCUT = Regex("\\{([a-zA-Z]+)\\}")
         private val COMMENT = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
@@ -66,28 +47,18 @@ class HelpGuide(val topics: List<HelpTopic>) {
             val lines = block.lines()
             val rest = lines.drop(1)
 
-            val words = rest
-                .firstOrNull { it.startsWith(WORDS) }
-                ?.removePrefix(prefix = WORDS)
-                ?.split(',')
-                ?.map { it.trim() }
-                ?.filter { it.isNotEmpty() }
-                .orEmpty()
-
             val tryRequest = rest
                 .firstOrNull { it.startsWith(TRY) }
                 ?.removePrefix(prefix = TRY)
                 ?.trim()
 
             val text = rest
-                .filterNot {
-                    it.startsWith(WORDS) || it.startsWith(TRY)
-                }.joinToString("\n")
+                .filterNot { it.startsWith(TRY) }
+                .joinToString("\n")
                 .trim()
 
             return HelpTopic(
                 lines.first().trim(),
-                words,
                 tryRequest = tryRequest,
                 text = text
             )

@@ -122,13 +122,16 @@ Half of this is in the app already, and is extended, not duplicated:
   3. the computer's language and region (es-CO, read on the computer, not sent until asked).
   - When none is known and a search is for where to buy, the code asks once, before it: "Which country shall I
     search in? [Anywhere]", in the reply's language (`TurnEnd.countryAskedOf`). The person types the country, or
-    searches with none; it is not asked again in that conversation's task. In that answer alone any country's name
-    is one, however it is said ("Jordan please"; `CountryQuestion`, `Countries.codeAnswered`).
+    searches with none. An answer that the country does not matter, or that shops online will do, searches anywhere as
+    the button does; one that says nothing of it is asked again; one that could not be read is not, and goes in the
+    query as it was typed (`CountryReading`, `SearchCountry`).
   - Only the country is sent (DuckDuckGo's `kl`, Brave's `country`), never the city, and it shows in the query.
-  - A country is read by its name in English or Spanish, any of the world's (`Countries`, `CountryNames`): where a
-    place is said ("in Australia", "en Chile") or as an address ends ("Austin, Texas, USA"; of "Armenia, Quindío,
-    Colombia", the last). A name that is also a word or a person's ("chile", "a turkey", "Jordan") counts only so.
-    In the memory, the line Settings writes ("I live in …") comes before a country named in passing.
+  - The model reads it, in any language, by the country or a city of it (`CountryReader`, `CountryPrompt`): the
+    words that name the place and the ISO code. The code checks that the text writes those words and that a country
+    has the code, else there is none. It is a question of its own, not a field of the request's reading, which reads
+    the others worse with one more; asked once a turn, when the first search needs it (`SearchCountry`).
+  - In the memory, the line Settings writes ("I live in …") is read alone; with none, every line of *About me*.
+  - The name the query gets is the system's own, in English (`countryNameOf`).
   - DuckDuckGo's region is its own for the country ("uk-en" for the United Kingdom); a country it has none for
     is searched with no region, its name in the query.
 - **Research** (the *write* kind with *web*):

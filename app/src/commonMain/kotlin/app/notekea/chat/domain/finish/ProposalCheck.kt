@@ -10,6 +10,8 @@ import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A proposal as the card shows it: the changes checked against the vault ([CheckPlanUseCase]) and their text written
@@ -107,7 +109,7 @@ class ProposalCheck(
             if (isOrphaned) return@forEach
 
             // A link between notes unrelated in meaning is left out, said under the card.
-            if (!isLinkable(step, vault)) {
+            if (!isLinkable(step, task, vault)) {
                 failures += ActionProblem.Unrelated
                 return@forEach
             }
@@ -159,7 +161,11 @@ class ProposalCheck(
         )
     }
 
-    private suspend fun isLinkable(step: ActionStep, vault: ProposalVault): Boolean {
+    private suspend fun isLinkable(
+        step: ActionStep,
+        task: TurnTask,
+        vault: ProposalVault
+    ): Boolean {
         val note = step.notes.singleOrNull()
         val target = step.target
 
@@ -169,8 +175,30 @@ class ProposalCheck(
                 target != null
 
         if (!isLink) return true
-        return linkCheck.isRelated(vault, note, target)
+
+        // The two notes the person names are linked however far apart in meaning: the check is of the model's choice.
+        val check = if (isNamed(note, target, task, vault.openNote)) LinkCheck.NOT_ITSELF else linkCheck
+        return check.isRelated(vault, note, target)
     }
+
+    // Whether the person's words write the names of both notes, or of one that is linked with the open note.
+    private fun isNamed(
+        note: RelativePath,
+        target: RelativePath,
+        task: TurnTask,
+        openNote: RelativePath?
+    ): Boolean {
+        val said = phraseOf(task.words)
+
+        val (written, unwritten) = listOf(note, target).partition {
+            phraseOf(it.nameWithoutExtension) in said
+        }
+
+        return written.isNotEmpty() && unwritten.all { it == openNote }
+    }
+
+    // Its words with a space around each, so a name is found only whole: "RAM" is not in "program".
+    private fun phraseOf(text: String): String = TextFolder.words(text).joinToString(" ", " ", " ")
 
     private fun oneNoteEach(step: ActionStep): List<ActionStep> {
         if (step.kind != ActionKind.MAKE_CARDS) return listOf(step)

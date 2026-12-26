@@ -30,7 +30,7 @@ class ChatHelpTest : ViewModelTestBase() {
     private var route = ""
 
     private val guide = HelpGuide.of(
-        "# Create a note\nwords: create a note, nueva nota\ntry: create a note called …\n" +
+        "# Create a note\ntry: create a note called …\n" +
             "Press {newNote} to create a note."
     )
 

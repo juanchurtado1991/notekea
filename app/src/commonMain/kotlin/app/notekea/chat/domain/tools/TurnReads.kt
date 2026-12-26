@@ -12,8 +12,12 @@ class TurnReads {
     private val empty = mutableListOf<String>()
     private val topic = mutableListOf<RelativePath>()
     private val outlined = mutableListOf<RelativePath>()
+    private val written = mutableListOf<String>()
 
     val read: List<RelativePath> get() = held.distinct()
+
+    /** What the notes read say. */
+    val texts: List<String> get() = written.toList()
 
     /** The notes read, those with no text among them: there is nothing left to read in them. */
     val opened: Set<RelativePath> get() = (held + blank).toSet()
@@ -35,8 +39,9 @@ class TurnReads {
         topic += notes
     }
 
-    fun add(note: RelativePath) {
+    fun add(note: RelativePath, text: String = "") {
         held += note
+        written += text
     }
 
     fun glance(note: RelativePath) {

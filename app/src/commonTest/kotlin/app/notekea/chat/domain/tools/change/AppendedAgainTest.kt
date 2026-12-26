@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.change
 
+import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
@@ -28,8 +29,6 @@ class AppendedAgainTest {
 
     @Test
     fun `text an earlier append to the note holds is not added, other text is`() = runTest {
-        val marta = "Meetings/Call with Marta"
-
         assertEquals(
             listOf(
                 "append: added",
@@ -41,13 +40,29 @@ class AppendedAgainTest {
                 "append: added"
             ),
             listOf(
-                appended(marta, "## Agenda\n\n- Go over the inspector panel"),
-                appended(marta, "\n- Go over the inspector panel"),
-                appended(marta, "- Ask about the sidebar\n\n---"),
+                appended(MARTA, "## Agenda\n\n- Go over the inspector panel"),
+                appended(MARTA, "\n- Go over the inspector panel"),
+                appended(MARTA, "- Ask about the sidebar\n\n---"),
                 appended("Meetings/Kickoff", "- Go over the inspector panel"),
-                appended(marta, "## Notes\n\n$REVIEW"),
-                appended(marta, REVIEW),
-                appended(marta, "---")
+                appended(MARTA, "## Notes\n\n$REVIEW"),
+                appended(MARTA, REVIEW),
+                appended(MARTA, "---")
+            )
+        )
+    }
+
+    // The shorter of the two took the longer one's place, and what only that one said was lost: the card shows both.
+    @Test
+    fun `a tip said again in fewer words is added beside the fuller one`() = runTest {
+        val tip = "Avoid basil flowering: pinch off the top cluster of leaves for a bushier, more compact plant."
+
+        val shorter = "Pinch off the top cluster of leaves to avoid basil flowering."
+
+        assertEquals(
+            listOf(List(2) { "append: added" }, listOf(tip, shorter)),
+            listOf(
+                listOf(tip, shorter).map { appended(MARTA, it) },
+                context.work.changes.map { it[ActionField.TEXT] }
             )
         )
     }
@@ -55,20 +70,19 @@ class AppendedAgainTest {
     // The first batch's web 6 (2026-12-15): three books appended, then the first alone, and the card had one.
     @Test
     fun `a correction that leaves lines out is held once, then taken`() = runTest {
-        val marta = "Meetings/Call with Marta"
-
         assertEquals(
             listOf("append: added", "append: not added yet", "append: added"),
             listOf(
-                appended(marta, "- Digital Minimalism\n- Slow Productivity"),
-                appended(marta, "- Digital Minimalism"),
-                appended(marta, "- Digital Minimalism")
+                appended(MARTA, "- Digital Minimalism\n- Slow Productivity"),
+                appended(MARTA, "- Digital Minimalism"),
+                appended(MARTA, "- Digital Minimalism")
             )
         )
     }
 
     private companion object {
-        // Long enough to be taken for prose said again, so the earlier append is the one it puts right.
+        const val MARTA = "Meetings/Call with Marta"
+
         const val REVIEW = "- Review the panel layout before the release review"
     }
 }

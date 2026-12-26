@@ -73,6 +73,100 @@ class SqliteStepMemoryTest {
         )
     }
 
+    // A list of English and Spanish words left the need empty, and nothing was found.
+    @Test
+    fun `a need of common words alone finds the parts that write them, the rarest first`() = runTest {
+        memory.keep(
+            "turn",
+            0,
+            listOf("read Concert", "The notes of the melody are high.", "The stage is small.", "Doors open at eight.")
+        )
+
+        assertEquals(
+            listOf(StepChunk(0, 1), StepChunk(0, 2)),
+            memory.ranked("turn", "find the notes", setOf(0), 5)
+        )
+    }
+
+    // A part under a fifth of the best one's rank was left out, though there was room for it.
+    @Test
+    fun `parts that share only the words most parts have come last, and none is left out while they fit`() = runTest {
+        memory.keep(
+            "turn",
+            0,
+            listOf(
+                "read Garten",
+                "Die Tomaten brauchen viel Sonne.",
+                "Der Zaun ist alt und die Farbe blättert ab.",
+                "Die Hecke wächst, und die Vögel kommen."
+            )
+        )
+
+        memory.keep(
+            "turn",
+            1,
+            listOf(
+                "read Reise",
+                "Die Fähre geht am Montag, und das Hotel liegt am Hafen.",
+                "Das Museum schließt früh."
+            )
+        )
+
+        val ranked = listOf(5, 1).map {
+            memory.ranked("turn", "was brauchen die Tomaten und die Sonne?", setOf(0, 1), it)
+        }
+
+        assertEquals(
+            listOf(
+                StepChunk(0, 1),
+                setOf(StepChunk(0, 1), StepChunk(0, 2), StepChunk(0, 3), StepChunk(1, 1)),
+                listOf(StepChunk(0, 1))
+            ),
+            listOf(ranked.first().first(), ranked.first().toSet(), ranked.last())
+        )
+    }
+
+    // The hidden part ranked under a fifth of one still shown, and was never given back.
+    @Test
+    fun `a hidden part is not left out for one still shown that says more`() = runTest {
+        memory.keep(
+            "turn",
+            0,
+            listOf(
+                "Tomaten pflanzen: Tomaten brauchen Sonne, Wasser und Dünger.",
+                "Tomaten gießen: Wasser am Morgen, Dünger im Juni, volle Sonne."
+            )
+        )
+
+        memory.keep(
+            "turn",
+            1,
+            listOf(
+                "read Garten",
+                "Der Zaun am Garten ist alt, und das Tor klemmt seit dem Winter; die Leiter steht im Schuppen " +
+                    "neben dem Dünger."
+            )
+        )
+
+        memory.keep(
+            "turn",
+            2,
+            listOf(
+                "Das Museum schließt früh.",
+                "Die Fähre geht am Montag.",
+                "Das Hotel liegt am Hafen.",
+                "Der Zug hält in Graz."
+            )
+        )
+
+        val ranked = listOf(setOf(0, 1), setOf(1)).map { memory.ranked("turn", "Tomaten Sonne Wasser Dünger", it, 5) }
+
+        assertEquals(
+            listOf(listOf(StepChunk(0, 0), StepChunk(0, 1), StepChunk(1, 1)), listOf(StepChunk(1, 1))),
+            ranked
+        )
+    }
+
     // The evaluation runs four turns at once: one turn's parts weighed the words of another's (2026-12-01).
     @Test
     fun `a turn's parts rank the same whatever another turn running beside it keeps`() = runTest {

@@ -48,8 +48,9 @@ enum class OverviewKind(
         "how the notes or the folders, or those of one folder, could be organized or laid out",
         "Propose a better structure for the folders of the user's vault, from the map below, as a " +
             "short list: the folders to keep, merge or add, and only the notes that would change folder, each with " +
-            "where it goes and never one to the folder it is in, with at least one change the map shows is worth " +
-            "making (a folder of one note, a note at the root, a folder of mixed kinds). Move a note only when what " +
+            "where it goes and never one to the folder it is in, with each change the map shows is worth making " +
+            "(a folder of one note, a note at the root, a folder of mixed kinds); when none is, say the folders " +
+            "are fine as they are. Move a note only when what " +
             "it is about belongs with the notes of the other folder. A note is never a folder, nor are the notes at " +
             "the root. ${OverviewRules.NOTHING_MOVES}"
     ),
