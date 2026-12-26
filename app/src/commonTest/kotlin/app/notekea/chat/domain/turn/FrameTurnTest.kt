@@ -291,6 +291,61 @@ class FrameTurnTest {
         assertEquals(listOf(emptyList(), rents), ends)
     }
 
+    // The end of a turn on [task] that moves [line] of the work note, when the frame took the home one for it: the
+    // lines asked about, none when the card is shown.
+    private suspend fun endElsewhere(
+        task: TurnTask,
+        words: String,
+        line: String = VISITS[0],
+        count: FrameCount = FrameCount.ONE
+    ): List<String> {
+        store.texts[home] = "- Loyer 900\n- Eau 40"
+        store.texts[work] = (VISITS + "- 15:00 Dentiste").joinToString("\n")
+        val change = """{"tool":"change_line","note":"Work/Budget","line":"$line","text":"$line, plus tard"}"""
+        val calls = ArrayDeque(listOf(change))
+
+        engine.reply = { messages ->
+            val isStep = messages.first().text.startsWith(LOOP_PROMPT)
+            if (isStep) calls.removeFirstOrNull() ?: PROPOSE else RouteReply.of("organize")
+        }
+
+        val frame = TaskFrame(listOf(FrameTarget(home)), count, listOf(home), words, isOfLine = true)
+
+        val end = loopTurn(
+            engine,
+            cache,
+            Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeLineTool(cache), ProposeTool()))),
+            FrameSource { _, _, _, _, _, _, _, _ -> frame }
+        )(
+            task,
+            VAULT,
+            listOf(entry(home.value), entry(work.value)),
+            ActionContext("2026-11-17", notes = listOf("Home/Budget", "Work/Budget")),
+            null
+        ).toList().last()
+
+        assertEquals(true, end is AgentStep.Asked || end is AgentStep.Proposed)
+        return (end as? AgentStep.Asked)?.options.orEmpty()
+    }
+
+    // The second measurement, 2026-12-26: one of three visits was moved in the calendar, the frame being of a client.
+    @Test
+    fun `a line changed in a note the frame is not of is asked about among the lines of that note`() = runTest {
+        val visit = TurnTask("décale la visite de Karim d'une heure")
+        val first = Chosen(work, FrameEntry(VISITS[0]))
+
+        assertEquals(
+            listOf(VISITS, emptyList(), emptyList(), emptyList(), emptyList()),
+            listOf(
+                endElsewhere(visit, KARIM),
+                endElsewhere(TurnTask("décale le dentiste d'une heure"), "le dentiste", "- 15:00 Dentiste"),
+                endElsewhere(visit, KARIM, count = FrameCount.EVERY),
+                endElsewhere(visit.answered("Which one?", VISITS[0], VISITS, first), KARIM),
+                endElsewhere(visit.answered("Which one?", "la première", VISITS), KARIM)
+            )
+        )
+    }
+
     private suspend fun runOrganize(frame: TaskFrame): AgentStep = loopTurn(
         engine,
         cache,
@@ -465,6 +520,9 @@ class FrameTurnTest {
 
     private companion object {
         val OPEN = TurnTask("open the budget")
+        val VISITS = listOf("- 10:00 Visite chez Karim", "- 12:00 Visite chez Karim")
+        const val KARIM = "la visite de Karim"
+        const val PROPOSE = """{"tool":"propose","summary":"Visite décalée."}"""
         val WORKS = listOf(WorkKind.ASK, WorkKind.ORGANIZE, WorkKind.APP)
         const val CHANGE =
             """{"tool":"change_line","note":"Home/Budget","line":"Laune: gut","text":"Laune: schlecht"}"""
