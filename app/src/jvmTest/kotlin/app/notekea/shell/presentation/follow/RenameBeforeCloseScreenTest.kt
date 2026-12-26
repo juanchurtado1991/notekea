@@ -88,7 +88,9 @@ class RenameBeforeCloseScreenTest {
         assertEquals(false to NEW, isClosedEarly to savedTab())
     }
 
-    private fun savedTab(): RelativePath? = tabs.workspaces.values.singleOrNull()?.activePath
+    private fun savedTab(): RelativePath? = tabs.workspaces.values
+        .singleOrNull()
+        ?.activePath
 
     private companion object {
         const val TIMEOUT = 5_000L
