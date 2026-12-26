@@ -10,7 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The notes on the topic of a note read: those it links or that share a tag with it, when they write a word of the
- * task.
+ * task, each with what is given of it ([TopicLines]). One given this turn is not given again.
  */
 internal object TopicNotes {
     suspend fun of(
@@ -18,12 +18,12 @@ internal object TopicNotes {
         text: String,
         context: ToolContext,
         cache: NoteTextCache
-    ): List<RelativePath> {
+    ): Map<RelativePath, String> {
         val words = FrameWords.of(context.task.text)
         val isAboutNothing = words.isEmpty() || isBlank(text)
-        if (isAboutNothing) return emptyList()
+        if (isAboutNothing) return emptyMap()
 
-        val read = context.reads.read.toSet() + note.file.path
+        val known = context.reads.read.toSet() + context.reads.related + note.file.path
 
         val tags = note.allTags.map { it.lowercase() }.toSet()
 
@@ -37,22 +37,21 @@ internal object TopicNotes {
             val isNear = path in linked || other.allTags.any { it.lowercase() in tags }
 
             path.isMarkdown &&
-                path !in read &&
+                path !in known &&
                 isNear
         }
 
-        if (near.isEmpty() || near.size > MOST_NEAR) return emptyList()
+        if (near.isEmpty() || near.size > MOST_NEAR) return emptyMap()
 
-        return cache
+        val bodies = cache
             .textsOf(vaultPath = context.vaultPath, notes = near)
-            .filter { (_, near) ->
-                val written = FrameWords.of(near.body)
+            .mapValues { (_, near) -> near.body }
 
-                words.any { word ->
-                    written.any { FrameWords.isAlike(word, it) }
-                }
-            }.keys
+        return TopicLines
+            .of(bodies, words)
+            .entries
             .take(MOST)
+            .associate { it.toPair() }
     }
 
     // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet, or

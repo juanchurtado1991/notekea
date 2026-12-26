@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   again, and the change is made to the line you chose. The buttons are still there when the chat is opened again, and
   another request typed instead of choosing is worked on by itself. "Yesterday's meeting" is found by its date, with
   no question.
+- Asked to search the web for where to buy something, the chat asks which country to search in when it knows none, with
+  an Anywhere button, once for each request.
+- An answer to a change you asked for that was not made says that nothing was changed.
+- A web search that names a note of yours is not sent when the chat could not tell whether it is private.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
 - A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
   address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the
@@ -56,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The chat no longer sends an answer back for a figure no tool gave, or for a note on the topic it did not read. What it
+  adds to a note, and a change to several notes, are still checked before the card.
 - A note no longer turns into Markdown where the cursor is: bold, italic, strikethrough, highlight, inline code,
   headings, lists, quotes and callouts look the same while you write in them. Markdown still works as you type it, and
   deleting never leaves a mark alone. Source shows the note as written.
@@ -712,8 +718,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when it says which, and works on each when it means several. It replaces the word lists that decided this
   (`AmbiguousTask`, `SingularTask`, `ToldApart`, `MemoryChoice`), which asked on clear requests and missed "the
   appointment" in a note of three.
-- An answer of the chat's loop waits for the notes about the same topic, by links or tags, that write the request's
-  words, and for a tool behind every figure it gives.
+- When the chat reads a note, it also sees what the notes about the same topic, by links or tags, say in the request's
+  words.
 
 - The chat's new loop reads a vault's instructions from `Notekea/Notekea.md`, in a folder of its own where the
   chat's memory will go too, instead of `Notekea.md` at the vault's root.

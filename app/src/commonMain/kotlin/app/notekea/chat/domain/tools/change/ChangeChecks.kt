@@ -226,8 +226,7 @@ internal object ChangeChecks {
                 Refusal(
                     "${match.texts.size} open tasks of ${nameOf(note)} read like \"$wanted\":\n" +
                         match.texts.joinToString("\n") { "- $it" } +
-                        "\nCall complete_task with the one the task means, or ask_user when it does not say.",
-                    isAsking = true
+                        "\nCall complete_task with the one the task means, or ask_user when it does not say."
                 )
             }
 

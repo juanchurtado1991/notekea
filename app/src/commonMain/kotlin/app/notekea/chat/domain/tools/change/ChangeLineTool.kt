@@ -189,7 +189,7 @@ class ChangeLineTool(
         val texts = alike.map { it.trim() }.distinct()
 
         if (texts.size > 1) {
-            return ToolResult("$name: not added. ${severalOf(path, texts, wanted)}", isAsking = true)
+            return ToolResult("$name: not added. ${severalOf(path, texts, wanted)}")
         }
 
         val found = texts.singleOrNull() ?: return ToolResult(
@@ -247,7 +247,7 @@ class ChangeLineTool(
         val match = LineMatch.of(lines, wanted)
 
         return if (match is LineMatch.Several) {
-            ToolResult("$name: not added. ${severalOf(path, match.lines, wanted)}", isAsking = true)
+            ToolResult("$name: not added. ${severalOf(path, match.lines, wanted)}")
         } else {
             ToolResult("$name: not added. ${noneOf(path, lines, wanted)}")
         }

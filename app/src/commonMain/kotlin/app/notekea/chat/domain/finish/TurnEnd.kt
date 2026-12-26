@@ -6,18 +6,22 @@ import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
+import app.notekea.chat.domain.guards.NeedlessEnd
 import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
+import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.change.TemplateNote
 import app.notekea.chat.domain.tools.change.UnaskedDue
+import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
@@ -41,12 +45,35 @@ internal class TurnEnd(
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null
 ) {
+    private val countryQuestion = replyLines?.let { CountryQuestion(it) }
+
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
     suspend fun askedOf(frame: TaskFrame, task: String, language: String?): AgentStep.Asked = AgentStep.Asked(
         replyLines?.whichOne(ReplyLanguage.named(language)).orEmpty(),
         frame.options,
         frame.rememberingOf(task)
     )
+
+    /**
+     * What the code asks in place of [call], a search for where to buy with no country known: its shops would be of
+     * any country. Null for any other call, or once it was asked, whatever the answer.
+     */
+    suspend fun countryAskedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {
+        val question = countryQuestion ?: return null
+        val query = call.text(WebSearchTool.QUERY)
+
+        val isUnplaced =
+            call.name == WebSearchTool.NAME &&
+                state.turn.country == null &&
+                Countries.codeIn(query) == null
+
+        val isLeft =
+            isUnplaced &&
+                question.answeredIn(state.task) == null &&
+                WebSearchTool.isBuying(query, state.turn)
+
+        return if (isLeft) question.of(ReplyLanguage.named(state.context.language)) else null
+    }
 
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
@@ -60,9 +87,6 @@ internal class TurnEnd(
 
         val isEmpty = state.turn.work.changes
             .isEmpty()
-
-        // A refused change and no change added: the answer is written knowing it, from what the model concluded.
-        val isRefused = isEmpty && state.refused.isNotEmpty()
 
         return when (tool.name) {
             AskUserTool.NAME -> {
@@ -92,11 +116,7 @@ internal class TurnEnd(
 
                 // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered goes on the
                 // card, not answered. The changes go on the card.
-                when {
-                    !isEmpty -> reviewed(summary, state, report)
-                    isRefused -> unchanged(state, summary, report)
-                    else -> answered(state, summary, report)
-                }
+                if (isEmpty) concluded(state, summary, report) else reviewed(summary, state, report)
             }
         }
     }
@@ -132,14 +152,6 @@ internal class TurnEnd(
         .frame
         ?.takeIf { !it.isAsked && UnsettledEnd.isOf(state) }
         ?.let { askedOf(it, state.task.text, state.context.language) }
-
-    /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
-    suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
-        state.task.text,
-        fittedOf(state),
-        summary,
-        state.memory.map { it.text }
-    )
 
     // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
     // Personal/Mantenimiento tells no one it is the van's.
@@ -179,8 +191,26 @@ internal class TurnEnd(
             }
 
             else -> {
-                answered(state, "", report)
+                concluded(state, "", report)
             }
+        }
+    }
+
+    // The answer of a turn with no change added, written knowing it when one was refused, or asked and never made. One
+    // whose searches all came back empty says the notes lack it, which tells of no change either.
+    private suspend fun concluded(
+        state: TurnState,
+        summary: String,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep {
+        val looked = state.found.filter { it.isResult }
+        val isEmptyHanded = looked.isNotEmpty() && looked.all { it.result.isEmpty }
+        val isUnmade = NeedlessEnd.isUnmade(state) && !isEmptyHanded
+
+        return if (state.refused.isNotEmpty() || isUnmade) {
+            unchanged(state, summary, report)
+        } else {
+            answered(state, summary, report)
         }
     }
 
@@ -235,7 +265,8 @@ internal class TurnEnd(
             text,
             state.turn.passages,
             state.turn.reads.read,
-            state.short.isNotEmpty() && !isLacked
+            state.short.isNotEmpty() && !isLacked,
+            state.turn.reads.related
         )
 
         val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)
@@ -334,13 +365,18 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         answer: String = ""
     ): AgentStep {
-        val fitted = Found.textsOf(fittedOf(state))
-        val isCut = review.review(state, fitted)
+        val fitted = fittedOf(state)
+        val isCut = review.review(state, Found.textsOf(fitted))
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
-        val said = answer.ifBlank {
-            if (isCut) "" else ToolTraces.ofChange(summary)
+        val said = when {
+            answer.isBlank() -> if (isCut) "" else ToolTraces.ofChange(summary)
+
+            // A figure no tool gave, beside one a tool did: written again from what was found, as any answer is.
+            AnswerFigures.workedFor(answer, state) != null -> writtenOf(state, answer, report, fitted).text
+
+            else -> answer
         }
 
         return proposed(
@@ -406,7 +442,8 @@ internal class TurnEnd(
                 ),
                 summary
             ),
-            state.turn.reads.sources
+            state.turn.reads.sources,
+            pagesOf(state)
         )
 
         val step = proposal.stepOf(
@@ -435,6 +472,14 @@ internal class TurnEnd(
             isPrivate -> step.copy(isWebOffered = false)
             else -> step.copy(webTopic = webQueryOf(state.task.words))
         }
+    }
+
+    // The pages the newest message writes that the turn read: what it asks of them is written from them.
+    private fun pagesOf(state: TurnState): List<String> {
+        val read = state.turn.web.pagesRead
+            .map { it.address }
+
+        return WebAsked.pagesOf(state.task.newest).filter { it in read }
     }
 
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.

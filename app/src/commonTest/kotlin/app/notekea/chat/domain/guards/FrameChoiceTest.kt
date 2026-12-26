@@ -7,6 +7,7 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
@@ -116,11 +117,29 @@ class FrameChoiceTest {
         )
     }
 
+    @Test
+    fun `a note written from another note is not held, and a change to it is`() = runTest {
+        val frame = TaskFrame(listOf(FrameTarget(vendor)), FrameCount.ONE, listOf(vendor, review))
+        val notes = listOf(vendor, review).map { entry(it.value) }
+        val tools = listOf(ChangeTools.writeNote, ChangeTools.addTag)
+
+        val held = tools.map { tool ->
+            val state = RulesOfApp.stateOf("a note of my call", tools, notes, frame)
+            val call = ToolCall(tool.name, mapOf("notes" to review.bare()))
+            RulesOfApp.rules.heldOf(call, state, tool)?.told
+        }
+
+        assertEquals(
+            listOf(false, true),
+            held.map { it.orEmpty().startsWith(HELD.first()) }
+        )
+    }
+
     private companion object {
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
         const val TAG = """{"tool":"add_tag","notes":["Meetings/Design review"],"tag":"meeting"}"""
         const val READ = """{"tool":"read","note":"Meetings/Design review"}"""
         const val ANSWER = """{"tool":"answer","text":"Marta reviewed the inspector."}"""
-        val HELD = listOf("(Not added: the task means", "(Not done: the task means")
+        val HELD = listOf("(Not added: the task means", "the note the task means, which you had not read")
     }
 }

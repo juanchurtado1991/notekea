@@ -46,24 +46,19 @@ class AskedOfPagesTest {
 
     private val turn = loopTurn(engine, cache, toolsets)
 
-    // The model asks the person until the loop holds its question; then it answers. What was found is the page's
-    // start alone (its parts score under the gate). The turn's end, and whether a later call was offered ask_user.
-    private suspend fun run(): Pair<AgentStep, Boolean> {
+    // What was found is the page's start alone: its parts score under the gate.
+    @Test
+    fun `once a page is read ask_user is not offered, and the answer is written from the page`() = runTest {
         engine.scoreOf = { _, _ -> UNDER_THE_GATE }
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
-            val isHeld = messages.any {
-                HELD in it.text
-            }
-
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(LOOP_PROMPT) && isHeld -> """{"tool":"answer","text":"It depends."}"""
-                asked.startsWith(LOOP_PROMPT) -> ASK
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"It depends."}"""
                 asked.startsWith(ANSWERS) -> """{"holds":"all"}"""
                 else -> TIMES
             }
@@ -78,40 +73,20 @@ class AskedOfPagesTest {
         ).toList()
             .last()
 
-        val offered = engine
-            .options
-            .mapNotNull { it.jsonSchema }
-            .filter {
-                "\"answer\"" in it
-            }
-
-        val isOfferedAgain = offered
-            .drop(n = 1)
-            .any {
-                AskUserTool.NAME in it
-            }
-
-        return end to isOfferedAgain
-    }
-
-    @Test
-    fun `a question once a page is read is never asked, and ask_user is no longer offered`() = runTest {
-        val (end, isOfferedAgain) = run()
-
         assertEquals(
             listOf("$TIMES ([marathon.example.org]($PAGE))", false),
-            listOf((end as? AgentStep.Finished)?.summary, isOfferedAgain)
+            listOf(
+                (end as? AgentStep.Finished)?.summary,
+                engine.options.any { AskUserTool.NAME in it.jsonSchema.orEmpty() }
+            )
         )
     }
 
     private companion object {
         const val ANSWERS = "Say how much of what the task asks below answers the task"
-        const val HELD = "Not asked: the pages are read"
         const val PAGE = "https://marathon.example.org/qualify"
         const val TASK = "what is the qualifying time for my age group?\n\n$PAGE"
         const val TIMES = "Men of 35 to 39 qualify with 3:00, women with 3:30."
         const val UNDER_THE_GATE = -9f
-
-        const val ASK = """{"tool":"ask_user","question":"Your age?","options":["30","40"]}"""
     }
 }

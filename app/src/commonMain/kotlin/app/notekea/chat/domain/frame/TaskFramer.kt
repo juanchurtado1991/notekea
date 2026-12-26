@@ -61,7 +61,6 @@ class TaskFramer(
             if (chosen != null) FrameCount.ONE else reply.count,
             candidates.map { it.path },
             reply.words,
-            reply.which,
             reason,
             candidates.associate {
                 it.path to FrameCandidates.optionOf(it)

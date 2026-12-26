@@ -62,14 +62,15 @@ internal class StepLoop(
             val isStopped = state.mustStop && tool?.effect != ToolEffect.ENDS
             if (isStopped) return unread(state)
 
-            val next = if (number + 1 >= RunTurnUseCase.MAX_STEPS) state.tools.ending() else state.tools
-            val held = rules.heldOf(call, state, tool, next)
+            val held = rules.heldOf(call, state, tool)
+
+            val unplaced = if (held == null) turnEnd.countryAskedOf(call, state) else null
+            if (unplaced != null) return emit(unplaced)
 
             when {
                 held != null -> {
                     read(number, held.reads, state)
                     val mustStop = notMade(call, ToolResult(held.told), state)
-                    state.found += held.given.map { Found(it, FoundOrigin.RESULT) }
                     if (mustStop) return unread(state)
                 }
 

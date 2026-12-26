@@ -1,23 +1,18 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.FrameReason
-import app.notekea.chat.domain.frame.FrameTarget
-import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.guards.TurnRule.Ban
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.guards.TurnRule.Correction
+import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
-import app.notekea.chat.domain.turn.Found
-import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
@@ -26,7 +21,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,92 +42,20 @@ class ChatRulesTest {
         mapOf(AnswerTool.TEXT to "Done.")
     )
 
-    private suspend fun told(
-        call: ToolCall,
-        state: TurnState,
-        rules: TurnRules = RulesOfApp.rules
-    ): String? {
+    private suspend fun told(call: ToolCall, state: TurnState): String? {
         val tool: ChatTool? = state.tools[call.name]
-        return rules.heldOf(call, state, tool)?.told
+        return RulesOfApp.rules.heldOf(call, state, tool)?.told
     }
-
-    private fun correction(name: String, holds: Move, yields: Boolean, asks: Move?) = Correction(
-        name,
-        setOf(holds),
-        asks = asks,
-        yields = yields
-    ) { _, _ -> Hold(name) }
 
     @Test
     fun `two rules of one name are refused before any turn`() {
-        val asking = correction("ask which", Move.ANSWER, true, Move.ASK)
-        assertFailsWith<IllegalArgumentException> { TurnRules(listOf(asking, asking)) }
-    }
-
-    @Test
-    fun `what a rule asks for is not held back by another`() = runTest {
-        val rules = TurnRules(
-            listOf(
-                correction("rarely ask", Move.ASK, true, null),
-                correction("ask which", Move.ANSWER, true, Move.ASK)
-            )
-        )
-
-        val state = RulesOfApp.stateOf(TASK, tools)
-        val ask = ToolCall(AskUserTool.NAME)
-
-        assertNotNull(told(answer, state, rules))
-        assertNull(told(ask, state, rules))
-    }
-
-    // A note about the app that writes "ask_user" let the question after it through.
-    @Test
-    fun `a question is let through after a result that asks for it, not after one that writes its tool's name`() =
-        runTest {
-            val rules = TurnRules(listOf(correction("rarely ask", Move.ASK, true, null)))
-            val ask = ToolCall(AskUserTool.NAME)
-
-            val said = listOf(true, false).map { isAsking ->
-                val state = RulesOfApp.stateOf(TASK, tools)
-                state.found += Found(ToolResult("ask_user with them.", isAsking = isAsking), FoundOrigin.RESULT)
-                told(ask, state, rules)
-            }
-
-            assertEquals(listOf(null, "rarely ask"), said)
-        }
-
-    @Test
-    fun `nothing is asked for that a ban refused or no tool can do`() = runTest {
-        val rules = TurnRules(
-            listOf(
-                Ban("never search", setOf(Move.SEARCH_WEB)) { _, _ -> Hold("never") },
-                correction("search", Move.ANSWER, true, Move.SEARCH_WEB)
-            )
-        )
-
-        val banned = RulesOfApp.stateOf(TASK, tools)
-        told(ToolCall(WebSearchTool.NAME), banned, rules)
-
-        // Three calls made again: the next may only end the turn.
-        val ending = RulesOfApp.stateOf(TASK, tools)
-        repeat(3) { ending.repeated += "read:a" }
-
-        val states = listOf(
-            banned,
-            ending,
-            RulesOfApp.stateOf(TASK, listOf(AnswerTool())),
-            RulesOfApp.stateOf(TASK, tools)
-        )
-
-        assertEquals(
-            listOf(null, null, null, "search"),
-            states.map { told(answer, it, rules) }
-        )
+        val reading = Correction("read first", setOf(Move.ANSWER)) { _, _ -> null }
+        assertFailsWith<IllegalArgumentException> { TurnRules(listOf(reading, reading)) }
     }
 
     // "Not searched: a person's phone is never looked up on the web", and then "nothing was searched, search first".
     @Test
-    fun `a search refused is not asked for again`() = runTest {
+    fun `a turn asked for the web is offered its end once a search was made or refused`() = runTest {
         val state = RulesOfApp.stateOf(
             "search the web for Laura Castro's phone number",
             tools,
@@ -147,68 +69,32 @@ class ChatRulesTest {
             mapOf(WebSearchTool.QUERY to "Laura Castro phone number")
         )
 
+        fun isEndOffered(): Boolean = OfferedTools.of(state, false)[AnswerTool.NAME] != null
+        val before = isEndOffered()
+
         assertNotNull(told(searched, state))
         assertNull(told(answer, state))
+        assertEquals(listOf(false, true), listOf(before, isEndOffered()))
     }
 
-    // "Read Work/Budget too, it is about the same topic", and then "leave Work/Budget out of the answer".
+    // A question after the note was made was told that no change was made.
     @Test
-    fun `a namesake the answer leaves out is not asked to be read`() = runTest {
-        val home = RelativePath("Home/Budget.md")
-        val work = RelativePath("Work/Budget.md")
+    fun `a note asked before is owed until it is made or on the card that waits`() {
+        val reading = Asked("", setOf(AskedChange.NEW_NOTE), newest = emptySet())
+        val made = listOf(ActionStep(ActionKind.CREATE_NOTE))
 
-        val frame = TaskFrame(
-            listOf(FrameTarget(home)),
-            FrameCount.ONE,
-            listOf(home, work),
-            "my home budget",
-            reason = FrameReason.NAMES
-        )
+        val owed = listOf(reading, reading.after(made), reading.after(emptyList(), made)).map {
+            val state = RulesOfApp.stateOf(
+                "write a note about figs",
+                listOf(AnswerTool(), ChangeTools.clip),
+                kind = WorkKind.WEB,
+                reading = it
+            )
 
-        val state = RulesOfApp.stateOf(
-            "what is in my home budget?",
-            tools,
-            listOf(home, work).map { entry(it.value) },
-            frame
-        )
+            NeedlessEnd.isUnmade(state)
+        }
 
-        state.turn.reads.add(home)
-        state.turn.reads.relate(listOf(work))
-
-        assertNull(told(answer, state))
-    }
-
-    // Two rules told it, each once: an answer that says why the note cannot be written was held twice.
-    @Test
-    fun `an answer to a request for a change is held once, whether it asks for a change or a note`() = runTest {
-        val writing = listOf(AnswerTool(), ChangeTools.clip, ChangeTools.writeNote)
-
-        val state = RulesOfApp.stateOf(
-            "write a note about figs",
-            writing,
-            kind = WorkKind.WRITE,
-            reading = Asked("", setOf(AskedChange.NEW_NOTE))
-        )
-
-        assertEquals(
-            listOf(true, false),
-            List(2) { told(answer, state) != null }
-        )
-    }
-
-    @Test
-    fun `the notes on the topic of those read are told to be read, once`() = runTest {
-        val plan = RelativePath("Care/Plan.md")
-        val state = RulesOfApp.stateOf(TASK, tools, listOf(entry(plan.value)))
-        state.turn.reads.add(RelativePath("People/Ana.md"))
-        state.turn.reads.relate(listOf(plan))
-
-        val holds = List(2) { RulesOfApp.rules.heldOf(answer, state, AnswerTool()) }
-
-        assertEquals(
-            listOf(true, null),
-            holds.map { it?.told?.contains("you have not read it. Read before you answer") }
-        )
+        assertEquals(listOf(true, false, false), owed)
     }
 
     private companion object {

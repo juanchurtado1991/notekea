@@ -61,7 +61,7 @@ class SettledTurnTest {
     )
 
     @Test
-    fun `the note the frame says is told first, and an answer from the other one is held back`() = runTest {
+    fun `the note the frame says is told first, and read by the loop when the answer is from the other`() = runTest {
         val people = listOf(
             entry("People/Tomás Herrera.md"),
             entry(
@@ -80,27 +80,27 @@ class SettledTurnTest {
             calls = listOf(
                 """{"tool":"read","note":"People/Tomás Herrera"}""",
                 """{"tool":"answer","text":"8890-3317"}""",
-                """{"tool":"read","note":"People/Tomás Vargas"}""",
                 """{"tool":"answer","text":"8712-6650"}""",
                 """{"tool":"answer","text":"8712-6650"}"""
             )
         )
 
         assertEquals(
-            listOf(true, true),
+            listOf(true, true, true),
             listOf(
                 "The task means People/Tomás Vargas. Work on it" in prompts
                     .first()
                     .first()
                     .text,
-                "you have not read it. Read it and answer from it." in prompts[2].last().text
+                "People/Tomás Vargas, the note the task means, which you had not read" in prompts[2].last().text,
+                "phone: 8712-6650" in prompts[2].last().text
             )
         )
     }
 
     // The run after the bug hunt: "the budget" answered with both budgets, though one was the note meant.
     @Test
-    fun `an answer after reading the note meant and its namesake is told to keep to the one meant`() = runTest {
+    fun `a namesake of the note meant is not read, and its figures reach no answer`() = runTest {
         val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map {
             entry(it)
         }
@@ -119,72 +119,19 @@ class SettledTurnTest {
             calls = listOf(
                 """{"tool":"read","note":"Home/Budget 2026"}""",
                 """{"tool":"read","note":"Work/Budget 2026"}""",
-                """{"tool":"answer","text":"9,600 or 68,000 USD"}""",
                 """{"tool":"answer","text":"9,600 USD"}"""
             )
         )
 
-        assertEquals(
-            true,
-            "Answer from it alone" in prompts[3].last().text
-        )
-    }
-
-    // The run after the bug hunt: asked "the chess one or the other?", options that name no note.
-    @Test
-    fun `a question the note meant already answers is not asked, whatever its options say`() = runTest {
-        val people = listOf(
-            entry("People/Tomás Herrera.md"),
-            entry(
-                "People/Tomás Vargas.md",
-                metadata = tags("people", "club")
-            )
-        )
-
-        store.texts[people[1].file.path] = "# Tomás Vargas\n\nphone: 8712-6650"
-
-        val prompts = promptsOf(
-            "what is the phone number of Tomás from the chess club?",
-            people,
-            frame = chessClub,
-            calls = listOf(
-                """{"tool":"read","note":"People/Tomás Vargas"}""",
-                """{"tool":"ask_user","question":"Which?","options":["The chess one","The other"]}""",
-                """{"tool":"answer","text":"8712-6650"}"""
-            )
-        )
+        val last = prompts.last().last().text
 
         assertEquals(
-            true,
-            "Not asked: the task is a question" in prompts[2].last().text
-        )
-    }
-
-    // The run after the bug hunt: "which of my two budgets is larger?" answered from one, "there is no second".
-    @Test
-    fun `an answer about several notes of one name waits for the unread one`() = runTest {
-        val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map { entry(it) }
-        store.texts[budgets[0].file.path] = "# Budget 2026\n\n9,600 USD in all."
-        store.texts[budgets[1].file.path] = "# Budget 2026\n\n68,000 USD in all."
-
-        val prompts = promptsOf(
-            "which of my two budgets is larger, and by how much?",
-            budgets,
-            frame = TaskFrame(
-                budgets.map { FrameTarget(it.file.path) },
-                FrameCount.SEVERAL,
-                budgets.map { it.file.path }
-            ),
-            calls = listOf(
-                """{"tool":"read","note":"Home/Budget 2026"}""",
-                """{"tool":"answer","text":"There is no second budget."}""",
-                """{"tool":"answer","text":"The work one is larger."}"""
+            listOf(3, true, false),
+            listOf(
+                prompts.size,
+                "not the note the task means, Home/Budget 2026" in last,
+                "68,000" in last
             )
-        )
-
-        assertEquals(
-            true,
-            "you have not read Work/Budget 2026" in prompts[2].last().text
         )
     }
 
@@ -208,33 +155,6 @@ class SettledTurnTest {
 
         assertEquals(true, "9,600 USD in all." in prompts[2].last().text)
     }
-
-    // A note with no text stayed unread however often it was read.
-    @Test
-    fun `a note with no text, read once, is not one still to read`() = runTest {
-        val plans = (1..2).map { entry("Plans/Plan $it.md") }
-        store.texts[plans[0].file.path] = "# Plan 1"
-        store.texts[plans[1].file.path] = ""
-
-        val prompts = promptsOf(
-            "compare my two plans",
-            plans,
-            frame = severalOf(plans),
-            calls = listOf(
-                """{"tool":"read","note":"Plans/Plan 1"}""",
-                """{"tool":"read","note":"Plans/Plan 2"}""",
-                """{"tool":"answer","text":"The second is empty."}"""
-            )
-        )
-
-        assertEquals(3, prompts.size)
-    }
-
-    private fun severalOf(notes: List<NoteEntry>) = TaskFrame(
-        notes.map { FrameTarget(it.file.path) },
-        FrameCount.SEVERAL,
-        notes.map { it.file.path }
-    )
 
     // The review of 2026-12-21: written as links, the two were taken for notes to read first.
     @Test

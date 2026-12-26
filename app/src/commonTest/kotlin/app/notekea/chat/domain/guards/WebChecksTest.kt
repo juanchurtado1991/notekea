@@ -1,10 +1,12 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.loop.web.KeptPage
+import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.model.WordsReader
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
@@ -20,6 +22,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -37,8 +40,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The web's checks: a vault note searched for online, pages the request writes left unread, research written with no
- * search, and the web's tools given to a note written from the web.
+ * The web's checks: a vault note searched for online, pages the request writes read and written from, and the web's
+ * tools given to a note written from the web.
  */
 class WebChecksTest {
     private val engine = FakeLlmEngine()
@@ -129,8 +132,13 @@ class WebChecksTest {
     private suspend fun run(
         task: String,
         paths: List<String> = emptyList()
+    ): List<AgentStep> = run(TurnTask(task), paths)
+
+    private suspend fun run(
+        task: TurnTask,
+        paths: List<String>
     ): List<AgentStep> = runTurn(
-        TurnTask(task),
+        task,
         VAULT,
         paths.map { entry(it) },
         ActionContext(
@@ -153,8 +161,11 @@ class WebChecksTest {
         val scripted = engine.reply
 
         engine.reply = { messages ->
-            val isOwnAsked = messages.first().text == WordsQuestions.OWN_SEARCHED.system
-            if (isOwnAsked) """{"mine":"my weekly review"}""" else scripted(messages)
+            when (messages.first().text) {
+                WordsQuestions.CONTACT.system -> """{"contact":""}"""
+                WordsQuestions.OWN_SEARCHED.system -> """{"mine":"my weekly review"}"""
+                else -> scripted(messages)
+            }
         }
 
         val steps = run(
@@ -180,6 +191,16 @@ class WebChecksTest {
             """{"tool":"answer","text":"$DONE"}"""
         )
 
+        val scripted = engine.reply
+
+        engine.reply = { messages ->
+            when (messages.first().text) {
+                WordsQuestions.CONTACT.system -> """{"contact":""}"""
+                WordsQuestions.OWN_SEARCHED.system -> """{"mine":""}"""
+                else -> scripted(messages)
+            }
+        }
+
         run(
             "look up online what the 4 rules in Deep Work are",
             listOf("Books/Deep Work.md")
@@ -198,6 +219,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
+                asked == WordsQuestions.CONTACT.system -> """{"contact":""}"""
                 asked == WordsQuestions.OWN_SEARCHED.system -> """{"mine":"my weekly review"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
@@ -219,9 +241,40 @@ class WebChecksTest {
         )
     }
 
+    // The review of 2026-12-23: a small question left unread let the search go out.
+    @Test
+    fun `a search naming a note is not sent when what it looks for, or whose it is, could not be read`() = runTest {
+        val search = ToolCall(
+            WebSearchTool.NAME,
+            mapOf(WebSearchTool.QUERY to "Laura Castro")
+        )
+
+        val told = listOf(WordsQuestions.CONTACT, WordsQuestions.OWN_SEARCHED).map { unread ->
+            val state = RulesOfApp.stateOf(
+                "search the web for Laura Castro",
+                listOf(webSearch),
+                listOf(entry("People/Laura Castro.md")),
+                words = object : WordsReader {
+                    override suspend fun of(question: WordsQuestion, text: String): Map<String, String>? =
+                        if (question == unread) null else SaidWords().of(question, text)
+                }
+            )
+
+            RulesOfApp.rules
+                .heldOf(search, state, webSearch)
+                ?.told
+                .orEmpty()
+        }
+
+        assertEquals(
+            listOf(true, true),
+            listOf("is never looked up" in told.first(), "the person's own note" in told.last())
+        )
+    }
+
     // The web's third run: "buy soil moisture sensor" with no country known brought shops in the United States.
     @Test
-    fun `a search for where to buy with no country known is held once, to ask where the person lives`() = runTest {
+    fun `a search for where to buy with no country known asks which, once, whatever is answered`() = runTest {
         val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
 
         engine.reply = { messages ->
@@ -237,20 +290,34 @@ class WebChecksTest {
             }
         }
 
+        suspend fun end(task: TurnTask): AgentStep =
+            runTurn(task, VAULT, emptyList(), ActionContext("2026-11-16"), null).toList().last()
+
         // Asked of the web in words: a bare "where can I buy" is answered from the notes, the web offered
         // (the developer, 2026-12-07; held since 2026-12-12 by the words that ask, which must name the web).
-        run("search online where I can buy a soil moisture sensor")
+        val task = TurnTask("search online where I can buy a soil moisture sensor")
+        val asked = end(task) as AgentStep.Asked
+        val before = searched.toList()
 
-        val told = engine.generated.any { prompt ->
-            prompt.any {
-                "where the person lives is not known" in it.text
-            }
+        // "Jordan" may be a person's name in a request, never in this answer; one that names no country is not asked
+        // again.
+        val isAskedAgain = listOf(asked.options.single(), "by the sea", "Jordan", "Chile.").map { answer ->
+            end(task.answered(asked.question, answer, asked.options)) is AgentStep.Asked
         }
 
-        // The pages found are read at once: the person asked for the web (2026-12-07).
         assertEquals(
-            listOf(true, listOf("buy soil moisture sensor")),
-            listOf(told, searched)
+            listOf(
+                true,
+                emptyList<String>(),
+                listOf(false, false, false, false),
+                listOf(
+                    "buy soil moisture sensor",
+                    "buy soil moisture sensor",
+                    "buy soil moisture sensor Jordan",
+                    "buy soil moisture sensor Chile"
+                )
+            ),
+            listOf(asked.question.startsWith("Which country?"), before, isAskedAgain, searched)
         )
     }
 
@@ -314,8 +381,11 @@ class WebChecksTest {
         )
     }
 
+    // "Make detailed notes of <address>" was written from the vault's statistics notes alone.
     @Test
-    fun `a page made into notes by write_note is held back, and clipped`() = runTest {
+    fun `a note of a page the task writes is written from the page, though the model names only a note`() = runTest {
+        store.texts[RelativePath("People/Laura Castro.md")] = "# Laura Castro"
+
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -324,74 +394,24 @@ class WebChecksTest {
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(LOOP_PROMPT) -> DONE
-                messages.any { "clip: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
-                messages.any { "is a web page, not a note" in it.text } -> """{"tool":"clip","url":"$PAGE"}"""
+                messages.any { "write_note: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
                 else -> """{"tool":"write_note","title":"HTTP","notes":["People/Laura Castro"],"text":"Notes."}"""
             }
         }
 
-        val steps = run("make detailed notes of $PAGE")
+        val task = TurnTask("make detailed notes of $PAGE")
 
-        // A page asked as notes is not read ahead by the loop (`KeptPage`); the clip reads it, which this test's
-        // fetcher has not: only the moves made are asked for.
-        assertEquals(
-            listOf("clip"),
-            steps.filterIsInstance<AgentStep.Moving>().map { it.move }
-        )
-    }
-
-    @Test
-    fun `a note asked for and only answered is held back, and appended`() = runTest {
-        store.texts[RelativePath("Travel/Lisbon trip.md")] = "# Lisbon trip"
-
-        engine.reply = { messages ->
-            val asked = messages.first().text
-
-            when {
-                asked.startsWith(ROUTER_PROMPT) -> {
-                    RouteReply.of("web")
-                }
-
-                ReadingReply.ASKED in asked -> {
-                    ReadingReply.webOf(messages, AskedChange.ADD_TEXT)
-                }
-
-                asked.startsWith("You say whether a request") -> {
-                    """{"web":"yes"}"""
-                }
-
-                !asked.startsWith(LOOP_PROMPT) -> {
-                    DONE
-                }
-
-                messages.any { "append: added" in it.text } -> {
-                    """{"tool":"propose","summary":"$DONE"}"""
-                }
-
-                messages.any { "an answer writes nothing" in it.text } -> {
-                    """{"tool":"append","note":"Travel/Lisbon trip","text":"HTTP ($PAGE)"}"""
-                }
-
-                messages.any { "client-server" in it.text } -> {
-                    """{"tool":"answer","text":"I have added it to your note."}"""
-                }
-
-                else -> {
-                    """{"tool":"fetch","url":"$PAGE"}"""
-                }
-            }
+        // A message after it that writes no page asks for a note of its own.
+        val pages = listOf(task, task.goingOn("now a note about Laura Castro")).map {
+            run(it, listOf("People/Laura Castro.md"))
+                .filterIsInstance<AgentStep.Proposed>()
+                .flatMap { proposed -> proposed.steps }
+                .map { step -> step.pages }
         }
 
-        val steps = run(
-            "add what $PAGE says to my Lisbon trip note",
-            listOf("Travel/Lisbon trip.md")
-        )
-
         assertEquals(
-            listOf(listOf(ActionKind.APPEND_TEXT)),
-            steps.filterIsInstance<AgentStep.Proposed>().map { proposed ->
-                proposed.steps.map { it.kind }
-            }
+            listOf(listOf(listOf(ReadPage(PAGE, ""))), listOf(emptyList<ReadPage>())),
+            pages
         )
     }
 
@@ -451,24 +471,6 @@ class WebChecksTest {
     }
 
     @Test
-    fun `research ended with no search is held back until the web is searched`() = runTest {
-        script(
-            """{"tool":"answer","text":"Compost needs greens and browns."}""",
-            "nothing was searched",
-            """{"tool":"web_search","query":"compost at home"}"""
-        )
-
-        engine.replyAfter("fao.org")
-
-        val steps = run("research how to make compost at home")
-
-        assertEquals(
-            listOf(true, listOf("compost at home")),
-            listOf(steps.last() !is AgentStep.Stopped, searched)
-        )
-    }
-
-    @Test
     fun `a note written from the web is given the web's tools, and one written from the notes is not`() {
         fun namesOf(task: String, isWeb: Boolean) = toolsets
             .of(kind = WorkKind.WRITE, task = TurnTask(task), isWeb = isWeb)
@@ -490,19 +492,6 @@ class WebChecksTest {
                 namesOf("write a summary of my meetings", false)
             )
         )
-    }
-
-    // After [seen] comes back from a page or a search, the model has what it needs: it answers.
-    private fun FakeLlmEngine.replyAfter(seen: String) {
-        val before = reply
-
-        reply = { messages ->
-            if (messages.any { seen in it.text }) {
-                """{"tool":"answer","text":"$DONE"}"""
-            } else {
-                before(messages)
-            }
-        }
     }
 
     private companion object {

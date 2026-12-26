@@ -79,9 +79,9 @@ offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
 
 | Frame | What the loop does |
 |---|---|
-| One, settled | A question is held (`NeedlessEnd`). A change to another note it was shown, or an answer from one while the note meant is unread, is held once, unless the note is the model's own pick (`FrameChoice`). A second new note is held once (`NewNoteCheck`) |
-| Several | An answer with one of them unread is held (`MustRead.severalOf`). A shared name is read as each of them (`SharedNames`) |
-| Every | Never asked which. The notes the model chose, and those beside them, are each read and looked at against the condition (`ConditionMembers`) |
+| One, settled | Work that only answers is not offered `ask_user` (`OfferedTools`), unless the note is the model's own pick. A change to another note it was shown (not one a new note is written from) is held once, and an answer from one while the note meant is unread has the loop read that note (`MustRead.concludedOf`), unless the note is the model's own pick (`FrameChoice`). The other notes of its name are neither shown nor read by the tools that look (`TaskFrame.namesakes`); the tools that change see the whole vault. A second new note is held once (`NewNoteCheck`) |
+| Several | A shared name is read as each of them (`SharedNames`) |
+| Every | Never asked which. Before a change to them is proposed, the notes the model chose, and those beside them, are each read and looked at against the condition (`ConditionMembers`) |
 | None | A second new note is held once (`NewNoteCheck`) |
 
 The loop's prompt says the frame in one line (`TaskFrame.described`). A memory line that names a note the task does not

@@ -528,9 +528,13 @@ fixed in general, not for its task:
 - The model made the same call again and again: a call made again is told, and its tool is withdrawn for the next
   call; three repeats and only changing or ending tools are left. A change asked again is told it is already in
   the proposal.
-- It proposed with nothing added, or asked what to put in a note: told once, and asked again.
-- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): a question is held back
-  once unless the task points at one thing it does not name ("the project", "tag it"; `SingularTask`).
+- It proposed with nothing added: one end is offered at a time, a proposal once a change is added and an answer
+  before (`OfferedTools`), so writing has `answer` too. An answer to a change still owed is written knowing that
+  none was made (`TurnEnd`), as one refused is. It is owed when the newest message asks for it, or one before did and
+  it is neither made nor on the card that waits (`Asked.owed`).
+- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): work that only answers is
+  not offered `ask_user` once its frame leaves nothing open or its pages are read (`OfferedTools`). Any other question
+  is asked.
 - It changed several notes when the task said "the" one: the change is held back once with the question to ask.
 - A bare name several notes share is told with their paths; found notes are listed by their quoted paths.
 - The router sent "find my recipes and tag them" to ask, which cannot tag: a request that changes anything is
@@ -575,7 +579,8 @@ the even-numbered ones stay unseen and say whether the tuning holds. What the od
   now shows the whole proposal so far and says to add nothing the task does not ask for; a tag or a property name
   the task does not write is held back once (`ChangeTool`).
 - It asked the person to choose among notes it had not read ("which meeting is about the sidebar?"). Such a
-  question is held back once, the model told which options it has not read (`UnreadChoice`).
+  question was held back once; since 2026-12-23 it is asked, as an answer whose frame leaves nothing open is not
+  offered `ask_user`.
 - It could not see which notes have a property ("the notes with a status"): `list` now gives each note's
   properties' names.
 
@@ -905,23 +910,31 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   2.500 €.
 - **`days`** (`DaysTool`) counts the days between two days. Each day can be a date as the notes write it or a phrase
   `DatePhrases` reads, such as "today" or "el 15 de noviembre".
-- **`AnswerFigures`** checks the answer. An answer whose figure (two digits or more) is in no tool result and not in
-  the task is held back once. The model is told to work it out with a tool from the lines it read, or to leave it
-  out.
+- **`AnswerFigures`** checks a text added to a note. One whose figure (two digits or more) is in no tool result and
+  not in the task is held back, twice at most. The model is told to work it out with a tool from the lines it read, or
+  to leave it out. An answer is not held back: when its conclusion gives such a figure and a tool worked one out, it
+  is written from the tool's.
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
 - **The question toolset** now holds `tally` and `days` too.
 
-### A topic read whole before answering
+### The notes on the topic of one read
 
-- **`TopicNotes`.** When `read` reads a note, it also looks at the note's neighbours: the notes it links, and the
-  notes that share one of its tags. The ones that write a word of the task are added to the turn (`TurnReads.related`),
-  and `read` tells the model they are about the same topic. A tag on more than 25 notes says nothing about the topic,
-  so such a tag is ignored.
-- **`MustRead.topicOf`.** An answer given while any of those notes is unread is held back once, told to read
-  them, above all before the model says the notes do not hold something.
+When `read` reads a note, `TopicNotes` also looks at the note's neighbours: the notes it links, and the notes that
+share one of its tags. Of those that write a word of the task, `read` gives up to three, each with its lines that
+write the task's words (`TopicLines`), each note once a turn (`TurnReads.related`). Each line goes after its heading,
+and those with the words rarest in all the notes near are chosen first. What is given of a note is one paragraph that
+says whose it is and that it was not read, no longer than one part of a result as the turn's memory cuts them
+(`StepChunks.MOST_CHARS`), so it is never recalled as the text of the note read. A note's name alone is no reason to
+read it; what it says is there without another step. When more than 25 notes are near, their tag says nothing about
+the topic, and none is given.
 
-Both are found by the note's own links and tags and by the task's words. No list says what a topic is.
+They are found by the note's own links and tags and by the task's words. No list says what a topic is. An answer is
+not held back for them. Those lines are never proof that the note was read (`ToolResult.own` is a result without
+them): their figures, and the sums of them, back no text added to a note, and for a conclusion that names such a note
+the loop reads it whole first (`MustRead.concludedOf`). Three names ask for no reading: one under four letters, a
+template's, and one quoted with its figure from a note that was read. A note an answer names from its lines alone is
+still shown as its source.
 
 ## A memory of the turn's steps
 

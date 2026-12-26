@@ -13,7 +13,6 @@ import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.memory.domain.MemoryLine
-import app.notekea.core.notes.domain.RelativePath
 
 /**
  * One turn of the loop as it goes, held only inside [RunTurnUseCase]'s flow: what its calls gave back ([found]), the
@@ -47,6 +46,9 @@ internal class TurnState(
     val found = mutableListOf<Found>()
     val made = mutableSetOf<String>()
 
+    /** Whether the next call is the turn's first: nothing made or found yet. */
+    val isFirst: Boolean get() = made.isEmpty() && found.isEmpty()
+
     /** Whether a call of [tool] was made this turn. */
     fun hasMade(tool: String): Boolean = found.any { it.isOf(tool) }
 
@@ -75,13 +77,8 @@ internal class TurnState(
 
     val told: ToldOnce get() = turn.work.told
 
-    // The moves a rule asked for, those a ban refused, and those held back for good (`TurnRules`).
-    internal val asked = mutableSetOf<Move>()
+    // The moves a ban refused (`TurnRules`).
     internal val banned = mutableSetOf<Move>()
-    internal val closed = mutableSetOf<Move>()
-
-    // The notes marked as meeting the condition an answer is about, so one still left out is named again.
-    val members = mutableSetOf<RelativePath>()
 
     // The answers the model drafted, held or not: the last is the conclusion of a turn that ends on what it has.
     val drafts = mutableListOf<String>()

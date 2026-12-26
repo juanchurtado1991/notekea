@@ -12,8 +12,6 @@ data class TaskFrame(
     val count: FrameCount,
     val candidates: List<RelativePath>,
     val words: String? = null,
-    // What the task says tells its thing from another of its kind ("the one about the sidebar"), or null.
-    val which: String? = null,
     val reason: FrameReason = FrameReason.NONE,
     // How each note is offered to choose, by its path: with its title when that tells it apart.
     val labels: Map<RelativePath, String> = emptyMap(),
@@ -21,11 +19,6 @@ data class TaskFrame(
     val isAsked: Boolean = false
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
-
-    /** The condition that picks the notes out, whole: the task's words for them, and what tells them apart. */
-    val condition: String = listOfNotNull(words, which)
-        .filter { it.isNotBlank() }
-        .joinToString(" ")
 
     private val entries: List<String> = targets.flatMap { it.entries }.distinct()
 
@@ -75,6 +68,16 @@ data class TaskFrame(
     val others: List<RelativePath> = candidates.filter {
         it !in notes
     }
+
+    /**
+     * The notes that share the name of the one [meant] and are not it: the looking tools do not show them, so an answer
+     * mixes none in. None of a guess, as the note meant may be one of them.
+     */
+    val namesakes: Set<RelativePath> = meant
+        ?.takeUnless { isGuessed }
+        ?.let { one ->
+            others.filterTo(mutableSetOf()) { FrameWords.isNamesake(it, one) }
+        }.orEmpty()
 
     /**
      * What the question about [openNotes] can be remembered as, once the person picks one: the task's own [words] that

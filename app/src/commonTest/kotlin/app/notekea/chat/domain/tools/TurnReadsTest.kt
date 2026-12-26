@@ -13,8 +13,20 @@ class TurnReadsTest {
         val reads = TurnReads().apply { glance(dune) }
 
         assertEquals(
-            listOf(emptyList(), listOf(dune), listOf(dune)),
-            listOf(reads.read, reads.glanced, reads.sources)
+            listOf(emptyList(), listOf(dune)),
+            listOf(reads.read, reads.sources)
+        )
+    }
+
+    // A note with no text stayed unread however often it was read.
+    @Test
+    fun `a note with no text, once read, is opened, and nothing is written from it`() {
+        val plan = RelativePath("Plans/Plan 2.md")
+        val reads = TurnReads().apply { addBlank(plan) }
+
+        assertEquals(
+            listOf(setOf(plan), emptyList<RelativePath>()),
+            listOf(reads.opened, reads.sources)
         )
     }
 }

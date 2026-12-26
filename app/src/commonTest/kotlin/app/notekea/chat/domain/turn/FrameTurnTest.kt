@@ -14,7 +14,6 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.ReadTool
-import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
@@ -182,14 +181,19 @@ class FrameTurnTest {
 
     @Test
     fun `a choice answered in words is not asked again by the model either`() = runTest {
-        script(ASK, ANSWER)
+        script(ANSWER, ANSWER)
 
         val options = listOf("Home/Budget", "Work/Budget")
         val asked = TurnTask("what is the total of the budget?").answered("Which one?", "the second", options)
 
+        val end = run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last()
+
         assertEquals(
-            true,
-            run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last() is AgentStep.Finished
+            listOf(true, false),
+            listOf(
+                end is AgentStep.Finished,
+                engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
+            )
         )
     }
 
@@ -221,129 +225,34 @@ class FrameTurnTest {
         assertEquals(listOf("- 12/11 Samuel"), given.flatMap { TaskPart.answersIn(it) })
     }
 
-    @Test
-    fun `a question where the frame says which note is held once, and the turn answers`() = runTest {
-        script(ASK, ANSWER)
-
-        val end = run(frameOf(FrameCount.ONE, listOf(work))).last()
-
-        assertEquals(
-            true,
-            end is AgentStep.Finished
-        )
-    }
-
     // Dev, 2026-11-25: asked back of a question nothing left open, the Gemma E4B was right 0 times of 33.
     @Test
-    fun `a question nothing left open is never asked back, and ask_user is no longer offered`() = runTest {
-        script(ASK, ASK)
+    fun `an answer is not offered ask_user where nothing is left open, and is where the note is a guess`() = runTest {
+        script(ANSWER, ANSWER)
 
-        val end = run(frameOf(FrameCount.ONE, listOf(work))).last()
+        val isOffered = listOf(false, true).map { isGuessed ->
+            engine.options.clear()
 
-        val offered = engine
-            .options
-            .drop(n = 1)
-            .mapNotNull { it.jsonSchema }
-            .filter {
-                "\"answer\"" in it
-            }
+            run(TaskFrame(listOf(FrameTarget(work, isGuessed = isGuessed)), FrameCount.ONE, listOf(home, work)))
+
+            engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
+        }
 
         assertEquals(
-            listOf(false, false),
-            listOf(
-                end is AgentStep.Asked,
-                offered.drop(n = 1).any {
-                    "ask_user" in it
-                }
-            )
+            listOf(false, true),
+            isOffered
         )
     }
 
     @Test
-    fun `an answer about several notes with one unread is held, and the loop is told which`() = runTest {
-        script(ANSWER, ANSWER)
+    fun `a question between the note guessed and another is asked`() = runTest {
+        script(ASK, ANSWER)
 
-        run(frameOf(FrameCount.SEVERAL, listOf(home, work)))
+        val guessed = TaskFrame(listOf(FrameTarget(work, isGuessed = true)), FrameCount.ONE, listOf(home, work))
 
         assertEquals(
             true,
-            engine.generated.any { call ->
-                call.any {
-                    "you have not read Home/Budget" in it.text
-                }
-            }
-        )
-    }
-
-    // Third suite 26 (2026-12-12): "summarize all my book notes" answered Dune from its headings alone, "a book in the
-    // collection". An outline shows headings, not what a note says: the one read is no outline, and is not named.
-    @Test
-    fun `an answer about every note with one only outlined is held, and the loop is told to read it`() = runTest {
-        store.texts[home] = "# Budget\n\n## Rent\n\nRent is 900."
-        store.texts[work] = "# Budget\n\nLaptop 1200."
-
-        val calls = ArrayDeque(
-            listOf(
-                """{"tool":"outline","note":"Home/Budget"}""",
-                """{"tool":"read","note":"Work/Budget"}""",
-                ANSWER
-            )
-        )
-
-        engine.reply = { messages ->
-            val asked = messages.first().text
-
-            when {
-                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
-                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: ANSWER
-                else -> "The total is 900."
-            }
-        }
-
-        loopTurn(
-            engine = engine,
-            cache = cache,
-            toolsets = Toolsets(
-                mapOf(
-                    WorkKind.ASK to listOf(
-                        OutlineTool(cache),
-                        ReadTool(cache),
-                        AnswerTool()
-                    )
-                )
-            ),
-            frames = FrameSource { _, _, _, _, _, _, _, _ ->
-                frameOf(FrameCount.EVERY, emptyList())
-            }
-        )(
-            TurnTask("summarize all my budgets"),
-            VAULT,
-            listOf(entry(home.value), entry(work.value)),
-            ActionContext(
-                "2026-11-17",
-                notes = listOf("Home/Budget", "Work/Budget")
-            ),
-            null
-        ).toList()
-
-        val told = engine
-            .generated
-            .flatten()
-            .map { it.text }
-            .filter {
-                "(Not done" in it
-            }.map { it.substringAfter(delimiter = "(Not done").substringBefore(")") }
-
-        assertEquals(
-            listOf(true, false),
-            listOf(
-                told.any {
-                    "you only outlined Home/Budget:" in it
-                },
-                told.any {
-                    "outlined Work/Budget" in it || "Home/Budget, Work/Budget" in it
-                }
-            )
+            run(guessed).last() is AgentStep.Asked
         )
     }
 

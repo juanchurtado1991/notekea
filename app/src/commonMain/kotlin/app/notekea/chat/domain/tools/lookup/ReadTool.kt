@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tools.reading.NoteOpener
 import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.chat.domain.writing.ReadNote
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 
 /**
@@ -49,7 +50,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         // The open tab is no note when it is a folder or a view: it reads as a name nothing matches.
         val (note, shown, read) = opener.open(name, context)
-            ?: return missingOf(name, context)
+            ?: return ToolResult("read \"$name\": ${context.unseenOf(name)}")
 
         val unread = unreadOf(read)
 
@@ -87,32 +88,26 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ?.let { ", with its attached ${it.joinToString()}" }
             .orEmpty()
 
-        // Notes on the same topic that write the task's words: an answer waits for them (`docs/agent-loop.md`, "Figures
-        // and topics").
-        val topic = TopicNotes.of(
-            note,
-            read.text,
-            context,
-            noteTextCache
-        )
-
-        context.reads.relate(topic)
-
-        val also = topic
-            .takeIf { it.isNotEmpty() }
-            ?.joinToString(
-                prefix = "\n(Also about this, by its links or tags: ",
-                postfix = ". Read them too.)"
-            ) { it.bare() }
-            .orEmpty()
-
+        val also = topicOf(note, read.text, context)
         val apart = TicksApart.of(note, context)
 
         return ToolResult(
             "read \"$shown\" ($words words$with):\n$properties" +
-                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$also$apart",
-            notes = named
+                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$apart$also",
+            notes = named,
+            beside = also
         )
+    }
+
+    // What the notes on the same topic say in the task's words (`docs/agent-loop.md`, "Figures and topics"): a note's
+    // name alone is no reason to read it.
+    private suspend fun topicOf(note: NoteEntry, text: String, context: ToolContext): String {
+        val topic = TopicNotes.of(note, text, context, noteTextCache)
+        if (topic.isEmpty()) return ""
+
+        context.reads.relate(topic.keys)
+
+        return topic.values.joinToString(PARAGRAPH, TOPIC)
     }
 
     private fun unreadOf(read: ReadNote): String = read
@@ -155,20 +150,17 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         )
     }
 
-    // Asked of a note or a folder, a note elsewhere is not read, and the model is told why.
-    private fun missingOf(name: String, context: ToolContext): ToolResult {
-        val isElsewhere = context.noteNamed(name = name) != null
-        val why = if (isElsewhere) OUTSIDE else "no note of that name."
-        return ToolResult("read \"$name\": $why")
-    }
-
     companion object {
         const val NAME = "read"
-        private const val OUTSIDE = "not in the note or the folder this question is asked of; answer from those only."
         const val NOTE = "note"
         const val SECTION = "section"
         private const val SECTION_CHARS = 6_000
         private const val NO_TEXT = "nothing found: this note holds no text to work from."
         private const val NOTE_CHARS = 2_500
+
+        private const val TOPIC =
+            "\n\n(Also about this, by its links or tags: notes you have not read, with only their lines that write " +
+                "the task's words. Read one for the rest.)\n\n"
+        private const val PARAGRAPH = "\n\n"
     }
 }

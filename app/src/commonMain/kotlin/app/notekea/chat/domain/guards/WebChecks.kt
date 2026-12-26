@@ -1,19 +1,14 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
-import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
@@ -32,8 +27,9 @@ internal object WebChecks {
             state.turn.notes.map { it.file.path }
         ) ?: return null
 
+        // With no reading of what it looks for, it is not sent.
         val contact = state.turn.wordsFor(WordsQuestions.CONTACT, query)
-        if (contact.isNullOrEmpty()) return null
+        if (contact?.isEmpty() == true) return null
 
         val note = named.bare()
 
@@ -55,11 +51,9 @@ internal object WebChecks {
             .ifEmpty {
                 return null
             }.let { named ->
-                val own = folded(
-                    state.turn.wordsFor(WordsQuestions.OWN_SEARCHED).orEmpty()
-                )
-
-                named.filter { isNamedIn(own, it) }
+                // With no reading of what is searched, the note named is it, and the search is not sent.
+                val own = state.turn.wordsFor(WordsQuestions.OWN_SEARCHED) ?: return@let named
+                named.filter { isNamedIn(folded(own), it) }
             }
 
         if (owned.isEmpty()) return null
@@ -70,72 +64,21 @@ internal object WebChecks {
             "answer from it; when two notes share its name, ask which.)"
     }
 
-    // Held once: with no country in the request or the memory, "buy soil moisture sensor" brings shops in the
-    // United States to a person living in Costa Rica; where they live is asked first.
-    suspend fun countryUnknown(call: ToolCall, state: TurnState): String? {
-        val query = call.text(WebSearchTool.QUERY)
-        val isKnown = state.turn.country != null || Countries.codeIn(text = query) != null
-        val isHeld = !isKnown && WebSearchTool.isBuying(query, state.turn)
-        if (!isHeld) return null
-
-        return "(Not searched yet: where the person lives is not known, and shops depend on it. Ask them " +
-            "which country with ${AskUserTool.NAME}, or search once more to look anywhere.)"
-    }
-
     /** The pages the turn may read: those the task writes, then the trusted ones its searches found. */
     fun pagesOf(state: TurnState): List<String> = (WebAsked.pagesOf(state.task) + state.turn.web.readable).distinct()
 
-    fun pagesUnread(state: TurnState): String? {
-        val pages = pagesOf(state)
-
-        val isLeft = pages.isEmpty() || isOnlyNamed(state)
-        if (isLeft) return null
-
-        val isRead = state.hasMade(FetchTool.NAME) || isClipped(state)
-        if (isRead) return null
-
-        return "(Not done: none of these pages was read: ${pages.joinToString()}. Read them with ${FetchTool.NAME} " +
-            "and answer from what they say, or ${ChangeTools.clip.name} one the task asks to keep as a note.)"
-    }
-
-    // The router said the request asks for the web, and it writes no page to read instead.
-    fun neverSearched(state: TurnState): String? {
-        val canSearch = state.tools.tools.any { it.name == WebSearchTool.NAME }
-        val isPageless = WebAsked.pagesOf(state.task).isEmpty()
-
-        val isAsked =
-            state.isWeb &&
-                canSearch &&
-                isPageless
-
-        if (!isAsked) return null
-
+    /**
+     * Whether the web is asked for and still to search: the request writes no page to read instead, nothing was
+     * searched or read, and no search was refused.
+     */
+    fun isSearchDue(state: TurnState): Boolean {
+        val canSearch = state.tools[WebSearchTool.NAME] != null && Move.SEARCH_WEB !in state.banned
         val isSearched = state.hasMade(WebSearchTool.NAME) || state.hasMade(FetchTool.NAME)
-        if (isSearched) return null
 
-        return "(Not done: the task asks to look it up on the web and nothing was searched. Call " +
-            "${WebSearchTool.NAME} first; write only what the pages say, each with its link.)"
-    }
-
-    // "Make detailed notes of <address>" was written by write_note from the vault's statistics notes, or became an
-    // empty note: a note of a page the task gives is written from the page, by its address, or the page is clipped.
-    fun pageWritten(call: ToolCall, state: TurnState): String? {
-        if (call.name !in WRITTEN_FROM_NOTES) return null
-        val pages = WebAsked.pagesOf(state.task)
-        val sources = call.list(ActionField.NOTES.written)
-        val isFromPage = sources.any { ReadPage.isAddress(it) }
-
-        val isKept =
-            pages.isEmpty() ||
-                isFromPage ||
-                isClipped(state)
-
-        if (isKept) return null
-
-        return "(Not added: ${pages.joinToString()} is a web page, not a note of the vault, and " +
-            "${ChangeTools.createNote.name} makes an empty note. Read the page with ${FetchTool.NAME} and " +
-            "call ${ChangeTools.writeNote.name} with its address among the notes, or keep it whole with " +
-            "${ChangeTools.clip.name}.)"
+        return state.isWeb &&
+            canSearch &&
+            !isSearched &&
+            WebAsked.pagesOf(state.task).isEmpty()
     }
 
     /** Whether a change only names its page ("delete the note that links to https://…"), read if the model wants it. */
@@ -168,5 +111,4 @@ internal object WebChecks {
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.
     private const val SPECIFIC_TITLE = 8
-    private val WRITTEN_FROM_NOTES = setOf(ChangeTools.writeNote.name, ChangeTools.createNote.name)
 }
