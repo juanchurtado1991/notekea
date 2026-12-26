@@ -63,6 +63,10 @@ class NotekeaMarkdownChangingTest {
             }
         }
 
+        // The names of the box and the button are loaded in the background too, so they show once before it is busy.
+        clickTaskAndLink(LINK)
+        clicks.clear()
+
         whileBackgroundIsBusy {
             content = "- [ ] Another\n\n[another](https://example.org)"
             waitForIdle()
