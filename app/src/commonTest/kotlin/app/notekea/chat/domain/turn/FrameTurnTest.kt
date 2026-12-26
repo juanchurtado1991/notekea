@@ -23,6 +23,7 @@ import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -49,7 +50,7 @@ class FrameTurnTest {
         cache,
         Toolsets(
             mapOf(
-                WorkKind.ASK to listOf(ReadTool(cache), AskUserTool(), AnswerTool())
+                WorkKind.ASK to listOf(ReadTool(cache, FakeWordForms()), AskUserTool(), AnswerTool())
             )
         ),
         FrameSource { _, _, _, _, _, _, _, _ -> frame }
@@ -300,7 +301,7 @@ class FrameTurnTest {
                 mapOf(
                     WorkKind.ASK to listOf(
                         OutlineTool(cache),
-                        ReadTool(cache),
+                        ReadTool(cache, FakeWordForms()),
                         AnswerTool()
                     )
                 )

@@ -17,6 +17,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.REVIEW_PROMPT
 import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -50,13 +51,13 @@ class TurnVerifierTest {
             mapOf(
                 WorkKind.ASK to listOf(
                     OutlineTool(cache),
-                    ReadTool(cache),
+                    ReadTool(cache, FakeWordForms()),
                     CalculateTool(),
                     AskUserTool(),
                     AnswerTool()
                 ),
                 WorkKind.ORGANIZE to listOf(
-                    ReadTool(cache),
+                    ReadTool(cache, FakeWordForms()),
                     ChangeTools.addTag,
                     ChangeTools.append,
                     ChangeTools.createNote,

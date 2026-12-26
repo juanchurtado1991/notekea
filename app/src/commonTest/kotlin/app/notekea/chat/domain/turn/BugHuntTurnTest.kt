@@ -21,6 +21,7 @@ import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -58,7 +59,7 @@ class BugHuntTurnTest {
         Toolsets(
             mapOf(
                 WorkKind.ASK to listOf(
-                    ReadTool(cache),
+                    ReadTool(cache, FakeWordForms()),
                     webSearch,
                     ChangeTools.append,
                     ChangeTools.addTag,

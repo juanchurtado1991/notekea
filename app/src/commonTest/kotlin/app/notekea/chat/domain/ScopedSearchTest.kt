@@ -19,6 +19,7 @@ import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -54,7 +55,7 @@ class ScopedSearchTest {
     fun `the search tool finds the scope's passages`() = runTest {
         indexed()
         val context = ToolContext(VAULT, notes, TurnTask(QUERY), null, scope = setOf(LEASE))
-        replyOf(SearchTool(search, cache), context, "query" to QUERY)
+        replyOf(SearchTool(search, cache, FakeWordForms()), context, "query" to QUERY)
         assertEquals(listOf(LEASE), context.passages.map { it.note })
     }
 

@@ -130,7 +130,11 @@ class SearchNearWordsTest {
         val notes = Array(45) { if (it < 42) "Dos casas." else "Un caso." }
         val said = searched("casa", "etiqueta todas las notas que hablan de la casa", *notes)
 
-        val shown = (0 until 42).map { "$it" }.sorted().take(40).joinToString(", ")
+        val shown = (0 until 42)
+            .map { "$it" }
+            .sorted()
+            .take(40)
+            .joinToString(", ")
 
         assertEquals(
             "Other notes write words that look like \"casa\", the same word or another: " +

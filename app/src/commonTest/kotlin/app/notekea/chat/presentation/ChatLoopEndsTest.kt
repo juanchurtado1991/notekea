@@ -17,6 +17,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -73,7 +74,7 @@ class ChatLoopEndsTest : ViewModelTestBase() {
                 mapOf(
                     WorkKind.ASK to listOf(
                         FindTool(runner),
-                        ReadTool(cache),
+                        ReadTool(cache, FakeWordForms()),
                         AnswerTool()
                     )
                 )

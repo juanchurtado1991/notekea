@@ -9,6 +9,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -27,7 +28,7 @@ class AnswerLanguageTest {
     private val cache = NoteTextCache(store)
 
     private val toolsets = Toolsets(
-        mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))
+        mapOf(WorkKind.ASK to listOf(ReadTool(cache, FakeWordForms()), AnswerTool()))
     )
 
     @Test
