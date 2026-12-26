@@ -247,6 +247,11 @@ Built in #142:
   language named by the model and sources cited by number were built, measured against main and lost, so the chat stays
   as it was (the figures are in `docs/HANDOFF.md`). From that work, a note changed on disk right as it opens is noticed,
   and two races of the Auto-Test are fixed (cases 1.15-01 and 2.11-01).
+- **What was just changed is kept on closing (2026-12-26, `fix/flaky-tests`,
+  [notekea#334](https://github.com/juanchurtado1991/notekea/pull/334)):** closing the window or the vault waits for the
+  sort, the side panel and the tabs to be saved, a tab renamed by the close itself too. A drawn Markdown text stays on
+  screen while its change is read, and takes no click meant for the new one. The tests that failed at random on CI are
+  fixed at their causes.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
