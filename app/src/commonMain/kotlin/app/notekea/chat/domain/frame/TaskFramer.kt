@@ -170,7 +170,8 @@ class TaskFramer(
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
         val settled = FrameSettlers.meantOf(task, group, candidates, memory, reply, today)
         val (open, reason) = settled
-        val hinted = if (reason == FrameReason.NONE) FrameSettlers.hintedOf(task, reply, open, candidates, today) else null
+        val isOpen = reason == FrameReason.NONE
+        val hinted = if (isOpen) FrameSettlers.hintedOf(task, reply, open, candidates, today) else null
         val offered = FrameOffer.of(open, today, ::nameOf)
         if (hinted == null || hinted !in offered) return settled
 
