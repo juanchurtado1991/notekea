@@ -359,6 +359,9 @@ doubt is of the note the line is in.
 Another reader found a task ticked that was read as its copy done already, and asked about after every click; a line
 answered about in words asked about again when the next question was another; and a new date taken for the entry of
 that date, copied. Each was mended in the same rule.
+The conversations then asked three times with no need, each time of a request in another language than its note: it
+wrote no word of any line. The model now says such a request in the note's language, without seeing the lines, and the
+rule judges by that; asked with the lines before it, it would have copied one, and settled the doubt itself.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
