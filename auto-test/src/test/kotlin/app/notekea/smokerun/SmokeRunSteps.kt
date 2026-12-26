@@ -91,6 +91,10 @@ internal fun ComposeUiTest.pressShortcut(key: Key, withShift: Boolean = false) {
 
     val modifiers = listOfNotNull(if (isMac) Key.MetaLeft else Key.CtrlLeft, Key.ShiftLeft.takeIf { withShift })
 
+    waitForIdle()
+    val focused = onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes()
+    com.testbuddy.proof("  run press $key, focused=" + focused.map { it.config.toString().take(90) })
+
     window().performKeyInput {
         withKeysDown(modifiers) { pressKey(key) }
     }
