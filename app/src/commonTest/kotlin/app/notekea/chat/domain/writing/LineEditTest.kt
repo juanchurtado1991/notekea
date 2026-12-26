@@ -202,6 +202,11 @@ class LineEditTest {
     }
 
     @Test
+    fun `a task ticked since is not another that holds its words`() {
+        assertEquals(null, LineEdit.done("- [x] Pão\n- [ ] Pão de queijo", "Pão"))
+    }
+
+    @Test
     fun `above the first heading is a place, and a heading renamed leaves the line written once`() {
         assertEquals(
             listOf("# A\n- Milk", "# Shops\n- Oat milk", null),
