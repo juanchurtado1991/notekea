@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.writing
 
-import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.core.domain.markdown.LineMarks
@@ -89,18 +88,24 @@ object LineEdit {
     }
 
     /**
-     * [text] with the line [old] means ([LineMatch], frontmatter left out) written as [new]; null when no line reads
-     * like [old] where it is looked for ([LinePlace]: under [section], when said), or several do. Other lines and their
-     * endings stay as they were.
+     * [text] with the line [old] ([TaskMatch.writtenAs], frontmatter left out) written as [new]; null when it is
+     * missing where it is looked for ([LinePlace]: under [section], when said), its box is another, or it is there more
+     * than once. A line that only holds its words is another. Other lines and their endings stay as they were.
      */
     fun changed(text: String, old: String, new: String, section: String? = null): String? = edited(
         text,
         { line -> written(line, new) }
     ) { body ->
-        val there = LinePlace.under(body, old, section)
-        val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
-        match?.takeIf { it.copies == 1 }?.let { there[it.at] }
+        val there = LinePlace.under(body, old, section).filter { it.value.isNotBlank() }
+
+        there
+            .filter { it.value.trim() == old.trim() }
+            .ifEmpty { TaskMatch.writtenAs(there.filter { isOfBox(it.value, old) }, textOf(old)) { textOf(it.value) } }
+            .singleOrNull()
     }
+
+    // Whether [line] has the box [old] writes, when it writes one.
+    private fun isOfBox(line: String, old: String): Boolean = boxOf(old).let { it.isEmpty() || it == boxOf(line) }
 
     /**
      * [text] without the line [old], as written or else with other marks ("- Milk" for "Milk"), its task box the same;
@@ -117,17 +122,12 @@ object LineEdit {
     }
 
     /**
-     * [text] with the open task [task] ticked; null when none is where it is looked for, or several that differ. One
-     * written so and done since is the one meant, never another that reads like it. Of those that read the same the
-     * first, once [section] says where: with none, it was the only one of the note.
+     * [text] with the open task [task] ticked; null when it is not where it is looked for, never another that holds its
+     * words. Of those that read the same the first, once [section] says where: with none, it was the only one of the
+     * note.
      */
     fun done(text: String, task: String, section: String? = null): String? = edited(text, ::ticked) { body ->
-        val open = if (writtenIn(body, task, section).isEmpty()) {
-            openIn(body, task, section)
-        } else {
-            openWrittenIn(body, task, section)
-        }
-
+        val open = openWrittenIn(body, task, section)
         val isOne = open.size == 1 || (section != null && open.distinctBy { textOf(it.value) }.size == 1)
         open.firstOrNull()?.takeIf { isOne }
     }
@@ -138,10 +138,7 @@ object LineEdit {
 
     /** The open tasks of [body] that are [task] itself, a line found already, where it may be ([LinePlace]). */
     fun openWrittenIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> =
-        writtenIn(body, task, section).filter { isOpen(it.value) }
-
-    private fun writtenIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> =
-        tasksIn(body, task, section).filter { textOf(it.value) == task.trim() }
+        TaskMatch.writtenAs(tasksIn(body, task, section), task) { textOf(it.value) }.filter { isOpen(it.value) }
 
     private fun tasksIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> {
         val fenced = NoteEntries.fencedIn(body)

@@ -59,7 +59,7 @@ internal object LinePlace {
 
         val isHere = section == null || section == entry.section
         val isTask = kind == ActionKind.COMPLETE_TASK
-        val isIt = if (isTask) text?.trim() == LineEdit.textOf(entry.line) else line?.trim() == entry.line
+        val isIt = if (isTask) isTaskOf(entry, text) else line?.trim() == entry.line
 
         return when {
             !isHere || !isIt -> now
@@ -69,6 +69,9 @@ internal object LinePlace {
             else -> now
         }
     }
+
+    private fun isTaskOf(entry: FrameEntry, text: String?): Boolean =
+        TaskMatch.isWritten(text.orEmpty(), LineEdit.textOf(entry.line))
 
     /** How many of [lines] read as [line], whatever their marks and boxes. */
     fun timesIn(lines: List<String>, line: String): Int = lines.count { isSame(it, line) }

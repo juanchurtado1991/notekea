@@ -23,19 +23,26 @@ sealed interface TaskMatch {
     data object None : TaskMatch
 
     companion object {
+        private const val DUE = "📅"
         private val DATE = Regex("[📅⏳🛫✅➕]\\s*${CalendarDate.ISO_PATTERN}")
         private val BLOCK_ID = Regex("\\s\\^[\\w-]+\\s*$")
         private val MARKS = InlineMarks.dropped(true)
 
         fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
-            val tier = openOf(tasks, wanted, isShown, { !it.isDone }) { it.text }
-            val texts = tier.map { it.text.trim() }.distinct()
+            val tier = openOf(tasks, wanted, isShown, { !it.isDone }, ::textOf)
+            val texts = tier.map { textOf(it) }.distinct()
 
             return when {
                 tier.isEmpty() -> None
                 texts.size > 1 -> Several(texts)
                 else -> One(tier.first())
             }
+        }
+
+        /** The text of [task] with its date, which the index keeps apart: two of the same words are told by it. */
+        fun textOf(task: NoteTask): String {
+            val day = task.date?.iso?.takeIf { it !in task.text }
+            return listOfNotNull(task.text.trim(), day?.let { "$DUE $it" }).joinToString(" ")
         }
 
         /** The tasks of [note] as the plan's steps [before] leave them: added, written otherwise or taken out. */
@@ -55,10 +62,10 @@ sealed interface TaskMatch {
 
         private fun after(step: ActionStep, tasks: List<NoteTask>): List<NoteTask> {
             val line = step.line.orEmpty()
-            val old = tasks.firstOrNull { it.text.trim() == LineEdit.textOf(line) }
+            val old = writtenAs(tasks, LineEdit.textOf(line), ::textOf).firstOrNull()
 
             return when (step.kind) {
-                ActionKind.ADD_TASK -> tasks + openTask(step.text.orEmpty())
+                ActionKind.ADD_TASK -> tasks + openTask(step)
                 ActionKind.REMOVE_LINE -> tasks - listOfNotNull(old).toSet()
                 ActionKind.CHANGE_LINE -> old?.let { changed(tasks, it, step) } ?: tasks
                 else -> tasks
@@ -67,11 +74,32 @@ sealed interface TaskMatch {
 
         private fun changed(tasks: List<NoteTask>, old: NoteTask, step: ActionStep): List<NoteTask> {
             val new = LineEdit.written(step.line.orEmpty(), step.text.orEmpty())
-            val task = old.copy(text = LineEdit.textOf(new), isDone = LineMarks.of(new).isDone)
+            val task = old.copy(text = LineEdit.textOf(new), isDone = LineMarks.of(new).isDone, date = null)
             return tasks.map { if (it == old) task else it }
         }
 
-        private fun openTask(text: String) = NoteTask(-1, -1, text, false)
+        private fun openTask(step: ActionStep) = NoteTask(
+            -1,
+            -1,
+            step.text.orEmpty(),
+            false,
+            date = step.due?.let { CalendarDate.ofExactIso(it) }
+        )
+
+        /**
+         * Those of [items] that are the very line [line] writes, never one that only holds its words: written so, else
+         * the same but for its marks, Markdown and case. A date is part of it.
+         */
+        fun <T> writtenAs(items: List<T>, line: String, textOf: (T) -> String): List<T> = items
+            .filter { textOf(it).trim() == line.trim() }
+            .ifEmpty { items.filter { isWritten(textOf(it), line) } }
+
+        /** Whether [one] and [other] are the same text, their dates too, whatever their Markdown and case. */
+        fun isWritten(one: String, other: String): Boolean =
+            plain(one).isNotEmpty() && plain(one) == plain(other) && datesOf(one) == datesOf(other)
+
+        private fun datesOf(text: String): Set<String> =
+            DATE.findAll(text).map { it.value.replace(StringPatterns.WHITESPACE, "") }.toSet()
 
         /**
          * The open ones of the tasks [items] that [wanted] means: those written so, else the [closest] of all of them.
@@ -84,7 +112,7 @@ sealed interface TaskMatch {
             isOpen: (T) -> Boolean,
             textOf: (T) -> String
         ): List<T> {
-            val written = items.filter { textOf(it).trim() == wanted.trim() }
+            val written = writtenAs(items, wanted, textOf)
             val open = written.filter(isOpen)
             val isToldByDate = written.isNotEmpty() && DATE.containsMatchIn(wanted)
             if (open.isNotEmpty() || isToldByDate) return open
