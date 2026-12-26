@@ -43,6 +43,17 @@ recipes with no meat; or it asks about every such note, the meetings of October.
 and its text. Say "yes" when the note meets what the request says, as far as its text shows. Say "no" when its
 text says otherwise, or says nothing of it. The person's memory, when shown, says what their words mean. Reply with JSON: meets, "yes" or "no"."""
 
+    const val LANGUAGES =
+        """You are shown a person's note and a request they made about it. Say the language each is written in, by its
+name in English ("Spanish"). Judge by its own words, never by the names of people, places or dishes in it. Reply with
+JSON: note, the note's language; request, the request's language."""
+
+    const val SAID =
+        """You are given a language, a request made to a notes app, and the words of it that name the thing it is
+about. Say the request in that language, the way a person who speaks it would. Leave the names of people, the codes,
+the numbers, the dates and the times as they are written. Leave nothing out, add nothing, and do not answer it. Reply
+with JSON: request, the whole request in that language; words, the words of it that name the thing."""
+
     const val SEVERAL =
         """A request made to a notes app is about several things it names. You are shown the notes it may be about
 (N1, N2…). Reply with JSON: picks, every shown note the request names or means, and no other."""

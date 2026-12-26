@@ -30,7 +30,6 @@ import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.AnswerCited
 import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.notes.domain.ChartFile
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -44,7 +43,7 @@ internal class TurnEnd(
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null,
-    private val textsOf: suspend (String, List<NoteEntry>) -> Map<RelativePath, String> = { _, _ -> emptyMap() }
+    private val doubtOf: suspend (state: TurnState) -> TaskFrame? = { UnsettledEnd.of(it) }
 ) {
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
     suspend fun askedOf(frame: TaskFrame, task: TurnTask, language: String?): AgentStep.Asked = AgentStep.Asked(
@@ -150,8 +149,7 @@ internal class TurnEnd(
     // null when it needs none.
     private suspend fun whichOf(state: TurnState, isAsking: Boolean = false): AgentStep? {
         val frame = state.frame ?: return null
-        val texts = textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state))
-        val open = UnsettledEnd.of(state, texts) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
+        val open = doubtOf(state) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
         return open?.let { askedOf(it, state.task, state.context.language) }
     }
 
