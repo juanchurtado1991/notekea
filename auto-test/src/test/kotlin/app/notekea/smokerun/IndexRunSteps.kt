@@ -4,7 +4,6 @@ package app.notekea.smokerun
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import java.io.File
@@ -34,18 +33,18 @@ internal fun ComposeUiTest.measureIndexing(
 
     SmokeRunReport.sample(run, "first-index")
 
-    searchText(app, search.first, search.second)
+    searchText(search.first, search.second)
 
     SmokeRunReport.sample(run, "search")
 
-    searchText(app, search.first, search.second)
+    searchText(search.first, search.second)
 
     SmokeRunReport.sample(run, "search-again")
 
     if (SmokeRunReport.idleSeconds > 0) {
         Thread.sleep(MODEL_LET_GO_SECONDS * MILLIS)
         SmokeRunReport.sample(run, "model-let-go")
-        searchText(app, search.first, search.second)
+        searchText(search.first, search.second)
         SmokeRunReport.sample(run, "search-after-let-go")
     }
 

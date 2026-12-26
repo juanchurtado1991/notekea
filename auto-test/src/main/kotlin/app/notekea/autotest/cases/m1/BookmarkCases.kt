@@ -15,7 +15,6 @@ import app.notekea.autotest.clickInTree
 import app.notekea.autotest.clickLast
 import app.notekea.autotest.leaveVault
 import app.notekea.autotest.openVault
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.titleField
 import app.notekea.autotest.top
@@ -221,7 +220,7 @@ private fun CaseScope.bookmarkFour() {
     clickInTree("Ideas")
     // The shortcut bookmarks what is open: wait until the Ideas folder is, or it goes to the tab before.
     expectText("2 files")
-    pressInWindow(Mod + Shift + Key.B)
+    press(Mod + Shift + Key.B)
     expectBookmarkOrder(listOf(WELCOME, "Recipes", PLATE, "Ideas"))
 }
 

@@ -5,7 +5,6 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.WELCOME
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.clickLast
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.settings.presentation.files.DateFormatChoice
@@ -37,7 +36,7 @@ private fun SuiteBuilder.language() {
         "Choosing Español in Settings → General shows Notekea in Spanish at once, and English brings it back"
     ) {
         openPlayground()
-        pressInWindow(Mod + Key.Comma)
+        press(Mod + Key.Comma)
         expectText(LANGUAGE)
         click("English")
         click("Español")
@@ -103,7 +102,7 @@ private fun SuiteBuilder.lastVault() {
         "Mod+, opens Settings on General, and turning off the last vault starts on the welcome screen"
     ) {
         openPlayground()
-        pressInWindow(Mod + Key.Comma)
+        press(Mod + Key.Comma)
         expectText(LANGUAGE)
         clickIcon(OPEN_LAST)
         // The switch turns off once the choice is saved: a relaunch before that read the old one (macOS, busy).
@@ -121,7 +120,7 @@ private fun SuiteBuilder.filesInObsidian() {
     ) {
         openPlayground()
 
-        pressInWindow(Mod + Key.Comma)
+        press(Mod + Key.Comma)
         // With bookmarks, the tree's section header says Files too: Settings' section is drawn over it, last.
         clickLast("Files")
         // Each format shows as a day written in it (the developer's request of 2026-11-13), never as its letters:

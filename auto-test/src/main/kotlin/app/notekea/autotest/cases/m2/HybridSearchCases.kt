@@ -4,7 +4,6 @@ import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.cases.m1.SAMPLE
 import app.notekea.autotest.cases.m1.openSample
 import app.notekea.autotest.expectLineSelected
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.waitForResult
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
@@ -32,13 +31,13 @@ private fun SuiteBuilder.passageRows() {
         "A search result names its heading and opens the note at the passage"
     ) {
         openSample()
-        pressInWindow(Mod + Shift + Key.F)
+        press(Mod + Shift + Key.F)
         type("rest five minutes")
         waitForResult("Arepas")
         expectText("Recipes › Steps", true)
         press(Key.Enter)
         expectPassageSelected()
-        pressInWindow(Mod + Shift + Key.F)
+        press(Mod + Shift + Key.F)
         type("cook them on a hot pan")
         waitForResult("Arepas")
         press(Key.Enter)

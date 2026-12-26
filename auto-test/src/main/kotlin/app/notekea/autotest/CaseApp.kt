@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -45,6 +48,7 @@ import app.notekea.sync.domain.VaultSyncs
 import app.notekea.tree.data.VaultFolderTrash
 import app.notekea.tree.domain.Trash
 import app.notekea.vault.domain.FolderPicker
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
 import org.koin.core.Koin
@@ -72,10 +76,6 @@ class CaseApp(
     val attachmentPicker = ScriptedAttachmentPicker()
     val fileOpener = RecordingFileOpener()
     val fileRevealer = RecordingFileRevealer()
-
-    // The window itself: in the app a window gets every key, here a focused node does, so once nothing else holds the
-    // focus (the last tab closed) a case gives it back to the window for its shortcuts.
-    val windowFocus = FocusRequester()
 
     // The app's view models live here, so closing the case stops their work (the vault's scan) with them.
     private val viewModels = object : ViewModelStoreOwner {
@@ -160,8 +160,7 @@ class CaseApp(
                     modifier = Modifier
                         .fillMaxSize()
                         .onPreviewKeyEvent(onPreviewKeyEvent = shortcuts::dispatch)
-                        .focusRequester(focusRequester = windowFocus)
-                        .focusable()
+                        .holdingKeyboard()
                 ) {
                     // Closing the window quits, as in the app: the case's Notekea quits and starts again (1.1-07).
                     NotekeaRoot(
@@ -171,6 +170,27 @@ class CaseApp(
                 }
             }
         }
+    }
+
+    /**
+     * Takes the keyboard whenever nothing inside holds it (a note still opening, the last tab closed): in the app the
+     * window gets every key, here only what is focused does, and a shortcut pressed in that moment would be lost.
+     */
+    @Composable
+    private fun Modifier.holdingKeyboard(): Modifier {
+        val scope = rememberCoroutineScope()
+        val window = remember { FocusRequester() }
+        // Read by the effect alone, never by what is drawn.
+        val isHeld = remember { mutableStateOf(false) }
+
+        return focusRequester(focusRequester = window)
+            .onFocusChanged { focus ->
+                isHeld.value = focus.hasFocus
+
+                if (!focus.hasFocus) {
+                    scope.launch { if (!isHeld.value) window.requestFocus() }
+                }
+            }.focusable()
     }
 
     /** Stops the app once: the view models' work, then Koin. */

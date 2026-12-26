@@ -37,7 +37,6 @@ internal class SmokeRunApp(
     }
 
     val folderPicker get() = app.folderPicker
-    val windowFocus get() = app.windowFocus
 
     fun syncOf(name: String) = app.syncOf(name)
 

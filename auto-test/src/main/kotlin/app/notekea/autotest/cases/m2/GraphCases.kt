@@ -4,7 +4,6 @@ import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.cases.m1.SAMPLE
 import app.notekea.autotest.cases.m1.openSample
 import app.notekea.autotest.openNote
-import app.notekea.autotest.pressInWindow
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
@@ -33,7 +32,7 @@ private fun SuiteBuilder.graphFromNote() {
     ) {
         openSample()
         openNote("Arepas", "pre-cooked corn flour")
-        pressInWindow(Mod + Key.G)
+        press(Mod + Key.G)
         expectText("This note")
         clickIcon("Weekly menu")
         expectText("Connected to")
@@ -166,7 +165,7 @@ private fun SuiteBuilder.linkFromTheGraph() {
 private fun SuiteBuilder.noNote() {
     automated("2.7-08", "With no note open the graph asks to find one") {
         openSample()
-        pressInWindow(Mod + Key.G)
+        press(Mod + Key.G)
         expectText("No note selected")
         click("Find a note")
         type("arepas")

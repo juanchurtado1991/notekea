@@ -8,7 +8,6 @@ import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.cases.m1.openPlaygroundNote
 import app.notekea.autotest.left
 import app.notekea.autotest.notekea
-import app.notekea.autotest.pressInWindow
 import app.notekea.chat.domain.language.SpokenLanguage
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -51,7 +50,7 @@ internal fun CaseScope.openChat(withArepas: Boolean = true) {
         openPlayground()
     }
 
-    pressInWindow(Mod + Key.L)
+    press(Mod + Key.L)
     expectText(QUESTION_FIELD)
 }
 
