@@ -487,7 +487,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       its note and its line, and goes on in the messages that go on with it, through its changes and a restart. A note
       that fits only in part is the model's to pick, or none. A changed line is asked about, with those like it, only
       when the request writes no words that tell it from them, and a question reads the notes that fit instead of asking
-      (2026-12-26, after the first measurement lost to main). A line the note writes in several places is changed only
+      (2026-12-26, after the first measurement lost to main). What is to be added names no note by the lines it is like,
+      and an entry written again in a heading is asked about as a change of it (2026-12-26, after the second). A line the note writes in several places is changed only
       where it is said to be, and the card names its heading. After a choice, only the newest message may name another
       thing. Two lines that
       differ only in their dates are two, and an answer is a line only when it is one of those offered. Do it acts on the card's own
