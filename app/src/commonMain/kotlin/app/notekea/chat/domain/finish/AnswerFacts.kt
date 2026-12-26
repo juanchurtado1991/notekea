@@ -7,7 +7,6 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.TextFolder
-import app.notekea.core.notes.domain.index.TokenEstimate
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
@@ -75,18 +74,8 @@ internal object AnswerFacts {
             .toList()
     }
 
-    /**
-     * Whether [text] writes each word of [name] itself, in any case: "Luis" is no proof of "Luisa", nor she of him. In
-     * a script without spaces between words, a name is looked for inside them.
-     */
-    fun isNameIn(name: String, text: String): Boolean {
-        val written = TextFolder.fold(text)
-        val words = TextFolder.words(text).toSet()
-
-        return TextFolder
-            .words(name)
-            .all { word -> word in words || (word.any { TokenEstimate.isUnspaced(it) } && word in written) }
-    }
+    /** Whether [text] writes each word of [name] itself: "Luis" is no proof of "Luisa", nor she of him. */
+    fun isNameIn(name: String, text: String): Boolean = TextFolder.missingIn(text, name).isEmpty()
 
     /**
      * The notes read or searched up, of [found], that [conclusion] tells of and [answer] does not name, the date of a
