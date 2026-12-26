@@ -86,11 +86,13 @@ data class TurnTask(
             ?.takeIf { it.isTyped }
 
     /** What the person wrote in place of taking an option, which says the thing asked about as much as the request. */
-    val typedReplies: List<String>
-        get() = after
-            .filterIsInstance<TaskPart.Answered>()
-            .filter { it.isTyped }
-            .map { it.answer }
+    val typedReplies: List<String> get() = typed.map { it.answer }
+
+    /** The options they were offered each time and wrote that instead: none of them is asked about again. */
+    val optionsAnswered: List<String> get() = typed.flatMap { it.options }
+
+    private val typed: List<TaskPart.Answered>
+        get() = after.filterIsInstance<TaskPart.Answered>().filter { it.isTyped }
 
     /** The task until the chat first asked back, and what followed: its questions and the person's answers. */
     val unanswered: TurnTask get() = copy(after = after.take(answeredAt))

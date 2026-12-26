@@ -20,7 +20,8 @@ internal object UnsettledEnd {
      * The frame the turn of [state] may not end before the person answers: between the line it changes and those the
      * request does not tell it from, or the lines left open when it changes nothing, or no line where one is meant.
      * Null when each it changes is told. The rest it changes is worked on again with the answer. A line of a note the
-     * frame does not mean is told from those of that note, by its text among the [texts] of [toRead].
+     * frame does not mean is told from those of that note, by its text among the [texts] of [toRead]. One that was
+     * offered, and answered in words, is worked out by the model with the answer: it is not asked about again.
      */
     fun of(state: TurnState, texts: Map<RelativePath, String> = emptyMap()): TaskFrame? {
         val frame = state.frame ?: return null
@@ -29,21 +30,25 @@ internal object UnsettledEnd {
 
         val lines = changes.flatMap { step ->
             val on = frameOn(step, frame, shown, state)
-            val changed = on?.let { linesOf(step, it, state) }.orEmpty()
+            val changed = if (on == null) emptyList() else linesOf(step, on, state)
             changed.map { on to it }
         }
 
         // The line the person chose is the thing, in whichever note: what else is changed is beside it.
-        val chosen = state.task.newest.choices.mapNotNull { it.chosen?.entry }
+        val newest = state.task.newest
+        val chosen = newest.choices.mapNotNull { it.chosen?.entry }
 
-        val doubt = lines.firstNotNullOfOrNull { one ->
+        val answered = newest.optionsAnswered
+        val untold = lines.filterNot { (_, line) -> line.line in answered || line.label in answered }
+
+        val doubt = untold.firstNotNullOfOrNull { one ->
             val (on, line) = one
             on?.doubting(line, (lines - one).map { it.second } + chosen, state.context.today)
         }
 
         val isLeft = changes.isEmpty() || changes.any { isOfNoLine(it, state) }
 
-        return doubt ?: frame.takeIf { lines.isEmpty() && isLeft && it.openEntries.isNotEmpty() }
+        return doubt ?: frame.takeIf { lines.isEmpty() && isLeft && it.openEntries.isNotEmpty() && !it.isAsked }
     }
 
     /**
@@ -67,7 +72,8 @@ internal object UnsettledEnd {
     private fun noteOf(step: PlannedStep, state: TurnState): RelativePath? =
         step[ActionField.NOTE]?.let { state.turn.noteNamed(it) }
 
-    // [frame], or the same request on the note [step] changes when it is another; null when that one was not read.
+    // [frame], or the same request on the note [step] changes when it is another; null when that one was not read. For
+    // a task marked done, of those still to do alone.
     private fun frameOn(
         step: PlannedStep,
         frame: TaskFrame,
@@ -75,12 +81,10 @@ internal object UnsettledEnd {
         state: TurnState
     ): TaskFrame? {
         val note = noteOf(step, state)
-        if (note == null || note == frame.meant) return frame
-        val isTicked = step.kind == ActionKind.COMPLETE_TASK
-
-        return shown
-            .firstOrNull { it.path == note }
-            ?.let { frame.on(it, shown, state.task, isTicked, state.context.today) }
+        val isMeant = note == null || note == frame.meant
+        val other = shown.firstOrNull { it.path == note && !isMeant }
+        val on = if (isMeant) frame else other?.let { frame.on(it, shown, state.task, state.context.today) }
+        return if (step.kind == ActionKind.COMPLETE_TASK) on?.ofTicked() else on
     }
 
     // The line [step] changes, as it says it; null when it changes none.
@@ -95,7 +99,7 @@ internal object UnsettledEnd {
     private fun linesOf(step: PlannedStep, frame: TaskFrame, state: TurnState): List<FrameEntry> {
         val line = lineOf(step) ?: return emptyList()
         val new = step[ActionField.TEXT].takeIf { step.kind == ActionKind.CHANGE_LINE }.orEmpty()
-        val copied = frame.targets.firstNotNullOfOrNull { it.asked.copiedIn(line, new, state.task.own) }
+        val copied = frame.targets.firstNotNullOfOrNull { it.asked.copiedIn(line, new) }
         if (LineMarks.of(line).isSectionHeading) return listOfNotNull(copied)
 
         val written = LinePlace.copied(frame.targets.flatMap { it.asked.written }, line) { it }
