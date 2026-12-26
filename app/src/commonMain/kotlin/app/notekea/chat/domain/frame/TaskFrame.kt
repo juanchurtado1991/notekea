@@ -22,11 +22,6 @@ data class TaskFrame(
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
-    /** The condition that picks the notes out, whole: the task's words for them, and what tells them apart. */
-    val condition: String = listOfNotNull(words, which)
-        .filter { it.isNotBlank() }
-        .joinToString(" ")
-
     private val entries: List<String> = targets.flatMap { it.entries }.distinct()
 
     private val isOne = count == FrameCount.ONE

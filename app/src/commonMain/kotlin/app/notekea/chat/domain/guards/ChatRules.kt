@@ -18,7 +18,6 @@ internal object ChatRules {
     private val ANSWERS = setOf(Move.ANSWER)
     private val PROPOSES = setOf(Move.PROPOSE)
     private val CHANGES = setOf(Move.CHANGE)
-    private val CONCLUDES = ANSWERS + PROPOSES
     private val SEARCHES = setOf(Move.SEARCH_WEB)
     private val CONCLUSIONS = ANSWERS + Move.LOOK
 
@@ -69,8 +68,8 @@ internal object ChatRules {
 
     // Looked at last, as it asks the model about the notes; it remembers what it looked at.
     private fun looked(members: ConditionMembers): List<TurnRule> = listOf(
-        Correction("notes left out", CONCLUDES, STANDS, null, EVERY_TIME) { call, state ->
-            members.heldOf(call, state)
+        told("notes left out", PROPOSES, STANDS, null) { _, state ->
+            members.heldOf(state)
         }
     )
 

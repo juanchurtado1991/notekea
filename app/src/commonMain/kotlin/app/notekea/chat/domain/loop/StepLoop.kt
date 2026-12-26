@@ -72,7 +72,6 @@ internal class StepLoop(
                 held != null -> {
                     read(number, held.reads, state)
                     val mustStop = notMade(call, ToolResult(held.told), state)
-                    state.found += held.given.map { Found(it, FoundOrigin.RESULT) }
                     if (mustStop) return unread(state)
                 }
 

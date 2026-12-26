@@ -13,7 +13,6 @@ import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.memory.domain.MemoryLine
-import app.notekea.core.notes.domain.RelativePath
 
 /**
  * One turn of the loop as it goes, held only inside [RunTurnUseCase]'s flow: what its calls gave back ([found]), the
@@ -81,9 +80,6 @@ internal class TurnState(
     // The moves a rule asked for, and those a ban refused (`TurnRules`).
     internal val asked = mutableSetOf<Move>()
     internal val banned = mutableSetOf<Move>()
-
-    // The notes marked as meeting the condition an answer is about, so one still left out is named again.
-    val members = mutableSetOf<RelativePath>()
 
     // The answers the model drafted, held or not: the last is the conclusion of a turn that ends on what it has.
     val drafts = mutableListOf<String>()

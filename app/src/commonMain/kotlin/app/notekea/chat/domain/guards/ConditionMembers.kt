@@ -4,23 +4,17 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.NoteProperties
-import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The last look before a change to, or an answer about, every note a condition picks out ("tag the clients who owe",
- * "the decisions of the October meetings"): each note beside those chosen or read in their folders is read alone and
- * marked, and the code compares. A choice the marks disagree with, or an answer leaving one out, is held once.
+ * The last look before a change to every note a condition picks out ("tag the clients who owe"): each note beside those
+ * chosen in their folders is read alone and marked, and the code compares. A choice the marks disagree with is held
+ * once.
  */
 internal class ConditionMembers(
     llmEngine: LlmEngine,
@@ -29,189 +23,22 @@ internal class ConditionMembers(
 ) {
     private val asking = FrameQuestions(llmEngine, modelJson)
 
-    /** The model told when [call] changes notes other than those meeting the request, or answers without one. */
-    suspend fun heldOf(call: ToolCall, state: TurnState): Hold? {
+    /** What the model is told when the turn proposes to change notes other than those meeting the request, else null. */
+    suspend fun heldOf(state: TurnState): String? {
         val isEvery = state.frame?.count == FrameCount.EVERY
-        if (!isEvery) return null
+        if (!isEvery || state.told.has(Told.MEMBERS_CHOSEN)) return null
 
-        return when (call.name) {
-            ProposeTool.NAME -> proposedOf(state)?.let { Hold(it) }
-            AnswerTool.NAME -> answeredOf(call, state)
-            else -> null
-        }
-    }
-
-    private suspend fun proposedOf(state: TurnState): String? {
-        if (state.told.has(Told.MEMBERS_CHOSEN)) return null
         val chosen = chosenOf(state) ?: return null
         val candidates = candidatesOf(chosen, state) ?: return null
         state.told.add(Told.MEMBERS_CHOSEN)
 
-        val meeting = meetingOf(
-            candidates,
-            state,
-            state.task.text
-        ) ?: return null
+        val meeting = meetingOf(candidates, state) ?: return null
 
         val added = meeting - chosen
         val left = chosen - meeting
         val isAgreed = meeting.isEmpty() || (added.isEmpty() && left.isEmpty())
         return if (isAgreed) null else heldWith(meeting, left)
     }
-
-    // An answer about every note a condition picks out, from the notes the loop found by their words: "the decisions of
-    // the October meetings" would read only the meetings that write "decisions". The notes of a folder where two or
-    // more were read, unread or read and left out of the answer, are each marked, 24 at most; those that meet it are
-    // named once.
-    private suspend fun answeredOf(call: ToolCall, state: TurnState): Hold? {
-        val read = state.turn.reads.read
-            .toSet()
-        val answer = call.text(AnswerTool.TEXT)
-
-        if (state.told.has(Told.MEMBERS_ANSWERED)) {
-            return leftAgainOf(answer, read, state)
-        }
-
-        val folders = read
-            .groupingBy { it.parent }
-            .eachCount()
-            .filterValues { it >= MIN_READ_BESIDE }
-            .keys
-
-        // The unread among those the loop looked at, and the read the answer does not name.
-        val unread = state.turn.looked.filter { note ->
-            note.file.path !in read
-        }
-
-        val left = state.turn.notes.filter { note ->
-            note.file.path in read && !isNamed(note.file.path, answer)
-        }
-
-        // The unread first, as before; the left out fill what is left of the most marked.
-        val first = inFoldersOf(unread, folders)
-        if (first.size > MOST_NOTES) return null
-
-        val second = inFoldersOf(notes = left, folders = folders).take(MOST_NOTES - first.size)
-
-        val unanswered = (first + second)
-            .distinctBy { it.file.path }
-            .takeIf { it.isNotEmpty() }
-            ?: return null
-
-        state.told.add(Told.MEMBERS_ANSWERED)
-
-        // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question: asked "what was
-        // decided in them", a meeting whose text never says "decided" would be marked no.
-        val condition = state.frame?.condition?.ifBlank { null } ?: state.task.text
-
-        val meeting = meetingOf(
-            unanswered,
-            state,
-            condition
-        ) ?: return null
-
-        if (meeting.isEmpty()) return null
-        state.members += meeting
-
-        return Hold(
-            answerHeldOf(
-                meeting - read,
-                meeting intersect read
-            )
-        )
-    }
-
-    // A note marked as meeting the request and still not named is named once more, alone, as held once it can be left
-    // out again. One still unread is read by the code and given whole, as a model told to read it may answer again
-    // without it.
-    private suspend fun leftAgainOf(
-        answer: String,
-        read: Set<RelativePath>,
-        state: TurnState
-    ): Hold? {
-        val left = state.members.filterNot { isNamed(it, answer) }
-        val isHeld = left.isNotEmpty() && state.told.add(Told.MEMBERS_LEFT_AGAIN)
-        if (!isHeld) return null
-
-        val (meets, isNot, it) = if (left.size == 1) {
-            Triple("meets", "is", "it")
-        } else {
-            Triple("meet", "are", "them")
-        }
-
-        val unread = left.filterNot { path ->
-            path in read
-        }
-
-        // What the code reads for it is written after these words.
-        val place = when (unread.size) {
-            0 -> "above"
-            left.size -> "below"
-            else -> "above or below"
-        }
-
-        return Hold(
-            "(Not done: ${namesOf(left.toSet())} $meets the request too, read $place, and $isNot still " +
-                "not in the answer. Answer from $it as well: what each writes of what the task asks.)",
-            given = givenOf(unread, state)
-        )
-    }
-
-    // The unread notes' properties and text, each read for the model and counted as read.
-    private suspend fun givenOf(unread: List<RelativePath>, state: TurnState): List<ToolResult> {
-        val notes = state.turn.looked.filter { note ->
-            note.file.path in unread
-        }
-
-        if (notes.isEmpty()) return emptyList()
-
-        val texts = vaultGuide.textsOf(state.turn.vaultPath, notes)
-
-        return notes.map { note ->
-            val path = note.file.path
-            state.turn.reads.add(path)
-            val lines = NoteProperties.of(note = note) + texts[path].orEmpty()
-            val text = lines.joinToString(separator = "\n").take(GIVEN_LENGTH)
-            ToolResult("${path.bare()}:\n$text", notes = listOf(path.bare()))
-        }
-    }
-
-    private fun answerHeldOf(unread: Set<RelativePath>, left: Set<RelativePath>): String {
-        if (left.isEmpty()) {
-            val (meets, them) = if (unread.size == 1) "meets" to "it" else "meet" to "them"
-
-            return "(Not done: the task is about every note that meets the request, and " +
-                "${namesOf(unread)} $meets it too, unread. Read $them, then answer from all of them.)"
-        }
-
-        val toRead = if (unread.isEmpty()) {
-            ""
-        } else {
-            " Unread, they meet it too: ${namesOf(unread)}; read them."
-        }
-
-        return "(Not done: the task is about every note that meets the request. Read and left out of the answer: " +
-            "${namesOf(left)}.$toRead Answer from all of them, each named.)"
-    }
-
-    // Whether [answer] names the note at [path]: by its name without its date ("Design review" of "2026-10-23 Design
-    // review"), punctuation and accents aside. A note named by its date alone (a daily note) is taken as named.
-    private fun isNamed(path: RelativePath, answer: String): Boolean {
-        val file = path
-            .bare()
-            .substringAfterLast(delimiter = '/')
-            .replace(CalendarDate.ISO_DAY, " ")
-
-        val name = plainOf(file)
-        return name.isBlank() || name in plainOf(answer)
-    }
-
-    private fun inFoldersOf(notes: List<NoteEntry>, folders: Set<RelativePath?>): List<NoteEntry> =
-        notes.filter { note ->
-            note.file.path.isMarkdown && note.file.path.parent in folders
-        }
-
-    private fun plainOf(text: String): String = TextFolder.words(text).joinToString(" ")
 
     // The notes the proposal changes, when every change is to whole notes (a tag, a property); else none to look at.
     private fun chosenOf(state: TurnState): Set<RelativePath>? {
@@ -246,11 +73,7 @@ internal class ConditionMembers(
     }
 
     // The candidates the model says meet the request, each read alone; null when a reply cannot be read.
-    private suspend fun meetingOf(
-        candidates: List<NoteEntry>,
-        state: TurnState,
-        request: String
-    ): Set<RelativePath>? {
+    private suspend fun meetingOf(candidates: List<NoteEntry>, state: TurnState): Set<RelativePath>? {
         val texts = vaultGuide.textsOf(state.turn.vaultPath, candidates)
         val meeting = mutableSetOf<RelativePath>()
 
@@ -264,7 +87,7 @@ internal class ConditionMembers(
             val text = (properties + texts[path].orEmpty()).joinToString("\n")
 
             val meets = asking.meetsOf(
-                request,
+                state.task.text,
                 path.value,
                 text,
                 state.memory
@@ -286,13 +109,7 @@ internal class ConditionMembers(
     private fun namesOf(paths: Set<RelativePath>): String = paths.sortedBy { it.value }.joinToString("; ") { it.bare() }
 
     private companion object {
-        // The notes read in a folder before its others are looked at: one alone is no condition's place.
-        const val MIN_READ_BESIDE = 2
-
         // One call a note: past this many, the look costs more than it saves.
         const val MOST_NOTES = 24
-
-        // A note given to the model whole is cut past this many characters.
-        const val GIVEN_LENGTH = 1500
     }
 }
