@@ -224,7 +224,6 @@ found	Colegio/Valentina - Colegio.md
 found	Salud/Citas odontólogo.md
 found	Salud/Gastos médicos 2026.md
 found	Viaje/Plan Cartagena diciembre.md
-reply	9788d3fcbc976442864682b7	{\n  "pick": "N1"\n}
 reply	b81f3ed61796d34d841ba51c	{\n  "count": "one",\n  "words": "Valentina",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
 end
@@ -249,8 +248,7 @@ found	Salud/Citas pediatra.md
 found	Salud/Citas odontólogo.md
 reply	01d053175be1e63a05517b14	{\n  "pick": "N2"\n}
 reply	62bf06aa66cff886ef9f8b87	{\n  "count": "one",\n  "words": "el laboratorio de química",\n  "which": "",\n  "thing": "item"\n}
-reply	82eae5516d1c2805a51433b7	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Colegio/Valentina - Colegio.md { - [ ] Laboratorio de química (informe) — entrega 2026-11-13 }
+decision	ONE by NONE: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
 end
 task	ya pagué la pensión de noviembre de Lucía, actualízalo
 change	true
@@ -387,7 +385,6 @@ found	Casa/Presupuesto.md
 found	Viaje/Plan Cartagena diciembre.md
 found	Casa/Pendientes de la casa.md
 found	Colegio/Pensiones.md
-reply	722159f5ba07416fea3dc5fa	{\n  "pick": "N1"\n}
 reply	dfbe2b9f0d77b03d025b564e	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Casa/Presupuesto.md ; Viaje/Presupuesto.md
 end
@@ -492,6 +489,5 @@ found	Abuelos/Abuelo Hernando.md
 found	Salud/Vacunas.md
 reply	085c61498ff518ef2d0b6f00	{\n  "count": "one",\n  "words": "grandpa Hernando's medicines",\n  "which": "",\n  "thing": "new"\n}
 reply	bc127eafda06bd7cf89cd414	{\n  "pick": "N2"\n}
-reply	da22259bf4690c31b5908a5f	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Abuelos/Medicamentos.md
+decision	ONE by NONE: Abuelos/Medicamentos.md ; Salud/Medicamentos.md
 end

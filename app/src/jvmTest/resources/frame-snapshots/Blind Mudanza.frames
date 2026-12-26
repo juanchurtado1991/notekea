@@ -226,10 +226,9 @@ found	Trámites/Documentos.md
 found	Mudanza/Presupuesto.md
 found	Home.md
 found	Mudanza/Inventario.md
-reply	98a6bc9b05f648d18f538573	{\n  "pick": "N1"\n}
 reply	b1c24b76ed40241fc37c66a0	{\n  "count": "one",\n  "words": "la traducción jurada del libro de familia",\n  "which": "",\n  "thing": "item"\n}
 reply	e9a39440bde895e256625a2c	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Trámites/Checklist.md { - [ ] Traducción jurada del libro de familia }
+decision	ONE by NONE: Trámites/Checklist.md ; Pisos/Checklist.md
 end
 task	marca el piso de High Park como descartado
 change	true
@@ -394,7 +393,6 @@ found	Finanzas/Gastos trámites.md
 found	Mudanza/Presupuesto.md
 found	Finanzas/Ahorros.md
 found	Home.md
-reply	e1cfdfe8128e413d61b52d49	{\n  "pick": "N1"\n}
 reply	f877e4c23220e6c99aa86b73	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Finanzas/Presupuesto.md ; Mudanza/Presupuesto.md
 end

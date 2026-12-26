@@ -241,10 +241,9 @@ found	Clients/Ravi Patel.md
 found	Projects/Hampstead Townhouse/Orders.md
 found	Projects/Hampstead Townhouse/Meetings.md
 found	Journal/2026-11-06.md
-reply	2f82d40f5fa847103fd7c2d3	{\n  "pick": "N1"\n}
 reply	315bf95cfa90b4cec7fe465a	{\n  "pick": "N7"\n}
 reply	70294cdaa21f7e1d9acf09e7	{\n  "count": "one",\n  "words": "today's journal note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Projects/Hampstead Townhouse/Orders.md
+decision	ONE by NONE: Projects/Hampstead Townhouse/Orders.md ; Projects/Clapham Cafe/Orders.md ; Projects/Islington Flat/Orders.md
 end
 task	make a note Opening checklist in the clapham cafe folder with the clapham orders still pending
 change	true
@@ -337,7 +336,6 @@ found	Projects/Hampstead Townhouse/Budget.md
 found	Projects/Clapham Cafe/Budget.md
 found	Projects/Islington Flat/Orders.md
 found	Projects/Hampstead Townhouse/Meetings.md
-reply	58cd1e6cf56764fb35533d54	{\n  "pick": "N3"\n}
 reply	76cf6b0dd40b32523c83628f	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Projects/Clapham Cafe/Budget.md ; Projects/Hampstead Townhouse/Budget.md ; Projects/Islington Flat/Budget.md
 end
@@ -349,9 +347,8 @@ found	Projects/Hampstead Townhouse/Meetings.md
 found	Clients/Meera Patel.md
 found	Projects/Hampstead Townhouse/Schedule.md
 reply	132becfb39f70f80301b61d6	{\n  "pick": "N2"\n}
-reply	c1c964556d7f977d9ba11424	{\n  "pick": "N1"\n}
 reply	fad02c3435af4c397498e02f	{\n  "count": "one",\n  "words": "my meeting with ravi",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Projects/Hampstead Townhouse/Meetings.md { - 2026-11-28 11:00 — lighting walkthrough with the Fenwick rep | - 2026-12-12 10:00 — final styling plan, both Ravi and Anjali }
+decision	ONE by NONE: Projects/Hampstead Townhouse/Meetings.md ; Projects/Islington Flat/Meetings.md
 end
 task	add a task to chase Patel about the unpaid invoice
 change	true
@@ -415,7 +412,6 @@ found	Projects/Hampstead Townhouse/Orders.md
 found	Projects/Islington Flat/Orders.md
 found	Projects/Clapham Cafe/Orders.md
 found	Projects/Hampstead Townhouse/Meetings.md
-reply	189c1349d1800611fc8591cf	{\n  "pick": "not said"\n}
 reply	ac8636a16f4307b2f4d3f57c	{\n  "count": "one",\n  "words": "the orders note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Projects/Clapham Cafe/Orders.md ; Projects/Hampstead Townhouse/Orders.md ; Projects/Islington Flat/Orders.md
 end
@@ -469,8 +465,7 @@ today	2026-11-11
 found	Projects/Hampstead Townhouse/Meetings.md
 found	Projects/Islington Flat/Meetings.md
 found	Projects/Hampstead Townhouse/Schedule.md
-reply	5df753e4a4314072093de120	{\n  "pick": "N1"\n}
 reply	8f76d295fe65bbbf5c5b7996	{\n  "count": "one",\n  "words": "meeting with ravi",\n  "which": "2026-11-28",\n  "thing": "item"\n}
 reply	95669c891734695ce2db601e	{\n  "pick": "N6"\n}
-decision	ONE by PICK: Projects/Hampstead Townhouse/Meetings.md { - 2026-11-28 11:00 — lighting walkthrough with the Fenwick rep | - 2026-12-12 10:00 — final styling plan, both Ravi and Anjali }
+decision	ONE by NONE: Projects/Hampstead Townhouse/Meetings.md ; Projects/Islington Flat/Meetings.md
 end

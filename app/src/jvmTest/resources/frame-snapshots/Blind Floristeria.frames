@@ -371,7 +371,6 @@ found	Tienda/Inventario.md
 found	Eventos/Inventario.md
 found	Eventos/Boda Puig-Serra.md
 found	Eventos/Boda Casals-Ortega.md
-reply	49c0a4349cc96ecb930acd16	{\n  "pick": "N1"\n}
 reply	8be74753ab42dbed5db22578	{\n  "count": "one",\n  "words": "el inventario",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Eventos/Inventario.md ; Tienda/Inventario.md
 end
@@ -383,9 +382,8 @@ found	Proveedores/Acuerdo Viveros del Maresme.md
 found	Tienda/Manual de la tienda.md
 found	Eventos/Boda Puig-Serra.md
 found	Tienda/Ventas noviembre.md
-reply	8a31b72ac0d9e777ba3c28b5	{\n  "pick": "N1"\n}
 reply	d823e674c47ba26be92ba5f6	{\n  "count": "one",\n  "words": "la nota de Montserrat",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Clientes/Montserrat Puig.md
+decision	ONE by NONE: Clientes/Montserrat Puig.md ; Clientes/Montserrat Vidal.md
 end
 task	marca el seguro como renovado
 change	true
@@ -394,7 +392,6 @@ found	Tienda/Seguro.md
 found	Furgoneta/Seguro.md
 found	Proveedores/Acuerdo Viveros del Maresme.md
 found	Furgoneta/Furgoneta.md
-reply	1eb3e83ebca0b6af4469e6ca	{\n  "pick": "not said"\n}
 reply	8eeb875a770a06ef2af1ab16	{\n  "count": "one",\n  "words": "el seguro",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Furgoneta/Seguro.md ; Tienda/Seguro.md
 end
@@ -415,9 +412,8 @@ found	Eventos/Boda Puig-Serra.md
 found	Eventos/Presupuestos 2026.md
 found	Diario/2026-11-07.md
 found	Tienda/Ventas noviembre.md
-reply	470e6155d8da54d190bb3455	{\n  "pick": "N2"\n}
 reply	55c0ea7484f6bf9f621d9314	{\n  "count": "one",\n  "words": "la boda",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Eventos/Boda Puig-Serra.md { - Ramo de novia y ramito para lanzar | - 6 prendidos (novio, padres, testigos) | - Arco de ceremonia con olivo y rosas | - 14 centros de mesa bajos para el banquete y uno largo para la mesa presidencial | - Decoración de la escalera de piedra con jarrones de cristal | - Montaje el día anterior por la tarde y desmontaje el mismo día de la boda a medianoche | - Desplazamiento con la furgoneta (dos viajes) | | Rosa de jardín melocotón | 300 | [[Viveros del Maresme]] | | | Ranúnculo crema | 120 | [[Tulipa Import]] | | | Paniculata | 30 manojos | Viveros del Maresme | | | Eucalipto y olivo | 25 manojos | [[Verds del Montseny]] | | - 2026-11-16 17:00 — Prueba del ramo en la tienda | - 2026-11-27 11:00 — Visita a la finca Mas de les Oliveres con Montserrat y su madre | - 2027-05-08 18:00 — Prueba final del ramo y de los prendidos | - Yo y [[Pau Gil]] montamos el arco y la escalera. | - [[Núria Soler]] se queda en la tienda el viernes; el sábado cerramos a mediodía. | - [[Jordi Roca]] hace los dos viajes de la furgoneta y ayuda con los centros. | - [x] Enviar presupuesto firmado (2026-10-18) | - [x] Cobrar la señal de 960 € (2026-10-20) | - [ ] Confirmar número final de mesas en marzo | - [ ] Reservar los jarrones de cristal del [[Eventos/Inventario]] | - [ ] Hablar con la finca sobre el horario de montaje }
+decision	ONE by NONE: Eventos/Boda Casals-Ortega.md ; Eventos/Boda Puig-Serra.md
 end
 task	sube la suscripción semanal a 45 €
 change	true

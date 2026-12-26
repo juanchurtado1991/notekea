@@ -403,7 +403,6 @@ found	Compradores/Esteban Rodríguez.md
 found	Compradores/Facturas.md
 found	Compradores/Beneficio Santa Cecilia.md
 found	Cosecha/Lote El Higuerón.md
-reply	1d1e9e3de2b4afea9182df1b	{\n  "pick": "not said"\n}
 reply	65afa42a1778eee8215cca4d	{\n  "count": "one",\n  "words": "la nota de Rodríguez",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Compradores/Esteban Rodríguez.md ; Compradores/Mauricio Rodríguez.md
 end

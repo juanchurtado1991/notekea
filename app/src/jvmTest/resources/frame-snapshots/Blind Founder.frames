@@ -238,10 +238,9 @@ today	2026-11-11
 found	Fundraising/Term Sheet.md
 found	Fundraising/Checklist.md
 found	Fundraising/Pipeline.md
-reply	06897da7daf266be68498891	{\n  "pick": "N1"\n}
 reply	0a569ab79fc5f82b7d50c80b	{\n  "pick": "N3"\n}
 reply	5dc4ca99289fc0e29f8c779d	{\n  "count": "one",\n  "words": "the term sheet note",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Fundraising/Checklist.md { - [ ] Sign the [[Term Sheet]] (deadline 2026-11-20) | - [ ] Board consent approving the round and the pool expansion | - [ ] Data room: add October financials | - [ ] Confirm wire details with Helen and Jordan | - [ ] Pro forma [[Cap Table]] for the seed | - [x] Collect W-9s from the angels | - [x] Tell the pre-seed SAFE holders about the conversion }
+decision	ONE by NONE: Fundraising/Checklist.md ; Team/Checklist.md
 end
 task	tag every customer note that has an unpaid invoice with #collections
 change	true
@@ -372,8 +371,7 @@ found	Fundraising/Priya Nair.md
 found	Fundraising/Pipeline.md
 found	Fundraising/Rachel Kim.md
 reply	4aeac8edd5c6ceb8103a1adb	{\n  "count": "one",\n  "words": "rachel",\n  "which": "",\n  "thing": "item"\n}
-reply	7db97fe60196a3e24a4cb55f	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Fundraising/Rachel Duarte.md { - 2026-10-14 08:00 — Coffee on South Congress. Very sharp on yard operations. | - 2026-11-04 16:00 — Follow-up call. She soft-committed $250,000, pending her partners. | - 2026-11-13 10:00 — Partner meeting at Bluebonnet (in person, East Austin). | - Wants October churn before the partner meeting | - Offered to intro two 3PL operators as design partners }
+decision	ONE by NONE: Fundraising/Rachel Duarte.md ; Fundraising/Rachel Kim.md
 end
 task	add a task to my pipeline note: chase everyone who went quiet
 change	true
@@ -382,7 +380,6 @@ found	Fundraising/Term Sheet.md
 found	Fundraising/Pipeline.md
 reply	6695419bb0ab72019b0bdfa5	{\n  "count": "one",\n  "words": "my pipeline note",\n  "which": "",\n  "thing": "new"\n}
 reply	864202d24f17b5077d67da1b	{\n  "pick": "N1"\n}
-reply	f1bfc0718edfa4c72a5a647a	{\n  "pick": "N1"\n}
 decision	ONE by NONE: Customers/Pipeline.md ; Fundraising/Pipeline.md
 end
 task	tick off the first item on my checklist
@@ -392,7 +389,6 @@ found	Team/Checklist.md
 found	Fundraising/Checklist.md
 found	Fundraising/Term Sheet.md
 reply	ba4486fb8dfc2d968037091d	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "item"\n}
-reply	e42a86957d36b89c9ba9fd26	{\n  "pick": "N1"\n}
 decision	ONE by NONE: Fundraising/Checklist.md ; Team/Checklist.md
 end
 task	push the onsite to friday

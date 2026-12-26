@@ -401,7 +401,6 @@ today	2026-11-11
 found	Patients/Max Thibault.md
 found	Patients/Max Hollins.md
 found	Home.md
-reply	09626e585c8e7a386ff4fd14	{\n  "pick": "not said"\n}
 reply	fac45b59103a908258ad407f	{\n  "count": "one",\n  "words": "Max's note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NONE: Patients/Max Hollins.md ; Patients/Max Thibault.md
 end

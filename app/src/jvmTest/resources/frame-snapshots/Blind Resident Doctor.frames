@@ -347,8 +347,7 @@ found	Boards/Schedule.md
 found	Boards/Study plan.md
 found	Boards/Exam registration.md
 reply	8ec25a483bc7e70998f3bfb9	{\n  "count": "one",\n  "words": "my schedule",\n  "which": "",\n  "thing": "new"\n}
-reply	fdc5962a28352345ce52230a	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Boards/Schedule.md
+decision	ONE by NONE: Boards/Schedule.md ; Rotations/Schedule.md
 end
 task	change the food line in my budget to 450
 change	true

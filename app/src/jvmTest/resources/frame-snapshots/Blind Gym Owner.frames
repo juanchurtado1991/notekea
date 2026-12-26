@@ -377,9 +377,8 @@ today	2026-11-11
 found	Events/Budget.md
 found	Finance/Budget.md
 found	Events/Mile High Throwdown 2026.md
-reply	3cd3d39c14a2c9014b9fc6d5	{\n  "pick": "N2"\n}
 reply	c32edf7e7f4d550a76a6fa18	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Finance/Budget.md
+decision	ONE by NONE: Events/Budget.md ; Finance/Budget.md
 end
 task	link jess's note from the schedule
 change	true

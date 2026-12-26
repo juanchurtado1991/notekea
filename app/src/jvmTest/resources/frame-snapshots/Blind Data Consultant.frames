@@ -286,7 +286,6 @@ found	Journal/2026-11-09.md
 found	Timesheets/2026-W46.md
 found	Talks/Nordwind Data Days talk.md
 reply	2bf0476d040bcd20f968877b	{\n  "count": "one",\n  "words": "the Logistik sprint demo",\n  "which": "",\n  "thing": "item"\n}
-reply	3233ed03a19e73747916588f	{\n  "pick": "not said"\n}
 decision	ONE by NONE: Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	set Nordlicht Media to paused
@@ -343,9 +342,8 @@ found	Clients/Müller Logistik.md
 found	Clients/Müller Kliniken contract.md
 found	Clients/Müller Logistik contract.md
 found	Timesheets/2026-W45.md
-reply	1733f057b4ebf6b4af5fe643	{\n  "pick": "N2"\n}
 reply	ef30fcc7d610d1a649ce6d78	{\n  "count": "one",\n  "words": "the Kliniken invoice",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Clients/Müller Kliniken.md { | MK-2026-03 | 2026-09-30 | 5,280 | paid | | | MK-2026-04 | 2026-10-31 | 6,160 | unpaid | | | MK-2026-05 | 2026-11-10 | 1,980 | unpaid | }
+decision	ONE by NONE: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md
 end
 task	add a task to call Jonas back next week
 change	true

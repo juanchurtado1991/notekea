@@ -337,8 +337,7 @@ found	Admin/Checklist.md
 found	Admin/Calendar.md
 found	Jobs/Okafor museum brochure.md
 reply	204f218beda09bd68f0e8a27	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
-reply	a75523301aae62722f2dac99	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Jobs/Checklist.md
+decision	ONE by NONE: Admin/Checklist.md ; Jobs/Checklist.md
 end
 task	move my call with Tom to Thursday
 change	true

@@ -385,9 +385,8 @@ found	Personal/Mantenimiento.md
 found	Taller/Mantenimiento.md
 found	Taller/Normas de seguridad.md
 found	Diario/2026-11-03.md
-reply	4e214daacdaba6a05b7fec22	{\n  "pick": "N2"\n}
 reply	795fd566b23f1dd722631138	{\n  "count": "one",\n  "words": "mi nota de mantenimiento",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: Taller/Mantenimiento.md
+decision	ONE by NONE: Personal/Mantenimiento.md ; Taller/Mantenimiento.md
 end
 task	pasa la cita al miércoles que viene
 change	true
@@ -406,8 +405,7 @@ found	Compras/Pedidos pendientes.md
 found	Compras/Pedido maderas octubre.md
 found	Compras/Pedido herrajes noviembre.md
 reply	b03b3c18724abbeaf3485cf4	{\n  "count": "one",\n  "words": "el pedido",\n  "which": "",\n  "thing": "item"\n}
-reply	dbc10edb7e0d8ffdea441e78	{\n  "pick": "N3"\n}
-decision	ONE by PICK: Compras/Pedidos pendientes.md { - [ ] Herrajes Deusto · 24 tiradores de latón (pedido el 2026-11-05) | - [ ] Herrajes Deusto · 6 pares de guías de cajón (pedido el 2026-11-05) | - [ ] Maderas Nervión · 8 tableros DM de 19 mm (pedido el 2026-11-07) | - [ ] Barnices Ibaizabal · aceite de cera dura para la cuna (pedido el 2026-11-10) | - [x] Maderas Nervión · roble y nogal (recibido el 2026-10-09) | - [x] Ferretería Zabala · tornillería (recibido el 2026-10-20) }
+decision	ONE by NONE: Compras/Pedido herrajes noviembre.md ; Compras/Pedido maderas octubre.md ; Compras/Pedidos pendientes.md
 end
 task	apunta en pedidos pendientes que he pedido 10 tablones a Maderas, llegan el lunes
 change	true

@@ -366,7 +366,6 @@ found	Journal/2026-11-09.md
 found	Accounts/Mine/Super.md
 found	Plans/Goals.md
 reply	114920a39007b2f1b084e728	{\n  "pick": "N2"\n}
-reply	36206ebd49f7b81f56445431	{\n  "pick": "N2"\n}
 reply	eb9ec9f6d245cc7f3c49d9a4	{\n  "count": "one",\n  "words": "the Super note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Accounts/Mine/Super.md ; Accounts/Ruth/Super.md
 end

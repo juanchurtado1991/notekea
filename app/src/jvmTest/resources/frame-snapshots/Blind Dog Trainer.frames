@@ -316,10 +316,9 @@ found	Litter/Schedule.md
 found	Classes/Schedule.md
 found	Dogs/Pepper.md
 found	Home.md
-reply	01c0b35707ac233c074fffe3	{\n  "pick": "N2"\n}
 reply	56c366d38ae7a522f9cfeaac	{\n  "pick": "N6"\n}
 reply	9c1aefb940e39466c4c304b4	{\n  "count": "one",\n  "words": "the vacuum noise thing",\n  "which": "on the puppy socialization schedule",\n  "thing": "item"\n}
-decision	ONE by PICK: Litter/Schedule.md { - [ ] Vacuum noise at a distance during meals | - [ ] One puppy at a time away from the litter, 5 minutes | - [ ] Nail trims (every puppy, every week, but this one with the grinder) }
+decision	ONE by NONE: Classes/Schedule.md ; Litter/Schedule.md
 end
 task	add to Megan's note that she's moving in december
 change	true
@@ -327,7 +326,6 @@ today	2026-11-11
 found	Clients/Megan Pruitt.md
 found	Clients/Megan Ashby.md
 reply	aa68aac75e75519f7f0d5894	{\n  "count": "one",\n  "words": "Megan's note",\n  "which": "",\n  "thing": "new"\n}
-reply	b1c9e9a7ab9d8884b15bd8a0	{\n  "pick": "not said"\n}
 decision	ONE by NONE: Clients/Megan Ashby.md ; Clients/Megan Pruitt.md
 end
 task	move Megan's next session to 16:00
@@ -337,9 +335,8 @@ found	Clients/Megan Ashby.md
 found	Litter/Puppy Buyers.md
 found	Clients/Megan Pruitt.md
 found	Classes/Schedule.md
-reply	3e01ee64f434c4fc52dfb32a	{"pick": "N1"}
 reply	fcf59658811c8a1ab73acf5a	{\n  "count": "one",\n  "words": "Megan's next session",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Clients/Megan Ashby.md { - **Next: 2026-11-13 15:00** — café visit at Townshend's corner, bring the mat. }
+decision	ONE by NONE: Clients/Megan Ashby.md ; Clients/Megan Pruitt.md
 end
 task	push the vet appointment back a week
 change	true
@@ -370,7 +367,6 @@ found	Personal/Budget.md
 found	Business/Expenses November 2026.md
 found	Business/Expenses October 2026.md
 reply	79b49ceab7d283fd97900b81	{\n  "count": "one",\n  "words": "insurance",\n  "which": "in my budget",\n  "thing": "item"\n}
-reply	f023e678a70363653e6a485f	{\n  "pick": "N2"\n}
 decision	ONE by NONE: Business/Budget.md ; Personal/Budget.md
 end
 task	add buy dry-erase markers to my schedule note

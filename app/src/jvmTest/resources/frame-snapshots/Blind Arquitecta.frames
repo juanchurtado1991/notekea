@@ -381,8 +381,7 @@ found	Cotizaciones/Cotizaciones La Reina.md
 found	Bitácora/2026-10-29 Reunión Patricia Muñoz.md
 found	Cotizaciones/Cotizaciones Ñuñoa.md
 reply	574ece5e22e7b92a3266415c	{\n  "count": "one",\n  "words": "la cotización de ventanas",\n  "which": "",\n  "thing": "new"\n}
-reply	e68f9182d8de740b236e45b3	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Cotizaciones/Cotizaciones La Reina.md
+decision	ONE by NONE: Cotizaciones/Cotizaciones La Reina.md ; Cotizaciones/Cotizaciones Ñuñoa.md ; Cotizaciones/Cotización estructura Peñalolén.md
 end
 task	renombra Presupuesto a Presupuesto 2026
 change	true

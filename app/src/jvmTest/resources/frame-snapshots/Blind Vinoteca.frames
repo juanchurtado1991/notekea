@@ -362,9 +362,8 @@ today	2026-11-11
 found	Admin/Presupuesto 2027.md
 found	Club/Presupuesto 2027.md
 found	Home.md
-reply	233ff376d1f54b7e2cf311da	{\n  "pick": "N2"\n}
 reply	c4e952aa2cc457bcef0bfc5c	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Club/Presupuesto 2027.md { - Cuotas: $ 8.400.000 | - Vino para las cajas: $ 5.100.000 | - Cajas y packaging: $ 1.180.000 | - Envíos: $ 640.000 | - Evento aniversario del club: $ 380.000 }
+decision	ONE by NONE: Admin/Presupuesto 2027.md ; Club/Presupuesto 2027.md
 end
 task	anotá en la nota de Martín que en diciembre paga por transferencia
 change	true
@@ -375,8 +374,7 @@ found	Admin/Presupuesto 2027.md
 found	Club/Martín Gálvez.md
 found	Ventas/Promociones de diciembre.md
 reply	ac3cc514e76187c4d976a7e1	{\n  "count": "one",\n  "words": "la nota de Martín",\n  "which": "",\n  "thing": "new"\n}
-reply	c9a3fbeaa5232a0dc3d7beb8	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Club/Martín Gálvez.md
+decision	ONE by NONE: Club/Martín Ferreyra.md ; Club/Martín Gálvez.md
 end
 task	mové la degustación a las 21 hs
 change	true

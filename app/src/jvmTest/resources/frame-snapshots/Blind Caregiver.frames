@@ -367,7 +367,6 @@ found	People/Mike Harlan.md
 found	People/Mike Kowalski.md
 found	Dad/Hearing Aids.md
 found	Dad/Health Summary.md
-reply	9a5ef33ef322908fe78911da	{\n  "pick": "not said"\n}
 reply	f77630caa126690eaab127a4	{\n  "count": "one",\n  "words": "Mike's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: People/Mike Harlan.md ; People/Mike Kowalski.md
 end
@@ -399,8 +398,7 @@ found	People/Gloria Pratt.md
 found	Care/Care Plan.md
 found	Care/Aide Timesheets November.md
 reply	d4b2c488b1d1af0c725333b0	{\n  "count": "one",\n  "words": "the aide's rate",\n  "which": "",\n  "thing": "item"\n}
-reply	f16334243d68309824c73883	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Care/Home Aides.md { | Gloria Pratt  | private (direct)     | Mon, Wed, Fri       | 8:00–14:00    | $28/h   | Mom         | | | Yvonne Becker | Heartland Companions | Tue, Thu            | 9:00–13:00    | $34/h   | both        | | | Yvonne Becker | Heartland Companions | Sat                 | 10:00–15:00   | $34/h   | both        | | - **Gloria**: I pay her by check twice a month, from Dad's checking, for the hours on the timesheet. | - **Yvonne**: Heartland Companions invoices at the start of each month for the month before. | - Morning routine for Mom: wash, dress, breakfast, pills. | - Light housekeeping, laundry upstairs, lunch. | - Walk with Mom (walker), home exercises. | - They do NOT give Dad his shower (his rule) and do not drive the parents anywhere. | - Gloria has been with us since September; Mom calls her "the nice teacher". | - Yvonne is calm with Dad, they talk baseball. | - Heartland's office manager is Celeste. Overnight respite is possible with two weeks' notice. }
+decision	ONE by NONE: Care/Aide Timesheets November.md ; Care/Home Aides.md
 end
 task	mark dad's pending claim as approved
 change	true

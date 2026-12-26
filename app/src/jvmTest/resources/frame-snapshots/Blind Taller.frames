@@ -321,8 +321,7 @@ found	Mecánicos/Nómina noviembre.md
 found	Administración/Citas.md
 reply	2b086fcee7aa3edfdec5f7f5	{\n  "count": "one",\n  "words": "la LA-0917",\n  "which": "",\n  "thing": "item"\n}
 reply	674f5fdb7f752c9e3e17d6bc	{\n  "pick": "N1"\n}
-reply	c1da9a61ec87b8fdaaa6e1bb	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Proveedores/Facturas.md { | LA-0917 | Lubricantes Antioquia | 2026-10-25 | 2026-11-24 | $ 176.000 | pendiente | }
+decision	ONE by NONE: Proveedores/Facturas.md ; Clientes/Facturas.md
 end
 task	crea la orden OT-108 para el Mazda de Carlos, cambio de aceite, entra mañana
 change	true

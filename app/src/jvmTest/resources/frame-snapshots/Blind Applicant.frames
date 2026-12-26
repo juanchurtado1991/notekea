@@ -370,9 +370,8 @@ found	Journal/2026-11-08.md
 found	Visits/Rainier State Tour.md
 found	Home.md
 found	Scholarships/Checklist.md
-reply	bae2592205bdcadc7e70b3bd	{\n  "pick": "N1"\n}
 reply	f2f59d32ef7f7387b5b91442	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Applications/Checklist.md
+decision	ONE by NONE: Applications/Checklist.md ; Scholarships/Checklist.md
 end
 task	add a $60 line for train tickets to my budget
 change	true

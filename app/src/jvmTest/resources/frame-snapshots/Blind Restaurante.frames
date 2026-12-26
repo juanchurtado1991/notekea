@@ -341,7 +341,6 @@ found	Personal/Reglamento interno.md
 found	Food truck/Mantenimiento.md
 found	Restaurante/Mantenimiento.md
 found	Restaurante/Inspección sanitaria.md
-reply	1ce3a6918c7dc25cc32f58e6	{\n  "pick": "not said"\n}
 reply	b7295b1d3d1c68bf09fd8383	{\n  "count": "one",\n  "words": "mantenimiento",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Food truck/Mantenimiento.md ; Restaurante/Mantenimiento.md
 end
@@ -372,9 +371,8 @@ found	Personal/Luis Ochoa.md
 found	Food truck/Ruta y permisos.md
 found	Personal/Reglamento interno.md
 found	Personal/Turnos semana 46.md
-reply	518bde1a65e2eea3ac9fe926	{\n  "pick": "N1"\n}
 reply	91ad5dd2405ba554db774792	{\n  "count": "one",\n  "words": "Luis",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Personal/Luis Ochoa.md { - Sueldo: $420 por turno | - Teléfono: 33 2214 7730 | - Trabaja de martes a domingo en el truck. | - Sabe arreglar cosas menores de la plancha y el generador. }
+decision	ONE by NONE: Personal/Luis Ochoa.md ; Personal/Luis Ramírez.md
 end
 task	agrega al evento de Sofía que quieren mesa de postres
 change	true
@@ -383,8 +381,7 @@ found	Eventos/XV años Sofía Márquez.md
 found	Eventos/Bautizo Sofía Treviño.md
 found	Eventos/Calendario de eventos.md
 reply	047232cb308b3fbbb6430e7d	{\n  "count": "one",\n  "words": "el evento de Sofía",\n  "which": "",\n  "thing": "item"\n}
-reply	5cc36b26c413507ce360e8cb	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Eventos/XV años Sofía Márquez.md { - Menú: birria con consomé, arroz rojo, frijoles charros, agua de jamaica y horchata. | - Servicio de 15:00 a 19:00, llegamos a montar a las 13:00. | - Total: $67,500. Anticipo de $20,000 pagado el 2026-10-12. El resto se liquida el día del evento. | - [ ] Confirmar número final de invitados una semana antes | - [ ] Rentar 2 chafers extra }
+decision	ONE by NONE: Eventos/Bautizo Sofía Treviño.md ; Eventos/XV años Sofía Márquez.md
 end
 task	cambia la entrega del pedido al lunes
 change	true

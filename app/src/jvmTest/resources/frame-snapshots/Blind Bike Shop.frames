@@ -390,9 +390,8 @@ found	Parts/Price list.md
 found	Rentals/Price list.md
 found	Shop/Shop handbook.md
 found	Home.md
-reply	3ac8315bd36d11ea9096f254	{\n  "pick": "N1"\n}
 reply	92b4d46fae84866a4e6fe94c	{\n  "count": "one",\n  "words": "the price list",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Parts/Price list.md
+decision	ONE by NONE: Parts/Price list.md ; Rentals/Price list.md
 end
 task	add 'helmet' to the checklist
 change	true

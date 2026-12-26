@@ -358,8 +358,7 @@ found	Bitácora/2026-11-03.md
 found	Asambleas/Acta 2026-09-13.md
 found	Entregas/Noviembre.md
 reply	9f15641996e3e7cdfeed73c1	{\n  "count": "one",\n  "words": "la nota de doña Rosa",\n  "which": "",\n  "thing": "new"\n}
-reply	c2bbf751dbe6fc313fc2c0d2	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Socios/Rosa Hernández.md
+decision	ONE by NONE: Socios/Rosa Hernández.md ; Socios/Rosa Méndez.md
 end
 task	pasa la cita con la destilería al viernes 20
 change	true

@@ -375,9 +375,8 @@ today	2026-11-11
 found	Classes/Period 1 Gradebook.md
 found	Field Trip/Permission Slips.md
 found	Classes/Period 1 - US History.md
-reply	ae4f4f1a1de04aedab285914	{\n  "pick": "N1"\n}
 reply	c896d23fdc0c89a949629bb7	{\n  "count": "one",\n  "words": "the period 1 quiz",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Classes/Period 1 - US History.md { - Quiz: Reconstruction Amendments — 2026-11-13 | - Quiz: Freedmen's Bureau — 2026-11-18 }
+decision	ONE by NONE: Classes/Period 1 - US History.md ; Classes/Period 1 Gradebook.md ; Classes/Period 3 - World History.md ; Classes/Period 3 Gradebook.md ; Classes/Period 5 - AP US History.md ; Classes/Period 5 Gradebook.md ; Classes/Period 7 - Civics.md ; Classes/Period 7 Gradebook.md
 end
 task	move the department meeting to Thursday
 change	true
@@ -395,9 +394,8 @@ today	2026-11-11
 found	People/Parent Meetings.md
 found	People/Jayden Morales.md
 found	People/Jayden Price.md
-reply	2f643de8df834413573104f7	{\n  "pick": "N1"\n}
 reply	a2a1757ea9e8498be31f18eb	{\n  "count": "one",\n  "words": "my meeting with Jayden's parent",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: People/Jayden Morales.md { - IEP: extended time (1.5x) on tests and quizzes, preferential seating. | - Strong in discussions; written responses are harder for him. | - Signed up for the [[Labor History Museum Trip]]. | - 2026-10-08 — parent meeting, plan for missing work agreed | - 2026-10-30 — turned in all missing Reconstruction work }
+decision	ONE by NONE: People/Jayden Morales.md ; People/Jayden Price.md
 end
 task	add a line to Jayden's note: great participation today
 change	true

@@ -258,8 +258,7 @@ found	Huéspedes/Valeria Rojas.md
 found	Diario/2026-11-07.md
 reply	12d3004d90f40d1851c9e11c	{\n  "count": "one",\n  "words": "el diario del 10 de noviembre",\n  "which": "",\n  "thing": "new"\n}
 reply	73efb35afb0554177f3e150b	{\n  "pick": "N2"\n}
-reply	a19c3cb662b8048cf943e398	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Reservas/Noviembre.md
+decision	ONE by NONE: Reservas/Noviembre.md ; Tours/Noviembre.md
 end
 task	hazme una nota 'Llegadas próximas' con las reservas que llegan entre el 12 y el 20 de noviembre
 change	true
@@ -414,8 +413,7 @@ found	Reservas/Noviembre.md
 found	Diario/2026-11-10.md
 found	Reservas/Diciembre.md
 reply	3c290a8e434beb0d9161104a	{\n  "count": "one",\n  "words": "the Smith booking",\n  "which": "in november",\n  "thing": "item"\n}
-reply	87b3ae71751f793788839fa8	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Huéspedes/Emily Smith.md { - Reserva: 2026-11-12 al 2026-11-16, habitación 202, por Booking. Paga al llegar. }
+decision	ONE by NONE: Huéspedes/Emily Smith.md ; Huéspedes/John Smith.md
 end
 task	reschedule the maintenance visit to 11:00
 change	true

@@ -381,7 +381,6 @@ today	2026-11-11
 found	Research/Outline.md
 found	Research/Greenmoor investigation.md
 found	Book/Proposal.md
-reply	352d63a62438a1575b2d6b17	{\n  "pick": "N2"\n}
 reply	94bbda522f769b9e0bf088ba	{\n  "count": "one",\n  "words": "my outline",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Book/Outline.md ; Research/Outline.md
 end

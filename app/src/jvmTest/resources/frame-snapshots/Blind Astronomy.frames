@@ -400,7 +400,6 @@ found	Events/Star Parties.md
 found	Events/Equinox Star Party 2026-09-19.md
 found	Club/Meeting 2026-10-08.md
 reply	3e811352869820941b7de8c9	{\n  "count": "one",\n  "words": "the Ortiz Ranch star party",\n  "which": "",\n  "thing": "item"\n}
-reply	99d9ee1ad40292fb4fffb8e1	{\n  "pick": "not said"\n}
 decision	ONE by NONE: Observing/2026-09-14 Ortiz Ranch.md ; Observing/2026-10-24 Ortiz Ranch.md
 end
 task	add 'Jupiter's moons all in a row' to the backyard log
@@ -409,7 +408,6 @@ today	2026-11-11
 found	Observing/2026-10-03 Backyard.md
 found	Observing/2026-11-07 Backyard.md
 found	Home.md
-reply	4fd826a0495a4a423efba5a3	{\n  "pick": "N2"\n}
 reply	a8080b50259e03fd3a5367d9	{\n  "count": "one",\n  "words": "the backyard log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Observing/2026-10-03 Backyard.md ; Observing/2026-11-07 Backyard.md
 end

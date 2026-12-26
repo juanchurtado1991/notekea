@@ -290,8 +290,7 @@ found	Pedidos/Pedido harina noviembre.md
 found	Pedidos/Proveedores.md
 reply	2f33e5bd3b4f9706f843c837	{\n  "count": "one",\n  "words": "P-121",\n  "which": "",\n  "thing": "item"\n}
 reply	5b5a744e1f6deaa4fae75ffe	{\n  "pick": "N1"\n}
-reply	8ba1e7ef8400851ecd787918	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Pedidos/Pendientes.md { | P-121 | Levaduras del Sur | Levadura fresca | 30 kg | 2026-11-12 | 360 | por llegar | }
+decision	ONE by NONE: Pedidos/Pendientes.md ; Clientes/Pendientes.md
 end
 task	la cita de la cámara de frío cámbiala a las 11:30
 change	true
@@ -445,9 +444,8 @@ found	Pedidos/Historial octubre.md
 found	Pedidos/Pendientes.md
 found	Pedidos/Pedido harina noviembre.md
 reply	592fe54f7d2e548f98dc64e4	{\n  "pick": "N3"\n}
-reply	d21edc955d79f8efcf4ffaea	{\n  "pick": "N1"\n}
 reply	d7561812ae959c03365d875c	{\n  "count": "one",\n  "words": "la entrega de la mantequilla",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Pedidos/Pendientes.md { | P-118 | Molinos Characato | Harina panadera | 20 sacos de 50 kg | 2026-11-13 | 2300 | por llegar | | | P-119 | Distribuidora Valle Sur | Mantequilla | 25 kg | 2026-11-12 | 775 | por llegar | | | P-120 | Distribuidora Valle Sur | Azúcar rubia | 10 sacos de 50 kg | 2026-11-14 | 1450 | por llegar | | | P-121 | Levaduras del Sur | Levadura fresca | 30 kg | 2026-11-12 | 360 | por llegar | }
+decision	ONE by NONE: Pedidos/Pendientes.md ; Clientes/Pendientes.md
 end
 task	cuánto suma el presupuesto de insumos de noviembre?
 change	false

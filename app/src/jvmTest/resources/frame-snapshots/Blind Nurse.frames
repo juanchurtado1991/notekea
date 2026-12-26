@@ -351,8 +351,7 @@ found	Union/Meeting Notes.md
 found	Union/Pay Claim.md
 found	Home.md
 reply	24c4bb83f4ba17fbb9e13117	{\n  "count": "one",\n  "words": "the meeting notes",\n  "which": "",\n  "thing": "new"\n}
-reply	73879e72e8c883bac70747ab	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Work/Meeting Notes.md
+decision	ONE by NONE: Union/Meeting Notes.md ; Work/Meeting Notes.md
 end
 task	add to Chris's note that he's moving to the HDU side in january
 change	true

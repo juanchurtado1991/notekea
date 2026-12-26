@@ -368,9 +368,8 @@ today	2026-11-11
 found	Reading/Reading list.md
 found	Teaching/Tutorials.md
 found	Teaching/Reading list.md
-reply	08f16835515bf8388378edc7	{\n  "pick": "N1"\n}
 reply	534e0f1031bbfff4d2dc7964	{\n  "count": "one",\n  "words": "my reading list note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: Reading/Reading list.md
+decision	ONE by NONE: Reading/Reading list.md ; Teaching/Reading list.md
 end
 task	move my NRS visit to the 26th
 change	true
@@ -432,7 +431,6 @@ found	Thesis/Thesis plan.md
 found	Thesis/Chapter 2 Leith merchants.md
 found	Reading/Merchants of the Northern Sea.md
 found	Reading/Baltic Credit Networks.md
-reply	728149d8f2d6f26caa028f65	{\n  "pick": "not said"\n}
 reply	c28432fbfac408ca822f098e	{\n  "count": "one",\n  "words": "my chapter draft",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Thesis/Chapter 1 Introduction.md ; Thesis/Chapter 2 Leith merchants.md ; Thesis/Chapter 3 Timber duties.md ; Thesis/Chapter 4 Flax and linen.md
 end

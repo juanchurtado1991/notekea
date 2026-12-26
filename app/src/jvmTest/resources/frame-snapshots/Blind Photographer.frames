@@ -343,9 +343,8 @@ today	2026-11-11
 found	Gear/Insurance.md
 found	Business/Insurance.md
 found	Clients/Teresa Vance.md
-reply	9f4a8ca7195add267e076953	{\n  "pick": "N2"\n}
 reply	b90e2b94fc203886a6f0c469	{\n  "count": "one",\n  "words": "my insurance note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Gear/Insurance.md
+decision	ONE by NONE: Business/Insurance.md ; Gear/Insurance.md
 end
 task	change the mileage rate in my rates note to $0.60
 change	true
@@ -356,8 +355,7 @@ found	Business/Client Contract.md
 found	Journal/2026-11-10.md
 found	Business/Bookings 2026.md
 reply	241ab5a405073ceab62a5f2b	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "item"\n}
-reply	622406c2a723c53a18758b86	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Team/Rates.md { | Second shooter — weddings, parties, reunions | $40/hour | | | Second shooter — corporate | $35/hour | | | Assistant / lighting | $25/hour | | | Remote culling | $18/hour | | - Mileage reimbursement: $0.50/mile outside I-285 | - Paid within 7 days after the event, by bank transfer | - Meals on the day are on me }
+decision	ONE by NONE: Business/Rates.md ; Team/Rates.md
 end
 task	add a task to jordan's note to send the contract addendum
 change	true

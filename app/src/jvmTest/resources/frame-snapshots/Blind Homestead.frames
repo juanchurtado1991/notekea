@@ -362,7 +362,6 @@ found	People/Tom Briggs.md
 found	Animals/Kidding Plan 2027.md
 found	House/Chores Rota.md
 found	People/Tom Harlan.md
-reply	282572944e9771d6f1f08576	{\n  "pick": "not said"\n}
 reply	2c06e973bb7e11847b285f5a	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: People/Tom Briggs.md ; People/Tom Harlan.md
 end

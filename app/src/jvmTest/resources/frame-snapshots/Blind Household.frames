@@ -348,7 +348,6 @@ found	Renovation/Budget.md
 found	Money/Budget.md
 found	Money/Car Loan.md
 found	Renovation/Kitchen Renovation.md
-reply	19a19ac33408c09602cceaea	{\n  "pick": "N2"\n}
 reply	8a428436333d111142b389f4	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Money/Budget.md ; Renovation/Budget.md
 end
@@ -373,7 +372,6 @@ found	People/Priya Nandakumar.md
 found	Meetings/2026-10-05 Money Meeting.md
 found	Home.md
 reply	4827788cceaa1e4641db5908	{\n  "count": "one",\n  "words": "call priya",\n  "which": "",\n  "thing": "new"\n}
-reply	6cf28bba029eeaff8e1263a7	{\n  "pick": "not said"\n}
 decision	ONE by NONE: People/Priya Nandakumar.md ; People/Priya Shah.md
 end
 task	update priya's phone number to 416-555-0199

@@ -365,9 +365,8 @@ found	People/Tom Ellery.md
 found	Travel/Fieldwork trip plan.md
 found	Meetings/2026-11-10 Joint advisors.md
 found	Travel/Packing list.md
-reply	70423c2c8b56d88735a8de86	{\n  "pick": "N1"\n}
 reply	cf68c36c06bbaccfe057f253	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: People/Tom Ellery.md
+decision	ONE by NONE: People/Tom Ellery.md ; People/Tom Kessler.md
 end
 task	put a 90 for Jordan on lab report 3
 change	true

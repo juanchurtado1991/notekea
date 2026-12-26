@@ -332,7 +332,6 @@ found	Instructors/Pay Rates.md
 found	Instructors/Pay Log November.md
 found	Journal/2026-11-03.md
 reply	6084bdb7d0ac7acf5201a0cf	{\n  "count": "one",\n  "words": "Mia",\n  "which": "",\n  "thing": "item"\n}
-reply	70f1504c6c31e8f111f926f6	{\n  "pick": "not said"\n}
 decision	ONE by NONE: Instructors/Mia Chen.md ; Instructors/Mia Okafor.md
 end
 task	add to Mia's note that she's doing a teacher training in Bali in February

@@ -344,7 +344,6 @@ found	Home.md
 found	Jobs/Invoices.md
 found	Jobs/Quotes.md
 reply	a368728f54ba76ddec164f8c	{\n  "count": "one",\n  "words": "my expenses",\n  "which": "",\n  "thing": "new"\n}
-reply	c7d8459841bd1465de385584	{\n  "pick": "N1"\n}
 decision	ONE by NONE: Tools/Expenses.md ; Van/Expenses.md
 end
 task	set the expenses note's status to reviewed

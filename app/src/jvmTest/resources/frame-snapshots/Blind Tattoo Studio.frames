@@ -361,7 +361,6 @@ found	Designs/Botanical forearm.md
 found	Studio/Consent form.md
 found	Clients/Jonas Becker.md
 found	Journal/2026-11-10.md
-reply	2f2237e38d1e685bd066a566	{\n  "pick": "not said"\n}
 reply	45499ac3e17ed43ccd0caa3e	{\n  "count": "one",\n  "words": "jonas's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Clients/Jonas Becker.md ; Clients/Jonas Wolf.md
 end
@@ -415,8 +414,7 @@ found	Designs/Botanical forearm.md
 found	Journal/2026-10-29.md
 found	Designs/Koi back piece.md
 reply	104beb5df42709f371fc98a3	{\n  "count": "one",\n  "words": "the jonas design",\n  "which": "",\n  "thing": "new"\n}
-reply	a0fa72f5fe55d8eec69f7efc	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Clients/Jonas Becker.md
+decision	ONE by NONE: Clients/Jonas Becker.md ; Clients/Jonas Wolf.md
 end
 task	add a task to the guest artist's note: send the contract
 change	true
