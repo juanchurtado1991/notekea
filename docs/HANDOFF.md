@@ -148,15 +148,21 @@ What to know to go on:
 - Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
   its thing is told by, is written by it and no other line writes all of those too. The model is no longer asked which
   line. The first measurement (12B, seed 10, `c973efce9`: 371 of 439 against main's 391) lost by asking with one line
-  named, by asking on a mere question, and by taking a line that shares only "la". Measured again on the 54 cases that
-  had changed alone (`a14b52627`), 33 were right, against main's 37 and 17 before. What it still asked needlessly is
-  mended after that, **not measured yet**, and the whole pool is to be measured.
-- What that rule does not know. A word counts when no more lines of the notes shown write it than the commonest of the
-  words that name the thing and its note. So in a vault of one or two notes "with", or "it", may tell a line, and a
-  long one among the words for the thing ("para") always counts. A new value that is a word of a line ("to 10:00",
+  named, by asking on a mere question, and by taking a line that shares only "la". On the 54 cases that had changed
+  alone, where main has 37 right, it went from 17 to 33 (`a14b52627`) and 36 (`bfd55d1fb`). A short word that settled
+  a line and a client's name not told to the model are mended after that: **the final measurement, of the whole pool,
+  is pending**.
+- What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
+  write it than the commonest of the words that name the thing and its note, and a short one of the thing when it is no
+  commoner than its rarest. So in a vault of one or two notes "with", or "the", may tell a line, and a long one among
+  the words for the thing ("para") always counts. A new value that is a word of a line ("to 10:00",
   beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
 - Of several notes of a kind, the one whose lines alone write what a change says is meant only when the model picks it
   too: a thing to add ("buy milk") may be in one of them by chance. When it does not, they are asked about.
+- When the request names one of the lines left open ("Dana said yes, mark it accepted"), the model is told which, and is
+  not held to it: in "give the shift to Marta" the name is the new value.
+- A question about one of several people ("what is Laura's phone?") reads both, so it no longer offers to remember which
+  one is meant.
 - A question that fits several notes reads them, twelve at most, and is not told when there are more.
 - The question says "Which one do you mean?", not the thing it is about.
 - Changes already added when the turn asks which line are not on a card: the whole request is worked on again with the

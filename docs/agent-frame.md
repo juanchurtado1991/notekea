@@ -59,18 +59,20 @@ to others of its kind, is a set too, and goes through the same four rules.
 Only for a change to an entry already written. One rule says whether the request tells a line from the others: of the
 request's words, those the line writes, itself or by its headings, are not all written by another line too. A line that
 writes none is told from no other. The words are those of the whole newest message and of what was typed as an answer,
-however short. The long ones for the thing count, and a name or a code the line writes as one. Any other counts when no
-more lines of the notes shown write it than the commonest of the words that name the thing and its note: "gym" and
-"labour" do beside "payment", and "the" and "with", in many more, do not. The same rule reads the notes of a set, each
-as one line, by its long words (`AskedLine.noteOf`): the one gradebook that writes Lena is a hint, for the model to
+of these kinds. The long ones for the thing count, and a name or a code the line writes as one. Any other long one
+counts when no more lines of the notes shown write it than the commonest of the words that name the thing and its note:
+"labour" does beside "budget", and "with", in many more, does not. A short one counts only among the words for the
+thing, when it is no commoner than the rarest of them: "gym" of "the gym class", never "the". The same rule reads the
+notes of a set, each as one line (`AskedLine.noteOf`): the one gradebook that writes Lena is a hint, for the model to
 back (§3). A day or a month in the words for the
 thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
 other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
 does not read ("last week") tells none apart, and is asked.
 
 The frame settles an entry only when it alone writes every word said for the thing (`AskedLine.isWhole`). Else those
-that write most of them are open, or every one. The model is never asked which: what it changes is looked at by the rule
-when the turn ends (§5). The same line under two headings is two entries, each offered with its headings. Twelve are
+that write most of them are open, or every one. The model is never asked which: it is told the open line the request
+names, if one alone (`AskedLine.named`), without being held to it, and what it changes is looked at by the rule when the
+turn ends (§5). The same line under two headings is two entries, each offered with its headings. Twelve are
 offered at most, of dated ones the
 nearest to today, and the question says when there are more; those not offered are open too (`FrameTarget.offered`). An entry chosen goes on being the one in the messages that
 go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
