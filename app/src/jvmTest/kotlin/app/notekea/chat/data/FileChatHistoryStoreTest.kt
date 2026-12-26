@@ -8,7 +8,11 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
+import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.conversation.TurnItem
+import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.turn.Chosen
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.notes.data.refusingMoves
 import app.notekea.core.notes.domain.RelativePath
@@ -69,6 +73,22 @@ class FileChatHistoryStoreTest {
             Triple(listOf(turn) to listOf(TurnOutcome.NOT_FOUND), Conversation(), 1),
             Triple(saved, store.load(VAULT), files)
         )
+    }
+
+    @Test
+    fun `a question back is read back with its options and the request they are for`() = runBlocking {
+        val log = RelativePath("Clinic/Log.md")
+        val visits = listOf("- 12/01 Berta", "- 12/09 Samuel")
+        val choices = visits.associateWith { Chosen(log, FrameEntry(it, "December")) }
+
+        val task = TurnTask("move the visit")
+            .answered("Which one?", "Clinic/Log", listOf("Clinic/Log", "Vet/Log"), Chosen(log))
+            .goingOn("to noon")
+
+        val asked = turn.copy(asked = TurnAsked(task, visits, choices, "the visit"))
+        store.save(VAULT, Conversation(listOf(asked, turn)))
+
+        assertEquals(listOf(asked, turn), store.load(VAULT).turns)
     }
 
     @Test

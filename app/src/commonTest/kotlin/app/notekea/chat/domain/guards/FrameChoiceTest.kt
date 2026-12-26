@@ -59,7 +59,7 @@ class FrameChoiceTest {
             FrameCount.ONE,
             listOf(vendor, review),
             "my call w marta",
-            reason = if (isGuessed) FrameReason.PICK else FrameReason.WORDS
+            reason = if (isGuessed) FrameReason.PICK else FrameReason.NAMES
         )
 
         loopTurn(
@@ -70,6 +70,7 @@ class FrameChoiceTest {
                     WorkKind.ORGANIZE to listOf(
                         ReadTool(cache),
                         ChangeTools.addTag,
+                        ChangeTools.writeNote,
                         AnswerTool(),
                         ProposeTool()
                     )
@@ -116,7 +117,18 @@ class FrameChoiceTest {
         )
     }
 
+    @Test
+    fun `the notes a new one is written from are not notes changed`() = runTest {
+        store.texts[vendor] = "Quartz counters, six weeks."
+        store.texts[review] = "Ana and Marta: the right panel becomes an inspector."
+
+        assertEquals(false, isHeld(false, WRITE))
+    }
+
     private companion object {
+        const val WRITE =
+            """{"tool":"write_note","title":"Panel","notes":["Meetings/Design review"],"text":"A summary of it"}"""
+
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
         const val TAG = """{"tool":"add_tag","notes":["Meetings/Design review"],"tag":"meeting"}"""
         const val READ = """{"tool":"read","note":"Meetings/Design review"}"""

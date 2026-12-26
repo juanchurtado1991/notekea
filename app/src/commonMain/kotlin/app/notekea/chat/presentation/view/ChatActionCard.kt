@@ -369,7 +369,7 @@ private fun targetOf(step: ActionStep): String {
         }
 
         ActionKind.COMPLETE_TASK -> {
-            "$notes\n${step.text}"
+            "${placeOf(notes, step)}\n${step.text}"
         }
 
         // The note and both lines show in the box under it.
