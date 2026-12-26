@@ -489,7 +489,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       when the request writes no words that tell it from them, and a question reads the notes that fit instead of asking
       (2026-12-26, after the first measurement lost to main). What the lines of several notes write settles
       none of them, a day or a name says which line and a common word only what kind, and a line changed in any note is
-      told from the others of that note (2026-12-26, after the second). A line the note writes in several places is changed only
+      told from the others of that note (2026-12-26, after the second). A
+      request in another language than its note is said in the note's before a line is asked about (2026-12-27). A line the note writes in several places is changed only
       where it is said to be, and the card names its heading. After a choice, only the newest message may name another
       thing. Two lines that
       differ only in their dates are two, and an answer is a line only when it is one of those offered. Do it acts on the card's own
