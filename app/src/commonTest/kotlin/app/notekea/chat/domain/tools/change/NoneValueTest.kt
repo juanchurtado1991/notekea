@@ -1,5 +1,9 @@
 package app.notekea.chat.domain.tools.change
 
+import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestion
+import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.replyOf
@@ -24,12 +28,18 @@ class NoneValueTest {
         properties = listOf(NoteProperty("priority", PropertyValue.Text("urgent")))
     )
 
-    private fun contextOf(task: String, memory: List<MemoryLine> = emptyList()) = ToolContext(
+    // What of a task leaves the value to the chat is the model's to read; a test says it.
+    private fun contextOf(
+        task: String,
+        memory: List<MemoryLine> = emptyList(),
+        left: String = ""
+    ) = ToolContext(
         VAULT,
         listOf(entry("Home.md"), entry("Work.md", metadata = started)),
         TurnTask(task),
         null,
-        remembered = memory
+        remembered = memory,
+        words = SaidWords(WordsQuestions.LEFT_TO_CHAT to listOf(left))
     )
 
     private suspend fun said(value: String, context: ToolContext): String = replyOf(
@@ -107,10 +117,50 @@ class NoneValueTest {
     }
 
     @Test
-    fun `a yes or no and a day with its time are no words to be written, no value at all is`() = runTest {
+    fun `a value the task writes in a script without spaces is taken, and one it does not write is not`() = runTest {
+        val task = contextOf("Homeのpriorityを完了にして")
+
         assertEquals(
-            listOf(true, true, true, true, false, false),
-            listOf("True", "yes", "2026-12-24T10:00", "2026-12-24T10:00:00Z", "null", "2026-12-24 or so")
+            listOf(true, false),
+            listOf(said("完了", task), said("進行中", task)).map { it.startsWith("set_property: added") }
+        )
+    }
+
+    // "Give Dune the genre that suits it best" was refused each time, and again once answered "you choose".
+    @Test
+    fun `a value the person leaves to the chat is taken, and one no reply says is left is asked for`() = runTest {
+        val left = contextOf("ponle a Home la priority que mejor le vaya", left = "la priority que mejor le vaya")
+        val unread = ToolContext(VAULT, listOf(entry("Home.md")), TurnTask("set a priority on Home"), null)
+
+        assertEquals(
+            listOf(true, false),
+            listOf(said("vital", left), said("vital", unread)).map { it.startsWith("set_property: added") }
+        )
+    }
+
+    // The question is asked of the answers too, so "you choose" is read once the chat asked for the value.
+    @Test
+    fun `what the person answered when asked for the value is read as well`() = runTest {
+        val asked = mutableListOf<String>()
+
+        val words = object : WordsReader {
+            override suspend fun of(question: WordsQuestion, text: String): Map<String, String> {
+                if (question == WordsQuestions.LEFT_TO_CHAT) asked += text
+                return SaidWords().of(question, text)
+            }
+        }
+
+        val task = TurnTask("set a priority on Home").answered("Which priority?", "elige tú")
+        said("urgent", ToolContext(VAULT, listOf(entry("Home.md")), task, null, words = words))
+
+        assertEquals(listOf("set a priority on Home\nelige tú"), asked)
+    }
+
+    @Test
+    fun `true or false and a day with its time are no words to be written, a no or no value at all is`() = runTest {
+        assertEquals(
+            listOf(true, true, true, false, false, false, false),
+            listOf("True", "2026-12-24T10:00", "2026-12-24T10:00:00Z", "yes", "no", "null", "2026-12-24 or so")
                 .map { said(it, contextOf("set the priority of Home")).startsWith("set_property: added") }
         )
     }
