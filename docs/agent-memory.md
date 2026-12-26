@@ -212,6 +212,9 @@ measured after step 2.
     silence: the card that keeps a line says the memory no longer fits, asking for a line left out again says it is
     one, and Settings → Chat memory marks each. A name of the memory still settles its note, as the frame reads every
     line.
+- **A step that may search the web gets less of it.** A query leaves the computer, so while `web_search` is offered the
+  prompt holds only the lines Settings writes for the country and the language, and those whose name in quotes the
+  request says (`TurnSetup.searchingOf`). The other steps and the final answer read every line.
 - **A name settles a note only when the request says it.** Written whole, the code settles it (`FrameMemory`); said with
   other small words ("my garden budget" for "the garden budget"), a small question to the model says which name it is
   (`FramePrompts.NAMED`), asked only where the person would be asked which note instead, and never when the

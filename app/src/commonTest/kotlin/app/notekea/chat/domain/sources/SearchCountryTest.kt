@@ -161,7 +161,11 @@ class SearchCountryTest {
         }
 
         assertEquals(
-            listOf("buy camera Japan" to "JP", "日本でカメラを買う" to "JP", "buy camera Spain" to "ES"),
+            listOf<Pair<String, String?>>(
+                "buy camera Japan" to "JP",
+                "日本でカメラを買う" to "JP",
+                "buy camera Spain" to "ES"
+            ),
             sent
         )
     }
