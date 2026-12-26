@@ -15,7 +15,6 @@ internal object ChatRules {
     private const val YIELDS = true
     private const val STANDS = false
 
-    private val ASKS = setOf(Move.ASK)
     private val ANSWERS = setOf(Move.ANSWER)
     private val PROPOSES = setOf(Move.PROPOSE)
     private val CHANGES = setOf(Move.CHANGE)
@@ -28,12 +27,6 @@ internal object ChatRules {
     private val unread: List<TurnRule> = listOf(
         Correction("a conclusion from text unread", CONCLUSIONS, STANDS, null, EVERY_TIME) { call, state ->
             MustRead.concludedOf(call, state)
-        }
-    )
-
-    private val questions = listOf(
-        told("a needless question", ASKS, YIELDS, null) { call, state ->
-            NeedlessEnd.askedOf(call, state)
         }
     )
 
@@ -72,7 +65,7 @@ internal object ChatRules {
     )
 
     fun of(members: ConditionMembers): TurnRules = TurnRules(
-        unread + questions + proposals + web + meant + written + looked(members)
+        unread + proposals + web + meant + written + looked(members)
     )
 
     // Looked at last, as it asks the model about the notes; it remembers what it looked at.
