@@ -44,8 +44,7 @@ internal object MeantNotes {
         val next = frame.meant?.let { "The task means ${it.bare()}: call $tool again with only that note." } ?: open
 
         return Refusal(
-            "$tool: not added yet. The task says $one, and this names ${step.notes.size} notes. $next",
-            isAsking = frame.meant == null
+            "$tool: not added yet. The task says $one, and this names ${step.notes.size} notes. $next"
         )
     }
 
@@ -73,8 +72,7 @@ internal object MeantNotes {
 
         return Refusal(
             "$tool: not added yet. ${shared.joinToString(" ")} If the task does not say which, ask_user with " +
-                "them as the options; if it does, call $tool again.",
-            isAsking = true
+                "them as the options; if it does, call $tool again."
         )
     }
 
