@@ -123,15 +123,16 @@ class FrameTurnTest {
     // The first measurement, 2026-12-26: four questions were asked back before a note was read. Nothing is at risk.
     @Test
     fun `a question that fits several notes reads each and answers, with nothing asked`() = runTest {
-        script(ASK, ANSWER)
+        script(ANSWER, ANSWER)
 
         val end = run(frameOf(FrameCount.ONE, listOf(home, work))).last()
         val loop = engine.generated.filter { it.isLoopCall() }
 
         assertEquals(
-            listOf(true, true, true),
+            listOf(true, false, true, true),
             listOf(
                 end is AgentStep.Finished,
+                engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() },
                 "fit each of: Home/Budget, Work/Budget. Read them all" in loop.first().first().text,
                 loop.any { call -> call.any { "you have not read Home/Budget, Work/Budget" in it.text } }
             )
