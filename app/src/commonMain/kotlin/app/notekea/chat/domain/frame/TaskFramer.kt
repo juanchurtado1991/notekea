@@ -260,11 +260,11 @@ class TaskFramer(
         val earlier = task.choiceIn(note.path)?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
         val before = earlier?.let { LinePlace.now(note.body, it) }
 
-        val others = before
-            ?.let { one ->
-                FrameEntries.othersOf(task.newest.own, one, note.entries, FrameWords::everyOf, today) { it.label }
-            }
-            .orEmpty()
+        val others = if (before == null) {
+            emptyList()
+        } else {
+            FrameEntries.othersOf(task.newest.own, before, note.entries, FrameWords::everyOf, today) { it.label }
+        }
 
         val told = if (earlier == null) "${reply.words} ${reply.which}" else task.newest.own
         val said = listOf(told) + task.newest.typedReplies
