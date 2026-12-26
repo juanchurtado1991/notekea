@@ -6,7 +6,6 @@ import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.RecallTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
@@ -30,14 +29,6 @@ internal object OfferedTools {
         if (state.mustEnd) next.ending() else next
 
     fun of(state: TurnState, isEnding: Boolean): ToolRegistry {
-        // Held back for a question it must ask: only that one.
-        val asking = state
-            .tools
-            .only(name = AskUserTool.NAME)
-            .takeIf { state.mustAsk }
-
-        if (asking != null) return asking
-
         // The web's work with no page to read starts by searching: its first call is offered the search alone, so
         // what to do first is not the model's to choose, as a small one may end with no search at all.
         val searching = state

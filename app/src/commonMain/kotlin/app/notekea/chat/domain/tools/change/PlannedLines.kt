@@ -3,25 +3,72 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.actions.TaskMatch
+import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FrameWords
+import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.writing.LineEdit
-import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
  * The [lines] of a note as the proposal's changes of single lines leave them, so a later change of one starts from
  * what an earlier one writes and none is lost.
  */
 internal class PlannedLines private constructor(
-    val lines: List<String>,
-    private val changes: List<PlannedStep>
+    private val written: List<String>,
+    val text: String,
+    private val changes: List<PlannedStep>,
+    private val path: RelativePath,
+    private val context: ToolContext
 ) {
-    /** The change that writes [line] as it is here; null when the note does. */
-    fun writerOf(line: String): PlannedStep? = changes.lastOrNull { step ->
-        step.kind == ActionKind.CHANGE_LINE && writtenBy(step).trim() == line.trim()
+    val lines: List<String> = text.lines()
+
+    private val sections = NoteEntries.sectionsOf(lines)
+    private val entries = lines.zip(sections) { line, section -> FrameEntry(line.trim(), section) }
+
+    // The entry the frame settled, where the proposal leaves it; null once its line is changed.
+    private val settled = context.frame?.settledEntryOf(path)?.let { entry ->
+        afterAll(entry)?.takeIf { it.line == entry.line }?.let { LinePlace.now(lines, it) ?: it }
+    }
+
+    /** The headings [place] is under when its line is in others too, so a change of it says where; else null. */
+    fun sectionOf(place: IndexedValue<String>): String? = sections[place.index].takeIf {
+        listOf(written, lines).any { LinePlace.timesIn(it, place.value) > 1 }
+    }
+
+    /** What [tool] is told when nothing says which of [places], where the same line is, it changes. */
+    fun untold(tool: String, places: List<IndexedValue<String>>): ToolResult {
+        val told = places.map { entries[it.index] }
+        val isAskable = told.distinct().size == told.size
+        if (isAskable) offer(told.map { it.line })
+
+        val next = if (isAskable) {
+            "Call $tool with the one the task means, its headings with it as written here. When the task does not " +
+                "say, ask_user with these as the options."
+        } else {
+            "Nothing tells them apart but their place: call ${ChangeTools.rewriteNote.name} with the one to change " +
+                "when the task says it, else ask_user."
+        }
+
+        return ToolResult(
+            "$tool: not added. The note writes it ${places.size} times:\n" +
+                "${told.joinToString("\n") { it.label }}\n$next",
+            isAsking = true
+        )
+    }
+
+    /** Keeps what each of [written], lines told to ask which, stands for. */
+    fun offer(written: List<String>) {
+        context.work.offered += entries.filter { it.line in written }.map { Chosen(path, it) }
+    }
+
+    /** The change that writes the line of [place] as it is here; null when the note does. */
+    fun writerOf(place: IndexedValue<String>): PlannedStep? = changes.lastOrNull { step ->
+        val isThere = step.section.let { it == null || it == sections[place.index] }
+        step.kind == ActionKind.CHANGE_LINE && isThere && writtenBy(step).trim() == place.value.trim()
     }
 
     /** The change after which no line reads as [said] any more, though the note has one that does. */
@@ -33,13 +80,66 @@ internal class PlannedLines private constructor(
 
     /** Whether the proposal marks the task [line] done. */
     fun isTicked(line: String): Boolean = LineEdit.boxOf(line) == DONE_BOX && changes.any { step ->
-        step.kind == ActionKind.COMPLETE_TASK &&
-            TaskMatch.of(listOf(taskOf(line)), step[ActionField.TEXT].orEmpty(), true) is TaskMatch.One
+        step.kind == ActionKind.COMPLETE_TASK && LinePlace.isSame(line, step[ActionField.TEXT].orEmpty())
+    }
+
+    /** The line [said] with its headings, as [untold] tells it; null when it is said without them. */
+    fun labelled(said: String): FrameEntry? =
+        copiedAs(said).singleOrNull()?.takeUnless { LinePlace.isSame(it.line, said) }
+
+    /**
+     * The entry the frame settled, not changed yet, unless another line is [said]; else the one said with its headings,
+     * [place]; else the one the frame means as the proposal leaves it, when it is the one said.
+     */
+    fun meantBy(said: List<String>, place: FrameEntry?): FrameEntry? {
+        if (settled != null && otherOf(settled, said) == null) return settled
+        val entry = context.frame?.entryOf(path)
+        if (place != null || entry == null) return place
+
+        val now = afterAll(entry) ?: entry
+        val named = said.flatMap { copiedAs(it) }.map { it.line }
+        val isGone = named.isEmpty() && said.any { LinePlace.isSame(it, entry.line) }
+        return now.takeIf { isGone || entry.line in named || now.line in named }
+    }
+
+    /**
+     * What [tool] is told when it has [said] another line of the note than the one the frame settled, not changed yet;
+     * null for one only miscopied, or one the newest message names too ("put the gym's price in the total").
+     */
+    fun otherSaid(tool: String, said: List<String>): ToolResult? {
+        val meant = settled ?: return null
+        val other = otherOf(meant, said) ?: return null
+        val (one, another) = if (meant.line == other.line) meant.label to other.label else meant.line to other.line
+        val own = FrameWords.everyOf(one)
+        val words = FrameWords.of(context.task.newest.own).filterNot { FrameWords.holds(own, it) }
+        if (words.any { FrameWords.holds(FrameWords.everyOf(another), it) }) return null
+
+        return ToolResult(
+            "$tool: not added. The task means \"$one\", not \"$another\": call $tool with the one it " +
+                "means, or leave it as it is."
+        )
+    }
+
+    // The line [said] in place of [meant]; null when that one is said, or none is.
+    private fun otherOf(meant: FrameEntry, said: List<String>): FrameEntry? =
+        said.flatMap { copiedAs(it) }.takeIf { meant !in it }?.firstOrNull()
+
+    private fun copiedAs(said: String): List<FrameEntry> = LinePlace.copied(entries, said) { it }
+
+    private fun afterAll(entry: FrameEntry): FrameEntry? = changes.fold<PlannedStep, FrameEntry?>(entry) { now, step ->
+        now?.let {
+            LinePlace.after(
+                it,
+                step.kind,
+                step[ActionField.LINE],
+                step[ActionField.TEXT],
+                step.section
+            )
+        }
     }
 
     companion object {
         private const val DONE_BOX = "x"
-        private const val OPEN_BOX = " "
         private val KINDS = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE, ActionKind.COMPLETE_TASK)
 
         fun of(body: String, path: RelativePath, context: ToolContext): PlannedLines {
@@ -47,41 +147,24 @@ internal class PlannedLines private constructor(
                 step.kind in KINDS && step[ActionField.NOTE]?.let(context::noteNamed) == path
             }
 
-            val text = changes.fold(body.lines().joinToString("\n")) { left, step -> after(step, left) ?: left }
-            return PlannedLines(text.lines(), changes)
-        }
-
-        /** [line] with its open task box ticked. */
-        fun ticked(line: String): String {
-            if (LineEdit.boxOf(line) != OPEN_BOX) return line
-            val state = LineMarks.of(line).boxStart + 1
-            return line.replaceRange(state, state + 1, MarkdownSyntax.TASK_DONE_STATES.first().toString())
+            val written = body.lines()
+            val text = changes.fold(written.joinToString("\n")) { left, step -> after(step, left) ?: left }
+            return PlannedLines(written, text, changes, path, context)
         }
 
         private fun after(step: PlannedStep, text: String): String? {
             val line = step[ActionField.LINE].orEmpty()
             val written = step[ActionField.TEXT].orEmpty()
+            val section = step.section
 
             return when (step.kind) {
-                ActionKind.CHANGE_LINE -> LineEdit.changed(text, line, written)
-                ActionKind.REMOVE_LINE -> LineEdit.removed(text, line)
-                else -> tickedIn(text, written)
+                ActionKind.CHANGE_LINE -> LineEdit.changed(text, line, written, section)
+                ActionKind.REMOVE_LINE -> LineEdit.removed(text, line, section)
+                else -> LineEdit.done(text, written, section)
             }
-        }
-
-        private fun tickedIn(text: String, task: String): String? {
-            val lines = text.lines()
-            val open = lines.withIndex().filter { (_, line) -> LineEdit.boxOf(line) == OPEN_BOX }
-            val found =
-                TaskMatch.of(open.map { (_, line) -> taskOf(line) }, task, true) as? TaskMatch.One ?: return null
-            val at = open.first { (_, line) -> LineEdit.textOf(line) == found.task.text }.index
-
-            return lines.mapIndexed { index, line -> if (index == at) ticked(line) else line }.joinToString("\n")
         }
 
         private fun writtenBy(step: PlannedStep): String =
             LineEdit.written(step[ActionField.LINE].orEmpty(), step[ActionField.TEXT].orEmpty())
-
-        private fun taskOf(line: String) = NoteTask(-1, -1, LineEdit.textOf(line), false)
     }
 }
