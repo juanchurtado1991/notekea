@@ -11,7 +11,6 @@ class TurnReads {
     private val blank = mutableListOf<RelativePath>()
     private val empty = mutableListOf<String>()
     private val topic = mutableSetOf<RelativePath>()
-    private val parts = mutableListOf<String>()
     private val outlined = mutableListOf<RelativePath>()
 
     val read: List<RelativePath> get() = held.distinct()
@@ -27,12 +26,8 @@ class TurnReads {
 
     val related: Set<RelativePath> get() = topic
 
-    /** What the reads gave of the [related] notes: a part of each, no proof of what the whole says. */
-    val givenInPart: List<String> get() = parts
-
-    fun relate(notes: Set<RelativePath>, given: String) {
+    fun relate(notes: Set<RelativePath>) {
         topic += notes
-        parts += given
     }
 
     fun add(note: RelativePath) {

@@ -265,7 +265,8 @@ internal class TurnEnd(
             text,
             state.turn.passages,
             state.turn.reads.read,
-            state.short.isNotEmpty() && !isLacked
+            state.short.isNotEmpty() && !isLacked,
+            state.turn.reads.related
         )
 
         val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)

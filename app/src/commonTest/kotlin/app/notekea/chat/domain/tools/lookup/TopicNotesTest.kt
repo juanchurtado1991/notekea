@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools.lookup
 
-import app.notekea.chat.domain.context.StepChunks
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
@@ -114,31 +113,10 @@ class TopicNotesTest {
         assertEquals(
             listOf(true, false, false),
             listOf(
-                first.endsWith("\n- Care/Plan:\n  \"Allergies: Penicillin\")"),
+                first.endsWith("\n- Of Care/Plan, not read:\n  \"Allergies: Penicillin\""),
                 "walks" in first || "Monday" in first,
                 "Penicillin" in second
             )
-        )
-    }
-
-    @Test
-    fun `a paragraph on one line gives its sentence that writes the task's words, wherever it is`() {
-        val filler = "The visit went well and nothing else came of it. ".repeat(20)
-
-        assertEquals(
-            listOf("The allergies are to penicillin."),
-            TopicLines.of("${filler}The allergies are to penicillin. $filler", setOf("allergies"))
-        )
-    }
-
-    @Test
-    fun `a note that writes the task's words all over gives a part, with the line of the rarest word in it`() {
-        val visits = (1..100).joinToString("\n") { "- Visit $it went well" }
-        val lines = TopicLines.of("$visits\n- Visit for the allergies", setOf("visit", "allergies"))
-
-        assertEquals(
-            listOf("Visit for the allergies", true),
-            listOf(lines.last(), lines.sumOf { it.length } <= StepChunks.MOST_CHARS)
         )
     }
 

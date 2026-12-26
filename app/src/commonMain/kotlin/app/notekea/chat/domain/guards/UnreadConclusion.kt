@@ -79,11 +79,7 @@ internal object UnreadConclusion {
     private fun readLinesOf(state: TurnState): List<String> = state
         .found
         .filter { it.isOf(ReadTool.NAME) }
-        .map { withoutParts(it.text, state.turn.reads.givenInPart) }
-        .flatMap { it.lines() }
-
-    private fun withoutParts(read: String, parts: List<String>): String =
-        parts.fold(read) { text, part -> text.replace(part, "") }
+        .flatMap { it.own.lines() }
 
     private const val MIN_NAME = 4
 }
