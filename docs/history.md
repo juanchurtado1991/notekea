@@ -354,7 +354,7 @@ are written and mended as main does.
 
 ### The rules of the chat 2026-12-23 to 2026-12-25
 
-`refactor/chat-rules-on-main`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
+`refactor/chat-rules-5`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
 `ChatRules` held back what the model did wrong and told it to try again. Each was looked at for a way to prevent its
 error before, and ten went that way, after the two that went with the question of which note. The table with each
 decision is in `docs/HANDOFF.md`.
@@ -365,9 +365,10 @@ note, and the country was read anywhere in the answers, not only in the one to i
 answered in words was asked again.
 
 Then the undecided rules were switched off one by one and measured, and none lowered the result. The three that
-protect no note went: an answer about several notes with some unread, a change only answered, and a needless question.
-Of a figure no tool gave, and of notes left out, only the half that corrected an answer went: what is written into a
-note, or changes several, is still looked at.
+protect no note went: an answer about several notes with some unread (kept for a question whose words fit several,
+which the chat reads in place of asking which), a change only answered, and a needless question. Of a figure no tool
+gave, and of notes left out, only the half that corrected an answer went: what is written into a note, or changes
+several, is still looked at.
 
 The last one held an answer until the notes on the topic of one read were read too. A note read now gives the lines of
 those notes that write the task's words. With them the pool gained 3 and 4 tasks on its two seeds, the same with the
