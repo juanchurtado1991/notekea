@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -33,6 +34,7 @@ import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.MarkdownAnnotator
 import com.mikepenz.markdown.model.MarkdownTypography
+import com.mikepenz.markdown.model.State
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownAnnotatorConfig
 import com.mikepenz.markdown.model.markdownExtendedSpans
@@ -128,10 +130,22 @@ private fun ThemedMarkdown(
 
     val images = remember(imagePainter) { NotekeaImageTransformer(imagePainter) }
 
+    // The text on screen stays until its change is read, in the background: an answer being written never blinks.
+    val markdownState = rememberMarkdownState(content, retainState = true, immediate = true)
+    val drawn by markdownState.state.collectAsState()
+
+    // Meanwhile it takes no clicks: the tasks and links it counts are not those of the new text.
+    val isRead by rememberUpdatedState((drawn as? State.Success)?.content == content)
+
+    val linkClicks = remember(linkEditing) {
+        linkEditing?.let { editing ->
+            LinkEditing(editing.isEditable) { index, count -> if (isRead) editing.onEdit(index, count) }
+        }
+    }
+
     Markdown(
         imageTransformer = images,
-        // The text on screen stays until its change is read, in the background: an answer being written never blinks.
-        markdownState = rememberMarkdownState(content, retainState = true, immediate = true),
+        markdownState = markdownState,
         colors = markdownColor(
             colors.onSurface,
             colors.surfaceVariant,
@@ -149,16 +163,16 @@ private fun ThemedMarkdown(
         extendedSpans = markdownExtendedSpans(
             remember(marks) { marks?.spans() }
         ),
-        components = remember(isDark, hasTaskClicks, linkEditing, isAsWritten) {
-            val taskClicks = { index: Int, count: Int ->
-                currentOnTaskClick?.invoke(index, count) ?: Unit
+        components = remember(isDark, hasTaskClicks, linkClicks, isAsWritten) {
+            val taskClicks: (Int, Int) -> Unit = { index, count ->
+                if (isRead) currentOnTaskClick?.invoke(index, count)
             }
 
             notekeaMarkdownComponents(
                 readingMarkdown,
                 isDark,
                 onTaskClick = taskClicks.takeIf { hasTaskClicks },
-                linkEditing = linkEditing,
+                linkEditing = linkClicks,
                 isAsWritten = isAsWritten
             )
         }
