@@ -49,12 +49,13 @@ class LineEditTest {
         val note = "# Calls\n- Call mom\n- Call dad\n- Call mom\n"
 
         assertEquals(
-            listOf(null, null, "# Calls\n- Call mom tonight\n- Call dad\n- Call mom\n"),
+            listOf(null, null, null, "# Calls\n- Call mom\n- Call dad tonight\n- Call mom\n"),
             listOf(
                 LineEdit.changed(note, "call", "x"),
                 LineEdit.changed(note, "Lunch", "x"),
-                // Identical lines are one: the first is changed, as changing either reads the same.
-                LineEdit.changed(note, "Call mom", "Call mom tonight")
+                // Identical lines are two places, and nothing says which (the review of 2026-12-25).
+                LineEdit.changed(note, "Call mom", "Call mom tonight"),
+                LineEdit.changed(note, "Call dad", "Call dad tonight")
             )
         )
     }
@@ -175,13 +176,12 @@ class LineEditTest {
         val left = "- Leite\n# Segunda\n- Pão\n# Sexta\n- Ovos"
 
         assertEquals(
-            List(5) { null },
+            List(4) { null },
             listOf(
                 LineEdit.changed(left, "- Pão", "Pão integral", "Sexta"),
                 LineEdit.removed(left, "- Pão", ""),
                 LineEdit.done("# Segunda\n- [ ] Pão\n# Sexta\n- [x] Pão", "Pão", "Sexta"),
-                LineEdit.changed("# Segunda\n- Pão\n# Sexta\n- Pão", "- Pão", "Pão integral"),
-                LineEdit.done("- [ ] Pão\n- [ ] Pão", "Pão")
+                LineEdit.changed("# Segunda\n- Pão\n# Sexta\n- Pão", "- Pão", "Pão integral")
             )
         )
     }

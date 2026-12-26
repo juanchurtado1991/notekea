@@ -120,7 +120,7 @@ class ImpossibleChangeTest {
                 listOf(
                     "- [ ] Pay rent (Lunes)\n- [ ] Pay rent (Viernes)" in told,
                     one.work.changes.size,
-                    all.work.changes.map { it[ActionField.SECTION] }
+                    all.work.changes.map { it.section }
                 )
             )
         }

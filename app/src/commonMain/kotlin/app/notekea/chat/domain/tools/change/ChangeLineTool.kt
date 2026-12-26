@@ -219,7 +219,7 @@ class ChangeLineTool(
         val line = writer?.get(ActionField.LINE) ?: found.value.trim()
         val written = text?.let { mapOf(ActionField.TEXT.written to it) }.orEmpty()
         val resolved = call.copy(arguments = call.arguments + (ActionField.LINE.written to line) + written)
-        val section = if (writer == null) planned.sectionOf(found) else writer[ActionField.SECTION]
+        val section = if (writer == null) planned.sectionOf(found) else writer.section
         return tool.run(resolved, context, writer, section)
     }
 
