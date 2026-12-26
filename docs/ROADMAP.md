@@ -479,10 +479,12 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       candidates the app finds, and the app holds the turn to it. It replaces the word-list checks. **Revised
       2026-12-25** (`refactor/chat-asks-reviewed`), as the developer asked that in doubt the chat asks and never assumes:
       the code asks which of the notes or lines the words fit, with a button for each, once. The choice is kept with
-      its note and its line, and goes on in the messages that go on with it, through its changes and a restart. One
-      that fits only in part is the model's to pick, or none. A line the note writes in several places is changed only
+      its note and its line, and goes on in the messages that go on with it, through its changes and a restart. A note
+      that fits only in part is the model's to pick, or none. A changed line is asked about, with those like it, only
+      when the request writes no words that tell it from them, and a question reads the notes that fit instead of asking
+      (2026-12-26, after the first measurement lost to main). A line the note writes in several places is changed only
       where it is said to be, and the card names its heading. After a choice, only the newest message may name another
-      thing, and a turn whose changes touch none of the lines left open asks nothing. Two lines that
+      thing. Two lines that
       differ only in their dates are two, and an answer is a line only when it is one of those offered. Do it acts on the card's own
       line, or says it is gone. To mark a task done, only those still to do are asked about (2026-12-26).
    2. **Figures worked out by the app** (`docs/agent-loop.md`, "Figures and topics"):

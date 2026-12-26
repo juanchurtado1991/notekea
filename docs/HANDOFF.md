@@ -145,17 +145,25 @@ What to know to go on:
 
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
-- Short words count as any other, with no list of those that say nothing: "the gym" may be asked with a line that
-  writes "the". So is an article no line writes: "the yesterday's checkup" costs a call of the model to pick the one
-  line it fits. To tell them apart by the vault, a word's share of its lines would have to be measured.
+- Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
+  its thing is told by, is written by it and no other line writes all of those too. The model is no longer asked which
+  line. The first measurement (12B, seed 10, `c973efce9`: 371 of 439 against main's 391) lost by asking with one line
+  named, by asking on a mere question, and by taking a line that shares only "la". **It is to be measured again.**
+- What that rule does not know. A long word that says nothing ("para", "with") still counts among the words for the
+  thing; in the rest of the request it counts only when no other note shown writes it, so in a vault of one or two
+  notes it may settle a line. A new value that is a word of a line ("to 10:00", beside the visit at 10:00) names that
+  line. The rarest short word of the thing is the one that counts, so in a very small vault "the gym" may be asked.
+  Nothing better was found without a word list or a share of lines chosen by eye.
+- A question that fits several notes reads them, twelve at most, and is not told when there are more.
+- The question says "Which one do you mean?", not the thing it is about.
 - Changes already added when the turn asks which line are not on a card: the whole request is worked on again with the
   answer. To keep them, the question would have to carry the plan, and the turn start from it.
 - A line written twice under the same heading has no name to be offered by: no change of it alone is made, and the model
   is told to write the note again or to ask. To choose one, the question would have to show the lines around it.
-- A message that goes on ("and Berta's to the 30th") and writes a word of another line costs a call of the model, which
-  says whether it is that line or the one chosen before; when it says neither, the lines are asked about. So it is
-  between notes, when a note was chosen and not a line of it. The words of the earlier message are not looked at again:
-  the line or the name they were of has changed since.
+- A message that goes on ("and Berta's to the 30th") and writes a word of another line leaves both open, and is asked
+  about only when the change is to one the request does not tell from the other. Between notes, when a note was chosen
+  and not a line of it, it costs a call of the model. The words of the earlier message are not looked at again: the
+  line or the name they were of has changed since.
 - A step with no heading was of the only line that read so. A task copied by hand after its card was shown is not
   ticked by Do it, which says so; one copied under the same heading as one the step names there is: the first is.
 - A call that names another line than the one chosen is refused, unless the newest message names that line too: what an
@@ -176,8 +184,7 @@ What to know to go on:
 - A task settled with a date, beside a done one of the same words and no date: a call that leaves the date out names the
   done one, and is refused once with the right line said. It may cost a step, and changes nothing wrong.
 - A card shown before this change, of a task with a date it does not write, is not done: it is to be asked again.
-- In a line's note a short word of the newest message ("la", "the") may still cost a call of the model, as "gas" and
-  "gym" name lines. Between notes one counts only as a folder's ("lab"), or as the whole name ("tv").
+- Between notes a short word of the newest message counts only as a folder's ("lab"), or as the whole name ("tv").
 - A note picked for some of the words, beside those the chat is on, is a guess, and asked about with its namesakes.
 - When a question of the model's own offers two lines of the note for something else ("To what?": "- Milk", "- Bread"),
   the one clicked is still taken for the line meant: nothing says what the question was of.
