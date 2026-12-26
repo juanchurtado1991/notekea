@@ -167,8 +167,12 @@ What to know to go on:
   only hold some of a line's (`TaskMatch.closest`), never used for a line already meant. A copy is not part of what a line is: two under one heading have no
   words to be told by, and a step keeps no place, as the note may change before Do it.
 - A task done already is what its words mean, so none that only holds them is ticked in its place. One still to do that
-  reads the same but for its date is, when the call tells no date and the done one is not the one meant. Do it ticks
-  neither once the one its card shows is done.
+  reads the same but for its date is, when the call tells no date and the done one is not the one meant. Do it acts
+  on the card's own line, its date and its box with it, whatever its marks and Markdown: once it is gone, done or
+  reworded, a task or a line that only holds its words is another, nothing is changed and the card says so.
+- A task settled with a date, beside a done one of the same words and no date: a call that leaves the date out names the
+  done one, and is refused once with the right line said. It may cost a step, and changes nothing wrong.
+- A card shown before this change, of a task with a date it does not write, is not done: it is to be asked again.
 - In a line's note a short word of the newest message ("la", "the") may still cost a call of the model, as "gas" and
   "gym" name lines. Between notes one counts only as a folder's ("lab"), or as the whole name ("tv").
 - A note picked for some of the words, beside those the chat is on, is a guess, and asked about with its namesakes.

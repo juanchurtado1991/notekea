@@ -1,6 +1,7 @@
 package app.notekea.shell.data.chat
 
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
@@ -28,6 +29,10 @@ internal object CurrentTasks {
 
         return collector.tasks
     }
+
+    /** The tasks of [text] that are the one [step] names, done or not: never another that holds its words. */
+    fun writtenAs(step: ActionStep, text: String): List<NoteTask> =
+        TaskMatch.writtenAs(meantBy(step, text), step.text.orEmpty()) { TaskMatch.textOf(it) }
 
     /** The tasks of [text] that [step] may mean: those where its line may be ([LinePlace]). */
     fun meantBy(step: ActionStep, text: String): List<NoteTask> {

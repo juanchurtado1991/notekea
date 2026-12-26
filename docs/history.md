@@ -319,7 +319,8 @@ only the offer is cut. "Sort my shopping list" was looked for among the open not
 A fifth one found what that one reading had broken, as it served both the person's answers and the model's copies:
 "Milk", told to "To what?", became the line to change. A choice, a copy and loose words are now read apart. A budget the
 model picked of two was held as the one meant, a note in the folder "lab" was not asked about, and a task done hid
-another still to do, told apart by its date.
+another still to do, told apart by its date. And with the card's line gone, Do it ticked or changed one that held its
+words; a task's date, which the index keeps apart, was lost on the card, so of two only a date apart the first was ticked.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by

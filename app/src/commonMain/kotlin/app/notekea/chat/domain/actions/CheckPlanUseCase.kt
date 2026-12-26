@@ -53,7 +53,7 @@ class CheckPlanUseCase {
             step.text.orEmpty()
         )
 
-        return (match as? TaskMatch.One)?.let { step.copy(text = it.task.text.trim()) } ?: step
+        return (match as? TaskMatch.One)?.let { step.copy(text = TaskMatch.textOf(it.task)) } ?: step
     }
 
     private fun check(step: PlannedStep, vault: VaultNames): Outcome<ActionStep, ActionProblem> {
