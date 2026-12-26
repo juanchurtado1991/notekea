@@ -4,6 +4,7 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -565,17 +566,43 @@ class TaskFramerTest {
             val home = candidate("Home/Shopping list.md", listOf("- bread"))
             val cabin = candidate("Cabin/Shopping list.md", listOf("- milk"))
             val replies = mapOf(
-                FramePrompts.COUNT to """{"count":"one","words":"the shopping list","thing":"new"}""",
+                FramePrompts.COUNT to """{"count":"one","words":"the shopping list","thing":"item"}""",
                 FramePrompts.PICK to """{"pick":"N2"}"""
             )
 
             val frames = listOf(home.copy(isTalkedAbout = true), home).map {
-                frameOf("add milk to the shopping list", listOf(it, cabin), replies)
+                frameOf("take milk off the shopping list", listOf(it, cabin), replies)
             }
 
             assertEquals(
                 listOf(home.path to FrameReason.TALKED, cabin.path to FrameReason.PICK),
                 frames.map { it?.meant to it?.reason }
+            )
+        }
+
+    // The measurement of 2026-12-26: a task went to the one list whose lines wrote a word of it, unasked.
+    @Test
+    fun `what is to be added names no note by what its lines write, and what changes a line does, in any language`() =
+        runTest {
+            val lists = listOf(
+                candidate("Casa/Lista.md", listOf("- comprare il latte", "- chiamare Lucia")),
+                candidate("Lavoro/Lista.md", listOf("- chiedere a Marco la chiave", "- stampare i fogli"))
+            )
+
+            val framed = listOf(
+                "aggiungi alla lista: chiedere a Marco il preventivo" to "new",
+                "metti nella lista che Marco ha già la chiave" to "note",
+                "nella lista, chiedere a Marco la chiave è fatto" to "item"
+            ).map { (said, thing) ->
+                val count = """{"count":"one","words":"lista","thing":"$thing"}"""
+                val replies = mapOf(FramePrompts.COUNT to count, FramePrompts.PICK to """{"pick":"N2"}""")
+                frameOf(said, lists, replies)
+            }
+
+            val both = lists.map { it.path }
+            assertEquals(
+                listOf(null to both, null to both, lists[1].path to emptyList<RelativePath>()),
+                framed.map { it?.meant to it?.openNotes }
             )
         }
 
