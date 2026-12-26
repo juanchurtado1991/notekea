@@ -584,7 +584,7 @@ class ChangeLineToolTest {
         store.texts[day] = dated
         val context = contextOf()
 
-        val told = said(context, "Water", "")
+        val told = said(context, "Water", "Water at 9")
         said(context, told.lines().first { "2027" in it }, "")
 
         assertEquals(listOf<Pair<String?, String?>>("Home" to "- [ ] Water 📅 2027-01-02"), context.placed())
