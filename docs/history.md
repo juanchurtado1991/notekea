@@ -397,6 +397,13 @@ On 2026-12-26 it was put on the pull requests that settle which note and which l
 fewer rules. The line is theirs to tell (`AskedLine`), so the choice of the nearest entries written here went. The words
 for a note and the endings, which that code still listed, went for good, with one way to say that two words are alike.
 
+An independent review of the result, the same day, found that a word only alike still settled things. Luis's phone, a
+line of Contacts, was held back for the note on Luisa, and "Rechnung Strom" was taken for "die Rechnung" with Rechnungen
+2026 beside it. A note named beside another of its name could not be read. A question about the open note was answered
+from the notes that write "note". No question could be asked when no note was found. And the memory settled a note on the
+model's word alone. The person is asked in more cases since: also for "Bertas", which nothing tells from "Luis" for
+Luisa.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the

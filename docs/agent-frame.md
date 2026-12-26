@@ -14,7 +14,9 @@ a name with one of these; the code looks at every note the task names, past thos
 the person wrote is read for names (`TurnTask.own`), never what the app asked. Each comes with its entries: list items,
 tasks and table rows, with the heading they are under. No word list says what a task means, nor which endings a
 language has: a word finds another it starts, or that starts it, two letters longer at most ("cita", "citas"). As that
-finds "Luisa" for "Luis" too, a word only alike opens a choice, and the code alone never settles one by it. A note the
+finds "Luisa" for "Luis" too, a word only alike opens a choice, and the code alone never settles one by it. A note or a
+line that writes the word itself does not end that choice for one that inflects it ("Rechnung Strom" and "Rechnungen
+2026" for "die Rechnung"), unless another word tells it. A note the
 memory names is shown also when the task says that name with other small words ("my garden budget").
 
 ## 2. How many things (`FrameQuestions.countOf`)
@@ -42,7 +44,7 @@ folder write all of them ("focus time vs meetings" is not the template Meeting),
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
    nothing else to tell its thing apart ("the other budget" is not the one open);
 5. the model says the task says a name of the memory with other small words, asked when nothing else tells its thing
-   apart (`FramePrompts.NAMED`).
+   apart (`FramePrompts.NAMED`), and only of the names one of whose words the task writes itself.
 
 A word of the rest of the request that names one ("add the work laptop to the budget") is a hint: the model is asked,
 and the note is meant only when it picks it too, as a guess.
@@ -56,9 +58,10 @@ tells the kinds apart there, a note whose name writes another's whole name and m
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
 among the notes the chat is on, when the task names none, with those whose names write some of its words
 (`FrameGroups.writingAnyOf`). A request that only points at its note is given no set and no such names, or "that note"
-would be Related notes. That pick is marked as a guess (`TaskFrame.isGuessed`), and no turn is held to it, unless the
+would be Related notes; so with a question that points at the open note. That pick is marked as a guess (`TaskFrame.isGuessed`), and no turn is held to it, unless the
 words for the thing fit that note alone, in another form or among others ("my recipe note" for Recipes,
-`FrameGroups.aloneOf`). A note picked that has namesakes, or that a name in the task ties
+`FrameGroups.aloneOf`) and hold no word with a capital, which may be a name: "Luis's phone" may be a line of Contacts,
+not the note on Luisa. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same rules.
 
 ## 4. Which entry (`AskedLine`)
@@ -77,9 +80,10 @@ thing ("the december session") tells apart by the entries' dates, never the day 
 other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
 does not read ("last week") tells none apart, and is asked.
 
-A line writes a word alike ("Bertas" for Berta's) only when none writes the word itself: that tells the line the model
-takes. The frame settles an entry only when it alone writes every word said for the thing, one of them as it is
-(`AskedLine.isWhole`). Else those
+A line is told by the words it writes as they are, and is a rival by those it writes alike too. One that writes only
+alike a word the request has with a capital, which may be a name, is in doubt with every other: "Luisa" for "Luis", and
+so "Berta" for "Bertas", as no list of endings tells the two apart. The frame settles an entry only when it alone writes
+every word said for the thing, one of them as it is, and is in no such doubt (`AskedLine.isWhole`). Else those
 that write most of them are open, or every one. The model is never asked which: it is told the open line the request
 names, if one alone (`AskedLine.named`), without being held to it, and what it changes is looked at by the rule when the
 turn ends (§5). The same line under two headings is two entries, each offered with its headings. Twelve are
@@ -130,7 +134,7 @@ opened again. For notes, the task's words are offered to the memory with the not
 
 | Frame | What the loop does |
 |---|---|
-| One, settled | Work that only answers is not offered `ask_user` (`OfferedTools`), unless the note is the model's own pick. A change to another note it was shown (not one a new note is written from) is held once, and an answer from one while the note meant is unread has the loop read that note (`MustRead.concludedOf`), unless the note is the model's own pick (`FrameChoice`). The other notes of its name are neither shown nor read by the tools that look (`TaskFrame.namesakes`); the tools that change see the whole vault. A second new note is held once (`NewNoteCheck`) |
+| One, settled | Work that only answers is not offered `ask_user` (`OfferedTools`), unless the note is the model's own pick or none was found. A change to another note it was shown (not one a new note is written from) is held once, and an answer from one while the note meant is unread has the loop read that note (`MustRead.concludedOf`), unless the note is the model's own pick (`FrameChoice`). The other notes of its name are neither shown nor read by the tools that look, but for one the task names too (`TaskFrame.namesakes`); the tools that change see the whole vault. A second new note is held once (`NewNoteCheck`) |
 | Several | A shared name is read as each of them (`SharedNames`). When they are the notes a question's words fit, an answer with one of them unread is held once (`MustRead.fittingOf`) |
 | Every | Never asked which. Before a change to them is proposed, the notes the model chose, and those beside them, are each read and looked at against the condition (`ConditionMembers`) |
 | None | A second new note is held once (`NewNoteCheck`) |

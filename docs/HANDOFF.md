@@ -142,9 +142,9 @@ nor of lines; a topic of the guide is found by its title alone. New short questi
 each query, the names of a conclusion, which name of the memory a request says, and whether a value nothing writes is
 left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request may only say how to write the note
 ("include the prices"), and nothing tells them from its text, so with sources that say nothing the card shows those
-lines; with "la receta de lasaña" said and Compras/Lasaña open, the open one is meant; with "Luis" said and no line but
-Luisa's alike, a change the model makes to hers is not asked about, as no list of endings tells her from "Bertas" for
-Berta, and the card shows it; a figure or a name corrected by
+lines; with "la receta de lasaña" said and Compras/Lasaña open, the open one is meant; a name in another form ("Bertas"
+for Berta) is asked about when the note has other lines, as no list of endings tells it from "Luis" for Luisa, and in a
+note of one line it is not asked, as there is nothing to choose, and the card shows it; a figure or a name corrected by
 a second append leaves both texts on the card. Compiled and tested by CI alone, where only the recorded frames fail
 (`FrameSnapshotTest`), which are to be made again, and **its measurement against main is pending**, with that of the
 checks marked "to be measured", each switched off. The smoke test by hand is not run.
@@ -177,7 +177,7 @@ checks marked "to be measured", each switched off. The smoke test by hand is not
 | Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
 | Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |
 | Words for "a note" and "this note" | Gone | The model says when a request only points at its note, and the open note has one name in a call |
-| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), a line told when the model takes it (`AskedLine`) |
+| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), and never by a word that may be a name; a line that writes such a word only alike is asked about (`AskedLine`) |
 | Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
 | Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
@@ -196,7 +196,7 @@ note now rests on it (below). It was first written over days, language and citat
 left out (below): here all three are main's, and no rule that went needed them. What to know to go on: `OfferedTools`
 offers one end at a time and none before the web asked for is searched; `MustRead.ahead` reads the first page and the
 note meant; `Asked.owed` is what the messages ask and is neither made nor on the card that waits; the country of a
-shop is asked by the code, once (`TurnEnd.countryAskedOf`). A new check must say why its error cannot be prevented
+shop is asked by the code, and again only when the answer names none (`TurnEnd.countryAskedOf`). A new check must say why its error cannot be prevented
 before, and bring its measurement (`GUIDELINES.md` §16).
 
 **How the rules were measured:** each undecided one switched off alone, with no time limit, on the pool's two seeds
