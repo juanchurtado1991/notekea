@@ -17,6 +17,7 @@ import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.PageReader
 import app.notekea.chat.domain.writing.WebPageClipper
+import app.notekea.chat.presentation.ResourceReplyLines
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.llm.domain.LlmEngine
@@ -72,7 +73,8 @@ internal object LoopEval {
             SqliteStepMemory().takeIf {
                 System.getProperty("notekea.stepmemory") != "off"
             },
-            frames = framesOf(engine, passageSearch, vaultGuide, trace)
+            frames = framesOf(engine, passageSearch, vaultGuide, trace),
+            replyLines = ResourceReplyLines()
         )
     }
 

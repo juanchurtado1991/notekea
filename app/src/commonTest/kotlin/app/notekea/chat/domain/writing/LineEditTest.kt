@@ -49,12 +49,13 @@ class LineEditTest {
         val note = "# Calls\n- Call mom\n- Call dad\n- Call mom\n"
 
         assertEquals(
-            listOf(null, null, "# Calls\n- Call mom tonight\n- Call dad\n- Call mom\n"),
+            listOf(null, null, null, "# Calls\n- Call mom\n- Call dad tonight\n- Call mom\n"),
             listOf(
                 LineEdit.changed(note, "call", "x"),
                 LineEdit.changed(note, "Lunch", "x"),
-                // Identical lines are one: the first is changed, as changing either reads the same.
-                LineEdit.changed(note, "Call mom", "Call mom tonight")
+                // Identical lines are two places, and nothing says which (the review of 2026-12-25).
+                LineEdit.changed(note, "Call mom", "Call mom tonight"),
+                LineEdit.changed(note, "Call dad", "Call dad tonight")
             )
         )
     }
@@ -152,6 +153,69 @@ class LineEditTest {
         assertEquals(
             listOf("# A\n- Milk chocolate", null, null),
             texts.map { LineEdit.removed(it, "- Milk") }
+        )
+    }
+
+    @Test
+    fun `the same line under two headings is changed and taken out under the one chosen`() {
+        val text = "# A\n- Milk\n## B\n- Milk"
+
+        assertEquals(
+            listOf("# A\n- Milk\n## B\n- Oat milk", "# A\n- Milk\n## B", "# A\n## B\n- Milk"),
+            listOf(
+                LineEdit.changed(text, "- Milk", "Oat milk", "A › B"),
+                LineEdit.removed(text, "- Milk", "A › B"),
+                LineEdit.removed(text, "- Milk", "A")
+            )
+        )
+    }
+
+    // The review of 2026-12-25: with one copy left, the heading was ignored and the other day's line changed.
+    @Test
+    fun `a line gone from under its heading is not changed under another, nor one of two that nothing tells apart`() {
+        val left = "- Leite\n# Segunda\n- Pão\n# Sexta\n- Ovos"
+
+        assertEquals(
+            List(4) { null },
+            listOf(
+                LineEdit.changed(left, "- Pão", "Pão integral", "Sexta"),
+                LineEdit.removed(left, "- Pão", ""),
+                LineEdit.done("# Segunda\n- [ ] Pão\n# Sexta\n- [x] Pão", "Pão", "Sexta"),
+                LineEdit.changed("# Segunda\n- Pão\n# Sexta\n- Pão", "- Pão", "Pão integral")
+            )
+        )
+    }
+
+    @Test
+    fun `a task is ticked once it is told which, and one in a block of code is none`() {
+        val twice = "# Casa\n- [ ] Pão\n- [ ] Pão"
+
+        assertEquals(
+            listOf(null, "# Casa\n- [x] Pão\n- [ ] Pão", "```\n- [ ] Pão\n```\n- [x] Pão", null),
+            listOf(
+                LineEdit.done(twice, "Pão"),
+                LineEdit.done(twice, "Pão", "Casa"),
+                LineEdit.done("```\n- [ ] Pão\n```\n- [ ] Pão", "Pão"),
+                LineEdit.done("```\n- [ ] Pão\n```", "Pão")
+            )
+        )
+    }
+
+    @Test
+    fun `a task ticked since is not another that holds its words`() {
+        assertEquals(null, LineEdit.done("- [x] Pão\n- [ ] Pão de queijo", "Pão"))
+        assertEquals(null, LineEdit.done("- [x] Pão\n- [ ] Pão 📅 2026-12-28", "Pão"))
+    }
+
+    @Test
+    fun `above the first heading is a place, and a heading renamed leaves the line written once`() {
+        assertEquals(
+            listOf("# A\n- Milk", "# Shops\n- Oat milk", null),
+            listOf(
+                LineEdit.removed("- Milk\n# A\n- Milk", "- Milk", ""),
+                LineEdit.changed("# Shops\n- Milk", "- Milk", "Oat milk", "Shop"),
+                LineEdit.changed("# Shops\n- Milk\n# B\n- Milk", "- Milk", "Oat milk", "Shop")
+            )
         )
     }
 

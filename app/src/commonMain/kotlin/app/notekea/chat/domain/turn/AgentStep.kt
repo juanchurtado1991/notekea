@@ -63,11 +63,15 @@ sealed interface AgentStep {
         val webTopic: String? = null
     ) : AgentStep
 
-    /** A question to the person in place of a guess, with the [options] to choose from as buttons. */
+    /**
+     * A question to the person in place of a guess, with the [options] to choose from as buttons, and what each that is
+     * a note or a line of one stands for ([choices]).
+     */
     data class Asked(
         val question: String,
         val options: List<String>,
-        val remembering: Remembering? = null
+        val remembering: Remembering? = null,
+        val choices: Map<String, Chosen> = emptyMap()
     ) : AgentStep
 
     /**
