@@ -491,4 +491,21 @@ class TaskFramerTest {
 
         assertEquals(shopping.path, frame?.meant)
     }
+
+    @Test
+    fun `a short word of the newest message names no other note than the one chosen`() = runTest {
+        val budget = candidate("Casa/Presupuesto.md")
+        val list = candidate("Casa/Lista de la compra.md")
+
+        val frame = frameOf(
+            TurnTask("añade el pan al presupuesto").chose(budget).goingOn("y añade la leche"),
+            listOf(budget, candidate("Trabajo/Presupuesto.md"), list),
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"el presupuesto","thing":"new"}""",
+                FramePrompts.PICK to """{"pick":"none"}"""
+            )
+        )
+
+        assertEquals(budget.path, frame?.meant)
+    }
 }

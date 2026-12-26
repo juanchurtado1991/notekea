@@ -325,18 +325,6 @@ class WhichOneTest {
     }
 
     @Test
-    fun `a short word of the newest message names no other note`() = runTest {
-        val budget = RelativePath("Casa/Presupuesto.md")
-        val asked = TurnTask("añade el pan al presupuesto")
-        val task = asked.answered("Which one?", "Casa/Presupuesto", chosen = Chosen(budget))
-        val notes = notesOf(listOf(budget.value, "Trabajo/Presupuesto.md", "Casa/Lista de la compra.md"))
-
-        val frame = frameOf(task.goingOn("y añade la leche"), notes, "el presupuesto", "new")
-
-        assertEquals(budget, frame?.meant)
-    }
-
-    @Test
     fun `a day said finds its note past those the model is shown`() = runTest {
         val days = (1..22).map { "Meetings/2026-12-${it.toString().padStart(2, '0')} Meeting.md" }
         val task = TurnTask("tag yesterday's meeting as done")
