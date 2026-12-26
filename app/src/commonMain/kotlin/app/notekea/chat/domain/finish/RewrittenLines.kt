@@ -4,10 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlanPaths
-import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.writing.LineEdit
-import app.notekea.core.domain.markdown.MarkdownCode
-import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
  * A line or a task a change means must still be in its note when the same proposal writes that note again, as the
@@ -40,17 +37,15 @@ internal object RewrittenLines {
     }
 
     // Found as Do it finds it; a change of no line of the note is in any text.
-    private fun isFound(change: ActionStep, text: String): Boolean = when (change.kind) {
-        ActionKind.CHANGE_LINE -> LineEdit.changed(text, change.line.orEmpty(), change.text.orEmpty()) != null
-        ActionKind.REMOVE_LINE -> LineEdit.removed(text, change.line.orEmpty(), change.section) != null
-        ActionKind.COMPLETE_TASK -> TaskMatch.of(tasksIn(text), change.text.orEmpty(), true) is TaskMatch.One
-        else -> true
+    private fun isFound(change: ActionStep, text: String): Boolean {
+        val line = change.line.orEmpty()
+        val written = change.text.orEmpty()
+
+        return when (change.kind) {
+            ActionKind.CHANGE_LINE -> LineEdit.changed(text, line, written, change.section) != null
+            ActionKind.REMOVE_LINE -> LineEdit.removed(text, line, change.section) != null
+            ActionKind.COMPLETE_TASK -> LineEdit.done(text, written, change.section) != null
+            else -> true
+        }
     }
-
-    private fun tasksIn(text: String): List<NoteTask> = MarkdownCode
-        .linesOutsideFences(text)
-        .filter { LineEdit.boxOf(it) == OPEN_BOX }
-        .map { NoteTask(-1, -1, LineEdit.textOf(it), false) }
-
-    private const val OPEN_BOX = " "
 }
