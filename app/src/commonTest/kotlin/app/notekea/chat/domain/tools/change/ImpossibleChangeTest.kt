@@ -1,5 +1,10 @@
 package app.notekea.chat.domain.tools.change
 
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
@@ -31,13 +36,15 @@ class ImpossibleChangeTest {
         task: String,
         lastNotes: List<String> = emptyList(),
         asked: Set<AskedChange> = emptySet(),
-        template: String = ""
+        template: String = "",
+        frame: TaskFrame? = null
     ) = ToolContext(
         VAULT,
         listOf(home) + OTHERS.map { entry(it) },
         TurnTask(task),
         null,
         lastNotes = lastNotes,
+        frame = frame,
         // Every word of a task these tests give may name its place.
         reading = Asked("", asked, place = task),
         words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
@@ -69,6 +76,24 @@ class ImpossibleChangeTest {
             )
         )
     }
+
+    // Chosen between "Call mom" and "Call dentist": the call may still name the other.
+    @Test
+    fun `the task the person chose is the one ticked, whatever the call names, and the next call ticks its own`() =
+        runTest {
+            val chosen = FrameTarget(home.file.path, entriesOf("- [ ] Call mom"))
+
+            val frame = TaskFrame(listOf(chosen), FrameCount.ONE, listOf(home.file.path))
+            val context = contextOf("mark call as done", frame = frame)
+
+            replyOf(ChangeTools.completeTask, context, task("Call dentist"))
+            replyOf(ChangeTools.completeTask, context, task("Pay rent"))
+
+            assertEquals(
+                listOf("Call mom", "Pay rent"),
+                context.work.changes.map { it[ActionField.TEXT] }
+            )
+        }
 
     @Test
     fun `a new note of the name of the last answer's note is refused, by the tool called`() = runTest {

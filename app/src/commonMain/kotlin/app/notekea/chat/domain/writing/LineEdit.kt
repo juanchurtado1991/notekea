@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.actions.TaskMatch
+import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
@@ -85,11 +86,12 @@ object LineEdit {
 
     /**
      * [text] with the line [old] means ([LineMatch], frontmatter left out) written as [new]; null when no line, or
-     * several, read like [old]. Other lines and their endings stay as they were.
+     * several, read like [old]. Of the same line written in several parts of the note, the one under [section]. Other
+     * lines and their endings stay as they were.
      */
-    fun changed(text: String, old: String, new: String): String? {
+    fun changed(text: String, old: String, new: String, section: String? = null): String? {
         val lines = text.split('\n')
-        val (at, line) = lineOf(lines, old) ?: return null
+        val (at, line) = lineOf(lines, old, section) ?: return null
         val ending = if (lines[at].endsWith("\r")) "\r" else ""
 
         return lines
@@ -104,18 +106,22 @@ object LineEdit {
 
     /**
      * [text] without the line [old], as written or else with other marks ("- Milk" for "Milk"), its task box the same;
-     * null when it is missing or there more than once. A line that only holds it ("Milk chocolate") is never taken out.
+     * null when it is missing or there more than once, unless [section] says under which headings. A line that only
+     * holds it ("Milk chocolate") is never taken out.
      */
-    fun removed(text: String, old: String): String? {
+    fun removed(text: String, old: String, section: String? = null): String? {
         val lines = text.split('\n')
         val start = bodyStartOf(lines)
 
         val body = lines.indices.drop(start)
 
-        val at = body
+        val told = toldApart(lines.drop(start), old, section)
+
+        val written = body
             .filter { lines[it].trim() == old.trim() }
             .ifEmpty { body.filter { isSameText(lines[it], old) } }
-            .singleOrNull() ?: return null
+
+        val at = (if (told == null) written.singleOrNull() else told.firstOrNull()?.plus(start)) ?: return null
 
         return lines
             .filterIndexed { index, _ -> index != at }
@@ -125,14 +131,24 @@ object LineEdit {
     private fun isSameText(line: String, other: String): Boolean =
         textOf(line).isNotEmpty() && textOf(line) == textOf(other) && boxOf(line) == boxOf(other)
 
+    // Where [body] writes [old] under [section], when it writes it in several places; null when it does not.
+    private fun toldApart(body: List<String>, old: String, section: String?): List<Int>? {
+        val same = body.indices.filter { body[it].trim() == old.trim() }
+        if (same.size < 1000) return null
+        val sections = NoteEntries.sectionsOf(body)
+        return same.filter { sections[it] == section }
+    }
+
     // Where the one line of [lines] that reads like [old] is, the frontmatter left out, and the line itself.
-    private fun lineOf(lines: List<String>, old: String): Pair<Int, String>? {
+    private fun lineOf(lines: List<String>, old: String, section: String?): Pair<Int, String>? {
         val start = bodyStartOf(lines)
+        val body = lines.drop(start).map { it.removeSuffix("\r") }
+
+        val told = toldApart(body, old, section)
+        if (told != null) return told.firstOrNull()?.let { start + it to body[it] }
 
         val match = LineMatch.of(
-            lines = lines
-                .drop(n = start)
-                .map { it.removeSuffix("\r") },
+            lines = body,
             wanted = old,
             isShown = true
         ) as? LineMatch.One

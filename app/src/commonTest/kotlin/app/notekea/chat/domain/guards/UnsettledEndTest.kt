@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
@@ -46,12 +47,12 @@ class UnsettledEndTest {
         val chart = PlannedStep(ActionKind.CREATE_CHART)
 
         val held = listOf(cards, line, chart).map { step ->
-            UnsettledEnd.heldOf(stateOf(step))
+            UnsettledEnd.isOf(stateOf(step))
         }
 
         assertEquals(
             listOf(false, true, false),
-            held.map { it != null }
+            held
         )
     }
 
@@ -59,6 +60,6 @@ class UnsettledEndTest {
         const val TASK = "hazme tarjetas de estudio de la receta de arepas"
         const val NOTE = "Recipes/Arepas"
         val ARE_PAS = RelativePath("Recipes/Arepas.md")
-        val INGREDIENTS = listOf("2 cups of pre-cooked corn flour", "2½ cups of warm water", "1 teaspoon of salt")
+        val INGREDIENTS = entriesOf("2 cups of pre-cooked corn flour", "2½ cups of warm water", "1 teaspoon of salt")
     }
 }

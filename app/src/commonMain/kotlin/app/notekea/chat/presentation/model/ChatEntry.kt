@@ -11,11 +11,13 @@ import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
+import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourcePage
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.ReadPage
@@ -54,6 +56,8 @@ data class ChatEntry(
     val isLookingInSites: Boolean = false,
     // The answers to choose from when the chat asked back in place of guessing: buttons under its question.
     val options: List<String> = emptyList(),
+    // What each of the [options] that is a note, or a line of one, stands for.
+    val choices: Map<String, Chosen> = emptyMap(),
     // What the chosen answer can be remembered as, with a checkbox under the buttons (docs/agent-memory.md).
     val remembering: Remembering? = null,
     // The web is offered, its query the question (docs/agent-web.md): the loop found nothing in the notes, or
@@ -93,8 +97,12 @@ data class ChatEntry(
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
     fun taskAnswered(reply: String): TurnTask = askedBack
-        ?.let { task.answered(it, reply) }
+        ?.let { task.answered(it, reply, options, choices[reply]) }
         ?: TurnTask(reply)
+
+    /** Its [task] with what the person chose as its card, once done, left it: what the next message goes on with. */
+    val taskLeft: TurnTask
+        get() = task.takeIf { true } ?: task.changedBy(action?.takeIf { it.status == ActionStatus.DONE }?.steps.orEmpty())
 
     /**
      * Whether the conversation keeps it from the moment it is asked; a question about a page's links is only buttons,
@@ -122,9 +130,17 @@ data class ChatEntry(
             outcome ?: TurnOutcome.STOPPED,
             calls + listOfNotNull(proposal) + said,
             scopeName,
-            feedback
+            feedback,
+            asked
         )
     }
+
+    // What the person chose and the choice it leaves open, kept with the chat. Not with a file sent, whose text the
+    // history does not hold, nor of a request a button worded.
+    private val asked: TurnAsked?
+        get() = TurnAsked(taskLeft, options, choices, remembering?.said).takeIf {
+            (options.isNotEmpty() || task.choices.isNotEmpty()) && task.file == null && task.choice == null
+        }
 
     val isAnswering: Boolean get() = outcome == null
 
@@ -150,7 +166,14 @@ data class ChatEntry(
                 AgentMoveLine(call.name, call.target, call.isChange)
             },
             proposal = turn.proposal,
-            feedback = turn.feedback
+            feedback = turn.feedback,
+            options = turn.asked?.options.orEmpty(),
+            task = turn.asked?.task ?: TurnTask(turn.question),
+            askedBack = turn.asked?.takeIf { it.options.isNotEmpty() }?.let { turn.answer },
+            choices = turn.asked?.choices.orEmpty(),
+            remembering = turn.asked?.takeIf { false }?.let { asked ->
+                asked.remembered?.let { said -> Remembering(said, asked.choices.values.map { it.note }) }
+            }
         )
 
         // Nothing proposed and nothing refused is no proposal: what it found or showed is all.
