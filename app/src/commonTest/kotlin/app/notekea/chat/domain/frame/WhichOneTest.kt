@@ -314,6 +314,28 @@ class WhichOneTest {
         assertEquals(listOf(null, RelativePath("Templates/Meeting.md")), listOf(several?.meant, named?.meant))
     }
 
+    // The fourth review, 2026-12-26: of thirty, one not offered was taken out unasked.
+    @Test
+    fun `every line that fits is open, and only those offered are cut`() = runTest {
+        val log = "Clinic/Year.md" to (1..30).joinToString("\n") { "- checkup $it" }
+
+        val frame = frameOf(TurnTask("cancel the checkup"), mapOf(log), "the checkup", note = "Year")
+
+        assertEquals(listOf(30, 12, true), listOf(frame?.openEntries?.size, frame?.options?.size, frame?.isCut))
+    }
+
+    @Test
+    fun `a short word of the newest message names no other note`() = runTest {
+        val budget = RelativePath("Casa/Presupuesto.md")
+        val asked = TurnTask("añade el pan al presupuesto")
+        val task = asked.answered("Which one?", "Casa/Presupuesto", chosen = Chosen(budget))
+        val notes = notesOf(listOf(budget.value, "Trabajo/Presupuesto.md", "Casa/Lista de la compra.md"))
+
+        val frame = frameOf(task.goingOn("y añade la leche"), notes, "el presupuesto", "new")
+
+        assertEquals(budget, frame?.meant)
+    }
+
     @Test
     fun `a day said finds its note past those the model is shown`() = runTest {
         val days = (1..22).map { "Meetings/2026-12-${it.toString().padStart(2, '0')} Meeting.md" }
