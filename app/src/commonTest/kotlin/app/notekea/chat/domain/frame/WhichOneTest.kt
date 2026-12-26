@@ -238,7 +238,7 @@ class WhichOneTest {
 
     // The review of 2026-12-25: "and Berta's to the 30th" moved Samuel's again.
     @Test
-    fun `a message that goes on is held to neither line when it names another, else to the same`() = runTest {
+    fun `a message that goes on is held to neither line when it names another, and alike asks`() = runTest {
         val path = RelativePath("Praxis/Termine.md")
         val samuel = Chosen(path, FrameEntry("- 09:00 Samuel", "Dezember"))
         val task = TurnTask("verschieb den Termin").answered("Which one?", "- 09:00 Samuel", chosen = samuel)
@@ -250,7 +250,7 @@ class WhichOneTest {
         val later = framed("besser um 10:00")
 
         assertEquals(
-            listOf(null, emptyList<String>(), null, emptyList<String>(), "- 09:00 Samuel"),
+            listOf(null, visits.lines().drop(1), null, emptyList<String>(), "- 09:00 Samuel"),
             listOf(
                 berta?.entry,
                 askedOf("- 12:00 Berta", berta),

@@ -260,22 +260,38 @@ class AskedLineTest {
         )
     }
 
-    // "Bertas" is Berta's, and "Luisa" is alike "Luis" too: the model's own line is told by it, the code takes none.
+    // "Luisa" is alike "Luis" as Berta is "Bertas": which it is, the person says, though all else tells the line.
     @Test
-    fun `a word written only alike tells the line the model takes, settles none, and is none beside the word itself`() {
-        val visits = candidate("Clinic/Log.md", listOf("- Visita de Luisa", "- Visita de Ana", "- Visita de Leo"))
-        val both = candidate("Clinic/Log.md", visits.entries.map { it.line } + "- Visita de Luis")
-        val alike = askedOf("la visita de Luis", visits)
-        val exact = askedOf("la visita de Luis", both)
+    fun `a line that writes a name only alike is in doubt, in any language, and one alone is not settled`() {
+        val visits = candidate("Clinic/Log.md", listOf("- Visita de Luisa", "- Llamada a Ana"))
+        val calls = candidate("Praxis/Plan.md", listOf("- Anruf Paula", "- Termin Uwe"))
+        val alone = candidate("Clinic/Log.md", listOf("- Luisa 10:00"))
 
         assertEquals(
-            listOf(emptyList<FrameEntry>(), false, both.entries.drop(3), true),
+            listOf(visits.entries.drop(1), calls.entries.drop(1)),
             listOf(
-                alike.rivalsOf(visits.entries.first()),
-                alike.isWhole(visits.entries.first()),
-                exact.fitting(),
-                exact.isWhole(both.entries.last())
+                askedOf("la visita de Luis", visits).rivalsOf(visits.entries.first()),
+                askedOf("Paulas Anruf", calls).rivalsOf(calls.entries.first())
             )
+        )
+
+        assertEquals(
+            listOf(false, true),
+            listOf("Luis", "Luisa").map { askedOf(it, alone).isWhole(alone.entries.single()) }
+        )
+    }
+
+    // The review of 2026-12-26: the order written as it was said was changed, with Marta's other orders unasked.
+    @Test
+    fun `a line that writes a word as it is said is not told from one that inflects it, equal in the rest`() {
+        val orders = candidate("Shop/Log.md", listOf("- Order 1042: Marta", "- Orders for Marta, June", "- Order Leo"))
+        val bills = candidate("Büro/Offen.md", listOf("- Rechnung Strom", "- Rechnungen 2026", "- Miete"))
+
+        assertEquals(
+            listOf(orders, bills).map { it.entries.take(2) to it.entries.slice(1..1) },
+            listOf("Marta's order" to orders, "die Rechnung" to bills).map { (said, note) ->
+                askedOf(said, note).let { it.fitting() to it.rivalsOf(note.entries.first()) }
+            }
         )
     }
 
