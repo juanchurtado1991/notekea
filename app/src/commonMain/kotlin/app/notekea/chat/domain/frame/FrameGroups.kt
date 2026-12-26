@@ -129,10 +129,29 @@ internal object FrameGroups {
     }
 
     /**
-     * The words that say [candidate] in place of another note: those that tell it apart ([settledOf]), its initials,
-     * and every one of a name with short ones alone ("TV"). Not the "la" of a longer name, which says nothing.
+     * Those of [all] that [said], asked on [today], names and not [one]: they write a word of it, or the day it tells,
+     * that [one] does not.
      */
-    fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> =
+    fun othersOf(
+        said: String,
+        one: FrameCandidates.Candidate,
+        all: List<FrameCandidates.Candidate>,
+        today: String?
+    ): List<FrameCandidates.Candidate> {
+        val own = wordsOf(one)
+        val words = FrameWords.everyOf(said).filterNot { FrameWords.holds(own, it) }
+        val days = AskedDays(said, today)
+        val isOfDay = { note: FrameCandidates.Candidate -> days.isWrittenIn("${note.path.bare()}\n${note.title}") }
+
+        return all.filter { it != one }.filter { other ->
+            val isNamed = wordsOf(other).let { its -> words.any { FrameWords.holds(its, it) } }
+            isNamed || (isOfDay(other) && !isOfDay(one))
+        }
+    }
+
+    // The words that say [candidate] in place of another note: those that tell it apart ([settledOf]), its initials,
+    // and every one of a name with short ones alone ("TV"). Not the "la" of a longer name, which says nothing.
+    private fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> =
         titleOf(candidate) + nameOf(candidate).ifEmpty { FrameWords.everyOf(candidate.path.nameWithoutExtension) }
 
     // The words and numbers of a note's name.

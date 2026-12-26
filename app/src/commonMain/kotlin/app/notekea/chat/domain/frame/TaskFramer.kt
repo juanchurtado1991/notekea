@@ -4,6 +4,7 @@ import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.LinePlace
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 
@@ -38,7 +39,7 @@ class TaskFramer(
 
         val (targets, reason) = when {
             chosen != null -> {
-                listOf(targetOf(task, asked, chosen, memory, today)) to FrameReason.NAMES
+                listOf(targetOf(task, asked, chosen, candidates, today)) to FrameReason.NAMES
             }
 
             reply.count == FrameCount.ONE -> {
@@ -102,7 +103,7 @@ class TaskFramer(
         val shown = shownOf(candidates)
         val group = groupMeant(task, reply, candidates, talked)
         val (fits, reason) = group?.let { settledOf(task, reply, it, memory, today) } ?: NOTHING
-        if (fits.isNotEmpty()) return meantOf(task, reply, fits, reason, memory, today) to reason
+        if (fits.isNotEmpty()) return meantOf(task, reply, fits, reason, candidates, today) to reason
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
@@ -112,7 +113,7 @@ class TaskFramer(
         val nearest = talked + named
         val near = if (isTalkedAsked) asking.pickOf(task.text, nearest, memory, today) else null
         val isTalked = near != null && near in talked
-        if (isTalked) return meantOf(task, reply, listOf(near), FrameReason.NONE, memory, today) to FrameReason.PICK
+        if (isTalked) return meantOf(task, reply, listOf(near), FrameReason.NONE, candidates, today) to FrameReason.PICK
 
         // The same question is not asked twice when every note was talked about.
         val isAskedOfAll = isTalkedAsked && nearest.size == shown.size
@@ -128,7 +129,7 @@ class TaskFramer(
             ?.takeIf { (settled, _) -> settled.isNotEmpty() }
             ?: (listOf(picked) to FrameReason.PICK)
 
-        return meantOf(task, reply, settled, by, memory, today) to by
+        return meantOf(task, reply, settled, by, candidates, today) to by
     }
 
     // The note [before]; or the one the model picks among it and those the newest message may name, open when it picks
@@ -144,15 +145,7 @@ class TaskFramer(
     ): Pair<List<FrameTarget>, FrameReason> {
         val shown = if (isWhole) shownOf(candidates) else emptyList()
 
-        val others = FrameEntries.othersOf(
-            task.newest.own,
-            before,
-            shown,
-            { "${it.path.bare()}\n${it.title}" },
-            today,
-            FrameGroups::wordsOf
-        )
-
+        val others = FrameGroups.othersOf(task.newest.own, before, shown, today)
         val among = FrameOffer.of(listOf(before) + others, today, ::nameOf)
         val picked = if (others.isEmpty()) before else asking.pickOf(task.text, among, memory, today)
 
@@ -162,7 +155,7 @@ class TaskFramer(
             else -> FrameReason.PICK
         }
 
-        return meantOf(task, reply, picked?.let { listOf(it) } ?: among, reason, memory, today) to reason
+        return meantOf(task, reply, picked?.let { listOf(it) } ?: among, reason, candidates, today) to reason
     }
 
     // Which of [group] the code settles; of those left open, the one the rest of the request names when the model picks
@@ -212,18 +205,18 @@ class TaskFramer(
 
     // The one note of [fits] with its entries, a guess when the model picked it; or those open, as many as can be
     // offered.
-    private suspend fun meantOf(
+    private fun meantOf(
         task: TurnTask,
         reply: FrameCountReply,
         fits: List<FrameCandidates.Candidate>,
         reason: FrameReason,
-        memory: List<MemoryLine>,
+        candidates: List<FrameCandidates.Candidate>,
         today: String?
     ): List<FrameTarget> {
         val one = fits.singleOrNull()
 
         if (one != null) {
-            return listOf(targetOf(task, reply, one, memory, today).copy(isGuessed = reason == FrameReason.PICK))
+            return listOf(targetOf(task, reply, one, candidates, today).copy(isGuessed = reason == FrameReason.PICK))
         }
 
         val offered = FrameOffer.of(fits, today, ::nameOf)
@@ -250,11 +243,11 @@ class TaskFramer(
     // The note meant, with the entries a change could be about when its thing is an item inside it. The one the person
     // chose is it, however the task reads with the answer; one chosen for an earlier message goes on being it
     // while the newest says no other thing ([FrameSettlers.isOfEarlier]): "the haircut", in no entry, is not it.
-    private suspend fun targetOf(
+    private fun targetOf(
         task: TurnTask,
         reply: FrameCountReply,
         note: FrameCandidates.Candidate,
-        memory: List<MemoryLine>,
+        candidates: List<FrameCandidates.Candidate>,
         today: String?
     ): FrameTarget {
         val clicked = task.newest.choiceIn(note.path)?.let { LinePlace.now(note.body, it) }
@@ -262,47 +255,45 @@ class TaskFramer(
         if (chosen != null) return FrameTarget(note.path, listOf(chosen))
         if (!reply.isItem || !reply.isChange) return FrameTarget(note.path)
 
+        val askedOf = { thing: String, rest: String -> AskedLine.of(thing, rest, note, candidates, today) }
+
         // After a choice only the newest message names another: those of the one before are of a line changed since.
         val earlier = task.choiceIn(note.path)?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
         val before = earlier?.let { LinePlace.now(note.body, it) }
 
-        val others = if (before == null) {
-            emptyList()
-        } else {
-            FrameEntries.othersOf(task.newest.own, before, note.entries, { it.label }, today) {
-                FrameWords.everyOf(it.label)
-            }
+        if (before != null) {
+            val others = askedOf(task.newest.own, "").beyond(before)
+            return openOf(note, listOf(before) + others, askedOf(task.newest.own, before.label), today)
         }
 
         val told = if (earlier == null) "${reply.words} ${reply.which}" else task.newest.own
-        val said = listOf(told) + task.newest.typedReplies
-        val fit = FrameEntries.fitOf(said.joinToString(" "), note, today)
-        val whole = fit.entries.singleOrNull()?.takeIf { fit.isWhole }
-        val settled = if (before == null) whole else before.takeIf { others.isEmpty() }
-        if (settled != null) return FrameTarget(note.path, listOf(settled))
+        val thing = (listOf(told) + task.newest.typedReplies).joinToString(" ")
 
-        // The model picks among the one of before and those the newest message may name; else, by what was typed, among
-        // the lines asked about, in their order ("the second one"); else those that write only some of the words.
-        val typed = task.newest.typedReply
-        val asked = typed?.let { linesAsked(note, it).values.toList() }.orEmpty()
+        // What was typed in place of one of the lines asked about is of them, in their order: "the second one".
+        val lines = task.newest.typedReply?.let { linesAsked(note, it).values.toList() }.orEmpty()
+        val asked = askedOf(thing, "")
+        val fits = asked.fitting()
+        val whole = fits.singleOrNull()?.takeIf { asked.isWhole(it) }
 
-        val among = when {
-            before != null -> listOf(before) + others
-            asked.isNotEmpty() -> asked
-            fit.entries.size == 1 -> fit.among
-            else -> emptyList()
+        val open = when {
+            whole != null -> listOf(whole)
+            lines.isNotEmpty() -> lines
+            fits.size > 1 -> fits
+            else -> note.entries.takeIf { it.size > 1 }.orEmpty()
         }
 
-        val shown = offeredOf(among, today)
-        val picked = if (shown.isEmpty()) null else asking.entryOf(task.text, note.path.bare(), shown, memory, today)
-        if (picked != null) return FrameTarget(note.path, listOf(picked), isNear = picked != before)
-
-        val open = if (before == null && fit.entries.size != 1) fit.entries else among.takeIf { it.size > 1 }.orEmpty()
-        val offered = offeredOf(open, today)
-        return FrameTarget(note.path, open, offered, isCut = offered.size < open.size)
+        return openOf(note, open, askedOf(thing, task.newest.own), today)
     }
 
-    private fun offeredOf(entries: List<FrameEntry>, today: String?) = FrameOffer.of(entries, today) { it.line }
+    private fun openOf(
+        note: FrameCandidates.Candidate,
+        open: List<FrameEntry>,
+        asked: AskedLine,
+        today: String?
+    ): FrameTarget {
+        val offered = FrameOffer.of(open, today) { it.line }
+        return FrameTarget(note.path, open, offered, isCut = offered.size < open.size, asked = asked)
+    }
 
     // The entry of [note] the person answered with as it was offered, when the model asked and not the code.
     private fun answeredIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? = task.after
@@ -313,8 +304,10 @@ class TaskFramer(
     // The lines of [note] the model's question offered, by its options that write one as the note does; none unless two
     // are: "To what?" offers no line, though the note writes one of its options.
     private fun linesAsked(note: FrameCandidates.Candidate, asked: TaskPart.Answered): Map<String, FrameEntry> {
+        val written = NoteEntries.placedIn(note.body).filterNot { LineMarks.of(it.line).isSectionHeading }
+
         val lines = asked.options.associateWith { option ->
-            note.entries.singleOrNull { option == it.line || option == it.label }
+            written.singleOrNull { option == it.line || option == it.label }
         }
 
         val found = lines.mapNotNull { (option, line) -> line?.let { option to it } }.toMap()

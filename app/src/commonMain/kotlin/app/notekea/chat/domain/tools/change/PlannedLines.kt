@@ -28,10 +28,10 @@ internal class PlannedLines private constructor(
     val lines: List<String> = text.lines()
 
     private val sections = NoteEntries.sectionsOf(lines)
-    private val entries = lines.zip(sections) { line, section -> FrameEntry(line.trim(), section) }
+    private val entries = NoteEntries.placedIn(lines)
 
     // The entry the frame settled, where the proposal leaves it; null once its line is changed.
-    private val settled = context.frame?.settledEntryOf(path)?.let { entry ->
+    private val settled = context.frame?.entryOf(path)?.let { entry ->
         afterAll(entry)?.takeIf { it.line == entry.line }?.let { LinePlace.now(lines, it) ?: it }
     }
 
