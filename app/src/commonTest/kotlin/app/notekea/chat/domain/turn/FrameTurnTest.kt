@@ -18,6 +18,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -241,6 +242,44 @@ class FrameTurnTest {
 
         return (end as? AgentStep.Asked)?.choices
     }
+
+    // The sixth review, 2026-12-26: which rent was asked, with one of the two paid.
+    @Test
+    fun `a task to mark done is the one still to do, and any other change asks which line`() = runTest {
+        val rents = listOf("- [x] Pay rent 📅 2026-11-01", "- [ ] Pay rent 📅 2026-12-01")
+        store.texts[home] = rents.joinToString("\n")
+        val frame = TaskFrame(listOf(FrameTarget(home, rents.map { FrameEntry(it) })), FrameCount.ONE, listOf(home))
+
+        val ends = listOf(AskedChange.FINISH_TASK, AskedChange.EDIT_TEXT).map { change ->
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    ReadingReply.ASKED in asked -> ReadingReply.of(change)
+                    asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                    asked.startsWith(LOOP_PROMPT) -> """{"tool":"ask_user","question":"Which?","options":[]}"""
+                    else -> "Done."
+                }
+            }
+
+            (runOrganize(frame) as? AgentStep.Asked)?.options.orEmpty()
+        }
+
+        assertEquals(listOf(emptyList(), rents), ends)
+    }
+
+    private suspend fun runOrganize(frame: TaskFrame): AgentStep = loopTurn(
+        engine,
+        cache,
+        Toolsets(mapOf(WorkKind.ORGANIZE to listOf(AskUserTool(), ProposeTool()))),
+        FrameSource { _, _, _, _, _, _, _, _ -> frame }
+    )(
+        TurnTask("mark pay rent done"),
+        VAULT,
+        listOf(entry(home.value)),
+        ActionContext("2026-11-17", notes = listOf("Home/Budget")),
+        null
+    ).toList().last()
 
     // "The second" names neither: asked again in the same words, the person could only click.
     @Test
