@@ -43,6 +43,9 @@ internal object ChatRules {
     private val meant = listOf(
         told("another note changed", CHANGES) { call, state ->
             FrameChoice.changedOf(call, state)
+        },
+        told("notes that fit unread", ANSWERS) { _, state ->
+            MustRead.fittingOf(state)
         }
     )
 
