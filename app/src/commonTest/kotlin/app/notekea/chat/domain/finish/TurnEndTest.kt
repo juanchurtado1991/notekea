@@ -3,6 +3,7 @@ package app.notekea.chat.domain.finish
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.app.DateTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -75,6 +76,7 @@ class TurnEndTest {
             ),
             WorkKind.ORGANIZE to listOf(
                 ReadTool(cache),
+                CalculateTool(),
                 ChangeTools.addTag,
                 ProposeTool(),
                 AnswerTool()
@@ -217,6 +219,25 @@ class TurnEndTest {
             listOf(answer, summary),
             said
         )
+    }
+
+    @Test
+    fun `an answer beside a change is written again when its figure is not the one a tool worked out`() = runTest {
+        val said = listOf("The two are 5,900 pages.", "The two are 4,800 pages.").map { answer ->
+            script(
+                "organize",
+                listOf(
+                    """{"tool":"calculate","expression":"4500 + 300"}""",
+                    """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
+                ),
+                """{"tool":"propose","answer":"$answer","summary":"Tagged Dune."}"""
+            )
+
+            val card = run("how many pages are Dune and Sapiens? and tag Dune with later").last()
+            (card as AgentStep.Proposed).summary
+        }
+
+        assertEquals(listOf(WRITTEN, "The two are 4,800 pages."), said)
     }
 
     @Test
