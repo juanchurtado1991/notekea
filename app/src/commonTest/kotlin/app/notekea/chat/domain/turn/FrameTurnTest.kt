@@ -291,18 +291,20 @@ class FrameTurnTest {
         assertEquals(listOf(emptyList(), rents), ends)
     }
 
-    // The end of a turn on [task] that moves [line] of the work note, when the frame took the home one for it: the
+    // The end of a turn on [task] that moves [lines] of the work note, when the frame took the home one for it: the
     // lines asked about, none when the card is shown.
     private suspend fun endElsewhere(
         task: TurnTask,
         words: String,
-        line: String = VISITS[0],
+        lines: List<String> = VISITS.take(1),
         count: FrameCount = FrameCount.ONE
     ): List<String> {
         store.texts[home] = "- Loyer 900\n- Eau 40"
-        store.texts[work] = (VISITS + "- 15:00 Dentiste").joinToString("\n")
-        val change = """{"tool":"change_line","note":"Work/Budget","line":"$line","text":"$line, plus tard"}"""
-        val calls = ArrayDeque(listOf(change))
+        store.texts[work] = (VISITS + OTHERS).joinToString("\n")
+
+        val calls = ArrayDeque(
+            lines.map { """{"tool":"change_line","note":"Work/Budget","line":"$it","text":"$it, plus tard"}""" }
+        )
 
         engine.reply = { messages ->
             val isStep = messages.first().text.startsWith(LOOP_PROMPT)
@@ -338,10 +340,30 @@ class FrameTurnTest {
             listOf(VISITS, emptyList(), emptyList(), emptyList(), emptyList()),
             listOf(
                 endElsewhere(visit, KARIM),
-                endElsewhere(TurnTask("décale le dentiste d'une heure"), "le dentiste", "- 15:00 Dentiste"),
+                endElsewhere(TurnTask("décale le dentiste d'une heure"), "le dentiste", OTHERS.take(1)),
                 endElsewhere(visit, KARIM, count = FrameCount.EVERY),
                 endElsewhere(visit.answered("Which one?", VISITS[0], VISITS, first), KARIM),
                 endElsewhere(visit.answered("Which one?", "la première", VISITS), KARIM)
+            )
+        )
+    }
+
+    // The review of 2026-12-27: the same line was asked about again when the options were others, or a question came
+    // after; and a second line in doubt went to the card beside one answered.
+    @Test
+    fun `a line answered about in words is not asked again, and another in doubt is`() = runTest {
+        val visit = TurnTask("décale la visite de Karim d'une heure")
+        val eau = Chosen(home, FrameEntry("- Eau 40"))
+        val answered = visit.answered("Which one?", "la première", VISITS)
+        val clicked = answered.answered("Which one?", "- Eau 40", listOf("- Eau 40", "- Loyer 900"), eau)
+
+        assertEquals(
+            listOf(emptyList(), emptyList(), emptyList(), VISITS + OTHERS),
+            listOf(
+                endElsewhere(visit.answered("Which one?", "la première, pas le dentiste", VISITS), KARIM),
+                endElsewhere(clicked, KARIM),
+                endElsewhere(visit.answered("Which one?", "celle de dix heures", VISITS + OTHERS), KARIM),
+                endElsewhere(answered, KARIM, listOf(VISITS[0], OTHERS[1]))
             )
         )
     }
@@ -521,6 +543,7 @@ class FrameTurnTest {
     private companion object {
         val OPEN = TurnTask("open the budget")
         val VISITS = listOf("- 10:00 Visite chez Karim", "- 12:00 Visite chez Karim")
+        val OTHERS = listOf("- 15:00 Dentiste", "- 16:00 Banque")
         const val KARIM = "la visite de Karim"
         const val PROPOSE = """{"tool":"propose","summary":"Visite décalée."}"""
         val WORKS = listOf(WorkKind.ASK, WorkKind.ORGANIZE, WorkKind.APP)
