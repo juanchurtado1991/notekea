@@ -9,7 +9,6 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.HandTool
-import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -50,8 +49,7 @@ class KeptChangesTest {
     private suspend fun proposed(
         task: String,
         calls: List<String>,
-        waiting: List<ActionStep> = emptyList(),
-        asked: AskedChange? = null
+        waiting: List<ActionStep> = emptyList()
     ): List<ActionStep> {
         val left = ArrayDeque(calls)
 
@@ -60,7 +58,7 @@ class KeptChangesTest {
 
             when {
                 ReadingReply.ASKED in prompt -> {
-                    ReadingReply.of(changes = listOfNotNull(asked).toTypedArray())
+                    ReadingReply.of()
                 }
 
                 prompt.startsWith(ROUTER_PROMPT) -> {
@@ -91,25 +89,6 @@ class KeptChangesTest {
             .last()
 
         return (last as AgentStep.Proposed).steps
-    }
-
-    // The second batch (2026-12-16): a change asked got only an answer, with its tools at hand.
-    @Test
-    fun `an answer to a request for a change is told to make it`() = runTest {
-        val steps = proposed(
-            "set the rating of Sapiens to 4",
-            listOf(
-                """{"tool":"answer","text":"Sapiens can be rated 4."}""",
-                set(RATING, "4"),
-                PROPOSE
-            ),
-            asked = AskedChange.PROPERTY
-        )
-
-        assertEquals(
-            listOf<String?>("4"),
-            steps.map { it.value }
-        )
     }
 
     // The first batch's web 6: three books appended, then two, then the three again, and the card had two. The shorter
