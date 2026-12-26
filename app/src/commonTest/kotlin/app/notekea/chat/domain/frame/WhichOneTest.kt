@@ -32,14 +32,13 @@ class WhichOneTest {
     private val frames = TurnFrames(TaskFramer(engine, GhostModelJson()), search, VaultGuide(cache))
 
     // The frame of [task] on [notes], their texts by their paths, when the model says its thing by [words] and picks
-    // the note and the line that write [note] and [line]; none of them when null.
+    // the note that writes [note]; none when null.
     private suspend fun frameOf(
         task: TurnTask,
         notes: Map<String, String>,
         words: String,
         thing: String = "item",
-        note: String? = null,
-        line: String? = null
+        note: String? = null
     ): TaskFrame? {
         notes.forEach { (path, text) ->
             store.texts[RelativePath(path)] = text
@@ -50,7 +49,6 @@ class WhichOneTest {
             when (messages.first().text) {
                 FramePrompts.COUNT -> """{"count":"one","words":"$words","which":"","thing":"$thing"}"""
                 FramePrompts.PICK -> pickOf(messages.last().text, note)
-                FramePrompts.ENTRY -> pickOf(messages.last().text, line)
                 else -> ""
             }
         }
@@ -97,7 +95,7 @@ class WhichOneTest {
     }
 
     @Test
-    fun `a line that writes only some of the words is not settled, and the model may pick none`() = runTest {
+    fun `a line that writes only some of the words is not settled, and none of them is said to be it`() = runTest {
         val home = mapOf("Home/Payments.md" to "- Water bill 40\n- Rent 900")
         val termine = mapOf("Privat/Termine.md" to "- Termin beim Zahnarzt 10:00\n- Auto zur Werkstatt")
 
@@ -113,16 +111,28 @@ class WhichOneTest {
     }
 
     @Test
-    fun `a line picked by some of the words is meant and forced on no change`() = runTest {
-        val home = mapOf("Home/Payments.md" to "- Water bill 40\n- Rent 900")
+    fun `a change to a line that alone writes some of the words is not asked about, and forced on none`() = runTest {
+        val lines = listOf("- Water bill 40", "- Rent 900")
+        val home = mapOf("Home/Payments.md" to lines.joinToString("\n"))
         val task = TurnTask("raise the monthly water bill")
-        val frame = frameOf(task, home, "the monthly water bill", note = "Payments", line = "Water")
-        val path = RelativePath("Home/Payments.md")
+        val frame = frameOf(task, home, "the monthly water bill", note = "Payments")
 
         assertEquals(
-            listOf(FrameEntry("- Water bill 40"), null),
-            listOf(frame?.entryOf(path), frame?.settledEntryOf(path))
+            listOf(null, emptyList(), lines),
+            listOf(frame?.entry, askedOf(frame, lines[0]), askedOf(frame, lines[1]))
         )
+    }
+
+    // The lines asked about at the end of a turn that changes [line].
+    private fun askedOf(frame: TaskFrame?, line: String): List<String> = frame
+        ?.asked(line)
+        ?.openEntries
+        .orEmpty()
+        .map { it.line }
+
+    private fun TaskFrame.asked(line: String): TaskFrame? {
+        val entry = targets.single().asked.lines.single { it.line == line }
+        return doubting(entry, TODAY)
     }
 
     @Test
@@ -157,13 +167,17 @@ class WhichOneTest {
     @Test
     fun `a short word is another thing than the one chosen before`() = runTest {
         val path = "Home/Payments.md"
-        val home = mapOf(path to "- Rent 900\n- Gym 30\n- Gas 20")
+        val diary = "Home/Diary.md" to "- The dentist and the bank\n- Bread and the milk"
+        val home = mapOf(path to "- Rent 900\n- Gym 30\n- Gas 20", diary)
         val rent = Chosen(RelativePath(path), FrameEntry("- Rent 900"))
         val chosen = TurnTask("raise the rent").answered("Which one?", "- Rent 900", chosen = rent)
 
-        val frame = frameOf(chosen.goingOn("and the gym"), home, "the gym", note = "Payments", line = "Gym")
+        val frame = frameOf(chosen.goingOn("and the gym"), home, "the rent", note = "Payments")
 
-        assertEquals(FrameEntry("- Gym 30"), frame?.entry)
+        assertEquals(
+            listOf(null, emptyList(), listOf("- Rent 900", "- Gym 30")),
+            listOf(frame?.entry, askedOf(frame, "- Gym 30"), frame?.options)
+        )
     }
 
     @Test
@@ -172,7 +186,7 @@ class WhichOneTest {
 
         val frame = frameOf(TurnTask("porta il gas a 50"), spese, "gas", note = "Spese")
 
-        assertEquals(FrameEntry("- Gas 45"), frame?.settledEntryOf(RelativePath("Casa/Spese.md")))
+        assertEquals(FrameEntry("- Gas 45"), frame?.entryOf(RelativePath("Casa/Spese.md")))
     }
 
     @Test
@@ -190,7 +204,7 @@ class WhichOneTest {
                 listOf("- [ ] Water the plants (Monday)", "- [ ] Water the plants (Friday)"),
                 FrameEntry("- [ ] Water the plants", "Friday")
             ),
-            listOf(asked?.options, frameOf(answered, week, "water the plants", note = "Week")?.settledEntryOf(path))
+            listOf(asked?.options, frameOf(answered, week, "water the plants", note = "Week")?.entryOf(path))
         )
     }
 
@@ -198,26 +212,25 @@ class WhichOneTest {
 
     // The review of 2026-12-25: "and Berta's to the 30th" moved Samuel's again.
     @Test
-    fun `a message that goes on and names another line is of that one, and of the same when it names none`() = runTest {
+    fun `a message that goes on is held to neither line when it names another, else to the same`() = runTest {
         val path = RelativePath("Praxis/Termine.md")
         val samuel = Chosen(path, FrameEntry("- 09:00 Samuel", "Dezember"))
         val task = TurnTask("verschieb den Termin").answered("Which one?", "- 09:00 Samuel", chosen = samuel)
 
-        suspend fun lineOf(message: String, picked: String?) = frameOf(
-            task.goingOn(message),
-            mapOf(path.value to visits),
-            "den Termin",
-            note = "Termine",
-            line = picked
-        )
+        suspend fun framed(message: String) =
+            frameOf(task.goingOn(message), mapOf(path.value to visits), "den Termin", note = "Termine")
+
+        val berta = framed("und Bertas um 10:00")
+        val later = framed("besser um 10:00")
 
         assertEquals(
-            listOf("- 12:00 Berta", "- 09:00 Samuel", "- 09:00 Samuel", null),
+            listOf(null, emptyList(), null, emptyList(), "- 09:00 Samuel"),
             listOf(
-                lineOf("und Bertas um 10:00", "Berta")?.entry?.line,
-                lineOf("besser um 10:00", "Samuel")?.settledEntryOf(path)?.line,
-                lineOf("besser am Abend", null)?.settledEntryOf(path)?.line,
-                lineOf("und Berta um 10:00", null)?.entry?.line
+                berta?.entry,
+                askedOf(berta, "- 12:00 Berta"),
+                later?.entry,
+                askedOf(later, "- 09:00 Samuel"),
+                framed("besser am Abend")?.entry?.line
             )
         )
     }
@@ -228,9 +241,36 @@ class WhichOneTest {
         val options = listOf("- 12:00 Berta", "- 09:00 Samuel")
         val task = TurnTask("verschieb den Termin").answered("Which one?", "der zweite", options)
 
-        val frame = frameOf(task, mapOf(path.value to visits), "den Termin", note = "Termine", line = "E2")
+        val frame = frameOf(task, mapOf(path.value to visits), "den Termin", note = "Termine")
 
-        assertEquals("- 09:00 Samuel", frame?.entry?.line)
+        assertEquals(listOf(options, true), listOf(frame?.options, task.wasAsked(frame?.options.orEmpty())))
+    }
+
+    // What a turn changes may be no entry: offered, it is found again where it is, clicked or typed whole.
+    // It writes the "alle" of the request, as another note does: that tells nothing.
+    @Test
+    fun `a paragraph offered and chosen is the line meant, under its heading`() = runTest {
+        val path = RelativePath("Scuola/Corsi.md")
+        val text = "Orari di dicembre\n- Nuoto lunedì\n- Danza giovedì\n# Prove\nLa prova inizia alle 15:00."
+        val notes = mapOf(path.value to text, "Casa/Diario.md" to "- Cena alle 20:00\n- Spesa alle 18:00")
+        val task = TurnTask("sposta il corso alle 16:00")
+
+        val frame = frameOf(task, notes, "il corso", note = "Corsi")
+        val asked = frame?.doubting(FrameEntry("La prova inizia alle 15:00.", "Prove"), TODAY)
+        val options = asked?.options.orEmpty()
+
+        val answered = listOf(
+            task.answered("Which one?", options.last(), chosen = asked?.choices?.values?.last()),
+            task.answered("Which one?", options.last(), options)
+        )
+
+        assertEquals(
+            listOf(3, List(2) { FrameEntry("La prova inizia alle 15:00.", "Prove") }),
+            listOf(
+                options.size,
+                answered.map { frameOf(it, notes, "il corso", note = "Corsi")?.entryOf(path) }
+            )
+        )
     }
 
     @Test
@@ -240,7 +280,7 @@ class WhichOneTest {
 
         val frame = frameOf(TurnTask("cancel yesterday's checkup"), log, "yesterday's checkup", note = "Log")
 
-        assertEquals("- 2026-12-22 checkup", frame?.settledEntryOf(path)?.line)
+        assertEquals("- 2026-12-22 checkup", frame?.entryOf(path)?.line)
     }
 
     @Test
@@ -254,7 +294,7 @@ class WhichOneTest {
             val path = RelativePath(name)
             val friday = Chosen(path, FrameEntry("- Water", "Friday"))
             val task = TurnTask("move the watering").answered("Which one?", "- Water (Friday)", chosen = friday)
-            frameOf(task, mapOf(name to text), "the watering", note = path.nameWithoutExtension)?.settledEntryOf(path)
+            frameOf(task, mapOf(name to text), "the watering", note = path.nameWithoutExtension)?.entryOf(path)
         }
 
         assertEquals(listOf(FrameEntry("- Water", "Weekend"), null), entries)
@@ -271,7 +311,7 @@ class WhichOneTest {
 
         val frame = frameOf(task.goingOn("besser 12:00"), notes, "Termin 10:00", note = "Dezember")
 
-        assertEquals(ana.entry, frame?.settledEntryOf(path))
+        assertEquals(ana.entry, frame?.entryOf(path))
     }
 
     @Test
@@ -281,9 +321,9 @@ class WhichOneTest {
         val task = TurnTask("cancel the checkup").answered("Which one?", "- 2026-12-21 checkup", chosen = older)
         val notes = mapOf(path.value to "- 2026-12-21 checkup\n- 2026-12-22 checkup")
 
-        val frame = frameOf(task.goingOn("and yesterday's"), notes, "the checkup", note = "Visits", line = "12-22")
+        val frame = frameOf(task.goingOn("and yesterday's"), notes, "the checkup", note = "Visits")
 
-        assertEquals("- 2026-12-22 checkup", frame?.entry?.line)
+        assertEquals(listOf(null, emptyList()), listOf(frame?.entry, askedOf(frame, "- 2026-12-22 checkup")))
     }
 
     @Test
@@ -330,7 +370,7 @@ class WhichOneTest {
 
         assertEquals(
             listOf("- Almond drink", "- Almond drink", "- Almond drink", "- Milk"),
-            answered.map { frameOf(it, list, "almond drink", note = "Shopping")?.settledEntryOf(path)?.line }
+            answered.map { frameOf(it, list, "almond drink", note = "Shopping")?.entryOf(path)?.line }
         )
     }
 
@@ -357,6 +397,6 @@ class WhichOneTest {
 
     private companion object {
         const val TODAY = "2026-12-23"
-        val SHOWN = Regex("^[NE]\\d+ ")
+        val SHOWN = Regex("^N\\d+ ")
     }
 }

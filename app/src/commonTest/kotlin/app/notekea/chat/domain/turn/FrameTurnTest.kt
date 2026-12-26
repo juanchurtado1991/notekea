@@ -49,11 +49,7 @@ class FrameTurnTest {
     private fun runTurn(frame: TaskFrame) = loopTurn(
         engine,
         cache,
-        Toolsets(
-            mapOf(
-                WorkKind.ASK to listOf(ReadTool(cache), AskUserTool(), AnswerTool())
-            )
-        ),
+        Toolsets(WORKS.associateWith { listOf(ReadTool(cache), AskUserTool(), AnswerTool()) }),
         FrameSource { _, _, _, _, _, _, _, _ -> frame }
     )
 
@@ -96,10 +92,10 @@ class FrameTurnTest {
     @Test
     fun `an open frame is asked at once, in the request's language, with its notes and no step of the model`() =
         runTest {
-            engine.reply = { RouteReply.of("ask") }
+            engine.reply = { RouteReply.of("organize") }
 
             val open = frameOf(FrameCount.ONE, listOf(home, work)).copy(words = "the budget")
-            val end = run(open, language = "Spanish").last()
+            val end = run(open, TurnTask("tag the budget"), "Spanish").last()
 
             assertEquals(
                 listOf(
@@ -114,6 +110,24 @@ class FrameTurnTest {
                 listOf(end, engine.generated.count { it.isLoopCall() })
             )
         }
+
+    // The first measurement, 2026-12-26: four questions were asked back before a note was read. Nothing is at risk.
+    @Test
+    fun `a question that fits several notes reads each and answers, with nothing asked`() = runTest {
+        script(ASK, ANSWER)
+
+        val end = run(frameOf(FrameCount.ONE, listOf(home, work))).last()
+        val loop = engine.generated.filter { it.isLoopCall() }
+
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                end is AgentStep.Finished,
+                "fit each of: Home/Budget, Work/Budget. Read them all" in loop.first().first().text,
+                loop.any { call -> call.any { "you have not read Home/Budget, Work/Budget" in it.text } }
+            )
+        )
+    }
 
     // The whole way of a choice, with the real framer: the question, the option clicked, the request going on with it.
     @Test
@@ -130,7 +144,7 @@ class FrameTurnTest {
 
             when {
                 asked == FramePrompts.COUNT -> """{"count":"one","words":"my plan","which":"","thing":"note"}"""
-                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
                 asked.startsWith(LOOP_PROMPT) -> ANSWER
                 else -> "Ready."
             }
@@ -139,7 +153,7 @@ class FrameTurnTest {
         suspend fun end(task: TurnTask) = loopTurn(
             engine,
             cache,
-            Toolsets(mapOf(WorkKind.ASK to listOf(AskUserTool(), AnswerTool()))),
+            Toolsets(mapOf(WorkKind.ORGANIZE to listOf(AskUserTool(), AnswerTool()))),
             frames
         )(
             task,
@@ -149,7 +163,7 @@ class FrameTurnTest {
             null
         ).toList().last()
 
-        val task = TurnTask("what is in my plan?")
+        val task = TurnTask("tag my plan as ready")
         val asked = end(task) as AgentStep.Asked
         val (option, chosen) = asked.choices.entries.last()
         val answered = end(task.answered(asked.question, option, asked.options, chosen))
@@ -441,6 +455,7 @@ class FrameTurnTest {
     }
 
     private companion object {
+        val WORKS = listOf(WorkKind.ASK, WorkKind.ORGANIZE)
         const val CHANGE =
             """{"tool":"change_line","note":"Home/Budget","line":"Laune: gut","text":"Laune: schlecht"}"""
         const val ASK_PLACE = """{"tool":"ask_user","question":"Welche?","options":""" +
