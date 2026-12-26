@@ -148,7 +148,8 @@ class VaultActionRunnerLineTest {
         val card = (CheckPlanUseCase()(planned, indexed, null) as Outcome.Success).value
         fixture.run(indexed, *card.toTypedArray())
 
-        val ticked = store.texts[DAY].orEmpty().lines().filter { it.startsWith("- [x]") }
+        val left = store.texts[DAY].orEmpty()
+        val ticked = left.lines().filter { it.startsWith("- [x]") }
         assertEquals(listOf(1, true), listOf(ticked.size, ticked.all { "2027-01-02" in it }))
     }
 
