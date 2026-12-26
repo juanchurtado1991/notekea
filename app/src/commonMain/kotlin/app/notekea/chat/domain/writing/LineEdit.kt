@@ -29,11 +29,9 @@ object LineEdit {
     /** [line]'s text without the marks it is written after. */
     fun textOf(line: String): String = line.removePrefix(marksOf(line)).trim()
 
-    /** Whether [written] says what [old] does: the same text, and its task box, if any, ticked alike. */
-    fun isAsWritten(written: String, old: String): Boolean {
-        val isSameText = TaskMatch.plain(textOf(written)) == TaskMatch.plain(textOf(old))
-        return isSameText && boxOf(written) == boxOf(old)
-    }
+    /** Whether [written] is the line [old] ([TaskMatch.isWritten]), its task box, if any, ticked alike. */
+    fun isAsWritten(written: String, old: String): Boolean =
+        TaskMatch.isWritten(textOf(written), textOf(old)) && boxOf(written) == boxOf(old)
 
     /** [new] as written in place of [old]: after [old]'s marks when it has none of its own, else at [old]'s indent. */
     fun written(old: String, new: String): String {
@@ -152,7 +150,8 @@ object LineEdit {
         return line.replaceRange(state, state + 1, MarkdownSyntax.TASK_DONE_STATES.first().toString())
     }
 
-    private fun isSameText(line: String, other: String): Boolean =
+    /** Whether [line] reads letter by letter as [other], its box too, whatever the other marks. */
+    fun isSameText(line: String, other: String): Boolean =
         textOf(line).isNotEmpty() && textOf(line) == textOf(other) && boxOf(line) == boxOf(other)
 
     // [text] with the line of its body [find] finds as [edit] leaves it: taken out when null.

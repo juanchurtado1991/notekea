@@ -33,7 +33,7 @@ class CompleteTaskTool(
         if (other != null) return other
 
         val meant = planned.meantBy(listOf(said), place)
-        val wanted = meant?.let { LineEdit.textOf(it.line) } ?: said
+        val wanted = LineEdit.textOf(meant?.line ?: said)
 
         // The one meant is that line alone; only what the model says of none is read by its words.
         val open = if (meant == null) {
@@ -47,8 +47,11 @@ class CompleteTaskTool(
         // Never another task that reads as the one meant, under other headings.
         if (first == null && meant != null) return ToolResult("$name: not added. \"$wanted\" is no open task now.")
 
-        // None or several that differ are told by the change itself, with the tasks there are.
-        if (first == null || open.any { !LinePlace.isSame(it.value, first.value) }) return change.run(call, context)
+        // None is told by the change itself, with the tasks there are.
+        if (first == null) return change.run(call, context)
+
+        val isSeveral = open.any { !LinePlace.isSame(it.value, first.value) }
+        if (isSeveral) return planned.alike(name, ActionField.TEXT, open.map { it.value.trim() }.distinct(), said)
         if (open.size > 1 && context.frame?.isEvery != true) return planned.untold(name, open)
 
         return change.run(

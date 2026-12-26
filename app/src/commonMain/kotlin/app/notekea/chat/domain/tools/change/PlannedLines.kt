@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.frame.NoteEntries
@@ -60,8 +61,21 @@ internal class PlannedLines private constructor(
         )
     }
 
-    /** Keeps what each of [written], lines told to ask which, stands for. */
-    fun offer(written: List<String>) {
+    /** What [tool] is told when several [alike] lines, that differ, read as the [said] of its [field]. */
+    fun alike(tool: String, field: ActionField, alike: List<String>, said: String): ToolResult {
+        offer(alike)
+
+        return ToolResult(
+            "$tool: not added. ${alike.size} lines of ${path.bare()} read like \"$said\":\n" +
+                alike.joinToString("\n") +
+                "\nCall $tool with the one the task means as ${field.written}, or ask_user with them as the options " +
+                "when it does not say.",
+            isAsking = true
+        )
+    }
+
+    // Keeps what each of [written], lines told to ask which, stands for.
+    private fun offer(written: List<String>) {
         context.work.offered += entries.filter { it.line in written }.map { Chosen(path, it) }
     }
 
@@ -120,9 +134,19 @@ internal class PlannedLines private constructor(
         )
     }
 
-    // The line [said] in place of [meant]; null when that one is said, or none is.
-    private fun otherOf(meant: FrameEntry, said: List<String>): FrameEntry? =
-        said.flatMap { copiedAs(it) }.takeIf { meant !in it }?.firstOrNull()
+    // The line [said] in place of [meant]; null when that one is said, or none is. Words that copy no line are of the
+    // one they hold some of, as the tools read them: "Bread" is "- Bread and butter", never the milk chosen before.
+    private fun otherOf(meant: FrameEntry, said: List<String>): FrameEntry? = said
+        .flatMap { copiedAs(it) }
+        .ifEmpty { said.flatMap { heldBy(it, it != said.last()) } }
+        .takeIf { meant !in it }
+        ?.firstOrNull()
+
+    // The new text ([isNew]) holds words of the line it changes, so only a line that holds all of it is meant by it.
+    private fun heldBy(said: String, isNew: Boolean): List<FrameEntry> =
+        TaskMatch.closest(entries.filter { it.line.isNotEmpty() }, LineEdit.textOf(said), isNew) {
+            LineEdit.textOf(it.line)
+        }
 
     private fun copiedAs(said: String): List<FrameEntry> = LinePlace.copied(entries, said) { it }
 

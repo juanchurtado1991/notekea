@@ -160,9 +160,10 @@ class ChangeLineTool(
             (match as? LineMatch.One)?.at == found.at
         }
 
-        return (said - meaning.toSet()).firstOrNull() ?: said.firstOrNull {
-            !LineEdit.isAsWritten(it, found.line)
-        }
+        // Only its Markdown or its capitals change: the new text is the one called so.
+        return (said - meaning.toSet()).firstOrNull()
+            ?: said.firstOrNull { !LineEdit.isAsWritten(it, found.line) }
+            ?: text.takeUnless { LineEdit.isSameText(it, found.line) }
     }
 
     // A piece of the line written as the line, and a new one that may lose the rest: told once, with the whole line.
@@ -195,8 +196,7 @@ class ChangeLineTool(
         val texts = alike.map { it.value.trim() }.distinct()
 
         if (texts.size > 1) {
-            planned.offer(texts)
-            return ToolResult("$name: not added. ${severalOf(path, texts, wanted)}", isAsking = true)
+            return planned.alike(name, ActionField.LINE, texts, wanted)
         }
 
         val found = alike.firstOrNull() ?: return ToolResult(
@@ -268,18 +268,11 @@ class ChangeLineTool(
         val match = LineMatch.of(lines, wanted)
 
         return if (match is LineMatch.Several) {
-            planned.offer(match.lines)
-            ToolResult("$name: not added. ${severalOf(path, match.lines, wanted)}", isAsking = true)
+            planned.alike(name, ActionField.LINE, match.lines, wanted)
         } else {
             ToolResult("$name: not added. ${noneOf(path, lines, wanted)}")
         }
     }
-
-    private fun severalOf(path: RelativePath, lines: List<String>, wanted: String): String =
-        "${lines.size} lines of ${path.bare()} read like \"$wanted\":\n" +
-            lines.joinToString("\n") +
-            "\nCall $name with the one the task means as line, or ask_user with them as the options when it does " +
-            "not say."
 
     private fun noneOf(path: RelativePath, lines: List<String>, wanted: String): String =
         "No line of ${path.bare()} reads like \"$wanted\". Its lines:\n" +
@@ -300,7 +293,7 @@ class ChangeLineTool(
         val written = if (planned.isTicked(old)) text?.let(LineEdit::ticked) else text
 
         // Its marks are no change, its box is: "- [ ] Restock gloves" ticked does not read so already.
-        val isSame = written == null || LineEdit.isAsWritten(written, old)
+        val isSame = written == null || LineEdit.isSameText(written, old)
 
         if (written == null || isSame) {
             return ToolResult(

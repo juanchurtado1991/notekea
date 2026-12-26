@@ -321,6 +321,8 @@ A fifth one found what that one reading had broken, as it served both the person
 model picked of two was held as the one meant, a note in the folder "lab" was not asked about, and a task done hid
 another still to do, told apart by its date. And with the card's line gone, Do it ticked or changed one that held its
 words; a task's date, which the index keeps apart, was lost on the card, so of two only a date apart the first was ticked.
+A sixth one found "Bread", which copies no line, written over the milk chosen; a rent asked about with one of the two
+paid; tasks told without their boxes, so the one clicked stood for none; and a new date told as no change.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by

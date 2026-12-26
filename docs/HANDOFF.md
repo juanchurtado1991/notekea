@@ -170,6 +170,9 @@ What to know to go on:
   reads the same but for its date is, when the call tells no date and the done one is not the one meant. Do it acts
   on the card's own line, its date and its box with it, whatever its marks and Markdown: once it is gone, done or
   reworded, a task or a line that only holds its words is another, nothing is changed and the card says so.
+- Words that copy no line are of the line they hold some of, never of the one chosen: "Bread" is "- Bread and butter".
+  It is changed when the newest message names it, and refused else.
+- A request that only marks a task done is asked about, or not, by the tasks still to do (`TaskFrame.ofOpenTasks`).
 - A task settled with a date, beside a done one of the same words and no date: a call that leaves the date out names the
   done one, and is refused once with the right line said. It may cost a step, and changes nothing wrong.
 - A card shown before this change, of a task with a date it does not write, is not done: it is to be asked again.
