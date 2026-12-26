@@ -2,6 +2,7 @@ package app.notekea.chat.eval
 
 import app.notekea.chat.domain.frame.FrameInputs
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.memory.domain.MemoryLine
@@ -36,7 +37,7 @@ internal object FrameSnapshots {
         if (frame == null) return NO_FRAME
 
         val targets = frame.targets.joinToString(" ; ") { target ->
-            val entries = target.entries.joinToString(" | ")
+            val entries = target.entries.joinToString(" | ") { it.line }
             if (entries.isEmpty()) target.note.value else "${target.note.value} { $entries }"
         }
 
@@ -74,7 +75,7 @@ internal object FrameSnapshots {
 
     private fun linesOf(record: Record): List<String> {
         val inputs = record.inputs
-        val lines = mutableListOf("task\t${escaped(inputs.task)}", "change\t${inputs.isChange}")
+        val lines = mutableListOf("task\t${escaped(inputs.task.text)}", "change\t${inputs.isChange}")
         inputs.today?.let { lines += "today\t$it" }
         inputs.memory.forEach { lines += "memory\t${it.section.name}\t${escaped(it.text)}" }
         inputs.found.forEach { lines += "found\t${escaped(it.value)}" }
@@ -148,7 +149,7 @@ internal object FrameSnapshots {
 
         fun record(): Record {
             val inputs = FrameInputs(
-                values.getValue("task"),
+                TurnTask(values.getValue("task")),
                 found,
                 first,
                 memory,

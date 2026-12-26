@@ -127,6 +127,95 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-25, `refactor/chat-asks-reviewed` (one pull request), the third of the developer's goal of taking what is
+fragile out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the
+request's words fit. One that writes all that was said, the open note or the one the memory names is used; several are
+shown, each with its button: a note is asked about before any step, a line at the turn's end. When the only thing for
+a note is a word of the rest of the request, the model picks it or none, and that pick is forced on no change; which
+line, it is never asked. What was chosen is kept as data (`Chosen`: the note's path, the line and its
+headings), never read back from the text: it follows its line and its note through the changes the chat makes, and a
+restart; not through a rewrite of the note that rewords the line, nor an edit by hand, after which the line is asked
+about again. Where a line is, is said by one function (`LinePlace`): under its headings and nowhere else, and in the
+whole note only when that heading is gone and the line is written once. A line written in several places is changed
+only when it is said with its headings, chosen or by the task, or the task means every one, and the card names its
+heading. A day a
+thing is told by is read by `DatePhrases` (`AskedDays`); the language, links and citations are main's.
+
+What to know to go on:
+
+- The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
+  12 options are offered, the question saying when there are more.
+- Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
+  its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
+  turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which
+  line. The first measurement (12B, seed 10, `c973efce9`: 371 of 439 against main's 391) lost by asking with one line
+  named, by asking on a mere question, and by taking a line that shares only "la". On the 54 cases that had changed
+  alone, where main has 37 right, it went from 17 to 33 (`a14b52627`) and 36 (`bfd55d1fb`). `8ea1c8b72`,
+  which counted a short word by how rare it is, gave 36 again: in short notes "the" is as rare as "gym", so no short
+  word tells a line now. **The final measurement, of the whole pool, is pending.**
+- What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
+  write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with" may tell a line, and a long one among the words for the thing
+  ("para") always counts. A new value that is a word of a line ("to 10:00",
+  beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
+- Of several notes of a kind, the one whose lines alone write what a change says is meant only when the model picks it
+  too: a thing to add ("buy milk") may be in one of them by chance. When it does not, they are asked about.
+- An ordinary word of the request that one line alone happens to write tells it: "Mark the invoice as paid" and
+  "- Mark's invoice 40". The model has to have chosen that line too, and it is no longer told so: the first word of a
+  sentence is not read as a name, so "Ana paid hers" does not name Ana's line either, which is then asked about.
+- Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
+  change of a line is asked about, unless a code, a day or the whole of a longer word tells it.
+- A short word tells no line, so "raise the gym" is asked about though one line alone writes it, and a name of three
+  letters tells only a line that writes it with its capital. After a choice, "and the gym" is of another line only when
+  the model reads it as another thing.
+- When the request names one of the lines left open ("Dana said yes, mark it accepted"), the model is told which, and is
+  not held to it: in "give the shift to Marta" the name is the new value.
+- A question about one of several people ("what is Laura's phone?") reads both, so it no longer offers to remember which
+  one is meant.
+- A question that fits several notes reads them, twelve at most, and is not told when there are more.
+- The question says "Which one do you mean?", not the thing it is about.
+- Changes already added when the turn asks which line are not on a card: the whole request is worked on again with the
+  answer. To keep them, the question would have to carry the plan, and the turn start from it.
+- A line written twice under the same heading has no name to be offered by: no change of it alone is made, and the model
+  is told to write the note again or to ask. To choose one, the question would have to show the lines around it.
+- A message that goes on ("and Berta's to the 30th") and writes a word of another line leaves both open, and is asked
+  about only when the change is to one the request does not tell from the other. Between notes, when a note was chosen
+  and not a line of it, it costs a call of the model. The words of the earlier message are not looked at again: the
+  line or the name they were of has changed since.
+- A step with no heading was of the only line that read so. A task copied by hand after its card was shown is not
+  ticked by Do it, which says so; one copied under the same heading as one the step names there is: the first is.
+- A call that names another line than the one chosen is refused, unless the newest message names that line too: what an
+  earlier one named was that message's to change. A new
+  value that writes a word of another line ("rename Milk to Almond milk", beside "Almond cake") lets it through to the
+  card, where the person sees it.
+- A line is read in three ways, kept apart: the person's choice, only one of the lines offered and as written
+  (`TaskFramer.linesAsked`); the model's copy of a line it was shown, nearly so too (`LinePlace.copied`); and words that
+  only hold some of a line's (`TaskMatch.closest`), never used for a line already meant. A copy is not part of what a line is: two under one heading have no
+  words to be told by, and a step keeps no place, as the note may change before Do it.
+- A task done already is what its words mean, so none that only holds them is ticked in its place. One still to do that
+  reads the same but for its date is, when the call tells no date and the done one is not the one meant. Do it acts
+  on the card's own line, its date and its box with it, whatever its marks and Markdown: once it is gone, done or
+  reworded, a task or a line that only holds its words is another, nothing is changed and the card says so.
+- Words that copy no line are of the line they hold some of, never of the one chosen: "Bread" is "- Bread and butter".
+  It is changed when the newest message names it, and refused else.
+- A request that only marks a task done is asked about, or not, by the tasks still to do (`TaskFrame.ofOpenTasks`).
+- A task settled with a date, beside a done one of the same words and no date: a call that leaves the date out names the
+  done one, and is refused once with the right line said. It may cost a step, and changes nothing wrong.
+- A card shown before this change, of a task with a date it does not write, is not done: it is to be asked again.
+- Between notes a short word of the newest message counts only as a folder's ("lab"), or as the whole name ("tv").
+- A note picked for some of the words, beside those the chat is on, is a guess, and asked about with its namesakes.
+- When a question of the model's own offers two lines of the note for something else ("To what?": "- Milk", "- Bread"),
+  the one clicked is still taken for the line meant: nothing says what the question was of.
+- One note alone is settled by its name only when it writes every long word said for it, or the thing is a line in it.
+  Else the model picks it, as a
+  guess that no change is held to.
+- A heading taken out leaves its lines under the one before it: a line chosen there is found again only when it is
+  written once.
+- A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
+- Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
+  read ("last week") is asked about.
+- The recorded frames (`FrameSnapshotTest`) are to be made again, as the model is asked in new cases, and **its
+  measurement against main is pending**. The smoke test by hand is not run.
+
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
 **Decided: days as codes, a reply's language named by the model, and sources cited by number stay out.** All were
