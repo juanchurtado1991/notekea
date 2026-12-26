@@ -109,10 +109,9 @@ class ChangeTool(
         return added(step, called, earlier = earlier, context = context)
     }
 
-    // A refusal that sends the model to the person is marked so: the question it then asks is not held back.
     private fun toldOf(refused: Refusal, context: ToolContext): ToolResult {
         refused.dropped?.let { dropped -> context.work.remove { it.kind == dropped } }
-        return ToolResult(refused.said, isAsking = refused.isAsking)
+        return ToolResult(refused.said)
     }
 
     // A chart drawn again keeps its new drawing, in the folder the first named when it names none: the drawing put
@@ -175,8 +174,7 @@ class ChangeTool(
             val said = ChangeChecks.said(checked.error, call)
 
             return Refusal(
-                "$name: not added, $said. Correct it and call $name again, or ask_user when the task does not say.",
-                isAsking = true
+                "$name: not added, $said. Correct it and call $name again, or ask_user when the task does not say."
             )
         }
 

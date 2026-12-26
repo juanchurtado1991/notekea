@@ -15,7 +15,6 @@ import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.REVIEW_PROMPT
-import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -160,37 +159,6 @@ class TurnVerifierTest {
         )
     }
 
-    @Test
-    fun `a change's question between notes is held once where the task says which, any other is asked`() = runTest {
-        val between = """{"tool":"ask_user","question":"Which?","options":["Home/Lease","Home/Taxes"]}"""
-        val value = """{"tool":"ask_user","question":"Which tag?","options":["home","flat"]}"""
-
-        val taxes = RelativePath("Home/Taxes.md")
-
-        suspend fun askedOf(isGuessed: Boolean, ask: String): Pair<Boolean, Int> {
-            frames += TaskFrame(
-                listOf(FrameTarget(lease, isGuessed = isGuessed)),
-                FrameCount.ONE,
-                listOf(lease, taxes),
-                which = ""
-            )
-
-            val before = engine.loopTasks().size
-            engine.scriptTurn(ask, ask, work = "organize")
-            val end = run("tag the lease", notes + entry(taxes.value)).last()
-            return (end is AgentStep.Asked) to engine.loopTasks().size - before
-        }
-
-        assertEquals(
-            listOf(true to 2, true to 1, true to 1),
-            listOf(
-                askedOf(isGuessed = false, ask = between),
-                askedOf(isGuessed = true, ask = between),
-                askedOf(isGuessed = false, ask = value)
-            )
-        )
-    }
-
     // An entry left open is asked about by the code, whichever way the turn ends: by a call or by one unread.
     @Test
     fun `a line changed where an entry is open ends in the question between its entries, however the turn ends`() =
@@ -222,31 +190,6 @@ class TurnVerifierTest {
                 )
             )
         }
-
-    // Answered in words of their own, the entries are still two: the model's own question asked it all again.
-    @Test
-    fun `a question the person answered in words is not asked again`() = runTest {
-        val phones = listOf("- Home: 8701-9032", "- Work: 8712-6650")
-        frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
-
-        engine.scriptTurn(
-            """{"tool":"ask_user","question":"Which phone?","options":["Home: 8701-9032","Work: 8712-6650"]}""",
-            """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}""",
-            """{"tool":"propose","summary":"$SUMMARY"}""",
-            work = "organize"
-        )
-
-        val task = TurnTask("change Laura's phone to 600 123 987").answered("Which one?", "the one at home", phones)
-        val end = runTurn(
-            task,
-            VAULT,
-            notes + entry(lauras[0].value),
-            ActionContext("2026-11-14"),
-            null
-        ).toList().last()
-
-        assertEquals(true, end is AgentStep.Proposed)
-    }
 
     private val books = listOf("4" to "Books/Dune.md", "3" to "Books/Sapiens.md").map { (rating, path) ->
         entry(

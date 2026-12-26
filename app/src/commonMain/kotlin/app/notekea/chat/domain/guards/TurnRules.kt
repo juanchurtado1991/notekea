@@ -67,7 +67,7 @@ internal class TurnRules(val rules: List<TurnRule>) {
         left: ToolRegistry
     ): Boolean {
         val isSaid = rule.times == Times.ONCE && state.told.has(Told.RULE, rule.name)
-        val isGivingWay = rule.yields && isAsked(move, state)
+        val isGivingWay = rule.yields && move in state.asked
         val isPossible = rule.asks?.let { canMake(it, state, left) } ?: true
 
         return !isSaid &&
@@ -78,14 +78,5 @@ internal class TurnRules(val rules: List<TurnRule>) {
     private fun canMake(move: Move, state: TurnState, left: ToolRegistry): Boolean {
         val hasTool = move.tool == null || left[move.tool] != null
         return hasTool && move !in state.banned
-    }
-
-    // Asked by a rule this turn, or by the last tool's result ("ask_user with them as the options").
-    private fun isAsked(move: Move, state: TurnState): Boolean {
-        val isToolAsking = move == Move.ASK && state.found
-            .lastOrNull()
-            ?.result
-            ?.isAsking == true
-        return isToolAsking || move in state.asked
     }
 }
