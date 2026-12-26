@@ -183,7 +183,7 @@ class FrameTurnTest {
             lines.associate { "$it (Haus)" to Chosen(home, FrameEntry(it, "Haus")) },
             placesAsked(
                 "# Haus\n${lines.joinToString("\n")}",
-                """{"tool":"change_line","note":"Home/Budget","line":"Gießen","text":""}""",
+                """{"tool":"change_line","note":"Home/Budget","line":"Gießen","text":"Gießen am Abend"}""",
                 """{"tool":"ask_user","question":"Welche?","options":[$options]}"""
             )
         )
