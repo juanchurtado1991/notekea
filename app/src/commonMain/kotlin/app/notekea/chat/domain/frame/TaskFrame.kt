@@ -2,6 +2,7 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.turn.Chosen
+import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -87,6 +88,19 @@ data class TaskFrame(
 
     /** Whether more fit than the [options]. */
     val isCut: Boolean = targets.any { it.isCut }
+
+    /**
+     * The frame of a task to mark done, asked on [today]: of the lines left open only those still to do, one alone
+     * settled; as it is when none of them is.
+     */
+    fun ofOpenTasks(today: String?): TaskFrame {
+        val open = openEntries.filter { LineEdit.isOpen(it.line) }
+        if (open.isEmpty()) return this
+
+        val offered = FrameOffer.of(open, today) { it.line }
+        val isCut = offered.size < open.size
+        return copy(targets = targets.map { it.copy(entries = open, offered = offered, isCut = isCut) })
+    }
 
     /** The other notes shown for the task, which it does not mean: a change or an answer from one is held back. */
     val others: List<RelativePath> = candidates.filter {
