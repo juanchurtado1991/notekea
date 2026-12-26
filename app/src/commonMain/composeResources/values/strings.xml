@@ -715,6 +715,8 @@
     <string name="chat_remembered">I'll remember that: %1$s.</string>
     <string name="chat_not_found">I couldn't find this in your notes.</string>
     <string name="chat_person_withheld">I don't look up private people on the web.</string>
+    <string name="chat_which_one">Which one do you mean?</string>
+    <string name="chat_which_one_cut">Which one do you mean? More fit than these: if yours is not here, write its name.</string>
     <string name="chat_placeholder">Ask about your notes…</string>
     <string name="chat_work_graph">Graph</string>
     <string name="chat_work_query">Query</string>

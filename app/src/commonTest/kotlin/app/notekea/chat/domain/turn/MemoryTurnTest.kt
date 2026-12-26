@@ -81,7 +81,7 @@ class MemoryTurnTest {
         - Short, in Spanish
         """.trimIndent()
 
-    // The model answers at once with Laura Castro's phone, or asks when told it must.
+    // The model answers at once with Laura Castro's phone.
     private fun script() {
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -89,10 +89,6 @@ class MemoryTurnTest {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> {
                     RouteReply.of("ask")
-                }
-
-                asked.startsWith(LOOP_PROMPT) && "Ask the person" in messages.last().text -> {
-                    """{"tool":"ask_user","question":"Which Laura?","options":"Laura Castro\nLaura Méndez"}"""
                 }
 
                 asked.startsWith(LOOP_PROMPT) -> {

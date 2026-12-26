@@ -1,5 +1,7 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.data.NoteTaskCollector
@@ -25,5 +27,15 @@ internal object CurrentTasks {
             }
 
         return collector.tasks
+    }
+
+    /** The tasks of [text] that [step] may mean: those where its line may be ([LinePlace]). */
+    fun meantBy(step: ActionStep, text: String): List<NoteTask> {
+        val body = NoteDocument.fromText(text).body
+        val places = LinePlace.under(body.lines(), step.text.orEmpty(), step.section).map { it.index }.toSet()
+
+        return of(text).filter { task ->
+            body.take(task.stateIndex).count { it == StringPatterns.NEW_LINE_CHAR } in places
+        }
     }
 }
