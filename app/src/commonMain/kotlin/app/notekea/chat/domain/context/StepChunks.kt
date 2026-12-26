@@ -36,6 +36,7 @@ object StepChunks {
         .orEmpty()
         .take(MOST_HEADING)
 
-    private const val MOST_CHARS = 700
+    /** The longest a part is. */
+    const val MOST_CHARS = 700
     private const val MOST_HEADING = 120
 }
