@@ -27,15 +27,17 @@ class SearchTimeTest {
                 val form = Regex("${WholeWord.START}(?:casa)(?:s|es)?${WholeWord.END}")
                 texts.mapValues { (_, text) -> TextFolder.fold(text) }.filterValues { form.containsMatchIn(it) }
             }
-            val exact = measureTime { texts.filterValues { TextFolder.missingIn(it, "casa").isEmpty() } }
+            val exact = measureTime { texts.filterValues { "casa" in TextFolder.fold(it) && TextFolder.missingIn(it, "casa").isEmpty() } }
             val near = measureTime {
                 val reader = LuceneWordForms(NoteLanguages("es")).readerOf(
                     listOf("etiqueta las notas que hablan de la casa", "the house is on the hill", "das Haus ist alt")
                 )
                 NearWords(listOf("casa"), reader).of(texts)
             }
+            val split = measureTime { texts.values.sumOf { TextFolder.writtenWords(it).size }
+            }
             val languages = measureTime { texts.values.forEach { NoteLanguages("es").of(it) { emptyList() } } }
-            "old $old, exact $exact, near $near, language of every note $languages"
+            "old $old, exact $exact, near $near (split alone $split), language of every note $languages"
         }
         assertEquals("", said.joinToString(" | "))
     }

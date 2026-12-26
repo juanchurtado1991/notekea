@@ -25,7 +25,8 @@ class SearchNearWordsTest {
 
     @Test
     fun `a plural is shown beside its word, and so is another word that looks like it`() = runTest {
-        val said = searched(
+        val said = searchedOn(
+            "es",
             "casa",
             "etiqueta todas las notas que hablan de la casa",
             "La casa es de mis padres.",
@@ -45,7 +46,13 @@ class SearchNearWordsTest {
     // Tagged with "every note that writes puerto", a note about a door would be tagged for a harbour.
     @Test
     fun `a word that only looks like the one asked is never among every note that writes it`() = runTest {
-        val said = searched("puerto", "busca las notas del puerto", "El puerto está lleno.", "La puerta está abierta.")
+        val said = searchedOn(
+            "es",
+            "puerto",
+            "busca las notas del puerto",
+            "El puerto está lleno.",
+            "La puerta está abierta."
+        )
 
         assertEquals(
             listOf(
@@ -120,7 +127,7 @@ class SearchNearWordsTest {
 
     @Test
     fun `a note that only writes a word that looks like it is no source of the search`() = runTest {
-        val said = searched("puerto", "busca las notas del puerto", "La puerta está abierta.")
+        val said = searchedOn("es", "puerto", "busca las notas del puerto", "La puerta está abierta.")
 
         assertEquals(listOf(false, emptyList<String>()), listOf(said.isEmpty, said.notes))
     }
@@ -128,7 +135,7 @@ class SearchNearWordsTest {
     @Test
     fun `the words that look like it name as many notes as the search may, and the rest are counted`() = runTest {
         val notes = Array(45) { if (it < 42) "Dos casas." else "Un caso." }
-        val said = searched("casa", "etiqueta todas las notas que hablan de la casa", *notes)
+        val said = searchedOn("es", "casa", "etiqueta todas las notas que hablan de la casa", *notes)
 
         val shown = (0 until 42)
             .map { "$it" }
@@ -151,7 +158,16 @@ class SearchNearWordsTest {
     }
 
     // The [notes] are named by their place, "0" the first.
-    private suspend fun searched(query: String, task: String, vararg notes: String): ToolResult {
+    private suspend fun searched(query: String, task: String, vararg notes: String): ToolResult =
+        searchedOn("en", query, task, *notes)
+
+    // On a computer in [language], which settles the language of a request too short to tell it.
+    private suspend fun searchedOn(
+        language: String,
+        query: String,
+        task: String,
+        vararg notes: String
+    ): ToolResult {
         store.texts.clear()
         val paths = notes.indices.map { RelativePath("$it.md") }
         paths.zip(notes).forEach { (path, text) -> store.texts[path] = text }
@@ -160,7 +176,7 @@ class SearchNearWordsTest {
         val cache = NoteTextCache(store)
         val passages = PassageSearch(FakeTextEmbedder(), FakeVectorIndex(), cache, FakeLlmEngine())
 
-        return SearchTool(passages, cache, LuceneWordForms(NoteLanguages("en"))).run(
+        return SearchTool(passages, cache, LuceneWordForms(NoteLanguages(language))).run(
             ToolCall(SearchTool.NAME, mapOf(SearchTool.QUERY to query)),
             ToolContext(VAULT, paths.map { entry(it.value) }, TurnTask(task), null)
         )
