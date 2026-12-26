@@ -137,8 +137,8 @@ other decision of the table rested on those three. What to know to go on: a tool
 and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); a turn is given the whole memory,
 up to 3,000 bytes (`MemoryLines.given`), and one that no longer fits is said; a word only alike opens a choice and
 settles none (`FrameWords`); a topic of the guide is found by its title alone. New short questions to the model: the
-topics of the guide, the country of a search, the names of a conclusion, which name of the memory a request says, and
-whether a request tells one of its rivals. Open: the lines under a request may only say how to write the note ("include
+topics of the guide, the country of a search and of each query, the names of a conclusion, which name of the memory a
+request says, and whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request may only say how to write the note ("include
 the prices"), and nothing tells them from its text, so with sources that say nothing the card shows those lines; with
 "la receta de lasaña" said and Compras/Lasaña open, the open one is meant; a figure or a name corrected by a second
 append leaves both texts on the card. Compiled and tested by CI alone, where only the recorded frames fail
@@ -158,7 +158,7 @@ checks marked "to be measured", each switched off. The smoke test by hand is not
 | A link of little relation | Stays | Never for notes the person names (`RelatedLinkCheck`) |
 | A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). "None" as a title or a folder still reaches the card |
 | Several of a note's many entries | Prevented | Those that write the most of the words are offered, then the nearest to today (`FrameEntries`) |
-| The first of several notes by a word alike | Asks | The model says whether the request tells one by its folder or name, else the person is asked (`FramePrompts.TOLD`) |
+| The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, never the model (`FrameSettlers`) |
 | A sum written wrong | Stays | Done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
 | A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask (`AnswerNames`) |
 | A move's folder taken as its target | Gone | The grammar cannot write it |

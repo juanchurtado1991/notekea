@@ -40,10 +40,7 @@ internal object FrameSettlers {
 
         val named = if (isToldApart) emptyList() else FrameMemory.namedOf(rivals, memory)
         val meant = asking.namedOf(task, named)
-        if (meant != null) return listOf(meant) to FrameReason.MEMORY
-
-        val told = asking.toldOf(saidOf(task, group, reply), rivals)
-        return if (told != null) listOf(told) to FrameReason.NAMES else rivals to FrameReason.NONE
+        return if (meant != null) listOf(meant) to FrameReason.MEMORY else rivals to FrameReason.NONE
     }
 
     /**

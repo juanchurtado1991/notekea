@@ -39,7 +39,7 @@ class TaskFramerTest {
     private val appointment = """{"count":"one","words":"the appointment","thing":"item"}"""
 
     @Test
-    fun `namesakes nothing tells apart stay open for the person, the model asked if the task tells one`() = runTest {
+    fun `namesakes nothing tells apart stay open for the person, the model not asked which`() = runTest {
         val open = frameOf(
             "what is the total of the budget?",
             listOf(home, work),
@@ -47,49 +47,24 @@ class TaskFramerTest {
         )
 
         assertEquals(
-            listOf(listOf(home.path, work.path), FrameReason.NONE, listOf(FramePrompts.COUNT, FramePrompts.TOLD)),
+            listOf(listOf(home.path, work.path), FrameReason.NONE, listOf(FramePrompts.COUNT)),
             listOf(open?.openNotes, open?.reason, engine.generated.map { it.first().text })
         )
     }
 
-    // "Receta" is no word of Recetas/Lasaña, and the two were asked about though the task tells which.
+    // The model said which of the two "la receta de lasaña" is, and its pick was worked on as if the person had said it.
     @Test
-    fun `a rival the task tells by another form of its folder is it, in any language, and one it does not is asked`() =
-        runTest {
-            suspend fun framed(task: String, words: String, paths: List<String>, name: String) = frameOf(
-                task,
-                paths.map { candidate(it) },
-                mapOf(
-                    FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
-                    FramePrompts.TOLD to name
-                )
-            )
+    fun `rivals the task tells apart only by another form of a folder are the person's to choose`() = runTest {
+        val lasagna = listOf(candidate("Compras/Lasaña.md"), candidate("Recetas/Lasaña.md"))
 
-            val lasagna = listOf("Compras/Lasaña.md", "Recetas/Lasaña.md")
-            val bread = listOf("Alışveriş/Ekmek.md", "Tarifler/Ekmek.md")
+        val frame = frameOf(
+            "etiqueta la receta de lasaña",
+            lasagna,
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"la receta de lasaña","thing":"note"}""")
+        )
 
-            val frames = listOf(
-                framed("etiqueta la receta de lasaña", "la receta de lasaña", lasagna, """{"name":"2"}"""),
-                framed("ekmek tarifini etiketle", "ekmek tarifi", bread, """{"name":"2"}"""),
-                framed("etiqueta la lasaña", "la lasaña", lasagna, """{"name":"none"}""")
-            )
-
-            assertEquals(
-                listOf(
-                    listOf(lasagna[1]) to FrameReason.NAMES,
-                    listOf(bread[1]) to FrameReason.NAMES,
-                    lasagna to FrameReason.NONE
-                ),
-                frames.map { frame -> frame?.notes?.map { it.value } to frame?.reason }
-            )
-
-            val asked = engine.generated.last()
-
-            assertEquals(
-                "Notes:\n1: Compras/Lasaña\n2: Recetas/Lasaña\n\nRequest: etiqueta la lasaña",
-                asked.last().text
-            )
-        }
+        assertEquals(lasagna.map { it.path }, frame?.openNotes)
+    }
 
     // "the garden budget" asked with "my" was asked again, though the person had said which it is.
     @Test

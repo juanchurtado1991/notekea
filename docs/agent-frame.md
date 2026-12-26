@@ -36,12 +36,10 @@ meant only when:
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
    nothing else to tell its thing apart ("the other budget" is not the one open);
 5. the model says the task says a name of the memory with other small words, asked when nothing else tells its thing
-   apart (`FramePrompts.NAMED`);
-6. the model, asked before the person is, says the task tells it from its rivals by a word for its folder or its name
-   in any form or language: "la receta de lasaña" is Recetas/Lasaña, not Compras/Lasaña (`FramePrompts.TOLD`). When it
-   says none is told, or is not read, the set stays open.
+   apart (`FramePrompts.NAMED`).
 
-Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
+Otherwise the set is **open**, also when a word of the task is another form of a rival's folder ("la receta de lasaña"
+with Recetas/Lasaña and Compras/Lasaña): only the model could tell it, and its pick is no choice of the person's. Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
 tells the kinds apart there, a note whose name writes another's whole name and more ("2026-10-28 Marco Brandt" beside
 "Marco Brandt") is about it, and no choice (`FrameGroups.rivalsOf`).
