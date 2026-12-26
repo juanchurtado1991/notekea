@@ -6,7 +6,6 @@ import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
 import app.notekea.autotest.openVault
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.waitForResult
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -32,7 +31,7 @@ fun SuiteBuilder.searchCases() {
 private fun SuiteBuilder.contentSearch() {
     automated("1.6-04", "Searching the notes' text lists matches as plain lines") {
         openPersonalNotes()
-        pressInWindow(Mod + Shift + Key.F)
+        press(Mod + Shift + Key.F)
         expectText(SEARCH_TEXT)
         type("tomato")
         expectText("Planted the last tomato seedlings", true)
@@ -44,7 +43,7 @@ private fun SuiteBuilder.contentSearch() {
 private fun SuiteBuilder.tagSearch() {
     automated("1.6-05", "Searching a tag finds the notes that have it") {
         openPersonalNotes()
-        pressInWindow(Mod + Shift + Key.F)
+        press(Mod + Shift + Key.F)
         type("#recipe")
         listOf("Arepas", "Café con leche", "Pasta e fagioli").forEach { waitForResult(it) }
         expectText("#recipe/drinks", true)
@@ -55,7 +54,7 @@ private fun SuiteBuilder.tagSearch() {
 private fun SuiteBuilder.paletteKeyboard() {
     automated("1.6-06", "Tab switches the palette's search, Esc closes it") {
         openPersonalNotes()
-        pressInWindow(Mod + Key.P)
+        press(Mod + Key.P)
         type("a")
         press(Key.Tab)
         expectText("a")
@@ -86,7 +85,7 @@ private fun SuiteBuilder.tagLink() {
 private fun SuiteBuilder.emptyResults() {
     automated("1.6-08", "No match, and an empty Content search, explain themselves") {
         openPersonalNotes()
-        pressInWindow(Mod + Key.P)
+        press(Mod + Key.P)
         type("zzz")
         expectText("No notes match")
         expectText("Try fewer letters, or press Tab to search inside notes.")
@@ -101,7 +100,7 @@ private fun SuiteBuilder.outsideEditFound() {
     automated("1.6-09", "A note changed by another app is found by its new text") {
         openPlayground()
         SmokeScenarios(smokeData = folders.data, scratch = folders.data).editNote("10:00:00")
-        pressInWindow(Mod + Shift + Key.F)
+        press(Mod + Shift + Key.F)
         type("edited outside")
         waitForResult("Shared note")
         expectText("Edited outside Notekea at 10:00:00", true)
@@ -111,11 +110,11 @@ private fun SuiteBuilder.outsideEditFound() {
 private fun SuiteBuilder.largeVaultSearch() {
     automated("1.6-10", "Searching the large vault by name and by text") {
         openVault("Ghost Serializer", "ghost-compiler", false)
-        pressInWindow(Mod + Key.P)
+        press(Mod + Key.P)
         type("flatreader")
         waitForResult("GhostJsonFlatReader")
         press(Key.Escape)
-        pressInWindow(Mod + Shift + Key.F)
+        press(Mod + Shift + Key.F)
         type("perfect hash")
         waitForResult("PerfectHashFinder")
     }

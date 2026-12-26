@@ -9,7 +9,6 @@ import app.notekea.autotest.clickInOutline
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.left
 import app.notekea.autotest.openNote
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.top
 import app.notekea.autotest.typeAtEnd
@@ -48,7 +47,7 @@ fun SuiteBuilder.paneCases() {
 private fun SuiteBuilder.splitRight() {
     automated("1.11-07", "Mod+Shift+D moves the tab to a pane on the right") {
         openTwoNotes()
-        pressInWindow(Mod + Shift + Key.D)
+        press(Mod + Shift + Key.D)
         expectShown(WELCOME_TEXT)
         expectShown(AREPAS_FLOUR)
 
@@ -56,7 +55,7 @@ private fun SuiteBuilder.splitRight() {
             throw CaseFailure("expected Arepas in the right pane")
         }
 
-        pressInWindow(Mod + Shift + Key.D)
+        press(Mod + Shift + Key.D)
         expectShown(WELCOME_TEXT)
         rightClickTab(WELCOME)
         expectText("Move to the other pane")
@@ -71,7 +70,7 @@ private fun SuiteBuilder.tabBetweenPanes() {
         "A tab dragged to the other pane moves there, and an empty pane closes"
     ) {
         openTwoNotes()
-        pressInWindow(Mod + Shift + Key.D)
+        press(Mod + Shift + Key.D)
         expectShown(AREPAS_FLOUR)
         val target = tab("Arepas").fetchSemanticsNode().boundsInRoot
 
@@ -107,7 +106,7 @@ private fun SuiteBuilder.sessionKept() {
         "The tabs and the split come back, without a note deleted while closed"
     ) {
         openTwoNotes()
-        pressInWindow(Mod + Shift + Key.D)
+        press(Mod + Shift + Key.D)
         expectShown(AREPAS_FLOUR)
         relaunch()
         expectShown(WELCOME_TEXT)
@@ -238,7 +237,7 @@ private fun SuiteBuilder.tabMovedWhileTyping() {
     automated("1.11-17", "A tab moved right after typing keeps the last keystrokes") {
         openTwoNotes()
         typeAtEnd(AREPAS_FLOUR, TYPED_BEFORE_MOVE)
-        pressInWindow(Mod + Shift + Key.D)
+        press(Mod + Shift + Key.D)
         expectText(TYPED_BEFORE_MOVE, true)
         expectShown(WELCOME_TEXT)
         expectNoText("This note changed outside Notekea", true)

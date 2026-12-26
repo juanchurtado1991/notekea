@@ -3,7 +3,6 @@ package app.notekea.autotest.cases.m1
 import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.notekea
-import app.notekea.autotest.pressInWindow
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -40,7 +39,7 @@ private fun SuiteBuilder.pdfOpens() {
         expectText("Opens in a tab")
         click(MENU_PDF)
         expectText(OPEN_WITH_APP)
-        pressInWindow(Mod + Key.W)
+        press(Mod + Key.W)
         expectNoText(OPEN_WITH_APP)
         clickWords("the menu")
         expectText(OPEN_WITH_APP)

@@ -56,7 +56,7 @@ fun CaseScope.relaunch(whileClosed: () -> Unit = {}) {
 /** Closes the window with [shortcut] (the open note is saved first) and waits until Notekea is up again. */
 fun CaseScope.closeWindowWith(shortcut: Shortcut) {
     val quitting = notekea()
-    pressInWindow(shortcut)
+    press(shortcut)
     awaitNewNotekea(quitting)
 }
 
@@ -110,7 +110,7 @@ private fun CaseScope.awaitIndex() {
 
 /** Opens the note [name] with the quick switcher (Mod+P) as a person who knows its name, until [shownText] shows. */
 fun CaseScope.openNote(name: String, shownText: String) {
-    pressInWindow(Mod + Key.P)
+    press(Mod + Key.P)
     expectText(FIND_NOTE)
     type(name)
     waitForResult(name)
@@ -260,21 +260,6 @@ fun CaseScope.typeAtEnd(part: String, text: String) {
 fun CaseScope.titleField(name: String): SemanticsNodeInteraction {
     expectText(name)
     return ui.onNode(hasSetTextAction() and hasText(name))
-}
-
-/**
- * Presses [shortcut] as the window gets it: in the app every key reaches the window, in a case only a focused element
- * does, so when nothing has the keyboard the window takes it first.
- */
-fun CaseScope.pressInWindow(shortcut: Shortcut) {
-    ui.waitForIdle()
-    val hasFocus = ui.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty()
-
-    if (!hasFocus) {
-        ui.runOnIdle { notekea().windowFocus.requestFocus() }
-    }
-
-    press(shortcut)
 }
 
 /** Fails unless [texts] show on screen from top to bottom in that order (the first of each that is shown). */

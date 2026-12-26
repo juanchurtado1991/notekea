@@ -4,7 +4,6 @@ import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.notekea
 import app.notekea.autotest.openNote
-import app.notekea.autotest.pressInWindow
 import com.testbuddy.CaseFailure
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
@@ -81,7 +80,7 @@ private fun SuiteBuilder.sourceAndBack() {
 
         // A task drawn in a block the cursor is not in is a text of its own; as written it is part of the note's.
         expectText(DRAWN_TASK)
-        pressInWindow(Mod + Key.E)
+        press(Mod + Key.E)
         expectNoText(DRAWN_TASK)
         clickIcon("Source: the note as written")
         expectText(DRAWN_TASK)

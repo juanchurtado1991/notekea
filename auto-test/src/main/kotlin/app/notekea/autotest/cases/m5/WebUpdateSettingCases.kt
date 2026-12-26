@@ -4,7 +4,6 @@ import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.StandInDocsSite
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlayground
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -26,7 +25,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
     ) {
         openPlaygroundWithClippedPage()
 
-        pressInWindow(Mod + Key.Comma)
+        press(Mod + Key.Comma)
         expectText("Update on their own")
         click("Never")
         click("Every week")
@@ -44,7 +43,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
     ) {
         openPlaygroundWithClippedPage()
 
-        pressInWindow(Mod + Key.Comma)
+        press(Mod + Key.Comma)
         expectText("Web sources")
         expectText("Never")
         click("Update now")
@@ -59,13 +58,13 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         "Ask before reading web pages, in Settings → Chat memory, is off, and stays on once turned on"
     ) {
         openPlayground()
-        pressInWindow(Mod + Key.Comma)
+        press(Mod + Key.Comma)
         click("Chat memory")
         expectSwitchOff(ASK_PAGES)
         clickIcon(ASK_PAGES)
         expectSwitchOn(ASK_PAGES)
         relaunch()
-        pressInWindow(Mod + Key.Comma)
+        press(Mod + Key.Comma)
         click("Chat memory")
         expectSwitchOn(ASK_PAGES)
         // Off again: a QA run keeps its settings, and the next run starts from off.

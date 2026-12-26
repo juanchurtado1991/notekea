@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.left
-import app.notekea.autotest.pressInWindow
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.HostSystem
@@ -120,6 +119,6 @@ internal fun CaseScope.tabCenterX(name: String): Float = tab(name)
 internal fun CaseScope.expandInTree(name: String) {
     clickInTree(name)
     tab(name)
-    pressInWindow(Mod + Key.W)
+    press(Mod + Key.W)
     expectNoTab(name)
 }

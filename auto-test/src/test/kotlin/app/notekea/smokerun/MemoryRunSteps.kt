@@ -58,17 +58,17 @@ internal fun ComposeUiTest.measureVault(
 
     SmokeRunReport.sample(run, "${notes.size}-notes-open")
 
-    closeAllTabs(app)
+    closeAllTabs()
 
     SmokeRunReport.sample(run, "notes-closed")
 
-    searchText(app, search.first, search.second)
+    searchText(search.first, search.second)
 
     SmokeRunReport.sample(run, "text-searched")
 
     longNote?.let { (name, text) ->
         scrollLongNote(run, name, text)
-        closeAllTabs(app)
+        closeAllTabs()
     }
 
     idle(run)
@@ -89,13 +89,8 @@ internal fun ComposeUiTest.measureVault(
     SmokeRunReport.sample(run, "reopened")
 }
 
-/** Gives the focus back to the window once nothing holds it, as a window keeps getting keys in the app. */
-private fun ComposeUiTest.focusWindow(app: SmokeRunApp) = runOnIdle {
-    app.windowFocus.requestFocus()
-}
-
 /** Searches the text of the notes for [word] (`Mod+Shift+F`) until [result] shows, then closes the search. */
-internal fun ComposeUiTest.searchText(app: SmokeRunApp, word: String, result: String) {
+internal fun ComposeUiTest.searchText(word: String, result: String) {
     pressShortcut(Key.F, true)
 
     waitForText(SEARCH_PLACEHOLDER)
@@ -109,7 +104,6 @@ internal fun ComposeUiTest.searchText(app: SmokeRunApp, word: String, result: St
     }
 
     waitForIdle()
-    focusWindow(app)
 }
 
 /** Opens [name], scrolls it to [end] as it reads, then as written in Source (`Mod+E`), with a sample after each. */
@@ -160,13 +154,12 @@ private fun ComposeUiTest.scrollDown() {
     waitForIdle()
 }
 
-/** Closes every tab with its close button, then gives the focus back to the window; fails if a tab stays open. */
-internal fun ComposeUiTest.closeAllTabs(app: SmokeRunApp) {
+/** Closes every tab with its close button; fails if a tab stays open. */
+internal fun ComposeUiTest.closeAllTabs() {
     val closeButtons = { onAllNodes(hasContentDescription(CLOSE_TAB)) }
 
     repeat(MAX_TABS) {
         if (closeButtons().fetchSemanticsNodes().isEmpty()) {
-            focusWindow(app)
             return
         }
 

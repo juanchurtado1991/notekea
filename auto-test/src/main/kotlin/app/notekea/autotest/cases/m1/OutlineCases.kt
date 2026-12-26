@@ -14,7 +14,6 @@ import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.inOutline
 import app.notekea.autotest.left
 import app.notekea.autotest.noteField
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.showOutline
 import com.testbuddy.CaseFailure
@@ -93,7 +92,7 @@ private fun SuiteBuilder.outlineHighlight() {
 private fun SuiteBuilder.outlineInSource() {
     automated("1.9-04", "The outline works in Source too") {
         openPlaygroundNote(OUTLINE_NOTE, OUTLINE_SHOWN)
-        pressInWindow(Mod + Key.E)
+        press(Mod + Key.E)
         clickInOutline("Serving")
         expectSelected("Serving")
     }
@@ -140,7 +139,7 @@ private fun SuiteBuilder.sidePanelHides() {
         expectNoSidePanel()
 
         // The outline is beside the note, so its shortcut opens it and leaves the panel hidden.
-        pressInWindow(Mod + Shift + Key.O)
+        press(Mod + Shift + Key.O)
         expectInOutline("Ingredients")
         expectNoSidePanel()
     }
@@ -166,7 +165,7 @@ private fun SuiteBuilder.narrowSidePanel() {
 private fun SuiteBuilder.outlineOfNewNote() {
     automated("1.9-08", "A new note has no outline until a heading is typed") {
         openPlayground()
-        pressInWindow(Mod + Key.N)
+        press(Mod + Key.N)
         press(Key.Enter)
         expectNoOutline()
         typeInNoteBody("# Hello")

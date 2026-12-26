@@ -7,7 +7,6 @@ import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.expectOrderOnScreen
 import app.notekea.autotest.leaveVault
 import app.notekea.autotest.openNote
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.typeAtEnd
 import app.notekea.autotest.waitForResult
 import com.testbuddy.CaseFailure
@@ -77,7 +76,7 @@ private fun SuiteBuilder.namesInOrder() {
         "Names with numbers are listed in order, in the quick switcher and the tree"
     ) {
         openPlaygroundNote(WELCOME, "This is a sample vault")
-        pressInWindow(Mod + Key.P)
+        press(Mod + Key.P)
         type("2026-10")
         JOURNAL_DAYS.forEach { waitForResult(it) }
         expectOrderOnScreen(JOURNAL_DAYS)
