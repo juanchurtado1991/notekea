@@ -139,7 +139,6 @@ class TurnVerifierTest {
             emptyList(),
             FrameCount.ONE,
             lauras,
-            which = "",
             labels = mapOf(lauras[0] to "People/Laura Castro (Book club)")
         )
 
