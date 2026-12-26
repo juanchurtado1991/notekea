@@ -134,8 +134,8 @@ data class TaskFrame(
         note: FrameCandidates.Candidate,
         shown: List<FrameCandidates.Candidate>,
         task: TurnTask,
-        today: String?,
-        isTicked: Boolean
+        isTicked: Boolean,
+        today: String?
     ): TaskFrame {
         val thing = (listOf(condition) + task.newest.typedReplies).joinToString(" ")
         val chosen = task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
