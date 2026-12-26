@@ -275,6 +275,19 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### What the model says in fixed forms 2026-12-23 to 2026-12-25
+
+The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the
+chat what is fragile. Three parts of it grew by a word or a case at each failure. The days read the words of two
+languages (`DatePhrases`). The language of a reply is told by lists of common words of six (`SpokenLanguage`). And five
+files mend the links the model writes: an address a few letters off, a site written bare, a note linked on every line, a
+line whose page is found by the words they share. `refactor/chat-says-in-codes` made the model say all three in a form
+the code can read: a day as a code, the language as a field of the reading of the request, a source as a mark.
+
+Measured blind against main, the three together lost, and so did the days, and the days with the language. The
+citations were then brought alone in `refactor/chat-cites-by-number`, reviewed and mended, and lost too (the figures are
+in `docs/HANDOFF.md`). None was merged.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed

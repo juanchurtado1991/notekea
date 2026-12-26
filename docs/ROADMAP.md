@@ -243,6 +243,10 @@ Built in #142:
   first leaves (`PlannedLines`). A clipped note says which article it keeps (`article-hash`), so an update never writes
   over what the person wrote. With Automatic sync off nothing moves until Sync now, and the refs of another repository
   are never taken for this one's.
+- **What the model could say in fixed forms, left out (2026-12-25, `fix/races-and-refusals`):** days as codes, a reply's
+  language named by the model and sources cited by number were built, measured against main and lost, so the chat stays
+  as it was (the figures are in `docs/HANDOFF.md`). From that work, a note changed on disk right as it opens is noticed,
+  and two races of the Auto-Test are fixed (cases 1.15-01 and 2.11-01).
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
