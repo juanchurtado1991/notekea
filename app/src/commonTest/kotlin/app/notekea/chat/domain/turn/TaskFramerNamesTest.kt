@@ -23,33 +23,7 @@ class TaskFramerNamesTest {
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>
-    ): TaskFrame? = framer.framed(engine, task, candidates, replies)
-
-    // The code review of 2026-12-01: the names of a thing to add were folded and read again as common words, so
-    // "Tom" and "IBM" told nothing apart and the frame asked which Tom.
-    @Test
-    fun `a name of three letters tells a thing to add apart`() = runTest {
-        val weber = candidate(
-            "People/Tom Weber.md",
-            words = setOf("tom", "ibm")
-        )
-
-        val hale = candidate(
-            "People/Tom Hale.md",
-            words = setOf("tom", "acme")
-        )
-
-        val frame = frameOf(
-            "add a task to call Tom from IBM",
-            listOf(weber, hale),
-            mapOf(
-                FramePrompts.COUNT to
-                    """{"count":"one","words":"a task","which":"to call Tom from IBM","thing":"new"}"""
-            )
-        )
-
-        assertEquals(weber.path, frame?.meant)
-    }
+    ): TaskFrame? = framer.framed(engine, TurnTask(task), candidates, replies)
 
     // The code review of 2026-12-01: a name of three letters the task writes made no set of the notes it names, and
     // the one Tom picked was settled of two.

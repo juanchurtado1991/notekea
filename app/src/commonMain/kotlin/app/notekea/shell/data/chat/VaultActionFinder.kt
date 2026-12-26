@@ -243,7 +243,8 @@ class VaultActionFinder(
 
     /**
      * Checks the open task of [tasks] (the note's current ones) that the card's words mean ([TaskMatch]) and returns
-     * what was written; among several that read alike, the first is ticked.
+     * what was written. Among several written the same the first is ticked, once the step says where they are: with no
+     * section, its task was the only one of the note.
      */
     suspend fun completeTask(
         vaultPath: String,
@@ -260,6 +261,9 @@ class VaultActionFinder(
         )
 
         if (path == null || match !is TaskMatch.One) return unknown
+
+        val copies = tasks.count { !it.isDone && it.text.trim() == match.task.text.trim() }
+        if (step.section == null && copies > 1) return unknown
 
         val done = setTaskDone(
             vaultPath,

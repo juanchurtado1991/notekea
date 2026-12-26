@@ -226,7 +226,7 @@ internal class NoteWriter(
         val done = finder.completeTask(
             vaultPath,
             step,
-            CurrentTasks.of(text)
+            CurrentTasks.writtenAs(step, text)
         )
 
         return when (done) {
@@ -241,8 +241,8 @@ internal class NoteWriter(
         }
     }
 
-    // The line found again in the note as it is now, by its words: one the person changed since the card is still
-    // found, and none or several alike fail the plan, not a guess (4.2). Undo writes the line back.
+    // The card's own line in the note as it is now: one gone or reworded since, or there twice, fails the plan, and no
+    // other is changed in its place (4.2). Undo writes the line back.
     suspend fun changeLine(step: ActionStep): Outcome<Unit, ActionProblem> {
         val unknown = Outcome.Failure(ActionProblem.UnknownLine(step.line.orEmpty()))
         val path = step.notes.firstOrNull() ?: return unknown
@@ -252,12 +252,13 @@ internal class NoteWriter(
         val old = step.line.orEmpty()
 
         val after = if (step.kind == ActionKind.REMOVE_LINE) {
-            LineEdit.removed(before, old)
+            LineEdit.removed(before, old, step.section)
         } else {
             LineEdit.changed(
                 before,
                 old,
-                step.text.orEmpty()
+                step.text.orEmpty(),
+                step.section
             )
         } ?: return unknown
 
