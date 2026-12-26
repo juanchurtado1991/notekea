@@ -2,8 +2,8 @@ package app.notekea.chat.domain.frame
 
 /**
  * Which of [lines], the entries of a note whose every line is [written], a request may be about, told by its own
- * [words], [names] and [days] alone, the words [needed] being of its thing. A line is told from the others when none of them writes
- * every word of the request it writes: "Lena's" is one payment, and "the payment" is any.
+ * [words], [names] and [days] alone, the words [needed] being of its thing. A line is told from the others when none of
+ * them writes every word of the request it writes: "Lena's" is one payment, and "the payment" is any.
  */
 class AskedLine internal constructor(
     val lines: List<FrameEntry>,
@@ -44,7 +44,8 @@ class AskedLine internal constructor(
     }
 
     /** The same request, of those lines alone that are [kept]. */
-    fun only(kept: (FrameEntry) -> Boolean): AskedLine = AskedLine(lines.filter(kept), written, words, names, needed, days)
+    fun only(kept: (FrameEntry) -> Boolean): AskedLine =
+        AskedLine(lines.filter(kept), written, words, names, needed, days)
 
     private fun toldOf(line: FrameEntry): Set<String> {
         val written = FrameWords.everyOf(line.label)
@@ -68,11 +69,15 @@ class AskedLine internal constructor(
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
             today: String?
-        ): AskedLine = toldBy(thing, rest, note.entries, NoteEntries.placedIn(note.body), listOf(note), shown, today)
+        ): AskedLine {
+            val every = FrameWords.everyOf("$thing\n$rest")
+            return toldBy(thing, rest, every, note.entries, NoteEntries.placedIn(note.body), listOf(note), shown, today)
+        }
 
         /**
          * The one of [group] the same rule tells from the others, each read as one line that writes all its entries:
-         * "Lena got 76 in the gradebook" is of the one gradebook that writes Lena. Null when it tells none, or several.
+         * "Lena got 76 in the gradebook" is of the one gradebook that writes Lena. No short word tells one, as a whole
+         * note writes most of them. Null when it tells none, or several.
          */
         fun noteOf(
             thing: String,
@@ -82,16 +87,18 @@ class AskedLine internal constructor(
             today: String?
         ): FrameCandidates.Candidate? {
             val whole = group.map { note -> FrameEntry(note.entries.joinToString("\n") { it.label }) }
-            val fits = toldBy(thing, rest, whole, whole, group, shown, today).fitting()
+            val long = FrameWords.tellingOf("$thing\n$rest")
+            val fits = toldBy(thing, rest, long, whole, whole, group, shown, today).fitting()
             return fits.singleOrNull()?.let { group[whole.indexOf(it)] }
         }
 
         // The long words for the thing tell a line, and so does a name of the rest the line writes as a name. Any
-        // other word, short ones too, does when no more lines [shown] write it than the commonest of those that name
-        // the thing and its [notes]: "gym" and "labour" do beside "payment"; "the" and "with" are in many more.
+        // other of [said] does when no more lines [shown] write it than the commonest of the words that name the thing
+        // and its [notes]: "gym" and "labour" do beside "payment"; "the" and "with" are in many more.
         private fun toldBy(
             thing: String,
             rest: String,
+            said: Set<String>,
             lines: List<FrameEntry>,
             written: List<FrameEntry>,
             notes: List<FrameCandidates.Candidate>,
@@ -108,7 +115,7 @@ class AskedLine internal constructor(
             return AskedLine(
                 lines,
                 written,
-                own + FrameWords.everyOf("$thing\n$rest").filter { timesOf(it) <= most },
+                own + said.filter { timesOf(it) <= most },
                 FrameWords.namesOf(rest),
                 own.filterNot { FrameWords.holds(named, it) }.toSet(),
                 AskedDays(thing, today)

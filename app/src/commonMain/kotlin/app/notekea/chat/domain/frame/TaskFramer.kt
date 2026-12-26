@@ -102,7 +102,7 @@ class TaskFramer(
 
         val shown = shownOf(candidates)
         val group = groupMeant(task, reply, candidates, talked)
-        val (fits, reason) = group?.let { settledOf(task, reply, it, memory, today) } ?: NOTHING
+        val (fits, reason) = group?.let { settledOf(task, reply, it, candidates, memory, today) } ?: NOTHING
         if (fits.isNotEmpty()) return meantOf(task, reply, fits, reason, candidates, today) to reason
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
@@ -125,7 +125,7 @@ class TaskFramer(
 
         val (settled, by) = alike
             .takeIf { it.size > 1 }
-            ?.let { settledOf(task, reply, it, memory, today) }
+            ?.let { settledOf(task, reply, it, candidates, memory, today) }
             ?.takeIf { (settled, _) -> settled.isNotEmpty() }
             ?: (listOf(picked) to FrameReason.PICK)
 
@@ -164,12 +164,13 @@ class TaskFramer(
         task: TurnTask,
         reply: FrameCountReply,
         group: List<FrameCandidates.Candidate>,
+        candidates: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
         today: String?
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
-        val settled = FrameSettlers.meantOf(task, group, memory, reply, today)
+        val settled = FrameSettlers.meantOf(task, group, candidates, memory, reply, today)
         val (open, reason) = settled
-        val hinted = if (reason == FrameReason.NONE) FrameSettlers.hintedOf(task, reply, open, today) else null
+        val hinted = if (reason == FrameReason.NONE) FrameSettlers.hintedOf(task, reply, open, candidates, today) else null
         val offered = FrameOffer.of(open, today, ::nameOf)
         if (hinted == null || hinted !in offered) return settled
 
