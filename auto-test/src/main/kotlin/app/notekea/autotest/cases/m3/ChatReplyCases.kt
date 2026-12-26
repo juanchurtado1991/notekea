@@ -36,7 +36,11 @@ private fun SuiteBuilder.notFound() {
         expectInChat(dentist, "Outcome: not_found")
         expectNoSources(dentist)
         val water = replyTo(chat, WATER_ES)
-        expectInChat(water, " tazas", " taza")
+        expectInChat(water, "Outcome: answered")
+        expectLanguage(water, SPANISH, true)
+
+        // The unit its note measures in, "cups", in the question's language: the amount is read in 3.3-05.
+        expectInChat(water, " taza")
         expectInChat(water, "] Recipes/Arepas")
     }
 }
@@ -62,7 +66,7 @@ private fun SuiteBuilder.talkAndFollowUps() {
         val hello = replyTo(chat, HELLO)
 
         expectInChat(hello, "Outcome: answered")
-        expectInChat(hello, "hola", "¡")
+        expectLanguage(hello, SPANISH)
         expectNoSources(hello)
 
         // How long it rests is read by a person, in 3.3-07.
@@ -72,7 +76,7 @@ private fun SuiteBuilder.talkAndFollowUps() {
 
         expectInChat(opinion, "] Travel/Lisbon trip")
 
-        expectLanguage(opinion, "Spanish")
+        expectLanguage(opinion, SPANISH)
 
         expectInChat(
             replyTo(chat, TRIPS),
