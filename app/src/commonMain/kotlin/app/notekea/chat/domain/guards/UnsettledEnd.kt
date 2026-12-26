@@ -3,42 +3,96 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.frame.FrameCandidates
+import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
 
 /** An end made where nothing the person said tells which line of a note is meant: they are asked which. */
 internal object UnsettledEnd {
     /**
      * The frame the turn of [state] may not end before the person answers: between the line it changes and those the
      * request does not tell it from, or the lines left open when it changes nothing, or no line where one is meant.
-     * Null when each it changes is told. The rest it changes is worked on again with the answer.
+     * Null when each it changes is told. The rest it changes is worked on again with the answer. A line of a note the
+     * frame does not mean is told from those of that note, by its text among the [texts] of [toRead].
      */
-    fun of(state: TurnState): TaskFrame? {
+    fun of(state: TurnState, texts: Map<RelativePath, String> = emptyMap()): TaskFrame? {
         val frame = state.frame ?: return null
         val changes = state.turn.work.changes
-        val lines = changes.flatMap { step -> linesOf(step, frame, state) }.distinct()
-        val doubt = lines.firstNotNullOfOrNull { frame.doubting(it, lines - it, state.context.today) }
+        val shown = FrameCandidates.of(state.task.own, texts.keys.toList(), texts)
+
+        val lines = changes.flatMap { step ->
+            val on = frameOn(step, frame, shown, state)
+            on?.let { linesOf(step, it, state) }.orEmpty().map { on to it }
+        }
+
+        // The line the person chose is the thing, in whichever note: what else is changed is beside it.
+        val chosen = state.task.newest.choices.mapNotNull { it.chosen?.entry }
+
+        val doubt = lines.firstNotNullOfOrNull { one ->
+            val (on, line) = one
+            on?.doubting(line, (lines - one).map { it.second } + chosen, state.context.today)
+        }
+
         val isLeft = changes.isEmpty() || changes.any { isOfNoLine(it, state) }
 
         return doubt ?: frame.takeIf { lines.isEmpty() && isLeft && it.openEntries.isNotEmpty() }
     }
 
+    /**
+     * The notes [of] needs the text of: those the turn of [state] changes a line of that are not the one its frame
+     * means, and the frame's own, whose words are weighed with theirs. None for a request of several, or of no line.
+     */
+    fun toRead(state: TurnState): List<NoteEntry> {
+        val frame = state.frame?.takeIf { it.isOfLine && it.count == FrameCount.ONE } ?: return emptyList()
+
+        val changes = state.turn.work.changes
+
+        val others = changes
+            .filter { lineOf(it) != null }
+            .mapNotNull { noteOf(it, state) }
+            .filter { it != frame.meant }
+
+        val paths = if (others.isEmpty()) emptySet() else (others + frame.candidates).toSet()
+        return state.turn.notes.filter { it.file.path in paths }
+    }
+
+    private fun noteOf(step: PlannedStep, state: TurnState): RelativePath? =
+        step[ActionField.NOTE]?.let { state.turn.noteNamed(it) }
+
+    // [frame], or the same request on the note [step] changes when it is another; null when that one was not read.
+    private fun frameOn(
+        step: PlannedStep,
+        frame: TaskFrame,
+        shown: List<FrameCandidates.Candidate>,
+        state: TurnState
+    ): TaskFrame? {
+        val note = noteOf(step, state)
+        if (note == null || note == frame.meant) return frame
+        val isTicked = step.kind == ActionKind.COMPLETE_TASK
+
+        return shown
+            .firstOrNull { it.path == note }
+            ?.let { frame.on(it, shown, state.task, state.context.today, isTicked) }
+    }
+
+    // The line [step] changes, as it says it; null when it changes none.
+    private fun lineOf(step: PlannedStep): String? = when (step.kind) {
+        ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> step[ActionField.LINE]
+        ActionKind.COMPLETE_TASK -> step[ActionField.TEXT]
+        else -> null
+    }
+
     // The lines of the note [frame] means that [step] changes: the one it writes over, where the note has it, unless it
     // is a heading; and the entry it writes again in a line that is none, which is that entry changed, in two places.
     private fun linesOf(step: PlannedStep, frame: TaskFrame, state: TurnState): List<FrameEntry> {
-        val note = step[ActionField.NOTE]?.let { state.turn.noteNamed(it) }
-        if (note != null && note != frame.meant) return emptyList()
-
-        val line = when (step.kind) {
-            ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> step[ActionField.LINE]
-            ActionKind.COMPLETE_TASK -> step[ActionField.TEXT]
-            else -> null
-        } ?: return emptyList()
-
+        val line = lineOf(step) ?: return emptyList()
         val new = step[ActionField.TEXT].takeIf { step.kind == ActionKind.CHANGE_LINE }.orEmpty()
         val copied = frame.targets.firstNotNullOfOrNull { it.asked.copiedIn(line, new, state.task.own) }
         if (LineMarks.of(line).isSectionHeading) return listOfNotNull(copied)
