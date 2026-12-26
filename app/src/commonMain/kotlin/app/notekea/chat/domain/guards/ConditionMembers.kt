@@ -23,7 +23,7 @@ internal class ConditionMembers(
 ) {
     private val asking = FrameQuestions(llmEngine, modelJson)
 
-    /** What the model is told when the turn proposes to change notes other than those meeting the request, else null. */
+    /** What the model is told when the notes the turn proposes to change are not those that meet the request. */
     suspend fun heldOf(state: TurnState): String? {
         val isEvery = state.frame?.count == FrameCount.EVERY
         if (!isEvery || state.told.has(Told.MEMBERS_CHOSEN)) return null

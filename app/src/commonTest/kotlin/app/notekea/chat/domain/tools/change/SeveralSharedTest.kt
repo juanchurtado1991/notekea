@@ -5,7 +5,6 @@ import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -27,7 +26,7 @@ class SeveralSharedTest {
         goals
     )
 
-    private suspend fun resultOf(task: String, count: FrameCount): ToolResult = ChangeTools.addTag.run(
+    private suspend fun said(task: String, count: FrameCount): String = ChangeTools.addTag.run(
         ToolCall(
             ChangeTools.addTag.name,
             mapOf("notes" to "Personal/Goals 2027", "tag" to "2027")
@@ -41,10 +40,7 @@ class SeveralSharedTest {
             null,
             frame = frameOf(count)
         )
-    )
-
-    private suspend fun said(task: String, count: FrameCount): String =
-        resultOf(task, count).forModel.substringBefore(".")
+    ).forModel.substringBefore(".")
 
     @Test
     fun `both notes of a shared name are each meant, and one of them alone is asked about`() = runTest {
