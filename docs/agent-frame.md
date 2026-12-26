@@ -61,8 +61,8 @@ request's words, those the line writes, itself or by its headings, are not all w
 writes none is told from no other. The words are those of the whole newest message and of what was typed as an answer,
 of these kinds. The long ones for the thing count, and a name or a code the line writes as one. Any other long one
 counts when no more lines of the notes shown write it than the commonest of the words that name the thing and its note:
-"labour" does beside "budget", and "with", in many more, does not. A short one counts only among the words for the
-thing, when it is no commoner than the rarest of them: "gym" of "the gym class", never "the". The same rule reads the
+"labour" does beside "budget", and "with", in many more, does not. A short one never does: no count tells
+"gym" from "the" in short notes. The same rule reads the
 notes of a set, each as one line (`AskedLine.noteOf`): the one gradebook that writes Lena is a hint, for the model to
 back (§3). A day or a month in the words for the
 thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
