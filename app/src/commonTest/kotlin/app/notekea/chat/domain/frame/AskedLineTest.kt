@@ -172,8 +172,9 @@ class AskedLineTest {
 
     // The first measurement, 2026-12-26: "la visita", in no line, was settled on the only one that writes "la".
     @Test
-    fun `a short word tells a line only when it is the rarest of the thing's, in any language`() {
-        val diary = candidate("Diary.md", listOf("- the bank and the post", "- la compra de la semana", "- the garden"))
+    fun `a short word tells a line only when it is no commoner than the thing's, in any language`() {
+        val days = listOf("- the bank and the post", "- la compra de la semana", "- the garden", "- the car")
+        val diary = candidate("Diary.md", days)
         val visits = candidate("Obra/Agenda.md", listOf("- 09:15 Entrega de madera", "- 10:00 Medir la escalera"))
         val sports = listOf("- Gym class 30", "- Yoga class 40", "- Call the class teacher")
         val classes = candidate("Sport/Week.md", sports)
@@ -189,7 +190,7 @@ class AskedLineTest {
     }
 
     @Test
-    fun `a plain word outside the thing tells a line only when no other note writes it`() {
+    fun `a plain word outside the thing tells a line only when it is no commoner than the thing`() {
         val plan = candidate("Garten/Plan.md", listOf("- Beete gießen über Nacht", "- Hecke schneiden"))
         val diary = candidate("Privat/Tagebuch.md", listOf("- ein Buch über Bäume"))
         val watered = "verschieb die Aufgabe mit den beete um einen Tag"
@@ -198,6 +199,35 @@ class AskedLineTest {
         assertEquals(
             listOf(plan.entries.drop(1), emptyList()),
             named.map { askedOf("die Aufgabe", plan, it, listOf(diary)).rivalsOf(plan.entries.first()) }
+        )
+    }
+
+    // The second measurement, 2026-12-26: notes of one thing share its words, and a row was asked about for it.
+    @Test
+    fun `a word other notes of the thing write too tells its line`() {
+        val rows = listOf("| Mão de obra | 890 |", "| Azulejos | 214 |")
+        val budget = candidate("Obras/Orçamento cozinha.md", rows)
+        val other = candidate("Obras/Orçamento banheiro.md", listOf("| Mão de obra | 300 |"))
+        val said = "passa a mão de obra da cozinha para 950"
+
+        assertEquals(
+            emptyList(),
+            askedOf("o orçamento", budget, said, listOf(other)).rivalsOf(budget.entries.first())
+        )
+    }
+
+    // The same measurement: of two notes of a kind, one alone writes what is said.
+    @Test
+    fun `the note whose lines write what is said is told from the others, and none by what no note writes`() {
+        val home = candidate("Casa/Compras.md", listOf("- [ ] fita isolante", "- [ ] sabão em pó"))
+        val shop = candidate("Oficina/Compras.md", listOf("- [ ] alicate em aço", "- [ ] sabão"))
+        val group = listOf(home, shop)
+
+        assertEquals(
+            listOf(shop, null, null),
+            listOf("comprei o alicate em aço", "comprei sabão", "anota pregos em aberto").map { said ->
+                AskedLine.noteOf("as compras", said, group, group, TODAY)
+            }
         )
     }
 
