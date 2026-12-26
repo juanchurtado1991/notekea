@@ -9,6 +9,8 @@ import app.notekea.chat.domain.writing.LinePlace
  * "the payment" is any. The day, the names and the codes of the thing say which one, and its other words only what
  * kind: a line that writes more of the first is told from one that writes the others alone. One of those [chosen] by
  * the person is in no doubt, nor is any other for the thing they are. It is all told by what the request [said].
+ * A line writes a word alike ("Bertas" for "Berta") when none writes the word itself: that tells a line the model
+ * takes, and settles none by the code alone, as "Luisa" is alike "Luis" too.
  */
 class AskedLine internal constructor(
     val lines: List<FrameEntry>,
@@ -20,6 +22,13 @@ class AskedLine internal constructor(
     internal val chosen: Set<FrameEntry> = emptySet(),
     internal val said: SaidWords? = null
 ) {
+    // The words and names of the request a line writes as they are.
+    private val exact: Set<String> by lazy {
+        val every = lines.flatMapTo(mutableSetOf()) { FrameWords.everyOf(it.label) }
+        val named = lines.flatMapTo(mutableSetOf()) { FrameWords.namesOf(it.label) }
+        words.filterTo(mutableSetOf()) { it in every } + names.filter { it in named }
+    }
+
     /** The other lines [line] is not told from, when those [beside] it, one of which may be the thing, change too. */
     fun rivalsOf(line: FrameEntry, beside: List<FrameEntry> = emptyList()): List<FrameEntry> {
         if (line in chosen) return emptyList()
@@ -56,8 +65,8 @@ class AskedLine internal constructor(
 
     /** The one line that writes a name the request does, when it is told from the others; null when none is. */
     fun named(): FrameEntry? {
-        val called = names.filter { name -> name.any { it.isLetter() } }
-        val one = lines.singleOrNull { line -> FrameWords.namesOf(line.label).any { FrameWords.holds(called, it) } }
+        val called = names.filterTo(mutableSetOf()) { name -> name.any { it.isLetter() } }
+        val one = lines.singleOrNull { line -> writtenOf(called, FrameWords.namesOf(line.label)).isNotEmpty() }
         return one?.takeIf { rivalsOf(it).isEmpty() }
     }
 
@@ -84,11 +93,16 @@ class AskedLine internal constructor(
     /** Whether the request writes a word of [line]. */
     fun isTold(line: FrameEntry): Boolean = toldOf(line).isNotEmpty()
 
-    /** Whether [line] writes every word that names the thing, those of its day by the date. */
+    /**
+     * Whether [line] writes every word that names the thing, those of its day by the date, and one as it is that no
+     * other does.
+     */
     fun isWhole(line: FrameEntry): Boolean {
         val told = ofThing(line)
         val byDate = if (DAY in told) FrameWords.everyOf(days?.words.orEmpty()) else emptySet()
-        return told.isNotEmpty() && told.containsAll(needed - byDate)
+        val sure = told.filter { it == DAY || it in exact }
+        val isAlone = lines.none { it != line && ofThing(it).containsAll(sure) }
+        return told.isNotEmpty() && isAlone && told.containsAll(needed - byDate)
     }
 
     /** The same request, of those lines alone that are [kept]. */
@@ -99,12 +113,12 @@ class AskedLine internal constructor(
         toldOf(line).filterTo(mutableSetOf()) { it == DAY || it in needed }
 
     private fun toldOf(line: FrameEntry): Set<String> {
-        val written = FrameWords.everyOf(line.label)
-        val named = FrameWords.namesOf(line.label)
-
-        val told = words.filter { FrameWords.holds(written, it) } + names.filter { FrameWords.holds(named, it) }
-        return if (days?.isWrittenIn(line.label) == true) told.toSet() + DAY else told.toSet()
+        val told = writtenOf(words, FrameWords.everyOf(line.label)) + writtenOf(names, FrameWords.namesOf(line.label))
+        return if (days?.isWrittenIn(line.label) == true) told + DAY else told
     }
+
+    private fun writtenOf(asked: Set<String>, own: Set<String>): Set<String> =
+        asked.filterTo(mutableSetOf()) { it in own || (it !in exact && FrameWords.holds(own, it)) }
 
     internal companion object {
         // Stands among the words for the day they tell; no word is written so.
