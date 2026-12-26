@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.notes.domain.index.TokenEstimate
 import app.notekea.core.platform.composed
 
 /** Lowercase and without accents (`Café` → `cafe`), however the accents are written. */
@@ -55,6 +56,31 @@ object TextFolder {
             .map { it.value }
             .filter { it.length >= minLength }
             .toList()
+
+    /**
+     * The words of [said] of [minLength] letters or more that [text] does not write, in any case. Each is looked for
+     * whole, so "Luis" is no "Luisa"; in a script without spaces between words, inside the text (完了 in 完了にして).
+     */
+    fun missingIn(text: String, said: String, minLength: Int = 1): List<String> {
+        val folded = fold(text)
+        val written = wordsByScript(folded).toSet()
+
+        return wordsByScript(said)
+            .filter { it.length >= minLength }
+            .distinct()
+            .filterNot { word ->
+                word in written || (TokenEstimate.isUnspaced(word.first()) && word in folded)
+            }
+    }
+
+    // The words of [text], one of two scripts cut where they meet: "Homeの" is "home" and "の".
+    private fun wordsByScript(text: String): List<String> = words(text).flatMap { word ->
+        val starts = word.indices.filter {
+            it == 0 || TokenEstimate.isUnspaced(word[it]) != TokenEstimate.isUnspaced(word[it - 1])
+        }
+
+        starts.zip(starts.drop(1) + word.length) { start, end -> word.substring(start, end) }
+    }
 
     /** " folded words without punctuation ", a space at each end, so a phrase found in another matches only whole. */
     fun spaced(text: String): String = fold(text)

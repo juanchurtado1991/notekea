@@ -48,7 +48,6 @@ object MemoryCheck {
     // The words of [line], but what it links or names in backticks and the shortest, that the person never [said]: a
     // line made of a page's or note's text has some. Of a name in the file's own shape, only the name is to be theirs.
     private fun unsaidIn(line: String, said: String): List<String> {
-        val spoken = TextFolder.words(said).toSet()
         val written = MemoryLine(MemorySection.PEOPLE, line, null)
 
         val told = if (written.isName) {
@@ -59,7 +58,7 @@ object MemoryCheck {
                 .replace(MarkdownPatterns.WIKI_LINK, " ")
         }
 
-        return TextFolder.words(told, MIN_WORD).distinct().filterNot { it in spoken }
+        return TextFolder.missingIn(said, told, MIN_WORD)
     }
 
     // The first link or folder of the line that the vault does not have.
