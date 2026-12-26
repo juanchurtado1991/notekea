@@ -78,7 +78,11 @@ class DictatedNoteTest {
 
         assertEquals(
             "# 2026-11-11\n\nボイラーの点検は金曜日\n",
-            (written as Outcome.Success).value.content.single().text
+            (written as Outcome.Success)
+                .value
+                .content
+                .single()
+                .text
         )
     }
 
