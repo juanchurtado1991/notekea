@@ -174,7 +174,7 @@ class NoteLanguageTest {
         assertEquals(listOf(emptyList<String>(), 0), listOf(asked, toldBy(FramePrompts.LANGUAGES).size))
     }
 
-    // An independent review of 2026-12-27: the clicks of every message were taken again once the request was translated.
+    // A review of 2026-12-27: the clicks of every message were taken again once the request was translated.
     @Test
     fun `a line chosen for an earlier message is in doubt when the newest names another thing`() = runTest {
         val visits = listOf("- 10:00 Fitting with Nadia", "- 12:00 Rehearsal with Pablo", "- 13:00 Lunch with Irma")
