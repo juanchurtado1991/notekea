@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [cases, template, personal]
+        what: [cases]
         code: [main, fixed]
     env:
       PROOF_LOG: /tmp/proof.log
@@ -22,19 +22,19 @@ jobs:
         with:
           model: 'false'
       - if: matrix.code == 'main'
-        run: git checkout origin/main -- app/src/commonMain auto-test/src/main auto-test/src/test/kotlin/app/notekea/smokerun/MemoryRunSteps.kt auto-test/src/test/kotlin/app/notekea/smokerun/IndexRunSteps.kt auto-test/src/test/kotlin/app/notekea/smokerun/SmokeRunApp.kt
+        run: git checkout origin/main -- app/src/commonMain 
       - name: A disk that takes a second for the draft, the sort and the panel
         run: |
           python3 - <<'P'
           r = 'app/src/commonMain/kotlin/app/notekea/'
           for f, a in (
               ('editor/presentation/viewmodel/EditorUnsaved.kt', '        val draft = inMemory[path] ?: draftStore.read'),
-              ('tree/data/SettingsTreePreferencesStore.kt', '        settings.putLinesOrRemove('),
+              ('tree/data/SettingsTreePreferencesStore.kt', '        settings.putString(SORT_KEY, preferences.sort.name)'),
               ('editor/data/SettingsEditorPreferencesStore.kt', '        settings.putInt(SIDE_PANEL_WIDTH_KEY, preferences.widthDp)'),
           ):
               s = open(r + f).read()
               assert s.count(a) == 1, f
-              open(r + f, 'w').write(s.replace(a, '        kotlinx.coroutines.delay(1000)\n' + a))
+              open(r + f, 'w').write(s.replace(a, ('        if (settings.getStringOrNull(SORT_KEY).orEmpty() != preferences.sort.name) ' if 'SORT_KEY' in a else '        ') + 'kotlinx.coroutines.delay(1000)\n' + a))
           P
           git diff --stat
       - run: timeout 35m ./gradlew :auto-test:test --tests '*FlakyProofTest.${{ matrix.what }}' --console=plain || true
@@ -43,3 +43,22 @@ jobs:
         run: |
           echo "OK $(grep -c '^ok' /tmp/proof.log) BAD $(grep -c '^FAILED' /tmp/proof.log)"
           cut -c1-900 /tmp/proof.log | grep '^ok\|^FAILED\|focused=\[\]' | head -100
+  tests:
+    name: Close tests (${{ matrix.code }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [without, fixed]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          model: 'false'
+      - if: matrix.code == 'without'
+        run: |
+          r=app/src/commonMain/kotlin/app/notekea
+          sed -i '/launchGuarded(::showUnexpectedError) {$/{n;/^                    writePreferences()$/d}' $r/tree/presentation/viewmodel/VaultTreeViewModel.kt
+          sed -i '/withLock { }$/d' $r/shell/presentation/workspace/WorkspaceViewModel.kt
+          git diff
+      - run: ./gradlew :app:jvmTest --tests '*VaultTreeViewModelTest' --tests '*WorkspaceViewModelTest' --tests '*RenamesInARowTest' --tests '*VaultTreeEditsTest' --console=plain
