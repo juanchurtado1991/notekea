@@ -44,4 +44,12 @@ class CurrentTasksTest {
             )
         )
     }
+
+    @Test
+    fun `a task gone from under its heading is none of the others written so`() {
+        val note = "# Monday\n- [ ] Water\n# Friday\n- [ ] Sweep"
+        val step = ActionStep(ActionKind.COMPLETE_TASK, text = "Water", section = "Friday")
+
+        assertEquals(listOf("Sweep"), CurrentTasks.meantBy(step, note).map { it.text })
+    }
 }
