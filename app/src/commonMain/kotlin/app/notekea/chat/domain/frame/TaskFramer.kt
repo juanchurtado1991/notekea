@@ -108,15 +108,16 @@ class TaskFramer(
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
         // Those whose names write some of the words go with them: "my shopping list" is Shopping, not the open Recipes.
         val isTalkedAsked = group == null && talked.isNotEmpty()
-        val named = FrameGroups.namedIn("${reply.words} ${reply.which}", shown - talked.toSet())
+        val named = FrameGroups.writingAnyOf("${reply.words} ${reply.which}", shown - talked.toSet())
         val nearest = talked + named
         val near = if (isTalkedAsked) asking.pickOf(task.text, nearest, memory, today) else null
-        if (near != null) return meantOf(task, reply, listOf(near), FrameReason.NONE, memory, today) to FrameReason.PICK
+        val isTalked = near != null && near in talked
+        if (isTalked) return meantOf(task, reply, listOf(near), FrameReason.NONE, memory, today) to FrameReason.PICK
 
         // The same question is not asked twice when every note was talked about.
         val isAskedOfAll = isTalkedAsked && nearest.size == shown.size
         val asked = group?.let { FrameOffer.of(it, today, ::nameOf) } ?: shown
-        val picked = if (isAskedOfAll) null else asking.pickOf(task.text, asked, memory, today)
+        val picked = near ?: if (isAskedOfAll) null else asking.pickOf(task.text, asked, memory, today)
         if (picked == null) return emptyList<FrameTarget>() to FrameReason.PICK
 
         val alike = group?.let { FrameGroups.rivalsOf(picked, it) } ?: namesakesOf(task, picked, candidates)
@@ -143,9 +144,14 @@ class TaskFramer(
     ): Pair<List<FrameTarget>, FrameReason> {
         val shown = if (isWhole) shownOf(candidates) else emptyList()
 
-        val others = FrameEntries.othersOf(task.newest.own, before, shown, FrameGroups::namingOf, today) {
-            "${it.path.bare()}\n${it.title}"
-        }
+        val others = FrameEntries.othersOf(
+            task.newest.own,
+            before,
+            shown,
+            today,
+            { "${it.path.bare()}\n${it.title}" },
+            FrameGroups::wordsOf
+        )
 
         val among = FrameOffer.of(listOf(before) + others, today, ::nameOf)
         val picked = if (others.isEmpty()) before else asking.pickOf(task.text, among, memory, today)
@@ -263,7 +269,9 @@ class TaskFramer(
         val others = if (before == null) {
             emptyList()
         } else {
-            FrameEntries.othersOf(task.newest.own, before, note.entries, FrameWords::everyOf, today) { it.label }
+            FrameEntries.othersOf(task.newest.own, before, note.entries, today, { it.label }) {
+                FrameWords.everyOf(it.label)
+            }
         }
 
         val told = if (earlier == null) "${reply.words} ${reply.which}" else task.newest.own
@@ -276,12 +284,11 @@ class TaskFramer(
         // The model picks among the one of before and those the newest message may name; else, by what was typed, among
         // the lines asked about, in their order ("the second one"); else those that write only some of the words.
         val typed = task.newest.typedReply
-        val options = typed?.options.orEmpty()
-        val asked = options.mapNotNull { option -> LinePlace.chosen(note.entries, option) { it } }
+        val asked = typed?.let { linesAsked(note, it).values.toList() }.orEmpty()
 
         val among = when {
             before != null -> listOf(before) + others
-            asked.size > 1 -> asked
+            asked.isNotEmpty() -> asked
             fit.entries.size == 1 -> fit.among
             else -> emptyList()
         }
@@ -301,7 +308,18 @@ class TaskFramer(
     private fun answeredIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? = task.after
         .filterIsInstance<TaskPart.Answered>()
         .filter { it.chosen == null }
-        .firstNotNullOfOrNull { answer -> LinePlace.chosen(note.entries, answer.answer) { it } }
+        .firstNotNullOfOrNull { linesAsked(note, it)[it.answer] }
+
+    // The lines of [note] the model's question offered, by its options that write one as the note does; none unless two
+    // are: "To what?" offers no line, though the note writes one of its options.
+    private fun linesAsked(note: FrameCandidates.Candidate, asked: TaskPart.Answered): Map<String, FrameEntry> {
+        val lines = asked.options.associateWith { option ->
+            note.entries.singleOrNull { option == it.line || option == it.label }
+        }
+
+        val found = lines.mapNotNull { (option, line) -> line?.let { option to it } }.toMap()
+        return if (found.size > 1) found else emptyMap()
+    }
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does:
     // "add a task to give Anna back her ladder" gives the task as its words and Anna as which. A thing to add is named

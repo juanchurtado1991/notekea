@@ -11,7 +11,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
- * The open task of a note a step's words mean, as [closest] finds it among all of them: none when it is a done one.
+ * The open task of a note a step's words mean, as [openOf] finds it among all of them: none when it is a done one.
  * Tasks alike that differ ("call": "Call mom", "Call dentist", or in their dates) are [Several], never the first of
  * them; identical lines are the first.
  */
@@ -28,7 +28,7 @@ sealed interface TaskMatch {
         private val MARKS = InlineMarks.dropped(true)
 
         fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
-            val tier = closest(tasks, wanted, isShown) { it.text }.filterNot { it.isDone }
+            val tier = openOf(tasks, wanted, isShown, { !it.isDone }) { it.text }
             val texts = tier.map { it.text.trim() }.distinct()
 
             return when {
@@ -74,9 +74,26 @@ sealed interface TaskMatch {
         private fun openTask(text: String) = NoteTask(-1, -1, text, false)
 
         /**
-         * The [items] whose text ([textOf]) [wanted] means: those written so, else those of its words, Markdown and
-         * task dates left out, else those that hold them, else, unless a card [isShown] them, the longest they hold; none
-         * when it has no words. Shared with [LineMatch].
+         * The open ones of the tasks [items] that [wanted] means: those written so, else the [closest] of all of them.
+         * A done one written so leaves none when [wanted] tells its date, as another of its words is of another day.
+         */
+        fun <T> openOf(
+            items: List<T>,
+            wanted: String,
+            isShown: Boolean,
+            isOpen: (T) -> Boolean,
+            textOf: (T) -> String
+        ): List<T> {
+            val written = items.filter { textOf(it).trim() == wanted.trim() }
+            val open = written.filter(isOpen)
+            val isToldByDate = written.isNotEmpty() && DATE.containsMatchIn(wanted)
+            if (open.isNotEmpty() || isToldByDate) return open
+            return closest(items, wanted, isShown, textOf).filter(isOpen)
+        }
+
+        /**
+         * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them, else, unless
+         * a card [isShown] them, the longest they hold; none when it has no words. Shared with [LineMatch].
          */
         fun <T> closest(
             items: List<T>,
@@ -92,7 +109,6 @@ sealed interface TaskMatch {
                     it to plain(textOf(it))
                 }.filter { (_, text) -> text.isNotEmpty() }
 
-            val written = plains.filter { (item, _) -> textOf(item).trim() == wanted.trim() }
             val same = plains.filter { (_, text) -> text == words }
 
             val holding = plains.filter { (_, text) -> holdsWhole(text, words) }
@@ -104,8 +120,7 @@ sealed interface TaskMatch {
 
             val longest = held.maxOfOrNull { (_, text) -> text.length }
 
-            return written
-                .ifEmpty { same }
+            return same
                 .ifEmpty { holding }
                 .ifEmpty {
                     held.filter { (_, text) -> text.length == longest }
