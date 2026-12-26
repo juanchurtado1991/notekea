@@ -128,6 +128,50 @@ class UnsettledEndTest {
         )
     }
 
+    // The lines asked about when [request], of a [thing], turns [old], which is none of [rows], into [new].
+    private fun askedOver(request: String, thing: String, rows: List<String>, old: String, new: String): List<String> {
+        val note = candidate("Plan/Week.md", rows)
+        val asked = AskedLine.of(thing, request, note, listOf(note), null)
+        val target = FrameTarget(note.path, note.entries, asked = asked)
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
+        val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
+        val change = mapOf(ActionField.LINE to old, ActionField.TEXT to new)
+        state.turn.work.change(PlannedStep(ActionKind.CHANGE_LINE, change))
+        return UnsettledEnd.of(state)?.options.orEmpty()
+    }
+
+    // The measurement of 2026-12-26: a visit was written again in the heading above it, and nobody was asked which.
+    @Test
+    fun `an entry written again in a line that is none is a change of it, in any language`() {
+        val week = listOf("- Mon 10:00 dentist visit", "- Thu 12:00 dentist visit", "- Fri 9:00 piano")
+        val woche = listOf("- 9:00 Besuch bei Greta", "- 11:00 Besuch bei Uwe")
+        val uwe = "verschieb den Besuch bei Uwe auf 16:30"
+        val renamed = "nenn die Woche von jetzt an Greta"
+
+        assertEquals(
+            listOf(week.take(2), woche, emptyList(), emptyList(), emptyList()),
+            listOf(
+                askedOver(
+                    "move my dentist visit to 4:30",
+                    "my dentist visit",
+                    week,
+                    "## Week",
+                    "## Week - Mon 16:30 dentist visit"
+                ),
+                askedOver(
+                    "verschieb den Besuch auf 16:30",
+                    "den Besuch",
+                    woche,
+                    "## Woche",
+                    "## Woche - 16:30 Besuch bei Uwe"
+                ),
+                askedOver(uwe, "den Besuch", woche, "## Woche", "## Woche - 16:30 Besuch bei Uwe"),
+                askedOver(renamed, "die Woche", woche, "## Woche", "## Greta"),
+                askedOver("verschieb den Besuch auf 16:30", "den Besuch", woche, "## Woche", "## Arbeitswoche")
+            )
+        )
+    }
+
     private companion object {
         const val TASK = "hazme tarjetas de estudio de la receta de arepas"
         const val NOTE = "Recipes/Arepas"
