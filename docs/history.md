@@ -347,6 +347,10 @@ A reader of that version found the first word of a sentence taken for a name ("M
 word of the thing where another wrote the other ("the garage invoice"), one change told that silenced the doubt about
 another, the open list losing to a namesake that wrote the same milk, "open the budget" opening either of two, and a
 line chosen offered again for another name in the next message. All are mended in the same rule.
+The whole pool then gave 386 of 439 against main's 391, and the conversations 93 right against 94. A task to add had gone
+to the one of several notes whose lines wrote its words, so the lines hint at a note only for a change of a line there
+is. And a visit was written again, with its new hour, in the heading above it: a heading is no entry, so no doubt was
+seen. An entry written again in a line that is none is a change of that entry now.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
