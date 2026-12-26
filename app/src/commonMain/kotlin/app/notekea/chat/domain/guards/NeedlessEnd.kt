@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ChangeTools
-import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
@@ -50,18 +49,7 @@ internal object NeedlessEnd {
         return if (isSettled) "(Not asked: the task means ${meant.bare()}. Do it with that note.)" else null
     }
 
-    /**
-     * An answer while a change or a note asked is still owed ([Asked.owed]): "I have added these ideas to your note".
-     * Told once, as it may say why it cannot be done.
-     */
-    fun answeredOf(state: TurnState): String? = when {
-        !hasNoChange(state) -> null
-        isChangeOwed(state) -> ONLY_ANSWERED
-        isNoteOwed(state) -> NOTE_ONLY_ANSWERED
-        else -> null
-    }
-
-    /** Whether a change or a note asked is still owed and the turn has added none. */
+    /** Whether a change or a note asked is still owed ([Asked.owed]) and the turn has added none. */
     fun isUnmade(state: TurnState): Boolean = hasNoChange(state) && (isChangeOwed(state) || isNoteOwed(state))
 
     private fun isChangeOwed(state: TurnState): Boolean =
@@ -81,13 +69,4 @@ internal object NeedlessEnd {
     private val CHANGING = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
 
     private const val ANSWERED = "(Not asked: the person answered that already. Go by their answer.)"
-
-    private const val ONLY_ANSWERED =
-        "(Not done: the task asks for a change, and an answer changes nothing. Call the tool of each change, then " +
-            "propose. If it cannot be done, answer again and say why.)"
-
-    private val NOTE_ONLY_ANSWERED =
-        "(Not done: the task asks for a note, and an answer writes nothing. For a new note, call " +
-            "${ChangeTools.writeNote.name} with the pages' addresses among the notes; to a note the task names, " +
-            "${ChangeTools.append.name} what the pages say, each with its link; then ${ProposeTool.NAME}.)"
 }

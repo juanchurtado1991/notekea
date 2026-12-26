@@ -154,31 +154,13 @@ class ChatRulesTest {
         assertEquals(listOf(false, true), listOf(before, isEndOffered()))
     }
 
-    // Two rules told it, each once: an answer that says why the note cannot be written was held twice.
-    @Test
-    fun `an answer to a request for a change is held once, whether it asks for a change or a note`() = runTest {
-        val writing = listOf(AnswerTool(), ChangeTools.clip, ChangeTools.writeNote)
-
-        val state = RulesOfApp.stateOf(
-            "write a note about figs",
-            writing,
-            kind = WorkKind.WRITE,
-            reading = Asked("", setOf(AskedChange.NEW_NOTE))
-        )
-
-        assertEquals(
-            listOf(true, false),
-            List(2) { told(answer, state) != null }
-        )
-    }
-
     // A question after the note was made was told that no change was made.
     @Test
-    fun `a note asked before is owed until it is made or on the card that waits`() = runTest {
+    fun `a note asked before is owed until it is made or on the card that waits`() {
         val reading = Asked("", setOf(AskedChange.NEW_NOTE), newest = emptySet())
         val made = listOf(ActionStep(ActionKind.CREATE_NOTE))
 
-        val held = listOf(reading, reading.after(made), reading.after(emptyList(), made)).map {
+        val owed = listOf(reading, reading.after(made), reading.after(emptyList(), made)).map {
             val state = RulesOfApp.stateOf(
                 "write a note about figs",
                 listOf(AnswerTool(), ChangeTools.clip),
@@ -186,10 +168,10 @@ class ChatRulesTest {
                 reading = it
             )
 
-            told(answer, state) != null
+            NeedlessEnd.isUnmade(state)
         }
 
-        assertEquals(listOf(true, false, false), held)
+        assertEquals(listOf(true, false, false), owed)
     }
 
     @Test

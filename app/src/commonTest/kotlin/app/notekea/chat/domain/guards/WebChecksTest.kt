@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestion
@@ -413,61 +412,6 @@ class WebChecksTest {
         assertEquals(
             listOf(listOf(listOf(ReadPage(PAGE, ""))), listOf(emptyList<ReadPage>())),
             pages
-        )
-    }
-
-    @Test
-    fun `a note asked for and only answered is held back, and appended`() = runTest {
-        store.texts[RelativePath("Travel/Lisbon trip.md")] = "# Lisbon trip"
-
-        engine.reply = { messages ->
-            val asked = messages.first().text
-
-            when {
-                asked.startsWith(ROUTER_PROMPT) -> {
-                    RouteReply.of("web")
-                }
-
-                ReadingReply.ASKED in asked -> {
-                    ReadingReply.webOf(messages, AskedChange.ADD_TEXT)
-                }
-
-                asked.startsWith("You say whether a request") -> {
-                    """{"web":"yes"}"""
-                }
-
-                !asked.startsWith(LOOP_PROMPT) -> {
-                    DONE
-                }
-
-                messages.any { "append: added" in it.text } -> {
-                    """{"tool":"propose","summary":"$DONE"}"""
-                }
-
-                messages.any { "an answer writes nothing" in it.text } -> {
-                    """{"tool":"append","note":"Travel/Lisbon trip","text":"HTTP ($PAGE)"}"""
-                }
-
-                messages.any { "client-server" in it.text } -> {
-                    """{"tool":"answer","text":"I have added it to your note."}"""
-                }
-
-                else -> {
-                    """{"tool":"fetch","url":"$PAGE"}"""
-                }
-            }
-        }
-
-        val steps = run(
-            "add what $PAGE says to my Lisbon trip note",
-            listOf("Travel/Lisbon trip.md")
-        )
-
-        assertEquals(
-            listOf(listOf(ActionKind.APPEND_TEXT)),
-            steps.filterIsInstance<AgentStep.Proposed>().map { proposed ->
-                proposed.steps.map { it.kind }
-            }
         )
     }
 
