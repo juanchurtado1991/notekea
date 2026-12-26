@@ -2,7 +2,6 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.cards.data.GhostCardsReader
 import app.notekea.cards.domain.MakeCardsUseCase
 import app.notekea.chat.data.GhostModelJson
@@ -41,6 +40,7 @@ import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.LuceneVectorIndex
@@ -429,7 +429,8 @@ class ChatProbeChatModelTest {
                 TaskFramer(calling, GhostModelJson()),
                 answer,
                 vaultGuide
-            )
+            ),
+            replyLines = ResourceReplyLines()
         )
     }
 
