@@ -20,7 +20,8 @@ internal object ChatHistoryMappers {
                 feedback = turn.feedback?.let {
                     if (it.isGood) GOOD else BAD
                 },
-                expected = turn.feedback?.expected?.name
+                expected = turn.feedback?.expected?.name,
+                asked = turn.asked?.let { TurnAskedMappers.toDto(it) }
             )
         },
         summary = conversation.summary,
@@ -43,7 +44,8 @@ internal object ChatHistoryMappers {
                 } ?: TurnOutcome.ANSWERED,
                 turn.items.mapNotNull { TurnItemMappers.toDomain(it) } + said,
                 turn.scopeName,
-                feedbackOf(turn)
+                feedbackOf(turn),
+                turn.asked?.let { TurnAskedMappers.toDomain(it) }
             )
         },
         dto.summary,
