@@ -56,7 +56,7 @@ private fun SuiteBuilder.overview() {
         expectInChat(reply, "Outcome: answered")
         expectInChat(reply, "Recipes", "Recetas", "recetas")
         expectInChat(reply, "Travel", "Viaje", "viaje")
-        expectInChat(reply, " las ", " tus ", " notas")
+        expectLanguage(reply, SPANISH)
         expectNoAction(reply)
     }
 }
@@ -73,7 +73,7 @@ private fun SuiteBuilder.sayAgain() {
         ask(IN_SPANISH)
         val reply = replyTo(copiedChat(), IN_SPANISH)
         expectInChat(reply, "Outcome: answered")
-        expectInChat(reply, " las ", " tus ", " notas")
+        expectLanguage(reply, SPANISH)
         expectInChat(reply, "Recipes", "Recetas", "recetas", "Travel", "viaje")
         expectNoAction(reply)
     }

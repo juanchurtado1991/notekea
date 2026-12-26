@@ -10,7 +10,6 @@ import app.notekea.autotest.cases.m1.openPlaygroundNote
 import app.notekea.autotest.left
 import app.notekea.autotest.notekea
 import app.notekea.autotest.pressInWindow
-import app.notekea.chat.domain.language.SpokenLanguage
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -19,11 +18,15 @@ import java.nio.file.Files
 import kotlin.time.Duration.Companion.minutes
 
 private val HEADER = Regex("^(Scope|Outcome|Step): ")
+
+// What the transcript adds under a reply, in English whatever the reply is in.
+private val ADDED = Regex("^(Offered|Page): ")
 internal const val QUESTION_FIELD = "Ask about your notes…"
 internal const val NOT_FOUND = "I couldn't find this in your notes."
 internal const val WATER = "How much water does the arepa dough take?"
 internal const val REST = "How long does the dough rest?"
 internal const val CHECKLIST = "What is in the packing checklist?"
+internal const val SPANISH = "Spanish"
 internal const val SUMMARY = "Summarize my Lisbon trip"
 private const val STOP = "Stop"
 private const val MORE = "More"
@@ -141,8 +144,10 @@ internal fun CaseScope.expectAmount(reply: String, amount: Double, unit: String)
     }
 }
 
-/** The language of [reply] (a [replyTo]). */
-internal fun languageOf(reply: String): String? = SpokenLanguage.of(ownWordsOf(reply).replace('\n', ' '))
+/** The language of [reply] (a [replyTo]), told by its own words: its question's and its sources' are not. */
+internal fun languageOf(reply: String): String? = WrittenLanguage.of(
+    ownWordsOf(reply).lines().filterNot { ADDED.containsMatchIn(it) }.joinToString("\n")
+)
 
 // What the reply itself says, between the transcript's header lines and its sources, which are the notes' words.
 private fun ownWordsOf(reply: String): String = reply
@@ -151,11 +156,15 @@ private fun ownWordsOf(reply: String): String = reply
     .filterNot { line -> line.startsWith("##") || HEADER.containsMatchIn(line) }
     .joinToString("\n")
 
-/** Fails unless [reply] is written in [language] ("Spanish"). */
-internal fun expectLanguage(reply: String, language: String) {
+/**
+ * Fails unless [reply] is written in [language] ("Spanish"). One that [isShort] ("2 1/2 tazas de agua") may tell none,
+ * and fails only when it tells another.
+ */
+internal fun expectLanguage(reply: String, language: String, isShort: Boolean = false) {
     val written = languageOf(reply)
+    val isUntold = isShort && written == null
 
-    if (written != language) {
+    if (written != language && !isUntold) {
         throw CaseFailure("expected the chat to answer in $language, it answered in $written:\n$reply")
     }
 }
