@@ -61,7 +61,7 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val isAsking = tool.name == AskUserTool.NAME
-        val which = whichOf(state, isAsking).takeUnless { isAsking && asksOther(call, state) }
+        val which = if (isAsking && asksOther(call, state)) null else whichOf(state, isAsking)
         if (which != null) return which
 
         val isEmpty = state.turn.work.changes
