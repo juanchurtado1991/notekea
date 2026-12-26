@@ -283,21 +283,16 @@ class RunTurnTest {
     }
 
     @Test
-    fun `a change on a name two notes share is held once, and proposed anyway the person is asked which`() = runTest {
+    fun `a change on a name two notes share is held once, and made again it is proposed`() = runTest {
         val tag = """{"tool":"add_tag","notes":["Home/Lease"],"tag":"rented"}"""
 
-        // "the lease" means one, and both leases fit it.
-        frames += TaskFrame(
-            listOf(FrameTarget(lease), FrameTarget(office)),
-            FrameCount.ONE,
-            listOf(lease, office)
-        )
+        // "the lease" means one, and the frame could not say which.
+        frames += TaskFrame(emptyList(), FrameCount.ONE, listOf(lease, office))
 
         engine.scriptTurn(
             tag,
             tag,
             """{"tool":"propose","summary":"$SUMMARY"}""",
-            """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}""",
             work = "organize"
         )
 
@@ -307,13 +302,11 @@ class RunTurnTest {
         )
 
         assertEquals(
-            listOf(true, true, true),
+            listOf(true, true),
             listOf(
                 "2 notes are named \"Lease\": Home/Lease, Work/Lease. If the task does not" in
                     engine.loopTasks()[1],
-                "(Not done: the task means one of 2 notes and does not say which: Home/Lease; Work/Lease." in
-                    engine.loopTasks()[3],
-                steps.last() is AgentStep.Asked
+                steps.last() is AgentStep.Proposed
             )
         )
     }

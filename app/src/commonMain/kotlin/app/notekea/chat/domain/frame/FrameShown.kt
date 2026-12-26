@@ -1,87 +1,36 @@
 package app.notekea.chat.domain.frame
 
 /**
- * What the frame's model is shown for one question, by number (N1, N2… for notes, E1, E2… for the entries of one),
- * the grammar that lets it name only those or one of [extra], or mark each yes or no, and its reply read back.
+ * What the frame's model is shown for one question, the notes by number (N1, N2…), the grammar that lets it name
+ * only those or one of [extra], and its reply read back.
  */
 internal class FrameShown(
     private val notes: List<FrameCandidates.Candidate>,
-    private val extra: List<String>,
-    private val entries: List<String> = emptyList()
+    private val extra: List<String>
 ) {
-    /** The notes with their first line and the lines that write the task's words, or the one note's entries. */
-    val text: String = if (entries.isEmpty()) notesText() else entriesText()
+    /** The notes with their first line and the lines that write the task's words. */
+    val text: String = notesText()
 
-    // What is shown to pick from: the notes, or the one note's entries.
-    private val ids = if (entries.isEmpty()) idsOf(NOTE_ID, notes.size) else idsOf(ENTRY_ID, entries.size)
+    private val ids = (1..notes.size).map { "\"$NOTE_ID$it\"" }
 
-    fun schema(): String {
-        val all = (ids + extra.map { "\"$it\"" }).joinToString(",")
-
-        return "{\"type\":\"object\",\"properties\":{\"$PICK\":{\"enum\":[$all]}},\"required\":[\"$PICK\"]}"
-    }
-
-    /** One "yes" or "no" for every id shown, each required. */
-    fun marksSchema(): String {
-        val mark = "{\"enum\":[\"${FramePrompts.YES}\",\"${FramePrompts.NO}\"]}"
-        val properties = ids.joinToString(",") { "$it:$mark" }
-
-        return "{\"type\":\"object\",\"properties\":{$properties},\"required\":[${ids.joinToString(",")}]}"
-    }
-
-    /** The notes marked "yes"; null when a note shown has no mark, as a reply cut short has none. */
-    fun markedNotesOf(fields: Map<String, String>): List<FrameCandidates.Candidate>? = markedOf(
-        fields,
-        NOTE_ID,
-        notes
-    )
-
-    /** The entries marked "yes"; null when an entry shown has no mark. */
-    fun markedEntriesOf(fields: Map<String, String>): List<String>? = markedOf(
-        fields,
-        ENTRY_ID,
-        entries
-    )
+    fun schema(): String = pickSchemaOf(ids + extra.map { "\"$it\"" })
 
     /** Several notes, as a list: every one the task names. */
     fun listSchema(): String {
-        val ids = idsOf(prefix = NOTE_ID, size = notes.size).joinToString(",")
+        val all = ids.joinToString(",")
 
-        return "{\"type\":\"object\",\"properties\":{\"$PICKS\":{\"type\":\"array\",\"items\":{\"enum\":[$ids]}}}," +
+        return "{\"type\":\"object\",\"properties\":{\"$PICKS\":{\"type\":\"array\",\"items\":{\"enum\":[$all]}}}," +
             "\"required\":[\"$PICKS\"]}"
     }
 
     /** The note picked; null for one of [extra] or a reply that names none. */
-    fun noteOf(fields: Map<String, String>): FrameCandidates.Candidate? = indexOf(
-        fields[PICK].orEmpty(),
-        NOTE_ID
-    )?.let { notes.getOrNull(it) }
+    fun noteOf(fields: Map<String, String>): FrameCandidates.Candidate? = noteAt(fields[PICK].orEmpty())
 
     fun notesOf(fields: Map<String, String>): List<FrameCandidates.Candidate> = fields[PICKS]
         .orEmpty()
         .lines()
-        .mapNotNull { id ->
-            indexOf(
-                id.trim(),
-                NOTE_ID
-            )?.let { notes.getOrNull(it) }
-        }.distinct()
-
-    private fun <T> markedOf(
-        fields: Map<String, String>,
-        prefix: String,
-        items: List<T>
-    ): List<T>? {
-        val marks = items.indices.map {
-            fields["$prefix${it + 1}"]
-        }
-
-        if (marks.any { it != FramePrompts.YES && it != FramePrompts.NO }) return null
-
-        return items.filterIndexed { at, _ ->
-            marks[at] == FramePrompts.YES
-        }
-    }
+        .mapNotNull { noteAt(it.trim()) }
+        .distinct()
 
     private fun notesText(): String = "Notes:\n" + notes
         .mapIndexed { at, note ->
@@ -105,26 +54,24 @@ internal class FrameShown(
         ""
     }
 
-    private fun entriesText(): String = "Note: ${notes.single().path.value}\nEntries:\n" + entries
-        .mapIndexed { at, entry -> "$ENTRY_ID${at + 1} $entry" }
-        .joinToString("\n")
-
-    private fun indexOf(id: String, prefix: String): Int? = id
-        .takeIf { it.startsWith(prefix) }
-        ?.removePrefix(prefix = prefix)
+    private fun noteAt(id: String): FrameCandidates.Candidate? = id
+        .takeIf { it.startsWith(NOTE_ID) }
+        ?.removePrefix(prefix = NOTE_ID)
         ?.toIntOrNull()
-        ?.minus(other = 1)
+        ?.let { notes.getOrNull(it - 1) }
 
-    private fun idsOf(prefix: String, size: Int): List<String> = (1..size).map { "\"$prefix$it\"" }
-
-    private companion object {
+    companion object {
         const val PICK = "pick"
-        const val PICKS = "picks"
-        const val NOTE_ID = "N"
-        const val ENTRY_ID = "E"
-        const val TALKED_ABOUT = "(talked about)"
+        private const val PICKS = "picks"
+        private const val NOTE_ID = "N"
+        private const val TALKED_ABOUT = "(talked about)"
 
-        const val TALKED_ABOUT_MEANS =
+        /** The grammar of a reply that picks one of [ids], each in its quotes. */
+        fun pickSchemaOf(ids: List<String>): String =
+            "{\"type\":\"object\",\"properties\":{\"$PICK\":{\"enum\":[${ids.joinToString(",")}]}}," +
+                "\"required\":[\"$PICK\"]}"
+
+        private const val TALKED_ABOUT_MEANS =
             "A note marked $TALKED_ABOUT is open, or the chat's last answer wrote, changed or cited it: a request " +
                 "that says this note or that note, with no name, means it."
     }

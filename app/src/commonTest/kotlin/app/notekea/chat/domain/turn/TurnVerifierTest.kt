@@ -1,10 +1,10 @@
 package app.notekea.chat.domain.turn
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.change.ChangeTools
@@ -76,14 +76,6 @@ class TurnVerifierTest {
         RelativePath(it)
     }
 
-    // "the phone of Laura": both Lauras fit, and the task means one.
-    private val bothLauras = TaskFrame(
-        lauras.map { FrameTarget(it) },
-        FrameCount.ONE,
-        lauras,
-        "Laura"
-    )
-
     private suspend fun run(
         task: String = "how much is the rent a year?",
         notes: List<NoteEntry> = this.notes
@@ -95,38 +87,6 @@ class TurnVerifierTest {
         null
     ).toList()
 
-    @Test
-    fun `an answer about one of two people the task does not tell apart is held, and only a question may follow`() =
-        runTest {
-            val people = listOf("People/Laura Castro.md", "People/Laura Méndez.md").map {
-                entry(it)
-            }
-
-            frames += bothLauras
-
-            engine.scriptTurn(
-                """{"tool":"answer","text":"Laura's phone is 8701-9032."}""",
-                """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
-            )
-
-            val steps = run(
-                "what is the phone of Laura?",
-                notes + people
-            )
-
-            val schema = engine.options.mapNotNull { it.jsonSchema }.last()
-
-            assertEquals(
-                listOf(true, false, true),
-                listOf(
-                    "the task means one of 2 notes and does not say which: People/Laura Castro; People/Laura Méndez" in
-                        engine.loopTasks()[1],
-                    "\"answer\"" in schema,
-                    steps.last() is AgentStep.Asked
-                )
-            )
-        }
-
     // The 12B's blind pool, seed 10, 2026-11-28: asked to give Begoña's note a phone property, it was held to ask
     // which of the note's entries, though a property is on the note, none of its entries.
     @Test
@@ -137,30 +97,35 @@ class TurnVerifierTest {
             listOf(
                 FrameTarget(
                     laura,
-                    listOf("- Email: laura@example.com", "- Lives in Madrid.")
+                    entriesOf("- Email: laura@example.com", "- Lives in Madrid.")
                 )
             ),
             FrameCount.ONE,
             listOf(laura)
         )
 
-        suspend fun ended(change: String): AgentStep {
+        suspend fun ended(task: String, change: String): AgentStep {
             engine.scriptTurn(
                 change,
                 """{"tool":"propose","summary":"$SUMMARY"}""",
-                """{"tool":"ask_user","question":"Which entry?","options":["Email","Madrid"]}""",
                 work = "organize"
             )
 
             return run(
-                "tag Laura's note friend",
+                task,
                 notes + entry(laura.value)
             ).last()
         }
 
-        val tagged = ended("""{"tool":"add_tag","notes":["Laura Castro"],"tag":"friend"}""")
+        val tagged = ended(
+            "tag Laura's note friend",
+            """{"tool":"add_tag","notes":["Laura Castro"],"tag":"friend"}"""
+        )
 
-        val written = ended("""{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}""")
+        val written = ended(
+            "change Laura's phone to 600 123 987",
+            """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}"""
+        )
 
         assertEquals(
             listOf(true, true),
@@ -172,14 +137,21 @@ class TurnVerifierTest {
     // the paths alone, and Personal/Mantenimiento told no one it is the van's.
     @Test
     fun `a question between notes shows each as the frame offered it`() = runTest {
-        frames += bothLauras.copy(labels = mapOf(lauras[0] to "People/Laura Castro (Book club)"))
-
-        engine.scriptTurn(
-            """{"tool":"ask_user","question":"Which Laura?","options":["People/Laura Castro","People/Laura Méndez"]}"""
+        frames += TaskFrame(
+            emptyList(),
+            FrameCount.ONE,
+            lauras,
+            which = "",
+            labels = mapOf(lauras[0] to "People/Laura Castro (Book club)")
         )
 
+        val ask =
+            """{"tool":"ask_user","question":"Which Laura?","options":["People/Laura Castro","People/Laura Méndez"]}"""
+
+        engine.scriptTurn(ask, ask, work = "organize")
+
         val asked = run(
-            task = "what is the phone of Laura?",
+            task = "tag the lawyer's note",
             notes = notes + lauras.map { entry(it.value) }
         ).last() as AgentStep.Asked
 
@@ -232,45 +204,40 @@ class TurnVerifierTest {
             )
         }
 
-    // Code review, 2026-11-15: held on the last step, the turn ran out and answered anyway, never asking.
+    // An entry left open is asked about by the code, whichever way the turn ends: by a call or by one unread.
     @Test
-    fun `an answer held on the last step is followed by one call more, the question`() = runTest {
-        val people = listOf("People/Laura Castro.md", "People/Laura Méndez.md").map {
-            entry(it)
-        }
+    fun `a line changed where an entry is open ends in the question between its entries, however the turn ends`() =
+        runTest {
+            val phones = entriesOf("- Home: 8701-9032", "- Work: 8712-6650")
+            val choices = phones.associate { it.line to Chosen(lauras[0], it) }
+            val append = """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}"""
 
-        frames += bothLauras
+            frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
 
-        val sums = (1 until RunTurnUseCase.MAX_STEPS).map {
-            """{"tool":"calculate","expression":"$it + 1"}"""
-        }
+            suspend fun ended(vararg calls: String): AgentStep {
+                engine.scriptTurn(*calls, work = "organize")
+                return run("change Laura's phone to 600 123 987", notes + entry(lauras[0].value)).last()
+            }
 
-        engine.scriptTurn(
-            *sums.toTypedArray(),
-            """{"tool":"answer","text":"Laura's phone is 8701-9032."}""",
-            """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
-        )
+            // The model's own question between the entries, as it writes them: clicked, it named no line of the note.
+            val which =
+                """{"tool":"ask_user","question":"Which phone?","options":["Home: 8701-9032","Work: 8712-6650"]}"""
+            val open = """{"tool":"ask_user","question":"Which phone do you mean?"}"""
+            val other = """{"tool":"ask_user","question":"From when?","options":["Today","Next month"]}"""
 
-        val steps = run(
-            "what is the phone of Laura?",
-            notes + people
-        )
-
-        assertEquals(
-            AgentStep.Asked(
-                "Which Laura?",
-                listOf("Laura Castro", "Laura Méndez"),
-                // docs/agent-memory.md: a question about notes the task left open can be remembered once answered.
-                Remembering(
-                    "Laura",
-                    listOf("People/Laura Castro.md", "People/Laura Méndez.md").map {
-                        RelativePath(it)
-                    }
+            assertEquals(
+                List(5) { AgentStep.Asked("Which one? (en)", choices.keys.toList(), choices = choices) } +
+                    AgentStep.Asked("From when?", listOf("Today", "Next month")),
+                listOf(
+                    ended(append, """{"tool":"propose","summary":"$SUMMARY"}"""),
+                    ended(append, "no call", "no call"),
+                    ended("no call", "no call"),
+                    ended(which),
+                    ended(open),
+                    ended(other)
                 )
-            ),
-            steps.last()
-        )
-    }
+            )
+        }
 
     private val books = listOf("4" to "Books/Dune.md", "3" to "Books/Sapiens.md").map { (rating, path) ->
         entry(

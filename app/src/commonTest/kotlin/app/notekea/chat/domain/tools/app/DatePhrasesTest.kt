@@ -31,6 +31,26 @@ class DatePhrasesTest {
     }
 
     @Test
+    fun `a period named by itself is all its days, and a weekday alone the last one or the coming one`() {
+        val today = CalendarDate(2026, 11, 28)
+        val friday = CalendarDate(2026, 12, 4)
+        val lastFriday = CalendarDate(2026, 11, 27)
+
+        assertEquals(
+            listOf(
+                listOf(CalendarDate(2026, 11, 30)..CalendarDate(2026, 12, 6)),
+                listOf(CalendarDate(2026, 12, 1)..CalendarDate(2026, 12, 31)),
+                listOf(CalendarDate(2027, 1, 1)..CalendarDate(2027, 12, 31)),
+                listOf(friday..friday),
+                listOf(lastFriday..lastFriday, friday..friday),
+                emptyList()
+            ),
+            listOf("next week", "el mes que viene", "next year", "friday next week", "the friday visit", "the visit")
+                .map { DatePhrases.spansOf(it, today) }
+        )
+    }
+
+    @Test
     fun `the date tool leads with this year's day and says the closer one of another year`() = runTest {
         val said = listOf("March 3", "December 28", "January 15, 2026").map { phrase ->
             replyOf(
