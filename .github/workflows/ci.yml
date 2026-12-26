@@ -6,16 +6,23 @@ concurrency:
   cancel-in-progress: true
 jobs:
   proof:
-    name: Proof (${{ matrix.what }}, busy ${{ matrix.busy }})
+    name: Proof (${{ matrix.what }}, load ${{ matrix.load }}, ${{ matrix.n }})
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        what: [chat, template, personal, cases]
-        busy: [io, default]
+        include:
+          - {what: chat, load: 0, loops: 1, times: 40}
+          - {what: cases, load: 8, loops: 25, times: 1, n: 1}
+          - {what: cases, load: 8, loops: 25, times: 1, n: 2}
+          - {what: cases, load: 16, loops: 25, times: 1, n: 3}
+          - {what: cases, load: 16, loops: 1, times: 40, n: 4}
+          - {what: template, load: 8, loops: 25, times: 1, n: 5}
+          - {what: template, load: 16, loops: 25, times: 1, n: 6}
     env:
       PROOF_LOG: /tmp/proof.log
+      PROOF_TIMES: ${{ matrix.times }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -25,19 +32,20 @@ jobs:
           if [ "${{ matrix.what }}" = chat ]; then ./gradlew :app:jvmTestClasses --console=plain
           else ./gradlew :auto-test:testClasses --console=plain; fi
       - name: Run
-        env:
-          PROOF_BUSY: ${{ matrix.busy }}
-          PROOF_TIMES: ${{ matrix.what == 'chat' && 40 || 25 }}
         run: |
-          if [ "${{ matrix.what }}" = chat ]; then
-            timeout 50m ./gradlew :app:jvmTest --tests '*ChatFollowingProofTest' --console=plain || true
-          else
-            timeout 50m ./gradlew :auto-test:test --tests '*FlakyProofTest.${{ matrix.what }}' --console=plain || true
-          fi
+          for i in $(seq 1 ${{ matrix.load }}); do (while :; do :; done) & done
+          end=$((SECONDS + 2700))
+          for i in $(seq 1 ${{ matrix.loops }}); do
+            [ $SECONDS -gt $end ] && break
+            if [ "${{ matrix.what }}" = chat ]; then
+              timeout 40m ./gradlew :app:jvmTest --tests '*ChatFollowingProofTest' --rerun --console=plain || true
+            else
+              timeout 40m ./gradlew :auto-test:test --tests '*FlakyProofTest.${{ matrix.what }}' --rerun --console=plain || true
+            fi
+          done
       - name: Result
         if: always()
         run: |
-          grep -c '^ok' /tmp/proof.log || true
-          grep -c '^FAILED' /tmp/proof.log || true
+          echo "OK $(grep -c '^ok' /tmp/proof.log) BAD $(grep -c '^FAILED' /tmp/proof.log)"
           grep -B14 '^FAILED' /tmp/proof.log | cut -c1-900 | head -300
-          echo ----; head -60 /tmp/proof.log | cut -c1-500
+          echo ----; head -30 /tmp/proof.log | cut -c1-500

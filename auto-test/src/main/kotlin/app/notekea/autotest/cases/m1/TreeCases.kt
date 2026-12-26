@@ -178,6 +178,7 @@ internal fun CaseScope.expectOrder(texts: List<String>) {
     texts.forEach { expectText(it) }
 
     val tops = texts.map { text -> treeRow(text).top() }
+    com.testbuddy.proof("  order read $texts $tops")
 
     if (tops != tops.sorted()) {
         com.testbuddy.proof("  ORDER wrong: $texts read at $tops, again ${texts.map { treeRow(it).top() }}")

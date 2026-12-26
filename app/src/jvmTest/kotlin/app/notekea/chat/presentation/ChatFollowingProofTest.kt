@@ -59,12 +59,12 @@ class ChatFollowingProofTest {
             answer += "\n\nThe last words."
             waitForIdle()
             val last = onNodeWithText("The last words.", true)
-            val isThere = last.isDisplayed()
+            val isThere = runCatching { last.isDisplayed() }.getOrDefault(false)
             val isInTree = onAllNodes(hasText("The last words.", true)).fetchSemanticsNodes().size
             val drawn = onAllNodes(hasText("Paragraph", true)).fetchSemanticsNodes().size
             val list = onAllNodes(hasText("Start", true)).fetchSemanticsNodes().size
             held.countDown()
-            val later = runCatching { waitUntil(timeoutMillis = 5_000) { last.isDisplayed() } }.isSuccess
+            val later = runCatching { waitUntil(timeoutMillis = 5_000) { runCatching { last.isDisplayed() }.getOrDefault(false) } }.isSuccess
             val word = if (isThere) "ok" else "FAILED"
             proof("$word chat #$time held=$isHeld start=$list blanks=$blanks inTree=$isInTree paragraphs=$drawn shownWithin5s=$later")
         }
