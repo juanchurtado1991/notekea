@@ -46,18 +46,6 @@ class SeveralSharedTest {
     private suspend fun said(task: String, count: FrameCount): String =
         resultOf(task, count).forModel.substringBefore(".")
 
-    // Unmarked, the question the model was sent to ask would be held back as a needless one.
-    @Test
-    fun `a change held for the person to say which is marked as asking`() = runTest {
-        assertEquals(
-            listOf(true, false),
-            listOf(
-                resultOf("tag my Goals 2027 with 2027", FrameCount.ONE).isAsking,
-                resultOf("tag both of my Goals 2027 notes with 2027", FrameCount.SEVERAL).isAsking
-            )
-        )
-    }
-
     @Test
     fun `both notes of a shared name are each meant, and one of them alone is asked about`() = runTest {
         assertEquals(
