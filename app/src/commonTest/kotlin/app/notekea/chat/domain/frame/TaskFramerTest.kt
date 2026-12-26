@@ -52,7 +52,7 @@ class TaskFramerTest {
         )
     }
 
-    // The model said which of the two "la receta de lasaña" is, and its pick was worked on as if the person had said it.
+    // The model said which of the two "la receta de lasaña" is, and its pick was taken as if the person had said it.
     @Test
     fun `rivals the task tells apart only by another form of a folder are the person's to choose`() = runTest {
         val lasagna = listOf(candidate("Compras/Lasaña.md"), candidate("Recetas/Lasaña.md"))

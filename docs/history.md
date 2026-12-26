@@ -322,6 +322,12 @@ memory longer than a turn is given was cut in silence. A small note picked by th
 wrote its name in another form. And a text given with "note this down" was lost when the notes beside it were about
 something else.
 
+A second review found what the first fixes had left. Any word after a wrong sum's result excused it. A value left to the
+chat was refused each time, and one written in a script without spaces was taken for unwritten. "Buy camera Japan" was
+searched in Spain. A note could hold only the words of the instruction, or only the addresses it was to be written from.
+The model picked between two notes that fit, which is the person's to do. And only the prompt kept the memory out of a
+web query.
+
 It was written on `refactor/chat-checks`, over days, language and citations said in fixed forms. All three were left out
 (below), so here a day is read by `DatePhrases`, the lines the code writes are in the language `SpokenLanguage` tells,
 and the links the model writes are mended by main's five files.

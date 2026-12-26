@@ -134,14 +134,15 @@ by a small question to the model whose answer the code checks, or kept with its 
 language and citations said in fixed forms, which are left out (below), and brought here without them: days are read by
 `DatePhrases`, the language of a reply is told by `SpokenLanguage`, and links are written and mended, as in main. No
 other decision of the table rested on those three. What to know to go on: a tool has one name in its call, its result
-and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); a turn is given the whole memory,
-up to 3,000 bytes (`MemoryLines.given`), and one that no longer fits is said; a word only alike opens a choice and
-settles none (`FrameWords`); a topic of the guide is found by its title alone. New short questions to the model: the
-topics of the guide, the country of a search and of each query, the names of a conclusion, which name of the memory a
-request says, and whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request may only say how to write the note ("include
-the prices"), and nothing tells them from its text, so with sources that say nothing the card shows those lines; with
-"la receta de lasaña" said and Compras/Lasaña open, the open one is meant; a figure or a name corrected by a second
-append leaves both texts on the card. Compiled and tested by CI alone, where only the recorded frames fail
+and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at
+once, its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that
+no longer fits is said; a word only alike opens a choice and settles none (`FrameWords`); a topic of the guide is
+found by its title alone. New short questions to the model: the topics of the guide, the country of a search and of
+each query, the names of a conclusion, which name of the memory a request says, and whether a value nothing writes is
+left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request may only say how to write the note
+("include the prices"), and nothing tells them from its text, so with sources that say nothing the card shows those
+lines; with "la receta de lasaña" said and Compras/Lasaña open, the open one is meant; a figure or a name corrected by
+a second append leaves both texts on the card. Compiled and tested by CI alone, where only the recorded frames fail
 (`FrameSnapshotTest`), which are to be made again, and **its measurement against main is pending**, with that of the
 checks marked "to be measured", each switched off. The smoke test by hand is not run.
 
@@ -156,7 +157,7 @@ checks marked "to be measured", each switched off. The smoke test by hand is not
 | A text added again | Stays | Protects notes. It replaces the first only when it holds all of it (`AppendedText`) |
 | Two charts of one name | Asks | The first of them was a guess (`VaultNames`) |
 | A link of little relation | Stays | Never for notes the person names (`RelatedLinkCheck`) |
-| A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). "None" as a title or a folder still reaches the card |
+| A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. "None" as a title or a folder still reaches the card |
 | Several of a note's many entries | Prevented | Those that write the most of the words are offered, then the nearest to today (`FrameEntries`) |
 | The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, never the model (`FrameSettlers`) |
 | A sum written wrong | Stays | Done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
@@ -171,8 +172,8 @@ checks marked "to be measured", each switched off. The smoke test by hand is not
 | General text no one asked for | Stays, to be measured | `GeneralPart` leaves it out without a word |
 | Notes that do not fit a change | Stays, to be measured | `ProposalReview` takes them out of the card |
 | Words of the guide's topics | Gone | The model picks the topics by their titles, in any language (`HelpTopicReader`) |
-| Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole |
-| Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`) |
+| Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
+| Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |
 | Words for "a note" and "this note" | Gone | The model says when a request only points at its note, and the open note has one name in a call |
 | Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most, and settles nothing by it |
 | Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
@@ -867,7 +868,8 @@ half merged comes after step 1. Before the design, an audit: 90,400 code lines i
 - **Steps 2 to 6, written together while step 1 was measured** (the measurement holds Gradle, so they were built
   without compiling, then made to build and test): this departs from "each step measured before the next", said
   here so the numbers are read as what they are. They are measured together:
-  - **Step 2, the memory written:** `remember` / `forget` (`MemoryTool`, on the card, `ActionKind.REMEMBER` and
+  - **Step 2, the memory written:** `remember` / `forget` (`MemoryTool`, on the card, a line to remember kept at once
+    with its Undo since 2026-12-10, `ActionKind.REMEMBER` and
     `FORGET`, loop-only), `MemoryCheck` (the person's words only, nothing secret, guessed or permitting, notes and
     folders that exist), `MemoryEdit` (a contradicting line replaced), the Remember checkbox under a question back
     (`Remembering`, `ChatAskedOptions`), Forget on a memory step (`ChatMemoryStep`), the poisoning tasks.

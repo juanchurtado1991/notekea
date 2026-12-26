@@ -39,10 +39,11 @@ meant only when:
    apart (`FramePrompts.NAMED`).
 
 Otherwise the set is **open**, also when a word of the task is another form of a rival's folder ("la receta de lasaña"
-with Recetas/Lasaña and Compras/Lasaña): only the model could tell it, and its pick is no choice of the person's. Only things of one kind are left open, those of one folder or one name: a meeting with
-Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
-tells the kinds apart there, a note whose name writes another's whole name and more ("2026-10-28 Marco Brandt" beside
-"Marco Brandt") is about it, and no choice (`FrameGroups.rivalsOf`).
+with Recetas/Lasaña and Compras/Lasaña): only the model could tell it, and its pick is no choice of the person's. Only
+things of one kind are left open, those of one folder or one name: a meeting with Marco and the note on Marco are no
+choice. The vault's root is a folder too: two Lauras there are a choice. As no folder tells the kinds apart there, a
+note whose name writes another's whole name and more ("2026-10-28 Marco Brandt" beside "Marco Brandt") is about it,
+and no choice (`FrameGroups.rivalsOf`).
 
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
 among the notes the chat is on, when the task names none, not even in another form; one that only points at its note is

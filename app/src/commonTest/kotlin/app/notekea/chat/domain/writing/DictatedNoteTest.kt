@@ -82,8 +82,8 @@ class DictatedNoteTest {
         )
     }
 
-    // The words of the request's first line, all the model had put in the text, were the note, and what was pasted under
-    // it was lost.
+    // The words of the request's first line, all the model had put in the text, were the note, and what was pasted
+    // under it was lost.
     @Test
     fun `a step that says only the instruction's words does not leave out the text pasted under it`() = runTest {
         val given = "The boiler is serviced on Friday, call Olga first."

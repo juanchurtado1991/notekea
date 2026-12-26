@@ -76,8 +76,8 @@ internal object SumsChecked {
     private fun afterOf(text: String, at: IntRange): String =
         text.substring(at.last + 1, (at.last + 1 + LOOK_BACK).coerceAtMost(text.length))
 
-    // Whether the sum is written as one of quantities of two units, in any language: the number before it and its result
-    // carry the same one ("2 horas 15 + 45 = 3 horas"), or a number of a unit comes before it or goes on after its
+    // Whether the sum is written as one of quantities of two units, in any language: the number before it and its
+    // result carry the same one ("2 horas 15 + 45 = 3 horas"), or a number of a unit comes before it or goes on after its
     // result, and it is right with some whole number of the small in the large ("45 + 30 = 1 h 15").
     private fun isOfTwoParts(
         text: String,

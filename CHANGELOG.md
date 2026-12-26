@@ -125,9 +125,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   memory is longer than it can be given, the card says so and Settings, Chat memory, marks the lines left out.
 - A document attached to a note is read from the folder its link names, never another of the same name.
 - Two texts added to a note in one request are both kept unless one holds all of the other.
-- A property is not given a value that no one wrote: the chat asks for it.
-- A text you ask the chat to note down is always in the note, as you wrote it. When the chat looked for it in a
-  note about something else, it answered that your notes did not have it and the text was lost.
+- A property is not given a value that no one wrote: the chat asks for it, unless you leave the choice to it.
+- A text you ask the chat to note down is no longer lost when it looks in a note about something else, or repeats only
+  the words you asked with: the note holds the text as you wrote it.
+- A sum the chat writes wrong is put right whatever word comes after it ("4,500 + 300 = 480 euros").
+- A web search that names a country is made in it, not in yours. What the chat remembers of you is not given to the step
+  that writes the search, but for your country, your language and the names your request says.
 - A note changed or deleted by another app at the very moment it opens is noticed, not taken for unchanged.
 - Opening another vault with Ctrl+O asks about unsaved text first, as closing the window does, and the vault stays open if
   you answer no.
