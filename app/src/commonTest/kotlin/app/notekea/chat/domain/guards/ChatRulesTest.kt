@@ -9,14 +9,11 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
-import app.notekea.chat.domain.turn.Found
-import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
@@ -65,41 +62,25 @@ class ChatRulesTest {
 
     @Test
     fun `two rules of one name are refused before any turn`() {
-        val asking = correction("ask which", Move.ANSWER, true, Move.ASK)
-        assertFailsWith<IllegalArgumentException> { TurnRules(listOf(asking, asking)) }
+        val reading = correction("read first", Move.ANSWER, true, Move.READ_NOTE)
+        assertFailsWith<IllegalArgumentException> { TurnRules(listOf(reading, reading)) }
     }
 
     @Test
     fun `what a rule asks for is not held back by another`() = runTest {
         val rules = TurnRules(
             listOf(
-                correction("rarely ask", Move.ASK, true, null),
-                correction("ask which", Move.ANSWER, true, Move.ASK)
+                correction("rarely read", Move.READ_NOTE, true, null),
+                correction("read first", Move.ANSWER, true, Move.READ_NOTE)
             )
         )
 
         val state = RulesOfApp.stateOf(TASK, tools)
-        val ask = ToolCall(AskUserTool.NAME)
+        val reading = ToolCall(ReadTool.NAME)
 
         assertNotNull(told(answer, state, rules))
-        assertNull(told(ask, state, rules))
+        assertNull(told(reading, state, rules))
     }
-
-    // A note about the app that writes "ask_user" let the question after it through.
-    @Test
-    fun `a question is let through after a result that asks for it, not after one that writes its tool's name`() =
-        runTest {
-            val rules = TurnRules(listOf(correction("rarely ask", Move.ASK, true, null)))
-            val ask = ToolCall(AskUserTool.NAME)
-
-            val said = listOf(true, false).map { isAsking ->
-                val state = RulesOfApp.stateOf(TASK, tools)
-                state.found += Found(ToolResult("ask_user with them.", isAsking = isAsking), FoundOrigin.RESULT)
-                told(ask, state, rules)
-            }
-
-            assertEquals(listOf(null, "rarely ask"), said)
-        }
 
     @Test
     fun `nothing is asked for that a ban refused or no tool can do`() = runTest {

@@ -56,8 +56,7 @@ internal class PlannedLines private constructor(
 
         return ToolResult(
             "$tool: not added. The note writes it ${places.size} times:\n" +
-                "${told.joinToString("\n") { it.label }}\n$next",
-            isAsking = true
+                "${told.joinToString("\n") { it.label }}\n$next"
         )
     }
 
@@ -69,8 +68,7 @@ internal class PlannedLines private constructor(
             "$tool: not added. ${alike.size} lines of ${path.bare()} read like \"$said\":\n" +
                 alike.joinToString("\n") +
                 "\nCall $tool with the one the task means as ${field.written}, or ask_user with them as the options " +
-                "when it does not say.",
-            isAsking = true
+                "when it does not say."
         )
     }
 
