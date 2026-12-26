@@ -473,4 +473,22 @@ class TaskFramerTest {
             listOf(picked?.reason, picked?.isGuessed, named?.reason, named?.isGuessed, picked?.entry, named?.entry)
         )
     }
+
+    // The fourth review, 2026-12-26: with Recipes open, "sort my shopping list" was picked among the open notes alone.
+    @Test
+    fun `a note whose name writes some of the words is picked from beside those talked about`() = runTest {
+        val shopping = candidate("Home/Shopping.md")
+        val recipes = candidate("Home/Recipes.md", isTalkedAbout = true)
+
+        val frame = frameOf(
+            "sort my shopping list by aisle",
+            listOf(shopping, recipes),
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"my shopping list","thing":"note"}""",
+                FramePrompts.PICK to """{"pick":"N2"}"""
+            )
+        )
+
+        assertEquals(shopping.path, frame?.meant)
+    }
 }

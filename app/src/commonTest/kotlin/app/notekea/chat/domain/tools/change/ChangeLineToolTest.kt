@@ -39,11 +39,12 @@ class ChangeLineToolTest {
     private fun contextOf(
         entry: String? = null,
         section: String = "",
-        count: FrameCount = FrameCount.ONE
+        count: FrameCount = FrameCount.ONE,
+        task: TurnTask = TurnTask("move the interview with Ana to 16:00")
     ) = ToolContext(
         VAULT,
         listOf(entry(day.value, metadata = NoteMetadata.NONE.copy(tasks = listOf(NoteTask(0, 0, "Water", false))))),
-        TurnTask("move the interview with Ana to 16:00"),
+        task,
         null,
         frame = TaskFrame(
             listOf(FrameTarget(day, listOfNotNull(entry?.let { FrameEntry(it, section) }))),
@@ -573,5 +574,61 @@ class ChangeLineToolTest {
         said(context, "- Water", "- Water at 9")
 
         assertEquals<Pair<String?, String?>>("Call" to "- Water", context.placed().last())
+    }
+
+    private val dated = "# Home\n- [ ] Water 📅 2026-12-26\n- [ ] Water 📅 2027-01-02\n"
+
+    // The fourth review, 2026-12-26: two that differ in their dates alone were told, and neither was taken back.
+    @Test
+    fun `a line told apart by its date alone is taken back as it was told`() = runTest {
+        store.texts[day] = dated
+        val context = contextOf()
+
+        val told = said(context, "Water", "")
+        said(context, told.lines().first { "2027" in it }, "")
+
+        assertEquals(listOf<Pair<String?, String?>>("Home" to "- [ ] Water 📅 2027-01-02"), context.placed())
+    }
+
+    @Test
+    fun `a line of another date is another than the one settled`() = runTest {
+        store.texts[day] = dated
+        val context = contextOf("- [ ] Water 📅 2026-12-26", "Home")
+
+        val told = said(context, "- [ ] Water 📅 2027-01-02", "")
+
+        assertEquals(listOf(true, 0), listOf("The task means" in told, context.work.changes.size))
+    }
+
+    @Test
+    fun `a task done already is not another open one that holds its words`() = runTest {
+        store.texts[day] = "# Home\n- [x] Water\n- [ ] Water the roses\n"
+        val settled = contextOf("- [x] Water", "Home")
+        val free = contextOf()
+
+        listOf(settled, free).forEach { ticked(it, "Water") }
+
+        assertEquals(listOf(0, 0), listOf(settled, free).map { it.work.changes.size })
+    }
+
+    @Test
+    fun `another line only an earlier message names is not changed for the newest`() = runTest {
+        store.texts[day] = "# Friday\n- Gym 30\n- Interview total 900\n"
+        val task = TurnTask("move the interview to 16:00").goingOn("put the gym at 40")
+        val context = contextOf("- Gym 30", "Friday", task = task)
+
+        said(context, "- Interview total 900", "- Interview total 40")
+
+        assertEquals(emptyList(), context.work.changes)
+    }
+
+    @Test
+    fun `the headings a line is told with are no part of what it becomes`() = runTest {
+        store.texts[day] = "# Montag\nLaune: gut\n# Freitag\nLaune: gut\n"
+        val context = contextOf()
+
+        said(context, "Laune: gut (Freitag)", "Laune: schlecht (Freitag)")
+
+        assertEquals("Laune: schlecht", context.work.changes.single()[ActionField.TEXT])
     }
 }

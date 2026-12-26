@@ -166,13 +166,38 @@ class FrameTurnTest {
     // What the model asks between places of one line is kept with its place, though the frame was not of that line.
     @Test
     fun `the places of a repeated line are asked with what each stands for`() = runTest {
-        store.texts[home] = "# Montag\nLaune: gut\n\n# Freitag\nLaune: gut"
-        val calls = ArrayDeque(listOf(CHANGE, ASK_PLACE, ASK_PLACE))
+        assertEquals(
+            listOf("Montag", "Freitag").associate { day ->
+                "Laune: gut ($day)" to Chosen(home, FrameEntry("Laune: gut", day))
+            },
+            placesAsked("# Montag\nLaune: gut\n\n# Freitag\nLaune: gut", CHANGE, ASK_PLACE)
+        )
+    }
+
+    @Test
+    fun `two lines told apart by their dates alone stand each for its own`() = runTest {
+        val lines = listOf("- [ ] Gießen 📅 2026-12-26", "- [ ] Gießen 📅 2027-01-02")
+        val options = lines.joinToString { "\"$it (Haus)\"" }
+
+        assertEquals(
+            lines.associate { "$it (Haus)" to Chosen(home, FrameEntry(it, "Haus")) },
+            placesAsked(
+                "# Haus\n${lines.joinToString("\n")}",
+                """{"tool":"change_line","note":"Home/Budget","line":"Gießen","text":""}""",
+                """{"tool":"ask_user","question":"Welche?","options":[$options]}"""
+            )
+        )
+    }
+
+    // What each option stands for when, the budget written as [text], the model calls [change] and then [ask].
+    private suspend fun placesAsked(text: String, change: String, ask: String): Map<String, Chosen>? {
+        store.texts[home] = text
+        val calls = ArrayDeque(listOf(change))
 
         engine.reply = { messages ->
             val asked = messages.first().text
             val isStep = asked.startsWith(LOOP_PROMPT)
-            if (isStep) calls.removeFirstOrNull() ?: ASK_PLACE else RouteReply.of("organize")
+            if (isStep) calls.removeFirstOrNull() ?: ask else RouteReply.of("organize")
         }
 
         val tools = listOf(ChangeLineTool(cache), AskUserTool(), ProposeTool())
@@ -191,12 +216,7 @@ class FrameTurnTest {
             null
         ).toList().last()
 
-        assertEquals(
-            listOf("Montag", "Freitag").associate { day ->
-                "Laune: gut ($day)" to Chosen(home, FrameEntry("Laune: gut", day))
-            },
-            (end as? AgentStep.Asked)?.choices
-        )
+        return (end as? AgentStep.Asked)?.choices
     }
 
     // "The second" names neither: asked again in the same words, the person could only click.
