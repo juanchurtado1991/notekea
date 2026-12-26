@@ -8,6 +8,7 @@ import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteEntry
@@ -36,7 +37,8 @@ class SearchEveryNoteTest {
             cache,
             engine
         ),
-        cache
+        cache,
+        FakeWordForms()
     )
 
     @Test
@@ -171,66 +173,6 @@ class SearchEveryNoteTest {
         assertTrue(
             "Every note that writes \"cat cafe\" (1): Journal/2026-10-20\n" in "$said\n",
             said
-        )
-    }
-
-    // The code review of 2026-12-02: matched as a whole word only, "invoice" no longer found "invoices".
-    @Test
-    fun `a word is written by its plural, and a plural by its word`() = runTest {
-        store.texts[days[0]] = "Paid two invoices today."
-        store.texts[days[1]] = "One invoice is still open."
-        store.texts[days[2]] = "Nothing to pay."
-
-        val found = listOf("invoice", "invoices").map { query ->
-            replyOf(
-                search,
-                ToolContext(
-                    VAULT,
-                    days.take(n = 3).map { entry(it.value) },
-                    TurnTask("which notes mention an invoice?"),
-                    null
-                ),
-                SearchTool.QUERY to query
-            )
-        }
-
-        val named = "(2): Journal/2026-10-20, Journal/2026-10-21"
-
-        assertEquals(
-            listOf(true, true),
-            found.map { said ->
-                named in said
-            }
-        )
-    }
-
-    // The code review of 2026-12-03: "notes" without its "es" is "not", and every note that wrote "not" was named.
-    @Test
-    fun `a plural is its singular the notes write, and the other way to cut it is no word of it`() = runTest {
-        store.texts[days[0]] = "Meeting notes for the launch."
-        store.texts[days[1]] = "Do not forget the meeting note."
-        store.texts[days[2]] = "It was not a meeting."
-        store.texts[days[3]] = "Dos reuniones y una reunion."
-
-        val said = listOf("meeting notes", "reuniones").map { query ->
-            replyOf(
-                search,
-                ToolContext(
-                    VAULT,
-                    days.map { entry(it.value) },
-                    TurnTask("which notes are about meetings?"),
-                    null
-                ),
-                SearchTool.QUERY to query
-            )
-        }
-
-        assertEquals(
-            listOf(true, true),
-            listOf(
-                "(2): Journal/2026-10-20, Journal/2026-10-21" in said[0],
-                "(1): Journal/2026-10-23" in said[1]
-            )
         )
     }
 

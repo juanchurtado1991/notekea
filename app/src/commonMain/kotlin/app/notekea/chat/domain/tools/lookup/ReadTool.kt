@@ -11,12 +11,16 @@ import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.chat.domain.writing.ReadNote
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.WordForms
 
 /**
  * A note's text with that of its attached documents; what a turn reads is what a note it writes is written from. A note
  * with no text is said, never written from.
  */
-class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
+class ReadTool(
+    private val noteTextCache: NoteTextCache,
+    private val wordForms: WordForms
+) : ChatTool {
     private val opener = NoteOpener(noteTextCache)
 
     override val name = NAME
@@ -76,7 +80,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val more = if (read.text.length > NOTE_CHARS) {
             "\n(Its first $NOTE_CHARS of ${read.text.length} characters. A write_note step that names " +
                 "this note reads all of it.)" +
-                LongNote.restOf(read.text, context.task.text, NOTE_CHARS)
+                LongNote.restOf(read.text, context.task.text, NOTE_CHARS, wordForms)
         } else {
             ""
         }

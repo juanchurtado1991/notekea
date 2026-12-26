@@ -4,6 +4,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -21,7 +22,8 @@ class LongNoteTest {
     private val path = RelativePath("Contracts/Service agreement.md")
 
     private val read = ReadTool(
-        NoteTextCache(store)
+        NoteTextCache(store),
+        FakeWordForms()
     )
 
     @Test
@@ -55,13 +57,14 @@ class LongNoteTest {
 
     @Test
     fun `an accent the task leaves out is no matter, and one it writes tells words apart`() {
+        val forms = FakeWordForms()
         val rest = "La garantía cubre dos años.\n\nEn cuanto llegue se avisa.\n\nEl envío es gratis."
 
         assertEquals(
             listOf(true, false),
             listOf(
-                "- La garantía cubre dos años.\n" in LongNote.restOf(rest, "que dice la garantia?", 0),
-                "- En cuanto llegue se avisa." in LongNote.restOf(rest, "¿cuánto cubre la garantía?", 0)
+                "- La garantía cubre dos años.\n" in LongNote.restOf(rest, "que dice la garantia?", 0, forms),
+                "- En cuanto llegue se avisa." in LongNote.restOf(rest, "¿cuánto cubre la garantía?", 0, forms)
             )
         )
     }

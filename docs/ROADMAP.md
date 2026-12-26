@@ -260,6 +260,9 @@ Built in #142:
   that may search the web; a text given to be noted is not lost; of several notes that fit, the person picks. The
   lists for days and for languages stay, and so do the five files that mend the links the model writes. The decision
   on each is in `docs/HANDOFF.md`.
+- **Words that look alike in the chat's search (2026-12-26, `refactor/word-forms`, to be measured):** the -s and -es
+  taken off by hand are gone (`PluralForms`). "Every note that writes" a word names those that write it as asked, and a
+  second line the words of other notes that look like it, each with its notes, for the model to tell which are the same.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in

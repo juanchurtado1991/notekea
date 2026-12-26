@@ -181,7 +181,7 @@ checks marked "to be measured", each switched off. The smoke test by hand is not
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
 | Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
 | Links the model writes, mended after it: a page's address set back (`PageLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
-| Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search |
+| Plurals in a search (`SearchTool`, `LongNote`) | Gone, to be measured | "Every note that writes" a word is those that write it as asked; words that look like it (`NearWords`, by Lucene's stemmers) are shown apart with their notes, and the model says which are the same. No stemmer may decide it: in Spanish they join "puerto" and "puerta". It goes in only if it measures equal or better against its base; otherwise the -s/-es rule comes back |
 | Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
 
 **2026-12-25, `refactor/chat-rules-on-main` (one pull request), the fourth of the developer's goal of taking what is

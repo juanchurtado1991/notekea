@@ -57,6 +57,12 @@ object TextFolder {
             .filter { it.length >= minLength }
             .toList()
 
+    /** The runs of letters and digits of [text], lowercase, with their accents: a language tells an ending by them. */
+    fun writtenWords(text: String): List<String> = WORD
+        .findAll(input = text.composed().lowercase())
+        .map { it.value }
+        .toList()
+
     /**
      * The words of [said] of [minLength] letters or more that [text] does not write, in any case. Each is looked for
      * whole, so "Luis" is no "Luisa"; in a script without spaces between words, inside the text (完了 in 完了にして).

@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteFixtures.tags
@@ -32,7 +33,7 @@ class TopicNotesTest {
             null
         )
 
-        ReadTool(noteTextCache = NoteTextCache(store)).run(
+        ReadTool(NoteTextCache(store), FakeWordForms()).run(
             ToolCall(
                 "read",
                 mapOf(ReadTool.NOTE to READ)
@@ -78,7 +79,8 @@ class TopicNotesTest {
                 )
             )
 
-            ReadTool(NoteTextCache(store)).run(ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to home.bare())), context)
+            ReadTool(NoteTextCache(store), FakeWordForms())
+                .run(ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to home.bare())), context)
             context.reads.related
         }
 

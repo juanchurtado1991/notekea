@@ -332,6 +332,14 @@ It was written on `refactor/chat-checks`, over days, language and citations said
 (below), so here a day is read by `DatePhrases`, the lines the code writes are in the language `SpokenLanguage` tells,
 and the links the model writes are mended by main's five files.
 
+### Plurals in the chat's search 2026-12-26
+
+`refactor/word-forms`. A search took -s and -es off a word to name "every note that writes" it, which works in English,
+Spanish and few more. Reading the words with Lucene's stemmers instead was tried first on pairs of words picked by hand,
+and left out: the index's analyzer leaves "casa" and "casas" apart and joins "puerto" and "puerta", and Snowball joins
+"casa" and "caso". A search that ranks can bear that, a list the model takes as complete cannot. So the code decides
+nothing: the exact word is one line, and the words that look like it are another.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the

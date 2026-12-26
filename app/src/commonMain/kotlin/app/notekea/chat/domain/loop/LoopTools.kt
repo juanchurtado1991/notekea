@@ -31,6 +31,7 @@ import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.PageReader
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.WordForms
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.web.domain.WebSearchProvider
 
@@ -46,12 +47,13 @@ class LoopTools(
     private val pageReader: PageReader,
     private val pagePassages: PagePassages,
     private val linkFinder: LinkFinder,
-    private val webSearch: WebSearchProvider
+    private val webSearch: WebSearchProvider,
+    private val wordForms: WordForms
 ) {
     fun toolsets(): Toolsets {
-        val search = SearchTool(passageSearch, noteTextCache)
+        val search = SearchTool(passageSearch, noteTextCache, wordForms)
 
-        val read = ReadTool(noteTextCache)
+        val read = ReadTool(noteTextCache, wordForms)
         val outline = OutlineTool(noteTextCache)
         val list = ListTool(actionRunner)
         val find = FindTool(actionRunner)

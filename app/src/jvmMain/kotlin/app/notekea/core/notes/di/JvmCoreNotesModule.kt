@@ -4,6 +4,7 @@ import app.notekea.core.documents.data.DocumentAwareContentStore
 import app.notekea.core.documents.data.TikaDocumentReader
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.notes.data.LuceneVectorIndex
+import app.notekea.core.notes.data.LuceneWordForms
 import app.notekea.core.notes.data.NioNoteFileAttributes
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
@@ -23,6 +24,7 @@ import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.VaultSettingsWriter
+import app.notekea.core.notes.domain.WordForms
 import app.notekea.core.notes.domain.index.VectorIndex
 import app.notekea.core.platform.data.launchCommand
 import app.notekea.core.platform.domain.PlatformConventions
@@ -48,6 +50,8 @@ val jvmCoreNotesModule = module {
             dispatchers = get()
         )
     }
+
+    single<WordForms> { LuceneWordForms() }
 
     single<FileRevealer> {
         ProcessFileRevealer(

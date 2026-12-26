@@ -11,6 +11,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -96,7 +97,7 @@ class NoneValueTest {
         val context = ToolContext(VAULT, listOf(entry("Home.md"), entry(plan.value)), task, null)
 
         val unread = said("highest", context)
-        replyOf(ReadTool(NoteTextCache(store)), context, ReadTool.NOTE to "Plan")
+        replyOf(ReadTool(NoteTextCache(store), FakeWordForms()), context, ReadTool.NOTE to "Plan")
 
         assertEquals(
             listOf(false, true),

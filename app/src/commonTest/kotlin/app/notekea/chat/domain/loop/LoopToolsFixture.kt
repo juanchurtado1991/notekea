@@ -9,6 +9,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
@@ -31,6 +32,7 @@ fun loopToolsets(): Toolsets {
         { Outcome.Failure(PageProblem.OFFLINE) },
         pagePassagesOf(),
         JetBrainsMarkdownLinkFinder(),
-        { _, _ -> Outcome.Failure(WebSearchProblem.OFFLINE) }
+        { _, _ -> Outcome.Failure(WebSearchProblem.OFFLINE) },
+        FakeWordForms()
     ).toolsets()
 }

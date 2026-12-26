@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tools.reading.ListTool
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -75,7 +76,7 @@ class LoopSkillsTest {
         store.texts[lease] = "End it with two months' notice."
         val context = contextOf(setOf(arepas))
 
-        val read = ReadTool(noteTextCache = cache).run(
+        val read = ReadTool(cache, FakeWordForms()).run(
             callOf(ReadTool.NOTE to "Lease"),
             context
         )

@@ -11,6 +11,7 @@ import app.notekea.chat.domain.writing.TextParts
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteFixtures.tags
@@ -96,7 +97,7 @@ class ReadingToolsTest {
     // Suite 40, batch 20u: the callout the kitchen waits on was read past. Whole or by a section, it reads as prose.
     @Test
     fun `a note read gives its callouts as prose, whole or by a section`() = runTest {
-        val read = ReadTool(cache)
+        val read = ReadTool(cache, FakeWordForms())
         store.texts[arepas] = "# Arepas\n\n> [!warning] Waiting\n> No flour left."
         store.texts[lease] = "$LONG_LEASE\n# Notice\n\n> [!warning] Waiting\n> No flour left."
 
@@ -117,7 +118,7 @@ class ReadingToolsTest {
     fun `a long note is read by a section, its subsections with it, and a section it lacks gets its headings`() =
         runTest {
             store.texts[lease] = LONG_LEASE
-            val read = ReadTool(cache)
+            val read = ReadTool(cache, FakeWordForms())
             val rent = said(read, "note" to "Lease", "section" to "rent")
             val whole = said(read, "note" to "Lease", "section" to "## Lease")
             val none = said(read, "note" to "Lease", "section" to "Deposit")
@@ -147,7 +148,7 @@ class ReadingToolsTest {
     @Test
     fun `a section of a short note is the whole note`() = runTest {
         store.texts[lease] = LEASE
-        val rent = said(ReadTool(cache), "note" to "Lease", "section" to "rent")
+        val rent = said(ReadTool(cache, FakeWordForms()), "note" to "Lease", "section" to "rent")
 
         assertEquals(
             true,
