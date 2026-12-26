@@ -343,6 +343,10 @@ notes on the same thing write too; it counts now by how common the word is besid
 On the 54 cases that had changed, where main has 37 right, it went from 17 to 33 and then 36. The last one lost for it
 was a line settled by "the". Counting a short word only as the rarest of the thing's gave 36 again, as in short notes
 "the" is as rare as "gym", so no short word tells a line.
+A reader of that version found the first word of a sentence taken for a name ("Mark the invoice"), a line told by one
+word of the thing where another wrote the other ("the garage invoice"), one change told that silenced the doubt about
+another, the open list losing to a namesake that wrote the same milk, "open the budget" opening either of two, and a
+line chosen offered again for another name in the next message. All are mended in the same rule.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
