@@ -304,6 +304,13 @@ while the note wrote it twice, so once one copy was ticked the other was changed
 written over the chosen one. And a repeated line that nothing settled was changed at its first place. The card now
 names the heading of such a line.
 
+A third one, and a first measurement, found the same causes further on. Once the chosen line or note was changed, the
+first message's words fitted only another one, which was settled unasked: now only the newest message may displace a
+choice. A paragraph written under two headings was asked about for ever, as only list items were looked for in the
+answer: the tools now take back the name they give a line, and what it stands for is kept. "Milk and Eggs" took out
+the Milk of both shops, as several things were read as every copy. And three requests were asked about with no need: a
+row added, a heading renamed, and a note written from others, held to the template Meeting for one word of its name.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations

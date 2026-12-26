@@ -137,7 +137,8 @@ headings), never read back from the text: it follows its line and its note throu
 restart; not through a rewrite of the note that rewords the line, nor an edit by hand, after which the line is asked
 about again. Where a line is, is said by one function (`LinePlace`): under its headings and nowhere else, and in the
 whole note only when that heading is gone and the line is written once. A line written in several places is changed
-only when one is chosen, or the task means them all, and the card names its heading. A day a
+only when it is said with its headings, chosen or by the task, or the task means every one, and the card names its
+heading. A day a
 thing is told by is read by `DatePhrases` (`AskedDays`); the language, links and citations are main's.
 
 What to know to go on:
@@ -152,11 +153,18 @@ What to know to go on:
 - A line written twice under the same heading has no name to be offered by: no change of it alone is made, and the model
   is told to write the note again or to ask. To choose one, the question would have to show the lines around it.
 - A message that goes on ("and Berta's to the 30th") and writes a word of another line costs a call of the model, which
-  says whether it is that line or the one chosen before; when it says neither, the lines are asked about. Between
-  notes, the earlier choice still wins unless the model tells the new one apart in its words.
-- Two open tasks that read the same in one place are ticked one after the other when the task means them all. So a task
-  copied by hand after its card was shown, and before Do it, may have its first copy ticked: the step does not say
-  whether it means one or each.
+  says whether it is that line or the one chosen before; when it says neither, the lines are asked about. So it is
+  between notes, when a note was chosen and not a line of it. The words of the earlier message are not looked at again:
+  the line or the name they were of has changed since.
+- A step with no heading was of the only line that read so. A task copied by hand after its card was shown is not
+  ticked by Do it, which says so; one copied under the same heading as one the step names there is: the first is.
+- A call that names another line than the one chosen is refused, unless the task's own words name that line too. A new
+  value that writes a word of another line ("rename Milk to Almond milk", beside "Almond cake") lets it through to the
+  card, where the person sees it.
+- One note alone is settled by its name only when it writes every long word said for it. Else the model picks it, as a
+  guess that no change is held to.
+- A heading taken out leaves its lines under the one before it: a line chosen there is found again only when it is
+  written once.
 - A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
 - Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
   read ("last week") is asked about.
