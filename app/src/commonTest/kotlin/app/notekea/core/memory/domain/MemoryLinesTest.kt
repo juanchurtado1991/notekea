@@ -47,6 +47,17 @@ class MemoryLinesTest {
         assertEquals(listOf(29, 9), given)
     }
 
+    // A script without spaces was one word to the match, and a value written in it was never said.
+    @Test
+    fun `a word is found in a text without spaces, beside another script too, and one it does not write is not`() {
+        val task = "Homeのステータスを完了にして"
+
+        assertEquals(
+            listOf(true, true, true, false, false),
+            listOf("完了", "Home", "home ステータス", "進行中", "Hom").map { MemoryLines.says(task, it) }
+        )
+    }
+
     @Test
     fun `a name is said when each of its words is, in any order`() {
         assertEquals(

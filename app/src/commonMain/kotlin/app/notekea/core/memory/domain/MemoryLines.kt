@@ -29,12 +29,9 @@ object MemoryLines {
     /** Those of [lines] that do not fit, which the person is told of: no line is left out in silence. */
     fun leftOut(lines: List<MemoryLine>): List<MemoryLine> = lines - given(lines).toSet()
 
-    /** Whether [text] holds each word of [said], in any order. */
-    fun says(text: String, said: String): Boolean {
-        val words = TextFolder.words(text).toSet()
-        val wanted = TextFolder.words(said)
-        return wanted.isNotEmpty() && wanted.all { it in words }
-    }
+    /** Whether [text] writes each word of [said], in any order ([TextFolder.missingIn]). */
+    fun says(text: String, said: String): Boolean =
+        TextFolder.words(said).isNotEmpty() && TextFolder.missingIn(text, said).isEmpty()
 
     /** Whether the note link [link] ("Goals", "Work/Goals.md") leads to the note at [path], any case. */
     fun isLinkTo(link: String, path: String): Boolean {
