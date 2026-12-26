@@ -14,7 +14,6 @@ internal object FrameSettlers {
     fun meantOf(
         task: TurnTask,
         group: List<FrameCandidates.Candidate>,
-        shown: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
         reply: FrameCountReply,
         today: String?
@@ -33,7 +32,7 @@ internal object FrameSettlers {
         val rivals = FrameGroups.rivalsOf(dated)
 
         val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }.singleOrNull()
-        val hinted = hintedOf(task, reply, rivals, shown, today)
+        val hinted = hintedOf(task, reply, rivals, today)
 
         return when {
             talked != null && (hinted == null || hinted == talked) -> listOf(talked) to FrameReason.TALKED
@@ -57,25 +56,16 @@ internal object FrameSettlers {
     /**
      * The one of [group] the rest of the request names, not the words for its thing: "add the work laptop to the
      * budget" writes the word of Work/Budget and may not mean it, so it is no more than a hint; none against a day
-     * said. What a change of a line there is says names the note that writes it too ([AskedLine.noteOf], by the notes
-     * [shown]), unless one is open, was worked on or was chosen before: a chance word in another is less than that.
-     * What is to be added is in none yet, so its words say nothing of the note it goes in.
+     * said. What the lines of the notes write names none: it may be there by chance, and the person says which.
      */
     fun hintedOf(
         task: TurnTask,
         reply: FrameCountReply,
         group: List<FrameCandidates.Candidate>,
-        shown: List<FrameCandidates.Candidate>,
         today: String?
     ): FrameCandidates.Candidate? {
-        val thing = "${reply.words} ${reply.which}"
-        if (isOfNone(AskedDays(thing, today), group)) return null
-
-        val named = FrameGroups.settledOf(if (isToldApart(task, reply)) task.newest.own else task.own, group)
-        val before = task.choices.mapNotNull { it.chosen?.note }
-        val isWritten = reply.isChange && reply.isItem
-        val isOther = isWritten && group.none { it.isTalkedAbout || it.path in before }
-        return named ?: if (isOther) AskedLine.noteOf(thing, task.newest.own, group, shown, today) else null
+        if (isOfNone(AskedDays("${reply.words} ${reply.which}", today), group)) return null
+        return FrameGroups.settledOf(if (isToldApart(task, reply)) task.newest.own else task.own, group)
     }
 
     private fun isOfNone(days: AskedDays, group: List<FrameCandidates.Candidate>): Boolean =

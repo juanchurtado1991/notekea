@@ -65,7 +65,8 @@ class RunTurnUseCase(
         ProposalReview(llmEngine, modelJson),
         { understanding.isAboutPerson(it) },
         { webQuery.of(it) },
-        replyLines
+        replyLines,
+        vaultGuide::textsOf
     )
 
     private val webQuery = WebQuery(llmEngine, modelJson)
