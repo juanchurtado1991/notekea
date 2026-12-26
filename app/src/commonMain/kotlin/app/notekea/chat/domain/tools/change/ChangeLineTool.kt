@@ -31,7 +31,7 @@ class ChangeLineTool(
         val path = context.noteNamed(call.text(ActionField.NOTE.written))
 
         // Either may be the line as the note writes it: the models wrote the new one first.
-        val said = listOf(ActionField.TEXT, ActionField.LINE)
+        val written = listOf(ActionField.TEXT, ActionField.LINE)
             .map { call.text(it.written) }
             .filter { it.isNotEmpty() }
 
@@ -39,19 +39,19 @@ class ChangeLineTool(
 
         // "take deep work off my reading list" is called with the line and an empty text: a removal, not a field left
         // out.
-        val isRemoved = call.arguments[ActionField.TEXT.written]?.isBlank() == true && said.size == 1
+        val isRemoved = call.arguments[ActionField.TEXT.written]?.isBlank() == true && written.size == 1
 
         // What is missing or unknown the change itself says.
         if (path == null ||
             entry == null ||
-            (said.size < 2 && !isRemoved)
+            (written.size < 2 && !isRemoved)
         ) {
             return change.run(call, context)
         }
 
         // One line takes one line's place: lines added under it are append's or add_task's, a date set_property's.
         // Either argument may be the new line, so neither writes several (the code review of 2026-12-11).
-        if (!isRemoved && said.any { '\n' in it }) {
+        if (!isRemoved && written.any { '\n' in it }) {
             return ToolResult(
                 "$name: not added. text is the one line that takes the line's place. To add lines, " +
                     "call append or add_task; to set a property, set_property."
@@ -60,13 +60,15 @@ class ChangeLineTool(
 
         val body = noteTextCache.bodyOf(context.vaultPath, entry).orEmpty()
         val planned = PlannedLines.of(body, path, context)
+        val place = planned.labelled(written.last())
+        val said = if (place == null) written else written.dropLast(1) + place.line
         val changer = said.firstNotNullOfOrNull { planned.changerOf(it) }
         if (changer != null) return changedAlready(changer)
 
         // The entry the frame settled is the line, as the code showed it, and where; else the one a written line means.
-        val meant = planned.meantIn(path, said, context.frame)
-        val other = planned.otherSaid(name, path, said, context.frame)
+        val other = planned.otherSaid(name, said)
         if (other != null) return other
+        val meant = planned.meantBy(said, place)
 
         val there = LinePlace.under(planned.lines, meant?.line.orEmpty(), meant?.section)
         if (isRemoved) return removed(call, path, planned, there, meant?.line ?: said.single(), context)
@@ -82,7 +84,7 @@ class ChangeLineTool(
             said.last()
         )
 
-        if (found.copies > 1 && context.frame?.isSeveral != true) {
+        if (found.copies > 1 && context.frame?.isEvery != true) {
             return planned.untold(name, there.filter { LinePlace.isSame(it.value, found.line) })
         }
 
@@ -197,7 +199,7 @@ class ChangeLineTool(
         )
 
         val section = planned.sectionOf(found)
-        val isTold = alike.size == 1 || context.frame?.isSeveral == true
+        val isTold = alike.size == 1 || context.frame?.isEvery == true
 
         if (!isTold || LineEdit.removed(planned.text, found.value, section) == null) {
             return planned.untold(name, alike)
@@ -220,7 +222,7 @@ class ChangeLineTool(
         val written = text?.let { mapOf(ActionField.TEXT.written to it) }.orEmpty()
         val resolved = call.copy(arguments = call.arguments + (ActionField.LINE.written to line) + written)
         val section = if (writer == null) planned.sectionOf(found) else writer.section
-        return tool.run(resolved, context, writer, section)
+        return tool.run(resolved, context, StepPlace(section, writer))
     }
 
     // The lines [wanted] may mean to take out: the one written so, else those of its words, else those that hold them.

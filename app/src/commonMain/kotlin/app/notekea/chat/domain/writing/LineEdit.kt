@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.actions.TaskMatch
+import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
@@ -94,51 +95,41 @@ object LineEdit {
      */
     fun changed(text: String, old: String, new: String, section: String? = null): String? = edited(
         text,
-        old,
-        { line -> written(line, new) },
-        { there ->
-            val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
-            match?.takeIf { it.copies == 1 }?.let { there[it.at] }
-        },
-        section
-    )
+        { line -> written(line, new) }
+    ) { body ->
+        val there = LinePlace.under(body, old, section)
+        val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
+        match?.takeIf { it.copies == 1 }?.let { there[it.at] }
+    }
 
     /**
      * [text] without the line [old], as written or else with other marks ("- Milk" for "Milk"), its task box the same;
      * null when it is missing where it is looked for, or there more than once. A line that only holds it ("Milk
      * chocolate") is never taken out.
      */
-    fun removed(text: String, old: String, section: String? = null): String? = edited(
-        text,
-        old,
-        { null },
-        { there ->
-            there
-                .filter { it.value.trim() == old.trim() }
-                .ifEmpty { there.filter { isSameText(it.value, old) } }
-                .singleOrNull()
-        },
-        section
-    )
+    fun removed(text: String, old: String, section: String? = null): String? = edited(text, { null }) { body ->
+        val there = LinePlace.under(body, old, section)
+
+        there
+            .filter { it.value.trim() == old.trim() }
+            .ifEmpty { there.filter { isSameText(it.value, old) } }
+            .singleOrNull()
+    }
 
     /**
-     * [text] with the open task [task] ticked, the first of those that read the same; null when none is where it is
-     * looked for, or several that differ.
+     * [text] with the open task [task] ticked; null when none is where it is looked for, or several that differ. Of
+     * those that read the same the first, once [section] says where: with none, it was the only one of the note.
      */
-    fun done(text: String, task: String, section: String? = null): String? = edited(
-        text,
-        task,
-        ::ticked,
-        { there ->
-            val open = openIn(there, task)
-            open.firstOrNull()?.takeIf { first -> open.all { LinePlace.isSame(it.value, first.value) } }
-        },
-        section
-    )
+    fun done(text: String, task: String, section: String? = null): String? = edited(text, ::ticked) { body ->
+        val open = openIn(body, task, section)
+        val isOne = open.size == 1 || (section != null && open.all { LinePlace.isSame(it.value, open.first().value) })
+        open.firstOrNull()?.takeIf { isOne }
+    }
 
-    /** The open tasks of [there], lines with their places, that read like [task]: those written so, else closest. */
-    fun openIn(there: List<IndexedValue<String>>, task: String): List<IndexedValue<String>> {
-        val open = there.filter { isOpen(it.value) }
+    /** The open tasks of [body] that read like [task] where it may be ([LinePlace]): those written so, else closest. */
+    fun openIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> {
+        val fenced = NoteEntries.fencedIn(body)
+        val open = LinePlace.under(body, task, section).filter { isOpen(it.value) && !fenced[it.index] }
 
         return open
             .filter { textOf(it.value) == task.trim() }
@@ -155,18 +146,15 @@ object LineEdit {
     private fun isSameText(line: String, other: String): Boolean =
         textOf(line).isNotEmpty() && textOf(line) == textOf(other) && boxOf(line) == boxOf(other)
 
-    // [text] with the line [find] finds, of those where [line] may be, as [edit] leaves it: taken out when null.
+    // [text] with the line of its body [find] finds as [edit] leaves it: taken out when null.
     private fun edited(
         text: String,
-        line: String,
         edit: (String) -> String?,
-        find: (List<IndexedValue<String>>) -> IndexedValue<String>?,
-        section: String?
+        find: (List<String>) -> IndexedValue<String>?
     ): String? {
         val lines = text.split('\n')
         val start = bodyStartOf(lines)
-        val body = lines.drop(start).map { it.removeSuffix("\r") }
-        val (at, found) = find(LinePlace.under(body, line, section)) ?: return null
+        val (at, found) = find(lines.drop(start).map { it.removeSuffix("\r") }) ?: return null
         val ending = lines[start + at].removePrefix(found)
         val left = edit(found)?.let { listOf(it + ending) }.orEmpty()
         return (lines.take(start + at) + left + lines.drop(start + at + 1)).joinToString("\n")

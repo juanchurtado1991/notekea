@@ -187,6 +187,21 @@ class LineEditTest {
     }
 
     @Test
+    fun `a task is ticked once it is told which, and one in a block of code is none`() {
+        val twice = "# Casa\n- [ ] Pão\n- [ ] Pão"
+
+        assertEquals(
+            listOf(null, "# Casa\n- [x] Pão\n- [ ] Pão", "```\n- [ ] Pão\n```\n- [x] Pão", null),
+            listOf(
+                LineEdit.done(twice, "Pão"),
+                LineEdit.done(twice, "Pão", "Casa"),
+                LineEdit.done("```\n- [ ] Pão\n```\n- [ ] Pão", "Pão"),
+                LineEdit.done("```\n- [ ] Pão\n```", "Pão")
+            )
+        )
+    }
+
+    @Test
     fun `above the first heading is a place, and a heading renamed leaves the line written once`() {
         assertEquals(
             listOf("# A\n- Milk", "# Shops\n- Oat milk", null),
