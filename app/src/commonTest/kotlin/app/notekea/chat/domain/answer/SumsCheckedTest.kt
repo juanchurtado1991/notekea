@@ -93,7 +93,6 @@ class SumsCheckedTest {
             "1 Stunde 30 + 45 = 2 Stunden 15",
             "2 часа 15 + 45 = 3 часа",
             "2 Stunden 15 + 45 = 180 Minuten",
-            "90 + 30 = 2 Stunden",
             "45 + 30 = 1 hora y 15",
             "1 Stunde 15 (45 + 30)"
         )
@@ -101,6 +100,17 @@ class SumsCheckedTest {
         assertEquals(
             right + "In 2 Räumen 12 + 5 = 17 Stühle" + "4500 + 300 = 4800 Euro",
             (right + "In 2 Räumen 12 + 5 = 18 Stühle" + "4500 + 300 = 5000 Euro").map { SumsChecked.corrected(it) }
+        )
+    }
+
+    // Any word after the result let it off when the sum was a whole number of times it: "= 480 euros" stayed so. Hours
+    // alone are told from euros by no shape, so theirs is done again too.
+    @Test
+    fun `a word after the result alone excuses no wrong sum, whatever the language`() {
+        assertEquals(
+            listOf("4,500 + 300 = 4800 euros", "1200 + 800 = 2000 en total", "40 + 20 = 60冊", "90 + 30 = 120 Stunden"),
+            listOf("4,500 + 300 = 480 euros", "1200 + 800 = 200 en total", "40 + 20 = 6冊", "90 + 30 = 2 Stunden")
+                .map { SumsChecked.corrected(it) }
         )
     }
 

@@ -7,7 +7,8 @@ import kotlin.math.round
  * The sums an answer writes out, done again: a small model adds badly even when it shows the numbers. "a + b = r" and
  * "r (a + b)" get the right r, a right one left as written ("4,500 + 300 = 4,800"); a sum that ends a longer
  * expression ("2 × 3 + 4 = 10") is left as it is, and so is a range ("3-5"), a minus written without spaces, and a sum
- * that may be of a quantity of two parts ("2 h 15 + 45 = 3 h"): in doubt it stays as written.
+ * written as a quantity of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15"). A unit after the result alone shows no
+ * second one, so "90 + 30 = 2 h" is done again as "480 euros" is.
  */
 internal object SumsChecked {
     // "4500", "4,500", "1.250.000", "0.25": digits with marks between them, read by [valueOf].
@@ -75,9 +76,9 @@ internal object SumsChecked {
     private fun afterOf(text: String, at: IntRange): String =
         text.substring(at.last + 1, (at.last + 1 + LOOK_BACK).coerceAtMost(text.length))
 
-    // Whether the sum may be of quantities of two units, in any language: the number before it and its result carry
-    // the same one ("2 horas 15 + 45 = 3 horas"), or it is right with some whole number of the small in the large
-    // ("45 + 30 = 1 h 15", "90 + 30 = 2 Stunden"). A figure of something else beside the sum fits neither.
+    // Whether the sum is written as one of quantities of two units, in any language: the number before it and its result
+    // carry the same one ("2 horas 15 + 45 = 3 horas"), or a number of a unit comes before it or goes on after its
+    // result, and it is right with some whole number of the small in the large ("45 + 30 = 1 h 15").
     private fun isOfTwoParts(
         text: String,
         at: IntRange,
@@ -90,9 +91,10 @@ internal object SumsChecked {
             count != null &&
                 unit != null &&
                 isSameWord(count[2], unit[1])
-        val isBeside = count != null || unit != null
+        val rest = unit?.get(2)?.ifEmpty { null }
+        val isOfTwo = count != null || rest != null
 
-        return isSameUnit || (isBeside && isRightInUnits(terms, written, count?.get(1), unit?.get(2)))
+        return isSameUnit || (isOfTwo && isRightInUnits(terms, written, count?.get(1), rest))
     }
 
     // Whether the result before a sum in brackets may end a quantity of two units, "1 h 15 (45 + 30)": the sum is right
