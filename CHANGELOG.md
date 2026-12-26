@@ -13,14 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   It shows twelve at most, and says when there are more. A line written under two headings is shown with each. The
   choice is kept: the messages that go on with it do not ask
   again, and the change is made to the line you chose, never to another that reads the same: the card names its
-  heading. Two tasks that differ only in their dates are told apart, and what you answer in your own words is never taken
-  for a line. If the card's line is gone or reworded when you click Do it, nothing is changed and the card says so; a
-  task to tick is shown with its date, and only those still to do are asked about. Nothing is asked when
-  your request names the line that changes, for a row added or a heading renamed, nor to answer a question: the notes
-  that fit are read, and the answer says which note each thing is from. Which of several
-  notes you mean is asked even when one alone writes what you say. The buttons are
-  still there when the chat is opened again, and another request typed instead of choosing is worked on by itself. "Yesterday's meeting" is found by its date, with
-  no question.
+  heading. Two tasks that differ only in their dates are told apart, and what you answer in your own words is never
+  taken for a line. If the card's line is gone or reworded when you click Do it, nothing is changed and the card says
+  so; a task to tick is shown with its date, and only those still to do are asked about. Nothing is asked when your
+  request names the line that changes, in the note's language or in yours, for a row added or a heading renamed, nor to
+  answer a question: the notes that fit are read, and the answer says which note each thing is from. Which of several
+  notes you mean is asked even when one alone writes what you say. The buttons are still there when the chat is opened
+  again, and another request typed instead of choosing is worked on by itself. "Yesterday's meeting" is found by its
+  date, with no question.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
 - A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
   address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the
