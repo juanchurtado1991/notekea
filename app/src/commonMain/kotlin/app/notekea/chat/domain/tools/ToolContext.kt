@@ -31,8 +31,8 @@ class ToolContext(
     val task: TurnTask,
     val openNote: RelativePath?,
     val today: CalendarDate? = null,
-    // The country the web is searched in, read when a search needs it.
-    private val country: suspend () -> SearchPlace? = { null },
+    // The country the web is searched in for a query, read when a search needs it.
+    private val country: suspend (query: String) -> SearchPlace? = { null },
     val trust: SourceTrust = SourceTrust(emptyList(), emptyList()),
     val frame: TaskFrame? = null,
     val scope: Set<RelativePath>? = null,
@@ -86,8 +86,8 @@ class ToolContext(
 
     private val names = VaultNames(notes, openNote)
 
-    /** Where the web is searched, as the request or the memory names it; null when neither names a country. */
-    suspend fun country(): SearchPlace? = country.invoke()
+    /** Where the web is searched for [query], as it, the request or the memory names it; null when none does. */
+    suspend fun country(query: String): SearchPlace? = country.invoke(query)
 
     /**
      * The words of [text], the request when none is given, that answer [question]'s first field: "" when none of them
