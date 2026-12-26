@@ -530,11 +530,80 @@ class TaskFramerTest {
         )
     }
 
+    // The review of 2026-12-26: Luis's phone, in Contacts, was held back for the note on Luisa.
+    @Test
+    fun `a note picked that writes a name of the task only alike, or not at all, stays a guess`() = runTest {
+        val asked = listOf(
+            Triple("change Luis's phone", "Luis's phone", "People/Luisa.md"),
+            Triple("ändere Paulas Nummer", "Paulas Nummer", "Leute/Paul.md"),
+            Triple("change Luis's phone", "Luis's phone", "Home/Phone.md")
+        )
+
+        val frames = asked.map { (task, words, path) ->
+            frameOf(
+                task,
+                listOf(candidate(path), home),
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
+                    FramePrompts.PICK to """{"pick":"N1"}"""
+                )
+            )
+        }
+
+        assertEquals(asked.map { it.third to true }, frames.map { it?.meant?.value to it?.isGuessed })
+    }
+
+    // The same review: "copy the rent row of the work budget into my home budget" could not read Work/Budget.
+    @Test
+    fun `a namesake of the note meant is hidden unless the task names it too, in any language`() = runTest {
+        val casa = candidate("Casa/Presupuesto.md")
+        val taller = candidate("Taller/Presupuesto.md")
+
+        suspend fun hidden(task: String, words: String, notes: List<FrameCandidates.Candidate>) = frameOf(
+            task,
+            notes,
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""")
+        )?.namesakes
+
+        assertEquals(
+            listOf(emptySet(), setOf(work.path), emptySet()),
+            listOf(
+                hidden("copy the rent of the work budget into my home budget", "my home budget", listOf(home, work)),
+                hidden("add 40 to my home budget", "my home budget", listOf(home, work)),
+                hidden("copia el alquiler del taller en casa", "el presupuesto de casa", listOf(casa, taller))
+            )
+        )
+    }
+
+    // The same review: the model alone said that a name was said, and its note was meant with nobody asked.
+    @Test
+    fun `a name of the memory none of whose words the task writes settles nothing`() = runTest {
+        val memory = listOf(
+            MemoryLine(MemorySection.PEOPLE, "\"the garden\" is [[Home/Budget]]", null),
+            MemoryLine(MemorySection.PEOPLE, "\"der Garten\" ist [[Home/Budget]]", null)
+        )
+
+        val frames = listOf("add 40 to the budget" to "the budget", "setz 40 in das Budget" to "das Budget").map {
+            framer.framed(
+                engine,
+                TurnTask(it.first),
+                listOf(home, work),
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"${it.second}","thing":"note"}""",
+                    FramePrompts.NAMED to """{"name":"1"}"""
+                ),
+                memory = memory
+            )
+        }
+
+        assertEquals(List(2) { listOf(home.path, work.path) }, frames.map { it?.openNotes })
+    }
+
     // Written only alike, the one note the words fit was a guess once picked, and a change to another went through.
     @Test
     fun `the note picked that the task's words fit alone, in another form, is no guess, and any other is`() = runTest {
         val recipes = candidate("Kitchen/Recipes.md")
-        val rezepte = candidate("Küche/Rezepte.md")
+        val recetas = candidate("Cocina/Recetas.md")
 
         suspend fun framed(words: String, notes: List<FrameCandidates.Candidate>, pick: String) = frameOf(
             "tag $words as ready",

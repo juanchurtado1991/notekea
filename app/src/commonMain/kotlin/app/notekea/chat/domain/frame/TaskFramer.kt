@@ -43,9 +43,9 @@ class TaskFramer(
             }
 
             reply.count == FrameCount.ONE -> {
-                // Only a change: a question about one note's content, another note open, is no "that note".
+                // A question about one note's content, another note open, is no "that note" unless it says so.
                 val talked = candidates.filter {
-                    it.isTalkedAbout && isChange
+                    it.isTalkedAbout && (isChange || reply.isPointed)
                 }
 
                 oneOf(task, asked, candidates, talked, memory, today)
@@ -67,6 +67,11 @@ class TaskFramer(
         val meant = targets.map { it.note }
         val seen = candidates.filter { it.isShown || it.path in meant }
 
+        val beside = candidates
+            .singleOrNull { it.path == meant.singleOrNull() }
+            ?.let { FrameGroups.othersOf(task.own, it, candidates, today) }
+            .orEmpty()
+
         return TaskFrame(
             targets,
             if (chosen != null) FrameCount.ONE else reply.count,
@@ -77,7 +82,8 @@ class TaskFramer(
             seen.associate {
                 it.path to FrameCandidates.optionOf(it)
             },
-            isOfLine = asked.isItem && isChange
+            isOfLine = asked.isItem && isChange,
+            named = beside.map { it.path }.toSet()
         )
     }
 
@@ -102,7 +108,7 @@ class TaskFramer(
         if (before != null) return goingOnWith(before, chosen?.entry == null, task, reply, candidates, memory, today)
 
         val shown = shownOf(candidates)
-        val group = groupMeant(task, reply, candidates, talked)
+        val group = groupMeant(task, reply, candidates)
         val (fits, reason) = group?.let { settledOf(task, reply, it, memory, today) } ?: NOTHING
         if (fits.isNotEmpty()) return meantOf(task, reply, fits, reason, candidates, today) to reason
 
@@ -184,7 +190,7 @@ class TaskFramer(
         val (open, reason) = settled
         val isOpen = reason == FrameReason.NONE
 
-        val names = if (isOpen) FrameSettlers.rememberedOf(reply, open, memory, today) else emptyList()
+        val names = if (isOpen) FrameSettlers.rememberedOf(task, reply, open, memory, today) else emptyList()
         val remembered = asking.namedOf(task.text, names)
         if (remembered != null) return listOf(remembered) to FrameReason.MEMORY
 
@@ -204,10 +210,9 @@ class TaskFramer(
     private fun groupMeant(
         task: TurnTask,
         reply: FrameCountReply,
-        candidates: List<FrameCandidates.Candidate>,
-        talked: List<FrameCandidates.Candidate>
+        candidates: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate>? {
-        if (reply.isPointed && talked.isNotEmpty()) return null
+        if (reply.isPointed) return null
 
         val words = reply.words.ifBlank { task.own }
         val told = "$words ${reply.which}"
