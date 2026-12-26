@@ -17,7 +17,8 @@ internal fun candidate(
     RelativePath(path),
     "",
     entries.map { FrameEntry(it, sections[it].orEmpty()) },
-    isTalkedAbout = isTalkedAbout
+    isTalkedAbout = isTalkedAbout,
+    body = entries.sortedBy { it in sections }.flatMap { line -> listOfNotNull(sections[line]?.let { "# $it" }, line) }
 )
 
 /** The frame of [task] when [engine] answers each of the framer's prompts as [replies] says. */
