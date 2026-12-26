@@ -27,6 +27,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object TurnSetup {
     private const val MOST_LAST = 3
+    private val SEARCHED = listOf(MemoryField.COUNTRY, MemoryField.LANGUAGE)
 
     /** [notes] without Notekea's own folder (memory, instructions, skills), which only the vault guide reads. */
     fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> = notes.filterNot { MemoryNote.isOwn(it.file.path) }
@@ -133,6 +134,14 @@ internal object TurnSetup {
         }
 
         return MemoryLines.given(meant)
+    }
+
+    /**
+     * Those of [memory] given to a step that may write a web query, which leaves the computer: where the person lives,
+     * the language they are answered in and what the request itself names. The rest cannot be in a query it never saw.
+     */
+    fun searchingOf(request: String, memory: List<MemoryLine>): List<MemoryLine> = memory.filter { line ->
+        SEARCHED.any { line.text.startsWith(it.prefix) } || line.quoted.any { MemoryLines.says(request, it) }
     }
 
     /**
