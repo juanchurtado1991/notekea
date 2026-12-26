@@ -71,7 +71,7 @@ internal class PlannedLines private constructor(
      * The entry of [path] the [frame] settled, not changed yet; else the one it means, settled or picked by the model,
      * as the proposal leaves it, when the call has [said] it.
      */
-    fun meantIn(frame: TaskFrame?, path: RelativePath, said: List<String>): FrameEntry? {
+    fun meantIn(path: RelativePath, said: List<String>, frame: TaskFrame?): FrameEntry? {
         val entry = frame?.entryOf(path) ?: return null
         val now = afterAll(entry) ?: entry
         val isSaid = said.any { LinePlace.isSame(it, entry.line) || LinePlace.isSame(it, now.line) }
@@ -82,7 +82,7 @@ internal class PlannedLines private constructor(
      * What [tool] is told when it has [said] another line of the note than the one the [frame] settled, not changed
      * yet; null for one only miscopied.
      */
-    fun otherSaid(tool: String, frame: TaskFrame?, path: RelativePath, said: List<String>): ToolResult? {
+    fun otherSaid(tool: String, path: RelativePath, said: List<String>, frame: TaskFrame?): ToolResult? {
         val meant = frame?.settledEntryOf(path)?.line
         if (meant == null || !isToChange(frame, path) || said.any { LinePlace.isSame(it, meant) }) return null
         val other = lines.firstOrNull { line -> line.isNotBlank() && said.any { LinePlace.isSame(it, line) } }

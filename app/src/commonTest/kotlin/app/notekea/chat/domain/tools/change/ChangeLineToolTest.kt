@@ -200,7 +200,7 @@ class ChangeLineToolTest {
         assertEquals(
             listOf(
                 List(2) { "change_line: not added. The task means \"$ana\", not \"- 15:00 Call with Leo\"" },
-                emptyList(),
+                emptyList<Any>(),
                 listOf(ana)
             ),
             listOf(
@@ -225,7 +225,7 @@ class ChangeLineToolTest {
             assertEquals(
                 listOf(
                     "- Brot\n- Brot (Montag)\n- Brot (Freitag)",
-                    emptyList(),
+                    emptyList<Any>(),
                     listOf("", "Montag", "Freitag")
                 ),
                 listOf(

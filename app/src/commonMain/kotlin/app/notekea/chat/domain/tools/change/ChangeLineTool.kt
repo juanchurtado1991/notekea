@@ -64,11 +64,11 @@ class ChangeLineTool(
         if (changer != null) return changedAlready(changer)
 
         // The entry the frame settled is the line, as the code showed it, and where; else the one a written line means.
-        val meant = planned.meantIn(context.frame, path, said)
-        val other = planned.otherSaid(name, context.frame, path, said)
+        val meant = planned.meantIn(path, said, context.frame)
+        val other = planned.otherSaid(name, path, said, context.frame)
         if (other != null) return other
 
-        val there = LinePlace.under(planned.lines, meant?.section, meant?.line.orEmpty())
+        val there = LinePlace.under(planned.lines, meant?.line.orEmpty(), meant?.section)
         if (isRemoved) return removed(call, path, planned, there, meant?.line ?: said.single(), context)
 
         val lines = there.map { it.value }

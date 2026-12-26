@@ -29,15 +29,15 @@ class CompleteTaskTool(
         val planned = PlannedLines.of(body, path, context)
 
         // A line that is no open task is not the one to tick, unless the call says it.
-        val meant = planned.meantIn(context.frame, path, listOf(said))?.takeIf {
+        val meant = planned.meantIn(path, listOf(said), context.frame)?.takeIf {
             LineEdit.isOpen(it.line) || LinePlace.isSame(it.line, said)
         }
 
-        val other = meant?.let { planned.otherSaid(name, context.frame, path, listOf(said)) }
+        val other = meant?.let { planned.otherSaid(name, path, listOf(said), context.frame) }
         if (other != null) return other
 
         val wanted = meant?.let { LineEdit.textOf(it.line) } ?: said
-        val open = LineEdit.openIn(LinePlace.under(planned.lines, meant?.section, wanted), wanted)
+        val open = LineEdit.openIn(LinePlace.under(planned.lines, wanted, meant?.section), wanted)
         val first = open.firstOrNull()
 
         // Never another task that reads as the one meant, under other headings.
