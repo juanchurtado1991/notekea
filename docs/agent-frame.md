@@ -1,15 +1,19 @@
 # The task's frame
 
 The first step of every turn of the loop that works on notes: what the task means, settled before anything is done.
-One rule holds it together: **the code never guesses among several, and neither does the model. The person chooses,
-with one click.**
+One rule holds it together: **only what the person chose, or one full match, is settled. Several that fit alike are
+the person's to choose, with one click.** What fits only in part is the model's to pick, or none, and that pick is
+forced on no change.
 
 ## 1. The candidates (`FrameCandidates`, `TurnFrames`)
 
-At most 14 notes, found by the code: those the memory links for the task's words, the open note and those the chat's
-last answer wrote, changed or cited, those whose name or folder shares a word with the task, those the search finds,
-and every note sharing a name with one of these. Each comes with its entries: list items, tasks and table rows, with
-the heading they are under. Words are matched by their stem; no word list says what a task means.
+Found by the code, in this order: the notes the person chose, those the memory links for the task's words, the open note
+and those the chat's last answer wrote, changed or cited, those whose name writes the day the task tells, those whose
+name or folder shares a word with it, and those the search finds. The model is shown the first 10, and 4 more that share
+a name with one of these; the code looks at every note the task names, past those too (`FrameGroups.wholeOf`). Only what
+the person wrote is read for names (`TurnTask.own`), never what the app asked. Each comes with its entries: list items,
+tasks and table rows, with the heading they are under. Words are matched by their stem; no word list says what a task
+means.
 
 ## 2. How many things (`FrameQuestions.countOf`)
 
@@ -27,16 +31,20 @@ The set is the candidates whose names write the task's words for its thing. One 
 meant only when:
 
 1. the person chose it, asked which, now or for an earlier message the newest goes on with, saying no other thing;
-2. the task writes a word or a number of that note's own name or folder ("the work budget", "ADR-015"), the newest
-   message's words for the thing first, or tells it by the day its name writes ("yesterday's meeting");
+2. its name writes the day the thing is told by ("yesterday's meeting"), or a word or a number of its own name or
+   folder that the words for the thing write ("the work budget", "ADR-015"). When every name writes a day and none that
+   one, nothing below is looked at: they are asked;
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
    nothing else to tell its thing apart ("the other budget" is not the one open).
 
+A word of the rest of the request that names one ("add the work laptop to the budget") is a hint: the model is asked,
+and the note is meant only when it picks it too, as a guess.
+
 Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
 tells the kinds apart there, a note whose name writes another's whole name and more ("2026-10-28 Marco Brandt" beside
-"Marco Brandt") is about it, and no choice (`FrameGroups.rivalsOf`).
+"Marco Brandt") is about it, and no choice; two meetings with him are one (`FrameGroups.rivalsOf`).
 
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
 among the notes the chat is on, when the task names none ("that note"). That pick is marked as a guess
@@ -46,16 +54,21 @@ to others of its kind, is a set too, and goes through the same four rules.
 ## 4. Which entry (`FrameEntries`)
 
 Only for a change to an entry already written. An entry fits when it writes every word the task says its thing by,
-itself, by its heading or by its note's name; codes, dates and initials are matched whole, and a word no entry writes
-tells none apart. A day or a month in the words for the thing ("the december session") tells apart by the entries'
-dates, never the day it is moved to. It is read as every other day is (`DatePhrases`), "next week" is any day of it, and a
-weekday alone the last one or the coming one. A day it does not read ("last week") tells none apart, and is asked.
+itself, by its headings or by its note's name; codes, dates and initials are matched whole. The long words are looked at
+first, then every word, however short ("gym", "gas"), among those they leave. A day or a month in the words for the
+thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
+other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
+does not read ("last week") tells none apart, and is asked.
 
-One entry fits: it is the one. Several: they are open. None: the change is still to one of them, so those that write
-some of the words are open, else every one; neither the code nor the model assumes which. Twelve are offered at most, of
-dated ones the nearest to today. An entry chosen goes on being the one in the messages that go on with it ("better on
-Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing ("the haircut"). It is
-the line `change_line` and `complete_task` act on, whatever line the call names (`TaskFrame.entryOf`).
+One entry fits and writes every word said: it is the one. One that writes only some of them ("the electricity bill"
+where only the water bill is written) is the model's to pick, among those it is of, or none (`FrameQuestions.entryOf`):
+picked, the prompt names it and no change is held to it (`FrameTarget.isNear`); none, they are open. Several: they are
+open. The same line under two headings is two entries, each offered with its headings. None: the change is still to one
+of them, so those that write some of the words are open, else every one. Twelve are offered at most, of dated ones the
+nearest to today, and the question says when there are more. An entry chosen goes on being the one in the messages that
+go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
+("the haircut"). It is the line `change_line` and `complete_task` act on, whatever line the call names
+(`TaskFrame.settledEntryOf`).
 
 ## 5. The question (`TurnEnd.askedOf`)
 
@@ -66,14 +79,15 @@ path, with its title when that says what its name does not.
   is on the web alone.
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. A change
   to the note as a whole (a tag, a property, a rename) or a new file asks nothing; any other end is the question
-  (`UnsettledEnd`).
+  (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
 
-The choice goes on with the earlier request, and settles it whatever the names are. An answer typed instead ("the
-second") that settles nothing is not asked the same again: the loop is told what was offered, in order, and works with
-the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of its own to work on
-alone, the model says (`TurnRouter.answeredOf`). The question, its options and its request are kept in the chat's
-history (`TurnAsked`), so it can be answered when the chat is opened again. For notes, the task's words are
-offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
+What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
+looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
+answer typed instead ("the second") that settles nothing is not asked the same again: the loop is told what was offered,
+in order, and works with the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of
+its own to work on alone, the model says (`TurnRouter.answeredOf`). The question, its options, what they stand for and
+its request are kept in the chat's history (`TurnAsked`), so it can be answered, and gone on with, when the chat is
+opened again. For notes, the task's words are offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
 
 ## 6. What the loop is held to
 
@@ -89,5 +103,6 @@ mean is not given (`TurnSetup.memoryOf`).
 
 ## Cost
 
-One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; and
-one short one when a question back is answered by typing.
+One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
+when a line fits only in part, or the rest of the request names a note; and one short one when a question back is
+answered by typing.

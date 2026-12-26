@@ -140,17 +140,28 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 **2026-12-25, `refactor/chat-asks-on-main` (one pull request), the third of the developer's goal of taking what is
+**2026-12-25, `refactor/chat-asks-reviewed` (one pull request), the third of the developer's goal of taking what is
 fragile out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the
-request's words fit. One alone, the open note or the one the memory names is used; several are shown, each with its
-button, and the model has no part in it: a note is asked about before any step, a line at the turn's end. What was
-chosen is kept in the history, so the messages that go on with it do not ask again and the change is made to it. It was
-first written over days, language and citations said in fixed forms, which are left out (below): here a day a thing is
-told by is read by `DatePhrases` (`AskedDays`), the question is said in the language of the reply, as the app's other
-lines, and links and citations are main's. What to know to go on: at most 14 notes and 12 lines are offered, and
-nothing says there are more; notes of different names in different folders are still told apart by the model; a line
-written the same under two headings is changed at the first; a day `DatePhrases` does not read ("last week") is asked
-about. The recorded frames (`FrameSnapshotTest`) are to be made again, and **its measurement against main is pending**.
-The smoke test by hand is not run.
+request's words fit. One that writes all that was said, the open note or the one the memory names is used; several are
+shown, each with its button: a note is asked about before any step, a line at the turn's end. When the only thing for
+one is a word of the rest of the request, or one line writes just some of the words, the model picks it or none, and
+that pick is forced on no change. What was chosen is kept as data (`Chosen`: the note's path, the line and its
+headings), never read back from the text: it follows its line and its note through every change, and a restart. A day a
+thing is told by is read by `DatePhrases` (`AskedDays`); the language, links and citations are main's.
+
+What to know to go on:
+
+- The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
+  12 options are offered, the question saying when there are more.
+- Short words count as any other, with no list of those that say nothing: "the gym" may be asked with a line that
+  writes "the". To tell them apart by the vault, a word's share of its lines would have to be measured.
+- Changes already added when the turn asks which line are not on a card: the whole request is worked on again with the
+  answer. To keep them, the question would have to carry the plan, and the turn start from it.
+- A line written the same under two headings, changed with no line settled by the frame, is still the first one.
+- Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
+  read ("last week") is asked about.
+- The recorded frames (`FrameSnapshotTest`) are to be made again, as the model is asked in new cases, and **its
+  measurement against main is pending**. The smoke test by hand is not run.
 
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
