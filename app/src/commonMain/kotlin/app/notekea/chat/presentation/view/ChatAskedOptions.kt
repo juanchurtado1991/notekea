@@ -32,8 +32,8 @@ internal fun ChatAskedOptions(
     options: List<String>,
     onChoose: (String) -> Unit,
     onRemember: (String) -> Unit,
-    remembering: Remembering?,
     choices: Map<String, Chosen>,
+    remembering: Remembering?,
     modifier: Modifier = Modifier
 ) {
     // Ticked only until an answer is chosen: a view's own state, never the chat's, kept while the list scrolls.
