@@ -22,6 +22,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.LuceneWordForms
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
@@ -57,7 +58,8 @@ internal object LoopEval {
             pageReader,
             pages,
             JetBrainsMarkdownLinkFinder(),
-            webSearch
+            webSearch,
+            LuceneWordForms()
         )
 
         return RunTurnUseCase(

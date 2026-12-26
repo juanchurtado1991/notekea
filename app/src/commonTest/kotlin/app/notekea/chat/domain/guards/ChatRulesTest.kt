@@ -25,6 +25,7 @@ import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -40,7 +41,7 @@ import kotlin.test.assertNull
  * it.
  */
 class ChatRulesTest {
-    private val read = ReadTool(NoteTextCache(FakeNoteContentStore()))
+    private val read = ReadTool(NoteTextCache(FakeNoteContentStore()), FakeWordForms())
     private val fetch = FetchTool({ Outcome.Success("") }, pagePassagesOf())
     private val search = WebSearchTool({ _, _ -> Outcome.Success(emptyList()) })
     private val tools = listOf(read, search, AnswerTool(), AskUserTool())

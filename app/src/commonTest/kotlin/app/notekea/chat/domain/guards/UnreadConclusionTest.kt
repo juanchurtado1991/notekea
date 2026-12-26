@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.foundRead
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -74,7 +75,7 @@ class UnreadConclusionTest {
 
     private fun stateOf(notes: List<NoteEntry>): TurnState = RulesOfApp.stateOf(
         TASK,
-        listOf(ReadTool(cache), AnswerTool()),
+        listOf(ReadTool(cache, FakeWordForms()), AnswerTool()),
         notes,
         today = "2026-12-01",
         tokens = 8_000

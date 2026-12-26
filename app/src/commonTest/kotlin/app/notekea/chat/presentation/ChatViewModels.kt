@@ -37,6 +37,7 @@ import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -101,7 +102,8 @@ internal fun chatViewModel(
         { Outcome.Failure(PageProblem.OFFLINE) },
         pages,
         JetBrainsMarkdownLinkFinder(),
-        { _, _ -> Outcome.Failure(WebSearchProblem.OFFLINE) }
+        { _, _ -> Outcome.Failure(WebSearchProblem.OFFLINE) },
+        FakeWordForms()
     ).toolsets()
 
     return ChatViewModel(

@@ -17,6 +17,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmModelInfo
 import app.notekea.core.llm.domain.LongText
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -99,7 +100,7 @@ class LongFilePromptsTest {
             """{"tool":"answer","text":"It is paid every month."}"""
         )
 
-        val tools = Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool())))
+        val tools = Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache, FakeWordForms()), AnswerTool())))
         val context = ActionContext("2026-12-22", notes = listOf("Lease"))
         val steps = loopTurn(engine, cache, tools)(TASK, VAULT, notes, context, null).toList()
 

@@ -44,6 +44,7 @@ import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.LuceneVectorIndex
+import app.notekea.core.notes.data.LuceneWordForms
 import app.notekea.core.notes.data.NioNoteFileAttributes
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.OkioNoteContentStore
@@ -407,7 +408,8 @@ class ChatProbeChatModelTest {
             JetBrainsMarkdownLinkFinder(),
             web?.search ?: WebSearchProvider { _, _ ->
                 Outcome.Failure(WebSearchProblem.OFFLINE)
-            }
+            },
+            LuceneWordForms()
         )
 
         return RunTurnUseCase(

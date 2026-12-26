@@ -25,6 +25,7 @@ import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeWordForms
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -66,7 +67,7 @@ class TurnEndTest {
 
     private val toolsets = Toolsets(
         mapOf(
-            WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()),
+            WorkKind.ASK to listOf(ReadTool(cache, FakeWordForms()), AnswerTool()),
             WorkKind.WRITE to listOf(
                 DateTool(),
                 ChangeTools.createNote,
@@ -74,7 +75,7 @@ class TurnEndTest {
                 AnswerTool()
             ),
             WorkKind.ORGANIZE to listOf(
-                ReadTool(cache),
+                ReadTool(cache, FakeWordForms()),
                 ChangeTools.addTag,
                 ProposeTool(),
                 AnswerTool()
