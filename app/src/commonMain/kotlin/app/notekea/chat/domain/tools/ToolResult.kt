@@ -8,8 +8,6 @@ data class ToolResult(
     val forModel: String,
     // Whether it looked and found nothing.
     val isEmpty: Boolean = false,
-    // Whether it tells the model to ask the person.
-    val isAsking: Boolean = false,
     // Whether it is told once: the same tool may be called next, and does as it is asked.
     val isOnce: Boolean = false,
     // The figure the app worked out, with what it is of: "4500 + 300 = 4800".
