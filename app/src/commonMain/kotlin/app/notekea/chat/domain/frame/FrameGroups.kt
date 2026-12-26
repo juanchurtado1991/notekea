@@ -34,10 +34,13 @@ internal object FrameGroups {
 
     /**
      * The one note whose name writes every word of the task that any name writes, though [of] makes no set of it: it
-     * writes them only alike, or the task says more. Picked by the model, the task's words bear it out.
+     * writes them only alike, or the task says more. Picked by the model, the task's words bear it out; none do when
+     * they hold a name, which is another's when written only alike ("Luis" for Luisa) or not at all.
      */
-    fun aloneOf(task: String, candidates: List<FrameCandidates.Candidate>): FrameCandidates.Candidate? =
-        fitOf(task, candidates).takeUnless { it.isOfName }?.notes?.singleOrNull()
+    fun aloneOf(task: String, candidates: List<FrameCandidates.Candidate>): FrameCandidates.Candidate? {
+        val isOfName = FrameWords.namesOf(task).any { name -> name.any { it.isLetter() } }
+        return if (isOfName) null else fitOf(task, candidates).notes.singleOrNull()
+    }
 
     // The notes whose names write every one of the [words] of the task that any name writes, of those [holding] one;
     // [isOfName] when the words are names.
@@ -51,9 +54,9 @@ internal object FrameGroups {
     private fun fitOf(task: String, candidates: List<FrameCandidates.Candidate>): Fit {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris would be no set.
-        val names = namedOf(FrameWords.namesOf(task), candidates, ::writes)
-        val isNamed = if (names.isEmpty()) ::writesAlike else ::writes
-        val words = names.ifEmpty { namedOf(FrameWords.of(task), candidates, isNamed) }
+        // One written alike is in the set too: "Rechnung" is of Rechnungen 2026 as of Rechnung Strom.
+        val names = namedOf(FrameWords.namesOf(task), candidates)
+        val words = names.ifEmpty { namedOf(FrameWords.of(task), candidates) }
 
         val holding = candidates.filter { candidate -> words.any { isNamed(candidate, it) } }
         val notes = holding.filter { candidate -> words.all { isNamed(candidate, it) } }
@@ -63,8 +66,8 @@ internal object FrameGroups {
     // One note no word its name writes as it is tells from the others ("planta" for "plan") is for the model to say.
     private fun isDoubted(fit: Fit, candidates: List<FrameCandidates.Candidate>): Boolean {
         val one = fit.notes.singleOrNull() ?: return false
-        val sure = fit.words.filter { writes(one, it) }
-        return sure.isEmpty() || candidates.any { other -> other != one && sure.all { writes(other, it) } }
+        val sure = fit.words.filter { it in nameOf(one) }
+        return sure.isEmpty() || candidates.any { other -> other != one && sure.all { isNamed(other, it) } }
     }
 
     /**
@@ -97,13 +100,15 @@ internal object FrameGroups {
 
         // A note named by the task's words alone is the thing; the others are about it: "pon Jaén 9 como reservado"
         // is Pisos/Jaén 9, not Visitas/Visitas Jaén 9.
-        val whole = group.filter { candidate ->
-            val own = wholeNameOf(candidate)
+        // One whose whole name is written only alike may be it as well: "Rechnungen" beside "Rechnung".
+        val whole = group
+            .filter { candidate ->
+                val own = wholeNameOf(candidate)
+                own.isNotEmpty() && own.all { FrameWords.holds(words, it) }
+            }.singleOrNull()
+            ?.takeIf { words.containsAll(wholeNameOf(it)) }
 
-            own.isNotEmpty() && own.all { it in words }
-        }
-
-        return named.singleOrNull() ?: whole.singleOrNull()
+        return named.singleOrNull() ?: whole
     }
 
     /**
@@ -133,14 +138,9 @@ internal object FrameGroups {
         group: List<FrameCandidates.Candidate>,
         others: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate> {
-        val words = FrameWords.of(said)
-        val exact = words.filter { word -> group.all { writes(it, word) } }
-        val shared = words.filter { word -> group.all { writesAlike(it, word) } }
+        val shared = FrameWords.of(said).filter { word -> group.all { isNamed(it, word) } }
         if (shared.isEmpty()) return group
-
-        return group + others.filter { other ->
-            shared.all { if (it in exact) writes(other, it) else writesAlike(other, it) }
-        }
+        return group + others.filter { other -> shared.all { isNamed(other, it) } }
     }
 
     // Whether the name of [one] writes the whole name of [other] and more: "2026-10-28 Marco Brandt" is about
@@ -154,7 +154,7 @@ internal object FrameGroups {
     /** Those of [candidates] whose names write any word of [said]: they may fit. */
     fun writingAnyOf(said: String, candidates: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> {
         val words = FrameWords.of(said)
-        return candidates.filter { candidate -> words.any { writesAlike(candidate, it) } }
+        return candidates.filter { candidate -> words.any { isNamed(candidate, it) } }
     }
 
     /**
@@ -189,18 +189,15 @@ internal object FrameGroups {
         return FrameWords.of(text = name) + FrameWords.numbersOf(name)
     }
 
-    // The [words] a name of [candidates] writes, by [isNamed].
+    // The [words] a name of [candidates] writes.
     private fun namedOf(
         words: Set<String>,
-        candidates: List<FrameCandidates.Candidate>,
-        isNamed: (FrameCandidates.Candidate, String) -> Boolean
+        candidates: List<FrameCandidates.Candidate>
     ): List<String> = words.filter { word ->
         word.any { it.isLetter() } && candidates.any { isNamed(it, word) }
     }
 
-    private fun writes(candidate: FrameCandidates.Candidate, word: String): Boolean = word in nameOf(candidate)
-
-    private fun writesAlike(candidate: FrameCandidates.Candidate, word: String): Boolean =
+    private fun isNamed(candidate: FrameCandidates.Candidate, word: String): Boolean =
         FrameWords.holds(nameOf(candidate), word)
 
     // The words of a note's name: what a set is made by. A folder's words would make "the books budget" a set of

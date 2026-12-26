@@ -547,12 +547,12 @@ class TaskFramerTest {
 
         val frames = listOf(
             framed("my recipe note", listOf(home, recipes), "N2"),
-            framed("mein Rezept", listOf(home, rezepte), "N2"),
+            framed("mi receta", listOf(home, recetas), "N2"),
             framed("my recipe note", listOf(home, recipes), "N1")
         )
 
         assertEquals(
-            listOf(recipes.path to false, rezepte.path to false, home.path to true),
+            listOf(recipes.path to false, recetas.path to false, home.path to true),
             frames.map { it?.meant to it?.isGuessed }
         )
     }
