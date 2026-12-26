@@ -133,6 +133,28 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         )
     }
 
+    @Test
+    fun `closing waits for a rename's links when the preferences cannot be saved`() = runTest(testDispatcher) {
+        contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
+        val viewModel = startedViewModel()
+        val slowDisk = CompletableDeferred<Unit>()
+        val closed = CompletableDeferred<Unit>()
+        contents.readGate = slowDisk
+        preferences.writeFailure = IllegalStateException(BUG)
+
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md")))
+        viewModel.onIntent(VaultTreeIntent.OnFlushRequest(closed))
+        advanceUntilIdle()
+        val whileUpdating = closed.isCompleted
+        slowDisk.complete(Unit)
+        closed.await()
+
+        assertEquals(
+            false to "Begin with [[Start here]].",
+            whileUpdating to contents.texts[path(ROADMAP)]
+        )
+    }
+
     // The code review of 2026-11-13: a tree read a moment before a rename put the old name back in the tree.
     @Test
     fun `a tree read before a rename does not bring the old name back`() = runTest(testDispatcher) {
