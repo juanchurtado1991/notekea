@@ -39,8 +39,8 @@ class ChatAskedOptionsTest {
                     listOf(CASTRO, MENDEZ),
                     {},
                     { remembered += it },
-                    remembering,
-                    choices
+                    choices,
+                    remembering
                 )
             }
         }
@@ -71,8 +71,8 @@ class ChatAskedOptionsTest {
                                 listOf(CASTRO, MENDEZ),
                                 {},
                                 { remembered += it },
-                                remembering,
-                                choices
+                                choices,
+                                remembering
                             )
                         }
 

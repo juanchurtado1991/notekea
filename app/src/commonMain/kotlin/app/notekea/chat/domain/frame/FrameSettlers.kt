@@ -31,8 +31,8 @@ internal object FrameSettlers {
 
         val rivals = FrameGroups.rivalsOf(dated)
 
-        val before = task.choices.firstOrNull()?.chosen?.note?.takeIf { isOfEarlier(task, reply) }
-        val chosen = dated.firstOrNull { it.path == before }
+        val before = if (isOfEarlier(task, reply)) task.choices.firstOrNull()?.chosen else null
+        val chosen = dated.firstOrNull { it.path == before?.note }
         if (chosen != null) return listOf(chosen) to FrameReason.NAMES
 
         val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }.singleOrNull()
