@@ -20,27 +20,33 @@ internal object UnsettledEnd {
     fun of(state: TurnState): TaskFrame? {
         val frame = state.frame ?: return null
         val changes = state.turn.work.changes
-        val lines = changes.mapNotNull { step -> lineOf(step, frame, state) }
+        val lines = changes.flatMap { step -> linesOf(step, frame, state) }.distinct()
         val doubt = lines.firstNotNullOfOrNull { frame.doubting(it, lines - it, state.context.today) }
         val isLeft = changes.isEmpty() || changes.any { isOfNoLine(it, state) }
 
         return doubt ?: frame.takeIf { lines.isEmpty() && isLeft && it.openEntries.isNotEmpty() }
     }
 
-    // The line of the note [frame] means that [step] changes, where the note writes it. A heading is no such line.
-    private fun lineOf(step: PlannedStep, frame: TaskFrame, state: TurnState): FrameEntry? {
+    // The lines of the note [frame] means that [step] changes: the one it writes over, where the note has it, unless it
+    // is a heading; and the entry it writes again in a line that is none, which is that entry changed, in two places.
+    private fun linesOf(step: PlannedStep, frame: TaskFrame, state: TurnState): List<FrameEntry> {
         val note = step[ActionField.NOTE]?.let { state.turn.noteNamed(it) }
-        if (note != null && note != frame.meant) return null
+        if (note != null && note != frame.meant) return emptyList()
 
         val line = when (step.kind) {
             ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> step[ActionField.LINE]
             ActionKind.COMPLETE_TASK -> step[ActionField.TEXT]
             else -> null
-        }?.takeUnless { LineMarks.of(it).isSectionHeading } ?: return null
+        } ?: return emptyList()
+
+        val new = step[ActionField.TEXT].takeIf { step.kind == ActionKind.CHANGE_LINE }.orEmpty()
+        val copied = frame.targets.firstNotNullOfOrNull { it.asked.copiedIn(line, new, state.task.own) }
+        if (LineMarks.of(line).isSectionHeading) return listOfNotNull(copied)
 
         val written = LinePlace.copied(frame.targets.flatMap { it.asked.written }, line) { it }
         val section = step.section
-        return written.firstOrNull { section == null || it.section == section } ?: FrameEntry(line, section.orEmpty())
+        val own = written.firstOrNull { section == null || it.section == section }
+        return listOfNotNull(own ?: FrameEntry(line, section.orEmpty()), copied)
     }
 
     // Whether [step] writes the note again, or adds a line where none was asked for: a new phone under the two there
