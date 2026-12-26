@@ -95,8 +95,8 @@ class AskedLine internal constructor(
         }
 
         // A name or a code tells a line that writes it as one, and a long word for the thing any that writes it. Any
-        // other long one does when no more lines [shown] write it than the commonest of the words that name the thing and its
-        // [notes]: "labour" does beside "budget", and "with" is in many more. A short word tells none.
+        // other long one does when no more lines [shown] write it than the commonest of the words that name the thing
+        // and its [notes]: "labour" does beside "budget", and "with" is in many more. A short word tells none.
         private fun toldBy(
             thing: String,
             rest: String,
