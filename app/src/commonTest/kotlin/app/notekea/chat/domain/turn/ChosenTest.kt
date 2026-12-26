@@ -31,6 +31,20 @@ class ChosenTest {
     }
 
     @Test
+    fun `it goes on under its heading renamed, a heading above that one too`() {
+        val nested = Chosen(log, FrameEntry("- [ ] 12/09 Samuel", "2026 › December › Visits"))
+
+        assertEquals(
+            listOf("Dezember", "2026 › Dezember › Visits", "December"),
+            listOf(
+                visit.after(listOf(changed("# December", "# Dezember"))),
+                nested.after(listOf(changed("## December", "Dezember").copy(section = "2026 › December"))),
+                visit.after(listOf(changed("# November", "# Oktober")))
+            ).map { it.entry?.section }
+        )
+    }
+
+    @Test
     fun `a change of the same line elsewhere is none of it, and one taken out leaves the note`() {
         val same = changed("- [ ] 12/09 Samuel", "12/11 Samuel")
         val elsewhere = listOf(same.copy(section = "November"), same.copy(notes = listOf(RelativePath("Vet/Log.md"))))

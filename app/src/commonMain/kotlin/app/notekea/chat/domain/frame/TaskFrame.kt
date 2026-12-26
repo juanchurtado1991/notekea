@@ -69,6 +69,9 @@ data class TaskFrame(
     /** Whether the task means more than one thing: those it names, or every one a condition picks out. */
     val isSeveral: Boolean = count == FrameCount.SEVERAL || count == FrameCount.EVERY
 
+    /** Whether it means every one there is, so each copy of a line too. */
+    val isEvery: Boolean = count == FrameCount.EVERY
+
     /**
      * What the person chooses between when [isOpen], by how each is offered: the notes by their paths, or the entries
      * as written, one written in several parts of the note with the headings it is under.
