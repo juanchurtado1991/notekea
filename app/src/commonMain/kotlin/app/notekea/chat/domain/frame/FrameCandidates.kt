@@ -24,7 +24,9 @@ internal object FrameCandidates {
         // The open note, or one the chat's last answer worked on: what "that note" means when no name is said.
         val isTalkedAbout: Boolean = false,
         // Whether it is among the few the model is shown; the code looks at every note the task names.
-        val isShown: Boolean = true
+        val isShown: Boolean = true,
+        // Every line of its text, past its properties: where an entry chosen before is now.
+        val body: List<String> = emptyList()
     )
 
     /** The candidates of [paths], from their [texts]. */
@@ -40,7 +42,8 @@ internal object FrameCandidates {
             gistOf(text),
             NoteEntries.of(text).distinct(),
             linesOf(task, text),
-            text.lineSequence().firstOrNull(::isTitle).orEmpty()
+            text.lineSequence().firstOrNull(::isTitle).orEmpty(),
+            body = NoteDocument.fromText(text).body.lines()
         )
     }
 

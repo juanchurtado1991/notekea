@@ -101,10 +101,8 @@ data class TaskFrame(
             ?.let { Remembering(it, openNotes) }
     }
 
-    private fun labelOf(entry: FrameEntry): String {
-        val isAlone = entry.section.isEmpty() || openEntries.count { it.line == entry.line } == 1
-        return if (isAlone) entry.line else "${entry.line} (${entry.section})"
-    }
+    private fun labelOf(entry: FrameEntry): String =
+        if (openEntries.count { it.line == entry.line } == 1) entry.line else entry.label
 
     /** The frame as the loop's prompt tells it; what is left open is asked by the code, once, never by it. */
     fun described(): String = when {
