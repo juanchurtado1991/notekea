@@ -13,6 +13,7 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.RenameDraft
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -151,6 +152,26 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         assertEquals(
             TreeSort.MODIFIED to listOf(modified),
             viewModel.state.value.preferences.sort to preferences.saved
+        )
+    }
+
+    // The Auto-Test's 1.4-03, now and then: Notekea closed right after sorting came back sorted by name.
+    @Test
+    fun `closing waits for the sort just chosen to be saved`() = runTest(testDispatcher) {
+        val viewModel = startedViewModel()
+        val closed = CompletableDeferred<Unit>()
+        preferences.gate.close()
+
+        viewModel.onIntent(VaultTreeIntent.OnSortChange(TreeSort.MODIFIED))
+        viewModel.onIntent(VaultTreeIntent.OnFlushRequest(closed))
+        advanceUntilIdle()
+        val whileSaving = closed.isCompleted
+        preferences.gate.open()
+        closed.await()
+
+        assertEquals(
+            false to TreeSort.MODIFIED,
+            whileSaving to preferences.stored.sort
         )
     }
 
