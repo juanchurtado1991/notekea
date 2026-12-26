@@ -365,13 +365,16 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         answer: String = ""
     ): AgentStep {
-        val fitted = Found.textsOf(fittedOf(state))
-        val isCut = review.review(state, fitted)
+        val fitted = fittedOf(state)
+        val isCut = review.review(state, Found.textsOf(fitted))
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
-        val said = answer.ifBlank {
-            if (isCut) "" else ToolTraces.ofChange(summary)
+        val said = when {
+            answer.isBlank() -> if (isCut) "" else ToolTraces.ofChange(summary)
+            // A figure no tool gave, beside one a tool did: written again from what was found, as any answer is.
+            AnswerFigures.workedFor(answer, state) != null -> writtenOf(state, answer, report, fitted).text
+            else -> answer
         }
 
         return proposed(
