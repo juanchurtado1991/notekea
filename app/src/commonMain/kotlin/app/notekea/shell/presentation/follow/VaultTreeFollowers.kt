@@ -116,7 +116,7 @@ internal fun FollowWorkspace(
  * editor closes its note when the panes merge.
  */
 @Composable
-private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
+internal fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
     val viewModel = viewModels.tree
     val workspaceViewModel = viewModels.workspace
     val editors = viewModels.editors.all
@@ -128,17 +128,18 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
         }
     }
 
+    // Registered before the others, so it runs after them: a tab follows what the close itself renames.
+    BeforeWindowClose {
+        val kept = CompletableDeferred<Unit>()
+        workspaceViewModel.onIntent(WorkspaceIntent.OnFlushRequest(kept))
+        kept.await()
+    }
+
     // Registered before the editors', so it runs after them: a title renamed as the window closes gets its links.
     BeforeWindowClose {
         val updated = CompletableDeferred<Unit>()
         viewModel.onIntent(VaultTreeIntent.OnFlushRequest(updated))
         updated.await()
-    }
-
-    BeforeWindowClose {
-        val kept = CompletableDeferred<Unit>()
-        workspaceViewModel.onIntent(WorkspaceIntent.OnFlushRequest(kept))
-        kept.await()
     }
 
     LaunchedEffect(state.tree, state.isLoading) {
