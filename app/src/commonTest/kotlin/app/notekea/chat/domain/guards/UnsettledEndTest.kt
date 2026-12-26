@@ -3,9 +3,12 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.frame.AskedLine
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.candidate
 import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.turn.TurnState
@@ -16,7 +19,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An entry left open holds back a turn that changes one of those open or nothing, and no other change. */
+/** A turn that changes a line the request does not tell from others, or none where one is open, is held back. */
 class UnsettledEndTest {
     private fun stateOf(step: PlannedStep, asked: AskedChange = AskedChange.EDIT_TEXT): TurnState {
         val state = RulesOfApp.stateOf(
@@ -50,7 +53,7 @@ class UnsettledEndTest {
         val chart = PlannedStep(ActionKind.CREATE_CHART)
 
         val held = listOf(cards, line, chart).map { step ->
-            UnsettledEnd.isOf(stateOf(step))
+            UnsettledEnd.of(stateOf(step)) != null
         }
 
         assertEquals(
@@ -72,7 +75,40 @@ class UnsettledEndTest {
 
         assertEquals(
             listOf(false, true, false, true, true),
-            ends.map { UnsettledEnd.isOf(it) }
+            ends.map { UnsettledEnd.of(it) != null }
+        )
+    }
+
+    private fun askedOf(request: String, lines: List<FrameEntry>, vararg changed: String): List<String> {
+        val note = candidate("Casa/Pagos.md").copy(entries = lines, body = lines.map { it.line })
+        val asked = AskedLine.of("el pago", request, note, listOf(note), null)
+        val target = FrameTarget(note.path, lines, asked = asked)
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
+        val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
+
+        changed.forEach { line ->
+            state.turn.work.change(PlannedStep(ActionKind.CHANGE_LINE, mapOf(ActionField.LINE to line)))
+        }
+
+        return UnsettledEnd.of(state)?.options.orEmpty()
+    }
+
+    // The first measurement, 2026-12-26: seven asked with one line named, and three changed one that was not.
+    @Test
+    fun `a line changed is asked about with those the request does not tell it from, open or not`() {
+        val rows = entriesOf("| Lena Ortiz | falta |", "| Marta Ruiz | falta |", "| Lena Vidal | falta |")
+        val lines = rows.map { it.line }
+        val paid = "marca como hecho el pago de"
+
+        assertEquals(
+            listOf(emptyList(), listOf(lines[0], lines[2]), lines, lines + "Vence a las 11:00.", emptyList()),
+            listOf(
+                askedOf("$paid Lena Ortiz", rows, lines[0]),
+                askedOf("$paid Lena", rows, lines[2]),
+                askedOf("marca como hecho el pago", rows, lines[1]),
+                askedOf("marca como hecho el pago", rows, "Vence a las 11:00."),
+                askedOf("$paid Marta", rows, lines[1], "Vence a las 11:00.")
+            )
         )
     }
 
