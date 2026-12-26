@@ -158,16 +158,22 @@ What to know to go on:
   the line or the name they were of has changed since.
 - A step with no heading was of the only line that read so. A task copied by hand after its card was shown is not
   ticked by Do it, which says so; one copied under the same heading as one the step names there is: the first is.
-- A call that names another line than the one chosen is refused, unless the task's own words name that line too. A new
+- A call that names another line than the one chosen is refused, unless the newest message names that line too: what an
+  earlier one named was that message's to change. A new
   value that writes a word of another line ("rename Milk to Almond milk", beside "Almond cake") lets it through to the
   card, where the person sees it.
-- What is said of a line is read in one place (`LinePlace.named`): written so, else but for its marks, else but for its
-  dates and Markdown, and never the nearly alike when one is written so. Words that only hold some of a line's are
-  `TaskMatch.closest`'s, for both tools and Do it. A copy is not part of what a line is: two under one heading have no
+- A line is read in three ways, kept apart: the person's choice, only one of the lines offered and as written
+  (`TaskFramer.linesAsked`); the model's copy of a line it was shown, nearly so too (`LinePlace.copied`); and words that
+  only hold some of a line's (`TaskMatch.closest`), never used for a line already meant. A copy is not part of what a line is: two under one heading have no
   words to be told by, and a step keeps no place, as the note may change before Do it.
-- A task done already is what its words mean, so none that only holds them is ticked in its place.
+- A task done already is what its words mean, so none that only holds them is ticked in its place. One still to do that
+  reads the same but for its date is, when the call tells no date and the done one is not the one meant. Do it ticks
+  neither once the one its card shows is done.
 - In a line's note a short word of the newest message ("la", "the") may still cost a call of the model, as "gas" and
-  "gym" name lines; between notes it no longer does.
+  "gym" name lines. Between notes one counts only as a folder's ("lab"), or as the whole name ("tv").
+- A note picked for some of the words, beside those the chat is on, is a guess, and asked about with its namesakes.
+- When a question of the model's own offers two lines of the note for something else ("To what?": "- Milk", "- Bread"),
+  the one clicked is still taken for the line meant: nothing says what the question was of.
 - One note alone is settled by its name only when it writes every long word said for it, or the thing is a line in it.
   Else the model picks it, as a
   guess that no change is held to.

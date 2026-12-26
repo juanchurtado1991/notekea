@@ -29,13 +29,19 @@ class CompleteTaskTool(
         val planned = PlannedLines.of(body, path, context)
 
         val place = planned.labelled(said)
-        val task = place?.let { LineEdit.textOf(it.line) } ?: said
         val other = planned.otherSaid(name, listOf(said))
         if (other != null) return other
 
         val meant = planned.meantBy(listOf(said), place)
-        val wanted = meant?.let { LineEdit.textOf(it.line) } ?: task
-        val open = LineEdit.openIn(planned.lines, wanted, meant?.section)
+        val wanted = meant?.let { LineEdit.textOf(it.line) } ?: said
+
+        // The one meant is that line alone; only what the model says of none is read by its words.
+        val open = if (meant == null) {
+            LineEdit.openIn(planned.lines, wanted, null)
+        } else {
+            LineEdit.openWrittenIn(planned.lines, wanted, meant.section)
+        }
+
         val first = open.firstOrNull()
 
         // Never another task that reads as the one meant, under other headings.

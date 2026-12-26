@@ -316,6 +316,11 @@ dates, clicking the second ticked the first. What is said of a line is now read 
 nearly so. Of thirty checkups one that was not offered could be taken out unasked: every line that fits is open, and
 only the offer is cut. "Sort my shopping list" was looked for among the open notes alone, and "la" reopened a choice.
 
+A fifth one found what that one reading had broken, as it served both the person's answers and the model's copies:
+"Milk", told to "To what?", became the line to change. A choice, a copy and loose words are now read apart. A budget the
+model picked of two was held as the one meant, a note in the folder "lab" was not asked about, and a task done hid
+another still to do, told apart by its date.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations

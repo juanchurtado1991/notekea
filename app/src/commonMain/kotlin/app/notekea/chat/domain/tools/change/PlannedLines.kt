@@ -85,7 +85,7 @@ internal class PlannedLines private constructor(
 
     /** The line [said] with its headings, as [untold] tells it; null when it is said without them. */
     fun labelled(said: String): FrameEntry? =
-        namedBy(said).singleOrNull()?.takeUnless { LinePlace.isSame(it.line, said) }
+        copiedAs(said).singleOrNull()?.takeUnless { LinePlace.isSame(it.line, said) }
 
     /**
      * The entry the frame settled, not changed yet, unless another line is [said]; else the one said with its headings,
@@ -97,7 +97,7 @@ internal class PlannedLines private constructor(
         if (place != null || entry == null) return place
 
         val now = afterAll(entry) ?: entry
-        val named = said.flatMap { namedBy(it) }.map { it.line }
+        val named = said.flatMap { copiedAs(it) }.map { it.line }
         val isGone = named.isEmpty() && said.any { LinePlace.isSame(it, entry.line) }
         return now.takeIf { isGone || entry.line in named || now.line in named }
     }
@@ -122,11 +122,9 @@ internal class PlannedLines private constructor(
 
     // The line [said] in place of [meant]; null when that one is said, or none is.
     private fun otherOf(meant: FrameEntry, said: List<String>): FrameEntry? =
-        said.flatMap { namedBy(it) }.takeIf { meant !in it }?.firstOrNull()
+        said.flatMap { copiedAs(it) }.takeIf { meant !in it }?.firstOrNull()
 
-    // The lines [said] names, alone or with their headings.
-    private fun namedBy(said: String): List<FrameEntry> =
-        LinePlace.named(entries, said) { it.line }.ifEmpty { LinePlace.named(entries, said) { it.label } }
+    private fun copiedAs(said: String): List<FrameEntry> = LinePlace.copied(entries, said) { it }
 
     private fun afterAll(entry: FrameEntry): FrameEntry? = changes.fold<PlannedStep, FrameEntry?>(entry) { now, step ->
         now?.let {

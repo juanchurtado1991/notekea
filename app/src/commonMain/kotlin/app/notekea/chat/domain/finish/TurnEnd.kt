@@ -166,7 +166,7 @@ internal class TurnEnd(
 
         return options
             .mapNotNull { option ->
-                val line = LinePlace.chosen(lines, option) { it.first }
+                val line = LinePlace.copied(lines, option) { it.first }.singleOrNull()
                 line?.let { option to it.second }
             }.toMap()
     }
