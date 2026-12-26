@@ -27,10 +27,12 @@ in one, or something new. A reply that cannot be read is no frame, and nothing i
 
 ## 3. Which note (`TaskFramer`, `FrameGroups`, `FrameSettlers`)
 
-The set is the candidates whose names write the task's words for its thing. One note alone is it. Of several, one is
-meant only when:
+The set is the candidates whose names write the task's words for its thing. One note alone is it when its name and
+folder write all of them ("focus time vs meetings" is not the template Meeting). Of several, one is meant only when:
 
-1. the person chose it, asked which, now or for an earlier message the newest goes on with, saying no other thing;
+1. the person chose it, asked which, now or for an earlier message the newest goes on with, saying no other thing. This
+   is looked at before the set is made, as a note renamed since is not in it; when the newest message writes a word of
+   another note's name, the model picks between them;
 2. its name writes the day the thing is told by ("yesterday's meeting"), or a word or a number of its own name or
    folder that the words for the thing write ("the work budget", "ADR-015"). When every name writes a day and none that
    one, nothing below is looked at: they are asked;
@@ -67,14 +69,16 @@ open. The same line under two headings is two entries, each offered with its hea
 of them, so those that write some of the words are open, else every one. Twelve are offered at most, of dated ones the
 nearest to today, and the question says when there are more. An entry chosen goes on being the one in the messages that
 go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
-("the haircut"). When the newest message writes a word of another line, which the chosen one does not ("and Berta's to
-the 30th"), the model picks between them. Words that tell a day are answered by the line's date (`AskedDays.words`).
+("the haircut"). When the newest message writes a word or tells the day of another line, which the chosen one does not
+("and Berta's to the 30th"), the model picks between them; the words of the earlier messages displace nothing. Words that tell a day are answered by the line's date (`AskedDays.words`).
 
 It is the line `change_line` and `complete_task` act on (`TaskFrame.settledEntryOf`): a call that copies it wrong is
-still of it, and one of another line of the note is refused, naming the one chosen. Where it is comes from its headings
+still of it, and one of another line of the note is refused, naming the one chosen, unless the task's words name that
+line too. Where it is comes from its headings
 (`LinePlace`): it is looked for under them alone, above the first heading when it has none, and in the whole note only
 when that heading is gone and the line is written once. A line in several places that nothing settled is not changed:
-the model is told each with its headings, to ask, unless the task means several.
+the model is told each with its headings, which both tools take back as the line, to call again or to ask, unless the
+task means every one. What each stands for is kept with the question (`TurnWork.offered`).
 
 ## 5. The question (`TurnEnd.askedOf`)
 
@@ -83,9 +87,9 @@ path, with its title when that says what its name does not.
 
 - **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`); not when the work
   is on the web alone.
-- **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. A change
-  to the note as a whole (a tag, a property, a rename) or a new file asks nothing; any other end is the question
-  (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
+- **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
+  question when the turn changes nothing, or changes one of the open entries; what is added, the note as a whole and
+  any other line ask nothing (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
