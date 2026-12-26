@@ -200,7 +200,7 @@ class WhichOneTest {
         val frame = frameOf(answered, mapOf(path.value to rows.joinToString("\n")), "den Besuch", note = "Plan")
 
         assertEquals(
-            listOf(rows[0], emptyList(), emptyList(), listOf(rows[2], rows[3])),
+            listOf(rows[0], emptyList<String>(), emptyList<String>(), listOf(rows[2], rows[3])),
             listOf(frame?.entry?.line, askedOf(rows[0], frame), askedOf(rows[2], frame), askedOf(rows[3], frame))
         )
     }
