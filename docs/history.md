@@ -333,6 +333,12 @@ words; a task's date, which the index keeps apart, was lost on the card, so of t
 A sixth one found "Bread", which copies no line, written over the milk chosen; a rent asked about with one of the two
 paid; tasks told without their boxes, so the one clicked stood for none; and a new date told as no change.
 
+The first measurement (2026-12-26, the 12B, seed 10, at `c973efce9`) gave 371 of 439 against main's 391. It asked with
+one line named by the rest of the request, asked before reading on requests that only ask, and changed a line that
+shared "la" with the request, or none of its words. One rule took the place of the three it had: a changed line is asked
+about unless the request writes words of it that no other line writes all of. The model is no longer asked which line,
+a question reads the notes that fit, and a name only one of several notes writes hints at that note.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations
