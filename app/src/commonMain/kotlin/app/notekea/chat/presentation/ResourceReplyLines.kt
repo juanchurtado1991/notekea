@@ -7,6 +7,8 @@ import app.notekea.resources.Res
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_remembered
+import app.notekea.resources.chat_which_one
+import app.notekea.resources.chat_which_one_cut
 
 /** [ReplyLines] from the app's string resources. */
 class ResourceReplyLines : ReplyLines {
@@ -17,4 +19,7 @@ class ResourceReplyLines : ReplyLines {
 
     override suspend fun personWithheld(language: ReplyLanguage): String =
         stringIn(language.tag, Res.string.chat_person_withheld)
+
+    override suspend fun whichOne(language: ReplyLanguage, isCut: Boolean): String =
+        stringIn(language.tag, if (isCut) Res.string.chat_which_one_cut else Res.string.chat_which_one)
 }

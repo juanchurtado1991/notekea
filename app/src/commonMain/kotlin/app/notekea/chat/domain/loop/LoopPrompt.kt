@@ -48,8 +48,8 @@ Rules:
   find is only for notes chosen by a property ("books with finished true"), search for words in their text.
 - Look first: search, find or list what the task names before deciding anything about it. "My books", "the
   recipes", "my open tasks" mean all of them: work on all, do not ask which.
-- ask_user only when what this task means (below) leaves it open, or when it lacks something no tool can
-  find. Never ask what a tool can tell you, and never ask whether to go on.
+- ask_user only when the task lacks something no tool can find. Never ask what a tool can tell
+  you, and never ask whether to go on.
 - A tool that changes the vault only adds the change to a proposal the person confirms: add every change the
   task asks for, each with its own call, then end with propose. Nothing is changed until then.
 - A note about what notes say is written from them: read them first, then write_note naming them, with one

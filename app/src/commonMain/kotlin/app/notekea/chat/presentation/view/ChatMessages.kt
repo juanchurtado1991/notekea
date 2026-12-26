@@ -302,6 +302,7 @@ private fun Written(
             ChatAskedOptions(
                 entry.options,
                 remembering = entry.remembering,
+                choices = entry.choices,
                 onChoose = { onIntent(ChatIntent.OnFollowUp(entry.id, it)) },
                 onRemember = { onIntent(ChatIntent.OnRemember(it)) }
             )

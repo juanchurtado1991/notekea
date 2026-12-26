@@ -331,8 +331,10 @@ words: remember, recuerda, recordar, from now on, a partir de ahora, forget, olv
 try: remember that …
 The chat can remember what you tell it from one chat to the next. It keeps only what you
 approve, in a note of your vault, notekea/Memory.md, which you can open, edit, sync or delete like any other.
-- When the chat asks which note you mean (two Lauras, two budgets), tick Remember for next time before you choose. It
-  won't ask again.
+- When your words fit several notes (two Lauras, two budgets) or several lines of a note, the chat shows them and
+  you click the one you mean. You can also say which in your own words, or just ask for something else. The buttons
+  are still there if you close the app.
+- When it asks which note, tick Remember for next time before you choose. It won't ask again.
 - Say "remember that recipes go in Cocina" or "from now on answer in Spanish", and Do it on the card keeps it.
 - When a line of the memory shapes an answer, the chat shows it as a step ("From your memory: …"). If it's wrong,
   click Forget on that step.
