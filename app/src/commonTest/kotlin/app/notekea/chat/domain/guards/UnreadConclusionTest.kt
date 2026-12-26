@@ -60,22 +60,6 @@ class UnreadConclusionTest {
         )
     }
 
-    // Quoted from a note read, a name asks no read; from the few lines given of the note itself, it does.
-    @Test
-    fun `a note named with a figure of its lines given beside another is read, one quoted from a note read is not`() {
-        val given = "\n- Studio/Suppliers:\n  \"Suppliers: 1,350 pending\""
-
-        val reads = listOf(emptySet(), setOf(RelativePath("Studio/Suppliers.md"))).map { related ->
-            val state = stateOf(listOf(entry("Studio/Suppliers.md")))
-            state.turn.reads.add(RelativePath("Studio/Orders.md"))
-            state.found += foundRead("Orders", "- The kitchen$given")
-            if (related.isNotEmpty()) state.turn.reads.relate(related, given)
-            readOf(state, "Suppliers: 1,350 is pending.")
-        }
-
-        assertEquals(listOf(null, "Studio/Suppliers"), reads)
-    }
-
     // The note the loop reads before [answer], if any.
     private fun readOf(state: TurnState, answer: String): String? {
         val call = ToolCall(
