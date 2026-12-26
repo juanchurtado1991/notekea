@@ -85,6 +85,22 @@ class TaskFrameTest {
         )
     }
 
+    @Test
+    fun `the loop is told the open line the request names, which stays open`() {
+        val rows = candidate("Lavori/Preventivi.md", listOf("- Dana Conti, inviato", "- Ugo Rossi, inviato"))
+        val asked = AskedLine.of("il preventivo", "Dana ha detto sì", rows, listOf(rows), null)
+        val open = frame(FrameCount.ONE, FrameTarget(rows.path, rows.entries, asked = asked))
+
+        assertEquals(
+            listOf(
+                "The task means Lavori/Preventivi, and names of its lines \"- Dana Conti, inviato\" alone. Work on " +
+                    "it; never ask which note.",
+                rows.entries
+            ),
+            listOf(open.described(), open.openEntries)
+        )
+    }
+
     // The code review of 2026-12-01: several meant with none of those shown picked told the loop "each of: .".
     @Test
     fun `several meant with none picked is told as several notes to find`() {

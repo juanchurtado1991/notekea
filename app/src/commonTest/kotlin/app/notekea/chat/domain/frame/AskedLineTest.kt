@@ -216,6 +216,36 @@ class AskedLineTest {
         )
     }
 
+    // The third measurement, 2026-12-26: of three orders that fit, the one that writes "the" was settled.
+    @Test
+    fun `a common short word settles none of the lines that fit, in any language`() {
+        val rows = listOf("- Matten — bestellt", "- Gurte für die Halle — bestellt", "- Kissen — geliefert")
+        val orders = candidate("Studio/Einkauf.md", rows)
+        val studio = (1..5).map { candidate("Studio/Kurs $it.md") }
+        val diary = candidate("Privat/Tagebuch.md", listOf("- die Post", "- die Bank", "- die Reise"))
+
+        assertEquals(
+            orders.entries.take(2),
+            askedOf("die Ware, bestellt", orders, others = studio + diary).fitting()
+        )
+    }
+
+    // A client's name in one row is told to the model before it acts; a time is no name, nor is a name in two.
+    @Test
+    fun `the line that alone writes a name of the request is named`() {
+        val quotes = candidate(
+            "Lavori/Preventivi.md",
+            listOf("| Q-36 | Dana Conti | quadro | inviato |", "| Q-37 | Ugo Conti | 10:00 | inviato |")
+        )
+
+        assertEquals(
+            listOf(quotes.entries.first(), null, null, null),
+            listOf("Dana ha detto sì, segnalo", "Conti ha detto sì", "spostalo alle 10:00", "Pia ha detto sì").map {
+                askedOf("il preventivo", quotes, it).named()
+            }
+        )
+    }
+
     // The same measurement: of two notes of a kind, one alone writes what is said.
     @Test
     fun `the note whose lines write what is said is told from the others, and none by what no note writes`() {
