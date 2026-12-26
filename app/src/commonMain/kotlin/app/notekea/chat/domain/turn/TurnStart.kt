@@ -126,13 +126,12 @@ internal class TurnStart(
             emit(line)
         }
 
-        val system = LoopPrompt.system(
-            tools,
-            vaultGuide.instructionsOf(vaultPath, notes),
-            route.skill,
-            memory,
-            frame
-        )
+        val instructions = vaultGuide.instructionsOf(vaultPath, notes)
+
+        fun systemOf(lines: List<MemoryLine>): String =
+            LoopPrompt.system(tools, instructions, route.skill, lines, frame)
+
+        val system = systemOf(memory)
 
         val shown = shownOf(task, system, named)
 
@@ -146,7 +145,8 @@ internal class TurnStart(
             route.isWeb,
             route.isPrivate,
             route.aboutPerson,
-            shown
+            shown,
+            systemOf(TurnSetup.searchingOf(task.words, memory))
         )
     }
 
