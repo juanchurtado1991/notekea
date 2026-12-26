@@ -152,8 +152,8 @@ internal class TurnEnd(
         val frame = state.frame?.takeIf { !it.isAsked } ?: return null
         val texts = textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state))
         val open = UnsettledEnd.of(state, texts) ?: frame.takeIf { isAsking && it.isOpen }
-        val answered = state.task.newest.typedReply?.options?.toSet()
-        if (open == null || open.options.toSet() == answered) return null
+        val answered = state.task.newest.typedReply
+        if (open == null || open.options.toSet() == answered?.options?.toSet()) return null
         return askedOf(open, state.task, state.context.language)
     }
 

@@ -29,7 +29,8 @@ internal object UnsettledEnd {
 
         val lines = changes.flatMap { step ->
             val on = frameOn(step, frame, shown, state)
-            on?.let { linesOf(step, it, state) }.orEmpty().map { on to it }
+            val changed = on?.let { linesOf(step, it, state) }.orEmpty()
+            changed.map { on to it }
         }
 
         // The line the person chose is the thing, in whichever note: what else is changed is beside it.
@@ -79,7 +80,7 @@ internal object UnsettledEnd {
 
         return shown
             .firstOrNull { it.path == note }
-            ?.let { frame.on(it, shown, state.task, state.context.today, isTicked) }
+            ?.let { frame.on(it, shown, state.task, isTicked, state.context.today) }
     }
 
     // The line [step] changes, as it says it; null when it changes none.
