@@ -127,6 +127,17 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-26, `fix/flaky-tests` (one pull request):** the tests that failed at random on CI, each at its cause.
+
+- `ChatFollowingTest` looked for the end of an answer before its Markdown was read, on a background thread that being
+  idle does not wait for. It waits for the text now. In the app the same reading emptied the text at every change, so
+  an answer being written could blink: `NotekeaMarkdown` keeps what it shows until the change is read.
+- `NotesRunTest`, `PersonalNotesMemoryRunTest` and case 1.14-09 lost a shortcut pressed while a note was opening and
+  nothing had the keyboard. The app's window gets every key; the tests' only reached what is focused, so `CaseApp`
+  takes the keyboard whenever nothing inside it has it.
+- Cases 1.4-03 and 1.9-06 close Notekea right after a change, and the app did not wait for the sort, the side panel nor
+  the tabs to be saved. Both are flushed before the window or the vault closes.
+
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
 **Decided: days as codes, a reply's language named by the model, and sources cited by number stay out.** All were
