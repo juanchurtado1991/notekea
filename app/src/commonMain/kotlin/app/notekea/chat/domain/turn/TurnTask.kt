@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a turn works on: the message [said] with the [file] sent, the answer [kept] or the [pages] ticked under it, what
@@ -56,6 +58,9 @@ data class TurnTask(
     /** What the person chose when asked back, the newest first. */
     val choices: List<TaskPart.Answered>
         get() = after.filterIsInstance<TaskPart.Answered>().filter { it.chosen != null }.asReversed()
+
+    /** The line of [note] the person chose last; null when they chose none of it. */
+    fun choiceIn(note: RelativePath): FrameEntry? = choices.firstOrNull { it.chosen?.note == note }?.chosen?.entry
 
     /** Each message apart, with the answers to what was asked back of it: the oldest first. */
     val messages: List<TurnTask>

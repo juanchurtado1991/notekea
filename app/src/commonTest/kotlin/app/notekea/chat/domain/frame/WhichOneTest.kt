@@ -260,6 +260,60 @@ class WhichOneTest {
         assertEquals(listOf(FrameEntry("- Water", "Weekend"), null), entries)
     }
 
+    // The third review, 2026-12-25: Ana's was moved to 11:00, and only Luis's still wrote the request's 10:00.
+    @Test
+    fun `a line chosen and changed is still the one meant, though another writes the first words`() = runTest {
+        val path = RelativePath("Agenda/Dezember.md")
+        val ana = Chosen(path, FrameEntry("- 11:00 Termin Ana"))
+        val asked = TurnTask("verschieb den Termin um 10:00 auf 11:00")
+        val task = asked.answered("Which one?", "- 10:00 Termin Ana", chosen = ana)
+        val notes = mapOf(path.value to "- 11:00 Termin Ana\n- 10:00 Termin Luis")
+
+        val frame = frameOf(task.goingOn("besser 12:00"), notes, "den Termin um 10:00", note = "Dezember")
+
+        assertEquals(ana.entry, frame?.settledEntryOf(path))
+    }
+
+    @Test
+    fun `a message that goes on with a day is of the line of that day`() = runTest {
+        val path = RelativePath("Clinic/Visits.md")
+        val older = Chosen(path, FrameEntry("- 2026-12-21 checkup"))
+        val task = TurnTask("cancel the checkup").answered("Which one?", "- 2026-12-21 checkup", chosen = older)
+        val notes = mapOf(path.value to "- 2026-12-21 checkup\n- 2026-12-22 checkup")
+
+        val frame = frameOf(task.goingOn("and yesterday's"), notes, "the checkup", note = "Visits", line = "12-22")
+
+        assertEquals("- 2026-12-22 checkup", frame?.entry?.line)
+    }
+
+    @Test
+    fun `a note chosen and renamed is still the one meant, though another keeps the first name`() = runTest {
+        val home = RelativePath("Home/Finances.md")
+        val asked = TurnTask("rename the budget to Finances")
+        val task = asked.answered("Which one?", "Home/Budget", chosen = Chosen(home))
+
+        val frame = frameOf(
+            task.goingOn("better Money"),
+            notesOf(listOf(home.value, "Work/Budget.md")),
+            "the budget",
+            "note"
+        )
+
+        assertEquals(listOf(home, false), listOf(frame?.meant, frame?.isGuessed))
+    }
+
+    // The measurement of 2026-12-25: a note from all that is said of meetings was held to the template Meeting.
+    @Test
+    fun `a note whose name is one word among others is not settled`() = runTest {
+        val notes = notesOf(listOf("Templates/Meeting.md", "Areas/Deep work.md"))
+        val task = TurnTask("sum up what my notes say about focus time vs meetings")
+
+        val several = frameOf(task, notes, "focus time vs meetings", "note")
+        val named = frameOf(TurnTask("tag the meeting template"), notes, "the meeting template", "note")
+
+        assertEquals(listOf(null, RelativePath("Templates/Meeting.md")), listOf(several?.meant, named?.meant))
+    }
+
     @Test
     fun `a day said finds its note past those the model is shown`() = runTest {
         val days = (1..22).map { "Meetings/2026-12-${it.toString().padStart(2, '0')} Meeting.md" }

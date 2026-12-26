@@ -92,6 +92,12 @@ class TaskFramer(
         memory: List<MemoryLine>,
         today: String?
     ): Pair<List<FrameTarget>, FrameReason> {
+        // A note chosen for an earlier message is it before any word of that message is looked for in the names: once
+        // renamed, only the others still write them. The newest message alone may name another.
+        val chosen = task.choices.firstOrNull()?.chosen?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
+        val before = candidates.firstOrNull { it.path == chosen?.note }
+        if (before != null) return goingOnWith(before, chosen?.entry == null, task, reply, candidates, memory, today)
+
         val shown = shownOf(candidates)
         val group = groupMeant(task, reply, candidates, talked)
         val (fits, reason) = group?.let { settledOf(task, reply, it, memory, today) } ?: NOTHING
@@ -118,6 +124,34 @@ class TaskFramer(
             ?: (listOf(picked) to FrameReason.PICK)
 
         return meantOf(task, reply, settled, by, memory, today) to by
+    }
+
+    // The note [before]; or the one the model picks among it and those the newest message may name, open when it picks
+    // none. A line's note, not chosen [isWhole], is that line's: the message is of it.
+    private suspend fun goingOnWith(
+        before: FrameCandidates.Candidate,
+        isWhole: Boolean,
+        task: TurnTask,
+        reply: FrameCountReply,
+        candidates: List<FrameCandidates.Candidate>,
+        memory: List<MemoryLine>,
+        today: String?
+    ): Pair<List<FrameTarget>, FrameReason> {
+        val others = FrameEntries
+            .othersOf(task.newest.own, before, shownOf(candidates), today) { "${it.path.bare()}\n${it.title}" }
+            .takeIf { isWhole }
+            .orEmpty()
+
+        val among = FrameOffer.of(listOf(before) + others, today, ::nameOf)
+        val picked = if (others.isEmpty()) before else asking.pickOf(task.text, among, memory, today)
+
+        val reason = when (picked) {
+            null -> FrameReason.NONE
+            before -> FrameReason.NAMES
+            else -> FrameReason.PICK
+        }
+
+        return meantOf(task, reply, picked?.let { listOf(it) } ?: among, reason, memory, today) to reason
     }
 
     // Which of [group] the code settles; of those left open, the one the rest of the request names when the model picks
@@ -212,17 +246,23 @@ class TaskFramer(
         memory: List<MemoryLine>,
         today: String?
     ): FrameTarget {
-        val chosen = chosenIn(note, task.newest) ?: answeredIn(note, task.newest)
+        val chosen = task.newest.choiceIn(note.path)?.let { nowIn(note, it) } ?: answeredIn(note, task.newest)
         if (chosen != null) return FrameTarget(note.path, listOf(chosen))
         if (!reply.isItem) return FrameTarget(note.path)
 
-        val said = listOf(reply.words, reply.which) + task.newest.typedReplies
+        // After a choice only the newest message names another: those of the one before are of a line changed since.
+        val earlier = task.choiceIn(note.path)?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
+        val before = earlier?.let { nowIn(note, it) }
+
+        val others = before
+            ?.let { FrameEntries.othersOf(task.newest.own, it, note.entries, today) { entry -> entry.label } }
+            .orEmpty()
+
+        val told = if (earlier == null) "${reply.words} ${reply.which}" else task.newest.own
+        val said = listOf(told) + task.newest.typedReplies
         val fit = FrameEntries.fitOf(said.joinToString(" "), note, today)
         val whole = fit.entries.singleOrNull()?.takeIf { fit.isWhole }
-
-        val before = if (FrameSettlers.isOfEarlier(task, reply)) chosenIn(note, task) else null
-        val others = before?.let { FrameEntries.othersOf(task.newest.own, it, note) }.orEmpty()
-        val settled = if (others.isEmpty()) whole ?: before else whole?.takeIf { it != before }
+        val settled = if (before == null) whole else before.takeIf { others.isEmpty() }
         if (settled != null) return FrameTarget(note.path, listOf(settled))
 
         // The model picks among the one of before and those the newest message may name; else, by what was typed, among
@@ -249,10 +289,8 @@ class TaskFramer(
 
     private fun offeredOf(entries: List<FrameEntry>, today: String?) = FrameOffer.of(entries, today) { it.line }
 
-    // The entry of [note] the person chose last in [task], where it is now ([LinePlace]); null when it is gone.
-    private fun chosenIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? {
-        val choice = task.choices.firstOrNull { it.chosen?.note == note.path }
-        val entry = choice?.chosen?.entry ?: return null
+    // [entry] of [note], chosen before, where it is now ([LinePlace]); null when it is gone.
+    private fun nowIn(note: FrameCandidates.Candidate, entry: FrameEntry): FrameEntry? {
         val lines = LinePlace.under(note.body, entry.line, entry.section)
         val at = lines.firstOrNull { it.value.trim() == entry.line }?.index ?: return null
         return entry.copy(section = NoteEntries.sectionsOf(note.body)[at])
