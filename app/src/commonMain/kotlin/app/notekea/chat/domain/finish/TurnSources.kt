@@ -11,8 +11,8 @@ import app.notekea.core.platform.composed
 
 /**
  * The sources an answer of the loop is shown with: the passages its searches gave, the notes it read whole and those
- * whose lines came beside one read, only those of the notes the answer names, numbered in the order it names them (a note read whole opens as its source);
- * and the tables it found that it is from ([tablesOf]).
+ * whose lines came beside one read, only those of the notes the answer names, numbered in the order it names them (a
+ * note read whole opens as its source); and the tables it found that it is from ([tablesOf]).
  */
 internal object TurnSources {
     fun of(
