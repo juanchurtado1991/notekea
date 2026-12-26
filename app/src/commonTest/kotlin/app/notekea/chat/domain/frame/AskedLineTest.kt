@@ -301,6 +301,19 @@ class AskedLineTest {
         )
     }
 
+    @Test
+    fun `of two lines a change writes alike in another, the one chosen is it`() {
+        val woche = candidate("Praxis/Plan.md", listOf("- 9:00 Besuch bei Greta", "- 11:00 Besuch bei Uwe"))
+
+        val copied = woche.entries.map { chosen ->
+            AskedLine
+                .of("den Besuch", "verschieb den Besuch", woche, listOf(woche), TODAY, setOf(chosen))
+                .copiedIn("## Woche", "## Woche - 16:30 Besuch")
+        }
+
+        assertEquals(woche.entries, copied)
+    }
+
     private companion object {
         const val MOVE = "move"
         const val TODAY = "2026-11-28"

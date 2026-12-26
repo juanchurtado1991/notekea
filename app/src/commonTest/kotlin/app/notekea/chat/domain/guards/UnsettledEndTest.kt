@@ -15,6 +15,7 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -169,6 +170,63 @@ class UnsettledEndTest {
                 askedOver(renamed, "die Woche", woche, "## Woche", "## Greta"),
                 askedOver("verschieb den Besuch auf 16:30", "den Besuch", woche, "## Woche", "## Arbeitswoche")
             )
+        )
+    }
+
+    // The review of 2026-12-27: a new date was taken for the entry of that date, which was asked about.
+    @Test
+    fun `a new value that another line writes too copies none, in any language`() {
+        val plan = listOf("- 2026-12-04 dentist", "- 2026-12-10 gardener")
+        val obra = listOf("- segunda: limpeza", "- terça: pintura")
+
+        assertEquals(
+            List(2) { emptyList<String>() },
+            listOf(
+                askedOver(
+                    "push the review back two weeks",
+                    "the review",
+                    plan,
+                    "Next review: 2026-11-20",
+                    "Next review: 2026-12-04"
+                ),
+                askedOver(
+                    "adia a revisão uns dias",
+                    "a revisão",
+                    obra,
+                    "Próxima revisão: sexta",
+                    "Próxima revisão: segunda"
+                )
+            )
+        )
+    }
+
+    // The tasks asked about when [text], of a [thing], is marked done in [lines]: of the note the frame means, or not.
+    private fun askedToTick(text: String, thing: String, lines: List<String>, isMeant: Boolean): List<String> {
+        val list = candidate("Home/List.md", lines)
+        val other = RelativePath("Home/Other.md")
+        val asked = AskedLine.of(thing, "tick $thing off", list, listOf(list), null)
+        val target = if (isMeant) FrameTarget(list.path, list.entries, asked = asked) else FrameTarget(other)
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(target.note), thing, isOfLine = true)
+        val notes = listOf(entry(list.path.value), entry(other.value))
+        val state = RulesOfApp.stateOf("tick $thing off", listOf(ProposeTool()), notes, frame, kind = WorkKind.ORGANIZE)
+
+        val ticked = mapOf(ActionField.NOTE to "Home/List", ActionField.TEXT to text)
+        val step = PlannedStep(ActionKind.COMPLETE_TASK, ticked)
+        state.turn.work.change(step)
+        return UnsettledEnd.of(state, mapOf(list.path to lines.joinToString("\n")))?.options.orEmpty()
+    }
+
+    // The review of 2026-12-27: "Milk" was read as the copy done already, and asked about after every click.
+    @Test
+    fun `a task marked done is looked at among those still to do, in any language and any note`() {
+        val milk = listOf("- [x] Milk", "- [ ] Milk")
+        val pane = listOf("- [x] Pane", "- [ ] Pane", "- [ ] Pane integrale")
+
+        assertEquals(
+            List(2) { listOf(emptyList(), pane.drop(1)) },
+            listOf(true, false).map { isMeant ->
+                listOf(askedToTick("Milk", "milk", milk, isMeant), askedToTick("Pane", "il pane", pane, isMeant))
+            }
         )
     }
 
