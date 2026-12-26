@@ -7,72 +7,47 @@ import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.app.DaysTool
 import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeTools
-import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.figures.FigureValues
 
 /**
- * An answer, or a text added to a note, giving a figure (two digits or more) that no tool gave and the task does not
- * write, a sum the model did itself or made up: held back once, to work it out or leave it.
+ * A figure (two digits or more) that no tool gave and the task does not write, a sum the model did itself or made up:
+ * a text added to a note that gives one is held back, to work it out or leave it.
  */
 internal object AnswerFigures {
     fun heldOf(call: ToolCall, state: TurnState): Hold? {
+        if (call.name != ChangeTools.append.name) return null
+
         // A total row must match what its columns sum: never 2950 and 360 under columns that sum 7050 and 760.
-        val (what, text) = when (call.name) {
-            AnswerTool.NAME -> {
-                "the answer" to call.text(AnswerTool.TEXT)
-            }
-
-            // A question answered beside the changes is an answer.
-            ProposeTool.NAME -> {
-                "the answer" to call.text(ProposeTool.ANSWER)
-            }
-
-            ChangeTools.append.name -> {
-                "the text added" to call.text(ActionField.TEXT.written)
-            }
-
-            else -> {
-                return null
-            }
-        }
-
+        val text = call.text(ActionField.TEXT.written)
         val unbacked = unbackedOf(text, state)
 
-        // A figure written into a note is held twice, as held once a model adds the same wrong total again. So is an
-        // answer when a tool worked a figure out. With nothing worked out it is held once, then said as the model has
-        // it.
-        val isWritten = call.name == ChangeTools.append.name
-        val worked = workedOutOf(state)
-        val isTwice = isWritten || worked.isNotEmpty()
-
-        val isHeld = unbacked.isNotEmpty() && (
-            state.told.add(Told.FIGURES, call.name) ||
-                (isTwice && state.told.add(Told.FIGURES_AGAIN, call.name))
-        )
+        // Held twice, as held once a model adds the same wrong total again.
+        val isHeld =
+            unbacked.isNotEmpty() &&
+                (state.told.add(Told.FIGURES) || state.told.add(Told.FIGURES_AGAIN))
 
         if (!isHeld) return null
 
         // A row added under a table read is given its columns' sums, which then back it.
-        val sums = TableSums
-            .of(
-                text = text,
-                note = call.text(ActionField.NOTE.written),
-                found = state.found
-            ).takeIf { isWritten }
+        val sums = TableSums.of(
+            text = text,
+            note = call.text(ActionField.NOTE.written),
+            found = state.found
+        )
 
         val given = sums?.let { " The app worked out the $it." }.orEmpty()
 
-        val told = worked
+        val told = workedOutOf(state)
             .takeIf { it.isNotEmpty() }
             ?.joinToString(separator = "; ", prefix = " The tools gave: ", postfix = ".")
             .orEmpty()
 
         return Hold(
-            "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given$told ${putRightOf(state)})",
+            "(Not done: the text added says ${unbacked.joinToString()}, which no tool gave.$given$told " +
+                "${putRightOf(state)})",
             worked = sums
         )
     }
@@ -95,7 +70,7 @@ internal object AnswerFigures {
 
     /**
      * What the tools worked out, in place of a [conclusion] that still gives a figure none of them gave; null when it
-     * gives none, as a conclusion held twice may still end on a figure of its own.
+     * gives none.
      */
     fun workedFor(conclusion: String, state: TurnState): String? {
         val worked = workedOutOf(state)
