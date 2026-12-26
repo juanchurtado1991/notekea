@@ -10,7 +10,7 @@ import app.notekea.chat.domain.understand.WorkKind
 internal object NeedlessEnd {
     /**
      * Whether nothing is left to ask the person: the turn only answers, and its frame leaves nothing open, the person
-     * was asked, or its pages are read. A note the model only guessed settles nothing.
+     * was asked, or its pages are read. A note the model only guessed settles nothing, nor does a frame of no note.
      */
     fun hasNothingToAsk(state: TurnState): Boolean {
         val isAnswering = state.kind in ANSWERING && !canChange(state)
@@ -19,6 +19,7 @@ internal object NeedlessEnd {
         val isSettled =
             frame != null &&
                 !frame.isGuessed &&
+                (frame.notes.isNotEmpty() || frame.isEvery) &&
                 (!frame.isOpen || frame.isAsked)
 
         val hasPages = state.turn.web.pagesRead
