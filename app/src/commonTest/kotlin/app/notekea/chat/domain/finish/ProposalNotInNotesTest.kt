@@ -151,6 +151,19 @@ class ProposalNotInNotesTest {
         }
     }
 
+    // Two addresses to write from, their pages with nothing of it, were the whole note.
+    @Test
+    fun `the addresses given to write from are no text of the note, and a word beside them is`() = runTest {
+        val urls = "https://example.org/frogs\n- https://example.com/ranas."
+
+        val ends = listOf(urls, "Ranas: $urls").map { given ->
+            endOf({ AnswerPrompt.NOT_FOUND }, request = "a note about frogs from these:\n$given")
+        }
+
+        assertEquals(AgentStep.Finished("", isWebOffered = true), ends.first())
+        assertIs<AgentStep.Proposed>(ends.last())
+    }
+
     @Test
     fun `a text the model repeats as the note's goes in as the person wrote it, never written again`() = runTest {
         val given = "Call Olga first: [[Boiler]] on Friday."

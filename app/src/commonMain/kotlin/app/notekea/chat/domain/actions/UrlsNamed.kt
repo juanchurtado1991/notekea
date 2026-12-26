@@ -18,6 +18,9 @@ internal object UrlsNamed {
         .map { withoutEnd(it.value) }
         .toList()
 
+    /** Whether [text] is web addresses with no word beside them: what to read, not what to write. */
+    fun isOnlyIn(text: String): Boolean = URL.containsMatchIn(text) && URL.replace(text, "").none { it.isLetter() }
+
     private tailrec fun withoutEnd(url: String): String {
         val last = url.lastOrNull() ?: return url
         val closes = url.count { it == last }
