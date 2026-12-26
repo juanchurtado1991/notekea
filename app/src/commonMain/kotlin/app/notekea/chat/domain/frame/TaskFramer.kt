@@ -270,7 +270,8 @@ class TaskFramer(
         val thing = (listOf(told) + task.newest.typedReplies).joinToString(" ")
 
         // What was typed in place of one of the lines asked about is of them, in their order: "the second one".
-        val lines = task.newest.typedReply?.let { linesAsked(note, it).values.toList() }.orEmpty()
+        val typed = task.newest.typedReply
+        val lines = typed?.let { linesAsked(note, it).values.toList() }.orEmpty()
         val asked = askedOf(thing, "")
         val fits = asked.fitting()
         val whole = fits.singleOrNull()?.takeIf { asked.isWhole(it) }
