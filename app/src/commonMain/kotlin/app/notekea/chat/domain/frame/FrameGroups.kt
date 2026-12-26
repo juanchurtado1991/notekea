@@ -82,19 +82,31 @@ internal object FrameGroups {
      * gives one name. A meeting with Marco and the person Marco are no rivals, also side by side at the vault's root,
      * where no folder tells the kinds apart: there a note whose name writes another's whole and more is about it.
      */
-    fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> {
-        val about = group.filter { one -> one.path.folder.isRoot && group.any { isAbout(one, it) } }.toSet()
+    fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> =
+        group.filter { rivalsOf(it, group).size > 1 }
 
-        return group.filter { one ->
-            group.any { other ->
-                val isBeside =
-                    one.path.folder == other.path.folder &&
-                        one !in about &&
-                        other !in about
+    /** [one] with its rivals in [group]: two meetings with Marco are, beside him or not. */
+    fun rivalsOf(
+        one: FrameCandidates.Candidate,
+        group: List<FrameCandidates.Candidate>
+    ): List<FrameCandidates.Candidate> {
+        val about = group.filter { it.path.folder.isRoot && group.any { other -> isAbout(it, other) } }.toSet()
 
-                other != one && (isBeside || FrameWords.isNamesake(one.path, other.path))
-            }
+        return group.filter { other ->
+            val isBeside = one.path.folder == other.path.folder && (one in about) == (other in about)
+            isBeside || FrameWords.isNamesake(one.path, other.path)
         }
+    }
+
+    /** [group] with the [others] whose names write every word of [said] that all of its own write. */
+    fun wholeOf(
+        said: String,
+        group: List<FrameCandidates.Candidate>,
+        others: List<FrameCandidates.Candidate>
+    ): List<FrameCandidates.Candidate> {
+        val shared = FrameWords.of(said).filter { word -> group.all { isNamed(it, word) } }
+        if (shared.isEmpty()) return group
+        return group + others.filter { other -> shared.all { isNamed(other, it) } }
     }
 
     // Whether the name of [one] writes the whole name of [other] and more: "2026-10-28 Marco Brandt" is about

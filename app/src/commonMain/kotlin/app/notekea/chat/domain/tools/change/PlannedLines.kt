@@ -61,10 +61,11 @@ internal class PlannedLines private constructor(
         private fun after(step: PlannedStep, text: String): String? {
             val line = step[ActionField.LINE].orEmpty()
             val written = step[ActionField.TEXT].orEmpty()
+            val section = step[ActionField.SECTION]
 
             return when (step.kind) {
-                ActionKind.CHANGE_LINE -> LineEdit.changed(text, line, written)
-                ActionKind.REMOVE_LINE -> LineEdit.removed(text, line)
+                ActionKind.CHANGE_LINE -> LineEdit.changed(text, line, written, section)
+                ActionKind.REMOVE_LINE -> LineEdit.removed(text, line, section)
                 else -> tickedIn(text, written)
             }
         }

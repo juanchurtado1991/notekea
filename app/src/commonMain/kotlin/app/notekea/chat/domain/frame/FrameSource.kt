@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -12,7 +13,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 fun interface FrameSource {
     suspend fun of(
-        task: String,
+        task: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,

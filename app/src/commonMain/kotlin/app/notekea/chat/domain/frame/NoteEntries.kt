@@ -9,39 +9,41 @@ import app.notekea.core.notes.domain.NoteDocument
  * heading row, the one above its rule, names the columns: it is no entry.
  */
 internal object NoteEntries {
-    /** A [line] as written, trimmed and whole, as a change finds it in the note by it; with the [heading] above it. */
-    data class Entry(
-        val line: String,
-        val heading: String
-    )
-
-    fun of(text: String): List<Entry> {
+    fun of(text: String): List<FrameEntry> {
         // The frontmatter's lists are no entries: "tags:" then "- book" in a block.
         val written = NoteDocument.fromText(text).body.lines()
 
         // A line inside a fenced block of code is neither a heading nor an entry.
-        val fences = FenceTracker()
-        val fenced = written.map { fences.read(it) }
+        val fenced = fencedIn(written)
         val lines = written.map { it.trim() }
-
-        val headings = lines
-            .zip(other = fenced)
-            .runningFold(initial = "") { heading, (line, isFenced) ->
-                val isHeading = !isFenced && LineMarks.of(line).isSectionHeading
-                if (isHeading) line else heading
-            }.drop(1)
 
         // A table's header, ruled by the line under it, is no entry: "| Bill | Amount | Due | Paid |" is no bill to
         // mark paid.
         return lines
-            .zip(other = headings)
+            .zip(other = sectionsOf(written))
             .filterIndexed { index, (line, _) ->
                 val isRuled = isRule(lines.getOrNull(index + 1).orEmpty())
 
                 !fenced[index] &&
                     isEntry(line) &&
                     !isRuled
-            }.map { (line, heading) -> Entry(line, heading) }
+            }.map { (line, section) -> FrameEntry(line, section) }
+    }
+
+    /** The headings each of [body]'s lines is under, the outermost first; empty before the first one. */
+    fun sectionsOf(body: List<String>): List<String> = body
+        .zip(other = fencedIn(body))
+        .runningFold(initial = emptyList<Pair<Int, String>>()) { above, (line, isFenced) ->
+            val marks = LineMarks.of(line.trim())
+            val level = marks.headingLevel
+            val isHeading = !isFenced && marks.isSectionHeading
+            if (isHeading) above.filter { it.first < level } + (level to marks.headingTitle) else above
+        }.drop(1)
+        .map { above -> above.joinToString(UNDER) { it.second } }
+
+    private fun fencedIn(lines: List<String>): List<Boolean> {
+        val fences = FenceTracker()
+        return lines.map { fences.read(it) }
     }
 
     // A list item, a task, a numbered item or a table row that writes something: neither the table's rule nor an
@@ -62,4 +64,5 @@ internal object NoteEntries {
 
     private const val RULE = "|-: "
     private const val DASH = '-'
+    private const val UNDER = " › "
 }

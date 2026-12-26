@@ -42,7 +42,7 @@ internal object RewrittenLines {
     // Found as Do it finds it; a change of no line of the note is in any text.
     private fun isFound(change: ActionStep, text: String): Boolean = when (change.kind) {
         ActionKind.CHANGE_LINE -> LineEdit.changed(text, change.line.orEmpty(), change.text.orEmpty()) != null
-        ActionKind.REMOVE_LINE -> LineEdit.removed(text, change.line.orEmpty()) != null
+        ActionKind.REMOVE_LINE -> LineEdit.removed(text, change.line.orEmpty(), change.section) != null
         ActionKind.COMPLETE_TASK -> TaskMatch.of(tasksIn(text), change.text.orEmpty(), true) is TaskMatch.One
         else -> true
     }
