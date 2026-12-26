@@ -91,7 +91,7 @@ class TaskFramerTest {
 
             suspend fun framed(task: String, words: String, name: String) = framer.framed(
                 engine,
-                task,
+                TurnTask(task),
                 listOf(home, work),
                 mapOf(
                     FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
@@ -130,7 +130,7 @@ class TaskFramerTest {
 
         suspend fun framed(candidates: List<FrameCandidates.Candidate>, which: String) = framer.framed(
             engine,
-            "add 40 to $which my budget",
+            TurnTask("add 40 to $which my budget"),
             candidates,
             mapOf(
                 FramePrompts.COUNT to """{"count":"one","words":"my budget","which":"$which","thing":"note"}""",

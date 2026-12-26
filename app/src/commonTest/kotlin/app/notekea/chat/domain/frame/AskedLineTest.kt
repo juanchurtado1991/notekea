@@ -260,6 +260,25 @@ class AskedLineTest {
         )
     }
 
+    // "Bertas" is Berta's, and "Luisa" is alike "Luis" too: the model's own line is told by it, the code takes none.
+    @Test
+    fun `a word written only alike tells the line the model takes, settles none, and is none beside the word itself`() {
+        val visits = candidate("Clinic/Log.md", listOf("- Visita de Luisa", "- Visita de Ana", "- Visita de Leo"))
+        val both = candidate("Clinic/Log.md", visits.entries.map { it.line } + "- Visita de Luis")
+        val alike = askedOf("la visita de Luis", visits)
+        val exact = askedOf("la visita de Luis", both)
+
+        assertEquals(
+            listOf(emptyList<FrameEntry>(), false, both.entries.drop(3), true),
+            listOf(
+                alike.rivalsOf(visits.entries.first()),
+                alike.isWhole(visits.entries.first()),
+                exact.fitting(),
+                exact.isWhole(both.entries.last())
+            )
+        )
+    }
+
     // The same review: "the garage invoice", between a garage door and a plumber's invoice, was either unasked.
     @Test
     fun `a line is not told from one that writes a word of the thing it does not, in any language`() {

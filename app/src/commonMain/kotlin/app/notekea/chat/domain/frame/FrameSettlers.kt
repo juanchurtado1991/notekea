@@ -51,7 +51,21 @@ internal object FrameSettlers {
         val earlier = task.earlier ?: return false
         val before = FrameWords.everyOf(earlier.own + earlier.choices.joinToString("") { "\n${it.answer}" })
         val said = FrameWords.everyOf(reply.words)
-        return reply.which.isBlank() && said.isNotEmpty() && said.all { FrameWords.holds(before, it) }
+        return reply.which.isBlank() && said.isNotEmpty() && said.all { it in before }
+    }
+
+    /**
+     * The names the [memory] gives notes of [group], one of which the task may say in other words; none of a task that
+     * tells its thing by something else, as for the note the chat is on.
+     */
+    fun rememberedOf(
+        reply: FrameCountReply,
+        group: List<FrameCandidates.Candidate>,
+        memory: List<MemoryLine>,
+        today: String?
+    ): List<Pair<String, FrameCandidates.Candidate>> {
+        val isToldApart = reply.which.isNotBlank() || isOfNone(AskedDays(reply.words, today), group)
+        return if (isToldApart) emptyList() else FrameMemory.namedOf(group, memory)
     }
 
     /**
