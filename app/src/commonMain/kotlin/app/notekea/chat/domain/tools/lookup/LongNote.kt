@@ -4,15 +4,13 @@ import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.TextFolder
-import app.notekea.core.notes.domain.WordForms
-import app.notekea.core.notes.domain.WordReader
 
 /**
  * What a long note holds after the part a read shows: its headings and the paragraphs that write the task's words, so
  * an answer is not given from the first part alone.
  */
 internal object LongNote {
-    fun restOf(text: String, task: String, shown: Int, wordForms: WordForms): String {
+    fun restOf(text: String, task: String, shown: Int, @Suppress("UNUSED_PARAMETER") wordForms: app.notekea.core.notes.domain.WordForms): String {
         val named = TextOutline.of(text = text).filter { it.level > 0 }
 
         // The part the first characters end in, by its innermost heading, and every part that starts after them.
@@ -30,8 +28,7 @@ internal object LongNote {
 
         val written = writingOf(
             text.drop(shown),
-            task,
-            wordForms.readerOf(listOf(text, task))
+            task
         )
 
         val found = written
@@ -47,12 +44,15 @@ internal object LongNote {
 
     // The paragraphs that write the task's rarest words, in the note's order: a word every paragraph writes
     // ("agreement" in a contract) tells none apart, so each word counts for less the more paragraphs write it. An
-    // accent the person left out is no matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto". A word that
-    // looks like one of the task's to [reader] counts too: a paragraph too many is only read.
-    private fun writingOf(rest: String, task: String, reader: WordReader): List<String> {
-        val forms = HashMap<String, Set<String>>()
-        val formsOf = { word: String -> forms.getOrPut(word) { reader.formsOf(word) } }
-        val words = TextFolder.writtenWords(task).filter { it.length >= MIN_WORD }.distinct()
+    // accent the person left out is no matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto".
+    private fun writingOf(rest: String, task: String): List<String> {
+        val words = TextFolder.WORD
+            .findAll(task.lowercase())
+            .map { it.value }
+            .filter { it.length >= MIN_WORD }
+            .map { it.removeSuffix("s") }
+            .distinct()
+            .toList()
 
         val paragraphs = rest
             .split(StringPatterns.PARAGRAPH_BREAK)
@@ -62,12 +62,9 @@ internal object LongNote {
         val written = paragraphs.map { paragraph ->
             val lowered = paragraph.lowercase()
             val folded = TextFolder.fold(paragraph)
-            val others = TextFolder.writtenWords(paragraph).distinct()
 
-            words.filter { word ->
-                word in lowered ||
-                    word in folded ||
-                    others.any { it != TextFolder.fold(word) && formsOf(it).any(formsOf(word)::contains) }
+            words.filter {
+                it in lowered || it in folded
             }
         }
 
