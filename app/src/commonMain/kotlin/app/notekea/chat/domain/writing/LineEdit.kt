@@ -2,8 +2,8 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.actions.TaskMatch
-import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
@@ -22,6 +22,9 @@ object LineEdit {
         val marks = LineMarks.of(line)
         return if (marks.isCheckbox) marks.taskState.toString().lowercase() else ""
     }
+
+    /** Whether [line] is a task still to do. */
+    fun isOpen(line: String): Boolean = boxOf(line) == OPEN_BOX
 
     /** [line]'s text without the marks it is written after. */
     fun textOf(line: String): String = line.removePrefix(marksOf(line)).trim()
@@ -85,81 +88,73 @@ object LineEdit {
     }
 
     /**
-     * [text] with the line [old] means ([LineMatch], frontmatter left out) written as [new]; null when no line, or
-     * several, read like [old]. Of the same line written in several parts of the note, the one under [section]. Other
-     * lines and their endings stay as they were.
+     * [text] with the line [old] means ([LineMatch], frontmatter left out) written as [new]; null when no line reads
+     * like [old] where it is looked for ([LinePlace]: under [section], when said), or several do. Other lines and their
+     * endings stay as they were.
      */
-    fun changed(text: String, old: String, new: String, section: String? = null): String? {
-        val lines = text.split('\n')
-        val (at, line) = lineOf(lines, old, section) ?: return null
-        val ending = if (lines[at].endsWith("\r")) "\r" else ""
-
-        return lines
-            .toMutableList()
-            .apply {
-                set(
-                    at,
-                    written(old = line, new = new) + ending
-                )
-            }.joinToString("\n")
-    }
+    fun changed(text: String, old: String, new: String, section: String? = null): String? =
+        edited(text, old, section, { line -> written(line, new) }) { there ->
+            val match = LineMatch.of(there.map { it.value }, old, true) as? LineMatch.One
+            match?.takeIf { it.copies == 1 }?.let { there[it.at] }
+        }
 
     /**
      * [text] without the line [old], as written or else with other marks ("- Milk" for "Milk"), its task box the same;
-     * null when it is missing or there more than once, unless [section] says under which headings. A line that only
-     * holds it ("Milk chocolate") is never taken out.
+     * null when it is missing where it is looked for, or there more than once. A line that only holds it ("Milk
+     * chocolate") is never taken out.
      */
-    fun removed(text: String, old: String, section: String? = null): String? {
-        val lines = text.split('\n')
-        val start = bodyStartOf(lines)
+    fun removed(text: String, old: String, section: String? = null): String? =
+        edited(text, old, section, { null }) { there ->
+            there
+                .filter { it.value.trim() == old.trim() }
+                .ifEmpty { there.filter { isSameText(it.value, old) } }
+                .singleOrNull()
+        }
 
-        val body = lines.indices.drop(start)
+    /** [text] with the open task [task] ticked; null when none reads like it where it is looked for, or several do. */
+    fun done(text: String, task: String, section: String? = null): String? =
+        edited(text, task, section, ::ticked) { there -> openIn(there, task).singleOrNull() }
 
-        val told = toldApart(lines.drop(start), old, section)
+    /** The open tasks of [there], lines with their places, that read like [task]: those written so, else closest. */
+    fun openIn(there: List<IndexedValue<String>>, task: String): List<IndexedValue<String>> {
+        val open = there.filter { isOpen(it.value) }
 
-        val written = body
-            .filter { lines[it].trim() == old.trim() }
-            .ifEmpty { body.filter { isSameText(lines[it], old) } }
+        return open
+            .filter { textOf(it.value) == task.trim() }
+            .ifEmpty { TaskMatch.closest(open, task, true) { textOf(it.value) } }
+    }
 
-        val at = (if (told == null) written.singleOrNull() else told.firstOrNull()?.plus(start)) ?: return null
-
-        return lines
-            .filterIndexed { index, _ -> index != at }
-            .joinToString("\n")
+    /** [line] with its open task box ticked. */
+    fun ticked(line: String): String {
+        if (!isOpen(line)) return line
+        val state = LineMarks.of(line).boxStart + 1
+        return line.replaceRange(state, state + 1, MarkdownSyntax.TASK_DONE_STATES.first().toString())
     }
 
     private fun isSameText(line: String, other: String): Boolean =
         textOf(line).isNotEmpty() && textOf(line) == textOf(other) && boxOf(line) == boxOf(other)
 
-    // Where [body] writes [old] under [section], when it writes it in several places; null when it does not.
-    private fun toldApart(body: List<String>, old: String, section: String?): List<Int>? {
-        val same = body.indices.filter { body[it].trim() == old.trim() }
-        if (section == null || same.size < 2) return null
-        val sections = NoteEntries.sectionsOf(body)
-        return same.filter { sections[it] == section }
-    }
-
-    // Where the one line of [lines] that reads like [old] is, the frontmatter left out, and the line itself.
-    private fun lineOf(lines: List<String>, old: String, section: String?): Pair<Int, String>? {
+    // [text] with the line [find] finds, of those where [line] may be, as [edit] leaves it: taken out when null.
+    private fun edited(
+        text: String,
+        line: String,
+        section: String?,
+        edit: (String) -> String?,
+        find: (List<IndexedValue<String>>) -> IndexedValue<String>?
+    ): String? {
+        val lines = text.split('\n')
         val start = bodyStartOf(lines)
         val body = lines.drop(start).map { it.removeSuffix("\r") }
-
-        val told = toldApart(body, old, section)
-        if (told != null) return told.firstOrNull()?.let { start + it to body[it] }
-
-        val match = LineMatch.of(
-            lines = body,
-            wanted = old,
-            isShown = true
-        ) as? LineMatch.One
-
-        return match?.let {
-            start + it.at to it.line
-        }
+        val (at, found) = find(LinePlace.under(body, section, line)) ?: return null
+        val ending = lines[start + at].removePrefix(found)
+        val left = edit(found)?.let { listOf(it + ending) }.orEmpty()
+        return (lines.take(start + at) + left + lines.drop(start + at + 1)).joinToString("\n")
     }
 
     // The index of the first line after the frontmatter: 0 when the note has none, or it is never closed.
     private fun bodyStartOf(lines: List<String>): Int = FrontmatterBlocks.closingLineOf(lines)?.plus(other = 1) ?: 0
+
+    private const val OPEN_BOX = " "
 
     // A sentence's end before a piece of a line, and after it, the stop the piece's own or the rest's.
     private val ENDED = Regex("[.;!?]\\s+$")

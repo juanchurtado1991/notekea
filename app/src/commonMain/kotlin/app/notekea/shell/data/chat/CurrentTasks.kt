@@ -1,7 +1,7 @@
 package app.notekea.shell.data.chat
 
 import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.frame.NoteEntries
+import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.data.NoteTaskCollector
@@ -29,17 +29,13 @@ internal object CurrentTasks {
         return collector.tasks
     }
 
-    /** The tasks of [text] that [step] may mean: of one written in several parts of the note, those of its section. */
+    /** The tasks of [text] that [step] may mean: those where its line may be ([LinePlace]). */
     fun meantBy(step: ActionStep, text: String): List<NoteTask> {
-        val tasks = of(text)
-        val same = tasks.filter { !it.isDone && it.text.trim() == step.text?.trim() }
-        if (step.section == null || same.size < 2) return tasks
-
         val body = NoteDocument.fromText(text).body
-        val sections = NoteEntries.sectionsOf(body.lines())
+        val places = LinePlace.under(body.lines(), step.section, step.text.orEmpty()).map { it.index }.toSet()
 
-        return same.filter { task ->
-            sections[body.take(task.stateIndex).count { it == StringPatterns.NEW_LINE_CHAR }] == step.section
+        return of(text).filter { task ->
+            body.take(task.stateIndex).count { it == StringPatterns.NEW_LINE_CHAR } in places
         }
     }
 }

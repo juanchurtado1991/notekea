@@ -243,7 +243,7 @@ class VaultActionFinder(
 
     /**
      * Checks the open task of [tasks] (the note's current ones) that the card's words mean ([TaskMatch]) and returns
-     * what was written; among several that read alike, the first is ticked.
+     * what was written; of several that read alike none is ticked.
      */
     suspend fun completeTask(
         vaultPath: String,
@@ -259,7 +259,7 @@ class VaultActionFinder(
             true
         )
 
-        if (path == null || match !is TaskMatch.One) return unknown
+        if (path == null || match !is TaskMatch.One || match.copies > 1) return unknown
 
         val done = setTaskDone(
             vaultPath,

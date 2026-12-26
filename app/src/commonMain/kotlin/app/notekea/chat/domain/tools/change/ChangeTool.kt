@@ -13,7 +13,6 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.AskedChange
-import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.domain.Outcome
 
 /**
@@ -50,12 +49,20 @@ class ChangeTool(
         }.filter { it.isNotEmpty() }
         .joinToString(", ")
 
-    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = run(call, context, null)
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = run(call, context, corrects = null)
 
-    /** As [run], in the place of [corrects], the proposal's change the caller knows this one puts right. */
-    suspend fun run(call: ToolCall, context: ToolContext, corrects: PlannedStep?): ToolResult {
+    /**
+     * As [run], in the place of [corrects], the proposal's change the caller knows this one puts right, and of the line
+     * under [section], when the note writes it under others too.
+     */
+    suspend fun run(
+        call: ToolCall,
+        context: ToolContext,
+        corrects: PlannedStep? = null,
+        section: String? = null
+    ): ToolResult {
         val titled = NewNoteTitle.placed(
-            calledOf(call, context),
+            calledOf(call, context, section),
             context.notes
         )
 
@@ -128,27 +135,14 @@ class ChangeTool(
         return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
-    private fun calledOf(call: ToolCall, context: ToolContext): PlannedStep {
+    private fun calledOf(call: ToolCall, context: ToolContext, section: String?): PlannedStep {
         val written = fields
             .filter { it != ActionField.NOTES }
-            .associateWith { writtenOf(call, it, context) }
+            .associateWith { writtenOf(call, it) }
             .filterValues { isFilled(it, context.task) }
 
-        val section = sectionOf(written, call, context)?.let { mapOf(ActionField.SECTION to it) }
-        return PlannedStep(kind, written + section.orEmpty(), call.list(ActionField.NOTES.written))
-    }
-
-    // Where the line [written] is, when it is the one the frame settled: the same line may be under other headings.
-    private fun sectionOf(written: Map<ActionField, String>, call: ToolCall, context: ToolContext): String? {
-        val entry = context.frame?.entryOf(context.noteNamed(call.text(ActionField.NOTE.written)))
-
-        val isMeant = when (kind) {
-            ActionKind.COMPLETE_TASK -> written[ActionField.TEXT]?.trim() == entry?.let { LineEdit.textOf(it.line) }
-            ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> written[ActionField.LINE]?.trim() == entry?.line
-            else -> false
-        }
-
-        return entry?.section?.takeIf { isMeant && it.isNotEmpty() }
+        val place = section?.let { mapOf(ActionField.SECTION to it) }.orEmpty()
+        return PlannedStep(kind, written + place, call.list(ActionField.NOTES.written))
     }
 
     // Whether [value] fills its field: what a model writes in one it leaves empty ("none", "null", "n/a") does not,
@@ -338,33 +332,9 @@ class ChangeTool(
     }
 
     // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}".
-    private fun writtenOf(call: ToolCall, field: ActionField, context: ToolContext): String {
+    private fun writtenOf(call: ToolCall, field: ActionField): String {
         val text = call.text(field.written)
-
-        return when (field) {
-            in BARE -> ChangeChecks.writtenOf(text)
-            ActionField.TEXT -> if (kind == ActionKind.COMPLETE_TASK) settledTaskOf(call, context) ?: text else text
-            else -> text
-        }
-    }
-
-    // The open task the frame settled, as its note writes it; null when it settled none, or the proposal ticks it.
-    private fun settledTaskOf(call: ToolCall, context: ToolContext): String? {
-        val note = context.noteNamed(call.text(ActionField.NOTE.written))
-        val entry = context.frame?.settledEntryOf(note)?.let { LineEdit.textOf(it.line) } ?: return null
-
-        val ticked = context.work.changes
-            .filter { it.kind == ActionKind.COMPLETE_TASK }
-            .map { it[ActionField.TEXT] }
-
-        return context.notes
-            .firstOrNull { it.file.path == note }
-            ?.metadata
-            ?.tasks
-            .orEmpty()
-            .filter { !it.isDone && it.text !in ticked }
-            .firstOrNull { it.text.trim() == entry }
-            ?.text
+        return if (field in BARE) ChangeChecks.writtenOf(text) else text
     }
 
     // A field written as braces and quotes alone ("}"), said with what was written: left out, it was only "missing".
