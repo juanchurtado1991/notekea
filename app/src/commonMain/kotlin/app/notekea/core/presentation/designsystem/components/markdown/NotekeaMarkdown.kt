@@ -130,7 +130,8 @@ private fun ThemedMarkdown(
 
     Markdown(
         imageTransformer = images,
-        markdownState = rememberMarkdownState(content, immediate = true),
+        // The text on screen stays until its change is read, in the background: an answer being written never blinks.
+        markdownState = rememberMarkdownState(content, retainState = true, immediate = true),
         colors = markdownColor(
             colors.onSurface,
             colors.surfaceVariant,
