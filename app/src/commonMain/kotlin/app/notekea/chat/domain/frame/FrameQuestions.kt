@@ -77,6 +77,34 @@ internal class FrameQuestions(
         }
     }
 
+    /** The language the note of [text] is written in, when [request] is in another; null when it is not, or unread. */
+    suspend fun otherLanguageOf(text: String, request: String): String? {
+        val fields = asked(
+            FramePrompts.LANGUAGES,
+            "Note:\n${text.take(MOST_READ)}\n\nRequest: ${request.take(MOST_READ)}",
+            textsSchema(NOTE, REQUEST)
+        ) ?: return null
+
+        val (note, own) = listOf(NOTE, REQUEST).map { fields[it].orEmpty().trim() }
+        return note.takeIf { it.isNotEmpty() && own.isNotEmpty() && !it.equals(own, true) }
+    }
+
+    /** [said] in [language], by a model not shown the note, whose lines it would copy; null when it is unread. */
+    suspend fun saidIn(language: String, said: SaidWords): SaidWords? {
+        val fields = asked(
+            FramePrompts.SAID,
+            "Language: $language\nWords for the thing: ${said.thing}\nRequest: ${said.request.take(MOST_READ)}",
+            textsSchema(REQUEST, WORDS),
+            SAID_TOKENS
+        ) ?: return null
+
+        return SaidWords(fields[WORDS].orEmpty(), fields[REQUEST].orEmpty()).takeIf { it.request.isNotBlank() }
+    }
+
+    private fun textsSchema(one: String, other: String): String =
+        "{\"type\":\"object\",\"properties\":{\"$one\":{\"type\":\"string\"},\"$other\":{\"type\":\"string\"}}," +
+            "\"required\":[\"$one\",\"$other\"]}"
+
     /** The notes [task] names, each of them; null when the reply cannot be read. */
     suspend fun severalOf(
         task: String,
@@ -111,7 +139,8 @@ internal class FrameQuestions(
     private suspend fun asked(
         system: String,
         user: String,
-        schema: String
+        schema: String,
+        tokens: Int = TOKENS
     ): Map<String, String>? {
         return ModelQuestion.fieldsOf(
             llmEngine,
@@ -120,7 +149,7 @@ internal class FrameQuestions(
                 ChatMessage(ChatRole.SYSTEM, system),
                 ChatMessage(ChatRole.USER, user)
             ),
-            TOKENS,
+            tokens,
             schema
         )
     }
@@ -143,9 +172,14 @@ internal class FrameQuestions(
         const val THING = "thing"
         const val WHICH = "which"
         const val MEETS = "meets"
+        const val NOTE = "note"
+        const val REQUEST = "request"
 
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000
         const val TOKENS = 100
+
+        // A request said whole again, with its words for the thing. One that does not fit is unread, and asked about.
+        const val SAID_TOKENS = 600
     }
 }

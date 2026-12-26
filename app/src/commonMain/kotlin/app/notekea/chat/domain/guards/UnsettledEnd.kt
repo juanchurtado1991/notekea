@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.SaidWords
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.AskedChange
@@ -22,14 +23,19 @@ internal object UnsettledEnd {
      * Null when each it changes is told. The rest it changes is worked on again with the answer. A line of a note the
      * frame does not mean is told from those of that note, by its text among the [texts] of [toRead]. One that was
      * offered, and answered in words, is worked out by the model with the answer: it is not asked about again.
+     * What the request says in the language of a note, when that was asked, is in [said].
      */
-    fun of(state: TurnState, texts: Map<RelativePath, String> = emptyMap()): TaskFrame? {
+    fun of(
+        state: TurnState,
+        texts: Map<RelativePath, String> = emptyMap(),
+        said: Map<RelativePath, SaidWords> = emptyMap()
+    ): TaskFrame? {
         val frame = state.frame ?: return null
         val changes = state.turn.work.changes
         val shown = FrameCandidates.of(state.task.own, texts.keys.toList(), texts)
 
         val lines = changes.flatMap { step ->
-            val on = frameOn(step, frame, shown, state)
+            val on = frameOn(step, frame, shown, said, state)
             val changed = if (on == null) emptyList() else linesOf(step, on, state)
             changed.map { on to it }
         }
@@ -53,9 +59,10 @@ internal object UnsettledEnd {
 
     /**
      * The notes [of] needs the text of: those the turn of [state] changes a line of that are not the one its frame
-     * means, and the frame's own, whose words are weighed with theirs. None for a request of several, or of no line.
+     * means, and the one [said] in its own language, with the frame's, whose words are weighed with theirs. None for a
+     * request of several, or of no line.
      */
-    fun toRead(state: TurnState): List<NoteEntry> {
+    fun toRead(state: TurnState, said: RelativePath? = null): List<NoteEntry> {
         val frame = state.frame?.takeIf { it.isOfLine && it.count == FrameCount.ONE } ?: return emptyList()
 
         val changes = state.turn.work.changes
@@ -65,7 +72,8 @@ internal object UnsettledEnd {
             .mapNotNull { noteOf(it, state) }
             .filter { it != frame.meant }
 
-        val paths = if (others.isEmpty()) emptySet() else (others + frame.candidates).toSet()
+        val changed = others + listOfNotNull(said)
+        val paths = if (changed.isEmpty()) emptySet() else (changed + frame.candidates).toSet()
         return state.turn.notes.filter { it.file.path in paths }
     }
 
@@ -78,12 +86,14 @@ internal object UnsettledEnd {
         step: PlannedStep,
         frame: TaskFrame,
         shown: List<FrameCandidates.Candidate>,
+        said: Map<RelativePath, SaidWords>,
         state: TurnState
     ): TaskFrame? {
-        val note = noteOf(step, state)
-        val isMeant = note == null || note == frame.meant
-        val other = shown.firstOrNull { it.path == note && !isMeant }
-        val on = if (isMeant) frame else other?.let { frame.on(it, shown, state.task, state.context.today) }
+        val note = noteOf(step, state) ?: frame.meant
+        val isMeant = note == frame.meant
+        val read = shown.firstOrNull { it.path == note && (!isMeant || note in said) }
+        val other = read?.let { frame.on(it, shown, state.task, state.context.today, said[note]) }
+        val on = other ?: frame.takeIf { isMeant }
         return if (step.kind == ActionKind.COMPLETE_TASK) on?.ofTicked() else on
     }
 
