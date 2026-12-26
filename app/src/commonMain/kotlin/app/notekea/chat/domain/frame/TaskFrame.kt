@@ -108,9 +108,14 @@ data class TaskFrame(
         if (open.isEmpty()) return this
 
         // One left that the request writes no word of may be no more than the only one there is.
-        val asked = targets.first().asked.only { LineEdit.isOpen(it.line) }
+        val asked = ofTicked().targets.first().asked
         return openOn(open.filter { open.size > 1 || asked.isTold(it) }, asked, today)
     }
+
+    /** The frame that looks at a task marked done: a line that is none still to do is not it, nor in doubt with it. */
+    fun ofTicked(): TaskFrame = copy(
+        targets = targets.map { target -> target.copy(asked = target.asked.only { LineEdit.isOpen(it.line) }) }
+    )
 
     /**
      * The frame that asks, on [today], between [line], one of [meant] a change is to, and those the request does not
@@ -128,20 +133,18 @@ data class TaskFrame(
 
     /**
      * The same [task], asked on [today], of a line of [note], which it was not taken to mean and is changed: read by
-     * the notes [shown], among the tasks still to do when one [isTicked]. What the person chose of it stays chosen.
+     * the notes [shown]. What the person chose of it stays chosen.
      */
     internal fun on(
         note: FrameCandidates.Candidate,
         shown: List<FrameCandidates.Candidate>,
         task: TurnTask,
-        isTicked: Boolean,
         today: String?
     ): TaskFrame {
         val thing = (listOf(condition) + task.newest.typedReplies).joinToString(" ")
         val chosen = task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
         val asked = AskedLine.of(thing, task.newest.own, note, shown, today, chosen.toSet())
-        val kept = if (isTicked) asked.only { LineEdit.isOpen(it.line) } else asked
-        return copy(targets = listOf(FrameTarget(note.path, asked = kept)))
+        return copy(targets = listOf(FrameTarget(note.path, asked = asked)))
     }
 
     /** The frame of a request that changes nothing: of the notes left open each is read, for none is at risk. */
