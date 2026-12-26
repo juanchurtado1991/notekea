@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-rules-6` (one pull request), the fourth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-rules-7` (one pull request), the fourth of the developer's goal of taking what is fragile
 out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what error it
 stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the wrong option,
 or by asking the person. Of the 24 rules, two went with the question of which note, ten go as their error is prevented
@@ -169,7 +169,7 @@ note's. A word is rare by all the notes near, not by one. The notes given alread
 figure of those lines, or their sum, backs no text added to a note, nor a conclusion, until that note is read
 (`ToolResult.own`).
 
-**On the chat that asks which** (`refactor/chat-asks-reviewed`, 2026-12-26): a question whose words fit several notes
+**On the chat that asks which** (`refactor/chat-asks-which-5`, 2026-12-26): a question whose words fit several notes
 no longer asks which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, some unread" made sure of
 it. Its measurement, off, was made before that existed. So it stays for those questions alone (`MustRead.fittingOf`),
 with the words it had, and is gone for a request that names several. None of the eight is made needless by
@@ -177,8 +177,8 @@ with the words it had, and is gone for a request that names several. None of the
 note, or a tag or a text put there, only "another note changed" holds. **Left open:** a card that waits with a task
 ticked under one heading, replaced by one that ticks the same words under another, is not seen as lost
 (`WaitingChanges` does not look at the heading). And a question the person answered in words of their own may be asked
-again by the model when the task is a change (the rule that held it never acted on either seed; the code's own
-question is never repeated, and the model is told not to). The recorded frames (`FrameSnapshotTest`) are to be made
+again by the model when the task is a change (the rule that held it never acted on either seed; the code asks again
+about no line it offered then, and the model is told not to). The recorded frames (`FrameSnapshotTest`) are to be made
 again, and **the whole pull request's measurement against main is pending**. The smoke test by hand is not run (new
 case 4.7-15).
 
@@ -196,7 +196,7 @@ case 4.7-15).
 | A change only answered | Gone | 7 + 6 | 372, 357 | No lower without it. An answer that made no change says so (`TurnEnd`), and writes nothing in a note |
 | Several notes, some unread | Gone for a request that names several; stays for a question whose words fit several | 1 + 4 | 373, 358 | No lower without it, measured before a question read the notes that fit. For those it takes the place of asking which (`MustRead.fittingOf`). A name several notes share is read as each of them (`SharedNames`) |
 | Notes of the topic unread | Gone | 122 + 120 | 375, 361, with their lines given | A note read gives the lines of the notes on its topic that write the task's words (`TopicLines`). A conclusion that names one of them has the loop read it whole (`MustRead.concludedOf`) |
-| Must ask | Gone |  |  | The code asks which note or line, before this pull request (`refactor/chat-asks-reviewed`) |
+| Must ask | Gone |  |  | The code asks which note or line, before this pull request (`refactor/chat-asks-which-5`) |
 | A change of several | Gone |  |  | The same |
 | A choice of notes unread | Gone |  |  | The code asks which note, and an answer with nothing open is not offered a question |
 | A place asked | Gone |  |  | A new note, cards or a chart with no folder named are placed by the app. If the model asks where, it is asked |
