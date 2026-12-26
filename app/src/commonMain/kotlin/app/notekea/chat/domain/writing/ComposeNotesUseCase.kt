@@ -407,14 +407,16 @@ class ComposeNotesUseCase(
     }
 
     // The body [write] gives, or, when what it is written from gives none (a note about something else, or left empty),
-    // the text the request gives the note, which is then the person's own (true): no source makes it "not found".
+    // the text the request gives the note, which is then the person's own (true): no source makes it "not found". The
+    // addresses of the pages to write it from are no text of it.
     private suspend fun givenOr(
         request: TurnTask,
         write: suspend () -> String
     ): Pair<String, Boolean> = try {
         write() to false
     } catch (problem: ComposeProblem) {
-        (request.given ?: throw problem) to true
+        val given = request.given?.takeUnless { UrlsNamed.isOnlyIn(it) }
+        (given ?: throw problem) to true
     }
 
     /**
