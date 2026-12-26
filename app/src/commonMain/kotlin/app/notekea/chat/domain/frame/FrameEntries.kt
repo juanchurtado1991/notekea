@@ -42,11 +42,20 @@ internal object FrameEntries {
         )
     }
 
-    /** The entries of [note] that write a word of [said] which [entry] does not: what is said may be of one of them. */
-    fun othersOf(said: String, entry: FrameEntry, note: FrameCandidates.Candidate): List<FrameEntry> {
-        val written = writtenIn(note)
-        val words = FrameWords.everyOf(said).filterNot { FrameWords.holds(written[entry].orEmpty(), it) }
-        return written.filterValues { own -> words.any { FrameWords.holds(own, it) } }.keys.toList()
+    /**
+     * Those of [all] that [said], asked on [today], names and not [one]: they write a word of it, or the day it tells,
+     * that [one] does not. What is said may be of one of them, by what each [textOf] writes.
+     */
+    fun <T> othersOf(said: String, one: T, all: List<T>, today: String?, textOf: (T) -> String): List<T> {
+        val own = textOf(one)
+        val words = FrameWords.everyOf(said).filterNot { FrameWords.holds(FrameWords.everyOf(own), it) }
+        val days = AskedDays(said, today)
+
+        return all.filter { it != one }.filter { other ->
+            val text = textOf(other)
+            val isOfDay = days.isWrittenIn(text) && !days.isWrittenIn(own)
+            isOfDay || FrameWords.everyOf(text).let { its -> words.any { FrameWords.holds(its, it) } }
+        }
     }
 
     // Each entry of [note] with the words it, the headings it is under and its note are named by.
