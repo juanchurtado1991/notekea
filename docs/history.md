@@ -340,6 +340,8 @@ about unless the request writes words of it that no other line writes all of. Th
 a question reads the notes that fit, and the same rule hints at the one of several notes whose lines write what is said.
 The first form of it counted a plain word only when no other note wrote it, and asked about rows whose words the other
 notes on the same thing write too; it counts now by how common the word is beside those for the thing.
+On the 54 cases that had changed, where main has 37 right, it went from 17 to 33 and then 36. The last one lost for it
+was a line settled by "the", so a short word counts now only as the rarest of the thing's.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
