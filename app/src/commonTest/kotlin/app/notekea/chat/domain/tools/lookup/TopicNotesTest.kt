@@ -1,10 +1,12 @@
 package app.notekea.chat.domain.tools.lookup
 
+import app.notekea.chat.domain.context.StepChunks
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -16,11 +18,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A template of headings and empty bullets points the turn to no other note. */
+/** The notes on the topic of one read: which they are, and what the read gives of them. */
 class TopicNotesTest {
     private val store = FakeNoteContentStore()
 
-    // Whether a note tagged as the design review is, holding [text], says to read the review too.
+    // Whether a note tagged as the design review is, holding [text], gives the review's lines too.
     private suspend fun isRelated(text: String): Boolean {
         store.texts[RelativePath(READ)] = text
         store.texts[RelativePath(REVIEW)] = "Marta: the sidebar keeps bookmarks above the folders."
@@ -83,8 +85,60 @@ class TopicNotesTest {
         }
 
         assertEquals(
-            listOf(emptyList(), listOf(work)),
+            listOf(emptySet(), setOf(work)),
             related
+        )
+    }
+
+    // "Papá is not allergic to anything", said from his own note, while the care plan with the same tag says he is.
+    @Test
+    fun `a note of the topic is given by its lines that write the task's words, with their heading, once`() = runTest {
+        val notes = listOf("People/Dad.md", "Care/Plan.md", "People/Doctor.md")
+
+        store.texts[RelativePath(notes[0])] = "Dad was born in 1950."
+        store.texts[RelativePath(notes[1])] =
+            "# Plan\n\nHe walks every morning.\n\n## Allergies\n\n- Penicillin\n\n## Visits\n\n- [ ] Call on Monday"
+        store.texts[RelativePath(notes[2])] = "Her office opens at nine."
+
+        val context = ToolContext(
+            VAULT,
+            notes.map { entry(it, metadata = tags("health")) },
+            TurnTask("dad's allergies?"),
+            null
+        )
+
+        val (first, second) = listOf("Dad", "Doctor").map {
+            replyOf(ReadTool(NoteTextCache(store)), context, ReadTool.NOTE to it)
+        }
+
+        assertEquals(
+            listOf(true, false, false),
+            listOf(
+                first.endsWith("\n- Care/Plan:\n  \"Allergies: Penicillin\")"),
+                "walks" in first || "Monday" in first,
+                "Penicillin" in second
+            )
+        )
+    }
+
+    @Test
+    fun `a paragraph on one line gives its sentence that writes the task's words, wherever it is`() {
+        val filler = "The visit went well and nothing else came of it. ".repeat(20)
+
+        assertEquals(
+            listOf("The allergies are to penicillin."),
+            TopicLines.of("${filler}The allergies are to penicillin. $filler", setOf("allergies"))
+        )
+    }
+
+    @Test
+    fun `a note that writes the task's words all over gives a part, with the line of the rarest word in it`() {
+        val visits = (1..100).joinToString("\n") { "- Visit $it went well" }
+        val lines = TopicLines.of("$visits\n- Visit for the allergies", setOf("visit", "allergies"))
+
+        assertEquals(
+            listOf("Visit for the allergies", true),
+            listOf(lines.last(), lines.sumOf { it.length } <= StepChunks.MOST_CHARS)
         )
     }
 
