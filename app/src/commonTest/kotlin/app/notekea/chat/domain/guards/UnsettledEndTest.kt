@@ -9,6 +9,8 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.understand.Asked
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
@@ -16,7 +18,7 @@ import kotlin.test.assertEquals
 
 /** An entry left open holds back a turn that changes one of those open or nothing, and no other change. */
 class UnsettledEndTest {
-    private fun stateOf(step: PlannedStep): TurnState {
+    private fun stateOf(step: PlannedStep, asked: AskedChange = AskedChange.EDIT_TEXT): TurnState {
         val state = RulesOfApp.stateOf(
             TASK,
             listOf(ProposeTool()),
@@ -26,6 +28,7 @@ class UnsettledEndTest {
                 listOf(ARE_PAS)
             ),
             kind = WorkKind.WRITE,
+            reading = Asked("", setOf(asked)),
             today = "2026-12-13"
         )
 
@@ -58,16 +61,18 @@ class UnsettledEndTest {
 
     // The measurement of 2026-12-25: a row added, and a heading renamed, asked which of the rows and tasks.
     @Test
-    fun `what is added and a line that is no entry ask nothing, and no change at all does`() {
+    fun `what is asked to add and a line that is no entry ask nothing, and any other end does`() {
         val row = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to "1 cup of milk"), listOf(NOTE))
         val heading = mapOf(ActionField.LINE to "## Water", ActionField.TEXT to "## Agua")
         val renamed = PlannedStep(ActionKind.CHANGE_LINE, heading, listOf(NOTE))
         val taken = PlannedStep(ActionKind.REMOVE_LINE, mapOf(ActionField.LINE to "1 teaspoon of salt"), listOf(NOTE))
         val none = stateOf(row).also { state -> state.turn.work.remove { true } }
 
+        val ends = listOf(stateOf(row, AskedChange.ADD_TEXT), stateOf(row), stateOf(renamed), stateOf(taken), none)
+
         assertEquals(
-            listOf(false, false, true, true),
-            listOf(stateOf(row), stateOf(renamed), stateOf(taken), none).map { UnsettledEnd.isOf(it) }
+            listOf(false, true, false, true, true),
+            ends.map { UnsettledEnd.isOf(it) }
         )
     }
 
