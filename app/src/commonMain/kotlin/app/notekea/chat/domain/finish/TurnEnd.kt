@@ -164,8 +164,10 @@ internal class TurnEnd(
         val lines = state.turn.work.offered.mapNotNull { chosen -> chosen.entry?.let { it to chosen } }
 
         return options
-            .mapNotNull { option -> LinePlace.chosen(lines, option) { it.first }?.let { option to it.second } }
-            .toMap()
+            .mapNotNull { option ->
+                val line = LinePlace.chosen(lines, option) { it.first }
+                line?.let { option to it.second }
+            }.toMap()
     }
 
     // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and

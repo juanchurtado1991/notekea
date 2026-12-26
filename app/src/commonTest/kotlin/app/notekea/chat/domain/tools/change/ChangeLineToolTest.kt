@@ -40,10 +40,11 @@ class ChangeLineToolTest {
         entry: String? = null,
         section: String = "",
         count: FrameCount = FrameCount.ONE,
-        task: TurnTask = TurnTask("move the interview with Ana to 16:00")
+        task: TurnTask = TurnTask("move the interview with Ana to 16:00"),
+        tasks: List<NoteTask> = listOf(NoteTask(0, 0, "Water", false))
     ) = ToolContext(
         VAULT,
-        listOf(entry(day.value, metadata = NoteMetadata.NONE.copy(tasks = listOf(NoteTask(0, 0, "Water", false))))),
+        listOf(entry(day.value, metadata = NoteMetadata.NONE.copy(tasks = tasks))),
         task,
         null,
         frame = TaskFrame(
@@ -507,7 +508,8 @@ class ChangeLineToolTest {
         ticked(context, "- [ ] Water (Freitag)")
 
         assertEquals(listOf<Pair<String?, String?>>("Freitag" to "Laune: gut", "Freitag" to "Water"), context.placed())
-        assertEquals(FrameEntry("Laune: gut", "Freitag"), context.work.offered.last().entry)
+        val offered = context.work.offered.last()
+        assertEquals(FrameEntry("Laune: gut", "Freitag"), offered.entry)
     }
 
     // "Delete Milk and Eggs" took Lidl's out unasked: two things are not every copy of one.
@@ -603,8 +605,9 @@ class ChangeLineToolTest {
     @Test
     fun `a task done already is not another open one that holds its words`() = runTest {
         store.texts[day] = "# Home\n- [x] Water\n- [ ] Water the roses\n"
-        val settled = contextOf("- [x] Water", "Home")
-        val free = contextOf()
+        val tasks = listOf(NoteTask(1, 0, "Water", true), NoteTask(2, 0, "Water the roses", false))
+        val settled = contextOf("- [x] Water", "Home", tasks = tasks)
+        val free = contextOf(tasks = tasks)
 
         listOf(settled, free).forEach { ticked(it, "Water") }
 
