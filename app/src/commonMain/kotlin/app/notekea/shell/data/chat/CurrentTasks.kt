@@ -32,7 +32,7 @@ internal object CurrentTasks {
     /** The tasks of [text] that [step] may mean: those where its line may be ([LinePlace]). */
     fun meantBy(step: ActionStep, text: String): List<NoteTask> {
         val body = NoteDocument.fromText(text).body
-        val places = LinePlace.under(body.lines(), step.section, step.text.orEmpty()).map { it.index }.toSet()
+        val places = LinePlace.under(body.lines(), step.text.orEmpty(), step.section).map { it.index }.toSet()
 
         return of(text).filter { task ->
             body.take(task.stateIndex).count { it == StringPatterns.NEW_LINE_CHAR } in places
