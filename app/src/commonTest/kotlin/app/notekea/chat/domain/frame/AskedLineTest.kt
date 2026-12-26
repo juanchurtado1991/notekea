@@ -3,10 +3,17 @@ package app.notekea.chat.domain.frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The entries a change to one line of a note could be about, told by the words the task says it by. */
-class FrameEntriesTest {
+/** The lines of a note a request may be about, told from one another by its own words. */
+class AskedLineTest {
     private fun fits(said: String, note: FrameCandidates.Candidate): List<FrameEntry> =
-        FrameOffer.of(FrameEntries.fitOf(said, note, TODAY).entries, TODAY) { it.line }
+        FrameOffer.of(askedOf(said, note).fitting(), TODAY) { it.line }
+
+    private fun askedOf(
+        thing: String,
+        note: FrameCandidates.Candidate,
+        rest: String = "",
+        others: List<FrameCandidates.Candidate> = emptyList()
+    ) = AskedLine.of(thing, rest, note, others + note, TODAY)
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -72,8 +79,8 @@ class FrameEntriesTest {
         val one = candidate("Clinic/Log.md", listOf("- 12/01 Berta"))
 
         assertEquals(
-            listOf(visits.entries, emptyList()),
-            listOf(fits("la cita", visits), fits("la cita", one))
+            listOf(visits.entries, false),
+            listOf(fits("la cita", visits), askedOf("la cita", one).isWhole(one.entries.single()))
         )
     }
 
@@ -139,6 +146,58 @@ class FrameEntriesTest {
         assertEquals(
             sessions.entries.subList(16, 28),
             fits("the session", sessions)
+        )
+    }
+
+    // The first measurement, 2026-12-26: "the payment", in no row, asked of all, though the request names one's owner.
+    @Test
+    fun `a line is told by any word of the request, unless another writes them all`() {
+        val fees = candidate(
+            "Clases/Pagos.md",
+            listOf("| Lena Ortiz | 250 | falta |", "| Marta Ruiz | 250 | falta |", "| Lena Vidal | 90 | pagado |")
+        )
+
+        fun rivals(rest: String, line: Int) = askedOf("el pago", fees, rest).rivalsOf(fees.entries[line])
+
+        assertEquals(
+            listOf(emptyList(), fees.entries.drop(2), fees.entries.drop(1), fees.entries.take(2)),
+            listOf(
+                rivals("Lena Ortiz ha hecho el pago", 0),
+                rivals("Lena ha hecho el pago", 0),
+                rivals("ha llegado el pago", 0),
+                rivals("ha llegado el pago", 2)
+            )
+        )
+    }
+
+    // The first measurement, 2026-12-26: "la visita", in no line, was settled on the only one that writes "la".
+    @Test
+    fun `a short word tells a line only when it is the rarest of the thing's, in any language`() {
+        val diary = candidate("Diary.md", listOf("- the bank and the post", "- la compra de la semana", "- the garden"))
+        val visits = candidate("Obra/Agenda.md", listOf("- 09:15 Entrega de madera", "- 10:00 Medir la escalera"))
+        val sports = listOf("- Gym class 30", "- Yoga class 40", "- Call the class teacher")
+        val classes = candidate("Sport/Week.md", sports)
+
+        assertEquals(
+            listOf(visits.entries, listOf(classes.entries.first()), classes.entries),
+            listOf(
+                askedOf("la visita", visits, others = listOf(diary)).fitting(),
+                askedOf("the gym class", classes, others = listOf(diary)).fitting(),
+                askedOf("the class", classes, others = listOf(diary)).fitting()
+            )
+        )
+    }
+
+    @Test
+    fun `a plain word outside the thing tells a line only when no other note writes it`() {
+        val plan = candidate("Garten/Plan.md", listOf("- Beete gießen über Nacht", "- Hecke schneiden"))
+        val diary = candidate("Privat/Tagebuch.md", listOf("- ein Buch über Bäume"))
+        val watered = "verschieb die Aufgabe mit den beete um einen Tag"
+        val named = listOf("verschieb die Aufgabe über Ostern", watered)
+
+        assertEquals(
+            listOf(plan.entries.drop(1), emptyList()),
+            named.map { askedOf("die Aufgabe", plan, it, listOf(diary)).rivalsOf(plan.entries.first()) }
         )
     }
 
