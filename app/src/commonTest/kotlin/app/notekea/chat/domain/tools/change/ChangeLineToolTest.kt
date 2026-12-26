@@ -635,6 +635,77 @@ class ChangeLineToolTest {
         )
     }
 
+    // The sixth review, 2026-12-26: "Bread" copied no line, and the milk powder chosen became "- Bread, 2 loaves".
+    @Test
+    fun `words of another line are never of the one settled, though they copy none`() = runTest {
+        val tasks = listOf(NoteTask(3, 0, "Milk powder", false), NoteTask(4, 0, "Water the plants", false))
+        store.texts[day] = "# Shop\n- Milk\n- Bread and butter\n- [ ] Milk powder\n- [ ] Water the plants\n"
+        val milk = "change the milk line to 2 cartons"
+
+        suspend fun toldOf(task: String, call: suspend (ToolContext) -> String): Pair<Boolean, List<String?>> {
+            val context = contextOf("- [ ] Milk powder", "Shop", task = TurnTask(task), tasks = tasks)
+            val told = call(context)
+            return ("The task means \"- [ ] Milk powder\"" in told) to
+                context.work.changes.map { it[ActionField.LINE] ?: it[ActionField.TEXT] }
+        }
+
+        assertEquals(
+            listOf(true to emptyList(), false to emptyList(), true to emptyList(), false to listOf("Water the plants")),
+            listOf(
+                toldOf(milk) { said(it, "Bread", "Bread, 2 loaves") },
+                toldOf("$milk and the bread to 2 loaves") { said(it, "Bread", "Bread, 2 loaves") },
+                toldOf(milk) { ticked(it, "plants") },
+                toldOf("$milk and tick the plants") { ticked(it, "plants") }
+            )
+        )
+    }
+
+    @Test
+    fun `a line copied wrong is still the one settled`() = runTest {
+        store.texts[day] = "# Shop\n- Milk powder\n- Bread and butter\n"
+        val context = contextOf("- Milk powder", "Shop")
+
+        said(context, "- Milk pwder", "- Milk powder, 2 cartons")
+
+        assertEquals(listOf<Pair<String?, String?>>(null to "- Milk powder"), context.placed())
+    }
+
+    // The sixth review, 2026-12-26: the tasks were told without their boxes, and the one clicked stood for no line.
+    @Test
+    fun `several tasks the words fit are told as the note writes them, and kept to choose from`() = runTest {
+        store.texts[day] = "# Home\n- [ ] Ligar à mãe 📅 2026-12-28\n- [ ] Ligar ao dentista\n- [x] Ligar ao banco\n"
+        val lines = listOf("- [ ] Ligar à mãe 📅 2026-12-28", "- [ ] Ligar ao dentista")
+        val context = contextOf()
+
+        val told = ticked(context, "Ligar")
+
+        assertEquals(
+            listOf(lines, lines.map { FrameEntry(it, "Home") }),
+            listOf(told.lines().filter { it in lines }, context.work.offered.map { it.entry })
+        )
+    }
+
+    // The sixth review, 2026-12-26: "The line already reads…", when all that changes is its date.
+    @Test
+    fun `another date or other marks in the text are a change, and the same text is none`() = runTest {
+        store.texts[day] = "# Home\n- [ ] Pay rent 📅 2026-12-01\n"
+
+        val changed = listOf("Pay rent 📅 2027-01-01", "**Pay rent** 📅 2026-12-01", "Pay rent 📅 2026-12-01").map {
+            val context = contextOf()
+            said(context, "- [ ] Pay rent 📅 2026-12-01", "- [ ] $it")
+            context.work.changes.map { step -> step[ActionField.TEXT] }
+        }
+
+        assertEquals(
+            listOf(
+                listOf("- [ ] Pay rent 📅 2027-01-01"),
+                listOf("- [ ] **Pay rent** 📅 2026-12-01"),
+                emptyList()
+            ),
+            changed
+        )
+    }
+
     @Test
     fun `another line only an earlier message names is not changed for the newest`() = runTest {
         store.texts[day] = "# Friday\n- Gym 30\n- Interview total 900\n"
