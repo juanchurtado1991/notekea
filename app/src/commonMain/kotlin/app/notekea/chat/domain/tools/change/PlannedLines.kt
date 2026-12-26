@@ -109,10 +109,10 @@ internal class PlannedLines private constructor(
     fun otherSaid(tool: String, said: List<String>): ToolResult? {
         val meant = settled ?: return null
         val other = otherOf(meant, said) ?: return null
-        val own = FrameWords.everyOf(meant.label)
-        val words = FrameWords.of(context.task.newest.own).filterNot { FrameWords.holds(own, it) }
-        if (words.any { FrameWords.holds(FrameWords.everyOf(other.label), it) }) return null
         val (one, another) = if (meant.line == other.line) meant.label to other.label else meant.line to other.line
+        val own = FrameWords.everyOf(one)
+        val words = FrameWords.of(context.task.newest.own).filterNot { FrameWords.holds(own, it) }
+        if (words.any { FrameWords.holds(FrameWords.everyOf(another), it) }) return null
 
         return ToolResult(
             "$tool: not added. The task means \"$one\", not \"$another\": call $tool with the one it " +
