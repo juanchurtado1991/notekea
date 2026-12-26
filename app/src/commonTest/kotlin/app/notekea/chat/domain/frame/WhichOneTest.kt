@@ -119,20 +119,15 @@ class WhichOneTest {
 
         assertEquals(
             listOf(null, emptyList(), lines),
-            listOf(frame?.entry, askedOf(frame, lines[0]), askedOf(frame, lines[1]))
+            listOf(frame?.entry, askedOf(lines[0], frame), askedOf(lines[1], frame))
         )
     }
 
     // The lines asked about at the end of a turn that changes [line].
-    private fun askedOf(frame: TaskFrame?, line: String): List<String> = frame
-        ?.asked(line)
-        ?.openEntries
-        .orEmpty()
-        .map { it.line }
-
-    private fun TaskFrame.asked(line: String): TaskFrame? {
-        val entry = targets.single().asked.lines.single { it.line == line }
-        return doubting(entry, TODAY)
+    private fun askedOf(line: String, frame: TaskFrame?): List<String> {
+        val asked = frame?.targets?.single()?.asked ?: return emptyList()
+        val open = frame.doubting(asked.lines.single { it.line == line }, TODAY)?.openEntries
+        return open.orEmpty().map { it.line }
     }
 
     @Test
@@ -176,7 +171,7 @@ class WhichOneTest {
 
         assertEquals(
             listOf(null, emptyList(), listOf("- Rent 900", "- Gym 30")),
-            listOf(frame?.entry, askedOf(frame, "- Gym 30"), frame?.options)
+            listOf(frame?.entry, askedOf("- Gym 30", frame), frame?.options)
         )
     }
 
@@ -224,12 +219,12 @@ class WhichOneTest {
         val later = framed("besser um 10:00")
 
         assertEquals(
-            listOf(null, emptyList(), null, emptyList(), "- 09:00 Samuel"),
+            listOf(null, emptyList<String>(), null, emptyList<String>(), "- 09:00 Samuel"),
             listOf(
                 berta?.entry,
-                askedOf(berta, "- 12:00 Berta"),
+                askedOf("- 12:00 Berta", berta),
                 later?.entry,
-                askedOf(later, "- 09:00 Samuel"),
+                askedOf("- 09:00 Samuel", later),
                 framed("besser am Abend")?.entry?.line
             )
         )
@@ -323,7 +318,7 @@ class WhichOneTest {
 
         val frame = frameOf(task.goingOn("and yesterday's"), notes, "the checkup", note = "Visits")
 
-        assertEquals(listOf(null, emptyList()), listOf(frame?.entry, askedOf(frame, "- 2026-12-22 checkup")))
+        assertEquals(listOf(null, emptyList<String>()), listOf(frame?.entry, askedOf("- 2026-12-22 checkup", frame)))
     }
 
     @Test

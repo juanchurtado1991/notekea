@@ -536,28 +536,27 @@ class TaskFramerTest {
 
     // The first measurement, 2026-12-26: a grade of one pupil was asked between four gradebooks, one alone with her.
     @Test
-    fun `of the notes open for a line, the one that alone writes its name is meant if the model takes it`() =
-        runTest {
-            val books = listOf(
-                candidate("Notas/Curso 1 notas.md", listOf("| Marta Ruiz | 58 |", "| Leo Gil | 71 |")),
-                candidate("Notas/Curso 3 notas.md", listOf("| Lena Ortiz | 66 |", "| Leo Sanz | 80 |"))
-            )
+    fun `of the notes open for a line, the one that alone writes its name is meant if the model takes it`() = runTest {
+        val books = listOf(
+            candidate("Notas/Curso 1 notas.md", listOf("| Marta Ruiz | 58 |", "| Leo Gil | 71 |")),
+            candidate("Notas/Curso 3 notas.md", listOf("| Lena Ortiz | 66 |", "| Leo Sanz | 80 |"))
+        )
 
-            suspend fun framed(name: String, picked: String, isChange: Boolean = true) = frameOf(
-                "$name tiene un 76, ponlo en las notas",
-                books,
-                mapOf(
-                    FramePrompts.COUNT to """{"count":"one","words":"las notas","thing":"item"}""",
-                    FramePrompts.PICK to """{"pick":"$picked"}"""
-                ),
-                isChange
-            )?.meant
+        suspend fun framed(name: String, picked: String, isChange: Boolean = true) = frameOf(
+            "$name tiene un 76, ponlo en las notas",
+            books,
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"las notas","thing":"item"}""",
+                FramePrompts.PICK to """{"pick":"$picked"}"""
+            ),
+            isChange
+        )?.meant
 
-            assertEquals(
-                listOf(books[1].path, null, null, null),
-                listOf(framed("Lena", "N2"), framed("Lena", "N1"), framed("Leo", "N2"), framed("Lena", "N2", false))
-            )
-        }
+        assertEquals(
+            listOf(books[1].path, null, null, null),
+            listOf(framed("Lena", "N2"), framed("Lena", "N1"), framed("Leo", "N2"), framed("Lena", "N2", false))
+        )
+    }
 
     // The fifth review, 2026-12-26: 20 went to Home/Budget, chosen before, and nothing was asked of the lab's.
     @Test
