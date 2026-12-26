@@ -15,19 +15,16 @@ internal object UnsettledEnd {
     /**
      * The frame the turn of [state] may not end before the person answers: between the line it changes and those the
      * request does not tell it from, or the lines left open when it changes nothing, or no line where one is meant.
-     * Null when one it changes is told: what else it changes goes with that one, on the card.
+     * Null when each it changes is told. The rest it changes is worked on again with the answer.
      */
     fun of(state: TurnState): TaskFrame? {
         val frame = state.frame ?: return null
         val changes = state.turn.work.changes
         val lines = changes.mapNotNull { step -> lineOf(step, frame, state) }
-        val doubts = lines.map { frame.doubting(it, state.context.today) }
+        val doubt = lines.firstNotNullOfOrNull { frame.doubting(it, lines - it, state.context.today) }
         val isLeft = changes.isEmpty() || changes.any { isOfNoLine(it, state) }
 
-        return when {
-            doubts.isNotEmpty() -> doubts.first().takeIf { null !in doubts }
-            else -> frame.takeIf { isLeft && it.openEntries.isNotEmpty() }
-        }
+        return doubt ?: frame.takeIf { lines.isEmpty() && isLeft && it.openEntries.isNotEmpty() }
     }
 
     // The line of the note [frame] means that [step] changes, where the note writes it. A heading is no such line.
