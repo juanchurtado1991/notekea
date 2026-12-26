@@ -137,7 +137,10 @@ class TaskFramer(
         picked: FrameCandidates.Candidate,
         reply: FrameCountReply,
         shown: List<FrameCandidates.Candidate>
-    ): Boolean = !reply.isNew && !reply.isPointed && picked == FrameGroups.aloneOf(reply.words, shown)
+    ): Boolean {
+        val isNamed = !reply.isNew && !reply.isPointed
+        return isNamed && picked == FrameGroups.aloneOf(reply.words, shown)
+    }
 
     // The note [before]; or the one the model picks among it and those the newest message may name, open when it picks
     // none. A line's note, not chosen [isWhole], is that line's: the message is of it.
