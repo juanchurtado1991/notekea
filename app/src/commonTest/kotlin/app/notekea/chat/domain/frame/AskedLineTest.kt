@@ -150,6 +150,7 @@ class AskedLineTest {
     }
 
     // The first measurement, 2026-12-26: "the payment", in no row, asked of all, though the request names one's owner.
+    // A name that only opens the sentence is not read as one, so a common "Lena" there leaves every row open.
     @Test
     fun `a line is told by any word of the request, unless another writes them all`() {
         val fees = candidate(
@@ -160,9 +161,16 @@ class AskedLineTest {
         fun rivals(rest: String, line: Int) = askedOf("el pago", fees, rest).rivalsOf(fees.entries[line])
 
         assertEquals(
-            listOf(emptyList(), fees.entries.drop(2), fees.entries.drop(1), fees.entries.take(2)),
+            listOf(
+                emptyList(),
+                fees.entries.drop(2),
+                fees.entries.drop(1),
+                fees.entries.drop(1),
+                fees.entries.take(2)
+            ),
             listOf(
                 rivals("Lena Ortiz ha hecho el pago", 0),
+                rivals("el pago lo ha hecho Lena", 0),
                 rivals("Lena ha hecho el pago", 0),
                 rivals("ha llegado el pago", 0),
                 rivals("ha llegado el pago", 2)
