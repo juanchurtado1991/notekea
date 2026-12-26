@@ -18,12 +18,9 @@ import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.presentation.TestTags
-import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.Shortcut
 import com.testbuddy.ShortcutModifier.Mod
-import com.testbuddy.isShown
-import com.testbuddy.nodes
 import com.testbuddy.shownNodes
 import java.nio.file.Files
 
@@ -262,18 +259,29 @@ fun CaseScope.titleField(name: String): SemanticsNodeInteraction {
     return ui.onNode(hasSetTextAction() and hasText(name))
 }
 
-/** Fails unless [texts] show on screen from top to bottom in that order (the first of each that is shown). */
-fun CaseScope.expectOrderOnScreen(texts: List<String>) {
-    texts.forEach { expectText(it) }
+/** Waits until [texts] show on screen from top to bottom in that order (the first of each that is shown). */
+fun CaseScope.expectOrderOnScreen(texts: List<String>) = awaitOrder(texts, texts.map { hasText(it) })
 
-    val tops = texts.map { text ->
-        val nodes = ui.nodes(hasText(text))
-        val shown = nodes.firstOrNull { it.isShown() } ?: nodes[0]
-        shown.top()
-    }
+/** Waits until the rows of the tree that show [texts] are from top to bottom in that order. */
+fun CaseScope.expectOrderInTree(texts: List<String>) = awaitOrder(texts, texts.map { inTree(it) })
 
-    if (tops != tops.sorted()) {
-        throw CaseFailure("expected ${texts.joinToString()} in that order")
+/** What sorts or loads the rows may still be at work, so their places are read, all at one moment, until they fit. */
+private fun CaseScope.awaitOrder(texts: List<String>, matchers: List<SemanticsMatcher>) {
+    val names = texts.joinToString()
+    step("Expect $names in that order")
+
+    val any = matchers.reduce { all, matcher -> all or matcher }
+
+    waitFor("expected $names in that order") {
+        val nodes = ui.onAllNodes(any).fetchSemanticsNodes()
+
+        val tops = matchers.mapNotNull { matcher ->
+            val same = nodes.filter { matcher.matches(it) }
+            val shown = same.firstOrNull { !it.boundsInRoot.isEmpty } ?: same.firstOrNull()
+            shown?.boundsInRoot?.top
+        }
+
+        tops.size == texts.size && tops == tops.sorted()
     }
 }
 

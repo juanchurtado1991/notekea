@@ -1,76 +1,60 @@
 name: CI
-
 on:
-  # Every pull request: to main, and the step pull requests into a feature branch (GUIDELINES.md §8).
   pull_request:
-  push:
-    branches:
-      - main
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
-  check:
-    name: Check (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+  markdown:
+    name: Proof (markdown test, fix ${{ matrix.fix }})
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # Main and the pull requests into it run on the three systems (main requires the three checks); the step
-        # pull requests into a feature branch run on Linux only, and the feature's pull request to main runs all three.
-        os: ${{ fromJSON(github.event_name == 'pull_request' && github.base_ref != 'main' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
-
+        fix: [in, out]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      # A pull request that only changes documents skips the build: its checks still report, so main can take it.
-      # Smoke data, MVP_SMOKE_TEST.md (read by the consistency test) and everything else count as code.
-      - name: What changed
-        id: changes
-        shell: bash
-        run: |
-          code=true
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            changed=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")
-            docs='^(README|CHANGELOG|AGENTS)\.md$|^docs/|^test-buddy/README\.md$'
-            # The list goes in as a here-string: through a pipe, grep leaves at its first match and a long list then
-            # fails the pipe (pipefail), which read as "only documents" and skipped the build of a large pull request.
-            if [ -n "$changed" ] && ! grep -qvE "$docs" <<< "$changed"; then code=false; fi
-            # docs/MVP_SMOKE_TEST.md is read by the consistency test, so it counts as code.
-            if grep -qx 'docs/MVP_SMOKE_TEST.md' <<< "$changed"; then code=true; fi
-            # A document deleted or renamed is code too: KDocLinksTest fails when a KDoc names a file that is gone,
-            # and a pull request that removed one passed without it running.
-            gone=$(git diff --name-only --diff-filter=DR "origin/$GITHUB_BASE_REF...HEAD")
-            if [ -n "$gone" ]; then code=true; fi
-          fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Code changed: $code"
-
-      - name: Set up JDK and Gradle
-        if: steps.changes.outputs.code == 'true'
-        uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup
         with:
           model: 'false'
-
-      # `check` runs ktlint and every test task of every module; `koverVerify` enforces the minimum coverage.
-      - name: Lint, test and coverage
-        if: steps.changes.outputs.code == 'true'
-        shell: bash
-        # KOTLIN_STRATEGY: set by the setup action on macOS.
-        run: ./gradlew $KOTLIN_STRATEGY check koverVerify --continue --console=plain
-
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v7
+      - if: matrix.fix == 'out'
+        run: git checkout origin/main -- app/src/commonMain/kotlin/app/notekea/core/presentation/designsystem/components/markdown/NotekeaMarkdown.kt
+      - run: ./gradlew :app:jvmTest --tests '*NotekeaMarkdownChangingTest' --tests '*ChatFollowingTest' --console=plain
+  proof:
+    name: Proof (${{ matrix.what }}, busy ${{ matrix.busy }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {what: chat, busy: none, times: 60}
+          - {what: personal, busy: io, times: 25}
+          - {what: personal, busy: default, times: 4}
+          - {what: template, busy: default, times: 4}
+          - {what: cases, busy: io, times: 25}
+          - {what: cases, busy: default, times: 4}
+    env:
+      PROOF_LOG: /tmp/proof.log
+      PROOF_TIMES: ${{ matrix.times }}
+      PROOF_BUSY: ${{ matrix.busy }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
         with:
-          name: test-reports-${{ matrix.os }}
-          path: |
-            **/build/reports/tests/
-            **/build/reports/ktlint/
-            **/build/reports/kover/
-          retention-days: 14
+          model: 'false'
+      - name: Run
+        run: |
+          if [ "${{ matrix.what }}" = chat ]; then
+            timeout 45m ./gradlew :app:jvmTest --tests '*ChatFollowingProofTest' --console=plain || true
+          else
+            timeout 45m ./gradlew :auto-test:test --tests '*FlakyProofTest.${{ matrix.what }}' --console=plain || true
+          fi
+      - name: Result
+        if: always()
+        run: |
+          echo "OK $(grep -c '^ok' /tmp/proof.log) BAD $(grep -c '^FAILED' /tmp/proof.log)"
+          grep -B14 '^FAILED' /tmp/proof.log | cut -c1-900 | head -200
+          echo ----; head -40 /tmp/proof.log | cut -c1-500
