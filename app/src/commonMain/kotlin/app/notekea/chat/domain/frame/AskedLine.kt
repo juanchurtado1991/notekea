@@ -94,9 +94,9 @@ class AskedLine internal constructor(
             return fits.singleOrNull()?.let { group[whole.indexOf(it)] }
         }
 
-        // A name or a code tells a line that writes it as one, and a long word for the thing any that writes it. Another
-        // long one does when no more lines [shown] write it than the commonest of the words that name the thing and its
-        // [notes]: "labour" does beside "budget", and "with" is in many more. A short word tells none.
+        // A name or a code tells a line that writes it as one, and a long word for the thing any that writes it. Any
+        // other long one does when no more lines [shown] write it than the commonest of the words that name the thing
+        // and its [notes]: "labour" does beside "budget", and "with" is in many more. A short word tells none.
         private fun toldBy(
             thing: String,
             rest: String,
