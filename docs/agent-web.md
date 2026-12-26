@@ -117,9 +117,10 @@ Half of this is in the app already, and is extended, not duplicated:
   - **Search without asking** is a switch in Settings, off by default. It is a permission, so it never lives in the
     memory (`docs/agent-memory.md`, layer 6).
 - **The region.** The agent learns it, first that applies:
-  1. the request ("in Mexico");
-  2. the memory's *About me*, approved by the person;
-  3. the computer's language and region (es-CO, read on the computer, not sent until asked).
+  1. the query itself ("buy camera Japan"), so that no other country's name is added to it;
+  2. what was answered when it asked, then the request ("in Mexico");
+  3. the memory's *About me*, approved by the person;
+  4. the computer's language and region (es-CO, read on the computer, not sent until asked).
   - When none is known and a search is for where to buy, the code asks once, before it: "Which country shall I
     search in? [Anywhere]", in the reply's language (`TurnEnd.countryAskedOf`). The person types the country, or
     searches with none. An answer that the country does not matter, or that shops online will do, searches anywhere as
@@ -129,7 +130,7 @@ Half of this is in the app already, and is extended, not duplicated:
   - The model reads it, in any language, by the country or a city of it (`CountryReader`, `CountryPrompt`): the
     words that name the place and the ISO code. The code checks that the text writes those words and that a country
     has the code, else there is none. It is a question of its own, not a field of the request's reading, which reads
-    the others worse with one more; asked once a turn, when the first search needs it (`SearchCountry`).
+    the others worse with one more; asked once a turn of each text, when a search needs it (`SearchCountry`).
   - In the memory, the line Settings writes ("I live in …") is read alone; with none, every line of *About me*.
   - The name the query gets is the system's own, in English (`countryNameOf`).
   - DuckDuckGo's region is its own for the country ("uk-en" for the United Kingdom); a country it has none for
