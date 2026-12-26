@@ -131,20 +131,25 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what
 error it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the
 wrong option, or by asking the person. Of the 24 rules, two went with the question of which note, ten go as their
-error is prevented before, and three more as they changed no result when switched off. Nine stay, two of them only for
-what is written into a note. It was first written over days, language and citations said in fixed forms, which are
-left out (below): here all three are main's, and no rule that went needed them. What to know to go on: `OfferedTools`
-offers one end at a time and none before the web asked for is searched; `MustRead.ahead` reads the first page and the
-note meant; `Asked.owed` is what the messages ask and is neither made nor on the card that waits; the country of a
-shop is asked by the code, once (`TurnEnd.countryAskedOf`). A new check must say why its error cannot be prevented
-before, and bring its measurement (`GUIDELINES.md` §16).
+error is prevented before, three as they changed no result when switched off, and one as what it asked to read is
+given before. Eight stay, two of them only for what is written into a note. It was first written over days, language
+and citations said in fixed forms, which are left out (below): here all three are main's, and no rule that went needed
+them. What to know to go on: `OfferedTools` offers one end at a time and none before the web asked for is searched;
+`MustRead.ahead` reads the first page and the note meant; `Asked.owed` is what the messages ask and is neither made
+nor on the card that waits; the country of a shop is asked by the code, once (`TurnEnd.countryAskedOf`). A new check
+must say why its error cannot be prevented before, and bring its measurement (`GUIDELINES.md` §16).
 
 **How the rules were measured:** each undecided one switched off alone, with no time limit, on the pool's two seeds
 with the 12B at 3 bits, on this pull request's older base, before the citations by number were left out. With every
 rule on, 372 of 439 are right on seed 10 and 357 of 435 on seed 11. "Acts" is how often the rule held a call on each
-seed. Of the two rules cut in half, what was measured is the whole rule switched off, not the half that stays. Not
-decided yet: the notes of the topic unread, as its alternative (their lines given to the model) is still running on
-seed 11; on seed 10 it gives 375, and 375 with the rule removed too.
+seed. Of the two rules cut in half, what was measured is the whole rule switched off, not the half that stays.
+
+**The notes of the topic unread**, seeds 10 and 11: with the rule, 372 and 357; with the lines of those notes that
+write the task's words given by the read (`TopicLines`), and the rule too, 375 and 361; with the lines and no rule,
+375 and 361. So the lines stay and the rule went. **One difference from what was measured:** there each note gave
+three lines of 200 characters at most, numbers chosen by eye; now it gives its best lines up to one part of a result,
+as the context already cuts them (`StepChunks.MOST_CHARS`, 700 characters). A note that writes the words on many short
+lines can give more than three. This is not measured alone: the pull request's measurement against main covers it.
 
 Left open: a question the person answered in words of their own may be asked again by the model when the task is a
 change (the rule that held it never acted on either seed; the code's own question is never repeated, and the model is
@@ -159,12 +164,12 @@ measurement against main is pending**. The smoke test by hand is not run (new ca
 | Another note changed | Stays | 5 + 7 |  | Protects notes: the change would go to a note the task does not mean. A new note written from others is not held |
 | A blank left to fill | Stays |  |  | Protects notes: a text with a blank would be saved as it is. It only shows once the text is written |
 | A conclusion from text unread | Stays | 45 + 43 |  | The loop reads the note itself; which one is known only once the model concludes |
-| Notes of the topic unread | Stays, not decided yet | 122 + 120 |  | Whole notes read for the model crowd out the rest (pool of 2026-12-22, 383 against 386) |
 | A figure no tool gave | Stays for a text added to a note; gone for an answer | 13 + 15 | 373, 357 | Protects notes: a made-up total would be saved. An answer is written from the figure a tool worked out, when there is one (`AnswerFigures.workedFor`) |
 | Notes left out | Stays for a change to several notes; gone for an answer | 15 + 18 | 372, 358 | Protects notes: a tag or a property would miss some, or go on others. An answer is no longer looked at |
 | A needless question | Gone | 0 + 0 | 372, 357 | It never acted, and a question is better than an assumption. Work that only answers is not offered `ask_user` with nothing left open (`OfferedTools`) |
 | A change only answered | Gone | 7 + 6 | 372, 357 | No lower without it. An answer that made no change says so (`TurnEnd`), and writes nothing in a note |
 | Several notes, some unread | Gone | 1 + 4 | 373, 358 | No lower without it. It only held answers, and a name several notes share is read as each of them (`SharedNames`) |
+| Notes of the topic unread | Gone | 122 + 120 | 375, 361, with their lines given | A note read gives the lines of the notes on its topic that write the task's words (`TopicLines`). A conclusion that names one of them has the loop read it whole (`MustRead.concludedOf`) |
 | Must ask | Gone |  |  | The code asks which note or line, before this pull request (`refactor/chat-asks-on-main`) |
 | A change of several | Gone |  |  | The same |
 | A choice of notes unread | Gone |  |  | The code asks which note, and an answer with nothing open is not offered a question |
