@@ -19,6 +19,7 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,7 +38,7 @@ class ChangeLineToolTest {
 
     private fun contextOf(entry: String? = null, section: String = "", isEvery: Boolean = false) = ToolContext(
         VAULT,
-        listOf(entry(day.value)),
+        listOf(entry(day.value, metadata = NoteMetadata.NONE.copy(tasks = listOf(NoteTask(0, 0, "Water", false))))),
         TurnTask("move the interview with Ana to 16:00"),
         null,
         frame = TaskFrame(
@@ -231,7 +232,7 @@ class ChangeLineToolTest {
                 listOf(
                     told.substringAfter("which:\n").substringBefore("\nAsk"),
                     one.work.changes,
-                    all.work.changes.map { it[ActionField.SECTION] }
+                    all.work.changes.map { it.section }
                 )
             )
         }
@@ -253,7 +254,7 @@ class ChangeLineToolTest {
 
         said(context, "- Tea", "")
 
-        assertEquals(listOf(""), context.work.changes.map { it[ActionField.SECTION] })
+        assertEquals(listOf(""), context.work.changes.map { it.section })
     }
 
     // The review of 2026-12-25: Friday's ticked, one open copy was left and it was Monday's that was written again.
@@ -273,7 +274,7 @@ class ChangeLineToolTest {
                 }
 
                 said(context, "- [ ] Water", "- [ ] Water at 9")
-                context.work.changes.map { it[ActionField.SECTION] to it[ActionField.TEXT] }
+                context.work.changes.map { it.section to it[ActionField.TEXT] }
             }
 
             assertEquals(

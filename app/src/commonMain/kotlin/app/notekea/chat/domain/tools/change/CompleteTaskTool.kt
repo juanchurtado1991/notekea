@@ -46,15 +46,12 @@ class CompleteTaskTool(
         // None or several that differ are told by the change itself, with the tasks there are.
         if (first == null || open.any { !LinePlace.isSame(it.value, first.value) }) return change.run(call, context)
 
-        val task = LineEdit.textOf(first.value)
-        val section = planned.sectionOf(first)
-        val isTold = open.size == 1 || context.frame?.isSeveral == true
-        if (!isTold || LineEdit.done(planned.text, task, section) == null) return planned.untold(name, open)
+        if (open.size > 1 && context.frame?.isSeveral != true) return planned.untold(name, open)
 
         return change.run(
-            call.copy(arguments = call.arguments + (ActionField.TEXT.written to task)),
+            call.copy(arguments = call.arguments + (ActionField.TEXT.written to LineEdit.textOf(first.value))),
             context,
-            section = section
+            section = planned.sectionOf(first)
         )
     }
 }

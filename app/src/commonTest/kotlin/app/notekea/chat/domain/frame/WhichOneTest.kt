@@ -245,12 +245,16 @@ class WhichOneTest {
 
     @Test
     fun `a line chosen is still it once its heading is renamed, and not another's once it is gone`() = runTest {
-        val path = RelativePath("Home/Week.md")
-        val friday = Chosen(path, FrameEntry("- Water", "Friday"))
-        val task = TurnTask("move the watering").answered("Which one?", "- Water (Friday)", chosen = friday)
+        val texts = mapOf(
+            "Home/Week.md" to "# Weekend\n- Water\n- Sweep",
+            "Work/Shift.md" to "# Monday\n- Water\n# Friday\n- Sweep"
+        )
 
-        val entries = listOf("# Weekend\n- Water\n- Sweep", "# Monday\n- Water\n# Friday\n- Sweep").map { text ->
-            frameOf(task, mapOf(path.value to text), "the watering", note = "Week")?.settledEntryOf(path)
+        val entries = texts.map { (name, text) ->
+            val path = RelativePath(name)
+            val friday = Chosen(path, FrameEntry("- Water", "Friday"))
+            val task = TurnTask("move the watering").answered("Which one?", "- Water (Friday)", chosen = friday)
+            frameOf(task, mapOf(name to text), "the watering", note = path.nameWithoutExtension)?.settledEntryOf(path)
         }
 
         assertEquals(listOf(FrameEntry("- Water", "Weekend"), null), entries)

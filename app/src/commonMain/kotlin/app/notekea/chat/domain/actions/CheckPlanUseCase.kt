@@ -93,7 +93,7 @@ class CheckPlanUseCase {
                 step[ActionField.REQUEST],
                 step[ActionField.URL],
                 found.pages,
-                section = step[ActionField.SECTION]
+                section = step.section
             )
         )
     }

@@ -37,7 +37,7 @@ class CurrentTasksTest {
         val step = ActionStep(ActionKind.COMPLETE_TASK, text = "Water")
 
         assertEquals(
-            listOf(listOf(note.lastIndexOf("[ ] Water") + 1), 3),
+            listOf(listOf(note.lastIndexOf("[ ] Water") + 1, note.lastIndexOf("[ ] Sweep") + 1), 3),
             listOf(
                 CurrentTasks.meantBy(step.copy(section = "Friday"), note).map { it.stateIndex },
                 CurrentTasks.meantBy(step, note).size

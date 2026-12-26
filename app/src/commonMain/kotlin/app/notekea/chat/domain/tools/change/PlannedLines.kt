@@ -51,7 +51,7 @@ internal class PlannedLines private constructor(
 
     /** The change that writes the line of [place] as it is here; null when the note does. */
     fun writerOf(place: IndexedValue<String>): PlannedStep? = changes.lastOrNull { step ->
-        val isThere = step[ActionField.SECTION].let { it == null || it == sections[place.index] }
+        val isThere = step.section.let { it == null || it == sections[place.index] }
         step.kind == ActionKind.CHANGE_LINE && isThere && writtenBy(step).trim() == place.value.trim()
     }
 
@@ -106,7 +106,7 @@ internal class PlannedLines private constructor(
                 step.kind,
                 step[ActionField.LINE],
                 step[ActionField.TEXT],
-                step[ActionField.SECTION]
+                step.section
             )
         }
     }
@@ -128,7 +128,7 @@ internal class PlannedLines private constructor(
         private fun after(step: PlannedStep, text: String): String? {
             val line = step[ActionField.LINE].orEmpty()
             val written = step[ActionField.TEXT].orEmpty()
-            val section = step[ActionField.SECTION]
+            val section = step.section
 
             return when (step.kind) {
                 ActionKind.CHANGE_LINE -> LineEdit.changed(text, line, written, section)

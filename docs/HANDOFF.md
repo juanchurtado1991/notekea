@@ -154,6 +154,9 @@ What to know to go on:
 - A message that goes on ("and Berta's to the 30th") and writes a word of another line costs a call of the model, which
   says whether it is that line or the one chosen before; when it says neither, the lines are asked about. Between
   notes, the earlier choice still wins unless the model tells the new one apart in its words.
+- Two open tasks that read the same in one place are ticked one after the other when the task means them all. So a task
+  copied by hand after its card was shown, and before Do it, may have its first copy ticked: the step does not say
+  whether it means one or each.
 - A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
 - Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
   read ("last week") is asked about.
