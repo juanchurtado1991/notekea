@@ -144,8 +144,8 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 fragile out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the
 request's words fit. One that writes all that was said, the open note or the one the memory names is used; several are
 shown, each with its button: a note is asked about before any step, a line at the turn's end. When the only thing for
-one is a word of the rest of the request, or one line writes just some of the words, the model picks it or none, and
-that pick is forced on no change. What was chosen is kept as data (`Chosen`: the note's path, the line and its
+a note is a word of the rest of the request, the model picks it or none, and that pick is forced on no change; which
+line, it is never asked. What was chosen is kept as data (`Chosen`: the note's path, the line and its
 headings), never read back from the text: it follows its line and its note through the changes the chat makes, and a
 restart; not through a rewrite of the note that rewords the line, nor an edit by hand, after which the line is asked
 about again. Where a line is, is said by one function (`LinePlace`): under its headings and nowhere else, and in the
@@ -159,7 +159,8 @@ What to know to go on:
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
 - Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
-  its thing is told by, is written by it and no other line writes all of those too. The model is no longer asked which
+  its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
+  turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which
   line. The first measurement (12B, seed 10, `c973efce9`: 371 of 439 against main's 391) lost by asking with one line
   named, by asking on a mere question, and by taking a line that shares only "la". On the 54 cases that had changed
   alone, where main has 37 right, it went from 17 to 33 (`a14b52627`) and 36 (`bfd55d1fb`). `8ea1c8b72`,
@@ -171,6 +172,11 @@ What to know to go on:
   beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
 - Of several notes of a kind, the one whose lines alone write what a change says is meant only when the model picks it
   too: a thing to add ("buy milk") may be in one of them by chance. When it does not, they are asked about.
+- An ordinary word of the request that one line alone happens to write tells it: "Mark the invoice as paid" and
+  "- Mark's invoice 40". The model has to have chosen that line too, and it is no longer told so: the first word of a
+  sentence is not read as a name, so "Ana paid hers" does not name Ana's line either, which is then asked about.
+- Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
+  change of a line is asked about, unless a code, a day or the whole of a longer word tells it.
 - A short word tells no line, so "raise the gym" is asked about though one line alone writes it, and a name of three
   letters tells only a line that writes it with its capital. After a choice, "and the gym" is of another line only when
   the model reads it as another thing.
