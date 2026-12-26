@@ -275,6 +275,16 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### Tests that failed at random 2026-12-26
+
+`fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating
+them hundreds of times on a loaded machine showed nothing; a second added to the disk where each race was suspected
+made them fail every time, with CI's own message. Two of the causes were in the tests: a text looked for before its
+Markdown was read, and shortcuts lost while a note was opening, as the tests gave keys only to what was focused. One
+was in the app: closing did not wait for the sort, the side panel nor the tabs to be saved. The review of the fix found
+three faults in it: a settings file that cannot be written left a rename's links half done, a tab renamed by the close
+was saved under its old name, and a click on a text about to change could act on another task or link.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the

@@ -131,12 +131,14 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 
 - `ChatFollowingTest` looked for the end of an answer before its Markdown was read, on a background thread that being
   idle does not wait for. It waits for the text now. In the app the same reading emptied the text at every change, so
-  an answer being written could blink: `NotekeaMarkdown` keeps what it shows until the change is read.
+  an answer being written could blink: `NotekeaMarkdown` keeps what it shows until the change is read,
+  and that text takes no clicks meanwhile.
 - `NotesRunTest`, `PersonalNotesMemoryRunTest` and case 1.14-09 lost a shortcut pressed while a note was opening and
   nothing had the keyboard. The app's window gets every key; the tests' only reached what is focused, so `CaseApp`
   takes the keyboard whenever nothing inside it has it.
 - Cases 1.4-03 and 1.9-06 close Notekea right after a change, and the app did not wait for the sort, the side panel nor
-  the tabs to be saved. Both are flushed before the window or the vault closes.
+  the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
+  links, and the tabs last, after what the close itself renames.
 
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
