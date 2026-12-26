@@ -28,7 +28,7 @@ in one, or something new. A reply that cannot be read is no frame, and nothing i
 ## 3. Which note (`TaskFramer`, `FrameGroups`, `FrameSettlers`)
 
 The set is the candidates whose names write the task's words for its thing. One note alone is it when its name and
-folder write all of them ("focus time vs meetings" is not the template Meeting). Of several, one is meant only when:
+folder write all of them ("focus time vs meetings" is not the template Meeting), or the thing is a line in it. Of several, one is meant only when:
 
 1. the person chose it, asked which, now or for an earlier message the newest goes on with, saying no other thing. This
    is looked at before the set is made, as a note renamed since is not in it; when the newest message writes a word of
@@ -88,8 +88,8 @@ path, with its title when that says what its name does not.
 - **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`); not when the work
   is on the web alone.
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
-  question when the turn changes nothing, or changes one of the open entries; what is added, the note as a whole and
-  any other line ask nothing (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
+  question when the turn changes nothing, or changes one of the open entries; what the request asks to add (its
+  reading, `AskedChange`), the note as a whole and any other line ask nothing (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
