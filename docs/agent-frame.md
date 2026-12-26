@@ -59,9 +59,11 @@ to others of its kind, is a set too, and goes through the same four rules.
 Only for a change to an entry already written. One rule says whether the request tells a line from the others: of the
 request's words, those the line writes, itself or by its headings, are not all written by another line too. A line that
 writes none is told from no other. The words are those of the whole newest message and of what was typed as an answer,
-long ones, names, initials and codes; one that is no name and is not of the words for the thing counts only when no
-other note shown writes it. A short word counts only when it is the rarest of the thing's among the lines of the notes
-shown: "gym" does and "the" does not. A day or a month in the words for the
+however short. The long ones for the thing count, and a name or a code the line writes as one. Any other counts when no
+more lines of the notes shown write it than the commonest of the words that name the thing and its note: "gym" and
+"labour" do beside "payment", and "the" and "with", in many more, do not. The same rule reads the notes of a set, each
+as one line, by its long words (`AskedLine.noteOf`): the one gradebook that writes Lena is a hint, for the model to
+back (§3). A day or a month in the words for the
 thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
 other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
 does not read ("last week") tells none apart, and is asked.
@@ -127,5 +129,5 @@ mean is not given (`TurnSetup.memoryOf`).
 ## Cost
 
 One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
-when the rest of the request names a note, by its name or by a name that one alone of them writes; and one short one when a question back is
+when the rest of the request names a note, by its name or by words only its lines write; and one short one when a question back is
 answered by typing.
