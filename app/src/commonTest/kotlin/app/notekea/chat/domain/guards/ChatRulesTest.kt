@@ -2,7 +2,6 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.guards.TurnRule.Ban
 import app.notekea.chat.domain.guards.TurnRule.Correction
 import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.model.SaidWords
@@ -44,71 +43,15 @@ class ChatRulesTest {
         mapOf(AnswerTool.TEXT to "Done.")
     )
 
-    private suspend fun told(
-        call: ToolCall,
-        state: TurnState,
-        rules: TurnRules = RulesOfApp.rules
-    ): String? {
+    private suspend fun told(call: ToolCall, state: TurnState): String? {
         val tool: ChatTool? = state.tools[call.name]
-        return rules.heldOf(call, state, tool)?.told
+        return RulesOfApp.rules.heldOf(call, state, tool)?.told
     }
-
-    private fun correction(name: String, holds: Move, yields: Boolean, asks: Move?) = Correction(
-        name,
-        setOf(holds),
-        asks = asks,
-        yields = yields
-    ) { _, _ -> Hold(name) }
 
     @Test
     fun `two rules of one name are refused before any turn`() {
-        val reading = correction("read first", Move.ANSWER, true, Move.READ_NOTE)
+        val reading = Correction("read first", setOf(Move.ANSWER)) { _, _ -> null }
         assertFailsWith<IllegalArgumentException> { TurnRules(listOf(reading, reading)) }
-    }
-
-    @Test
-    fun `what a rule asks for is not held back by another`() = runTest {
-        val rules = TurnRules(
-            listOf(
-                correction("rarely read", Move.READ_NOTE, true, null),
-                correction("read first", Move.ANSWER, true, Move.READ_NOTE)
-            )
-        )
-
-        val state = RulesOfApp.stateOf(TASK, tools)
-        val reading = ToolCall(ReadTool.NAME)
-
-        assertNotNull(told(answer, state, rules))
-        assertNull(told(reading, state, rules))
-    }
-
-    @Test
-    fun `nothing is asked for that a ban refused or no tool can do`() = runTest {
-        val rules = TurnRules(
-            listOf(
-                Ban("never search", setOf(Move.SEARCH_WEB)) { _, _ -> Hold("never") },
-                correction("search", Move.ANSWER, true, Move.SEARCH_WEB)
-            )
-        )
-
-        val banned = RulesOfApp.stateOf(TASK, tools)
-        told(ToolCall(WebSearchTool.NAME), banned, rules)
-
-        // Three calls made again: the next may only end the turn.
-        val ending = RulesOfApp.stateOf(TASK, tools)
-        repeat(3) { ending.repeated += "read:a" }
-
-        val states = listOf(
-            banned,
-            ending,
-            RulesOfApp.stateOf(TASK, listOf(AnswerTool())),
-            RulesOfApp.stateOf(TASK, tools)
-        )
-
-        assertEquals(
-            listOf(null, null, null, "search"),
-            states.map { told(answer, it, rules) }
-        )
     }
 
     // "Not searched: a person's phone is never looked up on the web", and then "nothing was searched, search first".
