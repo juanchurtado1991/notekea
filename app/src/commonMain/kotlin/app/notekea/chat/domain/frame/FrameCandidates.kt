@@ -18,13 +18,13 @@ internal object FrameCandidates {
     data class Candidate(
         val path: RelativePath,
         val gist: String,
-        val entries: List<String>,
+        val entries: List<FrameEntry>,
         val lines: List<String> = emptyList(),
         val title: String = "",
-        // The heading of the section each of its [entries] is in: "## Pendientes de envío" says each is pending.
-        val headings: Map<String, String> = emptyMap(),
         // The open note, or one the chat's last answer worked on: what "that note" means when no name is said.
-        val isTalkedAbout: Boolean = false
+        val isTalkedAbout: Boolean = false,
+        // Whether it is among the few the model is shown; the code looks at every note the task names.
+        val isShown: Boolean = true
     )
 
     /** The candidates of [paths], from their [texts]. */
@@ -34,17 +34,13 @@ internal object FrameCandidates {
         texts: Map<RelativePath, String>
     ): List<Candidate> = paths.map { path ->
         val text = texts[path].orEmpty()
-        val entries = NoteEntries.of(text)
 
         Candidate(
             path,
             gistOf(text),
-            entries.map { it.line }.distinct(),
+            NoteEntries.of(text).distinct(),
             linesOf(task, text),
-            text.lineSequence().firstOrNull(::isTitle).orEmpty(),
-            entries.associate {
-                it.line to it.heading
-            }
+            text.lineSequence().firstOrNull(::isTitle).orEmpty()
         )
     }
 
@@ -78,25 +74,36 @@ internal object FrameCandidates {
             .toList()
     }
 
-    /** The paths shown, at most [MOST]: [first] (the memory's, the open note), named, found, then their namesakes. */
+    /** The [notes] whose path writes a word of [task]. */
+    fun namedOf(task: String, notes: Collection<NoteEntry>): List<RelativePath> {
+        val words = FrameWords.of(task)
+
+        return notes
+            .map { it.file.path }
+            .filter { path ->
+                path.isMarkdown && FrameWords.of(text = path.bare()).any { FrameWords.holds(words, it) }
+            }
+    }
+
+    /**
+     * The paths shown, at most [MOST]: [first] (chosen, the memory's, the open note), then those named, of the day the
+     * task tells before the rest, those found, then their namesakes.
+     */
     fun pathsOf(
         task: String,
         notes: Collection<NoteEntry>,
         found: List<RelativePath>,
-        first: List<RelativePath>
+        first: List<RelativePath>,
+        today: String? = null
     ): List<RelativePath> {
-        val words = FrameWords.of(task)
-
         val markdown = notes
             .map { it.file.path }
             .filter { it.isMarkdown }
             .toSet()
 
-        val named = markdown.filter { path ->
-            val title = path.bare()
-
-            FrameWords.of(text = title).any { FrameWords.holds(words, it) }
-        }
+        val named = namedOf(task, notes)
+        val days = AskedDays(task, today)
+        val byDay = named.filter { days.isWrittenIn(it.nameWithoutExtension) }
 
         // The notes a name the task writes names come first: in "add to Callum's note … office hours", note and
         // hours name a dozen notes, and neither Callum is cut.
@@ -110,7 +117,7 @@ internal object FrameCandidates {
             FrameWords.of(text = path.nameWithoutExtension).any { FrameWords.holds(names, it) }
         }
 
-        val picked = (first + byName + byWord + found)
+        val picked = (first + byDay + byName + byWord + found)
             .filter {
                 it in markdown
             }.distinct()

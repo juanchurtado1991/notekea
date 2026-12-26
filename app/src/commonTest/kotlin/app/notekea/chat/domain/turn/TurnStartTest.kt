@@ -211,7 +211,7 @@ class TurnStartTest {
 
         listOf(WorkKind.WRITE, WorkKind.ORGANIZE, WorkKind.ASK).forEach { kind ->
             TurnSetup.frameOf(
-                "add a misc line of 200 to the budget",
+                TurnTask("add a misc line of 200 to the budget"),
                 VAULT,
                 emptyList(),
                 emptyList(),

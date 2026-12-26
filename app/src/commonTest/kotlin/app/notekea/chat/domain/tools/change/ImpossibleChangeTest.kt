@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
@@ -80,7 +81,7 @@ class ImpossibleChangeTest {
     @Test
     fun `the task the person chose is the one ticked, whatever the call names, and the next call ticks its own`() =
         runTest {
-            val chosen = FrameTarget(home.file.path, listOf("- [ ] Call mom"))
+            val chosen = FrameTarget(home.file.path, entriesOf("- [ ] Call mom"))
 
             val frame = TaskFrame(listOf(chosen), FrameCount.ONE, listOf(home.file.path))
             val context = contextOf("mark call as done", frame = frame)

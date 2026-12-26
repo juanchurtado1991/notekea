@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.finish.Remembering
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -24,7 +25,7 @@ import app.notekea.resources.chat_remember_where
 
 /**
  * The answers to a question back (`ask_user`), a button each sent as the next message ([onChoose]); when it asked which
- * note a name means ([remembering]), a checkbox keeps the answer in memory ([onRemember]).
+ * note a name means ([remembering]), a checkbox keeps the one it stands for ([choices]) in memory ([onRemember]).
  */
 @Composable
 internal fun ChatAskedOptions(
@@ -32,6 +33,7 @@ internal fun ChatAskedOptions(
     onChoose: (String) -> Unit,
     onRemember: (String) -> Unit,
     remembering: Remembering?,
+    choices: Map<String, Chosen>,
     modifier: Modifier = Modifier
 ) {
     // Ticked only until an answer is chosen: a view's own state, never the chat's, kept while the list scrolls.
@@ -48,7 +50,7 @@ internal fun ChatAskedOptions(
             options.forEach { option ->
                 // A remembered answer is kept before it is asked, so the next turn already reads it.
                 fun choose() {
-                    val line = remembering?.lineFor(option)
+                    val line = choices[option]?.let { remembering?.lineFor(it.note) }
                     if (isRemembered && line != null) onRemember(line)
                     isRemembered = false
                     onChoose(option)
@@ -84,6 +86,7 @@ private fun ChatAskedOptionsPreview() {
                 "Laura",
                 listOf(RelativePath("People/Laura Castro.md"))
             ),
+            choices = emptyMap(),
             onChoose = {},
             onRemember = {}
         )

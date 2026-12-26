@@ -42,7 +42,7 @@ internal class TurnStart(
 ) {
     /** What [task] means, of the notes it may look in: asked of a note or a folder, only those there. */
     suspend fun frameOf(
-        task: String,
+        task: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         context: ActionContext,
@@ -54,7 +54,7 @@ internal class TurnStart(
         task,
         vaultPath,
         TurnSetup.lookedOf(TurnSetup.ownOf(notes), scope),
-        TurnSetup.relevantOf(task, remembered, route.isWeb),
+        TurnSetup.relevantOf(task.own, remembered, route.isWeb),
         route.kind,
         context,
         frames,
