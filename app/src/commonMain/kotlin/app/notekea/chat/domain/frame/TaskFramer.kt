@@ -28,7 +28,7 @@ class TaskFramer(
         if (candidates.isEmpty()) return null
 
         val reply = asking.countOf(task.text, memory) ?: return null
-        val asked = reply.copy(isItem = reply.isItem && isChange)
+        val asked = reply.copy(isChange = isChange)
 
         // What the person clicked when asked which, whatever else the task's words name now.
         val chosen = task.newest.choices
@@ -94,7 +94,8 @@ class TaskFramer(
     ): Pair<List<FrameTarget>, FrameReason> {
         // A note chosen for an earlier message is it before any word of that message is looked for in the names: once
         // renamed, only the others still write them. The newest message alone may name another.
-        val chosen = task.choices.firstOrNull()?.chosen?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
+        val last = task.choices.firstOrNull()
+        val chosen = last?.chosen?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
         val before = candidates.firstOrNull { it.path == chosen?.note }
         if (before != null) return goingOnWith(before, chosen?.entry == null, task, reply, candidates, memory, today)
 
@@ -248,7 +249,7 @@ class TaskFramer(
     ): FrameTarget {
         val chosen = task.newest.choiceIn(note.path)?.let { nowIn(note, it) } ?: answeredIn(note, task.newest)
         if (chosen != null) return FrameTarget(note.path, listOf(chosen))
-        if (!reply.isItem) return FrameTarget(note.path)
+        if (!reply.isItem || !reply.isChange) return FrameTarget(note.path)
 
         // After a choice only the newest message names another: those of the one before are of a line changed since.
         val earlier = task.choiceIn(note.path)?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
@@ -315,8 +316,8 @@ class TaskFramer(
         reply: FrameCountReply,
         candidates: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate>? = FrameGroups
-        .of(words, candidates, !reply.isNew)
-        .ifEmpty { FrameGroups.of(told, candidates) }
+        .of(words, candidates, !reply.isNew, reply.isItem)
+        .ifEmpty { FrameGroups.of(told, candidates, isItem = reply.isItem) }
         .firstOrNull()
 
     // The set of notes a name the task writes names: "add to Callum's note that he came to office hours" gives
