@@ -47,12 +47,6 @@ say which of those names it says. Reply with JSON, name: the number of the name 
 with other small words or endings ("my garden budget" says "the garden budget"); or "$NONE" when it says none of
 them, or tells its thing from the one named ("the trip budget" and "the other budget" do not say "the budget")."""
 
-    const val TOLD =
-        """A request made to a notes app names a thing that several notes are about. You are shown those notes by their
-paths. Reply with JSON, name: the number of the one note the request tells from the others, by a word for its folder or
-its name in any form or language ("mi receta de pan" says Recipes/Bread, not Shopping/Bread); or "$NONE" when the
-request fits them alike ("the bread note"), or only says it is another one ("the other bread note")."""
-
     const val MEETS =
         """A request made to a notes app changes every note that meets what it says: the clients who owe, the
 recipes with no meat; or it asks about every such note, the meetings of October. You are shown one note, its name
