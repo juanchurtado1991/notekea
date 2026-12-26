@@ -152,13 +152,25 @@ What to know to go on:
   named, by asking on a mere question, and by taking a line that shares only "la". On the 54 cases that had changed
   alone, where main has 37 right, it went from 17 to 33 (`a14b52627`) and 36 (`bfd55d1fb`). `8ea1c8b72`,
   which counted a short word by how rare it is, gave 36 again: in short notes "the" is as rare as "gym", so no short
-  word tells a line now. **The final measurement, of the whole pool, is pending.**
+  word tells a line now.
+- The whole pool at `e0dd358bf` (12B, seed 10): **386 of 439 against main's 391**, 22 lost and 17 won; the conversations
+  93 right against 94, with 14 errors against 11. Two causes in the code, both of assuming instead of asking, are mended
+  after it and **not measured yet**: a thing to add went to the one of several notes whose lines wrote its words, and an
+  entry was written again in the heading above it, which nobody was asked about.
 - What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
   write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with" may tell a line, and a long one among the words for the thing
   ("para") always counts. A new value that is a word of a line ("to 10:00",
   beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
 - Of several notes of a kind, the one whose lines alone write what a change says is meant only when the model picks it
-  too: a thing to add ("buy milk") may be in one of them by chance. When it does not, they are asked about.
+  too, and only when the model reads the request as of a line already written (`FramePrompts.COUNT`, "item"). What is to
+  be added says nothing of its note, so "Lena got 76 in the gradebook", read as something new, asks between the
+  gradebooks though one alone writes Lena. A word of the note's name or folder is a hint for both, as in main.
+- A new value tells a line only when that line writes it already, before the change; the entries of a thing to add are
+  not looked at.
+- An entry written again in a line that is none, a heading or a paragraph, is a change of that entry
+  (`AskedLine.copiedIn`): known by a long word or a name the change adds there that the entry writes, of the thing or not
+  said in the request. An entry of short words alone ("tea 9:00") is not known so. A heading put in other words, one of
+  them an open entry's and not the request's, asks with no need.
 - An ordinary word of the request that one line alone happens to write tells it: "Mark the invoice as paid" and
   "- Mark's invoice 40". The model has to have chosen that line too, and it is no longer told so: the first word of a
   sentence is not read as a name, so "Ana paid hers" does not name Ana's line either, which is then asked about.
@@ -213,8 +225,8 @@ What to know to go on:
 - A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
 - Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
   read ("last week") is asked about.
-- The recorded frames (`FrameSnapshotTest`) are to be made again, as the model is asked in new cases, and **its
-  measurement against main is pending**. The smoke test by hand is not run.
+- The frames (`FrameSnapshotTest`) were recorded again at `218e39853`, before a thing to add stopped being hinted at by
+  the lines: one that differs only in that is to be recorded once more. The smoke test by hand is not run.
 
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
