@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.app.ShowTools
 import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeLineTool
 import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.tools.change.CompleteTaskTool
 import app.notekea.chat.domain.tools.change.MemoryTool
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
@@ -143,7 +144,7 @@ class LoopTools(
         ChangeTools.addTag,
         ChangeTools.setProperty,
         ChangeTools.addTask,
-        ChangeTools.completeTask,
+        CompleteTaskTool(noteTextCache),
         ChangeLineTool(noteTextCache),
         ChangeTools.link,
         ChangeTools.move,

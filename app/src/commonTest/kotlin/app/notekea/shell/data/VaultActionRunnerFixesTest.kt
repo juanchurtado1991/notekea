@@ -108,8 +108,8 @@ class VaultActionRunnerFixesTest {
             notes,
             task("Call mom"),
             done("Call mom"),
-            done("Water"),
-            done("Water")
+            done("Water").copy(section = "Home"),
+            done("Water").copy(section = "Home")
         )
 
         assertEquals(
