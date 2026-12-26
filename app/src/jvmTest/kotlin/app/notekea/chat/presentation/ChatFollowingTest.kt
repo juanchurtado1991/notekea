@@ -16,8 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatStep
@@ -57,7 +59,9 @@ class ChatFollowingTest {
         }
 
         answer += "\n\nThe last words."
-        waitForIdle()
+
+        // The answer's Markdown is read on a background thread, which being idle does not wait for.
+        waitUntilAtLeastOneExists(hasText("The last words.", true), WAIT_MILLIS)
 
         onNodeWithText("The last words.", true).assertIsDisplayed()
     }
@@ -138,5 +142,6 @@ class ChatFollowingTest {
         const val PARAGRAPHS = 30
         const val UP_PX = 200f
         const val TO_THE_END = 1_000_000f
+        const val WAIT_MILLIS = 10_000L
     }
 }
