@@ -134,13 +134,14 @@ data class TaskFrame(
         return open.copy(isUnsaid = !asked.isTold(line))
     }
 
-    /** What the newest message of [task] says, and its words for its thing, with those typed when asked which. */
-    internal fun saidOf(task: TurnTask): SaidWords =
-        SaidWords((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
+    /** What the newest message of [task] says, and its words for its thing: those the frame's one note was read by. */
+    internal fun saidOf(task: TurnTask): SaidWords = targets.singleOrNull()?.asked?.said
+        ?: SaidWords((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
 
     /**
      * The same [task], asked on [today], of a line of [note] that is changed, read by the notes [shown], and by what it
-     * says [inItsLanguage] too. What the person chose of the note stays chosen, and what the frame settled of it stays.
+     * says [inItsLanguage] too. What the frame settled of the note stays, with the lines it took as chosen; of another
+     * note, those the person chose.
      */
     internal fun on(
         note: FrameCandidates.Candidate,
@@ -149,13 +150,17 @@ data class TaskFrame(
         today: String?,
         inItsLanguage: SaidWords? = null
     ): TaskFrame {
+        // Each on its own line: the first word of a sentence is no name.
         val said = listOfNotNull(saidOf(task), inItsLanguage)
-        val thing = said.joinToString(" ") { it.thing }
+        val thing = said.joinToString("\n") { it.thing }
         val request = said.joinToString("\n") { it.request }
-        val chosen = task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
-        val asked = AskedLine.of(thing, request, note, shown, today, chosen.toSet())
-        val target = targets.singleOrNull { it.note == note.path } ?: FrameTarget(note.path)
-        return copy(targets = listOf(target.copy(asked = asked)))
+        val target = targets.singleOrNull { it.note == note.path }
+
+        val chosen = target?.asked?.chosen
+            ?: task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }.toSet()
+
+        val asked = AskedLine.of(thing, request, note, shown, today, chosen)
+        return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(asked = asked)))
     }
 
     /** The frame of a request that changes nothing: of the notes left open each is read, for none is at risk. */
