@@ -135,34 +135,6 @@ class SettledTurnTest {
         )
     }
 
-    // The run after the bug hunt: "which of my two budgets is larger?" answered from one, "there is no second".
-    @Test
-    fun `an answer about several notes of one name waits for the unread one`() = runTest {
-        val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map { entry(it) }
-        store.texts[budgets[0].file.path] = "# Budget 2026\n\n9,600 USD in all."
-        store.texts[budgets[1].file.path] = "# Budget 2026\n\n68,000 USD in all."
-
-        val prompts = promptsOf(
-            "which of my two budgets is larger, and by how much?",
-            budgets,
-            frame = TaskFrame(
-                budgets.map { FrameTarget(it.file.path) },
-                FrameCount.SEVERAL,
-                budgets.map { it.file.path }
-            ),
-            calls = listOf(
-                """{"tool":"read","note":"Home/Budget 2026"}""",
-                """{"tool":"answer","text":"There is no second budget."}""",
-                """{"tool":"answer","text":"The work one is larger."}"""
-            )
-        )
-
-        assertEquals(
-            true,
-            "you have not read Work/Budget 2026" in prompts[2].last().text
-        )
-    }
-
     // The path of a note at the root is its bare name: the loop's own read was answered "2 notes are named", and the
     // model was then told the note was read above.
     @Test
@@ -183,33 +155,6 @@ class SettledTurnTest {
 
         assertEquals(true, "9,600 USD in all." in prompts[2].last().text)
     }
-
-    // A note with no text stayed unread however often it was read.
-    @Test
-    fun `a note with no text, read once, is not one still to read`() = runTest {
-        val plans = (1..2).map { entry("Plans/Plan $it.md") }
-        store.texts[plans[0].file.path] = "# Plan 1"
-        store.texts[plans[1].file.path] = ""
-
-        val prompts = promptsOf(
-            "compare my two plans",
-            plans,
-            frame = severalOf(plans),
-            calls = listOf(
-                """{"tool":"read","note":"Plans/Plan 1"}""",
-                """{"tool":"read","note":"Plans/Plan 2"}""",
-                """{"tool":"answer","text":"The second is empty."}"""
-            )
-        )
-
-        assertEquals(3, prompts.size)
-    }
-
-    private fun severalOf(notes: List<NoteEntry>) = TaskFrame(
-        notes.map { FrameTarget(it.file.path) },
-        FrameCount.SEVERAL,
-        notes.map { it.file.path }
-    )
 
     // The review of 2026-12-21: written as links, the two were taken for notes to read first.
     @Test

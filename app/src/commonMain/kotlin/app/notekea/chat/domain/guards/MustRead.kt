@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.CalculateTool
@@ -15,7 +14,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The notes and pages a turn must read before it answers and has not. The loop itself reads what a conclusion was drawn
- * from unread; what the task means beside what was read, the model is told to read: it picks the part it needs, where
+ * from unread; the notes on the topic of what was read, the model is told to read: it picks the part it needs, where
  * whole notes read for it crowd out the rest (pool of 2026-12-22, 383 against 386). `ChatRules` says how each stands
  * with the other rules.
  */
@@ -43,29 +42,6 @@ internal object MustRead {
             "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)",
             listOf(readOf(note))
         )
-    }
-
-    /** An answer about several notes with some unread, or about every one with some only outlined. */
-    fun severalOf(state: TurnState): String? {
-        val frame = state.frame ?: return null
-        val reads = state.turn.reads
-        val unread = frame.notes - reads.opened
-
-        return when {
-            frame.count == FrameCount.SEVERAL && unread.isNotEmpty() -> {
-                "(Not done: the task means each of ${namesOf(frame.notes)}, and you have not read " +
-                    "${namesOf(unread)}. Read it, then answer from all of them.)"
-            }
-
-            frame.count == FrameCount.EVERY && reads.glanced.isNotEmpty() -> {
-                "(Not done: you only outlined ${namesOf(reads.glanced)}: its headings say not what it holds. Read " +
-                    "each the task means, then answer.)"
-            }
-
-            else -> {
-                null
-            }
-        }
     }
 
     /** An answer with notes unread on the topic of those read, that write the task's words. */

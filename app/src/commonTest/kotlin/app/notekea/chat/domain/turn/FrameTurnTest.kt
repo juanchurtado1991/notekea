@@ -14,7 +14,6 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.ReadTool
-import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
@@ -249,94 +248,6 @@ class FrameTurnTest {
         assertEquals(
             true,
             run(guessed).last() is AgentStep.Asked
-        )
-    }
-
-    @Test
-    fun `an answer about several notes with one unread is held, and the loop is told which`() = runTest {
-        script(ANSWER, ANSWER)
-
-        run(frameOf(FrameCount.SEVERAL, listOf(home, work)))
-
-        assertEquals(
-            true,
-            engine.generated.any { call ->
-                call.any {
-                    "you have not read Home/Budget" in it.text
-                }
-            }
-        )
-    }
-
-    // Third suite 26 (2026-12-12): "summarize all my book notes" answered Dune from its headings alone, "a book in the
-    // collection". An outline shows headings, not what a note says: the one read is no outline, and is not named.
-    @Test
-    fun `an answer about every note with one only outlined is held, and the loop is told to read it`() = runTest {
-        store.texts[home] = "# Budget\n\n## Rent\n\nRent is 900."
-        store.texts[work] = "# Budget\n\nLaptop 1200."
-
-        val calls = ArrayDeque(
-            listOf(
-                """{"tool":"outline","note":"Home/Budget"}""",
-                """{"tool":"read","note":"Work/Budget"}""",
-                ANSWER
-            )
-        )
-
-        engine.reply = { messages ->
-            val asked = messages.first().text
-
-            when {
-                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
-                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: ANSWER
-                else -> "The total is 900."
-            }
-        }
-
-        loopTurn(
-            engine = engine,
-            cache = cache,
-            toolsets = Toolsets(
-                mapOf(
-                    WorkKind.ASK to listOf(
-                        OutlineTool(cache),
-                        ReadTool(cache),
-                        AnswerTool()
-                    )
-                )
-            ),
-            frames = FrameSource { _, _, _, _, _, _, _, _ ->
-                frameOf(FrameCount.EVERY, emptyList())
-            }
-        )(
-            TurnTask("summarize all my budgets"),
-            VAULT,
-            listOf(entry(home.value), entry(work.value)),
-            ActionContext(
-                "2026-11-17",
-                notes = listOf("Home/Budget", "Work/Budget")
-            ),
-            null
-        ).toList()
-
-        val told = engine
-            .generated
-            .flatten()
-            .map { it.text }
-            .filter {
-                "(Not done" in it
-            }.map { it.substringAfter(delimiter = "(Not done").substringBefore(")") }
-
-        assertEquals(
-            listOf(true, false),
-            listOf(
-                told.any {
-                    "you only outlined Home/Budget:" in it
-                },
-                told.any {
-                    "outlined Work/Budget" in it || "Home/Budget, Work/Budget" in it
-                }
-            )
         )
     }
 
