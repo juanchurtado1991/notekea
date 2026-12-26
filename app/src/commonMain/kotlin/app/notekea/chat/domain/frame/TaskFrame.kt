@@ -111,11 +111,12 @@ data class TaskFrame(
 
     /**
      * The frame that asks, on [today], between [line], one of [meant] a change is to, and those the request does not
-     * tell it from; null when it tells it from every other, or it is the one the person or the words settled.
+     * tell it from, with the lines [beside] it changed too; null when it tells it from every other, or it is the one
+     * the person or the words settled.
      */
-    fun doubting(line: FrameEntry, today: String?): TaskFrame? {
+    fun doubting(line: FrameEntry, beside: List<FrameEntry>, today: String?): TaskFrame? {
         val asked = targets.singleOrNull()?.takeIf { meant != null && line != entry }?.asked ?: return null
-        val rivals = asked.rivalsOf(line)
+        val rivals = asked.rivalsOf(line, beside)
         if (rivals.isEmpty()) return null
 
         // In the note's order; a line that is no item, a paragraph, comes last.

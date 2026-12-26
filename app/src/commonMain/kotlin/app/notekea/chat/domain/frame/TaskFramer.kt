@@ -254,27 +254,34 @@ class TaskFramer(
     ): FrameTarget {
         val clicked = task.newest.choiceIn(note.path)?.let { LinePlace.now(note.body, it) }
         val chosen = clicked ?: answeredIn(note, task.newest)
-        if (chosen != null) return FrameTarget(note.path, listOf(chosen))
+        val said = "${reply.words} ${reply.which}"
+        val own = task.newest.own
+
+        if (chosen != null) {
+            val answers = task.newest.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
+            val asked = AskedLine.of(said, own, note, candidates, today, answers.toSet() + chosen)
+            return FrameTarget(note.path, listOf(chosen), asked = asked)
+        }
+
         if (!reply.isItem || !reply.isChange) return FrameTarget(note.path)
 
-        val askedOf = { thing: String, rest: String -> AskedLine.of(thing, rest, note, candidates, today) }
-
-        // After a choice only the newest message names another: those of the one before are of a line changed since.
+        // After a choice only the newest message names another line, by the words for its thing when it says them, else
+        // by any: those of the one before are of a line changed since.
         val earlier = task.choiceIn(note.path)?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
         val before = earlier?.let { LinePlace.now(note.body, it) }
 
         if (before != null) {
-            val others = askedOf(task.newest.own, "").beyond(before)
-            return openOf(note, listOf(before) + others, askedOf(task.newest.own, before.label), today)
+            val thing = if (own.contains(reply.words.trim(), true)) said else own
+            val asked = AskedLine.of(thing, own, note, candidates, today, setOf(before))
+            return openOf(note, listOf(before) + asked.sayingMore(listOf(before)), asked, today)
         }
 
-        val told = if (earlier == null) "${reply.words} ${reply.which}" else task.newest.own
-        val thing = (listOf(told) + task.newest.typedReplies).joinToString(" ")
+        val thing = (listOf(if (earlier == null) said else own) + task.newest.typedReplies).joinToString(" ")
 
         // What was typed in place of one of the lines asked about is of them, in their order: "the second one".
         val typed = task.newest.typedReply
         val lines = typed?.let { linesAsked(note, it).values.toList() }.orEmpty()
-        val asked = askedOf(thing, "")
+        val asked = AskedLine.of(thing, own, note, candidates, today)
         val fits = asked.fitting()
         val whole = fits.singleOrNull()?.takeIf { asked.isWhole(it) }
 
@@ -285,7 +292,7 @@ class TaskFramer(
             else -> note.entries.takeIf { it.size > 1 }.orEmpty()
         }
 
-        return openOf(note, open, askedOf(thing, task.newest.own), today)
+        return openOf(note, open, asked, today)
     }
 
     private fun openOf(

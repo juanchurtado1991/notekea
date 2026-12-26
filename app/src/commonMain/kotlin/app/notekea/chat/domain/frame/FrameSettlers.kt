@@ -57,7 +57,8 @@ internal object FrameSettlers {
     /**
      * The one of [group] the rest of the request names, not the words for its thing: "add the work laptop to the
      * budget" writes the word of Work/Budget and may not mean it, so it is no more than a hint; none against a day
-     * said. What a change says is in the lines of one names it too ([AskedLine.noteOf], by the notes [shown]).
+     * said. What a change says is in the lines of one names it too ([AskedLine.noteOf], by the notes [shown]),
+     * unless one of them is open, was worked on or was chosen before: a chance word in another is less than that.
      */
     fun hintedOf(
         task: TurnTask,
@@ -70,7 +71,9 @@ internal object FrameSettlers {
         if (isOfNone(AskedDays(thing, today), group)) return null
 
         val named = FrameGroups.settledOf(if (isToldApart(task, reply)) task.newest.own else task.own, group)
-        return named ?: if (reply.isChange) AskedLine.noteOf(thing, task.newest.own, group, shown, today) else null
+        val before = task.choices.mapNotNull { it.chosen?.note }
+        val isOther = reply.isChange && group.none { it.isTalkedAbout || it.path in before }
+        return named ?: if (isOther) AskedLine.noteOf(thing, task.newest.own, group, shown, today) else null
     }
 
     private fun isOfNone(days: AskedDays, group: List<FrameCandidates.Candidate>): Boolean =
