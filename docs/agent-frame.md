@@ -54,26 +54,28 @@ among the notes the chat is on, when the task names none ("that note"), with tho
 (`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same four rules.
 
-## 4. Which entry (`FrameEntries`)
+## 4. Which entry (`AskedLine`)
 
-Only for a change to an entry already written. An entry fits when it writes every word the task says its thing by,
-itself, by its headings or by its note's name; codes, dates and initials are matched whole. The long words are looked at
-first, then every word, however short ("gym", "gas"), among those they leave. A day or a month in the words for the
+Only for a change to an entry already written. One rule says whether the request tells a line from the others: of the
+request's words, those the line writes, itself or by its headings, are not all written by another line too. A line that
+writes none is told from no other. The words are those of the whole newest message and of what was typed as an answer,
+long ones, names, initials and codes; one that is no name and is not of the words for the thing counts only when no
+other note shown writes it. A short word counts only when it is the rarest of the thing's among the lines of the notes
+shown: "gym" does and "the" does not. A day or a month in the words for the
 thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
 other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
 does not read ("last week") tells none apart, and is asked.
 
-One entry fits and writes every word said: it is the one. One that writes only some of them ("the electricity bill"
-where only the water bill is written) is the model's to pick, among those it is of, or none (`FrameQuestions.entryOf`):
-picked, the prompt names it and no change is held to it (`FrameTarget.isNear`); none, they are open. Several: they are
-open. The same line under two headings is two entries, each offered with its headings. None: the change is still to one
-of them, so those that write some of the words are open, else every one. Twelve are offered at most, of dated ones the
+The frame settles an entry only when it alone writes every word said for the thing (`AskedLine.isWhole`). Else those
+that write most of them are open, or every one. The model is never asked which: what it changes is looked at by the rule
+when the turn ends (§5). The same line under two headings is two entries, each offered with its headings. Twelve are
+offered at most, of dated ones the
 nearest to today, and the question says when there are more; those not offered are open too (`FrameTarget.offered`). An entry chosen goes on being the one in the messages that
 go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
 ("the haircut"). When the newest message writes a word or tells the day of another line, which the chosen one does not
-("and Berta's to the 30th"), the model picks between them; the words of the earlier messages displace nothing. Words that tell a day are answered by the line's date (`AskedDays.words`).
+("and Berta's to the 30th"), both are open; the words of the earlier messages displace nothing. Words that tell a day are answered by the line's date (`AskedDays.words`).
 
-It is the line `change_line` and `complete_task` act on (`TaskFrame.settledEntryOf`): a call that copies it wrong is
+It is the line `change_line` and `complete_task` act on (`TaskFrame.entryOf`): a call that copies it wrong is
 still of it, and one of another line of the note is refused, naming the one chosen, unless the task's words name that
 line too. Where it is comes from its headings
 (`LinePlace`): it is looked for under them alone, above the first heading when it has none, and in the whole note only
@@ -93,15 +95,18 @@ lines open are the tasks still to do (`TaskFrame.ofOpenTasks`).
 The code asks it, in the language of the reply, with the notes or the entries as buttons. A note is offered by its
 path, with its title when that says what its name does not.
 
-- **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`); not when the work
-  is on the web alone.
+- **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`), when the request
+  changes a note there is. A question risks nothing: it reads each of them, and says which note each thing is from
+  (`TaskFrame.ofReading`).
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
-  question when the turn changes nothing, or changes one of the open entries; what the request asks to add (its
-  reading, `AskedChange`), the note as a whole and any other line ask nothing (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
+  question when the turn changes nothing, writes the note again, or changes a line, open or not, an entry or a
+  paragraph, that the request does not tell from others: that line and those are offered (`TaskFrame.doubting`). Two
+  changes with one of them told ask nothing, nor does what the request asks to add (its reading, `AskedChange`), or a
+  heading (`UnsettledEnd`). When the model asks with nothing to choose from, the question is the code's.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
-answer typed instead ("the second") is read by the model against the lines offered, in their order. One that settles
+answer typed instead ("the second") that settles
 nothing is not asked the same again: the loop is told what was offered, in order, and works with the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of
 its own to work on alone, the model says (`TurnRouter.answeredOf`). The question, its options, what they stand for and
 its request are kept in the chat's history (`TurnAsked`), so it can be answered, and gone on with, when the chat is
@@ -122,5 +127,5 @@ mean is not given (`TurnSetup.memoryOf`).
 ## Cost
 
 One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
-when a line fits only in part, or the rest of the request names a note; and one short one when a question back is
+when the rest of the request names a note, by its name or by a name that one alone of them writes; and one short one when a question back is
 answered by typing.
