@@ -58,16 +58,19 @@ class FrameGroupsTest {
 
     // The review of 2026-12-23: in a vault with no folders the model picked between two Lauras, and nobody was asked.
     @Test
-    fun `two people at the vault's root are rivals, and a meeting with one of them is not`() {
+    fun `two people at the vault's root are rivals, as two meetings with one are, never a meeting and a person`() {
         val gomez = candidate("Laura Gómez.md")
         val perez = candidate("Laura Pérez.md")
         val meeting = candidate("2026-10-28 Laura Gómez.md")
 
+        val later = candidate("2026-11-04 Laura Gómez.md")
+
         assertEquals(
-            listOf(listOf(gomez, perez), listOf(gomez, perez)),
+            listOf(listOf(gomez, perez), listOf(gomez, perez), listOf(meeting, later)),
             listOf(
                 FrameGroups.rivalsOf(listOf(gomez, perez)),
-                FrameGroups.rivalsOf(listOf(gomez, perez, meeting))
+                FrameGroups.rivalsOf(listOf(gomez, perez, meeting)),
+                FrameGroups.rivalsOf(listOf(gomez, meeting, later))
             )
         )
     }

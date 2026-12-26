@@ -17,7 +17,7 @@ data class ChatTurn(
     val items: List<TurnItem>,
     val scopeName: String?,
     val feedback: AnswerFeedback? = null,
-    // The options it ended asking to choose from, and the request they are for; null when it asked nothing.
+    // The request it worked on and the options it ended asking to choose from; null when nothing was chosen or asked.
     val asked: TurnAsked? = null
 ) {
     /** A question that was only answered: its [answer] text and the [sources] it cites as `[n]`. */

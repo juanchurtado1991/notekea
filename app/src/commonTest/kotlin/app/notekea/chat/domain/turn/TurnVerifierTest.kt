@@ -4,6 +4,7 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.change.ChangeTools
@@ -96,7 +97,7 @@ class TurnVerifierTest {
             listOf(
                 FrameTarget(
                     laura,
-                    listOf("- Email: laura@example.com", "- Lives in Madrid.")
+                    entriesOf("- Email: laura@example.com", "- Lives in Madrid.")
                 )
             ),
             FrameCount.ONE,
@@ -207,7 +208,8 @@ class TurnVerifierTest {
     @Test
     fun `a line changed where an entry is open ends in the question between its entries, however the turn ends`() =
         runTest {
-            val phones = listOf("- Home: 8701-9032", "- Work: 8712-6650")
+            val phones = entriesOf("- Home: 8701-9032", "- Work: 8712-6650")
+            val choices = phones.associate { it.line to Chosen(lauras[0], it) }
             val append = """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}"""
 
             frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
@@ -220,16 +222,18 @@ class TurnVerifierTest {
             // The model's own question between the entries, as it writes them: clicked, it named no line of the note.
             val which =
                 """{"tool":"ask_user","question":"Which phone?","options":["Home: 8701-9032","Work: 8712-6650"]}"""
+            val open = """{"tool":"ask_user","question":"Which phone do you mean?"}"""
             val other = """{"tool":"ask_user","question":"From when?","options":["Today","Next month"]}"""
 
             assertEquals(
-                List(4) { AgentStep.Asked("Which one? (en)", phones) } +
+                List(5) { AgentStep.Asked("Which one? (en)", choices.keys.toList(), choices = choices) } +
                     AgentStep.Asked("From when?", listOf("Today", "Next month")),
                 listOf(
                     ended(append, """{"tool":"propose","summary":"$SUMMARY"}"""),
                     ended(append, "no call", "no call"),
                     ended("no call", "no call"),
                     ended(which),
+                    ended(open),
                     ended(other)
                 )
             )

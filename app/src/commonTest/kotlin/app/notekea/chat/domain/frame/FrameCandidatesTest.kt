@@ -87,6 +87,7 @@ class FrameCandidatesTest {
                 .of("the plumber", listOf(note), mapOf(note to lines.joinToString("\n")))
                 .single()
                 .entries
+                .map { it.line }
         )
     }
 

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.finish.Remembering
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -27,7 +28,7 @@ data class TaskFrame(
         .filter { it.isNotBlank() }
         .joinToString(" ")
 
-    private val entries: List<String> = targets.flatMap { it.entries }.distinct()
+    private val entries: List<FrameEntry> = targets.flatMap { it.entries }.distinct()
 
     private val isOne = count == FrameCount.ONE
 
@@ -41,7 +42,7 @@ data class TaskFrame(
         }.orEmpty()
 
     /** The entries of the one note the person must choose between: "the appointment" in a note of three. */
-    val openEntries: List<String> = entries
+    val openEntries: List<FrameEntry> = entries
         .takeIf {
             isOne &&
                 notes.size == 1 &&
@@ -57,19 +58,29 @@ data class TaskFrame(
     val isGuessed: Boolean = meant != null && targets.all { it.isGuessed }
 
     /** The one entry of [meant] the task means, when it is about one entry and fits that one alone. */
-    val entry: String? = entries.singleOrNull()?.takeIf { meant != null }
+    val entry: FrameEntry? = entries.singleOrNull()?.takeIf { meant != null }
 
     /** The one entry of [note] the task means, null when it means another note or no entry. */
-    fun entryOf(note: RelativePath?): String? = entry?.takeIf { meant == note }
+    fun entryOf(note: RelativePath?): FrameEntry? = entry?.takeIf { meant == note }
+
+    /** [entryOf] when the person or the words settled it: never the model's pick, which it may take back. */
+    fun settledEntryOf(note: RelativePath?): FrameEntry? = entryOf(note)?.takeIf { targets.none { it.isNear } }
 
     /** Whether the task means more than one thing: those it names, or every one a condition picks out. */
     val isSeveral: Boolean = count == FrameCount.SEVERAL || count == FrameCount.EVERY
 
-    /** What the person chooses between when [isOpen]: the notes by their paths, or the entries as written. */
-    val options: List<String> = openNotes
-        .map {
-            labels[it] ?: it.bare()
-        }.ifEmpty { openEntries }
+    /**
+     * What the person chooses between when [isOpen], by how each is offered: the notes by their paths, or the entries
+     * as written, one written in several parts of the note with the headings it is under.
+     */
+    val choices: Map<String, Chosen> = openNotes
+        .associate { (labels[it] ?: it.bare()) to Chosen(it) }
+        .ifEmpty { openEntries.associate { labelOf(it) to Chosen(notes.first(), it) } }
+
+    val options: List<String> = choices.keys.toList()
+
+    /** Whether more fit than the [options]. */
+    val isCut: Boolean = targets.any { it.isCut }
 
     /** The other notes shown for the task, which it does not mean: a change or an answer from one is held back. */
     val others: List<RelativePath> = candidates.filter {
@@ -90,6 +101,11 @@ data class TaskFrame(
             ?.let { Remembering(it, openNotes) }
     }
 
+    private fun labelOf(entry: FrameEntry): String {
+        val isAlone = entry.section.isEmpty() || openEntries.count { it.line == entry.line } == 1
+        return if (isAlone) entry.line else "${entry.line} (${entry.section})"
+    }
+
     /** The frame as the loop's prompt tells it; what is left open is asked by the code, once, never by it. */
     fun described(): String = when {
         isOpen && isAsked -> {
@@ -98,7 +114,7 @@ data class TaskFrame(
         }
 
         meant != null -> {
-            "The task means ${meant.bare()}" + entry?.let { ", its entry \"$it\"" }.orEmpty() +
+            "The task means ${meant.bare()}" + entry?.let { ", its entry \"${it.line}\"" }.orEmpty() +
                 ". Work on it; never ask which note."
         }
 

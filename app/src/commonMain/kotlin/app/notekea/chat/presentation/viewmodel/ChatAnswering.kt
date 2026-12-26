@@ -92,7 +92,7 @@ internal class ChatAnswering(
 
         val asked = searchedOf(entry.question, earlier)
             ?: savedOf(entry.question, earlier)
-            ?: router.requestOf(task, going?.task)
+            ?: router.requestOf(task, going?.taskLeft)
 
         val follows = earlier?.id.takeIf { asked != task }
         host.update(entry.id) { it.copy(task = asked, follows = follows) }

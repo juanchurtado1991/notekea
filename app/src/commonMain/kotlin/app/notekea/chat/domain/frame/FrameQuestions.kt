@@ -10,7 +10,7 @@ import app.notekea.core.memory.domain.MemoryLine
 
 /**
  * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
- * it is about; which several; whether a note meets what it says.
+ * it is about, and which line of it; which several; whether a note meets what it says.
  */
 internal class FrameQuestions(
     private val llmEngine: LlmEngine,
@@ -55,6 +55,29 @@ internal class FrameQuestions(
         today = today,
         shown = FrameShown(candidates, listOf(FramePrompts.NOT_SAID))
     )?.let { (shown, fields) -> shown.noteOf(fields) }
+
+    /** The one of [entries], of the note [name], [task] is about; null when it is none of them, or any. */
+    suspend fun entryOf(
+        task: String,
+        name: String,
+        entries: List<FrameEntry>,
+        memory: List<MemoryLine>,
+        today: String?
+    ): FrameEntry? {
+        val ids = entries.indices.map { "$ENTRY_ID${it + 1}" }
+
+        val shown = ids.zip(entries) { id, entry ->
+            "$id ${entry.line}" + entry.section.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()
+        }
+
+        val fields = asked(
+            FramePrompts.ENTRY,
+            "${remembered(memory)}Note: $name\n${shown.joinToString("\n")}\n\n${dated(today)}Request: $task",
+            FrameShown.pickSchemaOf((ids + FramePrompts.NOT_SAID).map { "\"$it\"" })
+        )
+
+        return entries.getOrNull(ids.indexOf(fields?.get(FrameShown.PICK).orEmpty()))
+    }
 
     /** Whether the note [name], of [text], meets what [task] says; null when the reply cannot be read. */
     suspend fun meetsOf(
@@ -143,6 +166,7 @@ internal class FrameQuestions(
         const val THING = "thing"
         const val WHICH = "which"
         const val MEETS = "meets"
+        const val ENTRY_ID = "E"
 
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000

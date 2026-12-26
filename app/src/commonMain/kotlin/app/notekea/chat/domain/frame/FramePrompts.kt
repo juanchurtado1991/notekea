@@ -37,6 +37,10 @@ are not shown the notes: judge by the request's words. Reply with JSON:
         """A request made to a notes app is about one thing in the person's notes. Reply with JSON, pick: the note
 below (N1, N2…) it is about, or "$NOT_SAID" when none of them is."""
 
+    const val ENTRY =
+        """A request made to a notes app is about one line of a note. Reply with JSON, pick: the line below (E1, E2…)
+it is about, or "$NOT_SAID" when it is about none of them, or could be about more than one."""
+
     const val MEETS =
         """A request made to a notes app changes every note that meets what it says: the clients who owe, the
 recipes with no meat; or it asks about every such note, the meetings of October. You are shown one note, its name

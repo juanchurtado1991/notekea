@@ -21,9 +21,11 @@ import app.notekea.chat.domain.tools.change.UnaskedDue
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.AnswerCited
 import app.notekea.core.notes.domain.ChartFile
@@ -42,10 +44,11 @@ internal class TurnEnd(
     private val replyLines: ReplyLines? = null
 ) {
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
-    suspend fun askedOf(frame: TaskFrame, task: String, language: String?): AgentStep.Asked = AgentStep.Asked(
-        replyLines?.whichOne(ReplyLanguage.named(language)).orEmpty(),
+    suspend fun askedOf(frame: TaskFrame, task: TurnTask, language: String?): AgentStep.Asked = AgentStep.Asked(
+        replyLines?.whichOne(ReplyLanguage.named(language), frame.isCut).orEmpty(),
         frame.options,
-        frame.rememberingOf(task)
+        frame.rememberingOf(task.own),
+        frame.choices
     )
 
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
@@ -55,8 +58,9 @@ internal class TurnEnd(
         state: TurnState,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
-        val which = whichOf(state)
-        if (which != null && !asksOther(call, tool, state)) return which
+        val isAsking = tool.name == AskUserTool.NAME
+        val which = whichOf(state, isAsking).takeUnless { isAsking && asksOther(call, state) }
+        if (which != null) return which
 
         val isEmpty = state.turn.work.changes
             .isEmpty()
@@ -66,11 +70,18 @@ internal class TurnEnd(
 
         return when (tool.name) {
             AskUserTool.NAME -> {
+                val offered = AskUserTool.optionsOf(call).map { optionOf(it, state) }
+
+                val notes = state.frame
+                    ?.labels
+                    .orEmpty()
+                    .entries
+                    .associate { (note, label) -> label to Chosen(note) }
+
                 AgentStep.Asked(
                     call.text(AskUserTool.QUESTION),
-                    AskUserTool
-                        .optionsOf(call = call)
-                        .map { optionOf(it, state) }
+                    offered,
+                    choices = notes.filterKeys { it in offered }
                 )
             }
 
@@ -117,21 +128,27 @@ internal class TurnEnd(
         whichOf(state) ?: reviewed("", state, report)
     }
 
-    // Whether [call] asks the person something else than which entry: "at what time?".
-    private fun asksOther(call: ToolCall, tool: ChatTool, state: TurnState): Boolean {
+    // Whether [call] offers the person to choose something else than which note or entry: "today or next month?". With
+    // nothing to choose from it may well ask which, and that is the code's to ask, with what there is.
+    private fun asksOther(call: ToolCall, state: TurnState): Boolean {
         val entries = state.frame
             ?.openEntries
             .orEmpty()
+            .map { it.line }
 
-        val options = if (tool.name == AskUserTool.NAME) AskUserTool.optionsOf(call) else return false
-        return options.all { LineMatch.of(entries, it) == LineMatch.None }
+        val notes = state.frame?.openNotes.orEmpty()
+        val options = AskUserTool.optionsOf(call)
+
+        return options.isNotEmpty() &&
+            options.all { LineMatch.of(entries, it) == LineMatch.None && state.turn.noteNamed(it) !in notes }
     }
 
-    // The question between the entries the end of the turn cannot settle; null when it needs none.
-    private suspend fun whichOf(state: TurnState): AgentStep? = state
+    // The question between what is open that the end of the turn cannot settle, or that the model [isAsking] about;
+    // null when it needs none.
+    private suspend fun whichOf(state: TurnState, isAsking: Boolean = false): AgentStep? = state
         .frame
-        ?.takeIf { !it.isAsked && UnsettledEnd.isOf(state) }
-        ?.let { askedOf(it, state.task.text, state.context.language) }
+        ?.takeIf { !it.isAsked && (UnsettledEnd.isOf(state) || (isAsking && it.isOpen)) }
+        ?.let { askedOf(it, state.task, state.context.language) }
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
     suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(

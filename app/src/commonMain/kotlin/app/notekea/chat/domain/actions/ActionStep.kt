@@ -32,7 +32,9 @@ data class ActionStep(
     // The figures a note written again no longer holds, shown on the card.
     val dropped: List<String> = emptyList(),
     // Whether [content] is the person's own text, dictated or pasted, and none of the model's.
-    val isGiven: Boolean = false
+    val isGiven: Boolean = false,
+    // The headings its [line] or task is under, when the note writes it under others too.
+    val section: String? = null
 ) {
     /**
      * The folder the note a new note's step writes goes to: the one asked for, else, written from notes, beside them

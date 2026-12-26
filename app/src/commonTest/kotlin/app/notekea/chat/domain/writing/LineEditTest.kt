@@ -156,6 +156,20 @@ class LineEditTest {
     }
 
     @Test
+    fun `the same line under two headings is changed and taken out under the one chosen`() {
+        val text = "# A\n- Milk\n## B\n- Milk"
+
+        assertEquals(
+            listOf("# A\n- Milk\n## B\n- Oat milk", "# A\n- Milk\n## B", "# A\n## B\n- Milk"),
+            listOf(
+                LineEdit.changed(text, "- Milk", "Oat milk", "A › B"),
+                LineEdit.removed(text, "- Milk", "A › B"),
+                LineEdit.removed(text, "- Milk", "A")
+            )
+        )
+    }
+
+    @Test
     fun `a line written since with other marks is taken out, never one of two nor one ticked since`() {
         val texts = listOf("# A\n- Milk\n- Milk chocolate", "- Milk\n\n* Milk", "- [x] Milk")
 

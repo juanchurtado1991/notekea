@@ -1,8 +1,6 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.writing.LineEdit
 
 /**
  * What a turn works on: the message [said] with the [file] sent, the answer [kept] or the [pages] ticked under it, what
@@ -42,6 +40,23 @@ data class TurnTask(
             }
         }
 
+    /**
+     * What the person wrote, whole: never what the app asked, nor an option they took, which is what it stands for
+     * ([TaskPart.Answered.chosen]).
+     */
+    val own: String
+        get() = after
+            .mapNotNull { part ->
+                when (part) {
+                    is TaskPart.GoesOn -> part.message
+                    is TaskPart.Answered -> part.answer.takeIf { part.chosen == null }
+                }
+            }.fold(openedWith(KEPT)) { all, said -> "$all\n$said" }
+
+    /** What the person chose when asked back, the newest first. */
+    val choices: List<TaskPart.Answered>
+        get() = after.filterIsInstance<TaskPart.Answered>().filter { it.chosen != null }.asReversed()
+
     /** Each message apart, with the answers to what was asked back of it: the oldest first. */
     val messages: List<TurnTask>
         get() = after.fold(listOf(copy(after = emptyList()))) { all, part ->
@@ -63,7 +78,14 @@ data class TurnTask(
     /** What the person typed in place of clicking one of the options last asked back; null when they did not. */
     val typedReply: TaskPart.Answered?
         get() = (after.lastOrNull() as? TaskPart.Answered)
-            ?.takeIf { it.options.isNotEmpty() && it.answer !in it.options }
+            ?.takeIf { it.isTyped }
+
+    /** What the person wrote in place of taking an option, which says the thing asked about as much as the request. */
+    val typedReplies: List<String>
+        get() = after
+            .filterIsInstance<TaskPart.Answered>()
+            .filter { it.isTyped }
+            .map { it.answer }
 
     /** The task until the chat first asked back, and what followed: its questions and the person's answers. */
     val unanswered: TurnTask get() = copy(after = after.take(answeredAt))
@@ -71,18 +93,22 @@ data class TurnTask(
 
     fun goingOn(message: String): TurnTask = with(TaskPart.GoesOn(message))
 
-    fun answered(question: String, answer: String, options: List<String> = emptyList()): TurnTask =
-        with(TaskPart.Answered(question, answer, options))
+    fun answered(
+        question: String,
+        answer: String,
+        options: List<String> = emptyList(),
+        chosen: Chosen? = null
+    ): TurnTask = with(TaskPart.Answered(question, answer, options, chosen))
 
     /** Whether the person was asked to choose between [options], in any order, and has said something to it. */
     fun wasAsked(options: List<String>): Boolean = newest.after.any { part ->
         part is TaskPart.Answered && part.options.toSet() == options.toSet()
     }
 
-    /** The task with each line that answered it as the changes [done] since left it: it goes on being the choice. */
+    /** The task with what the person chose as the changes [done] since left it: it goes on being the choice. */
     fun changedBy(done: List<ActionStep>): TurnTask = copy(
         after = after.map { part ->
-            if (part is TaskPart.Answered) part.copy(answer = done.fold(part.answer, ::lineAfter)) else part
+            if (part is TaskPart.Answered) part.copy(chosen = part.chosen?.after(done)) else part
         }
     )
 
@@ -91,11 +117,6 @@ data class TurnTask(
 
     private val answeredAt: Int
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
-
-    private fun lineAfter(line: String, step: ActionStep): String {
-        val isChanged = step.kind == ActionKind.CHANGE_LINE && step.line?.trim() == line
-        return if (isChanged) LineEdit.written(line, step.text.orEmpty()).trim() else line
-    }
 
     private fun with(part: TaskPart): TurnTask = copy(after = after + part)
 

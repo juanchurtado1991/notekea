@@ -23,7 +23,7 @@ class TaskFramerNamesTest {
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>
-    ): TaskFrame? = framer.framed(engine, task, candidates, replies)
+    ): TaskFrame? = framer.framed(engine, TurnTask(task), candidates, replies)
 
     // The code review of 2026-12-01: a name of three letters the task writes made no set of the notes it names, and
     // the one Tom picked was settled of two.

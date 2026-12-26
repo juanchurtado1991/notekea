@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
@@ -42,7 +43,7 @@ class ChangeLineToolTest {
         frame = entry?.let {
             TaskFrame(
                 listOf(
-                    FrameTarget(day, listOf(it))
+                    FrameTarget(day, entriesOf(it))
                 ),
                 FrameCount.ONE,
                 listOf(day)

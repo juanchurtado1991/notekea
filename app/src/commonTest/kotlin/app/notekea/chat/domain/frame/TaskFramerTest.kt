@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
@@ -31,7 +32,19 @@ class TaskFramerTest {
         replies: Map<String, String>,
         isChange: Boolean = true,
         today: String? = null
+    ): TaskFrame? = frameOf(TurnTask(task), candidates, replies, isChange, today)
+
+    private suspend fun frameOf(
+        task: TurnTask,
+        candidates: List<FrameCandidates.Candidate>,
+        replies: Map<String, String>,
+        isChange: Boolean = true,
+        today: String? = null
     ): TaskFrame? = framer.framed(engine, task, candidates, replies, isChange, today)
+
+    // [note], or one [entry] of it, chosen when the chat asked back which one [this] means.
+    private fun TurnTask.chose(note: FrameCandidates.Candidate, entry: FrameEntry? = null): TurnTask =
+        answered("Which one?", entry?.line ?: note.path.bare(), chosen = Chosen(note.path, entry))
 
     private val one = """{"count":"one","words":"the budget","thing":"note"}"""
     private val appointment = """{"count":"one","words":"the appointment","thing":"item"}"""
@@ -86,10 +99,10 @@ class TaskFramerTest {
     @Test
     fun `the option the person chose is the note meant, whatever its name, and an older message's is not`() = runTest {
         val plans = listOf(candidate("Plans/Plan A.md"), candidate("Plans/Plan B.md"))
-        val asked = TurnTask("tag my plan as ready").answered("Which one?", "Plans/Plan B")
+        val asked = TurnTask("tag my plan as ready").chose(plans[1])
 
         suspend fun framed(task: TurnTask, which: String = "") = frameOf(
-            task.text,
+            task,
             plans,
             mapOf(FramePrompts.COUNT to """{"count":"one","words":"my plan","which":"$which","thing":"note"}""")
         )
@@ -107,10 +120,10 @@ class TaskFramerTest {
     @Test
     fun `a message that goes on names its note itself, whatever the one before it named`() = runTest {
         val home = home.copy(isTalkedAbout = true)
-        val asked = TurnTask("what is the total of the budget?").answered("Which one?", "Home/Budget")
+        val asked = TurnTask("what is the total of the budget?").chose(home)
 
         suspend fun framed(message: String, words: String, which: String) = frameOf(
-            asked.goingOn(message).text,
+            asked.goingOn(message),
             listOf(home, work),
             mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","which":"$which","thing":"note"}"""),
             false
@@ -182,13 +195,14 @@ class TaskFramerTest {
     }
 
     @Test
-    fun `the entries of an item the thing's words name are settled or open with no question to the model`() = runTest {
+    fun `the entries of an item the thing's words name are the person's to choose, or one the model picks`() = runTest {
         suspend fun named(thing: String) = frameOf(
             "move $thing to 11:00",
             listOf(dentist),
             mapOf(
                 FramePrompts.COUNT to """{"count":"one","words":"$thing","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"N1"}"""
+                FramePrompts.PICK to """{"pick":"N1"}""",
+                FramePrompts.ENTRY to """{"pick":"E2"}"""
             )
         )
 
@@ -202,7 +216,7 @@ class TaskFramerTest {
         )
 
         assertEquals(
-            setOf(FramePrompts.COUNT, FramePrompts.PICK),
+            setOf(FramePrompts.COUNT, FramePrompts.PICK, FramePrompts.ENTRY),
             engine.generated.map { it.first().text }.toSet()
         )
     }
@@ -210,7 +224,7 @@ class TaskFramerTest {
     @Test
     fun `the entry the person chose is meant, whatever the thing is said to be`() = runTest {
         val frame = frameOf(
-            TurnTask("move the dentist appointment to 11:00").answered("Which one?", dentist.entries[1]).text,
+            TurnTask("move the dentist appointment to 11:00").chose(dentist, dentist.entries[1]),
             listOf(dentist),
             mapOf(FramePrompts.COUNT to """{"count":"one","words":"the dentist appointment","thing":"note"}""")
         )
@@ -223,10 +237,10 @@ class TaskFramerTest {
     fun `the entry chosen keeps its note, and is the one a message going on with it means`() = runTest {
         val entries = listOf("- Laptop for work 1200", "- Laptop bag 40")
         val budget = candidate("Home/Budget.md", entries)
-        val asked = TurnTask("change the laptop in the home budget").answered("Which one?", entries[0])
+        val asked = TurnTask("change the laptop in the home budget").chose(budget, budget.entries[0])
 
         suspend fun framed(task: TurnTask, which: String = "") = frameOf(
-            task.text,
+            task,
             listOf(budget, work),
             mapOf(
                 FramePrompts.COUNT to
@@ -237,7 +251,7 @@ class TaskFramerTest {
         val later = asked.goingOn("better 1100")
 
         assertEquals(
-            listOf(entries[0], entries[0], entries),
+            listOf(budget.entries[0], budget.entries[0], budget.entries),
             listOf(framed(asked)?.entry, framed(later)?.entry, framed(later, "budget")?.openEntries)
         )
     }
@@ -245,12 +259,12 @@ class TaskFramerTest {
     @Test
     fun `a choice for an earlier message is not asked again, nor taken for another thing the newest says`() = runTest {
         val plans = listOf(candidate("Plans/Plan A.md"), candidate("Plans/Plan B.md"))
-        val planned = TurnTask("what is in my plan?").answered("Which one?", "Plans/Plan B")
-        val moved = TurnTask("move the appointment to 11:00").answered("Which one?", dentist.entries[1])
+        val planned = TurnTask("what is in my plan?").chose(plans[1])
+        val moved = TurnTask("move the appointment to 11:00").chose(dentist, dentist.entries[1])
 
         suspend fun framed(task: TurnTask, words: String, thing: String, notes: List<FrameCandidates.Candidate>) =
             frameOf(
-                task.text,
+                task,
                 notes,
                 mapOf(
                     FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"$thing"}""",
@@ -420,7 +434,7 @@ class TaskFramerTest {
         val before = engine.generated.size
 
         val nothing = framer.frameOf(
-            "hello",
+            TurnTask("hello"),
             emptyList(),
             emptyList()
         )
@@ -436,7 +450,8 @@ class TaskFramerTest {
     @Test
     fun `a picked note is a guess through its entries, a named one is not`() = runTest {
         val replies = mapOf(
-            FramePrompts.PICK to """{"pick":"N1"}"""
+            FramePrompts.PICK to """{"pick":"N1"}""",
+            FramePrompts.ENTRY to """{"pick":"E2"}"""
         )
 
         val picked = frameOf(

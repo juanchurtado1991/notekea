@@ -716,6 +716,7 @@
     <string name="chat_not_found">No encontré esto en tus notas.</string>
     <string name="chat_person_withheld">No busco a personas particulares en internet.</string>
     <string name="chat_which_one">¿A cuál te refieres?</string>
+    <string name="chat_which_one_cut">¿A cuál te refieres? Hay más que encajan: si no está aquí, escribe su nombre.</string>
     <string name="chat_placeholder">Pregunta sobre tus notas…</string>
     <string name="chat_work_graph">Grafo</string>
     <string name="chat_work_query">Consulta</string>

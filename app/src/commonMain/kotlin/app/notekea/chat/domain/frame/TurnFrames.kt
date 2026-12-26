@@ -2,6 +2,7 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.NoteEntry
@@ -9,8 +10,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The frame of a turn: the notes the task may be about, found by the code, and which of them it means
- * ([TaskFramer]). The notes the memory names for the task's words and those [near] it (the open note, the last
- * answer's) come first, then those the search finds for the task.
+ * ([TaskFramer]). The notes the person chose, those the memory names for the task's words and those [near] it (the
+ * open note, the last answer's) come first, then those the search finds for the task.
  */
 class TurnFrames(
     private val framer: TaskFramer,
@@ -18,7 +19,7 @@ class TurnFrames(
     private val vaultGuide: VaultGuide
 ) : FrameSource {
     override suspend fun of(
-        task: String,
+        task: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
@@ -36,7 +37,7 @@ class TurnFrames(
 
     /** What the frame of [task] is built from: the notes the search finds, the memory's and those [near] it. */
     suspend fun inputsOf(
-        task: String,
+        task: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
@@ -46,13 +47,14 @@ class TurnFrames(
         isScoped: Boolean = false
     ): FrameInputs {
         val found = passageSearch
-            .excerpts(vaultPath, notes, task, isScoped)
+            .excerpts(vaultPath, notes, task.own, isScoped)
             .valueOrNull()
             .orEmpty()
             .map { it.note }
             .distinct()
 
-        val first = rememberedOf(task = task, notes = notes, memory = memory) + near
+        val chosen = task.choices.mapNotNull { it.chosen?.note }
+        val first = chosen + rememberedOf(task = task.own, notes = notes, memory = memory) + near
 
         return FrameInputs(
             task,

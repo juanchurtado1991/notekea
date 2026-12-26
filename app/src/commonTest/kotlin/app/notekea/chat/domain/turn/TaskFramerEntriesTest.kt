@@ -2,6 +2,7 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.frame.FrameCandidates
+import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
@@ -23,7 +24,7 @@ class TaskFramerEntriesTest {
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>
-    ): TaskFrame? = framer.framed(engine, task, candidates, replies)
+    ): TaskFrame? = framer.framed(engine, TurnTask(task), candidates, replies)
 
     // The 12B's blind pool, seed 10, 2026-11-29: "pasa la cita al miércoles que viene" was settled on the one cita
     // the model marked, of three, though the task writes no word of it beyond the note's name.
@@ -64,7 +65,8 @@ class TaskFramerEntriesTest {
             listOf(appointments),
             mapOf(
                 FramePrompts.COUNT to """{"count":"one","words":"the GP appointment","which":"","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"N1"}"""
+                FramePrompts.PICK to """{"pick":"N1"}""",
+                FramePrompts.ENTRY to """{"pick":"E1"}"""
             )
         )
 
@@ -111,13 +113,14 @@ class TaskFramerEntriesTest {
             )
         )
 
-        suspend fun open(thing: String): List<String>? {
+        suspend fun open(thing: String): List<FrameEntry>? {
             val frame = frameOf(
                 "move $thing to 16:00",
                 listOf(calls),
                 mapOf(
                     FramePrompts.COUNT to """{"count":"one","words":"$thing","which":"","thing":"item"}""",
-                    FramePrompts.PICK to """{"pick":"N1"}"""
+                    FramePrompts.PICK to """{"pick":"N1"}""",
+                    FramePrompts.ENTRY to """{"pick":"E1"}"""
                 )
             )
 

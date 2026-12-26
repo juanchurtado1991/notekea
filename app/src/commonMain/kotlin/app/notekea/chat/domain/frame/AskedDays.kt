@@ -13,6 +13,13 @@ internal class AskedDays(said: String, today: String?) {
     // A month alone is any year's: "the december session" of a log that spans two.
     private val months = if (spans.isEmpty()) DatePhrases.monthsOf(said) else emptySet()
 
+    private val isTold = spans.isNotEmpty() || months.isNotEmpty()
+
+    /** Whether every one of [texts] writes a date and none the one the thing is told by: it is none of them. */
+    fun isOfNone(texts: List<String>): Boolean = isTold && texts.all { text ->
+        CalendarDate.ISO_DAY_ALONE.containsMatchIn(text) && !isWrittenIn(text)
+    }
+
     /** Whether [text] writes a date of the day, the month or the period the thing is told by. */
     fun isWrittenIn(text: String): Boolean = CalendarDate.ISO_DAY_ALONE
         .findAll(input = text)
