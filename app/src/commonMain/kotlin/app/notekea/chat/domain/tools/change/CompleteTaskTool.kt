@@ -28,16 +28,14 @@ class CompleteTaskTool(
         val body = noteTextCache.bodyOf(context.vaultPath, entry).orEmpty()
         val planned = PlannedLines.of(body, path, context)
 
-        // A line that is no open task is not the one to tick, unless the call says it.
-        val meant = planned.meantIn(path, listOf(said), context.frame)?.takeIf {
-            LineEdit.isOpen(it.line) || LinePlace.isSame(it.line, said)
-        }
-
-        val other = meant?.let { planned.otherSaid(name, path, listOf(said), context.frame) }
+        val place = planned.labelled(said)
+        val task = place?.let { LineEdit.textOf(it.line) } ?: said
+        val other = planned.otherSaid(name, listOf(task))
         if (other != null) return other
 
-        val wanted = meant?.let { LineEdit.textOf(it.line) } ?: said
-        val open = LineEdit.openIn(LinePlace.under(planned.lines, wanted, meant?.section), wanted)
+        val meant = planned.meantBy(listOf(task), place)
+        val wanted = meant?.let { LineEdit.textOf(it.line) } ?: task
+        val open = LineEdit.openIn(planned.lines, wanted, meant?.section)
         val first = open.firstOrNull()
 
         // Never another task that reads as the one meant, under other headings.
@@ -45,13 +43,12 @@ class CompleteTaskTool(
 
         // None or several that differ are told by the change itself, with the tasks there are.
         if (first == null || open.any { !LinePlace.isSame(it.value, first.value) }) return change.run(call, context)
-
-        if (open.size > 1 && context.frame?.isSeveral != true) return planned.untold(name, open)
+        if (open.size > 1 && context.frame?.isEvery != true) return planned.untold(name, open)
 
         return change.run(
             call.copy(arguments = call.arguments + (ActionField.TEXT.written to LineEdit.textOf(first.value))),
             context,
-            section = planned.sectionOf(first)
+            StepPlace(planned.sectionOf(first))
         )
     }
 }

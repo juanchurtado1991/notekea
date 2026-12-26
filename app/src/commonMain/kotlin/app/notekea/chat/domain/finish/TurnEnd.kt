@@ -28,6 +28,7 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.AnswerCited
+import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -81,7 +82,7 @@ internal class TurnEnd(
                 AgentStep.Asked(
                     call.text(AskUserTool.QUESTION),
                     offered,
-                    choices = notes.filterKeys { it in offered }
+                    choices = notes.filterKeys { it in offered } + linesOf(offered, state)
                 )
             }
 
@@ -157,6 +158,16 @@ internal class TurnEnd(
         summary,
         state.memory.map { it.text }
     )
+
+    // Those of [options] that are lines the model was told to ask about, with what each stands for.
+    private fun linesOf(options: List<String>, state: TurnState): Map<String, Chosen> {
+        val lines = state.turn.work.offered.entries
+
+        return options
+            .associateWith { option -> lines.firstOrNull { LinePlace.isSame(it.key, option) }?.value }
+            .mapNotNull { (option, chosen) -> chosen?.let { option to it } }
+            .toMap()
+    }
 
     // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
     // Personal/Mantenimiento tells no one it is the van's.

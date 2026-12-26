@@ -4,6 +4,7 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FrameInputs
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.FrameSource
@@ -11,6 +12,8 @@ import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.change.ChangeLineTool
+import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
@@ -157,6 +160,42 @@ class FrameTurnTest {
         assertEquals(
             listOf(listOf("Plans/Plan A", "Plans/Plan B"), true, true),
             listOf(asked.options, answered is AgentStep.Finished, "The task means Plans/Plan B." in system)
+        )
+    }
+
+    // What the model asks between places of one line is kept with its place, though the frame was not of that line.
+    @Test
+    fun `the places of a repeated line are asked with what each stands for`() = runTest {
+        store.texts[home] = "# Montag\nLaune: gut\n\n# Freitag\nLaune: gut"
+        val calls = ArrayDeque(listOf(CHANGE, ASK_PLACE, ASK_PLACE))
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+            val isStep = asked.startsWith(LOOP_PROMPT)
+            if (isStep) calls.removeFirstOrNull() ?: ASK_PLACE else RouteReply.of("organize")
+        }
+
+        val tools = listOf(ChangeLineTool(cache), AskUserTool(), ProposeTool())
+        val frame = frameOf(FrameCount.ONE, listOf(home))
+
+        val end = loopTurn(
+            engine,
+            cache,
+            Toolsets(mapOf(WorkKind.ORGANIZE to tools)),
+            FrameSource { _, _, _, _, _, _, _, _ -> frame }
+        )(
+            TurnTask("ändere die Laune im Budget zu schlecht"),
+            VAULT,
+            listOf(entry(home.value), entry(work.value)),
+            ActionContext("2026-11-17", notes = listOf("Home/Budget", "Work/Budget")),
+            null
+        ).toList().last()
+
+        assertEquals(
+            listOf("Montag", "Freitag").associate { day ->
+                "Laune: gut ($day)" to Chosen(home, FrameEntry("Laune: gut", day))
+            },
+            (end as? AgentStep.Asked)?.choices
         )
     }
 
@@ -320,6 +359,10 @@ class FrameTurnTest {
     }
 
     private companion object {
+        const val CHANGE =
+            """{"tool":"change_line","note":"Home/Budget","line":"Laune: gut","text":"Laune: schlecht"}"""
+        const val ASK_PLACE = """{"tool":"ask_user","question":"Welche?","options":""" +
+            """["Laune: gut (Montag)","Laune: gut (Freitag)"]}"""
         const val ANSWER = """{"tool":"answer","text":"The total is 900."}"""
         const val ASK = """{"tool":"ask_user","question":"Which budget?","options":["Home/Budget","Work/Budget"]}"""
     }

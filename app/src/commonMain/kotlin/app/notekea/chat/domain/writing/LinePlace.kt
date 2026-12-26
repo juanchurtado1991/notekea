@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.NoteEntries
+import app.notekea.core.domain.markdown.LineMarks
 
 /** Where a line of a note is, as the note may write the same one in several parts: under the headings it is said by. */
 internal object LinePlace {
@@ -25,16 +26,25 @@ internal object LinePlace {
 
     /** [entry] as a change of [kind] of a [line], or a task's [text], under [section] leaves it; null if taken out. */
     fun after(entry: FrameEntry, kind: ActionKind, line: String?, text: String?, section: String?): FrameEntry? {
+        val isChange = kind == ActionKind.CHANGE_LINE
+        val new = LineEdit.written(line.orEmpty(), text.orEmpty()).trim()
+
+        // A heading it is under may be the line written otherwise: the entry goes on, under the new one.
+        val title = LineMarks.of(line.orEmpty().trim()).takeIf { it.isSectionHeading }?.headingTitle
+        val isUnder = isChange && title != null && (section == null || entry.section.startsWith(section))
+        val newTitle = LineMarks.of(new).headingTitle
+        val now = if (isUnder) entry.copy(section = NoteEntries.renamed(entry.section, title, newTitle)) else entry
+
         val isHere = section == null || section == entry.section
         val isTask = kind == ActionKind.COMPLETE_TASK
         val isIt = if (isTask) text?.trim() == LineEdit.textOf(entry.line) else line?.trim() == entry.line
 
         return when {
-            !isHere || !isIt -> entry
-            isTask -> entry.copy(LineEdit.ticked(entry.line))
-            kind == ActionKind.CHANGE_LINE -> entry.copy(LineEdit.written(entry.line, text.orEmpty()).trim())
+            !isHere || !isIt -> now
+            isTask -> now.copy(LineEdit.ticked(entry.line))
+            isChange -> now.copy(new)
             kind == ActionKind.REMOVE_LINE -> null
-            else -> entry
+            else -> now
         }
     }
 

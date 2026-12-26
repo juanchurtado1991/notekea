@@ -41,7 +41,15 @@ internal object NoteEntries {
         }.drop(1)
         .map { above -> above.joinToString(UNDER) { it.second } }
 
-    private fun fencedIn(lines: List<String>): List<Boolean> {
+    /** The headings [section] once the one called [old] is called [new]; none in its place when [new] is empty. */
+    fun renamed(section: String, old: String, new: String): String = section
+        .split(UNDER)
+        .map { if (it == old) new else it }
+        .filter { it.isNotEmpty() }
+        .joinToString(UNDER)
+
+    /** Whether each of [lines] is of a fenced block of code. */
+    fun fencedIn(lines: List<String>): List<Boolean> {
         val fences = FenceTracker()
         return lines.map { fences.read(it) }
     }

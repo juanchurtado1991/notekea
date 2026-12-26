@@ -49,20 +49,12 @@ class ChangeTool(
         }.filter { it.isNotEmpty() }
         .joinToString(", ")
 
-    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = run(call, context, corrects = null)
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = run(call, context, place = null)
 
-    /**
-     * As [run], in the place of [corrects], the proposal's change the caller knows this one puts right, and of the line
-     * under [section], when the note writes it under others too.
-     */
-    suspend fun run(
-        call: ToolCall,
-        context: ToolContext,
-        corrects: PlannedStep? = null,
-        section: String? = null
-    ): ToolResult {
+    /** As [run], of the line at [place]; with none, the change it corrects is found by what it says. */
+    internal suspend fun run(call: ToolCall, context: ToolContext, place: StepPlace?): ToolResult {
         val titled = NewNoteTitle.placed(
-            calledOf(call, context, section),
+            calledOf(call, context, place?.section),
             context.notes
         )
 
@@ -85,7 +77,7 @@ class ChangeTool(
         )
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
-        val earlier = corrects ?: ChangeChecks.corrected(written, context.work.changes)
+        val earlier = if (place == null) ChangeChecks.corrected(written, context.work.changes) else place.corrects
         val step = placedOf(written, earlier)
 
         // A chart drawn again in the turn replaces its first drawing, one chart kept, as any change put right
