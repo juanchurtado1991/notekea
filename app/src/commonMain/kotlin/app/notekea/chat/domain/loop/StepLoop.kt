@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.ShowTool
+import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.HandTool
 import app.notekea.chat.domain.turn.AgentStep
@@ -180,12 +181,13 @@ internal class StepLoop(
         val fitted = StepRecall.shownOf(state)
 
         val tools = OfferedTools.of(state, isEnding)
+        val system = if (tools[WebSearchTool.NAME] != null) state.searching else state.system
 
         val json = try {
             ReplyText.of(
                 llmEngine,
                 LoopPrompt.messages(
-                    state.system,
+                    system,
                     state.shown,
                     state.context,
                     fitted.entries,

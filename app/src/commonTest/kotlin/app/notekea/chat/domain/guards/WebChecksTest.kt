@@ -7,6 +7,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.model.WordsReader
+import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.CountryPrompt
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
@@ -271,6 +272,52 @@ class WebChecksTest {
         assertEquals(
             listOf(true, true),
             listOf("is never looked up" in told.first(), "the person's own note" in told.last())
+        )
+    }
+
+    // A query leaves the computer: only the prompt asked the model to keep the rest of the memory out of it.
+    @Test
+    fun `a step that may search the web is not given what the memory says of anything else`() = runTest {
+        store.texts[VaultGuide.MEMORY] =
+            """
+            ## About me
+            - I live in Lisbon
+            - Allergic to nuts
+
+            ## How I like answers
+            - Answer in Portuguese
+
+            ## People and names
+            - "the pool" is [[Pool 2026]]
+            - "the garden budget" is [[Garden 2026]]
+            """.trimIndent()
+
+        script(
+            """{"tool":"web_search","query":"chlorine for a pool"}""",
+            "fao.org",
+            """{"tool":"answer","text":"$DONE"}"""
+        )
+
+        run("search the web for the chlorine the pool needs", listOf(VaultGuide.MEMORY.value))
+
+        val (searching, others) = engine
+            .generated
+            .zip(engine.options)
+            .filter { (messages, _) -> messages.isLoopCall() }
+            .map { (messages, options) -> messages.first().text to options.jsonSchema.orEmpty() }
+            .partition { (_, schema) -> "\"${WebSearchTool.NAME}\"" in schema }
+
+        val known = listOf("I live in Lisbon", "Answer in Portuguese", "\"the pool\" is")
+        val unrelated = listOf("Allergic to nuts", "\"the garden budget\" is")
+
+        assertEquals(
+            listOf(true, true, true, true),
+            listOf(
+                searching.isNotEmpty(),
+                searching.all { (system, _) -> known.all { it in system } },
+                searching.all { (system, _) -> unrelated.none { it in system } },
+                others.all { (system, _) -> (known + unrelated).all { it in system } }
+            )
         )
     }
 
