@@ -4,6 +4,7 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
