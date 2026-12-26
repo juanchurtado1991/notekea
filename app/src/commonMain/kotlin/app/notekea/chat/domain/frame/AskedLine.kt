@@ -8,7 +8,7 @@ import app.notekea.chat.domain.writing.LinePlace
  * them writes every word of the request it writes, nor a word of the thing it does not: "Lena's" is one payment, and
  * "the payment" is any. The day, the names and the codes of the thing say which one, and its other words only what
  * kind: a line that writes more of the first is told from one that writes the others alone. One of those [chosen] by
- * the person is in no doubt, nor is any other for the thing they are.
+ * the person is in no doubt, nor is any other for the thing they are. It is all told by what the request [said].
  */
 class AskedLine internal constructor(
     val lines: List<FrameEntry>,
@@ -17,7 +17,8 @@ class AskedLine internal constructor(
     private val names: Set<String> = emptySet(),
     private val needed: Set<String> = emptySet(),
     private val days: AskedDays? = null,
-    private val chosen: Set<FrameEntry> = emptySet()
+    internal val chosen: Set<FrameEntry> = emptySet(),
+    internal val said: SaidWords? = null
 ) {
     /** The other lines [line] is not told from, when those [beside] it, one of which may be the thing, change too. */
     fun rivalsOf(line: FrameEntry, beside: List<FrameEntry> = emptyList()): List<FrameEntry> {
@@ -92,7 +93,7 @@ class AskedLine internal constructor(
 
     /** The same request, of those lines alone that are [kept]. */
     fun only(kept: (FrameEntry) -> Boolean): AskedLine =
-        AskedLine(lines.filter(kept), written.filter(kept), words, names, needed, days, chosen)
+        AskedLine(lines.filter(kept), written.filter(kept), words, names, needed, days, chosen, said)
 
     private fun ofThing(line: FrameEntry): Set<String> =
         toldOf(line).filterTo(mutableSetOf()) { it == DAY || it in needed }
@@ -139,7 +140,8 @@ class AskedLine internal constructor(
                 FrameWords.namesSaidIn("$thing\n$rest"),
                 FrameWords.tellingOf(thing).filterNot { FrameWords.holds(named, it) }.toSet(),
                 AskedDays(thing, today),
-                chosen
+                chosen,
+                SaidWords(thing, rest)
             )
         }
 

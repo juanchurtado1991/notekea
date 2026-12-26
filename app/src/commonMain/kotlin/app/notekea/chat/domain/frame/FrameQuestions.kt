@@ -98,7 +98,9 @@ internal class FrameQuestions(
             SAID_TOKENS
         ) ?: return null
 
-        return SaidWords(fields[WORDS].orEmpty(), fields[REQUEST].orEmpty()).takeIf { it.request.isNotBlank() }
+        val words = SaidWords(fields[WORDS].orEmpty(), fields[REQUEST].orEmpty())
+        val isLeftOut = words.thing.isBlank() && said.thing.isNotBlank()
+        return words.takeIf { it.request.isNotBlank() && !isLeftOut }
     }
 
     private fun textsSchema(one: String, other: String): String =
