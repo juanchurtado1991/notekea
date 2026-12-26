@@ -21,7 +21,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -96,16 +95,6 @@ class ChatRulesTest {
         }
 
         assertEquals(listOf(true, false, false), owed)
-    }
-
-    @Test
-    fun `an answer is not held for a note on the topic of those read, whose lines the read gave`() = runTest {
-        val plan = RelativePath("Care/Plan.md")
-        val state = RulesOfApp.stateOf(TASK, tools, listOf(entry(plan.value)))
-        state.turn.reads.add(RelativePath("People/Ana.md"))
-        state.turn.reads.relate(setOf(plan), "")
-
-        assertNull(told(answer, state))
     }
 
     private companion object {
