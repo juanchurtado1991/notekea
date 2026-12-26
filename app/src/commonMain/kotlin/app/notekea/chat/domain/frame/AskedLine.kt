@@ -71,7 +71,7 @@ class AskedLine internal constructor(
             val named = FrameWords.everyOf("${note.path.bare()}\n${note.title}")
             val needed = FrameWords.tellingOf(thing).filterNot { FrameWords.holds(named, it) }.toSet()
             val names = FrameWords.namesOf(rest)
-            val others = shown.filter { it.path != note.path }.flatMap(::wordsOf).flatten().toSet()
+            val others = shown.filter { it.path != note.path }.flatMap { wordsOf(it).flatten() }
             val told = FrameWords.tellingOf(rest).filter { it in names || !FrameWords.holds(others, it) }
             val words = FrameWords.tellingOf(thing) + told + setOfNotNull(rarestOf(thing, shown))
             return AskedLine(note.entries, NoteEntries.placedIn(note.body), words, needed, AskedDays(thing, today))
