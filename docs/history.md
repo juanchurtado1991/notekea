@@ -277,7 +277,7 @@ typed on closing was a real defect: the line under the title arrived late and mo
 
 ### The chat asks which 2026-12-23 to 2026-12-25
 
-`refactor/chat-asks-on-main`, part of the developer's goal of taking what is fragile out of the chat. In doubt the chat
+`refactor/chat-asks-reviewed`, part of the developer's goal of taking what is fragile out of the chat. In doubt the chat
 asks, and never assumes. The model used to look twice at which notes and entries a request could mean, and to be held
 back until it asked. Now the code finds what the words fit, settles it by the names, the memory or the open note, and
 asks the rest itself, before any step for a note and at the turn's end for a line.
@@ -289,6 +289,14 @@ thing. Another request typed in place of choosing was worked on as the answer. M
 model to pick. So were two people at the root of a vault with no folders, where a rule of 2026-12-01 had kept a person
 and a meeting with them from being a choice; now only that pair is none. A turn that ran out of steps answered with no
 question. And "yesterday's meeting" was asked, though a name wrote its date.
+
+An independent review then found twelve more, of three causes. What was chosen was looked for again in the text: it
+was lost among many notes, taken from another note that wrote the same line, and asked again after a second change; now
+it is kept as data. One word in common settled a thing the rest of the request denied: "the electricity bill" was the
+water one, and "yesterday's meeting" the one whose name wrote a number of what was added; now only a full match does,
+and the model picks the rest, or none. And words of three letters were ignored in lines: "the gym" was the rent chosen
+before. The same line under two headings is now asked with its heading, a day is looked at before the notes are cut,
+and a question the model asks with nothing to choose from is the code's.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by

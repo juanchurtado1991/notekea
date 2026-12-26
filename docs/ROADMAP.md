@@ -477,9 +477,10 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
    tuned on, the Fresh Eval vault and nine blind exams (`docs/eval.md`, "Blind exams"):
    1. **The task's frame** (`docs/agent-frame.md`). The model says which notes and entries a request means, from
       candidates the app finds, and the app holds the turn to it. It replaces the word-list checks. **Revised
-      2026-12-25** (`refactor/chat-asks-on-main`), as the developer asked that in doubt the chat asks and never assumes:
-      the code, not the model, asks which of the notes or lines the words fit, with a button for each, once. The
-      choice goes on in the messages after it, after its card is done and when the chat is opened again.
+      2026-12-25** (`refactor/chat-asks-reviewed`), as the developer asked that in doubt the chat asks and never assumes:
+      the code asks which of the notes or lines the words fit, with a button for each, once. The choice is kept with
+      its note and its line, and goes on in the messages that go on with it, through its changes and a restart. One
+      that fits only in part is the model's to pick, or none.
    2. **Figures worked out by the app** (`docs/agent-loop.md`, "Figures and topics"):
       `tally` over checked lines, `days` between dates, and an answer's figures backed by a tool.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
