@@ -61,14 +61,12 @@ class AskedLine internal constructor(
     }
 
     /**
-     * The line that a change of [old], which is none of them, to [new] writes there again, the one that writes most of
-     * what it adds; null when it writes none. A word the [request] says beside its thing may be a new value: it alone
-     * copies no line.
+     * The line that a change of [old], which is none of them, to [new] writes there again: of those that write a word
+     * of the thing it adds, the one that writes most of what it adds, or the one chosen; null when none does.
      */
-    fun copiedIn(old: String, new: String, request: String): FrameEntry? {
+    fun copiedIn(old: String, new: String): FrameEntry? {
         if (LinePlace.copied(lines, old) { it }.isNotEmpty()) return null
         val had = FrameWords.everyOf(old)
-        val values = FrameWords.everyOf(request).filterNot { FrameWords.holds(needed, it) }
         val added = (longOf(new) + FrameWords.namesSaidIn(new)).filterNot { FrameWords.holds(had, it) }
 
         val copied = lines.associateWith { line ->
@@ -77,8 +75,8 @@ class AskedLine internal constructor(
         }
 
         return copied
-            .filterValues { words -> words.any { !FrameWords.holds(values, it) } }
-            .maxByOrNull { it.value.size }
+            .filterValues { words -> words.any { FrameWords.holds(needed, it) } }
+            .maxWithOrNull(compareBy({ it.value.size }, { it.key in chosen }))
             ?.key
     }
 
@@ -94,7 +92,7 @@ class AskedLine internal constructor(
 
     /** The same request, of those lines alone that are [kept]. */
     fun only(kept: (FrameEntry) -> Boolean): AskedLine =
-        AskedLine(lines.filter(kept), written, words, names, needed, days, chosen)
+        AskedLine(lines.filter(kept), written.filter(kept), words, names, needed, days, chosen)
 
     private fun ofThing(line: FrameEntry): Set<String> =
         toldOf(line).filterTo(mutableSetOf()) { it == DAY || it in needed }
