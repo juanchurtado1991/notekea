@@ -60,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The chat no longer goes back over an answer for a figure or a note it may lack. What it adds to a note, and a change
+  to several notes, are still checked before the card.
 - A note no longer turns into Markdown where the cursor is: bold, italic, strikethrough, highlight, inline code,
   headings, lists, quotes and callouts look the same while you write in them. Markdown still works as you type it, and
   deleting never leaves a mark alone. Source shows the note as written.

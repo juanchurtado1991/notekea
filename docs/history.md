@@ -307,6 +307,11 @@ message, a page that could not be read kept the others from being read, a page o
 note, and the country was read anywhere in the answers, not only in the one to its question. A question the person had
 answered in words was asked again.
 
+Then the undecided rules were switched off one by one and measured, and none lowered the result. The three that
+protect no note went: an answer about several notes with some unread, a change only answered, and a needless question.
+Of a figure no tool gave, and of notes left out, only the half that corrected an answer went: what is written into a
+note, or changes several, is still looked at.
+
 It was written on `refactor/chat-rules`, over days, language and citations said in fixed forms. All three were left out
 (below), so here the country's question is in the language `SpokenLanguage` tells, and links and citations are main's.
 
