@@ -25,9 +25,7 @@ internal object AnswerFigures {
         val unbacked = unbackedOf(text, state)
 
         // Held twice, as held once a model adds the same wrong total again.
-        val isHeld =
-            unbacked.isNotEmpty() &&
-                (state.told.add(Told.FIGURES) || state.told.add(Told.FIGURES_AGAIN))
+        val isHeld = unbacked.isNotEmpty() && (state.told.add(Told.FIGURES) || state.told.add(Told.FIGURES_AGAIN))
 
         if (!isHeld) return null
 
