@@ -1,5 +1,7 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.notes.domain.NoteDocument
 import kotlin.test.Test
@@ -27,5 +29,27 @@ class CurrentTasksTest {
         }
 
         assertEquals(expected, places)
+    }
+
+    @Test
+    fun `a task written under two headings is the one of the heading it was chosen by`() {
+        val note = "# Monday\n- [ ] Water\n# Friday\n- [ ] Water\n- [ ] Sweep"
+        val step = ActionStep(ActionKind.COMPLETE_TASK, text = "Water")
+
+        assertEquals(
+            listOf(listOf(note.lastIndexOf("[ ] Water") + 1, note.lastIndexOf("[ ] Sweep") + 1), 3),
+            listOf(
+                CurrentTasks.meantBy(step.copy(section = "Friday"), note).map { it.stateIndex },
+                CurrentTasks.meantBy(step, note).size
+            )
+        )
+    }
+
+    @Test
+    fun `a task gone from under its heading is none of the others written so`() {
+        val note = "# Monday\n- [ ] Water\n# Friday\n- [ ] Sweep"
+        val step = ActionStep(ActionKind.COMPLETE_TASK, text = "Water", section = "Friday")
+
+        assertEquals(listOf("Sweep"), CurrentTasks.meantBy(step, note).map { it.text })
     }
 }

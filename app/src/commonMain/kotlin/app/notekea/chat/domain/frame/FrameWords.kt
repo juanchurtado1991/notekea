@@ -20,6 +20,12 @@ internal object FrameWords {
         }.map { TextFolder.fold(it) }
         .toSet()
 
+    /** Every word of [text], however short, with its codes and the words it joins whole; no "s" of "Ana's". */
+    fun everyOf(text: String): Set<String> = EVERY_WORD
+        .findAll(input = text)
+        .map { TextFolder.fold(it.value) }
+        .toSet() + compoundsOf(text) + codesOf(text)
+
     /** [text] without the word for a note itself, in the app's two languages ("that note" is "that"). */
     fun withoutNoteWord(text: String): String = WORD
         .replace(input = text) { match ->
@@ -47,16 +53,6 @@ internal object FrameWords {
         .filter { word ->
             '-' in word && word.all { it.isLetter() || it == '-' }
         }.toSet()
-
-    /** The full names [text] writes: two words or more in a row, each with a capital ("Isabella Cruz"), folded. */
-    fun fullNamesOf(text: String): List<List<String>> = FULL_NAME
-        .findAll(input = text)
-        .map { name ->
-            WORD
-                .findAll(input = name.value)
-                .map { TextFolder.fold(it.value) }
-                .toList()
-        }.toList()
 
     /** The names [text] writes: its words of three letters or more with a capital, and its numbers and codes whole. */
     fun namesOf(text: String): Set<String> = writtenNamesOf(text = text)
@@ -151,7 +147,7 @@ internal object FrameWords {
     }
 
     private val WORD = Regex("[\\p{L}\\p{N}]+")
-    private val FULL_NAME = Regex("\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})++")
+    private val EVERY_WORD = Regex("(?<!['’])[\\p{L}\\p{N}]+|[\\p{L}\\p{N}]{2,}")
     private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*+")
     private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
 

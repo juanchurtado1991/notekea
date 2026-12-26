@@ -13,7 +13,7 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 /**
  * The open task of a note a step's words mean: the one written so, else the task of those words, else the ones that
  * hold them, else the longest they hold (never for a card's words), Markdown and task dates left out. Tasks alike that
- * differ ("call": "Call mom", "Call dentist") are [Several], never the first of them; identical lines are one.
+ * differ ("call": "Call mom", "Call dentist") are [Several], never the first of them; identical lines are the first.
  */
 sealed interface TaskMatch {
     data class One(val task: NoteTask) : TaskMatch

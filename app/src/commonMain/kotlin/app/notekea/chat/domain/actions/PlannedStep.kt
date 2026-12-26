@@ -13,6 +13,9 @@ data class PlannedStep(
         it.isNotEmpty()
     }
 
+    /** The headings its line is under, empty above the first one; null when nothing says where it is. */
+    val section: String? get() = fields[ActionField.SECTION]?.ifEmpty { null }
+
     /** The fields [kind] needs that the model left empty. */
     val missing: Set<ActionField>
         get() = kind.needs.filterTo(mutableSetOf()) {
