@@ -56,16 +56,30 @@ internal object FrameSettlers {
     /**
      * The one of [group] the rest of the request names, not the words for its thing: "add the work laptop to the
      * budget" writes the word of Work/Budget and may not mean it, so it is no more than a hint; none against a day
-     * said.
+     * said. A line to change names it too: "Lena got 76 in the gradebook" is of the one gradebook that writes Lena.
      */
     fun hintedOf(
         task: TurnTask,
         reply: FrameCountReply,
         group: List<FrameCandidates.Candidate>,
         today: String?
-    ): FrameCandidates.Candidate? = FrameGroups
-        .settledOf(if (isToldApart(task, reply)) task.newest.own else task.own, group)
-        .takeUnless { isOfNone(AskedDays("${reply.words} ${reply.which}", today), group) }
+    ): FrameCandidates.Candidate? {
+        val isLine = reply.isItem && reply.isChange
+        val named = FrameGroups.settledOf(if (isToldApart(task, reply)) task.newest.own else task.own, group)
+        val hinted = named ?: if (isLine) writingOf(task.newest.own, group) else null
+        return hinted.takeUnless { isOfNone(AskedDays("${reply.words} ${reply.which}", today), group) }
+    }
+
+    // The one of [group] whose lines alone write the names [said] writes; none when two of them each write one.
+    private fun writingOf(said: String, group: List<FrameCandidates.Candidate>): FrameCandidates.Candidate? {
+        val written = group.associateWith { note -> note.entries.flatMap { FrameWords.of(it.line) }.toSet() }
+        val names = FrameWords.namesOf(said).filter { name -> name.any { it.isLetter() } }
+
+        return names
+            .mapNotNull { name -> written.filterValues { FrameWords.holds(it, name) }.keys.singleOrNull() }
+            .distinct()
+            .singleOrNull()
+    }
 
     private fun isOfNone(days: AskedDays, group: List<FrameCandidates.Candidate>): Boolean =
         days.isOfNone(group.map { it.path.nameWithoutExtension })

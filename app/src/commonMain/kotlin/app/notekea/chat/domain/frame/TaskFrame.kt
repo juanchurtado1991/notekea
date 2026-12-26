@@ -20,7 +20,9 @@ data class TaskFrame(
     // How each note is offered to choose, by its path: with its title when that tells it apart.
     val labels: Map<RelativePath, String> = emptyMap(),
     // The person was asked to choose between the [options] and answered in words the code settles nothing by.
-    val isAsked: Boolean = false
+    val isAsked: Boolean = false,
+    // The notes the task's words fit, for a request that changes none: each is read, and nothing is asked.
+    val isRead: Boolean = false
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
@@ -64,9 +66,6 @@ data class TaskFrame(
     /** The one entry of [note] the task means, null when it means another note or no entry. */
     fun entryOf(note: RelativePath?): FrameEntry? = entry?.takeIf { meant == note }
 
-    /** [entryOf] when the person or the words settled it: never the model's pick, which it may take back. */
-    fun settledEntryOf(note: RelativePath?): FrameEntry? = entryOf(note)?.takeIf { targets.none { it.isNear } }
-
     /** Whether the task means more than one thing: those it names, or every one a condition picks out. */
     val isSeveral: Boolean = count == FrameCount.SEVERAL || count == FrameCount.EVERY
 
@@ -97,9 +96,33 @@ data class TaskFrame(
         val open = openEntries.filter { LineEdit.isOpen(it.line) }
         if (open.isEmpty()) return this
 
-        val offered = FrameOffer.of(open, today) { it.line }
-        val isCut = offered.size < open.size
-        return copy(targets = targets.map { it.copy(entries = open, offered = offered, isCut = isCut) })
+        // One left that the request writes no word of may be no more than the only one there is.
+        val asked = targets.first().asked.only { LineEdit.isOpen(it.line) }
+        return openOn(open.filter { open.size > 1 || asked.isTold(it) }, asked, today)
+    }
+
+    /**
+     * The frame that asks, on [today], between [line], one of [meant] a change is to, and those the request does not
+     * tell it from; null when it tells it from every other, or it is the one the person or the words settled.
+     */
+    fun doubting(line: FrameEntry, today: String?): TaskFrame? {
+        val asked = targets.singleOrNull()?.takeIf { meant != null && line != entry }?.asked ?: return null
+        val rivals = asked.rivalsOf(line)
+        if (rivals.isEmpty()) return null
+
+        // In the note's order; a line that is no item, a paragraph, comes last.
+        return openOn((asked.lines.filter { it == line || it in rivals } + line).distinct(), asked, today, line)
+    }
+
+    /** The frame of a request that changes nothing: of the notes left open each is read, for none is at risk. */
+    fun ofReading(): TaskFrame = if (openNotes.isEmpty()) this else copy(count = FrameCount.SEVERAL, isRead = true)
+
+    // Open on the [lines] of its one note, as many offered as can be, [one] always among them.
+    private fun openOn(lines: List<FrameEntry>, asked: AskedLine, today: String?, one: FrameEntry? = null): TaskFrame {
+        val nearest = FrameOffer.of(lines, today) { it.line }
+        val offered = if (one == null || one in nearest) nearest else nearest.dropLast(1) + one
+        val target = FrameTarget(notes.first(), lines, offered, isCut = offered.size < lines.size, asked = asked)
+        return copy(targets = listOf(target.copy(isGuessed = isGuessed)))
     }
 
     /** The other notes shown for the task, which it does not mean: a change or an answer from one is held back. */
@@ -138,6 +161,11 @@ data class TaskFrame(
 
         isSeveralUnpicked -> {
             "The task means several notes. Find each of them; never ask which."
+        }
+
+        isRead -> {
+            "The task's words fit each of: ${notes.joinToString { it.bare() }}. Read them all, answer from those " +
+                "that say it, and say which note each thing is from; never ask which."
         }
 
         count == FrameCount.SEVERAL -> {
