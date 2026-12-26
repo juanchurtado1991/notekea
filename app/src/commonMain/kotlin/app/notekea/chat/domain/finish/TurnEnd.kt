@@ -147,14 +147,12 @@ internal class TurnEnd(
     }
 
     // The question between what is open that the end of the turn cannot settle, or that the model [isAsking] about;
-    // null when it needs none, or the person answered the same one in their own words.
+    // null when it needs none.
     private suspend fun whichOf(state: TurnState, isAsking: Boolean = false): AgentStep? {
-        val frame = state.frame?.takeIf { !it.isAsked } ?: return null
+        val frame = state.frame ?: return null
         val texts = textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state))
-        val open = UnsettledEnd.of(state, texts) ?: frame.takeIf { isAsking && it.isOpen }
-        val answered = state.task.newest.typedReply
-        if (open == null || open.options.toSet() == answered?.options?.toSet()) return null
-        return askedOf(open, state.task, state.context.language)
+        val open = UnsettledEnd.of(state, texts) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
+        return open?.let { askedOf(it, state.task, state.context.language) }
     }
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
