@@ -67,7 +67,8 @@ internal class FrameQuestions(
         val ids = entries.indices.map { "$ENTRY_ID${it + 1}" }
 
         val shown = ids.zip(entries) { id, entry ->
-            "$id ${entry.line}" + entry.section.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()
+            val under = if (entry.section.isEmpty()) "" else " (${entry.section})"
+            "$id ${entry.line}$under"
         }
 
         val fields = asked(
