@@ -170,21 +170,22 @@ class AskedLineTest {
         )
     }
 
-    // The first measurement, 2026-12-26: "la visita", in no line, was settled on the only one that writes "la".
+    // The measurements of 2026-12-26: "la visita", in no line, was settled on the only one that writes "la", and one
+    // order of three on the one that writes "the". No count tells such a word from "gym", so that is asked about too.
     @Test
-    fun `a short word tells a line only when it is no commoner than the thing's, in any language`() {
-        val days = listOf("- the bank and the post", "- la compra de la semana", "- the garden", "- the car")
-        val diary = candidate("Diary.md", days)
-        val visits = candidate("Obra/Agenda.md", listOf("- 09:15 Entrega de madera", "- 10:00 Medir la escalera"))
-        val sports = listOf("- Gym class 30", "- Yoga class 40", "- Call the class teacher")
-        val classes = candidate("Sport/Week.md", sports)
+    fun `a short word tells no line, however it is written, in any language`() {
+        val visits = candidate("Obra/Agenda.md", listOf("- 09:15 Entrega de la madera", "- 10:00 Medir escalera"))
+        val orders = candidate("Studio/Einkauf.md", listOf("- Matten bestellt", "- Gurte für die Halle bestellt"))
+        val classes = candidate("Sport/Week.md", listOf("- Gym class 30", "- Yoga for the class 40"))
 
         assertEquals(
-            listOf(visits.entries, listOf(classes.entries.first()), classes.entries),
+            listOf(visits.entries, orders.entries, orders.entries, classes.entries, classes.entries.drop(1)),
             listOf(
-                askedOf("la visita", visits, others = listOf(diary)).fitting(),
-                askedOf("the gym class", classes, others = listOf(diary)).fitting(),
-                askedOf("the class", classes, others = listOf(diary)).fitting()
+                askedOf("la visita", visits).fitting(),
+                askedOf("die Ware, bestellt", orders).fitting(),
+                askedOf("Die Ware, bestellt", orders).fitting(),
+                askedOf("the gym class", classes).fitting(),
+                askedOf("the yoga class", classes).fitting()
             )
         )
     }
@@ -213,20 +214,6 @@ class AskedLineTest {
         assertEquals(
             emptyList(),
             askedOf("o orçamento", budget, said, listOf(other)).rivalsOf(budget.entries.first())
-        )
-    }
-
-    // The third measurement, 2026-12-26: of three orders that fit, the one that writes "the" was settled.
-    @Test
-    fun `a common short word settles none of the lines that fit, in any language`() {
-        val rows = listOf("- Matten — bestellt", "- Gurte für die Halle — bestellt", "- Kissen — geliefert")
-        val orders = candidate("Studio/Einkauf.md", rows)
-        val studio = (1..5).map { candidate("Studio/Kurs $it.md") }
-        val diary = candidate("Privat/Tagebuch.md", listOf("- die Post", "- die Bank", "- die Reise"))
-
-        assertEquals(
-            orders.entries.take(2),
-            askedOf("die Ware, bestellt", orders, others = studio + diary).fitting()
         )
     }
 

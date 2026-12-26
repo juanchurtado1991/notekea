@@ -160,28 +160,29 @@ class WhichOneTest {
     }
 
     @Test
-    fun `a short word is another thing than the one chosen before`() = runTest {
+    fun `a short word is another thing than the one chosen before, and asked about`() = runTest {
         val path = "Home/Payments.md"
-        val diary = "Home/Diary.md" to "- The dentist and the bank\n- Bread and the milk"
-        val home = mapOf(path to "- Rent 900\n- Gym 30\n- Gas 20", diary)
+        val rows = listOf("- Rent 900", "- Gym 30", "- Gas 20")
+        val home = mapOf(path to rows.joinToString("\n"))
         val rent = Chosen(RelativePath(path), FrameEntry("- Rent 900"))
         val chosen = TurnTask("raise the rent").answered("Which one?", "- Rent 900", chosen = rent)
 
-        val frame = frameOf(chosen.goingOn("and the gym"), home, "the rent", note = "Payments")
+        val frame = frameOf(chosen.goingOn("and the gym"), home, "the gym", note = "Payments")
 
         assertEquals(
-            listOf(null, emptyList(), listOf("- Rent 900", "- Gym 30")),
+            listOf(null, rows, rows),
             listOf(frame?.entry, askedOf("- Gym 30", frame), frame?.options)
         )
     }
 
     @Test
-    fun `a short word tells a line apart, in any language`() = runTest {
+    fun `a line said by a short word alone is asked about, in any language`() = runTest {
         val spese = mapOf("Casa/Spese.md" to "- Affitto 700\n- Gas 45\n- Luce 80")
 
         val frame = frameOf(TurnTask("porta il gas a 50"), spese, "gas", note = "Spese")
 
-        assertEquals(FrameEntry("- Gas 45"), frame?.entryOf(RelativePath("Casa/Spese.md")))
+        val rows = listOf("- Affitto 700", "- Gas 45", "- Luce 80")
+        assertEquals(listOf(null, rows), listOf(frame?.entry, askedOf("- Gas 45", frame)))
     }
 
     @Test
