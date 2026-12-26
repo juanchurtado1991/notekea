@@ -387,6 +387,7 @@ public class CaseScope internal constructor(
         ui.waitForIdle()
         val focused = ui.onAllNodes(isFocused())
         val hasFocus = focused.fetchSemanticsNodes().isNotEmpty()
+        proof("  case press, focused=" + focused.fetchSemanticsNodes().map { it.config.toString().take(90) })
         // Each window and popup keeps its own focus: keys go to the topmost, the last one.
         return if (hasFocus) focused.onLast() else ui.onAllNodes(isRoot()).onFirst()
     }
@@ -399,4 +400,8 @@ public class CaseScope internal constructor(
         const val SCROLL_BACK_SHARE = 0.3f
         val STILL_TIME = 150.milliseconds
     }
+}
+
+public fun proof(line: String) {
+    System.getenv("PROOF_LOG")?.let { java.io.File(it).appendText(line.replace("\n", " ") + "\n") }
 }

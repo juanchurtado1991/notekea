@@ -180,6 +180,11 @@ internal fun CaseScope.expectOrder(texts: List<String>) {
     val tops = texts.map { text -> treeRow(text).top() }
 
     if (tops != tops.sorted()) {
+        com.testbuddy.proof("  ORDER wrong: $texts read at $tops, again ${texts.map { treeRow(it).top() }}")
+        val menu = ui.onAllNodes(androidx.compose.ui.test.hasText("Date modified, newest first"))
+        com.testbuddy.proof("  menu open: ${menu.fetchSemanticsNodes().size}")
+        settle(3_000)
+        com.testbuddy.proof("  ORDER 3 s later ${texts.map { treeRow(it).top() }}")
         throw CaseFailure("expected ${texts.joinToString()} in that order")
     }
 }
