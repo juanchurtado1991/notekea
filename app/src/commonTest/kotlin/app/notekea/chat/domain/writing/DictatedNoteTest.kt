@@ -28,7 +28,10 @@ class DictatedNoteTest {
         GhostTextNotesReader()
     )
 
-    private suspend fun composed(text: String): Outcome<ActionStep, ActionProblem> = composeNotes(
+    private suspend fun composed(
+        text: String,
+        request: String = this.request
+    ): Outcome<ActionStep, ActionProblem> = composeNotes(
         ActionStep(
             ActionKind.WRITE_FROM_NOTES,
             folder = RelativePath("Diario"),
@@ -66,6 +69,16 @@ class DictatedNoteTest {
                 ActionProblem.Missing(ActionKind.WRITE_FROM_NOTES, ActionField.NOTES)
             ),
             composed("Samuel ganó el partido y metió dos goles")
+        )
+    }
+
+    @Test
+    fun `a text dictated in a script without spaces is the note as well`() = runTest {
+        val written = composed("ボイラーの点検は金曜日", "ボイラーの点検は金曜日とメモして")
+
+        assertEquals(
+            "# 2026-11-11\n\nボイラーの点検は金曜日\n",
+            (written as Outcome.Success).value.content.single().text
         )
     }
 
