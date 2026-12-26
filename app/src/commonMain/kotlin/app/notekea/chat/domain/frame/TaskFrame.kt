@@ -2,6 +2,7 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.turn.Chosen
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.notes.domain.RelativePath
 
@@ -22,7 +23,9 @@ data class TaskFrame(
     // The person was asked to choose between the [options] and answered in words the code settles nothing by.
     val isAsked: Boolean = false,
     // The notes the task's words fit, for a request that changes none: each is read, and nothing is asked.
-    val isRead: Boolean = false
+    val isRead: Boolean = false,
+    // The task changes a line already written, in whichever note it is.
+    val isOfLine: Boolean = false
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
@@ -121,6 +124,24 @@ data class TaskFrame(
 
         // In the note's order; a line that is no item, a paragraph, comes last.
         return openOn((asked.lines.filter { it == line || it in rivals } + line).distinct(), asked, today, line)
+    }
+
+    /**
+     * The same [task], asked on [today], of a line of [note], which it was not taken to mean and is changed: read by
+     * the notes [shown], among the tasks still to do when one [isTicked]. What the person chose of it stays chosen.
+     */
+    internal fun on(
+        note: FrameCandidates.Candidate,
+        shown: List<FrameCandidates.Candidate>,
+        task: TurnTask,
+        today: String?,
+        isTicked: Boolean
+    ): TaskFrame {
+        val thing = (listOf(condition) + task.newest.typedReplies).joinToString(" ")
+        val chosen = task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
+        val asked = AskedLine.of(thing, task.newest.own, note, shown, today, chosen.toSet())
+        val kept = if (isTicked) asked.only { LineEdit.isOpen(it.line) } else asked
+        return copy(targets = listOf(FrameTarget(note.path, asked = kept)))
     }
 
     /** The frame of a request that changes nothing: of the notes left open each is read, for none is at risk. */
