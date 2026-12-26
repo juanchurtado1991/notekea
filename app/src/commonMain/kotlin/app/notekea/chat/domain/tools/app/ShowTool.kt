@@ -75,10 +75,7 @@ class ShowTool(
 
         return if (isUnknownTheme) {
             Outcome.Failure(
-                ToolResult(
-                    "($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)",
-                    isAsking = true
-                )
+                ToolResult("($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)")
             )
         } else {
             Outcome.Success(steps)
