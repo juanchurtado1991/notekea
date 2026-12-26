@@ -67,15 +67,52 @@ internal object DatePhrases {
             ?: today?.let { counted(said, it) }
     }
 
-    private fun counted(said: String, today: CalendarDate): CalendarDate? {
-        val fixed = FIXED.firstOrNull { (words, _) -> words.containsMatchIn(said) }
+    /**
+     * The days [phrase] can mean, none when it names none: the one [of] reads; the whole week, month or year to come
+     * when it says no other; and of a weekday alone the last one too, as "Friday's meeting" may be over.
+     */
+    fun spansOf(phrase: String, today: CalendarDate?): List<ClosedRange<CalendarDate>> {
+        val day = of(phrase, today) ?: return emptyList()
+        val said = TextFolder.fold(phrase)
+        if (today == null || offset(said) != null || written(said) != null) return listOf(day..day)
 
-        val weekday = WEEKDAYS.indexOfFirst { names ->
-            names.any {
-                it in said
-            }
+        val isWeekdayAlone = told(said, today) == null && !NEXT.containsMatchIn(said)
+        val last = day.plusDays(-WEEK)
+        return if (isWeekdayAlone) listOf(last..last, day..day) else listOf(periodOf(said, day, today) ?: day..day)
+    }
+
+    // "Next week" is read as the day a week on, "next month" and "next year" as this day of them: a period named by
+    // itself is any of its days.
+    private fun periodOf(said: String, day: CalendarDate, today: CalendarDate): ClosedRange<CalendarDate>? = when {
+        NEXT_WEEK.any { it in said } && day == today.plusDays(WEEK) -> {
+            val monday = day.plusDays(1L - day.dayOfWeek)
+            monday..monday.plusDays(WEEK - 1)
         }
 
+        NEXT_MONTH.any { it in said } && day == today.plusMonths(1) -> {
+            day.copy(day = 1)..day.copy(day = CalendarDate.lengthOfMonth(day.year, day.month))
+        }
+
+        NEXT_YEAR.any { it in said } && day == today.plusMonths(CalendarDate.MONTHS.toLong()) -> {
+            CalendarDate(day.year, 1, 1)..CalendarDate(day.year, CalendarDate.MONTHS, LAST_DAY_OF_YEAR)
+        }
+
+        else -> {
+            null
+        }
+    }
+
+    private fun counted(said: String, today: CalendarDate): CalendarDate? = told(said, today)
+        ?: weekdayIn(said).takeIf { it >= 0 }?.let { coming(it + 1, today) }
+
+    // The weekday [said] names, Monday as 0; -1 for none.
+    private fun weekdayIn(said: String): Int = WEEKDAYS.indexOfFirst { names -> names.any { it in said } }
+
+    // The day [said] tells by more than a weekday alone.
+    private fun told(said: String, today: CalendarDate): CalendarDate? {
+        val fixed = FIXED.firstOrNull { (words, _) -> words.containsMatchIn(said) }
+
+        val weekday = weekdayIn(said)
         val day = named(said, today)
 
         // A weekday named is the day, and a word that names another day beside it is not: "el viernes por la
@@ -95,12 +132,6 @@ internal object DatePhrases {
             ?: ended(said, today)
             ?: moved(said, today)
             ?: fixedDay
-            ?: weekday.takeIf { it >= 0 }?.let {
-                coming(
-                    it + 1,
-                    today
-                )
-            }
     }
 
     // The months [text] names by their word, in English or Spanish ("the december session"), January as 1.
@@ -181,15 +212,8 @@ internal object DatePhrases {
             ?.groupValues
             ?.filter { it.isNotEmpty() }
 
-        val isNextMonth =
-            "next month" in said ||
-                "proximo mes" in said ||
-                "mes que viene" in said
-
-        val isNextYear =
-            "next year" in said ||
-                "proximo ano" in said ||
-                "ano que viene" in said
+        val isNextMonth = NEXT_MONTH.any { it in said }
+        val isNextYear = NEXT_YEAR.any { it in said }
 
         return when {
             ahead != null -> {
@@ -322,6 +346,8 @@ internal object DatePhrases {
     private const val LAST_DAY_OF_YEAR = 31
 
     private val NEXT_WEEK = listOf("next week", "proxima semana", "semana que viene")
+    private val NEXT_MONTH = listOf("next month", "proximo mes", "mes que viene")
+    private val NEXT_YEAR = listOf("next year", "proximo ano", "ano que viene")
     private val LAST = Regex("\\b(last|past|previous|pasado|anterior)\\b")
     private val NEXT = Regex("\\b(next|proximo|que viene)\\b")
 

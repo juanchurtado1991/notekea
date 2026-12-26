@@ -28,7 +28,6 @@ internal object RulesOfApp {
     private val guide = VaultGuide(NoteTextCache(FakeNoteContentStore()))
 
     val rules: TurnRules = ChatRules.of(
-        OtherTargets(FakeLlmEngine(), GhostModelJson(), guide),
         ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide)
     ) { _, _ -> false }
 

@@ -56,6 +56,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
         ended(outcome = TurnOutcome.ANSWERED).copy(
             answer = step.question,
             options = step.options,
+            choices = step.choices,
             remembering = step.remembering,
             askedBack = step.question
         )

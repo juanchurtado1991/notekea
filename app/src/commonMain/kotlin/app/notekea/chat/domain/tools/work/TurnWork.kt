@@ -3,11 +3,15 @@ package app.notekea.chat.domain.tools.work
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.core.domain.time.CalendarDate
 
 /** A turn's work: the changes it adds to its proposal, and what it was [told] once. */
 class TurnWork {
     val told = ToldOnce()
+
+    /** The lines the model was told of to ask which, by how each is offered: an answer that is one stands for it. */
+    val offered = mutableMapOf<String, Chosen>()
 
     private val proposed = mutableListOf<PlannedStep>()
     private val dated = mutableMapOf<String, CalendarDate>()
