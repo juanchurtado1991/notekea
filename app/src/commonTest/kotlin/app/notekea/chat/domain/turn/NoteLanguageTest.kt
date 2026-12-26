@@ -1,16 +1,16 @@
 package app.notekea.chat.domain.turn
 
+import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.frame.AskedLine
-import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.FrameSource
-import app.notekea.chat.domain.frame.FrameTarget
-import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.candidate
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.change.ChangeLineTool
 import app.notekea.chat.domain.tools.change.ProposeTool
+import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -18,6 +18,7 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -31,8 +32,9 @@ class NoteLanguageTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
-    // The lines asked about when the turn on [request], its thing said by [words], changes [line] of [lines]; none when
-    // the card is shown. The model names the languages as [languages], the note's first, and says it as [said].
+    // The options asked with when the turn on [request], its thing said by [words], changes [line] of [lines] and ends
+    // on [end]; none when the card is shown. The model names the languages as [languages], the note's first, and says
+    // it as [said].
     private suspend fun askedOf(
         request: String,
         words: String,
@@ -40,8 +42,18 @@ class NoteLanguageTest {
         line: String,
         languages: Pair<String, String>,
         said: String
+    ): List<String> = askedOf(TurnTask(request), words, lines, line, languages, said)
+
+    private suspend fun askedOf(
+        task: TurnTask,
+        words: String,
+        lines: List<String>,
+        line: String,
+        languages: Pair<String, String>,
+        said: String,
+        end: String = PROPOSE
     ): List<String> {
-        val note = candidate("Home/Plan.md", lines)
+        val note = candidate(PLAN.value, lines)
         store.texts[note.path] = lines.joinToString("\n")
 
         val calls = ArrayDeque(
@@ -52,32 +64,33 @@ class NoteLanguageTest {
             val prompt = messages.first().text
 
             when {
-                prompt.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: PROPOSE
+                prompt.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: end
                 prompt == FramePrompts.LANGUAGES -> """{"note":"${languages.first}","request":"${languages.second}"}"""
                 prompt == FramePrompts.SAID -> said
+                prompt == FramePrompts.COUNT -> """{"count":"one","words":"$words","thing":"item"}"""
+                prompt == FramePrompts.PICK -> """{"pick":"N1"}"""
                 else -> RouteReply.of("organize")
             }
         }
 
-        val asked = AskedLine.of(words, request, note, listOf(note), null)
-        val target = FrameTarget(note.path, note.entries, asked = asked)
-        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path), words, isOfLine = true)
+        val cache = NoteTextCache(store)
+        val framer = TaskFramer(engine, GhostModelJson())
 
-        val end = loopTurn(
+        val last = loopTurn(
             engine,
-            NoteTextCache(store),
-            Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeLineTool(NoteTextCache(store)), ProposeTool()))),
-            FrameSource { _, _, _, _, _, _, _, _ -> frame }
+            cache,
+            Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeLineTool(cache), AskUserTool(), ProposeTool()))),
+            FrameSource { asked, _, _, _, _, _, _, _ -> framer.frameOf(asked, listOf(note), emptyList(), true) }
         )(
-            TurnTask(request),
+            task,
             VAULT,
             listOf(entry(note.path.value)),
             ActionContext("2026-11-17", notes = listOf("Home/Plan")),
             null
         ).toList().last()
 
-        assertEquals(true, end is AgentStep.Asked || end is AgentStep.Proposed)
-        return (end as? AgentStep.Asked)?.options.orEmpty()
+        assertEquals(true, last is AgentStep.Asked || last is AgentStep.Proposed)
+        return (last as? AgentStep.Asked)?.options.orEmpty()
     }
 
     // What the model was asked by [prompt], the request it was given with it.
@@ -127,8 +140,14 @@ class NoteLanguageTest {
 
     @Test
     fun `a reply that is empty or cannot be read leaves the question`() = runTest {
-        val replies = listOf("", "the soup", """{"request":"","words":"the soup"}""")
-        assertEquals(List(3) { MENU }, replies.map { askedOfSoup(it) })
+        val replies = listOf(
+            "",
+            "the soup",
+            """{"request":"","words":"the soup"}""",
+            """{"request":"make a stew of the soup on Thursday","words":""}"""
+        )
+
+        assertEquals(List(4) { MENU }, replies.map { askedOfSoup(it) })
         assertEquals(MENU, askedOfSoup(THURSDAY, note = ""))
     }
 
@@ -157,7 +176,45 @@ class NoteLanguageTest {
         assertEquals(listOf(emptyList<String>(), 0), listOf(asked, toldBy(FramePrompts.LANGUAGES).size))
     }
 
+    // A review of 2026-12-27: the clicks of every message were taken again once the request was translated.
+    @Test
+    fun `a line chosen for an earlier message is in doubt when the newest names another thing`() = runTest {
+        val visits = listOf("- 10:00 Fitting with Nadia", "- 12:00 Rehearsal with Pablo", "- 13:00 Lunch with Irma")
+        val chosen = Chosen(PLAN, FrameEntry(visits[0]))
+        val moved = TurnTask("adelanta la cita a las 9").answered("Which one?", visits[0], visits, chosen)
+
+        suspend fun askedNext(message: String, words: String, said: String) =
+            askedOf(moved.goingOn(message), words, visits, visits[0], "English" to "Spanish", said)
+
+        val same = askedNext("y pon la cita mejor a las 8", "la cita", """{"request":"at 8","words":"at 8"}""")
+        val isTranslated = toldBy(FramePrompts.LANGUAGES).isNotEmpty()
+
+        val snack = """{"request":"and the snack better at 6","words":"the snack"}"""
+        val other = askedNext("y la merienda mejor a las 6", "la merienda", snack)
+
+        assertEquals(listOf(emptyList<String>(), false, visits), listOf(same, isTranslated, other))
+    }
+
+    @Test
+    fun `the capital that opens the words said in the note's language makes no name of them`() = runTest {
+        val visits = listOf("- 10:00 The plumber", "- 12:00 Berta")
+        val said = """{"request":"Move the appointment to 4pm","words":"The appointment"}"""
+
+        val asked = askedOf("mueve la cita a las 4", "la cita", visits, visits[0], "English" to "Spanish", said)
+
+        assertEquals(visits, asked)
+    }
+
+    @Test
+    fun `no language is asked about when the model asks something else`() = runTest {
+        val end = """{"tool":"ask_user","question":"Which size?","options":["Small","Large"]}"""
+        val asked = askedOf(TurnTask(SOUP), "de soep", MENU, MENU[1], "English" to "Dutch", THURSDAY, end)
+
+        assertEquals(listOf(listOf("Small", "Large"), 0), listOf(asked, toldBy(FramePrompts.LANGUAGES).size))
+    }
+
     private companion object {
+        val PLAN = RelativePath("Home/Plan.md")
         const val SOUP = "maak van de soep op donderdag een stoofpot"
         const val THURSDAY = """{"request":"make a stew of the soup on Thursday","words":"the soup"}"""
         const val PROPOSE = """{"tool":"propose","summary":"Ok."}"""
