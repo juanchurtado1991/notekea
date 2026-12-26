@@ -339,9 +339,13 @@ word of the thing where another wrote the other ("the garage invoice"), one chan
 another, the open list losing to a namesake that wrote the same milk, "open the budget" opening either of two, and a
 line chosen offered again for another name in the next message. All are mended in the same rule.
 The whole pool then gave 386 of 439 against main's 391, and the conversations 93 right against 94. A task to add had gone
-to the one of several notes whose lines wrote its words, so the lines hint at a note only for a change of a line there
-is. And a visit was written again, with its new hour, in the heading above it: a heading is no entry, so no doubt was
+to the one of several notes whose lines wrote its words, and so had a visit to move: what its lines write settles no
+note now. A visit was written again, with its new hour, in the heading above it: a heading is no entry, so no doubt was
 seen. An entry written again in a line that is none is a change of that entry now.
+A second seed gave 379 of 435 against 386, by the same cause and two more. "My visit of the 28th about the lease" was
+asked about with a line that writes only the lease: the day, a name or a code says which one, and a common word only
+what kind. And a line changed in another note than the frame's was not looked at, though that note had two like it: the
+doubt is of the note the line is in.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
