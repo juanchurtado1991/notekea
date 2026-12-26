@@ -85,7 +85,8 @@ offered, as the note writes it (`TaskFramer.linesAsked`); an answer in free word
 **A copy:** the model's, of a line it was shown, is matched whole first, then without its marks, then without its dates
 and Markdown, with or without its headings; several alike are none (`LinePlace.copied`). **Words:** those that only hold
 some of a line's are `TaskMatch.closest`'s, and never read a line already meant. Do it reads none: it acts on the card's
-own line, its date with it (`TaskMatch.writtenAs`), or says it could not.
+own line, its date with it (`TaskMatch.writtenAs`), or says it could not. When the request only marks a task done, the
+lines open are the tasks still to do (`TaskFrame.ofOpenTasks`).
 
 ## 5. The question (`TurnEnd.askedOf`)
 

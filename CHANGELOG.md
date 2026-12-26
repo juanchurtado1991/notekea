@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   again, and the change is made to the line you chose, never to another that reads the same: the card names its
   heading. Two tasks that differ only in their dates are told apart, and what you answer in your own words is never taken
   for a line. If the card's line is gone or reworded when you click Do it, nothing is changed and the card says so; a
-  task to tick is shown with its date. Nothing is asked for what the change does not touch: a row added, or a heading renamed. The buttons are
+  task to tick is shown with its date, and only those still to do are asked about. Nothing is asked for what the change does not touch: a row added, or a heading renamed. The buttons are
   still there when the chat is opened again, and another request typed instead of choosing is worked on by itself. "Yesterday's meeting" is found by its date, with
   no question.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.

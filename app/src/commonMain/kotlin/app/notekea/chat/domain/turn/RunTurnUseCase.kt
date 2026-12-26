@@ -18,6 +18,7 @@ import app.notekea.chat.domain.model.ModelWordsReader
 import app.notekea.chat.domain.replies.HelpGuideSource
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.DictatedText
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.TurnUnderstanding
@@ -127,9 +128,13 @@ class RunTurnUseCase(
         )
 
         // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
-        // once; work on the web that touches no note there is, is about none of them.
+        // once; work on the web that touches no note there is, is about none of them. A task to mark done is one of
+        // those still to do.
+        val isToTick = route.asked?.changes == setOf(AskedChange.FINISH_TASK)
+
         val frame = start
             .frameOf(said, vaultPath, notes, context, route, remembered, openNote, scope)
+            ?.let { if (isToTick) it.ofOpenTasks(context.today) else it }
             ?.let { it.copy(isAsked = said.wasAsked(it.options)) }
 
         val isOfWeb = route.kind == WorkKind.WEB && route.asked?.touchesNotes == false
