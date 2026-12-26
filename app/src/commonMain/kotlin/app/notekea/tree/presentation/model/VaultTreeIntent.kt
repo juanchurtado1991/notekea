@@ -59,7 +59,7 @@ sealed interface VaultTreeIntent {
     /** The chat trashed [path], its bookmarks already gone: the tree lets it go. */
     data class OnTrashedByChat(val path: RelativePath) : VaultTreeIntent
 
-    /** The vault or the window closes: [done] completes once the links of every rename made are updated. */
+    /** The vault or the window closes: [done] completes once the preferences and every rename's links are saved. */
     data class OnFlushRequest(val done: CompletableDeferred<Unit>) : VaultTreeIntent
 
     data object OnErrorDismiss : VaultTreeIntent

@@ -228,10 +228,8 @@ internal class TreeRenaming(
         return named?.rebased(from, to)
     }
 
-    /** Calls [then] once the links of the renames made so far are updated. */
-    fun afterLinks(then: () -> Unit) {
-        host.launch { updatingLinks.withLock { } }.invokeOnCompletion { then() }
-    }
+    /** Returns once the links of the renames made so far are updated. */
+    suspend fun awaitLinks() = updatingLinks.withLock { }
 
     fun cancel() {
         val draft = host.state.value.renaming

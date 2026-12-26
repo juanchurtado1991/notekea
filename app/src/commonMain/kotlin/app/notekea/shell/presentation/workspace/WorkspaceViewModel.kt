@@ -144,6 +144,14 @@ class WorkspaceViewModel(
                 readPictures()
             }
 
+            is WorkspaceIntent.OnFlushRequest -> {
+                launchGuarded(::showUnexpectedError) {
+                    panelRestored.await()
+                    savingPanel.withLock { }
+                    savingTabs.withLock { }
+                }.invokeOnCompletion { intent.done.complete(Unit) }
+            }
+
             is WorkspaceIntent.SidePanel -> {
                 onSidePanelIntent(intent)
             }

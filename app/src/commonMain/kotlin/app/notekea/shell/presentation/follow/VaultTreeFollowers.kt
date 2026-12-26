@@ -135,6 +135,12 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
         updated.await()
     }
 
+    BeforeWindowClose {
+        val kept = CompletableDeferred<Unit>()
+        workspaceViewModel.onIntent(WorkspaceIntent.OnFlushRequest(kept))
+        kept.await()
+    }
+
     LaunchedEffect(state.tree, state.isLoading) {
         workspaceViewModel.onIntent(
             WorkspaceIntent.OnTreeChange(
