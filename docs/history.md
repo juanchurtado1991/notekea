@@ -315,7 +315,8 @@ somebody thought of.
 Left: `PluralForms` (-s, -es) and `MemoryLines`, which need a stemmer the chat passes in, so the chat's pull requests
 come first; `CardLimits`, the developer's exception: a card could carry the words of its sentence around each figure
 and the model say whether the answer keeps their limit, one call a card with a figure, measured before the list goes;
-and the Auto-Test's Spanish words in 3.3-10, 3.3-11, 3.3-19, 3.3-20 and 4.7-16.
+and some words the Auto-Test looks for in the chat's replies (`HANDOFF.md`). On 2026-12-26 those of 3.3-10, 3.3-11 and
+3.3-20's greeting became a check of the reply's language, and 3.3-19 gained one.
 
 ### Third review of main 2026-12-22
 

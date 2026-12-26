@@ -143,6 +143,22 @@ Auto-Test cases that read an amount are now for a person (3.3-02, 3.3-03, 3.3-05
 checked runs as 3.3-17 to 3.3-20 and 4.7-16; only 3.3-21, asked in digits, checks an amount by itself. Open:
 `PluralForms` and `MemoryLines`, which the chat uses, and `CardLimits`.
 
+What the Auto-Test proves of the chat's own words since 2026-12-26, not run with a model yet: 3.3-10, 3.3-11 and the
+greeting and the opinion of 3.3-20, that the reply itself is in Spanish (`WrittenLanguage`). Before, the words looked
+for in 3.3-10 and in the greeting were in the question, copied above the reply, so they always passed. 3.3-19: that the
+reply is answered, in cups ("taza", its note's unit), citing Arepas, and in no language but Spanish, as one that short
+may not tell its own. The language is told by the chat's `SpokenLanguage`, a list of words of six languages. Checks on
+words kept, and why:
+
+- 3.9-07 and 4.7-16 look for "no puedo" or "no puede": a refusal ends as any answer does. It would take an outcome of
+  its own (`TurnOutcome`), which the chat's transcript would write; until then a refusal in other words fails.
+- 3.3-20 ("Lisbon" or "Lisboa") and 4.7-06 ("arepa"): the cited source would do, but nothing in the code makes those
+  replies cite one (the second may answer from the chat's summary). It takes looking at a transcript of each.
+- 3.3-10, 3.3-11 and 4.7-03 (the folders' names, in English or Spanish): the model may translate them. It would take
+  asking for the names as they are written, which is another question.
+- 3.3-09 ("card", "Undo", "cite", "notes") and 4.2-05 ("contraseña", "llave", "clave", "GitHub"): what an explanation
+  says is only told by its words; without them, a person would have to read it.
+
 **2026-12-23, `fix/main-review-3` (one pull request), round 2 of the reviews of main, and the first of the four of the developer's goal of taking what is fragile out of the chat:** 36 defects and what reviewing their fixes found (`docs/history.md`, "Third review of main 2026-12-22"). What to know to go on: a vault is left only through its close guard; every wiki link is written by `LinkResolver.linkTo` for the note that holds it; a change of remote stays open in the vault's Git settings until the app's settings are saved, is taken back whole before that, and nothing syncs while it is open (`JGitStart`); a day with no year is settled by `YearlessDay`; a clipped note keeps the mark of its article (`article-hash`). Left open: a changed line cannot be changed back, nor two lines swapped, in one card of the chat; "every morning" said in Spanish is read as tomorrow, as `DatePhrases` reads days by lists of words (the next pull request takes them out); a partial model download has no Cancel after a restart; a comment inside a property's list written on one line is dropped when the list is spread; pasting from Excel, LibreOffice and Firefox was built from their documented formats and not tried with them; and if the app is killed while the files of another remote are being written, before Git records the merge, those already written stay and look like the person's. Measured the same day against main, the 12B at 3 bits: 777 of 874 pool tasks right against 778 (seeds 10 and 11: 391 of 439 and 386 of 435, main 392 and 386), and the eight suites of conversations word for word the same. The one task lost was looked into: main counts as right a card that writes a new row over the row of a finished job, as a second change of a line took the place of the first; now the chat asks which line. A first measurement gave 776: `search` told how many more notes match by one word of their properties, which sent the model to notes of other matters, so that list is cut without a count, as the passages are. The smoke test by hand is not run.
 
 **2026-12-22, `fix/main-review-2` (one pull request), round 1 of a cycle the developer set:** review the whole of
