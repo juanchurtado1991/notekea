@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.putBody
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,10 +23,12 @@ import kotlin.test.assertEquals
  * chose or one full match is settled, and what is chosen stays so (the review of 2026-12-25).
  */
 class WhichOneTest {
-    private val engine = FakeLlmEngine()
+    private val engine = FakeLlmEngine().apply { scoreOf = { _, _ -> 4f } }
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)
-    private val search = PassageSearch(FakeTextEmbedder(), FakeVectorIndex(), cache, engine)
+    private val index = FakeVectorIndex()
+    private val embedder = FakeTextEmbedder()
+    private val search = PassageSearch(embedder, index, cache, engine)
     private val frames = TurnFrames(TaskFramer(engine, GhostModelJson()), search, VaultGuide(cache))
 
     // The frame of [task] on [notes], their texts by their paths, when the model says its thing by [words] and picks
@@ -38,7 +41,10 @@ class WhichOneTest {
         note: String? = null,
         line: String? = null
     ): TaskFrame? {
-        notes.forEach { (path, text) -> store.texts[RelativePath(path)] = text }
+        notes.forEach { (path, text) ->
+            store.texts[RelativePath(path)] = text
+            if (text.isNotEmpty()) index.putBody(embedder, RelativePath(path), text)
+        }
 
         engine.reply = { messages ->
             when (messages.first().text) {
