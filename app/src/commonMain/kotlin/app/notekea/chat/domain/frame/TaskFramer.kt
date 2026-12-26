@@ -148,8 +148,8 @@ class TaskFramer(
             task.newest.own,
             before,
             shown,
-            today,
             { "${it.path.bare()}\n${it.title}" },
+            today,
             FrameGroups::wordsOf
         )
 
@@ -269,7 +269,7 @@ class TaskFramer(
         val others = if (before == null) {
             emptyList()
         } else {
-            FrameEntries.othersOf(task.newest.own, before, note.entries, today, { it.label }) {
+            FrameEntries.othersOf(task.newest.own, before, note.entries, { it.label }, today) {
                 FrameWords.everyOf(it.label)
             }
         }
