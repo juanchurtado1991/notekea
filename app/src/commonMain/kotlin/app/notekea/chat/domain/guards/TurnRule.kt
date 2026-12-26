@@ -4,8 +4,8 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.turn.TurnState
 
 /**
- * A reason to hold a call back, told to the model in its place. A rule says by its type what it can do, so a ban
- * that asks for something, or a rule that does not say how it stands with the others, does not compile.
+ * A reason to hold a call back, told to the model in its place. No rule holds back what another asks for: none asks
+ * for a move a [Ban] refuses, and the one a [Correction] asks for is held only for how it is written.
  */
 internal sealed interface TurnRule {
     /** What the rule is about, in a few words: no two share it. */
@@ -17,25 +17,17 @@ internal sealed interface TurnRule {
     /** The hold of the call, else null. */
     val hold: suspend (ToolCall, TurnState) -> Hold?
 
-    /**
-     * What is never done, whatever another rule asks for: refused every time. Once refused, no rule asks for the
-     * move again this turn.
-     */
+    /** What is never done: refused every time. */
     class Ban(
         override val name: String,
         override val holds: Set<Move>,
         override val hold: suspend (ToolCall, TurnState) -> Hold?
     ) : TurnRule
 
-    /**
-     * What the model is asked to put right. [asks] is the move it must make first, null when it is the held one made
-     * otherwise; one that [yields] gives way when another rule asked for the move it holds.
-     */
+    /** What the model is asked to put right, once a turn unless [times] says otherwise. */
     class Correction(
         override val name: String,
         override val holds: Set<Move>,
-        val yields: Boolean,
-        val asks: Move?,
         val times: Times = Times.ONCE,
         override val hold: suspend (ToolCall, TurnState) -> Hold?
     ) : TurnRule
