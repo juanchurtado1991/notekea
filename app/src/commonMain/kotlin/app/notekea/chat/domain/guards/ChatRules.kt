@@ -8,13 +8,10 @@ import app.notekea.chat.domain.turn.TurnState
 
 /**
  * Every rule that holds a call of the chat back, in the order they are looked at. To add one: say in its check what is
- * wrong and what to do, and add a line here with the moves it holds and the one it asks for; one that holds a move
- * another asks for yields, or puts right only how the call is written.
+ * wrong and what to do, and add a line here with the moves it holds; what it asks for must be held by no other, unless
+ * only for how the call is written.
  */
 internal object ChatRules {
-    private const val YIELDS = true
-    private const val STANDS = false
-
     private val ANSWERS = setOf(Move.ANSWER)
     private val PROPOSES = setOf(Move.PROPOSE)
     private val CHANGES = setOf(Move.CHANGE)
@@ -23,13 +20,13 @@ internal object ChatRules {
 
     // Before any other rule: what a conclusion says is worth looking at only once what it needs is read.
     private val unread: List<TurnRule> = listOf(
-        Correction("a conclusion from text unread", CONCLUSIONS, STANDS, null, EVERY_TIME) { call, state ->
+        Correction("a conclusion from text unread", CONCLUSIONS, EVERY_TIME) { call, state ->
             MustRead.concludedOf(call, state)
         }
     )
 
     private val proposals = listOf(
-        told("a waiting change lost", PROPOSES, YIELDS, Move.CHANGE) { _, state ->
+        told("a waiting change lost", PROPOSES) { _, state ->
             WaitingChanges.heldOf(state)
         }
     )
@@ -44,17 +41,17 @@ internal object ChatRules {
     )
 
     private val meant = listOf(
-        told("another note changed", CHANGES, STANDS, null) { call, state ->
+        told("another note changed", CHANGES) { call, state ->
             FrameChoice.changedOf(call, state)
         }
     )
 
     // AnswerFigures counts its own times: a wrong figure is told twice.
     private val written = listOf(
-        Correction("a figure no tool gave", CHANGES, STANDS, null, EVERY_TIME) { call, state ->
+        Correction("a figure no tool gave", CHANGES, EVERY_TIME) { call, state ->
             AnswerFigures.heldOf(call, state)
         },
-        told("a blank left to fill", CHANGES, STANDS, null, EVERY_TIME) { call, state ->
+        told("a blank left to fill", CHANGES, EVERY_TIME) { call, state ->
             UnfilledText.heldOf(call, state)
         }
     )
@@ -65,7 +62,7 @@ internal object ChatRules {
 
     // Looked at last, as it asks the model about the notes; it remembers what it looked at.
     private fun looked(members: ConditionMembers): List<TurnRule> = listOf(
-        told("notes left out", PROPOSES, STANDS, null) { _, state ->
+        told("notes left out", PROPOSES) { _, state ->
             members.heldOf(state)
         }
     )
@@ -74,11 +71,9 @@ internal object ChatRules {
     private fun told(
         name: String,
         holds: Set<Move>,
-        yields: Boolean,
-        asks: Move?,
         times: Times = Times.ONCE,
         check: suspend (ToolCall, TurnState) -> String?
-    ): TurnRule = Correction(name, holds, yields, asks, times) { call, state -> check(call, state)?.let { Hold(it) } }
+    ): TurnRule = Correction(name, holds, times) { call, state -> check(call, state)?.let { Hold(it) } }
 
     private fun banned(
         name: String,

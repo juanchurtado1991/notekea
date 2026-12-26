@@ -77,8 +77,7 @@ internal class TurnState(
 
     val told: ToldOnce get() = turn.work.told
 
-    // The moves a rule asked for, and those a ban refused (`TurnRules`).
-    internal val asked = mutableSetOf<Move>()
+    // The moves a ban refused (`TurnRules`).
     internal val banned = mutableSetOf<Move>()
 
     // The answers the model drafted, held or not: the last is the conclusion of a turn that ends on what it has.
