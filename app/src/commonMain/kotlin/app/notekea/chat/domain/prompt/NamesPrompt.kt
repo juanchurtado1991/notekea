@@ -8,8 +8,8 @@ internal object NamesPrompt {
     const val NAMES = "names"
 
     const val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"$NAMES\":{\"type\":\"array\",\"maxItems\":12,\"items\":" +
-            "{\"type\":\"string\",\"maxLength\":60}}},\"required\":[\"$NAMES\"]}"
+        "{\"type\":\"object\",\"properties\":{\"$NAMES\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}," +
+            "\"required\":[\"$NAMES\"]}"
 
     private const val SYSTEM =
         "You list the names a text writes, in whatever language it is written: what one person, animal, place, " +
