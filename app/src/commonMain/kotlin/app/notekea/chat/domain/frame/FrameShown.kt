@@ -13,7 +13,11 @@ internal class FrameShown(
 
     private val ids = (1..notes.size).map { "\"$NOTE_ID$it\"" }
 
-    fun schema(): String = pickSchemaOf(ids + extra.map { "\"$it\"" })
+    fun schema(): String {
+        val all = (ids + extra.map { "\"$it\"" }).joinToString(",")
+
+        return "{\"type\":\"object\",\"properties\":{\"$PICK\":{\"enum\":[$all]}},\"required\":[\"$PICK\"]}"
+    }
 
     /** Several notes, as a list: every one the task names. */
     fun listSchema(): String {
@@ -60,18 +64,13 @@ internal class FrameShown(
         ?.toIntOrNull()
         ?.let { notes.getOrNull(it - 1) }
 
-    companion object {
+    private companion object {
         const val PICK = "pick"
-        private const val PICKS = "picks"
-        private const val NOTE_ID = "N"
-        private const val TALKED_ABOUT = "(talked about)"
+        const val PICKS = "picks"
+        const val NOTE_ID = "N"
+        const val TALKED_ABOUT = "(talked about)"
 
-        /** The grammar of a reply that picks one of [ids], each in its quotes. */
-        fun pickSchemaOf(ids: List<String>): String =
-            "{\"type\":\"object\",\"properties\":{\"$PICK\":{\"enum\":[${ids.joinToString(",")}]}}," +
-                "\"required\":[\"$PICK\"]}"
-
-        private const val TALKED_ABOUT_MEANS =
+        const val TALKED_ABOUT_MEANS =
             "A note marked $TALKED_ABOUT is open, or the chat's last answer wrote, changed or cited it: a request " +
                 "that says this note or that note, with no name, means it."
     }

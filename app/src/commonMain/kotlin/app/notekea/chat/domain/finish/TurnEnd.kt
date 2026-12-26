@@ -146,10 +146,11 @@ internal class TurnEnd(
 
     // The question between what is open that the end of the turn cannot settle, or that the model [isAsking] about;
     // null when it needs none.
-    private suspend fun whichOf(state: TurnState, isAsking: Boolean = false): AgentStep? = state
-        .frame
-        ?.takeIf { !it.isAsked && (UnsettledEnd.isOf(state) || (isAsking && it.isOpen)) }
-        ?.let { askedOf(it, state.task, state.context.language) }
+    private suspend fun whichOf(state: TurnState, isAsking: Boolean = false): AgentStep? {
+        val frame = state.frame?.takeIf { !it.isAsked } ?: return null
+        val open = UnsettledEnd.of(state) ?: frame.takeIf { isAsking && it.isOpen }
+        return open?.let { askedOf(it, state.task, state.context.language) }
+    }
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
     suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(

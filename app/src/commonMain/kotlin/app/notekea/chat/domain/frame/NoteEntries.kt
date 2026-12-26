@@ -30,6 +30,10 @@ internal object NoteEntries {
             }.map { (line, section) -> FrameEntry(line, section) }
     }
 
+    /** Every line of [body], an entry or not, with the headings it is under. */
+    fun placedIn(body: List<String>): List<FrameEntry> =
+        body.zip(sectionsOf(body)) { line, section -> FrameEntry(line.trim(), section) }
+
     /** The headings each of [body]'s lines is under, the outermost first; empty before the first one. */
     fun sectionsOf(body: List<String>): List<String> = body
         .zip(other = fencedIn(body))
