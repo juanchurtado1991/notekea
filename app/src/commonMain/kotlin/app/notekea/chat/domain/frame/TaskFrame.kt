@@ -72,6 +72,10 @@ data class TaskFrame(
     /** Whether it means every one there is, so each copy of a line too. */
     val isEvery: Boolean = count == FrameCount.EVERY
 
+    // The one of the lines left open that the request names. Told, never forced: the name may be the new value, as in
+    // "give the shift to Marta".
+    private val named: FrameEntry? = targets.singleOrNull()?.asked?.named()?.takeIf { it in openEntries }
+
     private val offered: List<FrameEntry> =
         if (openEntries.isEmpty()) emptyList() else targets.flatMap { it.offered }.distinct()
 
@@ -156,6 +160,7 @@ data class TaskFrame(
 
         meant != null -> {
             "The task means ${meant.bare()}" + entry?.let { ", its entry \"${it.line}\"" }.orEmpty() +
+                named?.let { ", and names of its lines \"${it.line}\" alone" }.orEmpty() +
                 ". Work on it; never ask which note."
         }
 
