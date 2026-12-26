@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.model.ModelJson
+import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 
@@ -210,39 +212,58 @@ class TaskFramer(
         memory: List<MemoryLine>,
         today: String?
     ): FrameTarget {
-        val chosen = chosenIn(note, task.newest)
+        val chosen = chosenIn(note, task.newest) ?: answeredIn(note, task.newest)
         if (chosen != null) return FrameTarget(note.path, listOf(chosen))
         if (!reply.isItem) return FrameTarget(note.path)
 
-        val before = if (FrameSettlers.isOfEarlier(task, reply)) chosenIn(note, task) else null
-        if (before != null) return FrameTarget(note.path, listOf(before))
-
         val said = listOf(reply.words, reply.which) + task.newest.typedReplies
         val fit = FrameEntries.fitOf(said.joinToString(" "), note, today)
-        val isSettled = fit.entries.size != 1 || fit.isWhole
+        val whole = fit.entries.singleOrNull()?.takeIf { fit.isWhole }
 
-        // One that writes only some of the words is the model's to pick, or to leave to the person.
-        val picked = if (isSettled) {
-            null
-        } else {
-            asking.entryOf(task.text, note.path.bare(), offeredOf(fit.among, today), memory, today)
+        val before = if (FrameSettlers.isOfEarlier(task, reply)) chosenIn(note, task) else null
+        val others = before?.let { FrameEntries.othersOf(task.newest.own, it, note) }.orEmpty()
+        val settled = if (others.isEmpty()) whole ?: before else whole?.takeIf { it != before }
+        if (settled != null) return FrameTarget(note.path, listOf(settled))
+
+        // The model picks among the one of before and those the newest message may name; else, by what was typed, among
+        // the lines asked about, in their order ("the second one"); else those that write only some of the words.
+        val asked = task.newest.typedReply?.options.orEmpty().mapNotNull { labelled(it, note) }
+
+        val among = when {
+            before != null -> listOf(before) + others
+            asked.size > 1 -> asked
+            fit.entries.size == 1 -> fit.among
+            else -> emptyList()
         }
 
-        if (picked != null) return FrameTarget(note.path, listOf(picked), isNear = true)
+        val shown = offeredOf(among, today)
+        val picked = if (shown.isEmpty()) null else asking.entryOf(task.text, note.path.bare(), shown, memory, today)
+        if (picked != null) return FrameTarget(note.path, listOf(picked), isNear = picked != before)
 
-        val open = if (isSettled) fit.entries else fit.among.takeIf { it.size > 1 }.orEmpty()
+        val open = if (before == null && fit.entries.size != 1) fit.entries else among.takeIf { it.size > 1 }.orEmpty()
         val offered = offeredOf(open, today)
         return FrameTarget(note.path, offered, isCut = offered.size < open.size)
     }
 
     private fun offeredOf(entries: List<FrameEntry>, today: String?) = FrameOffer.of(entries, today) { it.line }
 
-    // The entry of [note] the person chose last in [task], while the note still has it.
-    private fun chosenIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? = task.choices
-        .firstOrNull { it.chosen?.note == note.path }
-        ?.chosen
-        ?.entry
-        ?.takeIf { it in note.entries }
+    // The entry of [note] the person chose last in [task], where it is now ([LinePlace]); null when it is gone.
+    private fun chosenIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? {
+        val entry = task.choices.firstOrNull { it.chosen?.note == note.path }?.chosen?.entry ?: return null
+        val lines = LinePlace.under(note.body, entry.section, entry.line)
+        val at = lines.firstOrNull { it.value.trim() == entry.line }?.index ?: return null
+        return entry.copy(section = NoteEntries.sectionsOf(note.body)[at])
+    }
+
+    // The entry of [note] the person answered with as it was offered, when the model asked and not the code.
+    private fun answeredIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? = task.after
+        .filterIsInstance<TaskPart.Answered>()
+        .filter { it.chosen == null }
+        .firstNotNullOfOrNull { labelled(it.answer, note) }
+
+    // The one entry of [note] offered as [label]: its line, or its line and headings.
+    private fun labelled(label: String, note: FrameCandidates.Candidate): FrameEntry? =
+        note.entries.filter { label == it.line || label == it.label }.singleOrNull()
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does:
     // "add a task to give Anna back her ladder" gives the task as its words and Anna as which. A thing to add is named

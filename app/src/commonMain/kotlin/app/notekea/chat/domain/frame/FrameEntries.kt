@@ -17,9 +17,7 @@ internal object FrameEntries {
 
     /** Those of [note] the words [said] for the thing fit, asked on [today]; none when they say nothing of its one. */
     fun fitOf(said: String, note: FrameCandidates.Candidate, today: String?): Fit {
-        val written = note.entries.associateWith { entry ->
-            FrameWords.everyOf("${entry.line}\n${entry.section}\n${note.path.bare()}\n${note.title}")
-        }
+        val written = writtenIn(note)
 
         // A short word says which only among those the longer ones leave: "gym" does, and "the" may seem to.
         val words = FrameWords.everyOf(said)
@@ -34,12 +32,28 @@ internal object FrameEntries {
         val isTold = dated.isNotEmpty() || words.any { word -> written.values.any { FrameWords.holds(it, word) } }
         val isOne = fits.size == 1
 
+        // The day's own words are answered by the date the entry writes.
+        val toWrite = if (dated.isEmpty()) words else words - FrameWords.everyOf(days.words)
+
         return Fit(
             if (isOne && !isTold) emptyList() else fits.keys.toList(),
-            isOne && words.all { word -> FrameWords.holds(fits.values.single(), word) },
+            isOne && toWrite.all { word -> FrameWords.holds(fits.values.single(), word) },
             listOf(byAll, byLong).firstOrNull { it.size > 1 }?.keys?.toList() ?: note.entries
         )
     }
+
+    /** The entries of [note] that write a word of [said] which [entry] does not: what is said may be of one of them. */
+    fun othersOf(said: String, entry: FrameEntry, note: FrameCandidates.Candidate): List<FrameEntry> {
+        val written = writtenIn(note)
+        val words = FrameWords.everyOf(said).filterNot { FrameWords.holds(written[entry].orEmpty(), it) }
+        return written.filterValues { own -> words.any { FrameWords.holds(own, it) } }.keys.toList()
+    }
+
+    // Each entry of [note] with the words it, the headings it is under and its note are named by.
+    private fun writtenIn(note: FrameCandidates.Candidate): Map<FrameEntry, Set<String>> =
+        note.entries.associateWith { entry ->
+            FrameWords.everyOf("${entry.line}\n${entry.section}\n${note.path.bare()}\n${note.title}")
+        }
 
     // Those of [written], entries with their words, that hold every one of [words] any of them holds, else some.
     private fun narrowed(written: Map<FrameEntry, Set<String>>, words: Set<String>): Map<FrameEntry, Set<String>> {

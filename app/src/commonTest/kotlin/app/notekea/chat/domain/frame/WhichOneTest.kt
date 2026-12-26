@@ -194,6 +194,68 @@ class WhichOneTest {
         )
     }
 
+    private val visits = "# Dezember\n- 09:00 Samuel\n- 10:00 Carla\n- 12:00 Berta"
+
+    // The review of 2026-12-25: "and Berta's to the 30th" moved Samuel's again.
+    @Test
+    fun `a message that goes on and names another line is of that one, and of the same when it names none`() = runTest {
+        val path = RelativePath("Praxis/Termine.md")
+        val samuel = Chosen(path, FrameEntry("- 09:00 Samuel", "Dezember"))
+        val task = TurnTask("verschieb den Termin").answered("Which one?", "- 09:00 Samuel", chosen = samuel)
+
+        suspend fun lineOf(message: String, picked: String?) = frameOf(
+            task.goingOn(message),
+            mapOf(path.value to visits),
+            "den Termin",
+            note = "Termine",
+            line = picked
+        )
+
+        assertEquals(
+            listOf("- 12:00 Berta", "- 09:00 Samuel", "- 09:00 Samuel", null),
+            listOf(
+                lineOf("und Bertas um 10:00", "Berta")?.entry?.line,
+                lineOf("besser um 10:00", "Samuel")?.settledEntryOf(path)?.line,
+                lineOf("besser am Abend", null)?.settledEntryOf(path)?.line,
+                lineOf("und Berta um 10:00", null)?.entry?.line
+            )
+        )
+    }
+
+    @Test
+    fun `the place typed in place of an option is read against the lines asked about, in their order`() = runTest {
+        val path = RelativePath("Praxis/Termine.md")
+        val options = listOf("- 12:00 Berta", "- 09:00 Samuel")
+        val task = TurnTask("verschieb den Termin").answered("Which one?", "der zweite", options)
+
+        val frame = frameOf(task, mapOf(path.value to visits), "den Termin", note = "Termine", line = "E2")
+
+        assertEquals("- 09:00 Samuel", frame?.entry?.line)
+    }
+
+    @Test
+    fun `a line told by its day alone is settled by the date it writes`() = runTest {
+        val path = RelativePath("Clinic/Log.md")
+        val log = mapOf(path.value to "- 2026-12-21 checkup\n- 2026-12-22 checkup")
+
+        val frame = frameOf(TurnTask("cancel yesterday's checkup"), log, "yesterday's checkup", note = "Log")
+
+        assertEquals("- 2026-12-22 checkup", frame?.settledEntryOf(path)?.line)
+    }
+
+    @Test
+    fun `a line chosen is still it once its heading is renamed, and not another's once it is gone`() = runTest {
+        val path = RelativePath("Home/Week.md")
+        val friday = Chosen(path, FrameEntry("- Water", "Friday"))
+        val task = TurnTask("move the watering").answered("Which one?", "- Water (Friday)", chosen = friday)
+
+        val entries = listOf("# Weekend\n- Water\n- Sweep", "# Monday\n- Water\n# Friday\n- Sweep").map { text ->
+            frameOf(task, mapOf(path.value to text), "the watering", note = "Week")?.settledEntryOf(path)
+        }
+
+        assertEquals(listOf(FrameEntry("- Water", "Weekend"), null), entries)
+    }
+
     @Test
     fun `a day said finds its note past those the model is shown`() = runTest {
         val days = (1..22).map { "Meetings/2026-12-${it.toString().padStart(2, '0')} Meeting.md" }
