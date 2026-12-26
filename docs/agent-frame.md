@@ -49,7 +49,8 @@ tells the kinds apart there, a note whose name writes another's whole name and m
 "Marco Brandt") is about it, and no choice; two meetings with him are one (`FrameGroups.rivalsOf`).
 
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
-among the notes the chat is on, when the task names none ("that note"). That pick is marked as a guess
+among the notes the chat is on, when the task names none ("that note"), with those whose names write some of its words
+(`FrameGroups.namedIn`). That pick is marked as a guess
 (`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same four rules.
 
@@ -67,7 +68,7 @@ where only the water bill is written) is the model's to pick, among those it is 
 picked, the prompt names it and no change is held to it (`FrameTarget.isNear`); none, they are open. Several: they are
 open. The same line under two headings is two entries, each offered with its headings. None: the change is still to one
 of them, so those that write some of the words are open, else every one. Twelve are offered at most, of dated ones the
-nearest to today, and the question says when there are more. An entry chosen goes on being the one in the messages that
+nearest to today, and the question says when there are more; those not offered are open too (`FrameTarget.offered`). An entry chosen goes on being the one in the messages that
 go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
 ("the haircut"). When the newest message writes a word or tells the day of another line, which the chosen one does not
 ("and Berta's to the 30th"), the model picks between them; the words of the earlier messages displace nothing. Words that tell a day are answered by the line's date (`AskedDays.words`).
@@ -79,6 +80,8 @@ line too. Where it is comes from its headings
 when that heading is gone and the line is written once. A line in several places that nothing settled is not changed:
 the model is told each with its headings, which both tools take back as the line, to call again or to ask, unless the
 task means every one. What each stands for is kept with the question (`TurnWork.offered`).
+What is said of a line is matched whole first, then without its marks, then without its dates and Markdown
+(`LinePlace.named`).
 
 ## 5. The question (`TurnEnd.askedOf`)
 

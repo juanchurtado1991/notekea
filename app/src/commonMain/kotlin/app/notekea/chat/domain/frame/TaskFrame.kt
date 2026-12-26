@@ -72,13 +72,16 @@ data class TaskFrame(
     /** Whether it means every one there is, so each copy of a line too. */
     val isEvery: Boolean = count == FrameCount.EVERY
 
+    private val offered: List<FrameEntry> =
+        if (openEntries.isEmpty()) emptyList() else targets.flatMap { it.offered }.distinct()
+
     /**
      * What the person chooses between when [isOpen], by how each is offered: the notes by their paths, or the entries
      * as written, one written in several parts of the note with the headings it is under.
      */
     val choices: Map<String, Chosen> = openNotes
         .associate { (labels[it] ?: it.bare()) to Chosen(it) }
-        .ifEmpty { openEntries.associate { labelOf(it) to Chosen(notes.first(), it) } }
+        .ifEmpty { offered.associate { labelOf(it) to Chosen(notes.first(), it) } }
 
     val options: List<String> = choices.keys.toList()
 

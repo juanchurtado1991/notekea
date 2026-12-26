@@ -11,9 +11,9 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
- * The open task of a note a step's words mean: the one written so, else the task of those words, else the ones that
- * hold them, else the longest they hold (never for a card's words), Markdown and task dates left out. Tasks alike that
- * differ ("call": "Call mom", "Call dentist") are [Several], never the first of them; identical lines are the first.
+ * The open task of a note a step's words mean, as [closest] finds it among all of them: none when it is a done one.
+ * Tasks alike that differ ("call": "Call mom", "Call dentist", or in their dates) are [Several], never the first of
+ * them; identical lines are the first.
  */
 sealed interface TaskMatch {
     data class One(val task: NoteTask) : TaskMatch
@@ -28,15 +28,8 @@ sealed interface TaskMatch {
         private val MARKS = InlineMarks.dropped(true)
 
         fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
-            val open = tasks.filterNot { it.isDone }
-
-            val tier = open
-                .filter { it.text.trim() == wanted.trim() }
-                .ifEmpty { closest(open, wanted, isShown) { it.text } }
-
-            val texts = tier
-                .map { it.text.trim() }
-                .distinctBy { plain(it) }
+            val tier = closest(tasks, wanted, isShown) { it.text }.filterNot { it.isDone }
+            val texts = tier.map { it.text.trim() }.distinct()
 
             return when {
                 tier.isEmpty() -> None
@@ -81,8 +74,9 @@ sealed interface TaskMatch {
         private fun openTask(text: String) = NoteTask(-1, -1, text, false)
 
         /**
-         * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them, else, unless
-         * a card [isShown] them, the longest they hold; none when it has no words. Shared with [LineMatch].
+         * The [items] whose text ([textOf]) [wanted] means: those written so, else those of its words, Markdown and
+         * task dates left out, else those that hold them, else, unless a card [isShown] them, the longest they hold; none
+         * when it has no words. Shared with [LineMatch].
          */
         fun <T> closest(
             items: List<T>,
@@ -98,6 +92,7 @@ sealed interface TaskMatch {
                     it to plain(textOf(it))
                 }.filter { (_, text) -> text.isNotEmpty() }
 
+            val written = plains.filter { (item, _) -> textOf(item).trim() == wanted.trim() }
             val same = plains.filter { (_, text) -> text == words }
 
             val holding = plains.filter { (_, text) -> holdsWhole(text, words) }
@@ -109,7 +104,8 @@ sealed interface TaskMatch {
 
             val longest = held.maxOfOrNull { (_, text) -> text.length }
 
-            return same
+            return written
+                .ifEmpty { same }
                 .ifEmpty { holding }
                 .ifEmpty {
                     held.filter { (_, text) -> text.length == longest }

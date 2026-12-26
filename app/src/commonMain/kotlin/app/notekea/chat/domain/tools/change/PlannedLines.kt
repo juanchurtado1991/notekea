@@ -27,10 +27,12 @@ internal class PlannedLines private constructor(
     val lines: List<String> = text.lines()
 
     private val sections = NoteEntries.sectionsOf(lines)
-    private val frame = context.frame
+    private val entries = lines.zip(sections) { line, section -> FrameEntry(line.trim(), section) }
 
-    // Whether the frame settled an entry of the note and the proposal does not change its line yet.
-    private val isToChange = frame?.settledEntryOf(path)?.let { afterAll(it)?.line == it.line } == true
+    // The entry the frame settled, where the proposal leaves it; null once its line is changed.
+    private val settled = context.frame?.settledEntryOf(path)?.let { entry ->
+        afterAll(entry)?.takeIf { it.line == entry.line }?.let { LinePlace.now(lines, it) ?: it }
+    }
 
     /** The headings [place] is under when its line is in others too, so a change of it says where; else null. */
     fun sectionOf(place: IndexedValue<String>): String? = sections[place.index].takeIf {
@@ -39,9 +41,9 @@ internal class PlannedLines private constructor(
 
     /** What [tool] is told when nothing says which of [places], where the same line is, it changes. */
     fun untold(tool: String, places: List<IndexedValue<String>>): ToolResult {
-        val entries = places.map { (at, line) -> FrameEntry(line.trim(), sections[at]) }
-        val isAskable = entries.distinct().size == entries.size
-        if (isAskable) context.work.offered += entries.associate { it.label to Chosen(path, it) }
+        val told = places.map { entries[it.index] }
+        val isAskable = told.distinct().size == told.size
+        if (isAskable) offer(told.map { it.line })
 
         val next = if (isAskable) {
             "Call $tool with the one the task means, its headings with it as written here. When the task does not " +
@@ -53,9 +55,14 @@ internal class PlannedLines private constructor(
 
         return ToolResult(
             "$tool: not added. The note writes it ${places.size} times:\n" +
-                "${entries.joinToString("\n") { it.label }}\n$next",
+                "${told.joinToString("\n") { it.label }}\n$next",
             isAsking = true
         )
+    }
+
+    /** Keeps what each of [written], lines told to ask which, stands for. */
+    fun offer(written: List<String>) {
+        context.work.offered += entries.filter { it.line in written }.map { Chosen(path, it) }
     }
 
     /** The change that writes the line of [place] as it is here; null when the note does. */
@@ -77,45 +84,49 @@ internal class PlannedLines private constructor(
     }
 
     /** The line [said] with its headings, as [untold] tells it; null when it is said without them. */
-    fun labelled(said: String): FrameEntry? = lines
-        .takeIf { all -> all.none { LinePlace.isSame(it, said) } }
-        ?.zip(sections) { line, section -> FrameEntry(line.trim(), section) }
-        ?.singleOrNull { LinePlace.isSame(it.label, said) }
+    fun labelled(said: String): FrameEntry? =
+        namedBy(said).singleOrNull()?.takeUnless { LinePlace.isSame(it.line, said) }
 
     /**
      * The entry the frame settled, not changed yet, unless another line is [said]; else the one said with its headings,
-     * [place]; else the one the frame means, settled or picked by the model, as the proposal leaves it, when the call
-     * has [said] it.
+     * [place]; else the one the frame means as the proposal leaves it, when it is the one said.
      */
     fun meantBy(said: List<String>, place: FrameEntry?): FrameEntry? {
-        val entry = frame?.entryOf(path)?.takeIf { place == null || isToChange } ?: return place
+        if (settled != null && otherOf(settled, said) == null) return settled
+        val entry = context.frame?.entryOf(path)
+        if (place != null || entry == null) return place
+
         val now = afterAll(entry) ?: entry
-        val isSaid = said.any { LinePlace.isSame(it, entry.line) || LinePlace.isSame(it, now.line) }
-        return now.takeIf { isSaid || (isToChange && otherOf(entry, said) == null) } ?: place
+        val named = said.flatMap { namedBy(it) }.map { it.line }
+        val isGone = named.isEmpty() && said.any { LinePlace.isSame(it, entry.line) }
+        return now.takeIf { isGone || entry.line in named || now.line in named }
     }
 
     /**
      * What [tool] is told when it has [said] another line of the note than the one the frame settled, not changed yet;
-     * null for one only miscopied, or one the task's words name too ("put the gym's price in the total").
+     * null for one only miscopied, or one the newest message names too ("put the gym's price in the total").
      */
     fun otherSaid(tool: String, said: List<String>): ToolResult? {
-        val meant = frame?.settledEntryOf(path)?.takeIf { isToChange } ?: return null
+        val meant = settled ?: return null
         val other = otherOf(meant, said) ?: return null
-        val own = FrameWords.everyOf(meant.line)
-        val words = FrameWords.of(context.task.own).filterNot { FrameWords.holds(own, it) }
-        if (words.any { FrameWords.holds(FrameWords.everyOf(other), it) }) return null
+        val own = FrameWords.everyOf(meant.label)
+        val words = FrameWords.of(context.task.newest.own).filterNot { FrameWords.holds(own, it) }
+        if (words.any { FrameWords.holds(FrameWords.everyOf(other.label), it) }) return null
+        val (one, another) = if (meant.line == other.line) meant.label to other.label else meant.line to other.line
 
         return ToolResult(
-            "$tool: not added. The task means \"${meant.line}\", not \"${other.trim()}\": call $tool with the one it " +
+            "$tool: not added. The task means \"$one\", not \"$another\": call $tool with the one it " +
                 "means, or leave it as it is."
         )
     }
 
-    // The line of the note [said] in place of [meant]; null when that one is said, or none is.
-    private fun otherOf(meant: FrameEntry, said: List<String>): String? {
-        if (said.any { LinePlace.isSame(it, meant.line) }) return null
-        return lines.firstOrNull { line -> line.isNotBlank() && said.any { LinePlace.isSame(it, line) } }
-    }
+    // The line [said] in place of [meant]; null when that one is said, or none is.
+    private fun otherOf(meant: FrameEntry, said: List<String>): FrameEntry? =
+        said.flatMap { namedBy(it) }.takeIf { meant !in it }?.firstOrNull()
+
+    // The lines [said] names, alone or with their headings.
+    private fun namedBy(said: String): List<FrameEntry> =
+        LinePlace.named(entries, said) { it.line }.ifEmpty { LinePlace.named(entries, said) { it.label } }
 
     private fun afterAll(entry: FrameEntry): FrameEntry? = changes.fold<PlannedStep, FrameEntry?>(entry) { now, step ->
         now?.let {

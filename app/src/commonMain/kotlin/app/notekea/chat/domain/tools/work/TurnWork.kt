@@ -10,8 +10,8 @@ import app.notekea.core.domain.time.CalendarDate
 class TurnWork {
     val told = ToldOnce()
 
-    /** The lines the model was told of to ask which, by how each is offered: an answer that is one stands for it. */
-    val offered = mutableMapOf<String, Chosen>()
+    /** The lines the model was told of to ask which: an option that is one stands for it. */
+    val offered = mutableSetOf<Chosen>()
 
     private val proposed = mutableListOf<PlannedStep>()
     private val dated = mutableMapOf<String, CalendarDate>()
