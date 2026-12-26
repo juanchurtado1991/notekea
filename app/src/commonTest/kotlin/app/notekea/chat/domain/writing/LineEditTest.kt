@@ -204,6 +204,7 @@ class LineEditTest {
     @Test
     fun `a task ticked since is not another that holds its words`() {
         assertEquals(null, LineEdit.done("- [x] Pão\n- [ ] Pão de queijo", "Pão"))
+        assertEquals(null, LineEdit.done("- [x] Pão\n- [ ] Pão 📅 2026-12-28", "Pão"))
     }
 
     @Test

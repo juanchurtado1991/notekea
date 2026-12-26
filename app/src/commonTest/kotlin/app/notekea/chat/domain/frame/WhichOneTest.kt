@@ -314,6 +314,26 @@ class WhichOneTest {
         assertEquals(listOf(null, RelativePath("Templates/Meeting.md")), listOf(several?.meant, named?.meant))
     }
 
+    // The fifth review, 2026-12-26: "Milk", told to "To what?", was taken for the line to change.
+    @Test
+    fun `an answer is a line only when it is one of the lines the question offered`() = runTest {
+        val path = RelativePath("Home/Shopping.md")
+        val list = mapOf(path.value to "- Almond drink\n- Milk\n- Bread")
+        val task = TurnTask("change the almond drink on my shopping list")
+
+        val answered = listOf(
+            task.answered("To what?", "Milk"),
+            task.answered("To what?", "- Milk"),
+            task.answered("To what?", "- Milk", listOf("- Milk", "- Oat milk")),
+            task.answered("Which one?", "- Milk", listOf("- Milk", "- Bread"))
+        )
+
+        assertEquals(
+            listOf("- Almond drink", "- Almond drink", "- Almond drink", "- Milk"),
+            answered.map { frameOf(it, list, "almond drink", note = "Shopping")?.settledEntryOf(path)?.line }
+        )
+    }
+
     // The fourth review, 2026-12-26: of thirty, one not offered was taken out unasked.
     @Test
     fun `every line that fits is open, and only those offered are cut`() = runTest {

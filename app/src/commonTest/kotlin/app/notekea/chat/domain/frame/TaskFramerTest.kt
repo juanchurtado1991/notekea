@@ -508,4 +508,58 @@ class TaskFramerTest {
 
         assertEquals(budget.path, frame?.meant)
     }
+
+    // The fifth review, 2026-12-26: with Recipes open, the budget the model picked of two was held as the one meant.
+    @Test
+    fun `a note picked for some of the words is asked about with its namesakes, and a guess when it has none`() =
+        runTest {
+            val shown = listOf(
+                candidate("Home/Recipes.md", isTalkedAbout = true),
+                home,
+                work,
+                candidate("Travel/Trips.md")
+            )
+
+            suspend fun framed(picked: String) = frameOf(
+                "put 40 euros in the trips budget",
+                shown,
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"the trips budget","thing":"new"}""",
+                    FramePrompts.PICK to """{"pick":"$picked"}"""
+                )
+            )
+
+            val budget = framed("N2")
+            val trips = framed("N4")
+
+            assertEquals(
+                listOf(listOf(home.path, work.path), null, shown.last().path, true),
+                listOf(budget?.openNotes, budget?.meant, trips?.meant, trips?.isGuessed)
+            )
+        }
+
+    // The fifth review, 2026-12-26: 20 went to Home/Budget, chosen before, and nothing was asked of the lab's.
+    @Test
+    fun `a message that goes on names another note by its short folder, its initials or its short name`() = runTest {
+        val bed = candidate("Garden/Bed 7 AB.md")
+
+        val asked = listOf(
+            Triple(home, candidate("lab/Budget.md"), "and put 20 in lab too"),
+            Triple(bed, candidate("Garden/Bed 3 JM.md"), "and the same for JM"),
+            Triple(home, candidate("Casa/tv.md"), "y 20 en la tv")
+        )
+
+        val open = asked.map { (chosen, other, message) ->
+            frameOf(
+                TurnTask("add 40 to the budget of the bed").chose(chosen).goingOn(message),
+                listOf(chosen, other),
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"the budget","thing":"new"}""",
+                    FramePrompts.PICK to """{"pick":"none"}"""
+                )
+            )?.openNotes
+        }
+
+        assertEquals(asked.map { (chosen, other) -> listOf(chosen.path, other.path) }, open)
+    }
 }
