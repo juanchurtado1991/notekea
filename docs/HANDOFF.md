@@ -174,12 +174,15 @@ What to know to go on:
   the frame took was not looked at.
 - On the tasks that had changed, `8f8cfead8` ties with main: 43 of 43 and 23 of 23, where `e0dd358bf` had 38 and 16. At
   `4405cf5c3` the conversations gave 92 right against 94, with three questions nobody needed, of one cause: the request
-  was in another language than the note, so it wrote no word of any line. **What mends it is not measured yet.**
+  was in another language than the note, so it wrote no word of any line. The whole pool of that code: seed 10, **394 of
+  439 against main's 391**; seed 11, **388 of 435 against 386**. **What mends the three questions is not measured yet.**
 - Before asking about a line for want of any word of it, the model says the request in the note's language, not shown
   the note, and the same rule judges by those words too (`LineDoubts`): two calls more, only where a question was about
   to be asked, and one when the languages are the same. The languages are the model's to name: the app's lists
   (`SpokenLanguage`) know six, and take a Dutch sentence with "in" for English. When the two languages share a word
-  that the line writes, the rule judges by that word alone, as in one language.
+  that the line writes, the rule judges by that word alone, as in one language. The lines taken as chosen and the
+  words for the thing are those the frame was built with (`AskedLine.said`), so a click for an earlier message settles
+  nothing once the newest names another thing. A reply that leaves the words for the thing out is unread.
 - The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
   synonym ("the baking" for "let it rest") is still asked about.
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the

@@ -117,7 +117,8 @@ A request in another language than its note writes no word of the line it change
 Just before asking for want of any word, and never else, the model is asked two things (`LineDoubts`): which languages
 the note and the request are in, and, when they are two, the request and its words for the thing in the note's. It is
 not shown the note for the second, or it would copy a line. The same rule then judges by the words of both. "La cita"
-is "the appointment", which no line writes, and is asked; so is what follows a reply that cannot be read.
+is "the appointment", which no line writes, and is asked; so is what follows a reply that cannot be read. The words for
+the thing and the lines chosen are those the frame was built with: only the words are added to.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
