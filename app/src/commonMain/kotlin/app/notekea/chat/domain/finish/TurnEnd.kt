@@ -161,7 +161,8 @@ internal class TurnEnd(
 
     // Those of [options] that are lines the model was told to ask about, with what each stands for.
     private fun linesOf(options: List<String>, state: TurnState): Map<String, Chosen> {
-        val lines = state.turn.work.offered.mapNotNull { chosen -> chosen.entry?.let { it to chosen } }
+        val offered = state.turn.work.offered
+        val lines = offered.mapNotNull { chosen -> chosen.entry?.let { it to chosen } }
 
         return options
             .mapNotNull { option ->
