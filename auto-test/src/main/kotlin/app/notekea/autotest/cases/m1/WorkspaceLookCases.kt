@@ -13,7 +13,6 @@ import app.notekea.autotest.expectNoSidePanel
 import app.notekea.autotest.expectNotInTree
 import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.noteText
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -46,7 +45,7 @@ private fun SuiteBuilder.noteInfo() {
         firstTask("not checked").clickWhenStill()
         expectText("5 of 9 tasks done", true)
         expectFile("$PLAYGROUND/Editor/$TASKS.md", containing = "- [x] Buy corn flour\n")
-        pressInWindow(Mod + Shift + Key.O)
+        press(Mod + Shift + Key.O)
         expectLabel(OUTLINE_LIST)
     }
 }
@@ -61,7 +60,7 @@ private fun SuiteBuilder.chatPanel() {
         expectNoText("Inspector")
         press(Mod + Shift + Key.Backslash)
         expectNoSidePanel()
-        pressInWindow(Mod + Key.L)
+        press(Mod + Key.L)
         expectSidePanel()
     }
 }
@@ -88,12 +87,12 @@ private fun SuiteBuilder.statusBar() {
 private fun SuiteBuilder.zoom() {
     automated("1.14-14", "Mod+= and Mod+- zoom the whole window, kept until Mod+0") {
         openPlaygroundNote(WELCOME, "This is a sample vault")
-        repeat(3) { pressInWindow(Mod + Key.Equals) }
-        pressInWindow(Mod + Key.Minus)
+        repeat(3) { press(Mod + Key.Equals) }
+        press(Mod + Key.Minus)
         expectText("120 %")
         relaunch()
         expectText("120 %")
-        pressInWindow(Mod + Key.Zero)
+        press(Mod + Key.Zero)
         expectNoText("120 %")
         clickIcon("Settings")
         click("Shortcuts")
@@ -110,12 +109,12 @@ private fun SuiteBuilder.workspaceDetails() {
 
         click("Editor")
         expectText("Broken properties")
-        pressInWindow(Mod + Key.Backslash)
+        press(Mod + Key.Backslash)
         expectNotInTree("Recipes")
-        pressInWindow(Mod + Key.Equals)
+        press(Mod + Key.Equals)
         click("110 %")
         expectNoText("110 %")
-        pressInWindow(Mod + Key.W)
+        press(Mod + Key.W)
 
         listOf("Find a note", "New note", "Today’s note", "Search in notes").forEach {
             expectText(it)

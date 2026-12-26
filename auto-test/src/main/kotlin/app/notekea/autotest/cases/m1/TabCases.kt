@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.noteText
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.treeRow
 import com.testbuddy.CaseFailure
@@ -136,13 +135,13 @@ private fun SuiteBuilder.closingTabs() {
         expectNoTab("Arepas")
         middleClick(tab("Café con leche"))
         expectNoTab("Café con leche")
-        pressInWindow(Mod + Key.W)
+        press(Mod + Key.W)
         expectNoTab(WELCOME)
         clickInTree("Arepas")
         rightClickTab("Arepas")
         click("Close other tabs")
         expectNoTab("Pasta e fagioli")
-        pressInWindow(Mod + Key.W)
+        press(Mod + Key.W)
         expectText("No open tabs")
 
         listOf("Find a note", "New note", "Today’s note", "Search in notes").forEach {
@@ -161,13 +160,13 @@ private fun SuiteBuilder.tabShortcuts() {
             clickInTree(it)
         }
 
-        pressInWindow(Ctrl + Key.Tab)
+        press(Ctrl + Key.Tab)
         expectShown(WELCOME_TEXT)
-        pressInWindow(Ctrl + Shift + Key.Tab)
+        press(Ctrl + Shift + Key.Tab)
         expectShown(PASTA_TEXT)
-        pressInWindow(Mod + Key.Two)
+        press(Mod + Key.Two)
         expectShown(AREPAS_FLOUR)
-        pressInWindow(Mod + Key.Nine)
+        press(Mod + Key.Nine)
         expectShown(PASTA_TEXT)
         noteText(PASTA_TEXT).clickWhenStill()
         press(Ctrl + Key.Tab)

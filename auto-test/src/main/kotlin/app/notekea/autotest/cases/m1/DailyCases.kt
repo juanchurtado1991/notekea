@@ -4,7 +4,6 @@ import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.openNote
 import app.notekea.autotest.openVault
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.titleField
 import app.notekea.autotest.typeAtEnd
 import com.testbuddy.CaseFailure
@@ -73,9 +72,9 @@ private fun SuiteBuilder.dayArrows() {
         clickIcon("Next daily note")
         clickIcon("Next daily note")
         titleShows("2026-10-22")
-        pressInWindow(Mod + Alt + Key.DirectionLeft)
+        press(Mod + Alt + Key.DirectionLeft)
         titleShows("2026-10-21")
-        pressInWindow(Mod + Alt + Key.DirectionRight)
+        press(Mod + Alt + Key.DirectionRight)
         titleShows("2026-10-22")
         openNote(WELCOME, WELCOME)
         expectNoText("Previous daily note")
@@ -89,7 +88,7 @@ private fun SuiteBuilder.dailyFromSettings() {
     ) {
         openVault(DAILY_VAULT, "Diary")
 
-        pressInWindow(Mod + Key.D)
+        press(Mod + Key.D)
         val today = LocalDate.now()
 
         val note = "$DAILY_VAULT/Diary/${today.year}/${month(
@@ -114,11 +113,11 @@ private fun SuiteBuilder.dailyFromSettings() {
 private fun SuiteBuilder.dailyGaps() {
     automated("1.10-05", "Stepping back skips the days without a note") {
         openVault(DAILY_VAULT, "Diary")
-        pressInWindow(Mod + Key.D)
+        press(Mod + Key.D)
         expectText(dailyName(LocalDate.now()))
-        pressInWindow(Mod + Alt + Key.DirectionLeft)
+        press(Mod + Alt + Key.DirectionLeft)
         titleShows("Thursday, October 22nd 2026")
-        pressInWindow(Mod + Alt + Key.DirectionLeft)
+        press(Mod + Alt + Key.DirectionLeft)
         titleShows("Monday, October 19th 2026")
         openNote("Ideas", "Ideas")
         expectNoText("Previous daily note")

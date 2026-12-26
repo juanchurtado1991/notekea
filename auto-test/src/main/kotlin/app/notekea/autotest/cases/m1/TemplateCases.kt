@@ -15,7 +15,6 @@ import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
 import app.notekea.autotest.openVault
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.rightClickInTree
 import app.notekea.autotest.treeRow
@@ -171,7 +170,7 @@ private fun SuiteBuilder.templateForFolder() {
     automated("1.12-05", "Mod+T on a folder makes a new note there from a template") {
         openVault(TEMPLATES_VAULT, "Projects")
         clickInTree("Projects")
-        pressInWindow(Mod + Key.T)
+        press(Mod + Key.T)
         type("weekly")
         waitForResult("Work/Weekly review")
         press(Key.Enter)
@@ -192,7 +191,7 @@ private fun SuiteBuilder.templateReplacesSelection() {
 
         openNote(KICKOFF, KICKOFF_TEXT)
 
-        pressInWindow(Mod + Key.T)
+        press(Mod + Key.T)
         expectText("Find a template to insert")
         press(Key.Escape)
         val field = noteText(KICKOFF_TEXT)

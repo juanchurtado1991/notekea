@@ -8,7 +8,6 @@ import app.notekea.autotest.cases.m1.openPlaygroundNote
 import app.notekea.autotest.expectNoSidePanel
 import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.openNote
-import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
@@ -34,9 +33,9 @@ fun SuiteBuilder.chatCases() {
 private fun SuiteBuilder.chatShortcut() {
     automated("3.3-01", "Mod+L shows the hidden chat panel from the note") {
         openPlaygroundNote("Arepas", AREPAS_FLOUR)
-        pressInWindow(Mod + Shift + Key.Backslash)
+        press(Mod + Shift + Key.Backslash)
         expectNoSidePanel()
-        pressInWindow(Mod + Key.L)
+        press(Mod + Key.L)
         expectSidePanel()
     }
 }
@@ -109,7 +108,7 @@ private fun SuiteBuilder.stopAndHistory() {
         expectText("Stopped")
         awaitReply()
         relaunch()
-        pressInWindow(Mod + Key.L)
+        press(Mod + Key.L)
         expectText(WATER)
         expectText(SUMMARY)
         chatMenu()

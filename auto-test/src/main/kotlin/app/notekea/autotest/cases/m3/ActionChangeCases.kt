@@ -3,7 +3,6 @@ package app.notekea.autotest.cases.m3
 import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.ChatModels
 import app.notekea.autotest.cases.m1.PLAYGROUND
-import app.notekea.autotest.pressInWindow
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -83,7 +82,7 @@ private fun SuiteBuilder.shownAtOnce() {
 
         // The note scrolls to its foot, where its backlinks are; the chat stays: Mod+L gives it the keyboard.
         expectText("Linked from", true)
-        pressInWindow(Mod + Key.L)
+        press(Mod + Key.L)
         expectText("✓ Showed", true)
         expectNoText("Do it")
     }
