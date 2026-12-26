@@ -127,18 +127,20 @@ class RunTurnUseCase(
             )
         )
 
-        // The frame: what the task is about. When its words fit several notes and it changes one, the person chooses
-        // before any step, once; a question reads them all. A task to mark done is one of those still to do.
+        // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
+        // once; a question that changes none reads them all, and work on the web that touches no note there is, is
+        // about none of them. A task to mark done is one of those still to do.
         val isToTick = route.asked?.changes == setOf(AskedChange.FINISH_TASK)
-        val isChange = route.kind in CHANGING || route.asked?.touchesNotes == true
+        val isChange = route.asked?.touchesNotes == true
 
         val frame = start
             .frameOf(said, vaultPath, notes, context, route, remembered, openNote, scope)
             ?.let { if (isToTick) it.ofOpenTasks(context.today) else it }
-            ?.let { if (isChange || route.kind != WorkKind.ASK) it else it.ofReading() }
+            ?.let { if (route.kind == WorkKind.ASK && !isChange) it.ofReading() else it }
             ?.let { it.copy(isAsked = said.wasAsked(it.options)) }
 
-        val isChoice = isChange && frame?.openNotes.orEmpty().isNotEmpty()
+        val isOfWeb = route.kind == WorkKind.WEB && route.asked?.touchesNotes == false
+        val isChoice = frame?.openNotes.orEmpty().isNotEmpty() && !isOfWeb
 
         if (frame != null && isChoice && !frame.isAsked) {
             return@flow emit(turnEnd.askedOf(frame, said, context.language))
@@ -163,6 +165,5 @@ class RunTurnUseCase(
     companion object {
         const val MAX_STEPS = 30
         val TIME_LIMIT = 10.minutes
-        private val CHANGING = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
     }
 }
