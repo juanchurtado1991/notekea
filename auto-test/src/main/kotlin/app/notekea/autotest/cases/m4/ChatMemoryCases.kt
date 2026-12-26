@@ -108,14 +108,18 @@ private fun SuiteBuilder.chosen() {
                 "(Mod+L).\n4. Haz clic en People/Laura Méndez.\n5. Pregunta: and her email?\n6. Limpia el chat, " +
                 "pregunta otra vez: what is Laura's phone? y, sin elegir, escribe: how many notes do I have?\n7. " +
                 "Crea la nota Visits con las líneas \"- 2027-01-12 Berta\" y \"- 2027-01-19 Samuel\", cierra su " +
-                "pestaña y pide: move the visit in Visits to 2027-01-26\n8. Haz clic en la línea de Samuel."
+                "pestaña y pide: move the visit in Visits to 2027-01-26\n8. Haz clic en la línea de Samuel.\n9. Crea la " +
+                "nota Week con las líneas \"# Monday\", \"- Water the plants\", \"# Friday\" y \"- Water the " +
+                "plants\", cierra su pestaña y pide: in Week, change water the plants to water the plants at " +
+                "18:00\n10. Haz clic en la de Friday y pulsa Do it.\n11. Pide: better at 19:00"
         )
 
         expected(
             "La pregunta ofrece las dos Lauras, en el idioma de lo que pediste, y sus botones siguen ahí al " +
                 "reabrir. Las dos respuestas son de Laura Méndez, la segunda sin preguntar. Lo que escribes en vez " +
                 "de elegir se responde solo, sin nada de Laura. La pregunta de la visita ofrece las dos líneas, y " +
-                "la tarjeta cambia solo la de Samuel."
+                "la tarjeta cambia solo la de Samuel. La de las plantas ofrece la misma línea con Monday y con " +
+                "Friday, las dos tarjetas dicen Friday, y la línea de Monday queda como estaba."
         )
     }
 }
