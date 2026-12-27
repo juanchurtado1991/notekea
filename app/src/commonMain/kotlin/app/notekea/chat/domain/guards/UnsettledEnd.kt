@@ -35,7 +35,8 @@ internal object UnsettledEnd {
         said: Map<RelativePath, SaidWords> = emptyMap(),
         written: List<ActionStep> = emptyList()
     ): TaskFrame? {
-        val isChosen = state.task.newest.choices.any { it.chosen?.entry != null }
+        val newest = state.task.newest
+        val isChosen = newest.choices.any { it.chosen?.entry != null }
         val frame = state.frame.takeUnless { isChosen } ?: return null
 
         val shown = FrameCandidates.of(state.task.own, texts.keys.toList(), texts)
