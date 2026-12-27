@@ -3,6 +3,7 @@ package app.notekea.chat.domain.frame
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.memory.domain.MemoryLine
@@ -36,7 +37,10 @@ class TurnFramesTest {
 
             val found = listOf("add 40 to my garden budget", "setz 40 in unser Haushaltsbuch", "add 40 to the rent")
                 .map { task ->
-                    frames.inputsOf(task, VAULT, notes, memory, true, emptyList(), null).found.map { it.value }
+                    frames
+                        .inputsOf(TurnTask(task), VAULT, notes, memory, true, emptyList(), null)
+                        .found
+                        .map { it.value }
                 }
 
             assertEquals(listOf(listOf("Goals.md"), listOf("Ziele.md"), emptyList()), found)

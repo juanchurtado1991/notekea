@@ -26,8 +26,12 @@ data class TaskFrame(
     val isRead: Boolean = false,
     // The task changes a line already written, in whichever note it is.
     val isOfLine: Boolean = false,
-    // The line it asks about has no word of the task that some other lacks: they may be in two languages.
-    val isUnsaid: Boolean = false
+    // The line it asks about writes no word of the task as it is, or only those every line does: they may be in two
+    // languages.
+    val isUnsaid: Boolean = false,
+    // The other notes the task names, by a word or a day the one it means does not write: "the work budget" copied into
+    // the home one.
+    private val named: Set<RelativePath> = emptySet()
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
@@ -85,7 +89,7 @@ data class TaskFrame(
 
     // The one of the lines left open that the request names. Told, never forced: the name may be the new value, as in
     // "give the shift to Marta".
-    private val named: FrameEntry? = lines?.named()?.takeIf { it in openEntries }
+    private val namedLine: FrameEntry? = lines?.named()?.takeIf { it in openEntries }
 
     private val offered: List<FrameEntry> =
         if (openEntries.isEmpty()) emptyList() else targets.flatMap { it.offered }.distinct()
@@ -111,9 +115,9 @@ data class TaskFrame(
         val open = openEntries.filter { LineEdit.isOpen(it.line) }
         if (open.isEmpty()) return this
 
-        // One left that the request writes no word of may be no more than the only one there is.
+        // One left that writes no word of the request as it is, or one only alike, may be no more than the only one.
         val lines = ofUnticked().targets.first().lines
-        return openOn(open.filter { open.size > 1 || !lines.isUnsaid(it) }, lines, today)
+        return openOn(open.filter { open.size > 1 || (!lines.isUnsaid(it) && lines.isAsSaid(it)) }, lines, today)
     }
 
     /** The frame of the tasks not ticked alone: one marked done is none of the others, nor in doubt with them. */
@@ -187,12 +191,12 @@ data class TaskFrame(
 
     /**
      * The notes that share the name of the one [meant] and are not it: the looking tools do not show them, so an answer
-     * mixes none in. None of a guess, as the note meant may be one of them.
+     * mixes none in. None of a guess, as the note meant may be one of them, nor one the task names too.
      */
     val namesakes: Set<RelativePath> = meant
         ?.takeUnless { isGuessed }
         ?.let { one ->
-            others.filterTo(mutableSetOf()) { FrameWords.isNamesake(it, one) }
+            others.filterTo(mutableSetOf()) { it !in named && FrameWords.isNamesake(it, one) }
         }.orEmpty()
 
     /**
@@ -221,7 +225,7 @@ data class TaskFrame(
 
         meant != null -> {
             "The task means ${meant.bare()}" + entry?.let { ", its entry \"${it.line}\"" }.orEmpty() +
-                named?.let { ", and names of its lines \"${it.line}\" alone" }.orEmpty() +
+                namedLine?.let { ", and names of its lines \"${it.line}\" alone" }.orEmpty() +
                 ". Work on it; never ask which note."
         }
 

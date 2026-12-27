@@ -38,7 +38,8 @@ class WhichOneTest {
         notes: Map<String, String>,
         words: String,
         thing: String = "item",
-        note: String? = null
+        note: String? = null,
+        named: String = words
     ): TaskFrame? {
         notes.forEach { (path, text) ->
             store.texts[RelativePath(path)] = text
@@ -47,9 +48,17 @@ class WhichOneTest {
 
         engine.reply = { messages ->
             when (messages.first().text) {
-                FramePrompts.COUNT -> """{"count":"one","words":"$words","which":"","thing":"$thing"}"""
-                FramePrompts.PICK -> pickOf(messages.last().text, note)
-                else -> ""
+                FramePrompts.COUNT -> {
+                    """{"count":"one","words":"$words","which":"","thing":"$thing","named":"$named"}"""
+                }
+
+                FramePrompts.PICK -> {
+                    pickOf(messages.last().text, note)
+                }
+
+                else -> {
+                    ""
+                }
             }
         }
 
@@ -142,16 +151,18 @@ class WhichOneTest {
         val shed = listOf("Home/Shed for the garden.md", "Work/Meeting notes.md", "Ideas/Related notes.md")
         val move = listOf("Casa/Trasloco.md", "Lavoro/Nota spese.md")
 
-        suspend fun meantBy(words: String, notes: List<String>) =
-            frameOf(TurnTask("add it to $words"), notesOf(notes), words, "new")?.let { it.meant?.value to it.reason }
+        suspend fun meantBy(words: String, named: String, notes: List<String>) =
+            frameOf(TurnTask("add it to $words"), notesOf(notes), words, "new", named = named)
+                ?.let { it.meant?.value to it.reason }
 
         assertEquals(
-            listOf(shed[0], move[0], shed[1], shed[2]).map { it to FrameReason.NAMES },
+            listOf(shed[0], move[0], move[1], shed[1], shed[2]).map { it to FrameReason.NAMES },
             listOf(
-                meantBy("the garden shed note", shed),
-                meantBy("la nota del trasloco", move),
-                meantBy("the meeting notes", shed),
-                meantBy("the related note", shed)
+                meantBy("the garden shed note", "the garden shed", shed),
+                meantBy("la nota del trasloco", "trasloco", move),
+                meantBy("la nota spese", "spese", move),
+                meantBy("the meeting notes", "the meeting", shed),
+                meantBy("the related note", "the related", shed)
             )
         )
     }
@@ -164,7 +175,7 @@ class WhichOneTest {
         val answer = "El Museo de Serralves, en Oporto, abre todos los días de diciembre de 2026, de 10:00 a 18:00."
         val task = TurnTask("añádelo a la nota del viaje a oporto", kept = answer)
 
-        val frame = frameOf(task, notes, "la nota del viaje a oporto", "new")
+        val frame = frameOf(task, notes, "la nota del viaje a oporto", "new", named = "viaje a oporto")
 
         assertEquals("Proyectos/Viaje a Oporto.md" to FrameReason.NAMES, frame?.meant?.value to frame?.reason)
     }
@@ -177,7 +188,8 @@ class WhichOneTest {
             val budget = notesOf(listOf("Home/Shed for the garden.md", "Home/Budget 2027.md"))
             val paid = TurnTask("add 40 to the garden shed budget")
 
-            val two = frameOf(TurnTask("add it to the garden note"), named, "the garden note", "new")
+            val noted = TurnTask("add it to the garden note")
+            val two = frameOf(noted, named, "the garden note", "new", named = "the garden")
             val other = frameOf(paid, budget, "the garden shed budget", "new")
 
             assertEquals(
@@ -185,6 +197,15 @@ class WhichOneTest {
                 listOf(two?.openNotes, other?.notes).map { found -> found?.map { it.value } }
             )
         }
+
+    // Of an item, the note need not write every word said: the one named a note was taken for the trip's.
+    @Test
+    fun `the word for a note finds no note by itself, in any language`() = runTest {
+        val notes = notesOf(listOf("Lavoro/Nota spese.md", "Casa/Trasloco.md"))
+        val task = TurnTask("sposta il treno nella nota del viaggio")
+
+        assertEquals(emptyList(), frameOf(task, notes, "la nota del viaggio", named = "viaggio")?.notes)
+    }
 
     // The lines asked about at the end of a turn that changes [line].
     private fun askedOf(line: String, frame: TaskFrame?): List<String> {
@@ -301,7 +322,7 @@ class WhichOneTest {
 
     // The review of 2026-12-25: "and Berta's to the 30th" moved Samuel's again.
     @Test
-    fun `a message that goes on is held to neither line when it names another, else to the same`() = runTest {
+    fun `a message that goes on is held to neither line when it names another, and alike asks`() = runTest {
         val path = RelativePath("Praxis/Termine.md")
         val samuel = Chosen(path, FrameEntry("- 09:00 Samuel", "Dezember"))
         val task = TurnTask("verschieb den Termin").answered("Which one?", "- 09:00 Samuel", chosen = samuel)
@@ -313,7 +334,7 @@ class WhichOneTest {
         val later = framed("besser um 10:00")
 
         assertEquals(
-            listOf(null, emptyList<String>(), null, emptyList<String>(), "- 09:00 Samuel"),
+            listOf(null, visits.lines().drop(1), null, emptyList<String>(), "- 09:00 Samuel"),
             listOf(
                 berta?.entry,
                 askedOf("- 12:00 Berta", berta),

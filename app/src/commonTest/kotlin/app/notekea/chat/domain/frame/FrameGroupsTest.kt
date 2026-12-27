@@ -174,7 +174,7 @@ class FrameGroupsTest {
 
     // "Plan" is no "planta", and no list of endings tells it so in every language: alike opens, and settles nothing.
     @Test
-    fun `names that write the task's word only alike make a set of several, and one alone makes none`() {
+    fun `names that write the task's word only alike are in the set, and one alone makes none`() {
         val lunch = candidate("Küche/Rezepte Mittag.md")
         val dinner = candidate("Küche/Rezepte Abend.md")
         val plants = candidate("Garden/Planta.md")
@@ -182,12 +182,26 @@ class FrameGroupsTest {
         val luis = candidate("People/Luis Mora.md")
 
         assertEquals(
-            listOf(listOf(listOf(lunch, dinner)), emptyList(), emptyList()),
+            listOf(listOf(listOf(lunch, dinner)), emptyList(), listOf(listOf(luis, luisa))),
             listOf(
                 FrameGroups.of("das Rezept", listOf(lunch, dinner)),
                 FrameGroups.of("my plan", listOf(plants)),
                 FrameGroups.of("Luis's note", listOf(luis, luisa))
             )
+        )
+    }
+
+    // The review of 2026-12-26: "Rechnung" was settled on the one name that writes it so, and nobody was asked.
+    @Test
+    fun `a name that inflects the task's word stays in the choice beside one that writes it as it is`() {
+        val sets = listOf(
+            "die Rechnung" to listOf(candidate("Haus/Rechnung Strom.md"), candidate("Haus/Rechnungen 2026.md")),
+            "the order" to listOf(candidate("Shop/Order.md"), candidate("Shop/Orders.md"))
+        )
+
+        assertEquals(
+            sets.map { (_, notes) -> listOf(notes) to null },
+            sets.map { (said, notes) -> FrameGroups.of(said, notes) to FrameGroups.settledOf(said, notes) }
         )
     }
 

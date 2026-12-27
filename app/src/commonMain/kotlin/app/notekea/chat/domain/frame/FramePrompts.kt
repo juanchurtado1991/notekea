@@ -33,9 +33,10 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   cancelled, a row or a payment marked, a task done). "note" when it is a whole note, a person or a document, and
   always when the request tags, links, renames or moves the note, reorders or sorts its lines, or sets a property of
   it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle").
-- pointed: "yes" when the request only points at the note it means, the one open or just talked about, and gives no name
-  for it, in any language ("this note", "tag that one", "add a line to it", "bu nota ekle"); "no" when it names a note,
-  a person or a thing ("Laura's note", "the note on the garden")."""
+- named: the words again, whole, without the ones that only say it is a note, in any language ("the shed note" ->
+  "the shed", "la nota di Marco" -> "Marco"). Every other word stays: a budget, a list, a plan or a recipe is what the
+  thing is, no word for a note ("the kitchen budget" -> "the kitchen budget"). "" when the request only points at the
+  note, the one open or just talked about, and gives no name for it ("this note", "tag that one", "bu nota ekle")."""
 
     const val PICK =
         """A request made to a notes app is about one thing in the person's notes. Reply with JSON, pick: the note

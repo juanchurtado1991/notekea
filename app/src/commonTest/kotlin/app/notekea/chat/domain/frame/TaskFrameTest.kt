@@ -114,6 +114,25 @@ class TaskFrameTest {
         )
     }
 
+    // The only task still to do was taken as the one said, by a name alike.
+    @Test
+    fun `the one task still to do is not settled by a name it writes only alike, in any language`() {
+        fun entryOf(thing: String, request: String, open: String): FrameEntry? {
+            val tasks = candidate("Home/List.md", listOf("- [x] Ana", "- [ ] $open"))
+            val asked = CandidateLines.of(thing, request, tasks, listOf(tasks), null)
+            return frame(FrameCount.ONE, FrameTarget(tasks.path, tasks.entries, lines = asked)).ofOpenTasks(null).entry
+        }
+
+        assertEquals(
+            listOf(null, "- [ ] Luisa", null),
+            listOf(
+                entryOf("Luis", "tick Luis off", "Luisa"),
+                entryOf("Luisa", "tick Luisa off", "Luisa"),
+                entryOf("Paulas Aufgabe", "hak Paulas Aufgabe ab", "Paula")
+            ).map { it?.line }
+        )
+    }
+
     // The code review of 2026-12-01: several meant with none of those shown picked told the loop "each of: .".
     @Test
     fun `several meant with none picked is told as several notes to find`() {
