@@ -191,6 +191,19 @@ class FrameGroupsTest {
         )
     }
 
+    @Test
+    fun `a note is not told from another by a word its name has only alike, in any language`() {
+        val sets = listOf(
+            "the garden plan" to listOf(candidate("Home/Garden planta.md"), candidate("Home/Garden shed.md")),
+            "el plan de la casa" to listOf(candidate("Obra/Casa planta.md"), candidate("Obra/Casa pintura.md"))
+        )
+
+        assertEquals(
+            List(2) { emptyList<List<FrameCandidates.Candidate>>() to null },
+            sets.map { (said, notes) -> FrameGroups.of(said, notes) to FrameGroups.aloneOf(said, notes) }
+        )
+    }
+
     // The review of 2026-12-26: "Rechnung" was settled on the one name that writes it so, and nobody was asked.
     @Test
     fun `a name that inflects the task's word stays in the choice beside one that writes it as it is`() {

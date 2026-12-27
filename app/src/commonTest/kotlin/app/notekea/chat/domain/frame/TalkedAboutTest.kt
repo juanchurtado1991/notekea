@@ -95,6 +95,20 @@ class TalkedAboutTest {
     }
 
     @Test
+    fun `beside the note open, only those named by more than the word for a note are asked about`() = runTest {
+        val asked = listOf(
+            Triple("my shopping things note", "my shopping things", listOf("Lists/Shopping.md", "Ideas/Old notes.md")),
+            Triple("die Notiz Einkauf Sachen", "Einkauf Sachen", listOf("Haus/Einkauf.md", "Ideen/Notiz Garten.md"))
+        ).map { (words, named, paths) ->
+            picks.clear()
+            frameOf("N1", candidates = paths.map { candidate(it) } + deepWork, words = words, named = named)
+            paths.map { it.substringAfter('/').removeSuffix(".md") in picks.first() }
+        }
+
+        assertEquals(List(2) { listOf(true, false) }, asked)
+    }
+
+    @Test
     fun `the note the chat is on said to be none of it leaves every note to pick from`() = runTest {
         assertEquals(
             listOf(readingList.path),
