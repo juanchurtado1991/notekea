@@ -101,7 +101,7 @@ class TaskFrameTest {
     @Test
     fun `the loop is told the open line the request names, which stays open`() {
         val rows = candidate("Lavori/Preventivi.md", listOf("- Dana Conti, inviato", "- Ugo Rossi, inviato"))
-        val asked = CandidateLines.of(SaidWords("il preventivo", "ha detto sì Dana"), rows, listOf(rows), null)
+        val asked = CandidateLines.of(Wording("il preventivo", "ha detto sì Dana"), rows, listOf(rows), null)
         val open = frame(FrameCount.ONE, FrameTarget(rows.path, rows.entries, lines = asked))
 
         assertEquals(
@@ -119,7 +119,7 @@ class TaskFrameTest {
     fun `the one task still to do is not settled by a name it writes only alike, in any language`() {
         fun entryOf(thing: String, request: String, open: String): FrameEntry? {
             val tasks = candidate("Home/List.md", listOf("- [x] Ana", "- [ ] $open"))
-            val asked = CandidateLines.of(SaidWords(thing, request), tasks, listOf(tasks), null)
+            val asked = CandidateLines.of(Wording(thing, request), tasks, listOf(tasks), null)
             return frame(FrameCount.ONE, FrameTarget(tasks.path, tasks.entries, lines = asked)).ofOpenTasks(null).entry
         }
 

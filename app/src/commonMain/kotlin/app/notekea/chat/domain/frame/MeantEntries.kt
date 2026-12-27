@@ -71,7 +71,7 @@ internal class MeantEntries(
     }
 
     private fun linesBy(thing: String, chosen: Set<FrameEntry> = emptySet()): CandidateLines =
-        CandidateLines.of(SaidWords(thing, newest.own), note, candidates, today, chosen)
+        CandidateLines.of(Wording(thing, newest.own), note, candidates, today, chosen)
 
     // The entry the person answered with as it was offered, when the model asked and not the code.
     private fun answered(): FrameEntry? = newest.after

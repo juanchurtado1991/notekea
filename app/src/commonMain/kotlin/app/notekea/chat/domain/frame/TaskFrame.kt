@@ -26,12 +26,6 @@ data class TaskFrame(
     val isRead: Boolean = false,
     // The task changes a line already written, in whichever note it is.
     val isOfLine: Boolean = false,
-    // The changed line it asks about writes no word of the task, or only those every line does: they may be in two
-    // languages.
-    val isUnsaid: Boolean = false,
-    // When it asks about a changed line, the words of the thing with those of the lines that may be the same in another
-    // form ([LineWords.alike]).
-    val alikeWords: Set<Pair<String, String>> = emptySet(),
     // The other notes the task names, by a word or a day the one it means does not write: "the work budget" copied into
     // the home one.
     private val named: Set<RelativePath> = emptySet()
@@ -145,17 +139,16 @@ data class TaskFrame(
 
         // In the note's order; a line that is no item, a paragraph, comes last.
         val open = (lines.entries.filter { it == line || it in rivals } + line).distinct()
-        val doubt = openOn(open, lines, today, line)
-        return doubt.copy(isUnsaid = lines.isUnsaid(line), alikeWords = lines.alikeWords())
+        return openOn(open, lines, today, line)
     }
 
-    /** What the newest message of [task] says, and its words for its thing: those the frame's one note was read by. */
-    internal fun saidOf(task: TurnTask): SaidWords = lines?.said
-        ?: SaidWords((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
+    /** The request of [task] as the frame's one note was read by it, which after a choice is of the newest alone. */
+    internal fun wordingOf(task: TurnTask): Wording = lines?.wording
+        ?: Wording((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
 
     /**
      * The same [task], asked on [today], of a line of [note] that is changed, read by the notes [shown], and by what
-     * the model said of its words for that note, [resaid], too. What the frame settled of the note stays, with the
+     * the model [told] of its words for that note. What the frame settled of the note stays, with the
      * lines it took as chosen; of another note, those the person chose.
      */
     internal fun on(
@@ -163,16 +156,16 @@ data class TaskFrame(
         shown: List<FrameCandidates.Candidate>,
         task: TurnTask,
         today: String?,
-        resaid: SaidWords? = null
+        told: WordsTold? = null
     ): TaskFrame {
-        val own = saidOf(task)
-        val said = resaid?.let { own.with(it) } ?: own
+        val own = wordingOf(task)
+        val wording = told?.translated?.let { own.with(it) } ?: own
         val target = targets.singleOrNull { it.note == note.path }
 
         val chosen = target?.lines?.chosen
             ?: task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }.toSet()
 
-        val lines = CandidateLines.of(said, note, shown, today, chosen)
+        val lines = CandidateLines.of(wording, note, shown, today, chosen, told?.sameWords.orEmpty())
         return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(lines = lines)))
     }
 

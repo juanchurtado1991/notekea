@@ -101,7 +101,8 @@ fits alone and writes every word of the thing is settled (`isWhole`): "Luis" is 
 not settle Luisa's.
 Several are open; and one that fits alone and is not whole opens them all, as it is only the nearest (`MeantEntries`).
 
-**The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of three reasons:
+**The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of three reasons (when
+a line is asked about, and when it is not, is listed whole in `UnsettledEnd`):
 
 - the other writes every word of the request it writes: of "Lena's payment", Lena's of May and of June;
 - the other writes a word of the thing that no changed line does: of "the garage invoice", a garage door and a plumber's
@@ -155,8 +156,8 @@ path, with its title when that says what its name does not.
      thing.
 
   A change is to the line it writes over; to an entry it writes again in a heading or a paragraph
-  (`ChangedLines.copiedIn`); and, in a note written again, to each entry with no line left of exactly its words, copies
-  counted. A heading, the order and the marks (a list made a table) are no entry's.
+  (`ChangedLines.copiedIn`); and, in a note written again, to each entry with no line left of exactly its
+  words in their order, copies counted. A heading, the order and the marks (a list made a table) are no entry's.
 - When the model asks with nothing to choose from, the question is the code's.
 
 Before a changed line is asked about, the model says what the code cannot know of the words (`LineDoubts`), and the same

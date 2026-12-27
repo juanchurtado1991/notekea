@@ -9,8 +9,8 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.NoteEntries
-import app.notekea.chat.domain.frame.SaidWords
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.Wording
 import app.notekea.chat.domain.frame.candidate
 import app.notekea.chat.domain.frame.entriesOf
 import app.notekea.chat.domain.tools.ToolResult
@@ -97,7 +97,7 @@ class UnsettledEndTest {
         val note = candidate("Hus/Guide.md", listOf("- [ ] Vask gulvet", "- [ ] Vand planterne"))
 
         fun askedOf(request: String, thing: String, read: String? = null): List<String> {
-            val asked = CandidateLines.of(SaidWords(thing, request), note, listOf(note), null)
+            val asked = CandidateLines.of(Wording(thing, request), note, listOf(note), null)
             val target = FrameTarget(note.path, note.entries, lines = asked)
             val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path), thing, isOfLine = true)
             val notes = listOf(entry(note.path.value), entry("Hus/Rejse.md"))
@@ -122,7 +122,7 @@ class UnsettledEndTest {
 
     private fun askedOf(request: String, lines: List<FrameEntry>, vararg changed: String): List<String> {
         val note = candidate("Casa/Pagos.md").copy(entries = lines, body = lines.map { it.line })
-        val asked = CandidateLines.of(SaidWords("el pago", request), note, listOf(note), null)
+        val asked = CandidateLines.of(Wording("el pago", request), note, listOf(note), null)
         val target = FrameTarget(note.path, lines, lines = asked)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
@@ -172,7 +172,7 @@ class UnsettledEndTest {
     // The lines asked about when [request], of a [thing], turns [old], which is none of [rows], into [new].
     private fun askedOver(request: String, thing: String, rows: List<String>, old: String, new: String): List<String> {
         val note = candidate("Plan/Week.md", rows)
-        val asked = CandidateLines.of(SaidWords(thing, request), note, listOf(note), null)
+        val asked = CandidateLines.of(Wording(thing, request), note, listOf(note), null)
         val target = FrameTarget(note.path, note.entries, lines = asked)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
@@ -244,7 +244,7 @@ class UnsettledEndTest {
     private fun askedToTick(text: String, thing: String, lines: List<String>, isMeant: Boolean): List<String> {
         val list = candidate("Home/List.md", lines)
         val other = RelativePath("Home/Other.md")
-        val asked = CandidateLines.of(SaidWords(thing, "tick $thing off"), list, listOf(list), null)
+        val asked = CandidateLines.of(Wording(thing, "tick $thing off"), list, listOf(list), null)
         val target = if (isMeant) FrameTarget(list.path, list.entries, lines = asked) else FrameTarget(other)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(target.note), thing, isOfLine = true)
         val notes = listOf(entry(list.path.value), entry(other.value))
@@ -270,11 +270,31 @@ class UnsettledEndTest {
         )
     }
 
+    // The second reading of 2026-12-27: compared as a set, the words of the line were the same, and it went unasked.
+    @Test
+    fun `a note written again that swaps two words of a line changes it, in any language, and a table does not`() {
+        val shifts = listOf("- Luis covers Marta", "- Rosa covers Ana")
+        val dienste = listOf("- Luis vertritt Marta", "- Rosa vertritt Uwe")
+        val english = shifts.joinToString("\n")
+        val german = dienste.joinToString("\n")
+        val swapped = german.replace(dienste[0], "- Marta vertritt Luis")
+        val table = "| Who |\n|---|\n| Luis covers Marta |\n| Rosa covers Ana |"
+
+        assertEquals(
+            listOf(shifts, dienste, emptyList()),
+            listOf(
+                askedAgain(english, "swap the shift", "the shift", english.replace(shifts[0], "- Marta covers Luis")),
+                askedAgain(german, "tausch den Dienst", "den Dienst", swapped),
+                askedAgain(english, "make the shift a table", "the shift", table)
+            )
+        )
+    }
+
     // The entries asked about when [request], of a [thing], has a note of [body] written again as each of [texts].
     private fun askedAgain(body: String, request: String, thing: String, vararg texts: String): List<String> {
         val lists = RelativePath("Haus/Umzug.md")
         val note = candidate(lists.value).copy(entries = NoteEntries.of(body), body = body.lines())
-        val asked = CandidateLines.of(SaidWords(thing, request), note, listOf(note), null)
+        val asked = CandidateLines.of(Wording(thing, request), note, listOf(note), null)
         val target = FrameTarget(lists, note.entries, lines = asked)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(lists), thing, isOfLine = true)
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), listOf(entry(lists.value)), frame)

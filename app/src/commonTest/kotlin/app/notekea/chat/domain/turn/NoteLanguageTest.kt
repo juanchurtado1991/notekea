@@ -70,7 +70,7 @@ class NoteLanguageTest {
             when {
                 prompt.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: end
                 prompt == FramePrompts.LANGUAGES -> """{"note":"${languages.first}","request":"${languages.second}"}"""
-                prompt == FramePrompts.SAID -> said
+                prompt == FramePrompts.TRANSLATE -> said
                 prompt == FramePrompts.SAME -> """{"same":[${same.joinToString { "\"$it\"" }}]}"""
                 prompt == FramePrompts.COUNT -> """{"count":"one","words":"$words","thing":"item"}"""
                 prompt == FramePrompts.PICK -> """{"pick":"N1"}"""
@@ -140,7 +140,7 @@ class NoteLanguageTest {
 
         val asked = askedOf("mueve la cita a las 4", "la cita", visits, visits[0], "English" to "Spanish", said)
 
-        assertEquals(listOf(visits, 1), listOf(asked, toldBy(FramePrompts.SAID).size))
+        assertEquals(listOf(visits, 1), listOf(asked, toldBy(FramePrompts.TRANSLATE).size))
     }
 
     // The review of 2026-12-27: the only line that writes a tomato was asked about, after a translation.
@@ -238,7 +238,7 @@ class NoteLanguageTest {
     @Test
     fun `the model says the request without the lines, and only in a language that is another`() = runTest {
         askedOfSoup(THURSDAY)
-        val told = toldBy(FramePrompts.SAID)
+        val told = toldBy(FramePrompts.TRANSLATE)
         askedOfSoup(THURSDAY, note = "Dutch")
 
         assertEquals(
@@ -246,7 +246,7 @@ class NoteLanguageTest {
             listOf(
                 SOUP in told.single(),
                 MENU.any { it in told.single() },
-                toldBy(FramePrompts.SAID).size,
+                toldBy(FramePrompts.TRANSLATE).size,
                 toldBy(FramePrompts.LANGUAGES).size
             )
         )
@@ -267,7 +267,7 @@ class NoteLanguageTest {
             heading = "Waffles"
         )
 
-        assertEquals(listOf(emptyList<String>(), 1), listOf(asked, toldBy(FramePrompts.SAID).size))
+        assertEquals(listOf(emptyList<String>(), 1), listOf(asked, toldBy(FramePrompts.TRANSLATE).size))
     }
 
     @Test
