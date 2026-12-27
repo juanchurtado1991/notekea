@@ -11,7 +11,7 @@ internal object FrameSettlers {
      * it holds things of several kinds, or its one note is of another day than the task tells. The note the chat is on
      * is no answer to a task that tells its thing from another by something else ([FrameCountReply.which]: "the other
      * budget", "the one from the chess club"), nor to one whose other words name another ([hintedOf]), nor when
-     * its name may have a word of the thing only alike: with Luis open, "Luisa" is not him.
+     * its name does not write the words said, or another's writes one more exactly ([SaidThing.isNameOf]).
      */
     fun settledByCode(
         task: TurnTask,
@@ -25,7 +25,8 @@ internal object FrameSettlers {
         if (isOfNone(days, group)) return FrameGroups.rivalsOf(group) to FrameReason.NONE
 
         val dated = group.filter { days.isWrittenIn(it.path.nameWithoutExtension) }.ifEmpty { group }
-        val named = dated.singleOrNull() ?: namedOf(task, dated, reply)
+        val said = SaidThing(task, reply, today)
+        val named = (dated.singleOrNull() ?: namedOf(task, dated, reply))?.takeIf(said::isNumberedAs)
         if (named != null) return listOf(named) to FrameReason.NAMES
 
         val remembered = FrameMemory.oneRememberedIn(task.own, dated, memory)
@@ -36,7 +37,7 @@ internal object FrameSettlers {
         val talked = rivals
             .filter { it.isTalkedAbout && reply.which.isBlank() }
             .singleOrNull()
-            ?.takeUnless { FrameGroups.isOnlyAlike(reply.words.ifBlank { task.own }, it, reply.same) }
+            ?.takeIf { said.isNameOf(it, group) }
 
         val hinted = hintedOf(task, reply, rivals, today)
 

@@ -474,7 +474,7 @@ class TaskFramerTest {
         assertEquals(people, frame?.openNotes?.map { it.value })
     }
 
-    // Both are the invoice, and a list of them may hold it: the open one is meant, and with none the person says.
+    // Both are the invoice, and a list of them may hold it: the one open is meant only when no other says it better.
     @Test
     fun `a note named by the word and one by its plural are both said, in any language`() = runTest {
         val bills = listOf("Casa/Factura.md", "Casa/Facturas.md")
@@ -482,13 +482,198 @@ class TaskFramerTest {
 
         val frames = listOf("la factura" to bills, "de bestelling" to orders).flatMap { (said, paths) ->
             val forms = List(2) { said.substringAfter(' ') }
-            listOf(null, paths[1]).map { open -> framedByForms(said, paths, forms, open = open) }
+            (listOf(null) + paths).map { open -> framedByForms(said, paths, forms, open = open) }
         }
 
         assertEquals(
-            listOf(bills, bills.drop(1), orders, orders.drop(1)),
+            listOf(bills, bills.take(1), bills, orders, orders.take(1), orders),
             frames.map { frame -> frame?.notes?.map { it.value } }
         )
+    }
+
+    // A reading of 2026-12-27: "Luisa's visit", with no note of hers, went to the visit of Luis, which was open.
+    @Test
+    fun `the note open is not meant by a word its name writes when it lacks another said, in any language`() = runTest {
+        val visits = listOf("Diary/Visit Luis.md", "Diary/Visit Marta.md")
+        val besuche = listOf("Kalender/Besuch Paul.md", "Kalender/Besuch Uwe.md")
+
+        val frames = listOf(
+            framedByForms("luisa's visit", visits, listOf("Luisa", "Luis"), open = visits[0]),
+            framedByForms("paulas besuch", besuche, listOf("Paula", "Paul"), open = besuche[0]),
+            framedByForms("berta's visit", visits, emptyList(), open = visits[0]),
+            framedByForms("the visit", visits, emptyList(), open = visits[0])
+        )
+
+        assertEquals(
+            listOf(visits, besuche, visits, visits.take(1)),
+            frames.map { frame -> frame?.notes?.map { it.value } }
+        )
+    }
+
+    // The words of a thing in a note are its line's too: the note open has it, and the other does not.
+    @Test
+    fun `the note open is meant when a line of it writes what its name does not`() = runTest {
+        val luis = candidate("Diary/Visit Luis.md", listOf("- blood sample 10:00"), isTalkedAbout = true)
+        val marta = candidate("Diary/Visit Marta.md", listOf("- blood sample 8:00", "- diet"))
+
+        suspend fun framed(words: String) = frameOf(
+            "move $words to 11:00",
+            listOf(luis, marta),
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"item"}""")
+        )
+
+        assertEquals(
+            listOf(luis.path to FrameReason.TALKED, null to FrameReason.NONE),
+            listOf(framed("the sample of the visit"), framed("the diet of the visit")).map { it?.meant to it?.reason }
+        )
+    }
+
+    // "Sprint 48" was the only sprint there is a note of, 47, and nobody was asked.
+    @Test
+    fun `a note is not settled by its words when it lacks a number said, but for a line's or a day's`() = runTest {
+        val sprint = listOf("Work/Sprint 47.md", "Home/Garden.md")
+        val bills = listOf("Casa/Factura 12.md", "Casa/Plan.md")
+        val sprints = listOf("Work/Sprint 46.md", "Work/Sprint 47.md")
+        val places = listOf("Work/Sprint 47.md", "Club/Sprint 47.md")
+        val days = listOf("Work/2026-12-04 Review.md", "Work/2026-12-08 Review.md")
+        val visit = candidate("Health/Dentist.md", listOf("- 10:30 filling", "- 12:00 cleaning"))
+
+        val frames = listOf(
+            framedByForms("the sprint 48", sprint, emptyList()),
+            framedByForms("la factura 5", bills, emptyList()),
+            framedByForms("the sprint 47", sprint, emptyList()),
+            framedByForms("the sprint 48", sprints, emptyList(), open = sprints[0]),
+            framedByForms("the work sprint 48", places, emptyList()),
+            frameOf(
+                "tag the review of december 4",
+                days.map { candidate(it) },
+                mapOf(FramePrompts.COUNT to """{"count":"one","words":"the review of december 4","thing":"note"}"""),
+                today = "2026-12-10"
+            )
+        )
+
+        val item = frameOf(
+            "move the dentist of 10:30 to 11:00",
+            listOf(visit),
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"the dentist of 10:30","thing":"item"}""")
+        )
+
+        assertEquals(
+            listOf(
+                sprint.drop(1) to FrameReason.PICK,
+                bills.drop(1) to FrameReason.PICK,
+                sprint.take(1) to FrameReason.NAMES,
+                sprints to FrameReason.NONE,
+                places to FrameReason.NONE,
+                days.take(1) to FrameReason.NAMES,
+                listOf("Health/Dentist.md") to FrameReason.NAMES
+            ),
+            (frames + item).map { frame -> frame?.notes?.map { it.value } to frame?.reason }
+        )
+    }
+
+    @Test
+    fun `a note picked is a guess when its name lacks a number said`() = runTest {
+        val sprints = listOf("Home/Garden.md", "Work/Sprint 47.md")
+        val picked = framedByForms("the sprint 48", sprints, emptyList())
+
+        assertEquals(sprints[1] to true, picked?.meant?.value to picked?.isGuessed)
+    }
+
+    // "A task" named the one note on tasks when what tells it apart was read with it.
+    @Test
+    fun `a thing to add makes no set of the one note its words are in, whatever tells it apart, in any language`() =
+        runTest {
+            val notes = listOf("Office/Secretary task.md", "Office/Plan.md").map { candidate(it) }
+            val aufgaben = listOf("Büro/Aufgabe.md", "Büro/Plan.md").map { candidate(it) }
+
+            suspend fun framed(words: String, which: String, candidates: List<FrameCandidates.Candidate>) = frameOf(
+                "add $words $which",
+                candidates,
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"$words","which":"$which","thing":"new"}""",
+                    FramePrompts.PICK to """{"pick":"N2"}"""
+                )
+            )
+
+            assertEquals(
+                listOf(notes[1].path to true, aufgaben[1].path to true),
+                listOf(framed("a task", "now", notes), framed("aufgabe", "neu", aufgaben))
+                    .map { it?.meant to it?.isGuessed }
+            )
+        }
+
+    // Home/Budget was chosen, and renamed outside the chat: "add 30 to the budget" went to the other one.
+    @Test
+    fun `when the note chosen for an earlier message is gone, the one its words fit is asked about, in any language`() =
+        runTest {
+            suspend fun framed(message: String, words: String, isAnswered: Boolean = false): TaskFrame? {
+                val task = TurnTask("add 20 to $words").chose(home).goingOn(message)
+
+                return frameOf(
+                    if (isAnswered) task.chose(work) else task,
+                    listOf(work, candidate("Home/Money.md")),
+                    mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""")
+                )
+            }
+
+            val asked = listOf(
+                framed("add 30 to the budget", "the budget"),
+                framed("und 30 ins budget", "das budget"),
+                framed("add 30 to the budget", "the budget", true)
+            )
+
+            assertEquals(
+                listOf(listOf(work.path, null), listOf(work.path, null), listOf(null, work.path)),
+                asked.map { listOf(it?.openNotes?.singleOrNull(), it?.meant) }
+            )
+            assertEquals(listOf("Work/Budget"), asked.first()?.options)
+        }
+
+    @Test
+    fun `a word that a folder has as it is and the name in another form has its form asked`() = runTest {
+        val notes = listOf("Recipes/Recipe.md", "Recipes/Garden.md")
+        val frame = framedByForms("the recipes", notes, listOf("recipe", "recipe"))
+
+        assertEquals(
+            listOf(notes[0], FrameReason.NAMES, 1),
+            listOf(frame?.meant?.value, frame?.reason, timesAsked(FramePrompts.FORMS))
+        )
+    }
+
+    @Test
+    fun `the forms of many words are read whole`() = runTest {
+        engine.cutsReplies = true
+        val pairs = (1..30).map { "gartenhaus$it" to "gartenhäuser$it" }
+
+        engine.reply = { messages ->
+            val asked = messages.last().text.lines()
+            asked.indices.joinToString(",", "{", "}") { "\"${it + 1}\":\"Gartenhaus ${it % 30}\"" }
+        }
+
+        val same = FrameQuestions(engine, GhostModelJson()).sameWordsOf(pairs, Wording("", ""), "")
+
+        assertEquals(true, pairs.all { (said, written) -> same.isSame(said, written) })
+    }
+
+    // The note picked among those the chat is on skipped what settles any other one picked: its namesakes.
+    @Test
+    fun `the note of the chat the model picks goes through the same rules as any other`() = runTest {
+        val open = home.copy(isTalkedAbout = true)
+
+        val frames = listOf(work, candidate("Home/Money.md")).map { other ->
+            frameOf(
+                "add 40 to el presupuesto",
+                listOf(open, other),
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"el presupuesto","thing":"note"}""",
+                    FramePrompts.PICK to """{"pick":"N1"}"""
+                )
+            )
+        }
+
+        assertEquals(listOf(listOf(home.path, work.path), listOf(home.path)), frames.map { it?.notes })
+        assertEquals(false, frames.last()?.isGuessed)
     }
 
     @Test
