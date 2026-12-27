@@ -933,11 +933,11 @@ more than 25 notes are near, their tag says nothing about the topic, and none is
 They are found by the note's own links and tags and by the task's words. No list says what a topic is. An answer is
 not held back for them. Those lines are never proof that the note was read (`ToolResult.own` is a result without
 them): their figures, and the sums of them, back no text added to a note, and for a conclusion that names such a note
-the loop reads it whole first (`MustRead.concludedOf`). So does a change to a line of such a note, or a task ticked in
-it (`change_line`, `complete_task`): the loop reads the note first, unless a part of it was read, the frame settled
-the line (a table's row aside, as its header explains it) or, for a tick, its tasks were listed. Three names ask for
-no reading: one under four letters, a template's, and one quoted with its figure from a note that was read. A note an
-answer names from its lines alone is still shown as its source.
+the loop reads it whole first (`MustRead.concludedOf`). The same goes for a change to a line of any note not read, or
+a task ticked in it (`change_line`, `complete_task`): the loop reads the note first, unless a part of it was read, the
+frame settled the line (a table's row aside, as its header explains it) or, for a tick, its tasks were listed. Three
+names ask for no reading: one under four letters, a template's, and one quoted with its figure from a note that was
+read. A note an answer names from its lines alone is still shown as its source.
 
 ## A memory of the turn's steps
 
