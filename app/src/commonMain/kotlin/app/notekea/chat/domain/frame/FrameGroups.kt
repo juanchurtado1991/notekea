@@ -19,7 +19,7 @@ internal object FrameGroups {
         candidates: List<FrameCandidates.Candidate>,
         isAloneSet: Boolean = true,
         isItem: Boolean = false,
-        same: SameWords = SameWords()
+        same: SameWords = SameWords.UNKNOWN
     ): List<FrameCandidates.Candidate>? {
         val fit = fitOf(task, candidates, same)
 
@@ -44,7 +44,7 @@ internal object FrameGroups {
     fun aloneOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
-        same: SameWords = SameWords()
+        same: SameWords = SameWords.UNKNOWN
     ): FrameCandidates.Candidate? {
         val isOfName = FrameWords.namesOf(task).any { name -> name.any { it.isLetter() } }
         val fit = fitOf(task, candidates, same)
@@ -80,16 +80,10 @@ internal object FrameGroups {
         return sure.isEmpty() || candidates.any { other -> other != one && sure.all { isNamed(other, it, same) } }
     }
 
-    /** Whether the name of [one] has a word of [said] only alike, not known to be the same: Luis of "Luisa". */
-    fun isOnlyAlike(said: String, one: FrameCandidates.Candidate, same: SameWords): Boolean {
-        val own = nameOf(one)
-        return FrameWords.of(said).any { word -> mayWrite(own, word, same) && own.none { same.isSame(word, it) } }
-    }
-
     /** The words of [said] with those only alike them in the names, the folders and the titles of [candidates]. */
     fun alikeWords(said: String, candidates: List<FrameCandidates.Candidate>): Set<Pair<String, String>> {
         val words = FrameWords.of(said)
-        return candidates.flatMap { titleOf(it).let { its -> SameWords.alikeIn(words - its, its) } }.toSet()
+        return candidates.flatMap { SameWords.alikeIn(words, titleOf(it)) }.toSet()
     }
 
     /**
@@ -100,7 +94,7 @@ internal object FrameGroups {
     fun oneNamedBy(
         task: String,
         group: List<FrameCandidates.Candidate>,
-        same: SameWords = SameWords()
+        same: SameWords = SameWords.UNKNOWN
     ): FrameCandidates.Candidate? {
         // A number of a name is a word of it too: "sprint 47";
         // and one of three letters: "my lab budget" is Lab/Budget.
@@ -221,7 +215,7 @@ internal object FrameGroups {
     private fun isNamed(
         candidate: FrameCandidates.Candidate,
         word: String,
-        same: SameWords = SameWords()
+        same: SameWords = SameWords.UNKNOWN
     ): Boolean = mayWrite(nameOf(candidate), word, same)
 
     private fun mayWrite(written: Set<String>, said: String, same: SameWords): Boolean =
@@ -234,9 +228,12 @@ internal object FrameGroups {
         return FrameWords.of(text = name) + FrameWords.initialsOf(name)
     }
 
-    // The words and numbers of a note's path: its name and its folders, which tell Home/Budget from Work/Budget, those
-    // of three letters too, as the app makes folders in lowercase: "lab". In a title such a word is "and" or "the".
-    private fun titleOf(candidate: FrameCandidates.Candidate): Set<String> {
+    /**
+     * The words and numbers of the path of [candidate], its name and its folders, which tell Home/Budget from
+     * Work/Budget, those of three letters too, as the app makes folders in lowercase: "lab". And the words of its
+     * title, where one so short is "and" or "the".
+     */
+    fun titleOf(candidate: FrameCandidates.Candidate): Set<String> {
         val title = candidate.path.bare()
 
         return FrameWords.of(text = title) +
