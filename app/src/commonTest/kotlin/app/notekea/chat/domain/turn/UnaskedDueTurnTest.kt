@@ -63,16 +63,18 @@ class UnaskedDueTurnTest {
     }
 
     @Test
-    fun `a day of the note is left out and told, that of the task's line is on the card`() = runTest {
+    fun `a day of the note that is not the task's is left out and told`() = runTest {
         assertEquals(
-            listOf(
-                listOf(null, ActionProblem.DayUnasked(listOf(DAY))),
-                listOf(DAY, null)
-            ),
-            listOf(
-                cardOf("Partida: $DAY\n\nLevar botas."),
-                cardOf("Partida: 2027-05-01\n\nAté $DAY é preciso reservar o barco.")
-            )
+            listOf(null, ActionProblem.DayUnasked(listOf(DAY))),
+            cardOf("Partida: $DAY\n\nLevar botas.")
+        )
+    }
+
+    @Test
+    fun `the day the task's line writes is on the card, and nothing is told`() = runTest {
+        assertEquals(
+            listOf(DAY, null),
+            cardOf("Partida: 2027-05-01\n\nAté $DAY é preciso reservar o barco.")
         )
     }
 
