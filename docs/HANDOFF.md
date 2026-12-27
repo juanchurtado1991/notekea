@@ -153,8 +153,8 @@ its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`M
 longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
 nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the
 guide, the country of a search and of each query, the names of a conclusion, which name of the memory a request says,
-whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and whether two words alike are one
-(`FramePrompts.SAME`). Open: the lines under a request may only say how to write the note ("include the prices"), and
+whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words alike
+(`FramePrompts.FORMS`). Open: the lines under a request may only say how to write the note ("include the prices"), and
 nothing tells them from its text, so with sources that say nothing the card shows those lines; with "la receta de
 lasaña" said and Compras/Lasaña open, the open one is meant; a word of the thing the line has only in another form
 ("Bertas" for Berta) costs one short question to the model before the person is asked, and in a note of one line nothing
@@ -194,7 +194,7 @@ measured", each switched off. The smoke test by hand is not run.
 | Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
 | Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |
 | Words for "a note" and "this note" | Gone | The model says the thing's words again without one that only means a note, none when the request only points at it, and the code takes only words of the request (`FrameCountReply.name`); the open note has one name in a call |
-| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), one word of it at least written as it is, and never by a word that may be a name. A line does not write a word it has only alike: before the person is asked, the model says whether both are one word (`LineDoubts`, `FramePrompts.SAME`), which is **not measured yet** |
+| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), one word of it at least written as it is, and never by a word that may be a name. A line does not write a word it has only alike: before the person is asked, the model writes the basic form of both and the code compares them (`LineDoubts`, `FramePrompts.FORMS`), measured below |
 | Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
 | Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
@@ -371,6 +371,22 @@ What to know to go on:
   one in 7 (it looped once). The example shows the shape of the reply, and is of no case. A verb may still come out wrong
   ("take off" as "move"), which tells no line. With nothing changed, lines that write no word of the thing are
   not asked about when the turn worked on other notes alone: a guide had been taken for a task that was elsewhere.
+- Whether two words alike are one was measured apart (2026-12-27, 12B at 3 bits): 53 requests in eight languages, with 65
+  pairs the app would ask about, 34 of them one word. A wrong yes changes another person's line unasked, a wrong no asks
+  needlessly:
+
+  | What the model is asked | Right yes, of 34 | Wrong yes |
+  |---|---|---|
+  | A. The pairs that are one word in another form | 12 | 5 |
+  | B. The same, by whether a dictionary has both under one entry | 6 | 0 |
+  | **C. The basic form of each word, which the code compares** | **32** | **0** |
+  | D. The form of the request's word alone, compared with the note's as it is | 26 | 0 |
+  | E. A choice for each pair, one word or two | 34 | 5 |
+
+  Asked to judge, it says no to nearly all, or takes Luigi for Luigia. Asked for something it can write, it does not have
+  to judge. C did the same with the note's line shown as without, so it is not shown. The words go as they are written,
+  with capitals and accents, the request's in its text. The two it missed: "terminadas" (it wrote the verb for one and
+  the participle for the other) and "Bertas Termin". They ask, as does a form left out or a reply unread.
 - The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
   synonym ("the baking" for "let it rest") is still asked about.
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the

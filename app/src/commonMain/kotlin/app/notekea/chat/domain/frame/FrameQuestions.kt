@@ -8,6 +8,7 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
@@ -109,27 +110,41 @@ internal class FrameQuestions(
         return translated.takeIf { it.request.isNotBlank() && !isLeftOut }
     }
 
-    /** Those of [pairs], a word of [request] and one of a note, that are one word in another form; none when unread. */
-    suspend fun sameWordsOf(request: String, pairs: List<Pair<String, String>>): Set<Pair<String, String>> {
-        val listed = pairs.withIndex().joinToString("\n") { (index, pair) ->
-            "${index + 1}: \"${pair.first}\" and \"${pair.second}\""
+    /**
+     * Those of [pairs], a word of the thing of [wording] and one a line of a note writes, that are one word. The model
+     * is not asked that, which it cannot say: it writes the basic form of each, and the code compares the two. The
+     * [written] words of the note are told as it writes them, without their lines. A form missing, or a reply unread,
+     * makes no pair one.
+     */
+    suspend fun sameWordsOf(
+        pairs: List<Pair<String, String>>,
+        wording: Wording,
+        written: String
+    ): Set<Pair<String, String>> {
+        val texts = "${wording.request}\n${wording.thing}".lines()
+
+        val shown = pairs.associateWith { (said, its) ->
+            val text = texts.firstOrNull { said in FrameWords.everyOf(it) }.orEmpty()
+            "\"${FrameWords.asWrittenIn(text, said)}\", in: ${text.take(MOST_READ)}" to
+                "\"${FrameWords.asWrittenIn(written, its)}\""
         }
 
-        val ids = pairs.indices.joinToString(",") { "\"${it + 1}\"" }
+        val words = (shown.values.map { it.first } + shown.values.map { it.second }).distinct()
+        val ids = words.indices.map { "\"${it + 1}\"" }
 
         val fields = asked(
-            FramePrompts.SAME,
-            "Request: ${request.take(MOST_READ)}\n\nPairs:\n$listed",
-            "{\"type\":\"object\",\"properties\":{\"$SAME\":{\"type\":\"array\",\"items\":{\"enum\":[$ids]}}}," +
-                "\"required\":[\"$SAME\"]}"
-        )
+            FramePrompts.FORMS,
+            words.withIndex().joinToString("\n") { (index, word) -> "${index + 1}: $word" },
+            "{\"type\":\"object\",\"properties\":{${ids.joinToString(",") { "$it:{\"type\":\"string\"}" }}}," +
+                "\"required\":[${ids.joinToString(",")}]}",
+            FORMS_TOKENS
+        ).orEmpty()
 
-        return fields
-            ?.get(SAME)
-            .orEmpty()
-            .lines()
-            .mapNotNull { id -> id.trim().toIntOrNull()?.let { pairs.getOrNull(it - 1) } }
-            .toSet()
+        val formOf = { word: String -> TextFolder.fold(fields["${words.indexOf(word) + 1}"].orEmpty().trim()) }
+
+        return shown
+            .filterValues { (said, its) -> formOf(said).isNotEmpty() && formOf(said) == formOf(its) }
+            .keys
     }
 
     private fun textsSchema(one: String, other: String): String =
@@ -234,11 +249,11 @@ internal class FrameQuestions(
         const val NOTE = "note"
         const val REQUEST = "request"
         const val NAME = "name"
-        const val SAME = "same"
 
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000
         const val TOKENS = 100
+        const val FORMS_TOKENS = 200
 
         // A request said whole again, with its words for the thing. One that does not fit is unread, and asked about.
         const val TRANSLATED_TOKENS = 600

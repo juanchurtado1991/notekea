@@ -25,6 +25,12 @@ internal object FrameWords {
         .map { TextFolder.fold(it.value) }
         .toSet() + compoundsOf(text) + codesOf(text)
 
+    /** [word], one of [everyOf] the [text], with the capitals and the accents it has there. */
+    fun asWrittenIn(text: String, word: String): String = (WORD.findAll(input = text) + CODE.findAll(input = text))
+        .map { it.value }
+        .firstOrNull { TextFolder.fold(it) == word }
+        ?: word
+
     /** The words of [text] that may tell a thing: the long ones and names, initials, joined words and codes. */
     fun tellingOf(text: String): Set<String> = of(text) + initialsOf(text) + compoundsOf(text) + codesOf(text)
 

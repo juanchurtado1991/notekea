@@ -13,8 +13,8 @@ import app.notekea.core.notes.domain.RelativePath
  * Which line the person is asked about at the end of a turn ([UnsettledEnd]). Before they are, the model is asked what
  * the code cannot know of the words, and the same rule judges again by its answer. It is never asked which line.
  *
- * 1. When a line has a word alike one of the thing, whether both are one word: "tomatoes" and "tomato" are, "Luis" and
- *    "Luisa" are not. It is shown the words alone.
+ * 1. When a line has a word alike one of the thing, the basic form of each, and the code compares the two: "tomatoes"
+ *    and "tomato" are one word, "Luis" and "Luisa" are not. It is not shown the line.
  * 2. When the changed line writes no word of the request, or only words that every line has, what the request says in
  *    the language of the note, if it is another: a line of an English note is told by a request in Spanish. It is shown
  *    the start of the note to name its language, and not to translate, or it would copy a line.
@@ -56,7 +56,8 @@ internal class LineDoubts(
         val pairs = lines.alikeWords() - told.askedPairs
 
         if (pairs.isNotEmpty()) {
-            val same = questions.sameWordsOf(state.task.own, pairs.toList())
+            val written = lines.entries.joinToString("\n") { it.label }
+            val same = questions.sameWordsOf(pairs.toList(), doubt.frame.wordingOf(state.task), written)
             return told.copy(askedPairs = told.askedPairs + pairs, sameWords = told.sameWords + same)
         }
 

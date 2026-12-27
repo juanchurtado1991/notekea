@@ -59,12 +59,14 @@ text says otherwise, or says nothing of it. The person's memory, when shown, say
 name in English ("Spanish"). Judge by its own words, never by the names of people, places or dishes in it. Reply with
 JSON: note, the note's language; request, the request's language."""
 
-    const val SAME =
-        """You are shown a request made to a notes app, and words of it, each beside a word of a note that begins the
-same. Say which pairs are one word in another form: its plural, its possessive, its case, its tense ("melons" and
-"melon", "Ottos" and "Otto"). Two names are of two people however alike they are ("Juan" and "Juana"), and two words
-with a meaning each are two words ("port" and "porta"). Reply with JSON, same: the numbers of the pairs that are one
-word; an empty list when none is."""
+    const val FORMS =
+        """You are given words from a notes app, numbered, some with the text they stand in. Write each in its basic form,
+in its own language: a noun in the singular, in the case that names it; an adjective or a participle in the masculine
+singular, or as a dictionary lists it; a verb in the infinitive. Of the name of a person write the name itself, without
+an ending of possession or of case, and never the name of another person, though it is like it: a woman's name stays a
+woman's, a man's stays a man's. A word already in its basic form is written as it is. Never translate, nor write a word
+of another meaning. "melons" -> "melon", "Ottos" in "Ottos Rad" -> "Otto", "Juana" -> "Juana". Reply with JSON: for the
+number of each word, its basic form alone."""
 
     const val TRANSLATE =
         """Translate a request made to a notes app, and the words of it that name its thing, into the language you
