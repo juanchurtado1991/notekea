@@ -141,26 +141,29 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-7` (one pull request), the fifth of the developer's goal of taking what is
-fragile out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in
-words, one by one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced
-by a small question to the model whose answer the code checks, or kept with its reason. It was written over days,
-language and citations said in fixed forms, which are left out (below), and brought here without them: days are read by
+**2026-12-25, `refactor/chat-checks-7` (one pull request), the fifth of the developer's goal of taking what is fragile
+out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
+one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
+question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
+citations said in fixed forms, which are left out (below), and brought here without them: days are read by
 `DatePhrases`, the language of a reply is told by `SpokenLanguage`, and links are written and mended, as in main. No
 other decision of the table rested on those three. What to know to go on: a tool has one name in its call, its result
-and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at
-once, its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that
-no longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
-nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the guide, the country of a search and of
-each query, the names of a conclusion, which name of the memory a request says, and whether a value nothing writes is
-left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request may only say how to write the note
-("include the prices"), and nothing tells them from its text, so with sources that say nothing the card shows those
-lines; with "la receta de lasaña" said and Compras/Lasaña open, the open one is meant; a name in another form ("Bertas"
-for Berta) is asked about when the note has other lines, as no list of endings tells it from "Luis" for Luisa, and in a
-note of one line it is not asked, as there is nothing to choose, and the card shows it; a figure or a name corrected by
-a second append leaves both texts on the card. Compiled and tested by CI alone, where only the recorded frames fail
-(`FrameSnapshotTest`), which are to be made again, and **its measurement against main is pending**, with that of the
-checks marked "to be measured", each switched off. The smoke test by hand is not run.
+and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at once,
+its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that no
+longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
+nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the
+guide, the country of a search and of each query, the names of a conclusion, which name of the memory a request says,
+and whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request
+may only say how to write the note ("include the prices"), and nothing tells them from its text, so with sources that
+say nothing the card shows those lines; with "la receta de lasaña" said and Compras/Lasaña open, the open one is meant;
+a name in another form ("Bertas" for Berta) is asked about when the note has other lines, as no list of endings tells it
+from "Luis" for Luisa, and in a note of one line it is not asked, as there is nothing to choose, and the card shows it;
+a figure or a name corrected by a second append leaves both texts on the card; a property's value in another form than
+the task's ("terminado" for "terminada") is refused when no note has it for that property, with the task's own form to
+be written, and the model may still ask for it: no form of a word is told from another without a list of endings.
+Compiled and tested by CI alone, where only the recorded frames fail (`FrameSnapshotTest`), which are to be made again,
+and **its measurement against main is pending**, with that of the checks marked "to be measured", each switched off. The
+smoke test by hand is not run.
 
 | Check or list | Decision | Why, and what prevents its error now |
 |---|---|---|
