@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-15` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-16` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -200,6 +200,7 @@ measured", each switched off. The smoke test by hand is not run.
 | Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
 | Links the model writes, mended after it: a page's address set back (`PageLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
 | Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search |
+| The two examples in the answer's rule on one fact, "the amount planned beside the amount spent in its row, what a state waits for" | Stays | It says a general thing, with two examples of it, and main was measured with it. While they were out, a summary in German left out what the note waits for, which its draft had: they are the likely cause, not a proven one. A rule with no examples is to be measured alone, if ever (`FoundAnswerPrompt`) |
 | Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
 
 **2026-12-25, `refactor/chat-rules-13` (one pull request), the fourth of the developer's goal of taking what is

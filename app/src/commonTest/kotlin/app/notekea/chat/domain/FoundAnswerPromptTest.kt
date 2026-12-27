@@ -77,9 +77,12 @@ class FoundAnswerPromptTest {
                 found = listOf("read Budget 2026: | Travel | 2000 | 450 |")
             ).joinToString("\n") { it.text }
 
-        assertEquals(
-            true,
-            "asks for one fact, give with it what its note writes of it" in asked
+        val rule = listOf(
+            "asks for one fact, give with it what its note writes of it",
+            "the amount planned beside the amount spent in its row",
+            "what a state waits for"
         )
+
+        assertEquals(rule, rule.filter { it in asked })
     }
 }
