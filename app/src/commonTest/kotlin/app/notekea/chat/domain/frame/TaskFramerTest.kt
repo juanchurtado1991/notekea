@@ -343,7 +343,7 @@ class TaskFramerTest {
     @Test
     fun `the word for a note counts where the names of notes write it, in any language`() = runTest {
         val shed = listOf("Shed note roof", "Shed note door", "Shed plan").map { candidate("Home/$it.md") }
-        val garden = listOf("Tuin notitie dak", "Tuin notitie deur", "Tuin plan").map { candidate("Huis/$it.md") }
+        val garden = listOf("Tuin notitie muur", "Tuin notitie deur", "Tuin plan").map { candidate("Huis/$it.md") }
 
         suspend fun framed(notes: List<FrameCandidates.Candidate>, words: String, named: String) = frameOf(
             "tag $words",
