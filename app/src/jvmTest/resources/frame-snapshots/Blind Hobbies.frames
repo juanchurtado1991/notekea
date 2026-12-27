@@ -232,8 +232,7 @@ found	Books/Book club.md
 found	Books/Reading log.md
 found	Hobbies/Library reading hour.md
 reply	1d523706b3f8a5bc506a2987	{\n  "count": "one",\n  "words": "the salt orchard note",\n  "which": "",\n  "thing": "note"\n}
-reply	c8a9d49071966ff3be76bf33	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Books/The Salt Orchard.md
+decision	ONE by NAMES: Books/The Salt Orchard.md
 end
 task	add eki (station) to my travel vocab
 change	true
@@ -311,8 +310,7 @@ found	People/Tomás Pereira.md
 found	Home.md
 found	Journal/2026-11-08.md
 reply	9ca439dfddfe23ef964a61ef	{\n  "count": "one",\n  "words": "my photo walks note",\n  "which": "",\n  "thing": "note"\n}
-reply	ae3921b95d585a8ada242d3d	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Hobbies/Photo walks.md
+decision	ONE by NAMES: Hobbies/Photo walks.md
 end
 task	picked the first winter lettuce today, 0.8 kg. log it in the garden log
 change	true
@@ -386,7 +384,6 @@ found	Travel/Azores 2026/Trip log.md
 found	Travel/Kyoto 2025/Itinerary.md
 found	Travel/Scotland 2027/Itinerary.md
 reply	2478a88a73915ebb3f931fcd	{\n  "count": "one",\n  "words": "the itinerary note",\n  "which": "",\n  "thing": "note"\n}
-reply	df26016b877d930d31bb12de	{\n  "pick": "N2"\n}
 decision	ONE by NONE: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
 end
 task	change my japanese lesson to 19:00
