@@ -18,10 +18,13 @@ internal class NoteForms(
      * note with all those alike the same than with each apart. What it has [told] already is not asked again.
      */
     suspend fun toldFor(told: SameWords? = null, reads: (FrameCountReply) -> Any?): SameWords? {
-        val isAsked = told == null && reads(replyWith(null)) != reads(reply.copy(same = SameWords(alike)))
+        val isAsked = told == null && reads(replyWith(null)) != reads(reply.copy(same = SameWords.same(alike)))
         return if (isAsked) ask(alike) else told
     }
 
-    /** The reply with what the model [told]; with each word alike apart when it was not asked, as it tells nothing. */
-    fun replyWith(told: SameWords?): FrameCountReply = reply.copy(same = told ?: SameWords(apart = alike))
+    /**
+     * The reply with what the model [told]. When it was not asked, the words alike are taken as apart: the code would
+     * read the same note with them the same, and nothing is settled by a word it does not know.
+     */
+    fun replyWith(told: SameWords?): FrameCountReply = reply.copy(same = told ?: SameWords.apart(alike))
 }

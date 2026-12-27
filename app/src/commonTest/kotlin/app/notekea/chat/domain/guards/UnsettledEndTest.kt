@@ -37,7 +37,8 @@ class UnsettledEndTest {
             frame = TaskFrame(
                 listOf(FrameTarget(ARE_PAS, INGREDIENTS)),
                 FrameCount.ONE,
-                listOf(ARE_PAS)
+                listOf(ARE_PAS),
+                isOfLine = true
             ),
             kind = WorkKind.WRITE,
             reading = Asked("", setOf(asked)),
@@ -120,11 +121,16 @@ class UnsettledEndTest {
         )
     }
 
-    private fun askedOf(request: String, lines: List<FrameEntry>, vararg changed: String): List<String> {
+    private fun askedOf(
+        request: String,
+        lines: List<FrameEntry>,
+        vararg changed: String,
+        isOfLine: Boolean = true
+    ): List<String> {
         val note = candidate("Casa/Pagos.md").copy(entries = lines, body = lines.map { it.line })
         val asked = CandidateLines.of(Wording("el pago", request), note, listOf(note), null)
         val target = FrameTarget(note.path, lines, lines = asked)
-        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path), isOfLine = isOfLine)
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
 
         changed.forEach { line ->
@@ -152,6 +158,17 @@ class UnsettledEndTest {
         )
     }
 
+    @Test
+    fun `a line changed for a request that is of no line is not asked about, in any language`() {
+        val rows = entriesOf("- Lena 40", "- Marta 40")
+
+        val asked = listOf("ordena los pagos", "put the payments in dollars").map { request ->
+            listOf(true, false).map { askedOf(request, rows, "- Lena 40", isOfLine = it) }
+        }
+
+        assertEquals(List(2) { listOf(rows.map { it.line }, emptyList()) }, asked)
+    }
+
     // The review of 2026-12-26: one change told let another go to the card unasked.
     @Test
     fun `each change is told or asked about, whatever the others beside it are`() {
@@ -174,7 +191,7 @@ class UnsettledEndTest {
         val note = candidate("Plan/Week.md", rows)
         val asked = CandidateLines.of(Wording(thing, request), note, listOf(note), null)
         val target = FrameTarget(note.path, note.entries, lines = asked)
-        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path), isOfLine = true)
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
         val change = mapOf(ActionField.LINE to old, ActionField.TEXT to new)
         state.turn.work.change(PlannedStep(ActionKind.CHANGE_LINE, change))

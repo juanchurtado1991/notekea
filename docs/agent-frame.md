@@ -48,8 +48,9 @@ folder write all of them ("focus time vs meetings" is not the template Meeting),
    one, nothing below is looked at: they are asked;
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
-   nothing else to tell its thing apart ("the other budget" is not the one open), nor a word its name may have only
-   alike ("Luisa" is not Luis, though his is open);
+   nothing else to tell its thing apart ("the other budget" is not the one open), its name writes each word and number
+   said, or its text does for an item in it, and no other name of the set writes one more exactly: "Luisa" is not Luis,
+   nor "the budget" Budgets, open beside Budget (`SaidThing`);
 5. the model says the task says a name of the memory with other small words, asked when nothing else tells its thing
    apart (`FramePrompts.NAMED`), and only of the names one of whose words the task writes itself.
 
@@ -64,6 +65,11 @@ once, as for a line (§5, `NoteForms`). Those of one form are taken for the word
 "la receta de lasaña" is Recetas/Lasaña, not Compras/Lasaña. With two forms the word is not of that name at
 all: "Luisa" is the note Luisa, and Luis is no choice. With none read it stays unknown, and the note is the model's to
 pick, or the person's.
+
+A number said for the thing must be in the name for the words to settle it: "sprint 48" is not Sprint 47, though it is
+the only one. One of its day is not looked for, nor, for an item, one the note's text writes. A note chosen for an
+earlier message and gone since, renamed or deleted outside the chat, leaves the one its words fit now to be asked about,
+alone as it may be (`TaskFrame.isChoiceGone`).
 
 Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
@@ -89,9 +95,7 @@ dentist to 11:00". The code reads the rule in this order.
 
 - those of four letters or more for the thing, and any other as long that opens no sentence ("Mark the invoice as paid"
   is not of Mark's line) and is no commoner, in the notes shown, than the commonest word that names
-  the thing and its note: "labour" does beside "budget", and "with", in many more, does not. When the
-  thing is the note itself, with a word of its title and none an entry has ("the 2026 budget table"), every one as long
-  counts, first of its sentence or common: "garden spend is now 180" names the row of the garden. A short one never
+  the thing and its note: "labour" does beside "budget", and "with", in many more, does not. A short one never
   does:
   no count tells "gym" from "the" in short notes;
 - its names and codes, where the line writes them as such: "at 10" is at 10:00, but "to 3", outside the thing, is no part
@@ -116,7 +120,10 @@ Several are open; and one that fits alone and is not whole opens them all, as it
 **The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of three reasons (when
 a line is asked about, and when it is not, is listed whole in `UnsettledEnd`):
 
-- the other writes every word of the request it writes: of "Lena's payment", Lena's of May and of June;
+- the other writes every word of the request it writes: of "Lena's payment", Lena's of May and of June. When it writes
+  none that tells a line, but the request says all its words, figures aside, only another said whole is, or one that
+  writes them all too ("Garden shed"): "garden spend is now 180" says "Garden | 300", and "with" does not say "Oven with
+  hood". All of them short, as "gym", they say none;
 - the other writes a word of the thing that no changed line does: of "the garage invoice", a garage door and a plumber's
   invoice. Not when the changed line points further, by its day, a name or a code;
 - the changed line has a word only alike one of the thing: with Luisa's changed for "Luis's visit", every other is its

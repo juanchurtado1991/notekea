@@ -128,6 +128,26 @@ class AnswerFactsTest {
     }
 
     @Test
+    fun `the names of a conclusion are asked for with the whole task, an earlier message too`() = runTest {
+        val engine = FakeLlmEngine()
+
+        engine.reply = { messages ->
+            when {
+                messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
+                messages.first().text.startsWith("You list the names") -> """{"names":["Nora"],"aside":["Bernardo"]}"""
+                else -> "Nora still has to."
+            }
+        }
+
+        val drafted = "Still to sign is Nora, while Bernardo already has."
+        val task = TurnTask("who still has to sign?").goingOn("and of the tenants?")
+        AgentFinalAnswer(engine).written(task, foundOf("read List:\n$drafted"), drafted, emptyList(), {})
+
+        val asked = engine.generated.first { it.first().text.startsWith("You list the names") }.last()
+        assertEquals("Request: ${task.text}\nText: $drafted", asked.text)
+    }
+
+    @Test
     fun `the names of a conclusion are read once, though the answer written again loses one too`() = runTest {
         val engine = FakeLlmEngine()
 
