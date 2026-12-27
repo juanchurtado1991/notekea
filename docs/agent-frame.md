@@ -106,8 +106,11 @@ path, with its title when that says what its name does not.
   changes a note there is. A question risks nothing: it reads each of them, and says which note each thing is from
   (`TaskFrame.ofReading`).
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
-  question when the turn changes nothing, writes the note again, or changes a line, open or not, an entry or a
-  paragraph, that the request does not tell from others: that line and those are offered (`TaskFrame.doubting`). Each
+  question when the turn changes nothing, adds to that note a line nobody asked to add, or changes a line, open or not,
+  an entry or a paragraph, that the request does not tell from others: that line and those are offered
+  (`TaskFrame.doubting`). A note written again changes the entries whose words no line of its new text holds, so it is
+  looked at once written: a section renamed, a list made a table or put in order changes none. A change of another note
+  asks nothing of the entries open in this one. Each
   change is looked at, whatever the others are, in the note its line is in: one of a note the frame does not mean is
   told from the other lines of that note (`TaskFrame.on`), when the request means one line. Nothing is asked for what the request asks to add (its reading, `AskedChange`), nor for a
   heading put in other words (`UnsettledEnd`). An entry written again in a heading or a paragraph is a change of that
@@ -119,6 +122,9 @@ the note and the request are in, and, when they are two, the request and its wor
 not shown the note for the second, or it would copy a line. The same rule then judges by the words of both. "La cita"
 is "the appointment", which no line writes, and is asked; so is what follows a reply that cannot be read. The words for
 the thing and the lines chosen are those the frame was built with: only the words are added to.
+
+A task added whose very text the note has still to do is no new task: `add_task` tells the model so once, with the
+line, to change that one (`HeldAlready.taskOf`). Called again, it is added, as the request may ask for one more.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An

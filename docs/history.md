@@ -362,6 +362,9 @@ that date, copied. Each was mended in the same rule.
 The conversations then asked three times with no need, each time of a request in another language than its note: it
 wrote no word of any line. The model now says such a request in the note's language, without seeing the lines, and the
 rule judges by that; asked with the lines before it, it would have copied one, and settled the doubt itself.
+Two more questions were about lines nobody changed: a section renamed by writing the note again, and a task added to
+another note than the one with entries open. Only a change of an entry, in its own note, asks now. That task was there
+already, under another date: the tool says so, and the model changes it.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
