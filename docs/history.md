@@ -410,8 +410,8 @@ rule and without it, so the rule went and the lines stayed. A review then found 
 read: they backed a figure added to a note, and could be recalled under its name. A result now tells its own text from
 them. The first batch against main then showed an answer drawn from one such line, wrong because the fact was in the
 note's properties. The lines now include the properties. Measured alone, it broke a table: a row was changed from the
-line given of it, which had its heading in it. The lines are now shown as the note writes them, and a note is read before
-one of its lines is changed.
+line given of it, which had its heading in it. The lines are now shown as the note writes them, and a note is read
+before one of its lines is changed.
 
 It was written on `refactor/chat-rules`, over days, language and citations said in fixed forms. All three were left out
 (below), so here the country's question is in the language `SpokenLanguage` tells, and links and citations are main's.
