@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-10` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-16` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -155,8 +155,7 @@ nor of lines; a topic of the guide is found by its title alone. New short questi
 guide, the country of a search and of each query, the names of a conclusion, which name of the memory a request says,
 whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words alike
 (`FramePrompts.FORMS`). Open: the lines under a request may only say how to write the note ("include the prices"), and
-nothing tells them from its text, so with sources that say nothing the card shows those lines; with "la receta de
-lasaña" said and Compras/Lasaña open, the open one is meant; a word of the thing the line has only in another form
+nothing tells them from its text, so with sources that say nothing the card shows those lines; a word of the thing the line has only in another form
 ("Bertas" for Berta) costs one short question to the model before the person is asked, and in a note of one line nothing
 is asked, as there is nothing to choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the
 one at 10" is at 10:00; a figure or a name corrected by a second append leaves both texts on the card; a property's
@@ -178,7 +177,7 @@ measured", each switched off. The smoke test by hand is not run.
 | Two charts of one name | Asks | The first of them was a guess (`VaultNames`) |
 | A link of little relation | Stays | Never for notes the person names (`RelatedLinkCheck`) |
 | A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. "None" as a title or a folder still reaches the card |
-| The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer.settledOf`) |
+| The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer`) |
 | A sum written wrong | Stays | Done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
 | A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask (`AnswerNames`) |
 | A move's folder taken as its target | Gone | The grammar cannot write it |
@@ -194,13 +193,14 @@ measured", each switched off. The smoke test by hand is not run.
 | Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
 | Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |
 | Words for "a note" and "this note" | Gone | The model says the thing's words again without one that only means a note, none when the request only points at it, and the code takes only words of the request (`FrameCountReply.name`); the open note has one name in a call |
-| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), one word of it at least written as it is, and never by a word that may be a name. A line does not write a word it has only alike: before the person is asked, the model writes the basic form of both and the code compares them (`LineDoubts`, `FramePrompts.FORMS`), measured below |
+| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing until the model writes one basic form for both (`SameWords`), for a note by its name, its folder or its title as for a line; with two forms it is no word of that note, so "Luisa" is not Luis, though his is open. Else the model picks the note, or the person says. A line does not write a word it has only alike: before the person is asked, the model writes the basic form of both and the code compares them (`LineDoubts`, `FramePrompts.FORMS`), measured below |
 | Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
 | Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
 | Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
 | Links the model writes, mended after it: a page's address set back (`PageLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
 | Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search |
+| The two examples in the answer's rule on one fact, "the amount planned beside the amount spent in its row, what a state waits for" | Stays | It says a general thing, with two examples of it, and main was measured with it. While they were out, a summary in German left out what the note waits for, which its draft had: they are the likely cause, not a proven one. A rule with no examples is to be measured alone, if ever (`FoundAnswerPrompt`) |
 | Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
 
 **2026-12-25, `refactor/chat-rules-14` (one pull request), the fourth of the developer's goal of taking what is
@@ -387,13 +387,24 @@ What to know to go on:
   to judge. C did the same with the note's line shown as without, so it is not shown. The words go as they are written,
   with capitals and accents, the request's in its text. The two it missed: "terminadas" (it wrote the verb for one and
   the participle for the other) and "Bertas Termin". They ask, as does a form left out or a reply unread.
+- The recorded frames showed what leaving the endings out cost (2026-12-27): of 2,130, main settles 61 by the names on
+  one note that this branch gave to another, to several or to none. In 32 the name writes the word in another form, and
+  in 3 the folder does: for these the forms are asked now (`NoteForms`), when all the words alike being one would
+  have the code read another note than each being two. **To be seen in frames recorded again**, as is how often it asks:
+  about 319 of these have a word alike one of a name or a folder, and it asks between "Garden" and "Gardens" too, which
+  went to the person or to the one open before the names were told apart so. In 2 more the first question's reply is the
+  same and the cause was not found. The other 24 come from that question, which has other words since it asks for the
+  thing without the word for a note: in 12 it counts none, and in 12 the thing is said by other words. **Open**, and
+  nothing is tuned to them. Whether main's note was the right one in each was not looked at.
 - The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
   synonym ("the baking" for "let it rest") is still asked about.
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the
   model, before any step, by another path.
 - What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
   write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with" may tell a line, and a long one among the words for the thing
-  ("para") always counts. A new value that is a word of a line ("to 10:00",
+  ("para") always counts. When the thing is the note itself ("the 2026 budget table") every long word of the request
+  counts, however common: nothing else can tell a line, and in "garden spend is now 180" the other notes on the garden
+  made it too common. There "update" may tell a line that writes it. A new value that is a word of a line ("to 10:00",
   beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
 - What the lines of several notes write settles none of them: "Lena got 76 in the gradebook" asks between the gradebooks
   though one alone writes Lena. A word of the note's name or folder is a hint, as in main.
@@ -417,6 +428,9 @@ What to know to go on:
   first (the second reading of 2026-12-27):
   - A name of the thing that no line writes: "Cancel Luis's visit", with "- Rosa: visit Monday" changed. The line writes
     "visit", which no other does, and nothing says that Luis is missing.
+  - The only entry of a note: "cancel Luis's visit" changes "- Visit Luisa" with no question, as it would "- Visit
+    Marta". To ask of one line would be another question, yes or no, and the forms of the words would mend only the
+    first, and ask needlessly each time one is not read. The card shows the line.
   - A name inside another's: "- Ana's mother: appointment" is settled for "Ana's appointment".
   - A name that outweighs the plain words: "- Ana: lunch", changed for "Ana's boiler repair invoice", points past the
     line of the boiler.
@@ -424,9 +438,13 @@ What to know to go on:
   - A line named only to place another: "below Luis's" counts as Luis's line being said.
   - All of it needs the model to say, when it counts the things of a request, that this one is an item: said to be a
     note, no line is looked at.
+- **A German noun is taken for a name, known and not mended.** "Rechnung", with the note Rechnungen or Rechnung alone,
+  is a guess of the model where "invoice" is settled, as in main: by its capital it cannot be told from "Laura", who may
+  be a person several notes write of, and both words having one form says nothing of it. The note is the right one; only
+  what is held to a frame that is no guess is not.
 - **A word of three small letters in a note's name is not counted, known and not mended.** With "Tuin notitie dak" and
   "Tuin notitie deur", "de tuin notitie" is settled on the first without asking, as its name seems written whole
-  (`FrameGroups.settledOf`). Counting the short words would ask needlessly for "the garden shed" beside a rival of "Shed
+  (`FrameGroups.oneNamedBy`). Counting the short words would ask needlessly for "the garden shed" beside a rival of "Shed
   for the garden", whose "for" and "the" no one says, and no list tells them from "dak".
 - An ordinary word of the request that one line alone happens to write tells it: "please mark the invoice as paid" and
   "- Mark's invoice 40". The model has to have chosen that line too. The first word of a sentence tells nothing, unless
@@ -446,8 +464,9 @@ What to know to go on:
   "plan", gave no name for the eight that only point at a note, and once kept the word for a note, "a nota da varanda" in
   Portuguese: the note is then found by all the words, or the model picks it. One that left out "budget" would settle
   the trip.
-- How common a word of the rest is cannot be left out: without it "über" told a line, and with no word of the rest at
-  all "move the task of the beds" tells none, the thing being "the task".
+- How common a word of the rest is cannot be left out when the thing is something in the note: without it
+  "über" told a line, and with no word of the rest at all "move the task of the beds" tells none, the
+  thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
   change of a line is asked about, unless a code, a day or the whole of a longer word tells it.
 - A short word tells no line, so "raise the gym" is asked about though one line alone writes it, and a name of three
