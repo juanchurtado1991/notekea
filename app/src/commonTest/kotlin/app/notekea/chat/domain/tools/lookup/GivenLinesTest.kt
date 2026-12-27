@@ -213,6 +213,22 @@ class GivenLinesTest {
         )
     }
 
+    // A row given as "Weekly menu: Tuesday | …" was copied into the note's table with its heading.
+    @Test
+    fun `each line is given as its note writes it, its heading apart and once`() = runTest {
+        val state = stateOf(
+            "what is for dinner on tuesday?",
+            ACME to "Tomato soup.",
+            BOLT to "# Menu\n\n| Monday | Rice |\n| Tuesday | Beans |\n\n- [ ] Buy the Tuesday dinner\n\n" +
+                "# Later\n\n> Tuesday off"
+        )
+
+        val given = "\n  Under \"Menu\":\n  \"| Tuesday | Beans |\"\n  \"- [ ] Buy the Tuesday dinner\"" +
+            "\n  Under \"Later\":\n  \"> Tuesday off\""
+
+        assertEquals(true, readOf(state, ACME).endsWith("- Of $BOLT, not read:$given"))
+    }
+
     @Test
     fun `a comment in a code block is no heading of the lines under it`() = runTest {
         val state = stateOf(
@@ -221,7 +237,7 @@ class GivenLinesTest {
             BOLT to "## Setup\n\n```\n# install\n```\n\n- Pending: two chairs"
         )
 
-        assertEquals(true, "\"Setup: Pending: two chairs\"" in readOf(state, ACME))
+        assertEquals(true, readOf(state, ACME).endsWith("\n  Under \"Setup\":\n  \"- Pending: two chairs\""))
     }
 
     @Test

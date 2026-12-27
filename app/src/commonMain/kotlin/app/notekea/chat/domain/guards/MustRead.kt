@@ -1,16 +1,19 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.app.DaysTool
 import app.notekea.chat.domain.tools.app.TallyTool
+import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -28,14 +31,20 @@ internal object MustRead {
     )
 
     /**
-     * A conclusion from text not read whole: the first of the unread note [call] names, the one the task means when
-     * another was read in its place, and the first the search showed.
+     * A call worked out from text not read whole. Of a conclusion: the first of the unread note [call] names, the one
+     * the task means when another was read in its place, and the first the search showed. Of a change to a line: the
+     * note it is in. It cannot be read before, as only the call says which note the model changes.
      */
     fun concludedOf(call: ToolCall, state: TurnState): Hold? {
         val canRead = state.tools[ReadTool.NAME] != null
-        if (!canRead || call.name !in CONCLUDING) return null
+        if (!canRead) return null
 
-        val unread = namedOf(call, state) ?: meantOf(state) ?: searchedOf(state) ?: return null
+        val unread = when (call.name) {
+            in CONCLUDING -> namedOf(call, state) ?: meantOf(state) ?: searchedOf(state)
+            in LINE_CHANGES -> changedOf(call, state)
+            else -> null
+        } ?: return null
+
         val name = unread.note.bare()
 
         return Hold(
@@ -104,6 +113,28 @@ internal object MustRead {
         return if (isFirst) Unread(shown.note, "came from search results, which show only part of a note") else null
     }
 
+    // Once, and never of a name several notes share: the model is told so instead (`SharedNames`).
+    private fun changedOf(call: ToolCall, state: TurnState): Unread? {
+        val name = call.text(ActionField.NOTE.written)
+        if (state.turn.sharing(name).isNotEmpty()) return null
+
+        val note = state.turn.lookedNamed(name)?.takeIf { it.isMarkdown } ?: return null
+        val isNew = !hasLineOf(note, call, state) && state.told.add(Told.UNREAD_NAMED, note.value)
+
+        return if (isNew) Unread(note, "changes ${note.bare()}, which you had not read") else null
+    }
+
+    // Whether the model was given what [call] changes in [note]: the note or a part of it read, the line the frame
+    // settled, but for a table's row, which its header explains, or, to tick a task, the note's tasks listed.
+    private fun hasLineOf(note: RelativePath, call: ToolCall, state: TurnState): Boolean {
+        val settled = state.frame?.entryOf(note)?.line
+        val isListed = state.turn.tables.any { table -> table.isTasks && table.rows.any { it.note == note } }
+
+        return note in state.turn.reads.opened ||
+            (settled != null && !LineMarks.of(settled).isTableRow) ||
+            (isListed && call.name == ChangeTools.completeTask.name)
+    }
+
     private fun namesOf(notes: Collection<RelativePath>): String = notes.joinToString { it.bare() }
 
     private fun fetchOf(page: String): ToolCall = ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to page))
@@ -112,4 +143,8 @@ internal object MustRead {
 
     // The calls that conclude from the text found: the answer, and the figures worked out from it.
     private val CONCLUDING = setOf(AnswerTool.NAME, TallyTool.NAME, DaysTool.NAME, CalculateTool.NAME)
+
+    // The calls that change or tick what a note already holds, the line copied by the model: a rewrite is written by
+    // the app from the note itself.
+    private val LINE_CHANGES = setOf(ChangeTools.changeLine.name, ChangeTools.completeTask.name)
 }
