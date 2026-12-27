@@ -2,6 +2,8 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
@@ -43,7 +45,9 @@ internal class TurnEnd(
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null,
-    private val doubtOf: suspend (state: TurnState) -> TaskFrame? = { UnsettledEnd.of(it) }
+    private val doubtOf: suspend (state: TurnState, written: List<ActionStep>) -> TaskFrame? = { state, written ->
+        UnsettledEnd.of(state, written = written)
+    }
 ) {
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
     suspend fun askedOf(frame: TaskFrame, task: TurnTask, language: String?): AgentStep.Asked = AgentStep.Asked(
@@ -146,10 +150,14 @@ internal class TurnEnd(
     }
 
     // The question between what is open that the end of the turn cannot settle, or that the model [isAsking] about;
-    // null when it needs none.
-    private suspend fun whichOf(state: TurnState, isAsking: Boolean = false): AgentStep? {
+    // null when it needs none. What a note written again changes is known once it is [written].
+    private suspend fun whichOf(
+        state: TurnState,
+        isAsking: Boolean = false,
+        written: List<ActionStep> = emptyList()
+    ): AgentStep? {
         val frame = state.frame ?: return null
-        val open = doubtOf(state) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
+        val open = doubtOf(state, written) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
         return open?.let { askedOf(it, state.task, state.context.language) }
     }
 
@@ -375,11 +383,14 @@ internal class TurnEnd(
             if (isCut) "" else ToolTraces.ofChange(summary)
         }
 
-        return proposed(
+        val card = proposed(
             state,
             said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
             report
         )
+
+        val written = (card as? AgentStep.Proposed)?.steps.orEmpty().filter { it.kind == ActionKind.REWRITE_NOTE }
+        return if (written.isEmpty()) card else whichOf(state, written = written) ?: card
     }
 
     // A line told in another language than the person's, the names of the notes it changes aside ("Moved

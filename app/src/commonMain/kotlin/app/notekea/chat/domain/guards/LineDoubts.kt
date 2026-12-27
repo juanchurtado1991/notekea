@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.SaidWords
 import app.notekea.chat.domain.frame.TaskFrame
@@ -16,10 +17,13 @@ internal class LineDoubts(
     private val questions: FrameQuestions,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
-    /** The frame that asks, or null when nothing is in doubt; a reply that cannot be read leaves the doubt. */
-    suspend fun of(state: TurnState): TaskFrame? {
+    /**
+     * The frame that asks, or null when nothing is in doubt, of the changes [state] holds, those of a note written
+     * again by its text once [written]; a reply that cannot be read leaves the doubt.
+     */
+    suspend fun of(state: TurnState, written: List<ActionStep>): TaskFrame? {
         val said = mutableMapOf<RelativePath, SaidWords>()
-        var doubt = UnsettledEnd.of(state, readOf(state))
+        var doubt = UnsettledEnd.of(state, readOf(state), said, written)
 
         while (true) {
             val note = doubt?.takeIf { it.isUnsaid }?.meant
@@ -27,7 +31,7 @@ internal class LineDoubts(
 
             val texts = readOf(state, note)
             said[note] = saidIn(state, texts[note]) ?: return doubt
-            doubt = UnsettledEnd.of(state, texts, said)
+            doubt = UnsettledEnd.of(state, texts, said, written)
         }
     }
 
