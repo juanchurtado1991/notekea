@@ -1,23 +1,28 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.ChatExchange
+import app.notekea.chat.domain.actions.FoundNotes
+import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.foundOf
 import app.notekea.chat.domain.turn.foundRead
 import app.notekea.chat.domain.turn.foundWorked
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A figure added to a note is held back unless a tool gave it (a table's made-up total). */
+/** A figure added to a note, or given in an answer, is held back unless something backs it (a made-up total). */
 class AddedFiguresTest {
-    private fun stateOf(): TurnState = RulesOfApp
-        .stateOf(TASK, listOf(ChangeTools.append), words = SaidWords(), today = "2026-12-14")
+    private fun stateOf(history: List<ChatExchange> = emptyList()): TurnState = RulesOfApp
+        .stateOf(TASK, listOf(ChangeTools.append), words = SaidWords(), today = "2026-12-14", history = history)
         .also { it.found += foundOf(TABLE) }
 
     private fun appended(row: String) = ToolCall(
@@ -86,10 +91,10 @@ class AddedFiguresTest {
             )
         }
 
-    // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000. An answer is never held for it: it is
-    // written from the figure worked out, which a text held is told as well.
+    // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000. The third time it is written from the
+    // figure worked out.
     @Test
-    fun `a figure made up in an answer gives way to the one a tool worked out, and holds no answer back`() = runTest {
+    fun `a figure made up in an answer is held back twice, then gives way to the one a tool worked out`() = runTest {
         val sum = "calculate: (4500 + 300 + 2000 + 250) - (120 + 450 + 190) = 6290"
 
         val state = stateOf().also {
@@ -106,12 +111,70 @@ class AddedFiguresTest {
             mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total.")
         )
 
+        val rules = RulesOfApp.rules
+        val held = List(3) { rules.heldOf(answered, state, AnswerTool())?.told.orEmpty() }
+
         assertEquals(
-            listOf(sum, null, null, true),
-            concluded + listOf(
-                RulesOfApp.rules.heldOf(answered, state, AnswerTool())?.told,
-                "The tools gave: $sum;" in AnswerFigures.heldOf(appended(MADE), state)?.told.orEmpty()
-            )
+            listOf(sum, null, true, true, false),
+            concluded + held.map { "the answer says 3,000, which no tool gave. The tools gave: $sum;" in it }
+        )
+
+        // A text added is held its own two times.
+        val added = List(3) { AnswerFigures.heldOf(appended(MADE), state)?.told.orEmpty() }
+
+        assertEquals(
+            listOf(true, true, false),
+            added.map { "The tools gave: $sum;" in it }
+        )
+    }
+
+    // The measurement of 2026-12-27: with nothing worked out in the turn, "ponle un total" was answered with 360.
+    @Test
+    fun `a total no tool gave is held back in an answer and in the one beside the changes, in any language`() {
+        val answers = listOf(
+            ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "Insgesamt wurden 360 ausgegeben.")),
+            ToolCall(ProposeTool.NAME, mapOf(ProposeTool.SUMMARY to "Done.", ProposeTool.ANSWER to "合計は360です。")),
+            ToolCall(ProposeTool.NAME, mapOf(ProposeTool.SUMMARY to "The 360 are tagged."))
+        )
+
+        assertEquals(
+            listOf(true, true, false),
+            answers.map { "says 360, which no tool gave" in AnswerFigures.heldOf(it, stateOf())?.told.orEmpty() }
+        )
+    }
+
+    @Test
+    fun `a figure the notes, the task, today or a listing back is answered, and so is the number of a list's item`() {
+        val state = stateOf().also {
+            it.found += foundRead("Budget 2026", TABLE)
+            it.turn.tables += FoundNotes(rows = List(23) { FoundRow(RelativePath("Tasks.md")) }, isTasks = true)
+        }
+
+        val answers = listOf(
+            "Der Garten kostet 300, davon sind 180 übrig.",
+            "In 2026 you planned 4,500 for the kitchen.",
+            "Tienes 23 tareas pendientes.",
+            (1..12).joinToString("\n") { "$it. Kitchen" },
+            "360. Das ist alles.",
+            "Tienes 24 tareas pendientes.",
+            "The house was built in 1932."
+        )
+
+        assertEquals(
+            listOf(false, false, false, false, true, true, true),
+            answers.map { AnswerFigures.isMadeUp(it, state) }
+        )
+    }
+
+    // What this chat said may be said again; written into a note, a wrong total of an answer before would be kept.
+    @Test
+    fun `a figure of the messages before backs an answer, and no text added to a note`() {
+        val state = stateOf(listOf(ChatExchange("ich habe 85 Gäste", "Das macht 1.275 Euro.")))
+        val said = "Für 85 Gäste sind es 1.275 Euro."
+
+        assertEquals(
+            listOf(false, true),
+            listOf(AnswerFigures.isMadeUp(said, state), AnswerFigures.heldOf(appended(said), state) != null)
         )
     }
 

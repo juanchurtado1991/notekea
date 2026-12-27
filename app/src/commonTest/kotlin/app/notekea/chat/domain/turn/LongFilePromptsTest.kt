@@ -107,8 +107,9 @@ class LongFilePromptsTest {
             messages.sumOf { engine.tokensOf(it.text) } + options.maxTokens
         }
 
+        // The final answer's 11,400 is in no text read, so the conclusion is what is said.
         assertEquals(
-            listOf(AgentStep.Finished("The rent is **11,400 euros** a year."), true),
+            listOf(AgentStep.Finished("It is paid every month."), true),
             listOf(steps.last(), longest <= LlmModelInfo.DEFAULT_CONTEXT_TOKENS)
         )
     }
