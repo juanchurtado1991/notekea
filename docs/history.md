@@ -418,7 +418,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-16`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-17`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -476,6 +476,9 @@ table" asked which row, as the garden was in more lines than the budget; and "ca
 approving it?" was not answered, as the topic of the guide on what the chat cannot do did not say it. A third, a summary
 without what its note waits for, brought back the two examples of the answer's rule on one fact, as main has them.
 And a fourth, with a ticked book among those to read: the names a draft sets aside are told from those it gives.
+Two last readings found that the garden's rule let "with" settle the oven's line for the fridge: a line is told by being
+said whole instead. And that the open note was taken against the words, a sprint by another's number, and the only
+budget left for the one chosen and renamed since: the person is asked.
 
 Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-10`: the
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there

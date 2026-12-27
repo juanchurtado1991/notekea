@@ -137,7 +137,7 @@ internal class FrameQuestions(
             words.withIndex().joinToString("\n") { (index, word) -> "${index + 1}: $word" },
             "{\"type\":\"object\",\"properties\":{${ids.joinToString(",") { "$it:{\"type\":\"string\"}" }}}," +
                 "\"required\":[${ids.joinToString(",")}]}",
-            FORMS_TOKENS
+            words.size * EACH_FORM_TOKENS + SPARE_TOKENS
         ).orEmpty()
 
         val formOf = { word: String -> TextFolder.fold(fields["${words.indexOf(word) + 1}"].orEmpty().trim()) }
@@ -147,7 +147,7 @@ internal class FrameQuestions(
             .entries
             .partition { (_, asked) -> formOf(asked.first) == formOf(asked.second) }
 
-        return SameWords(same.map { it.key }.toSet(), apart.map { it.key }.toSet())
+        return SameWords.same(same.map { it.key }.toSet()) + SameWords.apart(apart.map { it.key }.toSet())
     }
 
     private fun textsSchema(one: String, other: String): String =
@@ -256,7 +256,10 @@ internal class FrameQuestions(
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000
         const val TOKENS = 100
-        const val FORMS_TOKENS = 200
+
+        // A word's form with its number and its marks, in a language of long words.
+        const val EACH_FORM_TOKENS = 16
+        const val SPARE_TOKENS = 16
 
         // A request said whole again, with its words for the thing. One that does not fit is unread, and asked about.
         const val TRANSLATED_TOKENS = 600

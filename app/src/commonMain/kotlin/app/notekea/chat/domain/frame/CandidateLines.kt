@@ -52,10 +52,20 @@ class CandidateLines internal constructor(
         val own = wordsIn(line)
         val changed = (beside + line).flatMap { wordsIn(it).ofThing }
 
+        // Told by no word that tells a line, it is still when the request says the whole of it: not from another said
+        // whole, nor from one that writes all it does.
+        val whole = if (writesNoneTelling(own)) words.wholeOf(line) else emptySet()
+
         return others.filter { other ->
             val its = wordsIn(other)
             val isThingKnown = chosen.isNotEmpty() || own.pointsPast(its)
-            writesAllOfRequestIn(own, its) || (!isThingKnown && writesOfThingBeyond(changed, its))
+
+            val isAsSaid = when {
+                whole.isEmpty() -> writesAllOfRequestIn(own, its)
+                else -> words.wholeOf(other).isNotEmpty() || words.writesEach(other, whole)
+            }
+
+            isAsSaid || (!isThingKnown && writesOfThingBeyond(changed, its))
         }
     }
 
@@ -77,8 +87,10 @@ class CandidateLines internal constructor(
         if (ofEach.size > 1) ofEach.reduce { one, other -> one intersect other } else emptySet()
     }
 
-    /** Whether [line] writes no word of the request, but for those that every line does. */
-    fun isUnsaid(line: FrameEntry): Boolean = writtenByAll.containsAll(wordsIn(line).all)
+    private fun writesNoneTelling(line: LineWords): Boolean = writtenByAll.containsAll(line.all)
+
+    /** Whether [line] writes no word of the request, but for those that every line does, nor is said whole by it. */
+    fun isUnsaid(line: FrameEntry): Boolean = writesNoneTelling(wordsIn(line)) && words.wholeOf(line).isEmpty()
 
     /** Whether a line may write a word of the thing: with none, nothing shows that the thing is one of them. */
     fun hasWordOfThing(): Boolean = entries.any { wordsIn(it).mentioned.isNotEmpty() }
@@ -107,7 +119,7 @@ class CandidateLines internal constructor(
             shown: List<FrameCandidates.Candidate>,
             today: String?,
             chosen: Set<FrameEntry> = emptySet(),
-            sameWords: SameWords = SameWords()
+            sameWords: SameWords = SameWords.UNKNOWN
         ): CandidateLines = CandidateLines(
             note.entries,
             NoteEntries.placedIn(note.body),
