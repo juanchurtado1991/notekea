@@ -10,8 +10,8 @@ package app.notekea.chat.domain.frame
  * that one. The lines left **open** are those the person must choose between.
  *
  * A line writes a word as it is, or does not write it. One **alike**, beginning the same ([FrameWords.isAlike]) as
- * "tomato" for "tomatoes" but "Luisa" for "Luis" too, is not written until the model says both are one word
- * (`LineDoubts`). Until then it is enough to offer the line, and never to settle it.
+ * "tomato" for "tomatoes" but "Luisa" for "Luis" too, is not written until both have one basic form, as the
+ * model writes it (`LineDoubts`). Until then it is enough to offer the line, and never to settle it.
  *
  * The words come from the [wording] of the request. The lines the person has [chosen] are kept, and [everyLine] of the
  * note, a paragraph as much as an entry.
