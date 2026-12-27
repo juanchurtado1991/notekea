@@ -81,7 +81,7 @@ class MemoryTurnTest {
         - Short, in Spanish
         """.trimIndent()
 
-    // The model answers at once with Laura Castro's phone, or asks when told it must.
+    // The model answers at once with Laura Castro's phone.
     private fun script() {
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -89,10 +89,6 @@ class MemoryTurnTest {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> {
                     RouteReply.of("ask")
-                }
-
-                asked.startsWith(LOOP_PROMPT) && "Ask the person" in messages.last().text -> {
-                    """{"tool":"ask_user","question":"Which Laura?","options":"Laura Castro\nLaura Méndez"}"""
                 }
 
                 asked.startsWith(LOOP_PROMPT) -> {
@@ -155,12 +151,19 @@ class MemoryTurnTest {
     }
 
     @Test
-    fun `without the memory the same task is asked back`() = runTest {
+    fun `without the memory the same task is of each note its name fits`() = runTest {
         script()
+        run()
+
+        val system = engine
+            .generated
+            .first { it.isLoopCall() }
+            .first()
+            .text
 
         assertEquals(
-            true,
-            run().last() is AgentStep.Asked
+            listOf(true, true, true),
+            listOf("fit each of:", "People/Laura Castro", "People/Laura Méndez").map { it in system }
         )
     }
 

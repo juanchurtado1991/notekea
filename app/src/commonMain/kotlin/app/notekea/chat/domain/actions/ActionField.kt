@@ -9,6 +9,9 @@ enum class ActionField(val written: String) {
     TITLE("title"),
     TEXT("text"),
     LINE("line"),
+
+    // Never the model's to write: where the line the person chose is, set by the code.
+    SECTION("section"),
     TEMPLATE("template"),
     PROPERTY("property"),
     VALUE("value"),

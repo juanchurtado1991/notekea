@@ -80,8 +80,9 @@ change	false
 today	2026-11-11
 found	Reading/Merchants of the Northern Sea.md
 found	Archives/Leith customs ledgers.md
-reply	9047be49936d4ec01b56bd49	{\n  "count": "one",\n  "words": "Merchants of the Northern Sea",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Reading/Merchants of the Northern Sea.md
+reply	30ca5b9f563a3977b26892c3	{\n  "pick": "not said"\n}
+reply	9047be49936d4ec01b56bd49	{\n  "count": "one",\n  "words": "Ramsay & Ord",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
 end
 task	which ship had the biggest timber cargo in my Leith ledger transcriptions?
 change	false
@@ -243,7 +244,7 @@ found	Archives/Leith customs ledgers.md
 found	Supervision/Annual review.md
 found	People/Helen Grant.md
 reply	462e862a6bc90dfda0415c2b	{\n  "count": "one",\n  "words": "chapter 3",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Thesis/Chapter 3 Timber duties.md
+decision	ONE by NAMES: Thesis/Chapter 3 Timber duties.md { 1. The colonial preference | 2. The Leith timber boom of the 1830s | 3. The 1842 reform and after | 4. One house's exposure: the *Janet* and Ramsay & Ord | - Draft sent to Helen 2026-09-22. | - Helen's comments came back 2026-10-30: more on the national picture, less narrative. | - [ ] Board of Trade returns (BT6/231) for the national figures | - [ ] Answer Helen's comments section by section }
 end
 task	tag the Bergen workshop note #presented
 change	true
@@ -307,8 +308,7 @@ found	Thesis/Writing log.md
 found	People/Callum Reid.md
 reply	71500fd1d3f01250d7075282	{\n  "pick": "N4"\n}
 reply	d5a5b4ba41057aa145257201	{\n  "count": "one",\n  "words": "my NRS visit",\n  "which": "on 2026-11-19",\n  "thing": "item"\n}
-reply	f7555668de263f1737d44119	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "no"\n}
-decision	ONE by ENTRY: Archives/National Records of Scotland.md { - 2026-11-19, 10:00 — Leith customs letter book 1836–40 (CE57/1/12) | | 2026-03-18 | Leith collector's quarterly accounts | E504/22/9 | first look, ~120 photos | | | 2026-04-22 | Leith collector's quarterly accounts | E504/22/11 | timber entries 1834–36 | | | 2026-06-09 | Court of Session papers, Ord v. Ramsay | CS96/2/77 | bankruptcy inventory | | | 2026-08-26 | Leith collector's quarterly accounts | E504/22/14 | flax entries 1841–44 | | | 2026-10-28 | Edinburgh Chamber of Commerce minutes | GD1/402/5 | petition on timber duties | | - 2026-12-03, 09:30 — Kirkcaldy flax letters (RH15/88/3) | - 2026-12-10, 13:00 — Board of Trade returns on timber duties (BT6/231) }
+decision	ONE by PICK: Archives/National Records of Scotland.md { | 2026-03-18 | Leith collector's quarterly accounts | E504/22/9 | first look, ~120 photos | | | 2026-04-22 | Leith collector's quarterly accounts | E504/22/11 | timber entries 1834–36 | | | 2026-06-09 | Court of Session papers, Ord v. Ramsay | CS96/2/77 | bankruptcy inventory | | | 2026-08-26 | Leith collector's quarterly accounts | E504/22/14 | flax entries 1841–44 | | | 2026-10-28 | Edinburgh Chamber of Commerce minutes | GD1/402/5 | petition on timber duties | | - 2026-11-19, 10:00 — Leith customs letter book 1836–40 (CE57/1/12) | - 2026-12-03, 09:30 — Kirkcaldy flax letters (RH15/88/3) | - 2026-12-10, 13:00 — Board of Trade returns on timber duties (BT6/231) | - Order documents at least 3 working days ahead; max 6 items per day. | - The search room closes at 16:30, last orders 15:45. | - See [[Leith customs ledgers]] for the transcriptions and [[Archive requests]] for what is on order. }
 end
 task	tag every book note I rated 4 or more with #core
 change	true
@@ -360,7 +360,7 @@ found	People/Alasdair Grant.md
 found	People/Helen Grant.md
 found	Home.md
 reply	3824dbe40980bb7df805f227	{\n  "count": "one",\n  "words": "Prof. Grant's note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: People/Alasdair Grant.md ; People/Helen Grant.md
+decision	ONE by NONE: People/Alasdair Grant.md ; People/Helen Grant.md
 end
 task	rename my reading list note to Reading list 2026-27
 change	true
@@ -369,7 +369,7 @@ found	Reading/Reading list.md
 found	Teaching/Tutorials.md
 found	Teaching/Reading list.md
 reply	5c211fb40c510525d616fe17	{\n  "count": "one",\n  "words": "my reading list note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Reading/Reading list.md
+decision	ONE by NONE: Reading/Reading list.md ; Teaching/Reading list.md
 end
 task	move my NRS visit to the 26th
 change	true
@@ -391,8 +391,7 @@ found	People/Callum Baird.md
 found	Thesis/Chapter 1 Introduction.md
 found	Reading/Merchants of the Northern Sea.md
 reply	2e3dcd0d1dfc8d30b1c7a7fb	{\n  "count": "one",\n  "words": "Callum's note",\n  "which": "",\n  "thing": "new"\n}
-reply	5f059cb12466837bfbe7cfbb	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+decision	ONE by NONE: People/Callum Baird.md ; People/Callum Reid.md
 end
 task	mark the archive request as arrived
 change	true
@@ -400,9 +399,8 @@ today	2026-11-11
 found	Archives/Archive requests.md
 found	Archives/Hull History Centre.md
 found	Archives/National Records of Scotland.md
-reply	90981ce82332f85a6edf2cf1	{\n  "E1": "no",\n  "E2": "no"\n}
 reply	e9e81250a3dcd46ce8bb4d99	{\n  "count": "one",\n  "words": "the archive request",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Archives/Archive requests.md { - [x] NLS MS. 9204 — Ord family letters — arrived 2026-05-14 | - [x] NRS GD1/402/5 — Chamber of Commerce minutes — arrived 2026-10-28 }
+decision	ONE by NAMES: Archives/Archive requests.md { - [ ] NRS CE57/1/12 — Leith customs letter book 1836–40 — ordered 2026-11-04 (in conservation?) | - [ ] NRS RH15/88/3 — Kirkcaldy flax letters — ordered 2026-11-04 | - [ ] Hull C DPD/4/2 — Humber Dock Company minutes, photographs — ordered 2026-10-16 | - [ ] NLS Acc. 13317 — Baltic shipping agent's daybook — ordered 2026-11-06 | - [x] NLS MS. 9204 — Ord family letters — arrived 2026-05-14 | - [x] NRS GD1/402/5 — Chamber of Commerce minutes — arrived 2026-10-28 }
 end
 task	move my tutorial to Room 3.11 from now on
 change	true
@@ -412,9 +410,8 @@ found	Reading/Merchants of the Northern Sea.md
 found	People/Callum Reid.md
 found	Teaching/Reading list.md
 found	Thesis/Chapter 2 Leith merchants.md
-reply	a85d30c214f3d9d3fd7065e5	{\n  "E1": "yes",\n  "E2": "yes"\n}
 reply	fe5bab7c907304640f88f7d2	{\n  "count": "one",\n  "words": "my tutorial",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Teaching/Tutorials.md { | Group A | Tuesday | 11:10–12:00 | Room 2.18 | 9 | | | Group B | Thursday | 15:10–16:00 | Room 1.06 | 8 | }
+decision	ONE by NAMES: Teaching/Tutorials.md { | Group A | Tuesday | 11:10–12:00 | Room 2.18 | 9 | | | Group B | Thursday | 15:10–16:00 | Room 1.06 | 8 | | - [x] Week 2 — introductions and the essay question list | - [x] Week 3 — the Union and trade | - [x] Week 4 — tobacco lords | - [x] Week 5 — linen and the Board of Trustees | - [x] Week 6 — slavery and Scottish wealth | - [x] Week 7 — essay clinic | - [x] Week 8 — emigration and empire | - [ ] Week 9 — free trade and the Corn Laws | - [ ] Week 10 — jute and Dundee | - [ ] Week 11 — revision }
 end
 task	add a task to my conference note: book flights
 change	true
@@ -425,7 +422,7 @@ found	Reading/Merchants of the Northern Sea.md
 found	Funding/Lisbon Maritime History Conference.md
 found	Funding/Conference travel.md
 reply	38e045b51321dec87f17de39	{\n  "count": "one",\n  "words": "my conference note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Funding/Conference travel.md ; Funding/Lisbon Maritime History Conference.md
+decision	ONE by NONE: Funding/Conference travel.md ; Funding/Lisbon Maritime History Conference.md
 end
 task	add a task to my chapter draft: recheck the footnotes
 change	true
@@ -435,7 +432,7 @@ found	Thesis/Chapter 2 Leith merchants.md
 found	Reading/Merchants of the Northern Sea.md
 found	Reading/Baltic Credit Networks.md
 reply	e4757126d8265ead16529d43	{\n  "count": "one",\n  "words": "my chapter draft",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Thesis/Chapter 1 Introduction.md ; Thesis/Chapter 2 Leith merchants.md ; Thesis/Chapter 3 Timber duties.md ; Thesis/Chapter 4 Flax and linen.md
+decision	ONE by NONE: Thesis/Chapter 1 Introduction.md ; Thesis/Chapter 2 Leith merchants.md ; Thesis/Chapter 3 Timber duties.md ; Thesis/Chapter 4 Flax and linen.md
 end
 task	add a task to Alasdair Grant's note: send him the cut chapter 2 by 2026-11-20
 change	true
@@ -455,8 +452,7 @@ found	Supervision/Annual review.md
 found	Supervision/2026-09-15 meeting.md
 found	Supervision/2026-11-03 meeting.md
 reply	305a9dbb024b228d7fa60382	{\n  "count": "one",\n  "words": "Helen Grant",\n  "which": "",\n  "thing": "item"\n}
-reply	e5a5e4d3f81ab3a6748d9e25	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by NAMES: People/Helen Grant.md
+decision	ONE by NAMES: People/Helen Grant.md { - Email: h.grant@esh.example.ac.uk | - Office: Room 3.05, the social history building | - Comments in tracked changes; reads Chapter 3 first. }
 end
 task	which tutorial group is Callum Baird in?
 change	false
@@ -477,7 +473,7 @@ found	Reading/Merchants of the Northern Sea.md
 found	People/Callum Baird.md
 reply	0092f656e31d4dca5da6606b	{\n  "count": "one",\n  "words": "tutorial reading list",\n  "which": "week 9",\n  "thing": "item"\n}
 reply	f1335475d30654b55152e46e	{\n  "pick": "N7"\n}
-decision	ONE by WORDS: Teaching/Reading list.md
+decision	ONE by NONE: Reading/Reading list.md ; Teaching/Reading list.md
 end
 task	add a task to both Grants' notes: sign the annual review form
 change	true

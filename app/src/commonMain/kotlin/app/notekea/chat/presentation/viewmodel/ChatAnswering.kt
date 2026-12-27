@@ -73,8 +73,16 @@ internal class ChatAnswering(
     // A message that only goes on with the request before it ("créala") is worked on with that
     // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file. One
     // that asks to keep the answer before it ("ok save that") does what Save as note does. With it, the turn gone on
-    // with, null for none.
+    // with, null for none. What is typed where options were asked answers them, or is a request of its own.
     private suspend fun followedOf(entry: ChatEntry, task: TurnTask): Pair<TurnTask, Long?> {
+        val typed = task.typedReply
+
+        if (typed != null) {
+            val answered = router.answeredOf(task.copy(after = task.after.dropLast(1)), typed)
+            host.update(entry.id) { it.copy(task = answered) }
+            return answered to null
+        }
+
         if (task.choice != null || task.text != entry.question) return task to null
         val earlier = keeping.lastKeptBefore(entry.id)
 
@@ -84,7 +92,7 @@ internal class ChatAnswering(
 
         val asked = searchedOf(entry.question, earlier)
             ?: savedOf(entry.question, earlier)
-            ?: router.requestOf(task, going?.task)
+            ?: router.requestOf(task, going?.taskLeft)
 
         val follows = earlier?.id.takeIf { asked != task }
         host.update(entry.id) { it.copy(task = asked, follows = follows) }
