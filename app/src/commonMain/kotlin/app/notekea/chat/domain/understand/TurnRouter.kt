@@ -11,6 +11,7 @@ import app.notekea.chat.domain.understand.RouterQuestions.SAVE
 import app.notekea.chat.domain.understand.RouterQuestions.SEARCHES
 import app.notekea.chat.domain.understand.RouterQuestions.YES
 import app.notekea.chat.domain.turn.TaskChoice
+import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
@@ -44,6 +45,24 @@ class TurnRouter(
         }
 
         return if (isFollowing) earlier.goingOn(task.text) else task
+    }
+
+    /**
+     * The request a turn works on when the person typed [reply] where [task] asked back with options: [task] answered
+     * by it, or [reply] alone when it asks for something of its own. Unread, it is an answer.
+     */
+    suspend fun answeredOf(task: TurnTask, reply: TaskPart.Answered): TurnTask {
+        val asked = "${task.text}$APP_ASKS${reply.question} ${reply.options.joinToString("; ")}"
+
+        val follows = withContext(LongText.of(task.file)) {
+            saidOf(RouterQuestions.followsOf(reply.answer, asked), FOLLOWS)
+        }
+
+        return if (follows == NO) {
+            TurnTask(reply.answer)
+        } else {
+            task.answered(reply.question, reply.answer, reply.options)
+        }
     }
 
     suspend fun route(task: TurnTask, skills: List<Skill>): TurnRoute {
@@ -174,7 +193,10 @@ class TurnRouter(
     // A question of yes or no, asked apart from the work and from each other: beside the work, a small model takes
     // a yes to the web for a vote for the web's work, and questions of the notes go to the web. Its reply is one
     // [field]; unread or failed, it is a no.
-    private suspend fun saysYes(messages: List<ChatMessage>, field: String): Boolean {
+    private suspend fun saysYes(messages: List<ChatMessage>, field: String): Boolean = saidOf(messages, field) == YES
+
+    // The reply to a question of yes or no, null when it is unread or failed.
+    private suspend fun saidOf(messages: List<ChatMessage>, field: String): String? {
         // The reply as the model writes it, a field a line: room for it and a few tokens to spare, as a reply cut
         // before its "}" is read as no.
         val reply = "{\n  \"$field\": \"$YES\"\n}"
@@ -188,7 +210,7 @@ class TurnRouter(
                 "\"required\":[\"$field\"]}"
         )
 
-        return fields?.get(field) == YES
+        return fields?.get(field)
     }
 
     // A change the newest message asks for, when the request it goes on with was a question: "ok ponle un total a la
@@ -256,6 +278,7 @@ class TurnRouter(
         const val WORK = "work"
         const val SKILL = "skill"
         const val NO_SKILL = "none"
+        const val APP_ASKS = "\nThe app asks back: "
         private val CHANGES = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
         const val MOST_GIVEN = 300
         const val ROUTE_TOKENS = 40

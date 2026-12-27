@@ -11,4 +11,7 @@ class FakeReplyLines : ReplyLines {
     override suspend fun notFound(language: ReplyLanguage): String = "Not found (${language.tag})"
 
     override suspend fun personWithheld(language: ReplyLanguage): String = "Withheld (${language.tag})"
+
+    override suspend fun whichOne(language: ReplyLanguage, isCut: Boolean): String =
+        "Which one? (${language.tag})" + if (isCut) " There are more." else ""
 }
