@@ -288,6 +288,34 @@ class CandidateLinesTest {
         )
     }
 
+    // The last review: "Ana" has three letters and opens the sentence, so Bob's invoice was all the thing said.
+    @Test
+    fun `a short name that opens the thing is a word of it when the notes write it as one, and an article is not`() {
+        val bills = candidate("Work/Bills.md", listOf("- Bob invoice 50", "- Ana hosting 40"))
+        val poster = candidate("Arbejde/Regninger.md", listOf("- Bo faktura 50", "- Ida hosting 40"))
+        val day = candidate("Home/Day.md", listOf("- The gym 9:00", "- 10:00 dentist"))
+        val other = candidate("Home/Rent.md", listOf("- pay the rent"))
+
+        val ana = askedOf("Ana's invoice", bills, "Ana's invoice is paid")
+        val ida = askedOf("Ida's faktura", poster, "Ida's faktura er betalt")
+        val dentist = askedOf("The dentist", day, "The dentist is now at 11:00", listOf(other))
+
+        assertEquals(
+            listOf(false to bills.entries.drop(1), false to poster.entries.drop(1), true to emptyList()),
+            listOf(ana to bills.entries[0], ida to poster.entries[0], dentist to day.entries[1]).map { (asked, line) ->
+                asked.isWhole(line) to asked.rivalsOf(line)
+            }
+        )
+    }
+
+    @Test
+    fun `the line of a short name that opens the thing is told from the others`() {
+        val shifts = candidate("Work/Shifts.md", listOf("- Mon Ana", "- Tue Bob"))
+        val asked = askedOf("Ana's shift", shifts, "Ana's shift moves to Friday")
+
+        assertEquals(listOf(emptyList(), shifts.entries.take(1)), shifts.entries.map { asked.rivalsOf(it) })
+    }
+
     // The same review: "the garage invoice", between a garage door and a plumber's invoice, was either unasked.
     @Test
     fun `a line is not told from one that writes a word of the thing it does not, in any language`() {

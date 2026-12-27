@@ -123,6 +123,19 @@ class WhichOneTest {
         )
     }
 
+    // "Ana" was no word of the thing, and the model was pointed at Bob's.
+    @Test
+    fun `the only line with the thing's plain word is not settled when it is another's`() = runTest {
+        val lines = listOf("- Bob invoice 50", "- Ana hosting 40")
+        val notes = mapOf("Work/Bills.md" to lines.joinToString("\n"))
+        val frame = frameOf(TurnTask("Ana's invoice is paid"), notes, "Ana's invoice", note = "Bills")
+
+        assertEquals(
+            listOf(null, lines, lines),
+            listOf(frame?.entry, frame?.openEntries?.map { it.line }, askedOf(lines[0], frame))
+        )
+    }
+
     // The lines asked about at the end of a turn that changes [line].
     private fun askedOf(line: String, frame: TaskFrame?): List<String> {
         val lines = frame?.targets?.single()?.lines ?: return emptyList()
