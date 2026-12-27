@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-17` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-20` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -153,17 +153,19 @@ its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`M
 longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
 nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the
 guide, the country of a search and of each query, the names of a conclusion, which name of the memory a request says,
-whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words alike
-(`FramePrompts.FORMS`). Open: the lines under a request may only say how to write the note ("include the prices"), and
-nothing tells them from its text, so with sources that say nothing the card shows those lines; a word of the thing the line has only in another form
+whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words
+alike (`FramePrompts.FORMS`), and which words of a request only say it is a note (`FramePrompts.CALLED`). Open: the
+lines under a request may only say how to write the note ("include the prices"), and nothing tells them from its text,
+so with sources that say nothing the card shows those lines; a word of the thing the line has only in another form
 ("Bertas" for Berta) costs one short question to the model before the person is asked, and in a note of one line nothing
 is asked, as there is nothing to choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the
-one at 10" is at 10:00; a figure or a name corrected by a second append leaves both texts on the card; a property's
-value in another form than the task's ("terminado" for "terminada") is refused when no note has it for that property,
-with the task's own form to be written, and the model may still ask for it: no form of a word is told from another
-without a list of endings. Compiled and tested by CI alone, where only the recorded frames fail (`FrameSnapshotTest`),
-which are to be made again, and **its measurement against main is pending**, with that of the checks marked "to be
-measured", each switched off. The smoke test by hand is not run.
+one at 10" is at 10:00; a figure or a name corrected by a second append leaves both texts on the card, while a second
+list meant beside the first under the same heading takes its place, as that section written again; a property's value in
+another form than the task's ("terminado" for "terminada") is refused when no note has it for that property, with the
+task's own form to be written, and the model may still ask for it: no form of a word is told from another without a list
+of endings. Compiled and tested by CI alone, where only the recorded frames fail (`FrameSnapshotTest`), which are to be
+made again, and **its measurement against main is pending**, with that of the checks marked "to be measured", each
+switched off. The smoke test by hand is not run.
 
 | Check or list | Decision | Why, and what prevents its error now |
 |---|---|---|
@@ -404,13 +406,13 @@ What to know to go on:
   the participle for the other) and "Bertas Termin". They ask, as does a form left out or a reply unread.
 - The recorded frames showed what leaving the endings out cost (2026-12-27): of 2,130, main settles 61 by the names on
   one note that this branch gave to another, to several or to none. In 32 the name writes the word in another form, and
-  in 3 the folder does: for these the forms are asked now (`NoteForms`), when all the words alike being one would
-  have the code read another note than each being two. **To be seen in frames recorded again**, as is how often it asks:
+  in 3 the folder does: for these the forms are asked now (`NoteForms`), when all the words alike being one would have
+  the code read another note than each being two. **To be seen in frames recorded again**, as is how often it asks:
   about 319 of these have a word alike one of a name or a folder, and it asks between "Garden" and "Gardens" too, which
   went to the person or to the one open before the names were told apart so. In 2 more the first question's reply is the
-  same and the cause was not found. The other 24 come from that question, which has other words since it asks for the
-  thing without the word for a note: in 12 it counts none, and in 12 the thing is said by other words. **Open**, and
-  nothing is tuned to them. Whether main's note was the right one in each was not looked at.
+  same and the cause was not found. The other 24 came from that question, which had other words while it asked for the
+  thing without the word for a note: in 12 it counted none, and in 12 the thing was said by other words. Whether main's
+  note was the right one in each was not looked at.
 - The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
   synonym ("the baking" for "let it rest") is still asked about.
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the
@@ -485,12 +487,35 @@ What to know to go on:
   names (an answer to keep, a file, the pages ticked). The days it tells count from the request alone: an answer with
   opening hours put the notes of its days first, and the note asked for was cut. With more than ten named by the
   request's own words, as "note" does in many vaults, the one that writes most of them can still be cut.
-- By the notes' names alone "note" cannot be told from "budget": "the lisbon trip note" is Trip to Lisbon beside
-  Related notes, and "the lisbon trip budget" is not beside Budget 2027. The model says which word only means a note
-  (above). Asked 32 requests in eight languages (the 12B at 3 bits, 2026-12-26), it kept every "budget", "list" and
-  "plan", gave no name for the eight that only point at a note, and once kept the word for a note, "a nota da varanda" in
-  Portuguese: the note is then found by all the words, or the model picks it. One that left out "budget" would settle
-  the trip.
+- By the notes' names alone "note" cannot be told from "budget": "the lisbon trip note" is Trip to Lisbon beside Related
+  notes, and "the lisbon trip budget" is not beside Budget 2027. The model says which word only means a note (below).
+  Asked it first as a field of the first question, for 32 requests in eight languages (the 12B at 3 bits, 2026-12-26),
+  it kept every "budget", "list" and "plan", gave no name for the eight that only point at a note, and once kept the
+  word for a note, "a nota da varanda" in Portuguese: the note is then found by all the words, or the model picks it.
+  One that left out "budget" would settle the trip.
+- **What only says it is a note is asked apart** (2026-12-27). As one field more of the first question it moved another:
+  over the open suites, of 31 things main calls a note 10 became an item ("the pancakes recipe"), and 1 or 2 the other
+  way. That question is main's again, letter by letter. The new one is asked when the words are no name as they are, or
+  when they are said to be of something new, as "add it to the meeting notes" may be read: of the 1,607 recorded frames
+  of one thing, at most 1,200, counted by the paths alone, without titles nor memory. Asked only when a word is in no
+  name it would be 767, and "esa nota" would be Nota rápida, and "the garden shed note" none beside Meeting notes. Of
+  two wordings tried on 28 requests in 9 languages (the 12B at 3 bits, on the Mac), the rule with its four examples as
+  turns left the right words in all 28, in 1.0 to 1.2 s; with the examples inside the rule, in 27, in 1.2 to 1.6 s: it
+  wrote "la libreta de música" for "la libreta de notas musicales".
+- **A section written again takes the first one's place** (2026-12-27). Main took any text that starts alike for the
+  same one, and lost lines; here only one that writes every line of the other took its place, and in suite 3's web 5 the
+  model wrote "## Basil Care" five more times, each reworded, and all six stayed. Now a text that opens with the heading
+  an earlier one to that note opens with is that section again, unless the first holds another section that the new one
+  does not write. The reply says that it replaces it. The model is not asked first about the lines it leaves out, as a
+  section reworded leaves out nearly all of them. So of two "## Notes" both meant, only the last stays, and only that
+  reply and the card show it.
+- **A note named as a word its request writes twice may get a needless question** (2026-12-27): "a new note called Focus
+  pulling together everything my notes say about focus time" was read with "Focus pulling together…" as its place, so a
+  folder "Focus" that is not there passed for one the person named, and the chat asked where. Leaving out any folder
+  named as the note would lose the one of "a note called Focus in a new Focus folder" without asking, so it stays.
+- **The country of a search costs up to three short questions**, one for each text that may name it: the query, the
+  request, the memory's line of where the person lives. Each is read once a turn, and only while none names one. One
+  question could hold them all and save time; it is another prompt, not tried.
 - How common a word of the rest is cannot be left out: without it
   "über" told a line, and with no word of the rest at all "move the task of the beds" tells none, the
   thing being "the task".
