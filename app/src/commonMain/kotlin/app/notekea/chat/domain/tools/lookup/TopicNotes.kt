@@ -2,15 +2,18 @@ package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 
 /**
  * The notes on the topic of a note read: those it links or that share a tag with it, when they write a word of the
- * task, each with what is given of it ([TopicLines]). One given this turn is not given again.
+ * task, in their text or their properties, each with its lines that do ([TopicLines]). One given this turn is not
+ * given again.
  */
 internal object TopicNotes {
     suspend fun of(
@@ -26,16 +29,25 @@ internal object TopicNotes {
         val near = nearOf(note, text, context)
         if (near.isEmpty() || near.size > MOST_NEAR) return emptyMap()
 
-        val bodies = cache
-            .textsOf(vaultPath = context.vaultPath, notes = near)
-            .mapValues { (_, read) -> read.body }
+        val bodies = cache.textsOf(vaultPath = context.vaultPath, notes = near)
+
+        val texts = near
+            .filter { it.file.path in bodies }
+            .associate { it.file.path to propertiesOf(it) + bodies.getValue(it.file.path).body }
 
         return TopicLines
-            .of(bodies, words)
+            .of(texts, words)
             .entries
             .take(MOST)
             .associate { it.toPair() }
     }
+
+    // Without its tags: they say why it is near, not what it holds.
+    private fun propertiesOf(note: NoteEntry): String = note
+        .metadata
+        .properties
+        .filterNot { PropertyKeys.isTags(it.key) }
+        .joinToString("") { "${NoteProperties.lineOf(it)}\n" }
 
     // The notes [note] links in its [text] or shares a tag with, but for those the turn has read or was given.
     private fun nearOf(note: NoteEntry, text: String, context: ToolContext): List<NoteEntry> {
