@@ -921,10 +921,11 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
 ### The notes on the topic of one read
 
 When `read` reads a note, `TopicNotes` also looks at the note's neighbours: the notes it links, and the notes that
-share one of its tags. Of those that write a word of the task, `read` gives up to three, each with its lines that
-write the task's words (`TopicLines`), each note once a turn (`TurnReads.related`). Each line goes after its heading,
-and those with the words rarest in all the notes near are chosen first. What is given of a note is one paragraph that
-says whose it is and that it was not read, no longer than one part of a result as the turn's memory cuts them
+share one of its tags. Of those that write a word of the task, in their text or their properties (not their tags,
+which only say why they are near), `read` gives up to three, each with its lines that write the task's words
+(`TopicLines`), each note once a turn (`TurnReads.related`). Each line goes after its heading, and those with the
+words rarest in all the notes near are chosen first. What is given of a note is one paragraph that says whose it is
+and that it was not read, no longer than one part of a result as the turn's memory cuts them
 (`StepChunks.MOST_CHARS`), so it is never recalled as the text of the note read. A note's name alone is no reason to
 read it; what it says is there without another step. When more than 25 notes are near, their tag says nothing about
 the topic, and none is given.
