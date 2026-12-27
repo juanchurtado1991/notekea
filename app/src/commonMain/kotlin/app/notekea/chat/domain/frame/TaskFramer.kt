@@ -180,6 +180,8 @@ class TaskFramer(
     // The set the task's own words for its thing make, not every word it writes: in "a property budget on the garden
     // plan", budget names the property, not the note. One found by the word for a note alone ("that note" found
     // "Related notes") names no note: the notes the chat is on are asked. "La nota de Fernández" still names Fernández.
+    // Words that make no set are read without that one: "the garden shed note" is Shed for the garden, though Meeting
+    // notes writes "note" too.
     // The set is made of the notes shown, then holds every note it is of, those past them too.
     private fun groupMeant(
         task: TurnTask,
@@ -192,10 +194,12 @@ class TaskFramer(
         val shown = shownOf(candidates)
 
         val bare = FrameWords.withoutNoteWord(told)
-        val isNoteWordOnly = talked.isNotEmpty() && groupOf(bare, bare, reply, shown) == null
+        val byBare = groupOf(bare, bare, reply, shown)
+        val isNoteWordOnly = talked.isNotEmpty() && byBare == null
         if (isNoteWordOnly) return null
 
-        return groupOf(words, told, reply, shown)?.let { FrameGroups.wholeOf(told, it, candidates - shown.toSet()) }
+        val group = groupOf(words, told, reply, shown) ?: byBare
+        return group?.let { FrameGroups.wholeOf(told, it, candidates - shown.toSet()) }
     }
 
     private fun shownOf(candidates: List<FrameCandidates.Candidate>) = candidates.filter { it.isShown }
