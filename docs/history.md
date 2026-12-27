@@ -428,6 +428,11 @@ from the notes that write "note". No question could be asked when no note was fo
 model's word alone. The person is asked in more cases since: also for "Bertas", which nothing tells from "Luis" for
 Luisa.
 
+The next review, of 2026-12-27, found that ordinary requests asked for nothing. The verb that opens a sentence was
+taken for a name, "Mark" for the farmers market, and so was the heading every line is under. "Los tomates" asked beside
+the bread, though one line alone writes a tomato. And only the capital kept "Luis" from being Luisa: "luis" was settled
+on her by the code.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the

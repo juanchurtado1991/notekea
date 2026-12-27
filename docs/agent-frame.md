@@ -60,8 +60,8 @@ When no name fits, or those that do are of different kinds, the model picks the 
 among the notes the chat is on, when the task names none, with those whose names write some of its words
 (`FrameGroups.writingAnyOf`). A request that only points at its note is given no set and no such names, or "that note"
 would be Related notes; so with a question that points at the open note. That pick is marked as a guess (`TaskFrame.isGuessed`), and no turn is held to it, unless the
-words for the thing fit that note alone, in another form or among others ("my recipe note" for Recipes,
-`FrameGroups.aloneOf`) and hold no word with a capital, which may be a name: "Luis's phone" may be a line of Contacts,
+words for the thing fit that note alone, one of them as its name writes it ("my recipes note" for Recipes,
+`FrameGroups.aloneOf`), and hold no word with a capital, which may be a name: "Luis's phone" may be a line of Contacts,
 not the note on Luisa. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same rules.
 
@@ -82,10 +82,13 @@ thing ("the december session") tells apart by the entries' dates, never the day 
 other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
 does not read ("last week") tells none apart, and is asked.
 
-A line is told by the words it writes as they are, and is a rival by those it writes alike too. One that writes only
-alike a word the request has with a capital, which may be a name, is in doubt with every other: "Luisa" for "Luis", and
-so "Berta" for "Bertas", as no list of endings tells the two apart. The frame settles an entry only when it alone writes
-every word said for the thing, one of them as it is, and is in no such doubt (`AskedLine.isWhole`). Else those
+A line told by a word only alike has for rivals the lines that write that word too, as it is or alike: with "- Tomate
+2 kg" and "- Pan 1", "los tomates" asks nothing, and the card shows it. One that writes only alike a word the request has
+with a capital, which may be a name, is in doubt with every other: "Luisa" for "Luis", and so "Berta" for "Bertas", as no
+list of endings tells the two apart. No such doubt comes from the word that opens the request ("Mark"), from one alike a
+word the request itself writes, nor from one every line writes, as those under "## Termine" do. The frame settles an entry
+only when it alone writes every word said for the thing, each as it is but for those every line writes, and is in no
+doubt (`AskedLine.isWhole`): "luis", with no capital, does not settle Luisa's. Else those
 that write most of them are open, or every one. The model is never asked which: it is told the open line the request
 names, if one alone (`AskedLine.named`), without being held to it, and what it changes is looked at by the rule when the
 turn ends (§5). The same line under two headings is two entries, each offered with its headings. Twelve are
@@ -130,8 +133,8 @@ A request in another language than its note writes no word of the line it change
 Just before asking for want of any word, and never else, the model is asked two things (`LineDoubts`): which languages
 the note and the request are in, and, when they are two, the request and its words for the thing in the note's. It is
 not shown the note for the second, or it would copy a line. The same rule then judges by the words of both, a word of the
-note's language only alike telling no line either. A line that writes the request's words only alike ("visit" for
-"visita") writes none, unless one may be a name. "La cita"
+note's language only alike telling no line either. A line in doubt that writes the request's words only alike ("visit" for
+"visita") is said in the note's language too, unless one may be a name. "La cita"
 is "the appointment", which no line writes, and is asked; so is what follows a reply that cannot be read. The words for
 the thing and the lines chosen are those the frame was built with: only the words are added to.
 
