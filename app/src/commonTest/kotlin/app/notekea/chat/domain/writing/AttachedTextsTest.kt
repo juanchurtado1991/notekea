@@ -92,6 +92,7 @@ class AttachedTextsTest {
             listOf("The flat." in read.text, "The office." in read.text)
         )
     }
+
     @Test
     fun `the one beside the note is found also when its name writes its accents apart`() = runTest {
         val store = FakeNoteContentStore()
