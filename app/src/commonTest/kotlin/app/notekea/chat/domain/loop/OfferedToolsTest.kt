@@ -1,5 +1,8 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.RulesOfApp
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolResult
@@ -13,6 +16,7 @@ import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,6 +55,27 @@ class OfferedToolsTest {
             listOf(answered to proposed, answered to proposed),
             offered
         )
+    }
+
+    // The review of 2026-12-26: with no note found for "him", the turn could only guess.
+    @Test
+    fun `a question is offered while the frame found no note, in any language, and none once it means one`() {
+        val note = RelativePath("People/Marco.md")
+
+        val offered = listOf("how much did I pay him?", "¿cuánto le pagué?").map { task ->
+            listOf(emptyList(), listOf(FrameTarget(note))).map { targets ->
+                val state = RulesOfApp.stateOf(
+                    task,
+                    loopToolsets().of(WorkKind.ASK, TurnTask(task), false).tools,
+                    frame = TaskFrame(targets, FrameCount.ONE, listOf(note)),
+                    kind = WorkKind.ASK
+                )
+
+                AskUserTool.NAME in endsOf(state)
+            }
+        }
+
+        assertEquals(List(2) { listOf(true, false) }, offered)
     }
 
     // Research ended with no search: "Compost needs greens and browns", from nothing.
