@@ -40,8 +40,7 @@ found	Stock/Inventario de tintos.md
 found	Degustaciones/Degustación de reservas 2026-10-17.md
 found	Proveedores/Pedidos pendientes.md
 reply	4e4bea24e68f06d007fd456f	{\n  "count": "one",\n  "words": "botellas de tinto de Cerro Alto",\n  "which": "",\n  "thing": "item"\n}
-reply	e09c86109d6a5dc82cace5be	{\n  "pick": "N7"\n}
-decision	ONE by PICK: Stock/Inventario de tintos.md
+decision	ONE by NAMES: Proveedores/Bodega Cerro Alto.md
 end
 task	¿cuántas botellas me entran en total con los pedidos pendientes?
 change	false
@@ -62,7 +61,7 @@ found	Proveedores/Bodega Cerro Azul.md
 found	Diario/Bitácora de octubre 2026.md
 found	Proveedores/Facturas de proveedores.md
 reply	07c1b98694253c0c1cd6301e	{\n  "count": "one",\n  "words": "Cerro Azul",\n  "which": "",\n  "thing": "item"\n}
-reply	2f070a200daaa0030a30ace6	{\n  "pick": "not said"\n}
+reply	2f070a200daaa0030a30ace6	{"pick": "not said"}
 decision	ONE by PICK: 
 end
 task	¿en qué mes de este año vendí más vino?
@@ -94,7 +93,7 @@ found	Admin/Personal.md
 found	Degustaciones/Degustación de reservas 2026-10-17.md
 found	Diario/Bitácora de octubre 2026.md
 reply	2db461a5bf797550561c1de7	{\n  "count": "one",\n  "words": "la degustación de espumantes",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Degustaciones/Agenda de degustaciones.md
+decision	ONE by NONE: Degustaciones/Agenda de degustaciones.md ; Degustaciones/Degustación Bonarda 2026-09-19.md ; Degustaciones/Degustación Torrontés 2026-08-22.md ; Degustaciones/Degustación de reservas 2026-10-17.md
 end
 task	¿cuántos días pasan entre que le hice el pedido a Cerro Azul y la entrega estimada?
 change	false
@@ -144,8 +143,9 @@ found	Diario/Bitácora de octubre 2026.md
 found	Proveedores/Bodega Cerro Azul.md
 found	Proveedores/Bodega Cerro Alto.md
 found	Club/Socios del club.md
+reply	281f390a18b617a4a2d9b4b2	{\n  "pick": "N1"\n}
 reply	bc6ec0cb5e72cfbd8a677eef	{\n  "count": "one",\n  "words": "mi contacto en Cerro Azul",\n  "which": "desde enero",\n  "thing": "item"\n}
-decision	ONE by WORDS: Proveedores/Bodega Cerro Azul.md
+decision	ONE by PICK: Proveedores/Bodega Cerro Azul.md
 end
 task	¿cuántas cajas regalo corporativas tengo comprometidas para fin de año?
 change	false
@@ -155,9 +155,9 @@ found	Diario/Bitácora de octubre 2026.md
 found	Ventas/Promociones de diciembre.md
 found	Club/Cajas de noviembre.md
 found	Home.md
-reply	7c506f84829c0d32e97581f0	{\n  "count": "several",\n  "words": "cajas regalo corporativas",\n  "which": "para fin de año",\n  "thing": "item"\n}
-reply	f6ff682a0de41bf91d413c25	{\n  "picks": [\n    "N2"\n  ]\n}
-decision	SEVERAL by NONE: Ventas/Ventas corporativas.md
+reply	6c3d36719845388b094eb56e	{\n  "pick": "N2"\n}
+reply	7c506f84829c0d32e97581f0	{\n  "count": "one",\n  "words": "cajas regalo corporativas",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Ventas/Ventas corporativas.md
 end
 task	¿cuánta gente vino en total a las tres degustaciones que hice este año?
 change	false
@@ -305,9 +305,8 @@ found	Home.md
 found	Proveedores/Facturas de proveedores.md
 found	Degustaciones/Agenda de degustaciones.md
 found	Stock/Inventario de blancos y rosados.md
-reply	1b9f0a8012c46e3f5c4dfd04	{\n  "pick": "N1"\n}
 reply	a65409d6e8b72a8fe7d22f4c	{\n  "count": "one",\n  "words": "la nota de bajas y roturas",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: Stock/Bajas y roturas.md
+decision	ONE by NAMES: Stock/Bajas y roturas.md
 end
 task	en pedidos pendientes cambiá la entrega del pedido 312 al 2026-11-24
 change	true
@@ -316,8 +315,7 @@ found	Proveedores/Pedidos pendientes.md
 found	Ventas/Ventas corporativas.md
 found	Club/Cajas de noviembre.md
 reply	aa07986730935f0056bba85e	{\n  "count": "one",\n  "words": "el pedido 312",\n  "which": "",\n  "thing": "item"\n}
-reply	e2c8bf7a5aa2ea62055b4997	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
-decision	ONE by ENTRY: Proveedores/Pedidos pendientes.md { - Entrega estimada: 2026-11-18 | - Entrega estimada: 2026-11-20 | - Entrega estimada: 2026-11-25 }
+decision	ONE by NAMES: Proveedores/Pedidos pendientes.md { - 4 cajas de Cabernet Franc 2020 | - Pedido el 2026-11-02 | - Entrega estimada: 2026-11-20 }
 end
 task	a las notas de socios que tienen plan Reserva agregales el tag #reserva
 change	true
@@ -337,8 +335,7 @@ found	Club/Socios del club.md
 found	Club/Cajas de noviembre.md
 found	Club/Lucía Bustos.md
 reply	7dcd0f971981a197a74f6aea	{\n  "count": "one",\n  "words": "la nota de Martín Gálvez",\n  "which": "",\n  "thing": "new"\n}
-reply	c3b1b2a4af892e90b0825c05	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Club/Martín Gálvez.md
+decision	ONE by NAMES: Club/Martín Gálvez.md
 end
 task	sumá una tarea en la agenda de degustaciones: comprar copas para la de espumantes
 change	true
@@ -367,7 +364,7 @@ found	Admin/Presupuesto 2027.md
 found	Club/Presupuesto 2027.md
 found	Home.md
 reply	fe7375efe1974b0a8333bd93	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Admin/Presupuesto 2027.md ; Club/Presupuesto 2027.md
+decision	ONE by NONE: Admin/Presupuesto 2027.md ; Club/Presupuesto 2027.md
 end
 task	anotá en la nota de Martín que en diciembre paga por transferencia
 change	true
@@ -377,9 +374,8 @@ found	Diario/Bitácora de octubre 2026.md
 found	Admin/Presupuesto 2027.md
 found	Club/Martín Gálvez.md
 found	Ventas/Promociones de diciembre.md
-reply	58ccebaa8fa2437c1624fa79	{\n  "pick": "N2"\n}
 reply	fdf256e9631d83250745efaf	{\n  "count": "one",\n  "words": "la nota de Martín",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Club/Martín Ferreyra.md ; Club/Martín Gálvez.md
+decision	ONE by NONE: Club/Martín Ferreyra.md ; Club/Martín Gálvez.md
 end
 task	mové la degustación a las 21 hs
 change	true
@@ -390,7 +386,7 @@ found	Admin/Personal.md
 found	Diario/Bitácora de octubre 2026.md
 found	Degustaciones/Agenda de degustaciones.md
 reply	9563d944e19310cc99458511	{\n  "count": "one",\n  "words": "la degustación",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Degustaciones/Agenda de degustaciones.md ; Degustaciones/Degustación Bonarda 2026-09-19.md ; Degustaciones/Degustación Torrontés 2026-08-22.md ; Degustaciones/Degustación de reservas 2026-10-17.md
+decision	ONE by NONE: Degustaciones/Agenda de degustaciones.md ; Degustaciones/Degustación Bonarda 2026-09-19.md ; Degustaciones/Degustación Torrontés 2026-08-22.md ; Degustaciones/Degustación de reservas 2026-10-17.md
 end
 task	cambiá la entrega del pedido pendiente al 30 de noviembre
 change	true
@@ -398,9 +394,8 @@ today	2026-11-11
 found	Proveedores/Pedidos pendientes.md
 found	Ventas/Ventas corporativas.md
 found	Diario/Bitácora de octubre 2026.md
-reply	0f7c831d7be732d60873f3b6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no",\n  "E9": "no",\n  "E10": "yes",\n  "E11": "no",\n  "E12": "no"\n}
 reply	540cae12038dd2eea5dd1ddd	{\n  "count": "one",\n  "words": "el pedido pendiente",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Proveedores/Pedidos pendientes.md { - Entrega estimada: 2026-11-18 | - Entrega estimada: 2026-11-20 | - Entrega estimada: 2026-11-25 }
+decision	ONE by NAMES: Proveedores/Pedidos pendientes.md { - 10 cajas de Malbec Reserva 2021 | - Pedido el 2026-10-28 | - Entrega estimada: 2026-11-18 | - Importe: $ 1.290.000 | - 4 cajas de Cabernet Franc 2020 | - Pedido el 2026-11-02 | - Entrega estimada: 2026-11-20 | - 6 cajas de Rosado de Malbec 2025 | - Pedido el 2026-11-05 | - Entrega estimada: 2026-11-25 | - 8 cajas de Torrontés 2024 | - Pedido el 2026-11-06 | - Entrega estimada: 2026-11-16 }
 end
 task	bajá a 30 el stock del Malbec Reserva
 change	true
@@ -410,9 +405,8 @@ found	Stock/Inventario de tintos.md
 found	Proveedores/Bodega Cerro Azul.md
 found	Stock/Malbec Reserva Cerro Azul 2021.md
 found	Diario/Bitácora de octubre 2026.md
-reply	66d3749bc9b81ef61dfbcd26	{\n"E1": "no",\n"E2": "no",\n"E3": "no"\n}
 reply	dad45167f0d5197eb87a28df	{\n  "count": "one",\n  "words": "el stock del Malbec Reserva",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Stock/Malbec Reserva Cerro Azul 2021.md
+decision	ONE by NAMES: Stock/Malbec Reserva Cerro Azul 2021.md { - Nariz: ciruela, violeta, algo de cacao. | - Boca: taninos firmes, final largo. | - Va bien con asado y quesos duros. }
 end
 task	agregame una tarea para llamar a Lucía el lunes
 change	true
@@ -433,10 +427,8 @@ found	Diario/Bitácora de octubre 2026.md
 found	Proveedores/Facturas de proveedores.md
 found	Admin/Reglamento de importación.md
 found	Proveedores/Pedidos pendientes.md
-reply	199ac89277a71aee5885a6d1	{\n  "pick": "N2"\n}
 reply	7d919255bc02abb5ee1bff20	{\n  "count": "one",\n  "words": "el pedido de la clínica",\n  "which": "",\n  "thing": "item"\n}
-reply	f678779167f0132e629875d4	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes"\n}
-decision	ONE by ENTRY: Ventas/Ventas corporativas.md { - Clínica del Parque — 18 cajas — entrega 2026-12-18 — pendiente de pago | - Clínica San Roque — 14 cajas — entrega 2026-12-19 — pendiente de pago }
+decision	ONE by NAMES: Proveedores/Pedidos pendientes.md { - 10 cajas de Malbec Reserva 2021 | - Pedido el 2026-10-28 | - Entrega estimada: 2026-11-18 | - Importe: $ 1.290.000 | - 4 cajas de Cabernet Franc 2020 | - Pedido el 2026-11-02 | - Entrega estimada: 2026-11-20 | - 6 cajas de Rosado de Malbec 2025 | - Pedido el 2026-11-05 | - Entrega estimada: 2026-11-25 | - 8 cajas de Torrontés 2024 | - Pedido el 2026-11-06 | - Entrega estimada: 2026-11-16 }
 end
 task	marcá como hecho lo del técnico
 change	true
@@ -444,10 +436,9 @@ today	2026-11-11
 found	Diario/Bitácora de octubre 2026.md
 found	Admin/Reglamento de importación.md
 found	Admin/Pendientes del local.md
-reply	2db95bec9015e6d41ec047ad	{\n  "E1": "yes",\n  "E2": "yes"\n}
 reply	910b8e4e9caf41bd22dd5c5c	{\n  "count": "one",\n  "words": "lo del técnico",\n  "which": "",\n  "thing": "item"\n}
 reply	baa5294eef3b9c9a75f25ebf	{\n  "pick": "N3"\n}
-decision	ONE by ENTRY: Admin/Pendientes del local.md { - [ ] Llamar al técnico de la cámara de frío (hace ruido de noche) | - [ ] Llamar al técnico del aire acondicionado del salón }
+decision	ONE by PICK: Admin/Pendientes del local.md { - [ ] Llamar al técnico de la cámara de frío (hace ruido de noche) | - [ ] Llamar al técnico del aire acondicionado del salón }
 end
 task	pasá la degustación de Blancos de verano a las 21:00
 change	true
@@ -488,10 +479,9 @@ found	Stock/Inventario de tintos.md
 found	Stock/Bajas y roturas.md
 found	Proveedores/Bodega Cerro Azul.md
 found	Stock/Blend de Altura 2019.md
-reply	00373e0cf654d4589bae6ab6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no"\n}
 reply	6a5c786e9288480798ce621b	{\n  "pick": "N2"\n}
 reply	e3ffc082f11bbcbaa4687543	{\n  "count": "one",\n  "words": "el stock del Malbec Reserva de Cerro Alto",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Proveedores/Bodega Cerro Alto.md { - Malbec Reserva 2022 }
+decision	ONE by PICK: Proveedores/Bodega Cerro Alto.md { - Contacto comercial: Lucía Pereyra — 2622 47-1906 | - Condiciones: pago a 15 días. | - Descuento: 5% por caja cerrada. | - Pedido mínimo: 4 cajas. | - Envío incluido a partir de 10 cajas. | - Malbec Reserva 2022 | - Petit Verdot 2021 | - Rosado de Malbec 2025 }
 end
 task	marcá como hechas las dos llamadas al técnico
 change	true
