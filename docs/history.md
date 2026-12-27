@@ -467,6 +467,9 @@ stood for several things and some conditions had to be guessed. What is asked, a
 words of a line, "Luis covers Marta" made "Marta covers Luis", was compared by its set of words and went unasked. What it
 found that main lets through as well is listed in `docs/HANDOFF.md`, to be measured before it is touched.
 
+Measured the same day, the 12B could not say whether two words alike are one: it took Paul for Paula, and "tomatoes" for
+no tomato. It writes the basic form of each instead, and the code compares them (`docs/HANDOFF.md`, the five wordings).
+
 Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-10`: the
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
 moves most conversations, and no behaviour needed another. "Note" and "nota", which that pull request read in three

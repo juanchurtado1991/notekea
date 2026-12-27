@@ -92,8 +92,8 @@ dentist to 11:00". The code reads the rule in this order.
 
 **What a line writes of them** (`LineWords`), itself or by its headings: all; those of the thing; and of those, the day,
 the names and the codes, which point to one line, as the plain ones do not. It writes a word as it is, or does not write
-it. One alike ("tomato" for "tomatoes", but "Luisa" for "Luis" too) is not written until the model says both are one word
-(§5).
+it. One alike ("tomato" for "tomatoes", but "Luisa" for "Luis" too) is not written until both have one basic
+form (§5).
 
 **Which lines fit** (`CandidateLines.fitting`): those that write words of the thing, or some alike, unless another has the
 same ones and more; of those, the ones that write each as it is, when any does; or every one when none has any. One that
@@ -161,8 +161,9 @@ path, with its title when that says what its name does not.
 - When the model asks with nothing to choose from, the question is the code's.
 
 Before a changed line is asked about, the model says what the code cannot know of the words (`LineDoubts`), and the same
-rule judges again. First, when a line of the note has a word alike one of the thing, which of those pairs are one word in
-another form: "tomatoes" and "tomato" are, and the line writes it; "Luis" and "Luisa" are not, and it is asked about.
+rule judges again. First, when a line of the note has a word alike one of the thing, the basic form of each: "tomatoes" and
+"tomato" have one, and the line writes it; "Luis" and "Luisa" do not, and it is asked about. The code compares the forms:
+asked whether two words are one, the model does not know.
 
 A request in another language than its note writes no word of the line it changes, but one that every line has, as the
 title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which

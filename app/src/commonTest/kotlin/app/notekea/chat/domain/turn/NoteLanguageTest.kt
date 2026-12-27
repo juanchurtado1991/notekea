@@ -32,8 +32,11 @@ class NoteLanguageTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
-    // The pairs of words the model says are one word, by their number.
-    private var same = emptyList<Int>()
+    // The basic form the model writes of each word; of any other, the word itself.
+    private var forms = emptyMap<String, String>()
+
+    // What it writes instead, when that is no form of each.
+    private var formsReply: String? = null
 
     // The options asked with when the turn on [request], its thing said by [words], changes [line] of [lines] and ends
     // on [end]; none when the card is shown. The model names the languages as [languages], the note's first, and says
@@ -71,7 +74,7 @@ class NoteLanguageTest {
                 prompt.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: end
                 prompt == FramePrompts.LANGUAGES -> """{"note":"${languages.first}","request":"${languages.second}"}"""
                 prompt == FramePrompts.TRANSLATE -> said
-                prompt == FramePrompts.SAME -> """{"same":[${same.joinToString { "\"$it\"" }}]}"""
+                prompt == FramePrompts.FORMS -> formsReply ?: formsOf(messages.last().text)
                 prompt == FramePrompts.COUNT -> """{"count":"one","words":"$words","thing":"item"}"""
                 prompt == FramePrompts.PICK -> """{"pick":"N1"}"""
                 else -> RouteReply.of("organize")
@@ -97,6 +100,14 @@ class NoteLanguageTest {
         assertEquals(true, last is AgentStep.Asked || last is AgentStep.Proposed)
         return (last as? AgentStep.Asked)?.options.orEmpty()
     }
+
+    // The reply that gives the form of each word of [asked], by its number.
+    private fun formsOf(asked: String): String = Regex("(\\d+): \"([^\"]+)\"")
+        .findAll(asked)
+        .joinToString(",", "{", "}") { found ->
+            val (number, word) = found.destructured
+            "\"$number\":\"${forms[word] ?: word}\""
+        }
 
     // What the model was asked by [prompt], the request it was given with it.
     private fun toldBy(prompt: String): List<String> =
@@ -145,11 +156,11 @@ class NoteLanguageTest {
 
     // The review of 2026-12-27: the only line that writes a tomato was asked about, after a translation.
     @Test
-    fun `a line that writes the thing in another form is it once the model says so, in no other language`() = runTest {
+    fun `a line with the thing in another form is it when both have one basic form, in no other language`() = runTest {
         val shop = listOf("- Tomate 2 kg", "- Pan 1")
         val plants = listOf("- tomato, basil", "- tomatoes, mint")
         val calls = listOf("- Anruf Paula", "- Termin Uwe")
-        same = listOf(1)
+        forms = mapOf("tomates" to "tomate", "tomatoes" to "tomato", "Paulas" to "Paula")
 
         val asked = listOf(
             askedOf("cambia los tomates a 3 kg", "los tomates", shop, shop[0], "Spanish" to "Spanish", ""),
@@ -166,9 +177,46 @@ class NoteLanguageTest {
 
         assertEquals(
             listOf(List(3) { emptyList<String>() }, 3, 0),
-            listOf(asked, toldBy(FramePrompts.SAME).size, toldBy(FramePrompts.LANGUAGES).size)
+            listOf(asked, toldBy(FramePrompts.FORMS).size, toldBy(FramePrompts.LANGUAGES).size)
         )
     }
+
+    @Test
+    fun `a form missing, empty or unread leaves the question, in any language`() = runTest {
+        val shop = listOf("- Tomate 2 kg", "- Pan 1")
+        val calls = listOf("- Anruf Paula", "- Termin Uwe")
+
+        val asked = listOf("", "tomate", """{"1":"tomate"}""", """{"1":"","2":""}""").map { reply ->
+            formsReply = reply
+
+            listOf(
+                askedOf("cambia los tomates a 3 kg", "los tomates", shop, shop[0], "Spanish" to "Spanish", ""),
+                askedOf("streich Paulas Anruf", "Paulas Anruf", calls, calls[0], "German" to "German", "")
+            )
+        }
+
+        assertEquals(List(4) { listOf(shop, calls) }, asked)
+    }
+
+    // As it was measured: the capitals and the accents say what a word is, and a line shown is not needed.
+    @Test
+    fun `the forms are asked of the words as written, the request's in it and the note's alone, in its language too`() =
+        runTest {
+            val calls = listOf("- Anruf Paula", "- Termin Uwe")
+            val meetings = listOf("- Reuniones de ventas", "- Comida")
+            val said = """{"request":"cancela la Reunión","words":"la Reunión"}"""
+
+            askedOf("streich Paulas Anruf", "Paulas Anruf", calls, calls[0], "German" to "German", "")
+            askedOf("cancel the assembly", "the assembly", meetings, meetings[0], "Spanish" to "English", said)
+
+            assertEquals(
+                listOf(
+                    "1: \"Paulas\", in: streich Paulas Anruf\n2: \"Paula\"",
+                    "1: \"Reunión\", in: cancela la Reunión\n2: \"Reuniones\""
+                ),
+                toldBy(FramePrompts.FORMS)
+            )
+        }
 
     // The most serious of a cold reading of 2026-12-27: Luisa's line was changed for "luis", and nobody was asked.
     @Test
@@ -193,7 +241,7 @@ class NoteLanguageTest {
             val bills = listOf("- Rechnung Strom", "- Rechnungen 2026", "- Miete")
             val order = """{"request":"cancel the order","words":"the order"}"""
             val bill = """{"request":"streich die Rechnung","words":"die Rechnung"}"""
-            same = listOf(1)
+            forms = mapOf("Orders" to "order", "Rechnungen" to "Rechnung")
 
             suspend fun asked(line: Int) = listOf(
                 askedOf("anula el pedido", "el pedido", orders, orders[line], "English" to "Spanish", order),
