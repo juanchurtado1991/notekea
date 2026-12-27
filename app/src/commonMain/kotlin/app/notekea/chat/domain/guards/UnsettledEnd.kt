@@ -14,8 +14,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Whether the person is asked which line of a note they mean, at the end of a turn. All of it is here; the words are
- * those of [CandidateLines].
+ * Whether the person is asked which line of a note they mean, at the end of a turn. All the rules are told here; those
+ * of the words are kept in [CandidateLines.rivalsOf], and that of a line settled before in [TaskFrame.doubting].
  *
  * **A line changed** is asked about with its rivals, the lines the request does not tell it from
  * ([CandidateLines.rivalsOf]). Another line is one for any of three reasons:
@@ -29,16 +29,19 @@ import app.notekea.core.notes.domain.RelativePath
  * Before the person is asked, `LineDoubts` asks the model of the words, which may settle it.
  *
  * **Not asked**, whatever the lines write:
- * - of a request that is not of one line. The model says so (`FrameCountReply.isItem`): a whole note, a thing to add or a
- *   question has no lines to tell apart, and one of several things ([TaskFrame.isOfOneLine]) means them all;
+ * - of a request that is not of one line. The model says so (`FrameCountReply.isItem`): a whole note, a thing to add
+ *   or a question has no lines to tell apart, and one of several things ([TaskFrame.isOfOneLine]) means them all;
  * - of a request for which the person clicked a line: the card shows every line it changes;
  * - of the line settled before the turn, or chosen for an earlier message that goes on;
- * - of a line offered before and answered in words: the model works with the answer.
+ * - of a line offered before and answered in words: the model works with the answer;
+ * - of the only entry of a note: there is no other to choose, and the card shows it;
+ * - when the first question, how many things the request is about, had no reply that could be read: there is no frame.
  *
  * **No line changed**: the lines the frame left open are asked about when the turn changed nothing, unless it worked on
  * other notes alone ([canBeOne]); or when it added a line nobody asked to add ([isAddedUnasked]).
  *
- * It is looked at too when the model asks which one and gives nothing to choose from, before what it says is shown.
+ * When the model itself asks which one and gives nothing to choose from, these rules come first; then what the frame
+ * left open is asked about, with its options (`TurnEnd`).
  */
 internal object UnsettledEnd {
     // A line the turn changed, and the request read [on] its note.
@@ -50,9 +53,8 @@ internal object UnsettledEnd {
     /** The frame that asks by the words alone, or null: see [doubtIn]. */
     fun of(
         state: TurnState,
-        texts: Map<RelativePath, String> = emptyMap(),
         rewrites: List<ActionStep> = emptyList()
-    ): TaskFrame? = doubtIn(state, texts, emptyMap(), rewrites)?.frame
+    ): TaskFrame? = doubtIn(state, emptyMap(), emptyMap(), rewrites)?.frame
 
     /**
      * What is asked, or null. The turn's [state] says what it changed; a line of a note its frame does not mean is

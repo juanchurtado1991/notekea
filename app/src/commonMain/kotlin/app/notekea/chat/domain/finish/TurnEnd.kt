@@ -49,7 +49,7 @@ internal class TurnEnd(
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null,
     private val doubtOf: suspend (state: TurnState, rewrites: List<ActionStep>) -> TaskFrame? = { state, rewrites ->
-        UnsettledEnd.of(state, rewrites = rewrites)
+        UnsettledEnd.of(state, rewrites)
     }
 ) {
     private val countryQuestion = replyLines?.let { CountryQuestion(it) }

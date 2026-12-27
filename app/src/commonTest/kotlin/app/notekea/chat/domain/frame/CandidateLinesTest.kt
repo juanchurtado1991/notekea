@@ -15,7 +15,7 @@ class CandidateLinesTest {
         rest: String = "",
         others: List<FrameCandidates.Candidate> = emptyList(),
         same: Set<Pair<String, String>> = emptySet()
-    ) = CandidateLines.of(Wording(thing, rest), note, others + note, TODAY, sameWords = same)
+    ) = CandidateLines.of(Wording(thing, rest), note, others + note, TODAY, sameWords = SameWords(same))
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -224,6 +224,47 @@ class CandidateLinesTest {
         assertEquals(
             emptyList(),
             askedOf("o orçamento", budget, said, listOf(other)).rivalsOf(budget.entries.first())
+        )
+    }
+
+    // The conversations of 2026-12-27: "garden spend is now 180, update the 2026 budget table" asked which row.
+    @Test
+    fun `when the thing said is the note itself, any long word of the request tells its line, in any language`() {
+        val rows = listOf("| Garden | 300 | 120 |", "| Kitchen | 4500 | 0 |", "| Garden shed | 90 | 20 |")
+        val budget = candidate("Projects/Budget 2026.md", rows.take(2))
+        val sheds = candidate("Projects/Budget 2026.md", rows)
+        val kosten = candidate("Huis/Begroting.md", listOf("| Tuin | 300 |", "| Keuken | 4500 |"))
+        val plants = candidate("Projects/Garden plan.md", listOf("- garden bed 1", "- garden bed 2", "- tuin, bed 3"))
+        val said = "garden spend is now 180, update the 2026 budget table"
+        val table = "the 2026 budget table"
+
+        assertEquals(
+            listOf(emptyList(), sheds.entries.drop(2), emptyList(), budget.entries.drop(1)),
+            listOf(
+                askedOf(table, budget, said, listOf(plants)).rivalsOf(budget.entries[0]),
+                askedOf(table, sheds, said, listOf(plants)).rivalsOf(sheds.entries[0]),
+                askedOf("de begroting", kosten, "tuin is nu 180, werk de begroting bij", listOf(plants))
+                    .rivalsOf(kosten.entries[0]),
+                askedOf(table, budget, "put 180 in the 2026 budget table", listOf(plants)).rivalsOf(budget.entries[0])
+            )
+        )
+    }
+
+    @Test
+    fun `a thing in a note said by its title is told by no common word of the request, in any language`() {
+        val paint = candidate("Projects/Budget 2026.md", listOf("- Paint with primer 40", "- Paint for the door 60"))
+        val calls = candidate("Work/Calls.md", listOf("- tea with Ana", "- lunch with Bo", "- walk with Cy"))
+        val pintura = candidate("Obras/Presupuesto.md", listOf("- Pintura para la puerta", "- Pintura blanca"))
+        val citas = candidate("Casa/Citas.md", listOf("- taza para Ana", "- libro para Bo", "- pan para Cy"))
+
+        assertEquals(
+            listOf(paint.entries.drop(1), pintura.entries.drop(1)),
+            listOf(
+                askedOf("the paint in the 2026 budget", paint, "swap the paint with a cheaper one", listOf(calls))
+                    .rivalsOf(paint.entries[0]),
+                askedOf("la pintura del presupuesto", pintura, "cambia la pintura para ahorrar", listOf(citas))
+                    .rivalsOf(pintura.entries[0])
+            )
         )
     }
 
