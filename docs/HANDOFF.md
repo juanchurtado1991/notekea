@@ -183,6 +183,16 @@ What to know to go on:
   that the line writes, the rule judges by that word alone, as in one language. The lines taken as chosen and the
   words for the thing are those the frame was built with (`AskedLine.said`), so a click for an earlier message settles
   nothing once the newest names another thing. A reply that leaves the words for the thing out is unread.
+- Measured with one sentence of `LoopPrompt` as main has it, 40 conversations differ from main and not 113: most of the
+  difference was the wording. So the texts the model reads are main's again, but where the new behaviour needs another:
+  what the frame says of entries left open (the code asks, not the model), of what was asked already and of a question
+  that reads every note that fits; how the tools tell a line written in several places, a line that is not the one
+  chosen, and a task by its date; and the questions of the language and of whether a typed reply is an answer. The
+  example "tag the other plan too" is out of `COUNT`: that "the other" is told apart by it rests on the model, and
+  where it leaves it out, a message after a choice goes on with the note chosen before. **Not measured since.**
+- What is asked is about a change of an entry, in the note it is in (2026-12-27): a section renamed by `rewrite_note`
+  asked which of three tasks, and a task added to a trip which of six of a guide. A note written again is looked at once
+  it is written, so a question may cost that writing. Of a note the frame does not mean, it is not looked at.
 - The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
   synonym ("the baking" for "let it rest") is still asked about.
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the
