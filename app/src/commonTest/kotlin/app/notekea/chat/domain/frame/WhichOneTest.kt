@@ -125,8 +125,8 @@ class WhichOneTest {
 
     // The lines asked about at the end of a turn that changes [line].
     private fun askedOf(line: String, frame: TaskFrame?): List<String> {
-        val asked = frame?.targets?.single()?.asked ?: return emptyList()
-        val open = frame.doubting(asked.lines.single { it.line == line }, emptyList(), TODAY)?.openEntries
+        val lines = frame?.targets?.single()?.lines ?: return emptyList()
+        val open = frame.doubting(lines.entries.single { it.line == line }, emptyList(), TODAY)?.openEntries
         return open.orEmpty().map { it.line }
     }
 
