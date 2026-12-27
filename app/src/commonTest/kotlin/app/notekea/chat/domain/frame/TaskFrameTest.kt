@@ -124,11 +124,12 @@ class TaskFrameTest {
         }
 
         assertEquals(
-            listOf(null, "- [ ] Luisa", null),
+            listOf(null, "- [ ] Luisa", null, null),
             listOf(
                 entryOf("Luis", "tick Luis off", "Luisa"),
                 entryOf("Luisa", "tick Luisa off", "Luisa"),
-                entryOf("Paulas Aufgabe", "hak Paulas Aufgabe ab", "Paula")
+                entryOf("Paulas Aufgabe", "hak Paulas Aufgabe ab", "Paula"),
+                entryOf("la visita de Luis", "marca la visita de Luis", "Visita Luisa")
             ).map { it?.line }
         )
     }

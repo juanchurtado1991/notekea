@@ -36,6 +36,27 @@ class AnswerFactsTest {
         )
     }
 
+    @Test
+    fun `a name of the conclusion that nothing found writes is not asked back into the answer, in any language`() {
+        assertEquals(
+            listOf(listOf("Stone"), listOf("Stein")),
+            listOf(
+                AnswerFacts.capitalsLost(
+                    "The counters come from Stone, said by Bernardo.",
+                    foundOf("Vendor call: counters from Stone."),
+                    "The counters come in six weeks.",
+                    ""
+                ),
+                AnswerFacts.capitalsLost(
+                    "Den Quarz liefert Stein, sagt Bernardo.",
+                    foundOf("Stein liefert den Quarz."),
+                    "Den Quarz liefert jemand in sechs Wochen.",
+                    ""
+                )
+            )
+        )
+    }
+
     // Every noun of a German conclusion was a name, and an answer without one of them was written again for nothing.
     @Test
     fun `an answer is written again for a name it lost, never for a noun its language writes with a capital`() =
