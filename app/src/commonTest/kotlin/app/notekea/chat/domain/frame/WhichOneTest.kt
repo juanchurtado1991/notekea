@@ -123,10 +123,60 @@ class WhichOneTest {
         )
     }
 
+    // "Ana" was no word of the thing, and the model was pointed at Bob's.
+    @Test
+    fun `the only line with the thing's plain word is not settled when it is another's`() = runTest {
+        val lines = listOf("- Bob invoice 50", "- Ana hosting 40")
+        val notes = mapOf("Work/Bills.md" to lines.joinToString("\n"))
+        val frame = frameOf(TurnTask("Ana's invoice is paid"), notes, "Ana's invoice", note = "Bills")
+
+        assertEquals(
+            listOf(null, lines, lines),
+            listOf(frame?.entry, frame?.openEntries?.map { it.line }, askedOf(lines[0], frame))
+        )
+    }
+
+    // The conversations of 2026-12-26: the word for a note was looked for in the names too, and none wrote them all.
+    @Test
+    fun `the one note whose name writes the words is meant, though another is named a note`() = runTest {
+        val shed = listOf("Home/Shed for the garden.md", "Work/Meeting notes.md", "Ideas/Related notes.md")
+        val move = listOf("Casa/Trasloco.md", "Lavoro/Nota spese.md")
+
+        suspend fun meantBy(words: String, notes: List<String>) =
+            frameOf(TurnTask("add it to $words"), notesOf(notes), words, "new")?.let { it.meant?.value to it.reason }
+
+        assertEquals(
+            listOf(shed[0], move[0], shed[1], shed[2]).map { it to FrameReason.NAMES },
+            listOf(
+                meantBy("the garden shed note", shed),
+                meantBy("la nota del trasloco", move),
+                meantBy("the meeting notes", shed),
+                meantBy("the related note", shed)
+            )
+        )
+    }
+
+    @Test
+    fun `two notes the words name stay open beside one named a note, and a word that is a thing's is not left out`() =
+        runTest {
+            val garden = listOf("Home/Shed for the garden.md", "Home/Garden plants.md")
+            val named = notesOf(garden + "Ideas/Related notes.md")
+            val budget = notesOf(listOf("Home/Shed for the garden.md", "Home/Budget 2027.md"))
+            val paid = TurnTask("add 40 to the garden shed budget")
+
+            val two = frameOf(TurnTask("add it to the garden note"), named, "the garden note", "new")
+            val other = frameOf(paid, budget, "the garden shed budget", "new")
+
+            assertEquals(
+                listOf(garden, emptyList()),
+                listOf(two?.openNotes, other?.notes).map { found -> found?.map { it.value } }
+            )
+        }
+
     // The lines asked about at the end of a turn that changes [line].
     private fun askedOf(line: String, frame: TaskFrame?): List<String> {
-        val asked = frame?.targets?.single()?.asked ?: return emptyList()
-        val open = frame.doubting(asked.lines.single { it.line == line }, emptyList(), TODAY)?.openEntries
+        val lines = frame?.targets?.single()?.lines ?: return emptyList()
+        val open = frame.doubting(lines.entries.single { it.line == line }, emptyList(), TODAY)?.openEntries
         return open.orEmpty().map { it.line }
     }
 

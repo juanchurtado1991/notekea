@@ -4,7 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.frame.AskedLine
+import app.notekea.chat.domain.frame.CandidateLines
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FrameTarget
@@ -12,7 +12,10 @@ import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.candidate
 import app.notekea.chat.domain.frame.entriesOf
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ProposeTool
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
@@ -29,6 +32,7 @@ class UnsettledEndTest {
         val state = RulesOfApp.stateOf(
             TASK,
             listOf(ProposeTool()),
+            listOf(entry(ARE_PAS.value)),
             frame = TaskFrame(
                 listOf(FrameTarget(ARE_PAS, INGREDIENTS)),
                 FrameCount.ONE,
@@ -74,6 +78,7 @@ class UnsettledEndTest {
         val renamed = PlannedStep(ActionKind.CHANGE_LINE, heading, listOf(NOTE))
         val taken = PlannedStep(ActionKind.REMOVE_LINE, mapOf(ActionField.LINE to "1 teaspoon of salt"), listOf(NOTE))
         val none = stateOf(row).also { state -> state.turn.work.remove { true } }
+        none.found += readOf(NOTE)
 
         val ends = listOf(stateOf(row, AskedChange.ADD_TEXT), stateOf(row), stateOf(renamed), stateOf(taken), none)
 
@@ -83,10 +88,41 @@ class UnsettledEndTest {
         )
     }
 
+    private fun readOf(note: String) = Found(ToolResult("read", notes = listOf(note)), FoundOrigin.RESULT)
+
+    // The conversations of 2026-12-27: a turn that changed nothing asked among six lines of a guide it never opened.
+    @Test
+    fun `with nothing changed, lines are asked about unless none writes the thing and the turn worked elsewhere`() {
+        val note = candidate("Hus/Guide.md", listOf("- [ ] Vask gulvet", "- [ ] Vand planterne"))
+
+        fun askedOf(request: String, thing: String, read: String? = null): List<String> {
+            val asked = CandidateLines.of(thing, request, note, listOf(note), null)
+            val target = FrameTarget(note.path, note.entries, lines = asked)
+            val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path), thing, isOfLine = true)
+            val notes = listOf(entry(note.path.value), entry("Hus/Rejse.md"))
+            val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), notes, frame)
+            read?.let { state.found += readOf(it) }
+            return UnsettledEnd.of(state)?.options.orEmpty()
+        }
+
+        val lines = note.entries.map { it.line }
+        val moved = "udskyd bestil billetterne to uger"
+
+        assertEquals(
+            listOf(lines, emptyList(), lines, lines),
+            listOf(
+                askedOf(moved, "bestil billetterne"),
+                askedOf(moved, "bestil billetterne", read = "Hus/Rejse"),
+                askedOf(moved, "bestil billetterne", read = "Hus/Guide"),
+                askedOf("udskyd det med gulvet", "det med gulvet", read = "Hus/Rejse")
+            )
+        )
+    }
+
     private fun askedOf(request: String, lines: List<FrameEntry>, vararg changed: String): List<String> {
         val note = candidate("Casa/Pagos.md").copy(entries = lines, body = lines.map { it.line })
-        val asked = AskedLine.of("el pago", request, note, listOf(note), null)
-        val target = FrameTarget(note.path, lines, asked = asked)
+        val asked = CandidateLines.of("el pago", request, note, listOf(note), null)
+        val target = FrameTarget(note.path, lines, lines = asked)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
 
@@ -135,8 +171,8 @@ class UnsettledEndTest {
     // The lines asked about when [request], of a [thing], turns [old], which is none of [rows], into [new].
     private fun askedOver(request: String, thing: String, rows: List<String>, old: String, new: String): List<String> {
         val note = candidate("Plan/Week.md", rows)
-        val asked = AskedLine.of(thing, request, note, listOf(note), null)
-        val target = FrameTarget(note.path, note.entries, asked = asked)
+        val asked = CandidateLines.of(thing, request, note, listOf(note), null)
+        val target = FrameTarget(note.path, note.entries, lines = asked)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(note.path))
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), frame = frame, kind = WorkKind.ORGANIZE)
         val change = mapOf(ActionField.LINE to old, ActionField.TEXT to new)
@@ -207,8 +243,8 @@ class UnsettledEndTest {
     private fun askedToTick(text: String, thing: String, lines: List<String>, isMeant: Boolean): List<String> {
         val list = candidate("Home/List.md", lines)
         val other = RelativePath("Home/Other.md")
-        val asked = AskedLine.of(thing, "tick $thing off", list, listOf(list), null)
-        val target = if (isMeant) FrameTarget(list.path, list.entries, asked = asked) else FrameTarget(other)
+        val asked = CandidateLines.of(thing, "tick $thing off", list, listOf(list), null)
+        val target = if (isMeant) FrameTarget(list.path, list.entries, lines = asked) else FrameTarget(other)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(target.note), thing, isOfLine = true)
         val notes = listOf(entry(list.path.value), entry(other.value))
         val state = RulesOfApp.stateOf("tick $thing off", listOf(ProposeTool()), notes, frame, kind = WorkKind.ORGANIZE)
@@ -237,8 +273,8 @@ class UnsettledEndTest {
     private fun askedAgain(body: String, request: String, thing: String, vararg texts: String): List<String> {
         val lists = RelativePath("Haus/Umzug.md")
         val note = candidate(lists.value).copy(entries = NoteEntries.of(body), body = body.lines())
-        val asked = AskedLine.of(thing, request, note, listOf(note), null)
-        val target = FrameTarget(lists, note.entries, asked = asked)
+        val asked = CandidateLines.of(thing, request, note, listOf(note), null)
+        val target = FrameTarget(lists, note.entries, lines = asked)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(lists), thing, isOfLine = true)
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), listOf(entry(lists.value)), frame)
         val fields = mapOf(ActionField.NOTE to "Haus/Umzug", ActionField.TEXT to request)
@@ -249,7 +285,7 @@ class UnsettledEndTest {
             ActionStep(ActionKind.REWRITE_NOTE, listOf(lists), line = body, content = content)
         }
 
-        return UnsettledEnd.of(state, written = written)?.options.orEmpty()
+        return UnsettledEnd.of(state, rewrites = written)?.options.orEmpty()
     }
 
     // The review of 2026-12-27: an entry counted as kept while any line held its words, its copy or another entry.

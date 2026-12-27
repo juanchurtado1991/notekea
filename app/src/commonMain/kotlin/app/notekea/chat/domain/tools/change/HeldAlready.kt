@@ -34,9 +34,9 @@ internal object HeldAlready {
      * What the model is told, once, of a task [step] adds whose very text the note has still to do, whatever their
      * dates, when the request asks for a change of what is there and adds nothing. Not of one marked done [before] it.
      */
-    fun taskOf(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? {
+    fun taskOf(step: ActionStep, before: List<ActionStep>, context: ToolContext): Refusal? {
         val isOfWritten = context.reading?.let { it.touchesNotes && !it.isToAdd } ?: false
-        if (!isOfWritten) return null
+        if (step.kind != ActionKind.ADD_TASK || !isOfWritten) return null
 
         val note = step.notes.singleOrNull() ?: return null
         val text = TaskMatch.plain(step.text.orEmpty())
@@ -49,9 +49,11 @@ internal object HeldAlready {
 
         if (there == null || isDone || !context.work.told.add(Told.TASK_THERE, "${note.value}\n$text")) return null
 
-        return "${note.bare()} has this task still to do: \"- [ ] ${TaskMatch.textOf(there)}\". To change it, call " +
-            "${ChangeTools.changeLine.name} with that line; call ${ChangeTools.addTask.name} again only when the " +
-            "task asks for one more like it."
+        val told = "${note.bare()} has this task still to do: \"- [ ] ${TaskMatch.textOf(there)}\". To change it, " +
+            "call ${ChangeTools.changeLine.name} with that line; call ${ChangeTools.addTask.name} again only when " +
+            "the task asks for one more like it."
+
+        return Refusal(told, isOnce = true)
     }
 
     private fun isIn(note: NoteEntry, step: ActionStep): Boolean = when (step.kind) {
