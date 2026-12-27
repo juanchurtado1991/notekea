@@ -441,11 +441,11 @@ class CandidateLinesTest {
     @Test
     fun `a new value alike a word of the line leaves it told, and names no line, in any language`() {
         val rounds = candidate("Work/Rounds.md", listOf("- milk run: Luisa", "- bread run: Marta"))
-        val shifts = candidate("Praxis/Dienst.md", listOf("- Frühdienst: Paula", "- Spätdienst: Uwe"))
+        val tours = candidate("Travail/Semaine.md", listOf("- tournée du lait : Paula", "- tournée du pain : Marc"))
 
         val asked = listOf(
             askedOf("the milk run", rounds, "Give the milk run to Luis") to rounds,
-            askedOf("den Frühdienst", shifts, "Gib den Frühdienst Paul") to shifts
+            askedOf("la tournée du lait", tours, "Donne la tournée du lait à Paul") to tours
         )
 
         assertEquals(
