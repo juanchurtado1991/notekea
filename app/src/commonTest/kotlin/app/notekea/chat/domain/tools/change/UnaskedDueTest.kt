@@ -2,12 +2,18 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.FoundNotes
+import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A task added gets no due day unless the person names one. */
+/** A task added gets no due day unless the person names one, or the line it is taken from does. */
 class UnaskedDueTest {
     private val task = PlannedStep(
         ActionKind.ADD_TASK,
@@ -18,30 +24,82 @@ class UnaskedDueTest {
         )
     )
 
+    // The due day left to [task] when the request names a day in the words [time] and the turn read [read].
+    private fun dueOf(task: PlannedStep, time: String = "", read: List<String> = emptyList()): String? =
+        UnaskedDue(time, read, TODAY).of(listOf(task)).single()[ActionField.DUE]
+
+    private fun taskOf(text: String, due: String) = PlannedStep(
+        ActionKind.ADD_TASK,
+        mapOf(ActionField.NOTE to "Meetings/1-1", ActionField.TEXT to text, ActionField.DUE to due)
+    )
+
     // "añade a mi nota 1-1: Ask about the demo video", then "ponlo también en la otra", names no day; "add to my 1-1
     // note: ask about the demo video, today please" names one, read as "today".
     @Test
     fun `a due day the request never names is left out, one it names is kept`() {
+        assertEquals(listOf(null, "2026-12-13"), listOf("", "today").map { dueOf(task, it) })
+    }
+
+    // The measurement of 2026-12-27: a task for a trip took the day the trip starts, which its note writes.
+    @Test
+    fun `a day read beside another thing is no due day of a task, in any language`() {
+        val notes = listOf(
+            taskOf("book the ferry to Skye", "2027-05-08") to "start: 2027-05-08\nend: 2027-05-15\n- [ ] pack boots",
+            taskOf("reservar o barco para Capri", "2027-05-08") to "Partida: 8 de maio\nO barco para Capri sai cedo",
+            taskOf("船を予約する", "2027-05-08") to "出発 5月8日\n- [ ] 船を予約する"
+        )
+
+        assertEquals(listOf(null, null, null), notes.map { (task, note) -> dueOf(task, read = listOf(note)) })
+    }
+
+    // "Add the tasks of the kickoff with their dates": the line of a task gives its day.
+    @Test
+    fun `the day the task's own line writes is kept, in any language`() {
+        val lines = listOf(
+            taskOf("Print the badges", "2027-01-15") to "- Print the badges by January 15",
+            taskOf("Halle mieten", "2027-04-15") to "| Halle mieten | Jonas | 15. April |",
+            taskOf("船を予約する", "2027-05-08") to "- [ ] 船を予約する 5月8日",
+            taskOf("Pagar o hotel", "2027-02-03") to "- [ ] Pagar o hotel 📅 2027-02-03"
+        )
+
         assertEquals(
-            listOf(null, "2026-12-13"),
-            listOf("", "today").map { time ->
-                UnaskedDue
-                    .of(steps = listOf(task), time = time, today = TODAY)
-                    .single()[ActionField.DUE]
-            }
+            lines.map { (task, _) -> task[ActionField.DUE] },
+            lines.map { (task, line) -> dueOf(task, read = listOf("# 1-1\n\n$line")) }
         )
     }
 
-    // A due day other than today came from somewhere: a task copied with its date, "on the 15th".
+    // A task the tasks tool listed has its day apart from its text.
     @Test
-    fun `a due day other than today is kept`() {
-        val copied = task.copy(fields = task.fields + (ActionField.DUE to "2026-12-20"))
+    fun `a task listed with its day keeps it`() {
+        val turn = ToolContext(VAULT, emptyList(), TurnTask("copy that task to my 1-1 note"), null, TODAY)
+        val copied = taskOf("Renew the passport", "2026-12-20")
+
+        val row = FoundRow(
+            RelativePath("Papers.md"),
+            listOf("Renew the passport"),
+            date = CalendarDate(2026, 12, 20)
+        )
+
+        val before = UnaskedDue.inTurn(turn, "").of(listOf(copied)).single()[ActionField.DUE]
+        turn.tables += FoundNotes(rows = listOf(row), isTasks = true)
 
         assertEquals(
-            "2026-12-20",
-            UnaskedDue
-                .of(steps = listOf(copied), time = "", today = TODAY)
-                .single()[ActionField.DUE]
+            listOf(null, "2026-12-20"),
+            listOf(before, UnaskedDue.inTurn(turn, "").of(listOf(copied)).single()[ActionField.DUE])
+        )
+    }
+
+    @Test
+    fun `a day left out is told, but today when nothing read writes it`() {
+        val steps = listOf(task, taskOf("reservar o barco", "2027-05-08"))
+
+        assertEquals(
+            listOf(listOf("2027-05-08"), listOf("2026-12-13", "2027-05-08"), emptyList()),
+            listOf(
+                UnaskedDue("", listOf("Partida: 8 de maio"), TODAY),
+                UnaskedDue("", listOf("Auftakt am 13. Dezember"), TODAY),
+                UnaskedDue("hoje", emptyList(), TODAY)
+            ).map { it.leftOut(steps) }
         )
     }
 
@@ -59,12 +117,7 @@ class UnaskedDueTest {
         assertEquals(
             listOf("2027-03-01", "2026-03-01", "2026-11-30", "2026-12-20"),
             requests.map { (request, due) ->
-                UnaskedDue
-                    .of(
-                        steps = listOf(task.copy(fields = task.fields + (ActionField.DUE to due))),
-                        time = request,
-                        today = TODAY
-                    ).single()[ActionField.DUE]
+                dueOf(task.copy(fields = task.fields + (ActionField.DUE to due)), request)
             }
         )
     }
@@ -78,11 +131,7 @@ class UnaskedDueTest {
 
         assertEquals(
             listOf("2026-03-01", "2027-03-01"),
-            listOf("for friday", "for march 1").map { time ->
-                UnaskedDue
-                    .of(steps = listOf(march), time = time, today = TODAY)
-                    .single()[ActionField.DUE]
-            }
+            listOf("for friday", "for march 1").map { dueOf(march, it) }
         )
     }
 
