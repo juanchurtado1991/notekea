@@ -107,7 +107,7 @@ class CandidateLines internal constructor(
             shown: List<FrameCandidates.Candidate>,
             today: String?,
             chosen: Set<FrameEntry> = emptySet(),
-            sameWords: Set<Pair<String, String>> = emptySet()
+            sameWords: SameWords = SameWords()
         ): CandidateLines = CandidateLines(
             note.entries,
             NoteEntries.placedIn(note.body),

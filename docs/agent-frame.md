@@ -43,11 +43,13 @@ folder write all of them ("focus time vs meetings" is not the template Meeting),
    is looked at before the set is made, as a note renamed since is not in it; when the newest message writes a word of
    another note's name, the model picks between them;
 2. its name writes the day the thing is told by ("yesterday's meeting"), or a word or a number of its own name or
-   folder that the words for the thing write ("the work budget", "ADR-015"). When every name writes a day and none that
+   folder that the words for the thing write ("the work budget", "ADR-015") and no other name does, in another form
+   either: "the invoice" is not settled between Invoice and Invoices. When every name writes a day and none that
    one, nothing below is looked at: they are asked;
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
-   nothing else to tell its thing apart ("the other budget" is not the one open);
+   nothing else to tell its thing apart ("the other budget" is not the one open), nor a word its name may have only
+   alike ("Luisa" is not Luis, though his is open);
 5. the model says the task says a name of the memory with other small words, asked when nothing else tells its thing
    apart (`FramePrompts.NAMED`), and only of the names one of whose words the task writes itself.
 
@@ -55,8 +57,15 @@ A word of the rest of the request that names one ("add the work laptop to the bu
 and the note is meant only when it picks it too, as a guess. What the lines of the notes write is no hint: of several
 gradebooks that fit, the person says which, though one alone writes the pupil.
 
-Otherwise the set is **open**, also when a word of the task is another form of a rival's folder ("la receta de lasaña"
-with Recetas/Lasaña and Compras/Lasaña). Only things of one kind are left open, those of one folder or one name: a meeting with
+A word the names, the folders or the titles write only alike ("recipes" and Recipe, but "Luis" and Luisa too) puts a
+note in the set and does not settle it, until it is known to be the same word or another (`SameWords`). When the code
+would read one note if every such word were the same and another if none were, the model writes the basic form of each,
+once, as for a line (§5, `NoteForms`). Those of one form are taken for the word itself:
+"la receta de lasaña" is Recetas/Lasaña, not Compras/Lasaña. With two forms the word is not of that name at
+all: "Luisa" is the note Luisa, and Luis is no choice. With none read it stays unknown, and the note is the model's to
+pick, or the person's.
+
+Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
 tells the kinds apart there, a note whose name writes another's whole name and more ("2026-10-28 Marco Brandt" beside
 "Marco Brandt") is about it, and no choice; two meetings with him are one (`FrameGroups.rivalsOf`).
@@ -80,7 +89,10 @@ dentist to 11:00". The code reads the rule in this order.
 
 - those of four letters or more for the thing, and any other as long that opens no sentence ("Mark the invoice as paid"
   is not of Mark's line) and is no commoner, in the notes shown, than the commonest word that names
-  the thing and its note: "labour" does beside "budget", and "with", in many more, does not. A short one never does:
+  the thing and its note: "labour" does beside "budget", and "with", in many more, does not. When the
+  thing is the note itself, with a word of its title and none an entry has ("the 2026 budget table"), every one as long
+  counts, first of its sentence or common: "garden spend is now 180" names the row of the garden. A short one never
+  does:
   no count tells "gym" from "the" in short notes;
 - its names and codes, where the line writes them as such: "at 10" is at 10:00, but "to 3", outside the thing, is no part
   of 3:30; the first word of a sentence is no name, but for a short one
