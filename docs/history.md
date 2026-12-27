@@ -445,14 +445,14 @@ for a note and the endings, which that code still listed, went for good, with on
 An independent review of the result, the same day, found that a word only alike still settled things. Luis's phone, a
 line of Contacts, was held back for the note on Luisa, and "Rechnung Strom" was taken for "die Rechnung" with Rechnungen
 2026 beside it. A note named beside another of its name could not be read. A question about the open note was answered
-from the notes that write "note". No question could be asked when no note was found. And the memory settled a note on the
-model's word alone. The person is asked in more cases since: also for "Bertas", which nothing tells from "Luis" for
-Luisa.
+from the notes that write "note". And the memory settled a note on the model's word alone. The person is asked in more
+cases since: also for "Bertas", which nothing tells from "Luis" for Luisa.
 
 The next review, of 2026-12-27, found that ordinary requests asked for nothing. The verb that opens a sentence was
 taken for a name, "Mark" for the farmers market, and so was the heading every line is under. "Los tomates" asked beside
 the bread, though one line alone writes a tomato. And only the capital kept "Luis" from being Luisa: "luis" was settled
-on her by the code.
+on her by the code. A question offered when no note was found, which the first of these reviews asked for, was taken
+out again: there "it is not in your notes" is the answer, and only a request that could mean several things is a doubt.
 
 Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-9`: the
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
