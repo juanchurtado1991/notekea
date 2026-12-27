@@ -2,8 +2,9 @@ package app.notekea.chat.domain.frame
 
 /**
  * The frame's first answer: how many things a task means, its own [words] for them, [which] of those so named ("the one
- * from the chess club"), whether the one is an item inside a note ([isItem]), and whether
- * the request changes it ([isChange]): of a question no line is left open, as it may add them up.
+ * from the chess club"), whether the one is an item inside a note ([isItem]), the [words] again without one that only
+ * says it is a note ([named]), and whether it changes it ([isChange]): of a question no line is left open, as it may
+ * add them up.
  */
 internal data class FrameCountReply(
     val count: FrameCount,
@@ -11,5 +12,17 @@ internal data class FrameCountReply(
     val which: String,
     val isItem: Boolean,
     val isNew: Boolean = false,
+    val named: String? = null,
     val isChange: Boolean = false
-)
+) {
+    /** Whether the request only points at its note, giving no name for it: "that note". */
+    val isPointed: Boolean = named?.isBlank() == true
+
+    /** What the thing is called, "the shed" for "the shed note": only the [words] themselves, all when none is left. */
+    val name: String = named
+        .orEmpty()
+        .split(' ')
+        .filter { it.isNotEmpty() && words.contains(it, true) }
+        .joinToString(" ")
+        .ifEmpty { if (isPointed) "" else words }
+}
