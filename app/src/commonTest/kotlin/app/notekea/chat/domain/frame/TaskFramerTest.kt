@@ -301,7 +301,7 @@ class TaskFramerTest {
         )
 
         assertEquals(
-            setOf(FramePrompts.COUNT, FramePrompts.PICK),
+            setOf(FramePrompts.COUNT, FramePrompts.CALLED, FramePrompts.PICK),
             engine.generated.map { it.first().text }.toSet()
         )
     }
@@ -348,7 +348,10 @@ class TaskFramerTest {
         suspend fun framed(notes: List<FrameCandidates.Candidate>, words: String, named: String) = frameOf(
             "tag $words",
             notes,
-            mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note","named":"$named"}""")
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
+                FramePrompts.CALLED to """{"named":"$named"}"""
+            )
         )
 
         assertEquals(
@@ -358,6 +361,97 @@ class TaskFramerTest {
                 framed(garden, "de tuin notitie", "de tuin")?.openNotes
             )
         )
+    }
+
+    // The measurement of 2026-12-27: asked for in the first reply, the name made items of whole notes there.
+    @Test
+    fun `the word for a note is asked for only when the words are no name as they are, in any language`() = runTest {
+        val notes = listOf("Recipes/Pancakes.md", "Home/Shed.md", "Work/Meeting notes.md", "Ideas/Nota rápida.md")
+            .map { candidate(it) }
+
+        suspend fun isAsked(
+            words: String,
+            count: String = "one",
+            thing: String = "note",
+            memory: List<MemoryLine> = emptyList()
+        ): Boolean {
+            engine.generated.clear()
+            val counted = mapOf(FramePrompts.COUNT to """{"count":"$count","words":"$words","thing":"$thing"}""")
+            framer.framed(engine, TurnTask("tag $words"), notes, counted, memory = memory)
+            return timesAsked(FramePrompts.CALLED) == 1
+        }
+
+        val name = MemoryLine(MemorySection.PEOPLE, "\"el cobertizo\" is [[Home/Shed]]", null)
+
+        assertEquals(
+            listOf(false, false, false, false, false),
+            listOf(
+                isAsked("the pancakes recipe"),
+                isAsked("the shed"),
+                isAsked("the meeting notes"),
+                isAsked("the shed note", "every"),
+                isAsked("el cobertizo", memory = listOf(name))
+            )
+        )
+
+        assertEquals(
+            listOf(true, true, true, true, true, true),
+            listOf(
+                isAsked("the meeting notes", thing = "new"),
+                isAsked("the shed note"),
+                isAsked("esa nota"),
+                isAsked("it"),
+                isAsked("el cobertizo"),
+                isAsked("la nota del cobertizo", memory = listOf(name))
+            )
+        )
+    }
+
+    @Test
+    fun `what the word for a note leaves names the thing, and all the words when it is not read`() = runTest {
+        val notes = listOf("Home/Shed for the garden.md", "Work/Meeting notes.md").map { candidate(it) }
+        val moves = listOf("Casa/Trasloco.md", "Lavoro/Nota spese.md").map { candidate(it) }
+
+        suspend fun meantBy(words: String, called: String, among: List<FrameCandidates.Candidate>) = frameOf(
+            "tag $words",
+            among,
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
+                FramePrompts.CALLED to called
+            )
+        )?.meant
+
+        assertEquals(
+            listOf(notes[0].path, null, moves[0].path, null),
+            listOf(
+                meantBy("the garden shed note", """{"named":"the garden shed"}""", notes),
+                meantBy("the garden shed note", "no JSON", notes),
+                meantBy("la nota del trasloco", """{"named":"trasloco"}""", moves),
+                meantBy("la nota del trasloco", "no JSON", moves)
+            )
+        )
+    }
+
+    @Test
+    fun `the word for a note is asked for with examples answered before the request`() = runTest {
+        framedByForms("the shed note", listOf("Home/Shed.md", "Work/Plan.md"), emptyList())
+        val asked = engine.generated.single { it.first().text == FramePrompts.CALLED }
+
+        assertEquals(
+            listOf("""{"named":"the attic"}""", "Request: tag the shed note\nWords: the shed note"),
+            listOf(asked[2].text, asked.last().text)
+        )
+    }
+
+    @Test
+    fun `a note clicked is not asked the word for a note of`() = runTest {
+        val frame = frameOf(
+            TurnTask("tag the shed note").chose(home),
+            listOf(home, work),
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"the shed note","thing":"note"}""")
+        )
+
+        assertEquals(listOf(home.path, 0), listOf(frame?.meant, timesAsked(FramePrompts.CALLED)))
     }
 
     // The frame when the words [said] for the thing are, by the [forms] the model writes, those of a name or not, with
@@ -816,6 +910,7 @@ class TaskFramerTest {
         assertEquals(
             listOf(
                 FramePrompts.COUNT to false,
+                FramePrompts.CALLED to false,
                 FramePrompts.PICK to true
             ),
             dated
@@ -889,7 +984,7 @@ class TaskFramerTest {
         val asked = engine.generated.map { it.first().text }
 
         assertEquals(
-            listOf(false, listOf(FramePrompts.COUNT, FramePrompts.PICK)),
+            listOf(false, listOf(FramePrompts.COUNT, FramePrompts.CALLED, FramePrompts.PICK)),
             listOf(
                 "Health/Dentist" in engine.generated
                     .first()

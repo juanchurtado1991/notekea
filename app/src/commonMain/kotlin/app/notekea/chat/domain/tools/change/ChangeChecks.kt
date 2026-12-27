@@ -274,9 +274,10 @@ internal object ChangeChecks {
     /** The notes [step] names, in its list or as its one note. */
     fun namedOf(step: PlannedStep): Set<String> = (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
 
-    // Text added to a note again that holds all of the earlier one, or is it with lines left out, which
-    // [AppendedAgain] asks about first: the same text written over, not appended once more. Or a note written again
-    // whole once more: beside the first, it would find the note changed at Do it. The last takes its place.
+    // Text added to a note again that holds all of the earlier one, is it with lines left out, which [AppendedAgain]
+    // asks about first, or is its section written again: the same text written over, not appended once more. Or a note
+    // written again whole once more: beside the first, it would find the note changed at Do it. The last takes its
+    // place.
     private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
         val isSameKind = earlier.kind == step.kind
 
@@ -286,9 +287,19 @@ internal object ChangeChecks {
         )
 
         val isWrittenOver = when (step.kind) {
-            ActionKind.APPEND_TEXT -> AppendedText.holds(step, earlier) || AppendedText.isShortened(step, earlier)
-            ActionKind.REWRITE_NOTE -> true
-            else -> false
+            ActionKind.APPEND_TEXT -> {
+                AppendedText.holds(step, earlier) ||
+                    AppendedText.isShortened(step, earlier) ||
+                    AppendedText.isSectionAgain(step, earlier)
+            }
+
+            ActionKind.REWRITE_NOTE -> {
+                true
+            }
+
+            else -> {
+                false
+            }
         }
 
         return isSameKind &&

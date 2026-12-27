@@ -80,6 +80,33 @@ class AppendedAgainTest {
         )
     }
 
+    // Suite 3's web 5 (2026-12-27): one section appended again and again, each time in other words, and all stayed.
+    @Test
+    fun `a section written again under its heading takes the earlier one's place, and the reply says so`() = runTest {
+        val sections = listOf(
+            "## Mint Care\n\n- Water it when the top of the soil dries.\n- Give it half a day of sun.",
+            "## Mint Care ##\n\n- Let the top of the pot dry before watering.\n- Four to six hours of light.",
+            "\n## Mint Care\n\n### Water\nOnly once the soil feels dry.\n\n### Light\nMorning sun is enough."
+        )
+
+        val replies = sections.map { text ->
+            replyOf(
+                ChangeTools.append,
+                context,
+                "note" to MARTA,
+                "text" to text
+            )
+        }
+
+        assertEquals(
+            listOf(listOf(false, true, true), sections.takeLast(1).map { it.trim() }),
+            listOf(
+                replies.map { "It replaces the earlier" in it },
+                context.work.changes.map { it[ActionField.TEXT]?.trim() }
+            )
+        )
+    }
+
     private companion object {
         const val MARTA = "Meetings/Call with Marta"
 

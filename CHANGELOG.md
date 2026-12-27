@@ -137,7 +137,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat is given all you asked it to remember, not only the lines that share a word with your request. When the
   memory is longer than it can be given, the card says so and Settings, Chat memory, marks the lines left out.
 - A document attached to a note is read from the folder its link names, never another of the same name.
-- Two texts added to a note in one request are both kept unless one holds all of the other.
+- Two texts added to a note in one request are both kept unless one holds all of the other, or is the same section
+  written again under its heading: the last one stays.
 - A property is not given a value that no one wrote: the chat asks for it, unless you leave the choice to it.
 - A text you ask the chat to note down is no longer lost when it looks in a note about something else, or repeats only
   the words you asked with: the note holds the text as you wrote it.
