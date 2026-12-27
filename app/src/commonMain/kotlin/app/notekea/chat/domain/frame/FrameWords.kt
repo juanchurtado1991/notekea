@@ -63,7 +63,10 @@ internal object FrameWords {
         .toSet()
 
     /** The names of a request, [text]: [namesOf], but for the first word of a sentence, as any is written so there. */
-    fun namesSaidIn(text: String): Set<String> = namesOf(SENTENCE_START.replace(text, " "))
+    fun namesSaidIn(text: String): Set<String> = namesOf(withoutOpeners(text))
+
+    /** [text] without the first word of each sentence, a code but for: "Mark the invoice as paid" names no Mark. */
+    fun withoutOpeners(text: String): String = OPENER.replace(text, " ")
 
     /**
      * The names [text] writes, as [namesOf] finds them, with their capitals: a text made of them reads again as names,
@@ -155,7 +158,7 @@ internal object FrameWords {
     private val WORD = Regex("[\\p{L}\\p{N}]+")
     private val EVERY_WORD = Regex("(?<!['’])[\\p{L}\\p{N}]+|[\\p{L}\\p{N}]{2,}")
     private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*+")
-    private val SENTENCE_START = Regex("(?:^|[.!?:;\\n])[\\s\\p{P}]*\\p{Lu}\\p{Ll}*(?![\\p{L}\\p{N}-])")
+    private val OPENER = Regex("(?:^|[.!?:;\\n])[\\s\\p{P}]*\\p{L}\\p{Ll}*(?![\\p{L}\\p{N}-])")
     private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
 
     private val NOTE_WORDS = setOf("note", "nota")

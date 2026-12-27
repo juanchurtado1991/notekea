@@ -59,12 +59,14 @@ internal class RequestWords(
 
             val title = FrameWords.of("${note.path.bare()}\n${note.title}")
             val own = longOf(thing)
+            val names = FrameWords.namesSaidIn("$thing\n$rest")
+            val named = FrameWords.everyOf(thing).let { said -> names.filter { FrameWords.holds(said, it) } }
             val most = (own + title).maxOfOrNull(timesOf) ?: 0
 
             return RequestWords(
-                own + longOf(rest).filter { timesOf(it) <= most },
-                FrameWords.namesSaidIn("$thing\n$rest"),
-                FrameWords.tellingOf(thing).filterNot { FrameWords.holds(title, it) }.toSet(),
+                own + longOf(FrameWords.withoutOpeners(rest)).filter { timesOf(it) <= most },
+                names,
+                (own + named).filterNot { FrameWords.holds(title, it) }.toSet(),
                 AskedDays(thing, today)
             )
         }

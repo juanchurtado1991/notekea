@@ -260,6 +260,34 @@ class AskedLineTest {
         )
     }
 
+    // The review of 2026-12-28: the verb that opens the request told the line of a thing called so.
+    @Test
+    fun `the first word of a sentence tells no line, unless it is of the thing or a code`() {
+        val fees = candidate("Tienda/Pagos.md", listOf("- Marca blanca 40", "- Envío 50", "- B-07 dominio 12"))
+        val said = listOf("Marca el recibo como hecho", "ya llegó. marca el recibo como hecho", "B-07 está hecho")
+
+        assertEquals(
+            List(3) { fees.entries.drop(1) } + List(2) { emptyList() },
+            said.map { askedOf("el recibo", fees, it).rivalsOf(fees.entries[0]) } +
+                listOf(
+                    askedOf("Marca blanca", fees, "Marca blanca ya no va").rivalsOf(fees.entries[0]),
+                    askedOf("el recibo", fees, said.last()).rivalsOf(fees.entries[2])
+                )
+        )
+    }
+
+    // The same review: "The" was a word of the thing that no line writes, so its line was never settled on.
+    @Test
+    fun `an article written with its capital is no word of the thing, and a short name is`() {
+        val day = candidate("Vie/Jour.md", listOf("- 10:00 courses", "- 12:00 Léa, dentiste", "- 15:00 Zoé, dentiste"))
+        val said = listOf("Les courses" to 0, "The courses" to 0, "le dentiste de Zoé" to 2, "le dentiste de Zoé" to 1)
+
+        assertEquals(
+            listOf(true, true, true, false),
+            said.map { (thing, line) -> askedOf(thing, day, "$thing sera à 11:00").isWhole(day.entries[line]) }
+        )
+    }
+
     // The same review: "the garage invoice", between a garage door and a plumber's invoice, was either unasked.
     @Test
     fun `a line is not told from one that writes a word of the thing it does not, in any language`() {
