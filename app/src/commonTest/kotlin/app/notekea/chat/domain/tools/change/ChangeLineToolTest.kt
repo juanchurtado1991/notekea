@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -672,16 +673,20 @@ class ChangeLineToolTest {
 
     // The sixth review, 2026-12-26: the tasks were told without their boxes, and the one clicked stood for no line.
     @Test
-    fun `several tasks the words fit are told as the note writes them, and kept to choose from`() = runTest {
+    fun `several tasks the words fit are told by their text, and each told stands for its line`() = runTest {
         store.texts[day] = "# Home\n- [ ] Ligar à mãe 📅 2026-12-28\n- [ ] Ligar ao dentista\n- [x] Ligar ao banco\n"
         val lines = listOf("- [ ] Ligar à mãe 📅 2026-12-28", "- [ ] Ligar ao dentista")
         val context = contextOf()
 
-        val told = ticked(context, "Ligar")
+        val told = ticked(context, "Ligar").lines().filter { it.startsWith("- ") }
+        val offered = context.work.offered.mapNotNull { it.entry }
 
         assertEquals(
-            listOf(lines, lines.map { FrameEntry(it, "Home") }),
-            listOf(told.lines().filter { it in lines }, context.work.offered.map { it.entry })
+            listOf(
+                listOf("- Ligar à mãe 📅 2026-12-28", "- Ligar ao dentista"),
+                lines.map { listOf(FrameEntry(it, "Home")) }
+            ),
+            listOf(told, told.map { option -> LinePlace.copied(offered, option) { it } })
         )
     }
 
