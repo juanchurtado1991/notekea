@@ -10,6 +10,7 @@ import app.notekea.chat.domain.frame.candidate
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.change.ChangeLineTool
 import app.notekea.chat.domain.tools.change.ProposeTool
+import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -72,12 +73,13 @@ class NoteLanguageTest {
             }
         }
 
+        val cache = NoteTextCache(store)
         val framer = TaskFramer(engine, GhostModelJson())
 
         val last = loopTurn(
             engine,
-            NoteTextCache(store),
-            Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeLineTool(NoteTextCache(store)), ProposeTool()))),
+            cache,
+            Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeLineTool(cache), AskUserTool(), ProposeTool()))),
             FrameSource { asked, _, _, _, _, _, _, _ -> framer.frameOf(asked, listOf(note), emptyList(), true) }
         )(
             task,
