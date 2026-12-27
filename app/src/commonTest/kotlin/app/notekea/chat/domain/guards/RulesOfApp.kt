@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.frame.TaskFrame
@@ -40,9 +41,10 @@ internal object RulesOfApp {
         kind: WorkKind? = null,
         reading: Asked? = null,
         today: String = TODAY,
-        tokens: Int = 4_096
+        tokens: Int = 4_096,
+        history: List<ChatExchange> = emptyList()
     ): TurnState = TurnState(
-        ActionContext(today),
+        ActionContext(today, history = history),
         "",
         ToolRegistry(tools),
         ToolContext(

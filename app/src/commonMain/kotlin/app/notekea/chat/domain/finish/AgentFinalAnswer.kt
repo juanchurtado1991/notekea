@@ -29,6 +29,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
      * it looked nothing up or the model fails, and with none the model's failure. Of no note ([isOfNoNote]), one
      * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all.
+     * One that gives a figure nothing backs ([isMadeUp]) gives way to a [summary] that gives none.
      */
     suspend fun written(
         task: TurnTask,
@@ -41,7 +42,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         isFromWeb: Boolean = false,
         isOfNoNote: Boolean = false,
         isOfEach: Boolean = false,
-        short: String = ""
+        short: String = "",
+        isMadeUp: (String) -> Boolean = { false }
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { it.isResult }
@@ -107,7 +109,15 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val kept = if (isShort) summary else told
 
         // Sums written out are done again: a small model adds badly.
-        val text = SumsChecked.corrected(kept)
+        val corrected = SumsChecked.corrected(kept)
+
+        // The answer may add what the notes write beside the fact asked, and has added a total no one worked out.
+        val isAdded =
+            summary.isNotBlank() &&
+                isMadeUp(corrected) &&
+                !isMadeUp(summary)
+        if (isAdded) onText(summary)
+        val text = if (isAdded) SumsChecked.corrected(summary) else corrected
 
         val answer = AnswerLinks
             .kept(
