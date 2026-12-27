@@ -16,11 +16,11 @@ internal object ChatRules {
     private val PROPOSES = setOf(Move.PROPOSE)
     private val CHANGES = setOf(Move.CHANGE)
     private val SEARCHES = setOf(Move.SEARCH_WEB)
-    private val CONCLUSIONS = ANSWERS + Move.LOOK
+    private val WORKED_OUT = ANSWERS + CHANGES + Move.LOOK
 
-    // Before any other rule: what a conclusion says is worth looking at only once what it needs is read.
+    // Before any other rule: what a call says is worth looking at only once what it needs is read.
     private val unread: List<TurnRule> = listOf(
-        Correction("a conclusion from text unread", CONCLUSIONS, EVERY_TIME) { call, state ->
+        Correction("a conclusion from text unread", WORKED_OUT, EVERY_TIME) { call, state ->
             MustRead.concludedOf(call, state)
         }
     )

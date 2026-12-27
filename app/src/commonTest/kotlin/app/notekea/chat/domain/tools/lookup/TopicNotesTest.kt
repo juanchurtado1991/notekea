@@ -115,7 +115,7 @@ class TopicNotesTest {
         assertEquals(
             listOf(true, false, false),
             listOf(
-                first.endsWith("\n- Of Care/Plan, not read:\n  \"Allergies: Penicillin\""),
+                first.endsWith("\n- Of Care/Plan, not read:\n  Under \"Allergies\":\n  \"- Penicillin\""),
                 "walks" in first || "Monday" in first,
                 "Penicillin" in second
             )
