@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-rules-13` (one pull request), the fourth of the developer's goal of taking what is
+**2026-12-25, `refactor/chat-rules-14` (one pull request), the fourth of the developer's goal of taking what is
 fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what
 error it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the
 wrong option, or by asking the person. Of the 24 rules, two went with the question of which note, ten go as their
@@ -179,6 +179,17 @@ cause. Not measured yet. **An idea kept, not built:** if the next batch still sh
 loop could read the note whole when a conclusion writes a word of its lines that neither the task, the memory nor the
 tools gave.
 
+**Alone against main (2026-12-27):** on the first batch this pull request had 28 right against 29, and 8 errors
+against 6. One of its errors broke a note: asked in Dutch to put the tomato soup in place of Tuesday's salad, the chat
+read the soup's note, whose related lines showed "Weekly menu: Tuesday | [[Black beans]] | Salad |", and changed the
+row from there. The heading went into the table and the lunch was lost, as it never saw the table's header. Two
+causes, both put right and not measured yet. `TopicLines` now shows each line as its note writes it, its heading apart
+and once. And `change_line` and `complete_task`, in a note the turn has not read, have the loop read it first, as a
+conclusion does (`MustRead.concludedOf`): which note is changed is known only from the call. They are not held when a
+part of the note was read, when the frame settled the line (unless it is a table's row, which means nothing without
+its header), nor, to tick a task, when the note's tasks were listed. A rewrite is written by the app from the note
+itself.
+
 **On the chat that asks which** (#370, merged on 2026-12-27): a question whose words fit several notes no longer asks
 which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, some unread" made sure of it. Its
 measurement, off, was made before that existed. So it stays for those questions alone (`MustRead.fittingOf`), with the
@@ -206,7 +217,7 @@ not said, and those of the rules that stay keep their words. Which tools are off
 | A waiting change lost | Stays |  |  | Protects the person's changes: a new card would drop those of the one that waits |
 | Another note changed | Stays | 5 + 7 |  | Protects notes: the change would go to a note the task does not mean. A new note written from others is not held |
 | A blank left to fill | Stays |  |  | Protects notes: a text with a blank would be saved as it is. It only shows once the text is written |
-| A conclusion from text unread | Stays | 45 + 43 |  | The loop reads the note itself; which one is known only once the model concludes |
+| A conclusion from text unread | Stays | 45 + 43 |  | The loop reads the note itself; which one is known only once the model concludes, or calls to change one of its lines |
 | A figure no tool gave | Stays for a text added to a note; gone for an answer | 13 + 15 | 373, 357 | Protects notes: a made-up total would be saved. An answer is written from the figure a tool worked out, when there is one (`AnswerFigures.workedFor`), also beside a change (`TurnEnd`) |
 | Notes left out | Stays for a change to several notes; gone for an answer | 15 + 18 | 372, 358 | Protects notes: a tag or a property would miss some, or go on others. An answer is no longer looked at |
 | A needless question | Gone | 0 + 0 | 372, 357 | It never acted, and a question is better than an assumption. Work that only answers is not offered `ask_user` with nothing left open (`OfferedTools`) |
