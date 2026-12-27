@@ -18,8 +18,8 @@ internal object FrameSettlers {
         reply: FrameCountReply,
         today: String?
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
-        // The day the thing is told by, "yesterday's meeting", comes before any other word.
-        val days = AskedDays("${reply.words} ${reply.which}", today)
+        // The day comes before any other word.
+        val days = daysOf(reply, today)
         if (isOfNone(days, group)) return FrameGroups.rivalsOf(group) to FrameReason.NONE
 
         val dated = group.filter { days.isWrittenIn(it.path.nameWithoutExtension) }.ifEmpty { group }
@@ -64,9 +64,12 @@ internal object FrameSettlers {
         group: List<FrameCandidates.Candidate>,
         today: String?
     ): FrameCandidates.Candidate? {
-        if (isOfNone(AskedDays("${reply.words} ${reply.which}", today), group)) return null
+        if (isOfNone(daysOf(reply, today), group)) return null
         return FrameGroups.settledOf(if (isToldApart(task, reply)) task.newest.own else task.own, group)
     }
+
+    // The days the thing is told by, "yesterday's meeting".
+    private fun daysOf(reply: FrameCountReply, today: String?) = AskedDays("${reply.words} ${reply.which}", today)
 
     private fun isOfNone(days: AskedDays, group: List<FrameCandidates.Candidate>): Boolean =
         days.isOfNone(group.map { it.path.nameWithoutExtension })

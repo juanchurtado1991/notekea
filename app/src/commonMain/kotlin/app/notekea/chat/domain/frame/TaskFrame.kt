@@ -111,7 +111,7 @@ data class TaskFrame(
 
         // One left that the request writes no word of may be no more than the only one there is.
         val asked = ofTicked().targets.first().asked
-        return openOn(open.filter { open.size > 1 || asked.isTold(it) }, asked, today)
+        return openOn(open.filter { open.size > 1 || asked.isMentioned(it) }, asked, today)
     }
 
     /** The frame that looks at a task marked done: a line that is none still to do is not it, nor in doubt with it. */
@@ -131,7 +131,7 @@ data class TaskFrame(
 
         // In the note's order; a line that is no item, a paragraph, comes last.
         val open = openOn((asked.lines.filter { it == line || it in rivals } + line).distinct(), asked, today, line)
-        return open.copy(isUnsaid = !asked.isTold(line))
+        return open.copy(isUnsaid = !asked.isMentioned(line))
     }
 
     /** What the newest message of [task] says, and its words for its thing: those the frame's one note was read by. */

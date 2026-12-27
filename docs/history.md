@@ -377,6 +377,9 @@ and gave the request back untranslated; the note's title, in the label of every 
 and a task that was there was refused as not asked for, so nothing changed, and six lines of a guide nobody had opened
 were offered.
 
+The rule had gained a condition in each round and was hard to follow, so the code that matches words was taken apart from
+the code that decides, with no change of behaviour.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations

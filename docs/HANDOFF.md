@@ -158,6 +158,8 @@ What to know to go on:
 
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
+- To read the rule, in this order: `AskedLine` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
+  to ask), `LineDoubts` (another language). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
 - Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
   its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
   turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which
@@ -194,7 +196,7 @@ What to know to go on:
   asked which of three tasks, and a task added to a trip which of six of a guide. A note written again is looked at once
   it is written, so a question may cost that writing. Of a note the frame does not mean, it is not looked at.
 - Of a note written again, an entry is changed when no line is left of exactly its words, copies counted
-  (`UnsettledEnd.rewordedOf`). Open: an entry moved to another heading with its words as they were is not seen, for it
+  (`ChangedLines`). Open: an entry moved to another heading with its words as they were is not seen, for it
   cannot be told from a heading renamed; and a list the model takes for one entry, written again with something added to
   each ("a table of it, with a column for the price"), is asked about, as every entry has changed.
 - After a click on a line, that request is asked nothing more, not even about another thing it asks for whose line is in

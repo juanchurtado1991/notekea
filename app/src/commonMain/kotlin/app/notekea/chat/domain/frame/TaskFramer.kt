@@ -1,10 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnTask
-import app.notekea.chat.domain.writing.LinePlace
-import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 
@@ -39,7 +36,7 @@ class TaskFramer(
 
         val (targets, reason) = when {
             chosen != null -> {
-                listOf(targetOf(task, asked, chosen, candidates, today)) to FrameReason.NAMES
+                listOf(MeantEntries(task, asked, chosen, candidates, today).target()) to FrameReason.NAMES
             }
 
             reply.count == FrameCount.ONE -> {
@@ -218,7 +215,8 @@ class TaskFramer(
         val one = fits.singleOrNull()
 
         if (one != null) {
-            return listOf(targetOf(task, reply, one, candidates, today).copy(isGuessed = reason == FrameReason.PICK))
+            val target = MeantEntries(task, reply, one, candidates, today).target()
+            return listOf(target.copy(isGuessed = reason == FrameReason.PICK))
         }
 
         val offered = FrameOffer.of(fits, today, ::nameOf)
@@ -240,88 +238,6 @@ class TaskFramer(
             }
 
         return named ?: candidates.filter { FrameWords.isNamesake(it.path, picked.path) }
-    }
-
-    // The note meant, with the entries a change could be about when its thing is an item inside it. The one the person
-    // chose is it, however the task reads with the answer; one chosen for an earlier message goes on being it
-    // while the newest says no other thing ([FrameSettlers.isOfEarlier]): "the haircut", in no entry, is not it.
-    private fun targetOf(
-        task: TurnTask,
-        reply: FrameCountReply,
-        note: FrameCandidates.Candidate,
-        candidates: List<FrameCandidates.Candidate>,
-        today: String?
-    ): FrameTarget {
-        val clicked = task.newest.choiceIn(note.path)?.let { LinePlace.now(note.body, it) }
-        val chosen = clicked ?: answeredIn(note, task.newest)
-        val said = "${reply.words} ${reply.which}"
-        val own = task.newest.own
-
-        if (chosen != null) {
-            val answers = task.newest.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
-            val asked = AskedLine.of(said, own, note, candidates, today, answers.toSet() + chosen)
-            return FrameTarget(note.path, listOf(chosen), asked = asked)
-        }
-
-        if (!reply.isItem || !reply.isChange) return FrameTarget(note.path)
-
-        // After a choice only the newest message names another line, by the words for its thing when it says them, else
-        // by any: those of the one before are of a line changed since.
-        val earlier = task.choiceIn(note.path)?.takeIf { FrameSettlers.isOfEarlier(task, reply) }
-        val before = earlier?.let { LinePlace.now(note.body, it) }
-
-        if (before != null) {
-            val thing = if (own.contains(reply.words.trim(), true)) said else own
-            val asked = AskedLine.of(thing, own, note, candidates, today, setOf(before))
-            return openOf(note, listOf(before) + asked.sayingMore(listOf(before)), asked, today)
-        }
-
-        val thing = (listOf(if (earlier == null) said else own) + task.newest.typedReplies).joinToString(" ")
-
-        // What was typed in place of one of the lines asked about is of them, in their order: "the second one".
-        val typed = task.newest.typedReply
-        val lines = typed?.let { linesAsked(note, it).values.toList() }.orEmpty()
-        val asked = AskedLine.of(thing, own, note, candidates, today)
-        val fits = asked.fitting()
-        val whole = fits.singleOrNull()?.takeIf { asked.isWhole(it) }
-
-        val open = when {
-            whole != null -> listOf(whole)
-            lines.isNotEmpty() -> lines
-            fits.size > 1 -> fits
-            else -> note.entries.takeIf { it.size > 1 }.orEmpty()
-        }
-
-        return openOf(note, open, asked, today)
-    }
-
-    private fun openOf(
-        note: FrameCandidates.Candidate,
-        open: List<FrameEntry>,
-        asked: AskedLine,
-        today: String?
-    ): FrameTarget {
-        val offered = FrameOffer.of(open, today) { it.line }
-        return FrameTarget(note.path, open, offered, isCut = offered.size < open.size, asked = asked)
-    }
-
-    // The entry of [note] the person answered with as it was offered, when the model asked and not the code.
-    private fun answeredIn(note: FrameCandidates.Candidate, task: TurnTask): FrameEntry? = task.after
-        .filterIsInstance<TaskPart.Answered>()
-        .filter { it.chosen == null }
-        .firstNotNullOfOrNull { linesAsked(note, it)[it.answer] }
-
-    // The lines of [note] the model's question offered, by its options that write one as the note does; none unless two
-    // are: "To what?" offers no line, though the note writes one of its options.
-    private fun linesAsked(note: FrameCandidates.Candidate, asked: TaskPart.Answered): Map<String, FrameEntry> {
-        val written = NoteEntries.placedIn(note.body).filterNot { LineMarks.of(it.line).isSectionHeading }
-
-        val lines = asked.options.associateWith { option ->
-            written.singleOrNull { option == it.line || option == it.label }
-        }
-
-        val found = lines.mapNotNull { (option, line) -> line?.let { option to it } }.toMap()
-        return if (found.size > 1) found else emptyMap()
     }
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does:
