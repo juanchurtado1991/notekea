@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-rules-10` (one pull request), the fourth of the developer's goal of taking what is
+**2026-12-25, `refactor/chat-rules-11` (one pull request), the fourth of the developer's goal of taking what is
 fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what
 error it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the
 wrong option, or by asking the person. Of the 24 rules, two went with the question of which note, ten go as their
@@ -169,18 +169,17 @@ note's. A word is rare by all the notes near, not by one. The notes given alread
 figure of those lines, or their sum, backs no text added to a note, nor a conclusion, until that note is read
 (`ToolResult.own`).
 
-**On the chat that asks which** (`refactor/chat-asks-which-9`, 2026-12-26): a question whose words fit several notes
-no longer asks which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, some unread" made sure of
-it. Its measurement, off, was made before that existed. So it stays for those questions alone (`MustRead.fittingOf`),
-with the words it had, and is gone for a request that names several. None of the eight is made needless by
-`CandidateLines`: it tells a line from the others of the note it is in (`UnsettledEnd`), and a line well told in the
-wrong note, or a tag or a text put there, only "another note changed" holds. **Left open:** a card that waits with a
-task ticked under one heading, replaced by one that ticks the same words under another, is not seen as lost
-(`WaitingChanges` does not look at the heading). And a question the person answered in words of their own may be asked
-again by the model when the task is a change (the rule that held it never acted on either seed; the code asks again
-about no line it offered then, and the model is told not to). The recorded frames (`FrameSnapshotTest`) are that pull
-request's, and hold here. **The whole pull request's measurement against main is pending**. The smoke test by hand is
-not run (new case 4.7-15).
+**On the chat that asks which** (#370, merged on 2026-12-27): a question whose words fit several notes no longer asks
+which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, some unread" made sure of it. Its
+measurement, off, was made before that existed. So it stays for those questions alone (`MustRead.fittingOf`), with the
+words it had, and is gone for a request that names several. None of the eight is made needless by `CandidateLines`: it
+tells a line from the others of the note it is in (`UnsettledEnd`), and a line well told in the wrong note, or a tag
+or a text put there, only "another note changed" holds. **Left open:** a card that waits with a task ticked under one
+heading, replaced by one that ticks the same words under another, is not seen as lost (`WaitingChanges` does not look
+at the heading). And a question the person answered in words of their own may be asked again by the model when the
+task is a change (the rule that held it never acted on either seed; the code asks again about no line it offered then,
+and the model is told not to). The recorded frames (`FrameSnapshotTest`) are that pull request's, and hold here. **The
+whole pull request's measurement against main is pending**. The smoke test by hand is not run (new case 4.7-15).
 
 **What the model reads otherwise than on that chat**, whose `LoopPrompt`, frame and tool descriptions are untouched: a
 note read ends on the lines of the notes on its topic, in place of "Read them too", as no rule makes it read them; a
@@ -204,7 +203,7 @@ not said, and those of the rules that stay keep their words. Which tools are off
 | A change only answered | Gone | 7 + 6 | 372, 357 | No lower without it. An answer that made no change says so (`TurnEnd`), and writes nothing in a note |
 | Several notes, some unread | Gone for a request that names several; stays for a question whose words fit several | 1 + 4 | 373, 358 | No lower without it, measured before a question read the notes that fit. For those it takes the place of asking which (`MustRead.fittingOf`). A name several notes share is read as each of them (`SharedNames`) |
 | Notes of the topic unread | Gone | 122 + 120 | 375, 361, with their lines given | A note read gives the lines of the notes on its topic that write the task's words (`TopicLines`). A conclusion that names one of them has the loop read it whole (`MustRead.concludedOf`) |
-| Must ask | Gone |  |  | The code asks which note or line, before this pull request (`refactor/chat-asks-which-9`) |
+| Must ask | Gone |  |  | The code asks which note or line, before this pull request (#370) |
 | A change of several | Gone |  |  | The same |
 | A choice of notes unread | Gone |  |  | The code asks which note, and an answer with nothing open is not offered a question |
 | A place asked | Gone |  |  | A new note, cards or a chart with no folder named are placed by the app. If the model asks where, it is asked |
@@ -217,18 +216,18 @@ not said, and those of the rules that stay keep their words. Which tools are off
 | The meant note unread | Gone |  |  | The loop reads it (`MustRead.concludedOf`) |
 | A namesake in the answer | Gone |  |  | The tools that look never show another note of the name of the one meant (`ToolContext`) |
 
-**2026-12-25, `refactor/chat-asks-which-5` (one pull request), the third of the developer's goal of taking what is
-fragile out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the
+**2026-12-25, `refactor/chat-asks-which-9` (merged on 2026-12-27,
+[notekea#370](https://github.com/juanchurtado1991/notekea/pull/370)), the third of the developer's goal of taking what
+is fragile out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the
 request's words fit. One that writes all that was said, the open note or the one the memory names is used; several are
 shown, each with its button: a note is asked about before any step, a line at the turn's end. When the only thing for
 a note is a word of the rest of the request, the model picks it or none, and that pick is forced on no change; which
-line, it is never asked. What was chosen is kept as data (`Chosen`: the note's path, the line and its
-headings), never read back from the text: it follows its line and its note through the changes the chat makes, and a
-restart; not through a rewrite of the note that rewords the line, nor an edit by hand, after which the line is asked
-about again. Where a line is, is said by one function (`LinePlace`): under its headings and nowhere else, and in the
-whole note only when that heading is gone and the line is written once. A line written in several places is changed
-only when it is said with its headings, chosen or by the task, or the task means every one, and the card names its
-heading. A day a
+line, it is never asked. What was chosen is kept as data (`Chosen`: the note's path, the line and its headings), never
+read back from the text: it follows its line and its note through the changes the chat makes, and a restart; not
+through a rewrite of the note that rewords the line, nor an edit by hand, after which the line is asked about again.
+Where a line is, is said by one function (`LinePlace`): under its headings and nowhere else, and in the whole note
+only when that heading is gone and the line is written once. A line written in several places is changed only when it
+is said with its headings, chosen or by the task, or the task means every one, and the card names its heading. A day a
 thing is told by is read by `DatePhrases` (`AskedDays`); the language, links and citations are main's.
 
 What to know to go on:
