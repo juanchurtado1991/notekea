@@ -13,6 +13,7 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.notes.domain.TextFolder
 
 /** Which lines of a note a change of the turn is to. */
 internal object ChangedLines {
@@ -24,7 +25,7 @@ internal object ChangedLines {
     }
 
     /** The line [step] changes, as it says it; null when it changes none. */
-    fun saidIn(step: PlannedStep): String? = when (step.kind) {
+    fun lineOf(step: PlannedStep): String? = when (step.kind) {
         ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> step[ActionField.LINE]
         ActionKind.COMPLETE_TASK -> step[ActionField.TEXT]
         else -> null
@@ -33,7 +34,7 @@ internal object ChangedLines {
     // The line it writes over, where the note has it, unless it is a heading; and the entry it writes again in a line
     // that is none: "## Week" made "## Week - Thu dentist" is a change of the dentist's too.
     private fun overwrittenBy(step: PlannedStep, frame: TaskFrame): List<FrameEntry> {
-        val line = saidIn(step) ?: return emptyList()
+        val line = lineOf(step) ?: return emptyList()
         val new = step[ActionField.TEXT].takeIf { step.kind == ActionKind.CHANGE_LINE }.orEmpty()
         val copied = frame.lines?.let { copiedIn(it, line, new) }
         if (LineMarks.of(line).isSectionHeading) return listOfNotNull(copied)
@@ -65,9 +66,11 @@ internal object ChangedLines {
             ?.key
     }
 
-    // The entries with no line left of exactly their words, each copy counted. Of the copies of one, the first gone is
-    // that of a section with none left. A heading, the order and the marks (a list made a table) are no entry's.
+    // The entries with no line left of exactly their words, in their order: "Luis covers Marta" is not "Marta covers
+    // Luis". Each copy is counted. A heading, the order of the lines and the marks (a list made a table) are no
+    // entry's; nor is a task's box, which only complete_task ticks (`RewriteKept.boxed`).
     private fun rewordedBy(rewrite: ActionStep): List<FrameEntry> {
+        // A rewrite's line is its whole note, as it was.
         val old = rewrite.line.orEmpty()
         val new = rewrite.content.joinToString("\n") { it.text }
 
@@ -75,12 +78,16 @@ internal object ChangedLines {
         new.lines().forEach { gone.remove(wordsOf(it)) }
 
         val kept = NoteEntries.of(new).map { it.section to wordsOf(it.line) }
+        val (inPlace, displaced) = NoteEntries.of(old).partition { (it.section to wordsOf(it.line)) in kept }
 
-        return NoteEntries
-            .of(old)
-            .sortedBy { (it.section to wordsOf(it.line)) in kept }
-            .filter { gone.remove(wordsOf(it.line)) }
+        // Of the copies of a line as many are changed as are gone, each taken once: first one its section writes no
+        // more.
+        return (displaced + inPlace).filter { gone.remove(wordsOf(it.line)) }
     }
 
-    private fun wordsOf(line: String): Set<String> = FrameWords.everyOf(LineEdit.textOf(line))
+    // In their order, and then the codes and the joined words whole: "9:30" is no "9.30".
+    private fun wordsOf(line: String): List<String> {
+        val text = LineEdit.textOf(line)
+        return TextFolder.words(text) + FrameWords.everyOf(text)
+    }
 }

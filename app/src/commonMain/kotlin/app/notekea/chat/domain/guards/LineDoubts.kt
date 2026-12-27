@@ -2,21 +2,22 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.frame.FrameQuestions
-import app.notekea.chat.domain.frame.SaidWords
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.Wording
+import app.notekea.chat.domain.frame.WordsTold
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Which line the person is asked about at the end of a turn ([UnsettledEnd]). Before they are, the model is asked what
- * the code cannot know of the words, and the same rule judges again by its answer. The model tells no line, nor is
- * shown any.
+ * the code cannot know of the words, and the same rule judges again by its answer. It is never asked which line.
  *
  * 1. When a line has a word alike one of the thing, whether both are one word: "tomatoes" and "tomato" are, "Luis" and
- *    "Luisa" are not.
+ *    "Luisa" are not. It is shown the words alone.
  * 2. When the changed line writes no word of the request, or only words that every line has, what the request says in
- *    the language of the note, if it is another: a line of an English note is told by a request in Spanish.
+ *    the language of the note, if it is another: a line of an English note is told by a request in Spanish. It is shown
+ *    the start of the note to name its language, and not to translate, or it would copy a line.
  */
 internal class LineDoubts(
     private val questions: FrameQuestions,
@@ -27,44 +28,46 @@ internal class LineDoubts(
      * written again by their [rewrites]; a reply that cannot be read leaves the doubt.
      */
     suspend fun of(state: TurnState, rewrites: List<ActionStep>): TaskFrame? {
-        val said = mutableMapOf<RelativePath, SaidWords>()
-        val judged = mutableSetOf<Pair<RelativePath, Pair<String, String>>>()
-        val translated = mutableSetOf<RelativePath>()
-        var doubt = UnsettledEnd.of(state, readOf(state), said, rewrites)
+        val told = mutableMapOf<RelativePath, WordsTold>()
+        var doubt = UnsettledEnd.doubtIn(state, readOf(state), told, rewrites)
 
-        // Each is asked once of a note: judged by the answer, the doubt goes, stays, or is of another note.
+        // It ends: a round asks of a note what was not asked of it yet, a pair of words or its language, or returns.
         while (true) {
-            val note = doubt?.meant ?: return doubt
+            val note = doubt?.frame?.meant ?: return doubt?.frame
             val texts = readOf(state, note)
-            val alike = doubt.alikeWords.filter { (note to it) !in judged }
-
-            val answer = when {
-                alike.isNotEmpty() -> {
-                    judged += alike.map { note to it }
-                    SaidWords("", "", questions.sameWordsOf(state.task.own, alike))
-                }
-
-                doubt.isUnsaid && translated.add(note) -> {
-                    saidIn(state, texts[note]) ?: return doubt
-                }
-
-                else -> {
-                    return doubt
-                }
-            }
-
-            said[note] = said[note]?.with(answer) ?: answer
-            doubt = UnsettledEnd.of(state, texts, said, rewrites)
+            told[note] = askedMore(state, doubt, told[note] ?: WordsTold(), texts[note]) ?: return doubt.frame
+            doubt = UnsettledEnd.doubtIn(state, texts, told, rewrites)
         }
     }
 
     private suspend fun readOf(state: TurnState, note: RelativePath? = null): Map<RelativePath, String> =
         textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state, note))
 
-    // What the request says in the language of the note of [text], when it is another.
-    private suspend fun saidIn(state: TurnState, text: String?): SaidWords? {
-        val own = state.frame?.saidOf(state.task)
+    // What is [told] of the words for the note of [text] with one more answer; null when no question is left for it, or
+    // the answer adds nothing.
+    private suspend fun askedMore(
+        state: TurnState,
+        doubt: UnsettledEnd.Doubt,
+        told: WordsTold,
+        text: String?
+    ): WordsTold? {
+        val changed = doubt.changed ?: return null
+        val lines = doubt.frame.lines ?: return null
+        val pairs = lines.alikeWords() - told.askedPairs
+
+        if (pairs.isNotEmpty()) {
+            val same = questions.sameWordsOf(state.task.own, pairs.toList())
+            return told.copy(askedPairs = told.askedPairs + pairs, sameWords = told.sameWords + same)
+        }
+
+        if (told.translated != null || !lines.isUnsaid(changed)) return null
+        return translatedOf(state, text)?.let { told.copy(translated = it) }
+    }
+
+    // The request in the language of the note of [text], when it is another.
+    private suspend fun translatedOf(state: TurnState, text: String?): Wording? {
+        val own = state.frame?.wordingOf(state.task)
         if (text == null || own == null) return null
-        return questions.otherLanguageOf(text, own.request)?.let { questions.saidIn(it, own) }
+        return questions.otherLanguageOf(text, own.request)?.let { questions.translated(own, it) }
     }
 }
