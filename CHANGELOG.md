@@ -428,7 +428,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A web tip added to a note links its page even when the note words it a little differently.
 - Text the chat adds to a note is no longer added in broken pieces on the standard model.
 - Asked to make a note or study cards, the chat makes them where the app puts them instead of asking you where.
-- A task the chat adds gets a due day only when you name one; it no longer puts today on it.
+- A task the chat adds gets a due day only when you name one, or when the line it is taken from writes it. It no longer
+  puts on it today, nor another day of the note, and the card says which day was left out.
 - Text the chat adds to a note from its last answer keeps the links to the web pages that answer cited.
 - Asked which tasks you have pending, with no day or period named, the chat lists every open task, those with no date too.
 - Asked to add the chat's last answer to a note, such as tips it found on the web, the chat has that answer whole, with its links, not only its first lines.
