@@ -178,9 +178,9 @@ note, or a tag or a text put there, only "another note changed" holds. **Left op
 ticked under one heading, replaced by one that ticks the same words under another, is not seen as lost
 (`WaitingChanges` does not look at the heading). And a question the person answered in words of their own may be asked
 again by the model when the task is a change (the rule that held it never acted on either seed; the code asks again
-about no line it offered then, and the model is told not to). The recorded frames (`FrameSnapshotTest`) are to be made
-again, and **the whole pull request's measurement against main is pending**. The smoke test by hand is not run (new
-case 4.7-15).
+about no line it offered then, and the model is told not to). The recorded frames (`FrameSnapshotTest`) are that pull
+request's, and hold here. **The whole pull request's measurement against main is pending**. The smoke test by hand is
+not run (new case 4.7-15).
 
 | Rule | Decision | Acts, seeds 10 + 11 | Right when off, seeds 10, 11 | Why, and what prevents its error now |
 |---|---|---|---|---|
