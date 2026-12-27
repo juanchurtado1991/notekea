@@ -45,8 +45,8 @@ internal class TurnEnd(
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null,
-    private val doubtOf: suspend (state: TurnState, written: List<ActionStep>) -> TaskFrame? = { state, written ->
-        UnsettledEnd.of(state, written = written)
+    private val doubtOf: suspend (state: TurnState, rewrites: List<ActionStep>) -> TaskFrame? = { state, rewrites ->
+        UnsettledEnd.of(state, rewrites = rewrites)
     }
 ) {
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
@@ -150,14 +150,14 @@ internal class TurnEnd(
     }
 
     // The question between what is open that the end of the turn cannot settle, or that the model [isAsking] about;
-    // null when it needs none. What a note written again changes is known once it is [written].
+    // null when it needs none. What a note written again changes is known by its [rewrites].
     private suspend fun whichOf(
         state: TurnState,
         isAsking: Boolean = false,
-        written: List<ActionStep> = emptyList()
+        rewrites: List<ActionStep> = emptyList()
     ): AgentStep? {
         val frame = state.frame ?: return null
-        val open = doubtOf(state, written) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
+        val open = doubtOf(state, rewrites) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
         return open?.let { askedOf(it, state.task, state.context.language) }
     }
 
@@ -389,8 +389,8 @@ internal class TurnEnd(
             report
         )
 
-        val written = (card as? AgentStep.Proposed)?.steps.orEmpty().filter { it.kind == ActionKind.REWRITE_NOTE }
-        return if (written.isEmpty()) card else whichOf(state, written = written) ?: card
+        val rewrites = (card as? AgentStep.Proposed)?.steps.orEmpty().filter { it.kind == ActionKind.REWRITE_NOTE }
+        return if (rewrites.isEmpty()) card else whichOf(state, rewrites = rewrites) ?: card
     }
 
     // A line told in another language than the person's, the names of the notes it changes aside ("Moved

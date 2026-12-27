@@ -158,9 +158,9 @@ What to know to go on:
 
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
-- To read the rule, in this order: `AskedLine` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
+- To read the rule, in this order: `CandidateLines` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
   to ask), `LineDoubts` (another language). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
-- Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
+- Whether a changed line is asked about is one rule (`CandidateLines`): it is not when some word of the request, or the day
   its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
   turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which
   line. The first measurement (12B, seed 10, `c973efce9`: 371 of 439 against main's 391) lost by asking with one line
@@ -183,7 +183,7 @@ What to know to go on:
   to be asked, and one when the languages are the same. The languages are the model's to name: the app's lists
   (`SpokenLanguage`) know six, and take a Dutch sentence with "in" for English. When the two languages share a word
   that the line writes, the rule judges by that word alone, as in one language. The lines taken as chosen and the
-  words for the thing are those the frame was built with (`AskedLine.said`), so a click for an earlier message settles
+  words for the thing are those the frame was built with (`CandidateLines.said`), so a click for an earlier message settles
   nothing once the newest names another thing. A reply that leaves the words for the thing out is unread.
 - Measured with one sentence of `LoopPrompt` as main has it, 40 conversations differ from main and not 113: most of the
   difference was the wording. So the texts the model reads are main's again, but where the new behaviour needs another:
@@ -226,15 +226,17 @@ What to know to go on:
 - A new value tells a line only when that line writes it already, before the change; the entries of a thing to add are
   not looked at.
 - An entry written again in a line that is none, a heading or a paragraph, is a change of that entry
-  (`AskedLine.copiedIn`): known by a long word or a name of the thing that the change adds there and the entry writes.
+  (`CandidateLines.copiedIn`): known by a long word or a name of the thing that the change adds there and the entry writes.
   One that writes none of them ("tea 9:00", or "9:00 Carla" for "the appointment") is not known so.
 - The day, the names and the codes of the thing say which line, and its other words what kind. In German every noun has
   a capital, so each counts as a name there, and it errs towards asking. And they can let through the wrong line when
   the model changes it: "move the december payment to the gardener", changed on the plumber's of december, is not
   asked about when the gardener's is of another month.
-- An ordinary word of the request that one line alone happens to write tells it: "Mark the invoice as paid" and
-  "- Mark's invoice 40". The model has to have chosen that line too, and it is no longer told so: the first word of a
-  sentence is not read as a name, so "Ana paid hers" does not name Ana's line either, which is then asked about.
+- An ordinary word of the request that one line alone happens to write tells it: "please mark the invoice as paid" and
+  "- Mark's invoice 40". The model has to have chosen that line too. The first word of a sentence tells nothing, unless
+  it is of the thing or a code, so "Mark the invoice as paid" asks; and so does "Lena paid hers", though it names Lena's.
+- How common a word of the rest is cannot be left out: without it "über" told a line, and with no word of the rest at
+  all "move the task of the beds" tells none, the thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
   change of a line is asked about, unless a code, a day or the whole of a longer word tells it.
 - A short word tells no line, so "raise the gym" is asked about though one line alone writes it, and a name of three

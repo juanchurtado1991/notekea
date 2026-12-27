@@ -10,7 +10,9 @@ import app.notekea.core.domain.markdown.LineMarks
  *
  * 1. The one the person chose for it.
  * 2. For a change of an item, the one chosen for an earlier message, with the lines the newest says more of.
- * 3. The one that alone writes every word of the thing; else the options answered in words, those that fit, or all.
+ * 3. The one line that fits, when it writes every word of the thing; else the options answered in words; else the
+ *    several that fit; else every one. One that fits and is not whole is only the nearest: for "the dentist's invoice",
+ *    "- 10:00 dentist" fits alone, and the invoice may be the line "- bill of the 3rd".
  */
 internal class MeantEntries(
     private val task: TurnTask,
@@ -37,38 +39,33 @@ internal class MeantEntries(
 
     private fun targetOfChosen(chosen: FrameEntry): FrameTarget {
         val clicked = newest.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
-        return FrameTarget(note.path, listOf(chosen), asked = askedBy(said, clicked.toSet() + chosen))
+        return FrameTarget(note.path, listOf(chosen), lines = linesBy(said, clicked.toSet() + chosen))
     }
 
     private fun targetGoingOn(before: FrameEntry): FrameTarget {
-        val asked = askedBy(if (newest.own.contains(reply.words.trim(), true)) said else newest.own, setOf(before))
-        return openOn(listOf(before) + asked.missedBy(listOf(before)), asked)
+        val lines = linesBy(if (newest.own.contains(reply.words.trim(), true)) said else newest.own, setOf(before))
+        return FrameTarget.openOn(note.path, listOf(before) + lines.sayingMoreThan(before), lines, today)
     }
 
     private fun targetSaid(words: String): FrameTarget {
-        val asked = askedBy((listOf(words) + newest.typedReplies).joinToString(" "))
-        val fits = asked.fitting()
+        val lines = linesBy((listOf(words) + newest.typedReplies).joinToString(" "))
+        val fits = lines.fitting()
 
         // What was typed in place of one of the lines asked about is of them, in their order: "the second one".
         val offered = newest.typedReply?.let { linesAsked(it).values.toList() }.orEmpty()
 
         val open = when {
-            fits.size == 1 && asked.isWhole(fits.single()) -> fits
+            fits.size == 1 && lines.isWhole(fits.single()) -> fits
             offered.isNotEmpty() -> offered
             fits.size > 1 -> fits
             else -> note.entries.takeIf { it.size > 1 }.orEmpty()
         }
 
-        return openOn(open, asked)
+        return FrameTarget.openOn(note.path, open, lines, today)
     }
 
-    private fun askedBy(thing: String, chosen: Set<FrameEntry> = emptySet()): AskedLine =
-        AskedLine.of(thing, newest.own, note, candidates, today, chosen)
-
-    private fun openOn(entries: List<FrameEntry>, asked: AskedLine): FrameTarget {
-        val offered = FrameOffer.of(entries, today) { it.line }
-        return FrameTarget(note.path, entries, offered, isCut = offered.size < entries.size, asked = asked)
-    }
+    private fun linesBy(thing: String, chosen: Set<FrameEntry> = emptySet()): CandidateLines =
+        CandidateLines.of(thing, newest.own, note, candidates, today, chosen)
 
     // The entry the person answered with as it was offered, when the model asked and not the code.
     private fun answered(): FrameEntry? = newest.after
@@ -79,10 +76,10 @@ internal class MeantEntries(
     // The lines the model's question offered, by its options that write one as the note does; none unless two are:
     // "To what?" offers no line, though the note writes one of its options.
     private fun linesAsked(asked: TaskPart.Answered): Map<String, FrameEntry> {
-        val written = NoteEntries.placedIn(note.body).filterNot { LineMarks.of(it.line).isSectionHeading }
+        val inNote = NoteEntries.placedIn(note.body).filterNot { LineMarks.of(it.line).isSectionHeading }
 
         val lines = asked.options.associateWith { option ->
-            written.singleOrNull { option == it.line || option == it.label }
+            inNote.singleOrNull { option == it.line || option == it.label }
         }
 
         val found = lines.mapNotNull { (option, line) -> line?.let { option to it } }.toMap()

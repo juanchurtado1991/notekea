@@ -55,13 +55,15 @@ among the notes the chat is on, when the task names none ("that note"), with tho
 (`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same four rules.
 
-## 4. Which entry (`AskedLine`)
+## 4. Which entry (`CandidateLines`)
 
-Only for a change to an entry already written. The code reads the rule in this order.
+Only for a change to an entry already written. The **thing** is what the request is about, "the dentist" in "move the
+dentist to 11:00", and the **rest** its other words. The code reads the rule in this order.
 
 **The words that may tell a line** (`RequestWords`) are those of the newest message and of what was typed as an answer:
 
-- the long ones for the thing, and any other long one no commoner, in the notes shown, than the commonest word that names
+- those of four letters or more for the thing, and any other as long that opens no sentence ("Mark the invoice as paid"
+  is not of Mark's line) and is no commoner, in the notes shown, than the commonest word that names
   the thing and its note: "labour" does beside "budget", and "with", in many more, does not. A short one never does:
   no count tells "gym" from "the" in short notes;
 - its names and codes, where the line writes them as such; the first word of a sentence is no name;
@@ -71,15 +73,20 @@ Only for a change to an entry already written. The code reads the rule in this o
 **What a line writes of them** (`LineWords`), itself or by its headings: all; those of the thing, which say what kind it
 is; and of those, the day, the names and the codes, which point to one.
 
-**Which lines fit** (`AskedLine.fitting`): those that write most of the words of the thing, or every one when none does.
-One that alone writes them all is settled (`isWhole`); else those that fit are open (`MeantEntries`).
+**Which lines fit** (`CandidateLines.fitting`): those that write words of the thing, unless another writes the same ones
+and more; or every one when none does. One that fits alone and writes every word of the thing is settled (`isWhole`).
+Several are open; and one that fits alone and is not whole opens them all, as it is only the nearest (`MeantEntries`).
 
-**Which lines one is not told from** (`AskedLine.rivalsOf`): another that writes every word of the request it writes; or
-one that writes a word of the thing it does not ("the garage invoice", between a garage door and a plumber's invoice),
-unless the line points further, by its day, a name or a code. A line the person chose has none.
+**The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of two reasons:
 
-The model is never asked which: it is told the open line the request names, if one alone (`AskedLine.named`), without
-being held to it, and what it changes is looked at when the turn ends (§5). The same line under two headings is two
+- the other writes every word of the request it writes: of "Lena's payment", Lena's of May and of June;
+- the other writes a word of the thing that no changed line does: of "the garage invoice", a garage door and a plumber's
+  invoice. Not when the changed line points further, by its day, a name or a code.
+
+A line the person chose has none, and while one is chosen the second reason holds for no line.
+
+The model is never asked which: it is told the open line the request names, if one alone (`CandidateLines.named`),
+without being held to it, and what it changes is looked at when the turn ends (§5). The same line under two headings is two
 entries, each offered with its headings. Twelve are offered at most, of dated ones the nearest to today, and the question
 says when there are more; those not offered are open too (`FrameTarget.offered`).
 
@@ -115,18 +122,19 @@ path, with its title when that says what its name does not.
   1. Once the person clicked a line, nothing more is asked of that request: the card shows every line it changes.
   2. Each line changed (`ChangedLines`), open or not, is asked about with its rivals (`TaskFrame.doubting`), but for one
      offered before and answered in words. One of a note the frame does not mean is told from the lines of that note
-     (`TaskFrame.on`), when the request means one line.
+     (`TaskFrame.on`), when the request means one line. Nothing is asked when the request means several things, nor of
+     the line that was settled before the turn.
   3. With no line changed, those the frame left open are asked about: when the turn added to their note a line nobody
      asked to add; or changed nothing, unless it worked on other notes alone and none of them writes a word of the
      thing.
 
   A change is to the line it writes over; to an entry it writes again in a heading or a paragraph
-  (`AskedLine.copiedIn`); and, in a note written again, to each entry with no line left of exactly its words, copies
+  (`CandidateLines.copiedIn`); and, in a note written again, to each entry with no line left of exactly its words, copies
   counted. A heading, the order and the marks (a list made a table) are no entry's.
 - When the model asks with nothing to choose from, the question is the code's.
 
 A request in another language than its note writes no word of the line it changes, but one that every line has, as the
-title over them. Just before asking for want of any other word (`AskedLine.isMentioned`), the model is asked which
+title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
 languages the note and the request are in and, when they are two, for the request and its words for the thing translated
 into the note's (`LineDoubts`). It is not shown the note for that, or it would copy a line. The same rule then judges by
 the words of both. "La cita" is "the appointment", which no line writes, and is asked; so is what follows a reply that

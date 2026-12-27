@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.domain.frame.AskedLine
+import app.notekea.chat.domain.frame.CandidateLines
 import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
@@ -25,7 +25,7 @@ class FrameInvariantsTest {
             listOf(note),
             mapOf(note to text)
         ).single()
-        .let { AskedLine.of(task, "", it, listOf(it), null) }
+        .let { CandidateLines.of(task, "", it, listOf(it), null) }
         .fitting()
         .map { it.line }
 

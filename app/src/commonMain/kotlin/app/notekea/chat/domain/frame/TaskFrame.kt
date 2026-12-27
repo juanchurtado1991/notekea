@@ -26,10 +26,16 @@ data class TaskFrame(
     val isRead: Boolean = false,
     // The task changes a line already written, in whichever note it is.
     val isOfLine: Boolean = false,
-    // The line it asks about writes no word of the task: it may be in another language than its note.
+    // The line it asks about has no word of the task that some other lacks: they may be in two languages.
     val isUnsaid: Boolean = false
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
+
+    /** The lines of its one note, by what the task says of them; null when it is of several, or none. */
+    internal val lines: CandidateLines? = targets.singleOrNull()?.lines
+
+    /** Whether the task changes one line, in whichever note it is. */
+    val isOfOneLine: Boolean = isOfLine && count == FrameCount.ONE
 
     /** The condition that picks the notes out, whole: the task's words for them, and what tells them apart. */
     val condition: String = listOfNotNull(words, which)
@@ -79,11 +85,7 @@ data class TaskFrame(
 
     // The one of the lines left open that the request names. Told, never forced: the name may be the new value, as in
     // "give the shift to Marta".
-    private val named: FrameEntry? = targets
-        .singleOrNull()
-        ?.asked
-        ?.named()
-        ?.takeIf { it in openEntries }
+    private val named: FrameEntry? = lines?.named()?.takeIf { it in openEntries }
 
     private val offered: List<FrameEntry> =
         if (openEntries.isEmpty()) emptyList() else targets.flatMap { it.offered }.distinct()
@@ -110,32 +112,36 @@ data class TaskFrame(
         if (open.isEmpty()) return this
 
         // One left that the request writes no word of may be no more than the only one there is.
-        val asked = ofTicked().targets.first().asked
-        return openOn(open.filter { open.size > 1 || asked.isMentioned(it) }, asked, today)
+        val lines = ofTicked().targets.first().lines
+        return openOn(open.filter { open.size > 1 || !lines.isUnsaid(it) }, lines, today)
     }
 
     /** The frame that looks at a task marked done: a line that is none still to do is not it, nor in doubt with it. */
     fun ofTicked(): TaskFrame = copy(
-        targets = targets.map { target -> target.copy(asked = target.asked.only { LineEdit.isOpen(it.line) }) }
+        targets = targets.map { target -> target.copy(lines = target.lines.only { LineEdit.isOpen(it.line) }) }
     )
 
     /**
-     * The frame that asks, on [today], between [line], one of [meant] a change is to, and those the request does not
-     * tell it from, with the lines [beside] it changed too; null when it tells it from every other, or it is the one
-     * the person or the words settled.
+     * The frame that asks, on [today], between [line], one of [meant] a change is to, and its rivals, with the lines
+     * [beside] it changed too; null when it has none.
      */
     fun doubting(line: FrameEntry, beside: List<FrameEntry>, today: String?): TaskFrame? {
-        val asked = targets.singleOrNull()?.takeIf { meant != null && line != entry }?.asked ?: return null
-        val rivals = asked.rivalsOf(line, beside)
+        // Of a task of several things, or of none it knows, no one line is the thing.
+        if (meant == null || lines == null) return null
+
+        // Settled, by the person or by the words, before it was changed.
+        if (line == entry) return null
+
+        val rivals = lines.rivalsOf(line, beside)
         if (rivals.isEmpty()) return null
 
         // In the note's order; a line that is no item, a paragraph, comes last.
-        val open = openOn((asked.lines.filter { it == line || it in rivals } + line).distinct(), asked, today, line)
-        return open.copy(isUnsaid = !asked.isMentioned(line))
+        val open = (lines.entries.filter { it == line || it in rivals } + line).distinct()
+        return openOn(open, lines, today, line).copy(isUnsaid = lines.isUnsaid(line))
     }
 
     /** What the newest message of [task] says, and its words for its thing: those the frame's one note was read by. */
-    internal fun saidOf(task: TurnTask): SaidWords = targets.singleOrNull()?.asked?.said
+    internal fun saidOf(task: TurnTask): SaidWords = lines?.said
         ?: SaidWords((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
 
     /**
@@ -156,23 +162,23 @@ data class TaskFrame(
         val request = said.joinToString("\n") { it.request }
         val target = targets.singleOrNull { it.note == note.path }
 
-        val chosen = target?.asked?.chosen
+        val chosen = target?.lines?.chosen
             ?: task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }.toSet()
 
-        val asked = AskedLine.of(thing, request, note, shown, today, chosen)
-        return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(asked = asked)))
+        val lines = CandidateLines.of(thing, request, note, shown, today, chosen)
+        return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(lines = lines)))
     }
 
     /** The frame of a request that changes nothing: of the notes left open each is read, for none is at risk. */
     fun ofReading(): TaskFrame = if (openNotes.isEmpty()) this else copy(count = FrameCount.SEVERAL, isRead = true)
 
-    // Open on the [lines] of its one note, as many offered as can be, [one] always among them.
-    private fun openOn(lines: List<FrameEntry>, asked: AskedLine, today: String?, one: FrameEntry? = null): TaskFrame {
-        val nearest = FrameOffer.of(lines, today) { it.line }
-        val offered = if (one == null || one in nearest) nearest else nearest.dropLast(1) + one
-        val target = FrameTarget(notes.first(), lines, offered, isCut = offered.size < lines.size, asked = asked)
-        return copy(targets = listOf(target.copy(isGuessed = isGuessed)))
-    }
+    private fun openOn(
+        open: List<FrameEntry>,
+        lines: CandidateLines,
+        today: String?,
+        one: FrameEntry? = null
+    ): TaskFrame =
+        copy(targets = listOf(FrameTarget.openOn(notes.first(), open, lines, today, one).copy(isGuessed = isGuessed)))
 
     /** The other notes shown for the task, which it does not mean: a change or an answer from one is held back. */
     val others: List<RelativePath> = candidates.filter {

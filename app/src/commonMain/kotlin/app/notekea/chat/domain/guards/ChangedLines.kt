@@ -14,10 +14,10 @@ import app.notekea.core.domain.markdown.LineMarks
 
 /** Which lines of a note a change of the turn is to. */
 internal object ChangedLines {
-    /** Those of the note [frame] means that [step] changes; a note written again is known by its text as [written]. */
-    fun of(step: PlannedStep, frame: TaskFrame, written: List<ActionStep>): List<FrameEntry> {
+    /** Those of the note [frame] means that [step] changes; of one written again, by its text in [rewrites]. */
+    fun of(step: PlannedStep, frame: TaskFrame, rewrites: List<ActionStep>): List<FrameEntry> {
         if (step.kind != ActionKind.REWRITE_NOTE) return overwrittenBy(step, frame)
-        val rewrite = written.firstOrNull { it.kind == step.kind && it.notes == frame.notes } ?: return emptyList()
+        val rewrite = rewrites.firstOrNull { it.kind == step.kind && it.notes == frame.notes } ?: return emptyList()
         return rewordedBy(rewrite)
     }
 
@@ -33,10 +33,10 @@ internal object ChangedLines {
     private fun overwrittenBy(step: PlannedStep, frame: TaskFrame): List<FrameEntry> {
         val line = saidIn(step) ?: return emptyList()
         val new = step[ActionField.TEXT].takeIf { step.kind == ActionKind.CHANGE_LINE }.orEmpty()
-        val copied = frame.targets.firstNotNullOfOrNull { it.asked.copiedIn(line, new) }
+        val copied = frame.lines?.copiedIn(line, new)
         if (LineMarks.of(line).isSectionHeading) return listOfNotNull(copied)
 
-        val places = LinePlace.copied(frame.targets.flatMap { it.asked.written }, line) { it }
+        val places = LinePlace.copied(frame.lines?.everyLine.orEmpty(), line) { it }
         val section = step.section
         val own = places.firstOrNull { section == null || it.section == section }
         return listOfNotNull(own ?: FrameEntry(line, section.orEmpty()), copied)

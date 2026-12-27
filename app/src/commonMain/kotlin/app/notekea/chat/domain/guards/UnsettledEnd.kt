@@ -5,7 +5,6 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCandidates
-import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.SaidWords
 import app.notekea.chat.domain.frame.TaskFrame
@@ -17,8 +16,10 @@ import app.notekea.core.notes.domain.RelativePath
  * Whether the person is asked which line of a note they mean, at the end of a turn.
  *
  * 1. Once they clicked a line, nothing more is asked of that request: the card shows every line it changes.
- * 2. A line changed is asked about with those the request does not tell it from ([TaskFrame.doubting]).
- * 3. With no line changed where one was meant, the lines the frame left open are asked about.
+ * 2. A line changed is asked about with its rivals, those the request does not tell it from ([TaskFrame.doubting]).
+ *    Never when the request is of several things, nor the line it had settled before the turn.
+ * 3. With no line changed, the lines the frame left open are asked about in two cases: the turn changed nothing, unless
+ *    it worked on other notes alone ([canBeOne]); or it added a line nobody asked to add ([isAddedUnasked]).
  */
 internal object UnsettledEnd {
     // A line the turn changed, and the request read [on] its note.
@@ -27,13 +28,13 @@ internal object UnsettledEnd {
     /**
      * The frame that asks, or null. The turn's [state] says what it changed; a line of a note its frame does not mean
      * is looked at among the [texts] of [toRead]. [said] is the request in the language of a note, once that was asked,
-     * and [written] the notes written again, whose changes are known only then.
+     * and [rewrites] the notes written again, whose changes are known only then.
      */
     fun of(
         state: TurnState,
         texts: Map<RelativePath, String> = emptyMap(),
         said: Map<RelativePath, SaidWords> = emptyMap(),
-        written: List<ActionStep> = emptyList()
+        rewrites: List<ActionStep> = emptyList()
     ): TaskFrame? {
         val newest = state.task.newest
         val isChosen = newest.choices.any { it.chosen?.entry != null }
@@ -43,7 +44,7 @@ internal object UnsettledEnd {
 
         val changed = state.turn.work.changes.flatMap { step ->
             val on = frameOn(step, frame, shown, said, state) ?: return@flatMap emptyList()
-            ChangedLines.of(step, on, written).map { Changed(on, it) }
+            ChangedLines.of(step, on, rewrites).map { Changed(on, it) }
         }
 
         return doubtOf(changed, state) ?: frame.takeIf { changed.isEmpty() && isLeftOpen(it, state) }
@@ -55,7 +56,7 @@ internal object UnsettledEnd {
      * request of several, or of no line.
      */
     fun toRead(state: TurnState, said: RelativePath? = null): List<NoteEntry> {
-        val frame = state.frame?.takeIf { it.isOfLine && it.count == FrameCount.ONE } ?: return emptyList()
+        val frame = state.frame?.takeIf { it.isOfOneLine } ?: return emptyList()
 
         val others = state.turn.work.changes
             .filter { ChangedLines.saidIn(it) != null }
@@ -95,7 +96,7 @@ internal object UnsettledEnd {
         }
 
         val worked = named.mapNotNull { state.turn.noteNamed(it) }
-        return worked.isEmpty() || frame.meant in worked || frame.targets.any { it.asked.isOfThese() }
+        return worked.isEmpty() || frame.meant in worked || frame.lines?.hasWordOfThing() == true
     }
 
     // Whether [step] adds a line where none was asked for, in the note [frame] means: a new phone under the two there
@@ -116,10 +117,19 @@ internal object UnsettledEnd {
         state: TurnState
     ): TaskFrame? {
         val note = noteOf(step, state) ?: frame.meant
-        val isMeant = note == frame.meant
-        val read = shown.firstOrNull { it.path == note && (!isMeant || note in said) }
-        val other = read?.let { frame.on(it, shown, state.task, state.context.today, said[note]) }
-        val on = other ?: frame.takeIf { isMeant }
+        val read = shown.firstOrNull { it.path == note }
+
+        val on = when {
+            // Its own note, in the person's words.
+            note == frame.meant && (read == null || note !in said) -> frame
+
+            // Another note, or its own said in the note's language too.
+            read != null -> frame.on(read, shown, state.task, state.context.today, said[note])
+
+            // Another, whose text nobody read.
+            else -> null
+        }
+
         return if (step.kind == ActionKind.COMPLETE_TASK) on?.ofTicked() else on
     }
 

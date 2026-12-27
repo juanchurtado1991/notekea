@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** The lines of a note a request may be about, told from one another by its own words. */
-class AskedLineTest {
+class CandidateLinesTest {
     private fun fits(said: String, note: FrameCandidates.Candidate): List<FrameEntry> =
         FrameOffer.of(askedOf(said, note).fitting(), TODAY) { it.line }
 
@@ -13,7 +13,7 @@ class AskedLineTest {
         note: FrameCandidates.Candidate,
         rest: String = "",
         others: List<FrameCandidates.Candidate> = emptyList()
-    ) = AskedLine.of(thing, rest, note, others + note, TODAY)
+    ) = CandidateLines.of(thing, rest, note, others + note, TODAY)
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -334,7 +334,7 @@ class AskedLineTest {
         val woche = candidate("Praxis/Plan.md", listOf("- 9:00 Besuch bei Greta", "- 11:00 Besuch bei Uwe"))
 
         val copied = woche.entries.map { chosen ->
-            AskedLine
+            CandidateLines
                 .of("den Besuch", "verschieb den Besuch", woche, listOf(woche), TODAY, setOf(chosen))
                 .copiedIn("## Woche", "## Woche - 16:30 Besuch")
         }
