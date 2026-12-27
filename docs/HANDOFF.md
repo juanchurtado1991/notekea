@@ -407,7 +407,10 @@ What to know to go on:
   request's own words, as "note" does in many vaults, the one that writes most of them can still be cut.
 - By the notes' names alone "note" cannot be told from "budget": "the lisbon trip note" is Trip to Lisbon beside
   Related notes, and "the lisbon trip budget" is not beside Budget 2027. The model says which word only means a note
-  (above), in any language. One that left out "budget" too would settle the trip.
+  (above). Asked 32 requests in eight languages (the 12B at 3 bits, 2026-12-26), it kept every "budget", "list" and
+  "plan", gave no name for the eight that only point at a note, and once kept the word for a note, "a nota da varanda" in
+  Portuguese: the note is then found by all the words, or the model picks it. One that left out "budget" would settle
+  the trip.
 - How common a word of the rest is cannot be left out: without it "über" told a line, and with no word of the rest at
   all "move the task of the beds" tells none, the thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
