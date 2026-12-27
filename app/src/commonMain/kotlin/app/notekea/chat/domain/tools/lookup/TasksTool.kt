@@ -72,7 +72,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         val range = written.filter { it.isNotEmpty() }.joinToString(" to ")
 
         return foundRows.of(
-            ActionStep(ActionKind.SHOW_TASKS, request = OPEN),
+            ActionStep(ActionKind.SHOW_TASKS),
             context,
             { row ->
                 val isFrom = from == null || row.date?.let { it >= from } == true
@@ -114,9 +114,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
     companion object {
         const val NAME = "tasks"
-
-        // What the listing's heading says it was asked: `tasks "open"`, which an answer citing it is cleaned of.
-        private const val OPEN = "open"
         private const val FROM = "from"
         private const val TO = "to"
     }

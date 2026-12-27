@@ -155,7 +155,7 @@ class WorkRecordTest {
         assertEquals(
             listOf(true, false),
             listOf(
-                "make_chart \"FODA\". Its folder: CV. It starts: ## Fortalezas; Constancia" in
+                "create_chart \"FODA\". Its folder: CV. It starts: ## Fortalezas; Constancia" in
                     reply,
                 "nodes" in reply
             )

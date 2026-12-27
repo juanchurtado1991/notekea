@@ -263,7 +263,7 @@ Built in #142:
 - **What the chat still corrected or listed in words (2026-12-25, `refactor/chat-checks-20`):** the checks of the
   tools, of the end of a turn and of the writers were looked at one by one, and prevented, asked of the person or the
   model, or kept with a reason. Gone are the lists of countries, of the guide's words, of common words, of words for
-  "a note" and of endings; a tool has one name everywhere; the memory is given whole up to 3,000 bytes, but to a step
+  "a note" and of endings; the memory is given whole up to 3,000 bytes, but to a step
   that may search the web; a text given to be noted is not lost; of several notes that fit, the person picks. The
   lists for days and for languages stay, and so do the five files that mend the links the model writes. The decision
   on each is in `docs/HANDOFF.md`.

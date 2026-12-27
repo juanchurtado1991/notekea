@@ -98,7 +98,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private fun moreOf(text: String, task: String): String {
         if (text.length <= NOTE_CHARS) return ""
 
-        return "\n(Its first $NOTE_CHARS of ${text.length} characters. A write_note step that names " +
+        return "\n(Its first $NOTE_CHARS of ${text.length} characters. A write_from_notes step that names " +
             "this note reads all of it.)" +
             LongNote.restOf(text, task, NOTE_CHARS)
     }

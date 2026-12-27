@@ -16,7 +16,7 @@ internal object ToolTraces {
     fun ofChange(summary: String): String = if (CALL.containsMatchIn(summary)) "" else summary
 
     // A change's call written out: "create_note(title=…)" and "set_property: Books/Dune, year, 2021"; of a name that
-    // is a word of its own only with its arguments, "append(note=…)": "link: Dune and Arrakis" is a summary.
+    // is a word of its own only with its arguments, "move(notes=…)": "move: Dune to Books" is a summary.
     private val CALL = ActionKind
         .entries
         .map { it.written }
@@ -31,13 +31,15 @@ internal object ToolTraces {
         MarkdownPatterns.plainOrCode("\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)")
     )
 
-    // A listing's heading as FoundRows writes it, its tool and in quotes what it was asked: no person writes that.
+    // A listing's heading as FoundRows writes it, its name and what it was asked: no person writes such a name.
     private val FOUND = listOf(ActionKind.FIND_NOTES, ActionKind.SHOW_TASKS)
-        .joinToString(separator = "|", prefix = "(?:", postfix = ") \"[^\"\\n]*\"") { it.written }
+        .joinToString(separator = "|", prefix = "(?:", postfix = ")\\b") { it.written }
 
-    private val LISTED = Regex("[ \\t]*\\((?:\\p{L}+: ?)?${MarkdownPatterns.plainOrCode(FOUND)}\\)")
+    private val LISTED = Regex(
+        "[ \\t]*\\((?:\\p{L}+: ?)?${MarkdownPatterns.plainOrCode("$FOUND[^)`\\n]*")}\\)"
+    )
 
-    // A source named by the tool it came from, after a short word of any language: "… (no date) from `tasks "open"`".
+    // A source named by the tool it came from, after a short word of any language: "… (no date) from `show_tasks`".
     private val FROM = Regex(
         "[ \\t]*${WholeWord.START}\\p{L}{2,4} ${MarkdownPatterns.codeOpeningWith(FOUND)}"
     )

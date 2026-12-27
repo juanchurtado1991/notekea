@@ -147,8 +147,9 @@ one. Each was prevented (the wrong option is not offered, the code does it, the 
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
 citations said in fixed forms, which are left out (below), and brought here without them: days are read by
 `DatePhrases`, the language of a reply is told by `SpokenLanguage`, and links are written and mended, as in main. No
-other decision of the table rested on those three. What to know to go on: a tool has one name in its call, its result
-and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at once,
+other decision of the table rested on those three. What to know to go on: a result, the
+proposal and the records name an action by its own name (`ActionKind.written`: `write_from_notes`), as main does, not by
+its tool's (`write_note`), since those words are what the model reads in every turn; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at once,
 its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that no
 longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
 nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the
