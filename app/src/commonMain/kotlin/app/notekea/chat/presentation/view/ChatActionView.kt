@@ -42,6 +42,7 @@ import app.notekea.resources.chat_page_refused
 import app.notekea.resources.chat_page_slow
 import app.notekea.resources.chat_problem_agent_stopped
 import app.notekea.resources.chat_problem_cannot_undo
+import app.notekea.resources.chat_problem_day_unasked
 import app.notekea.resources.chat_problem_exists
 import app.notekea.resources.chat_problem_failed
 import app.notekea.resources.chat_problem_folder
@@ -299,6 +300,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     ActionProblem.Unrelated -> {
         replyString(Res.string.chat_problem_unrelated)
+    }
+
+    is ActionProblem.DayUnasked -> {
+        replyString(Res.string.chat_problem_day_unasked, problem.days.joinToString())
     }
 
     ActionProblem.NotKept -> {
