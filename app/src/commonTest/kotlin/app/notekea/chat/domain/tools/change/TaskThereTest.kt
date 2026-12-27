@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
@@ -63,7 +64,16 @@ class TaskThereTest {
     @Test
     fun `the line there is told before that no task is asked for`() = runTest {
         val told = listOf("Reservar o voo", "Lavar o carro").map { text ->
-            added(contextOf("passa reservar o voo para a semana que vem", AskedChange.MOVE), text)
+            val context = ToolContext(
+                VAULT,
+                listOf(trip),
+                TurnTask("passa reservar o voo para a semana que vem"),
+                null,
+                reading = Asked("", setOf(AskedChange.MOVE)),
+                words = SaidWords()
+            )
+
+            added(context, text)
         }
 
         assertEquals(
