@@ -62,6 +62,14 @@ internal object FrameWords {
         .map { TextFolder.fold(it) }
         .toSet()
 
+    /** The words [text] writes without a capital. */
+    fun smallOf(text: String): Set<String> = WORD
+        .findAll(input = text)
+        .map { it.value }
+        .filter { it.first().isLowerCase() }
+        .map { TextFolder.fold(it) }
+        .toSet()
+
     /** The names of a request, [text]: [namesOf], but for the first word of a sentence, as any is written so there. */
     fun namesSaidIn(text: String): Set<String> = namesOf(withoutOpeners(text))
 

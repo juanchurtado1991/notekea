@@ -112,12 +112,12 @@ data class TaskFrame(
         if (open.isEmpty()) return this
 
         // One left that the request writes no word of may be no more than the only one there is.
-        val lines = ofTicked().targets.first().lines
+        val lines = ofUnticked().targets.first().lines
         return openOn(open.filter { open.size > 1 || !lines.isUnsaid(it) }, lines, today)
     }
 
-    /** The frame that looks at a task marked done: a line that is none still to do is not it, nor in doubt with it. */
-    fun ofTicked(): TaskFrame = copy(
+    /** The frame of the tasks not ticked alone: one marked done is none of the others, nor in doubt with them. */
+    fun ofUnticked(): TaskFrame = copy(
         targets = targets.map { target -> target.copy(lines = target.lines.only { LineEdit.isOpen(it.line) }) }
     )
 

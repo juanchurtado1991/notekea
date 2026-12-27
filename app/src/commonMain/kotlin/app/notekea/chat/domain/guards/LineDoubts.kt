@@ -10,9 +10,9 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Which line the person is asked about at the end of a turn ([UnsettledEnd]). When the request writes no word of that
- * line, or only words that every line has, the model is asked first for the request in the language of the note, and the
- * same rule judges by those words too: a line of an English note is told by a request in Spanish. The model tells no
- * line, nor is shown any when it says it.
+ * line, or only words that every line has, the model is asked first for the request in the language of the note, and
+ * the same rule judges by those words too: a line of an English note is told by a request in Spanish. The model tells
+ * no line, nor is shown any when it says it.
  */
 internal class LineDoubts(
     private val questions: FrameQuestions,
@@ -26,6 +26,7 @@ internal class LineDoubts(
         val said = mutableMapOf<RelativePath, SaidWords>()
         var doubt = UnsettledEnd.of(state, readOf(state), said, rewrites)
 
+        // Each note is translated for once: judged by those words, the doubt goes, stays, or is of another note.
         while (true) {
             val note = doubt?.takeIf { it.isUnsaid }?.meant
             if (note == null || note in said) return doubt

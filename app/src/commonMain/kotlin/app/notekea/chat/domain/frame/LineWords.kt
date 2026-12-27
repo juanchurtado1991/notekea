@@ -9,7 +9,10 @@ internal class LineWords(
     val ofThing: Set<String>,
     val pointing: Set<String>
 ) {
-    /** Whether it writes every pointer [other] does, and more. */
+    /**
+     * Whether it writes every pointer [other] does, and more. One name outweighs any number of plain words: for "Ana's
+     * boiler repair invoice", a line of Ana's alone points past one that writes the other three.
+     */
     fun pointsPast(other: LineWords): Boolean =
         pointing.size > other.pointing.size && pointing.containsAll(other.pointing)
 }

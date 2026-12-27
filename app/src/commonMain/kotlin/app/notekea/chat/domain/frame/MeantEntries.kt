@@ -37,12 +37,12 @@ internal class MeantEntries(
         return targetSaid(if (earlier == null) said else newest.own)
     }
 
-    private fun targetOfChosen(chosen: FrameEntry): FrameTarget {
-        val clicked = newest.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }
-        return FrameTarget(note.path, listOf(chosen), lines = linesBy(said, clicked.toSet() + chosen))
-    }
+    private fun targetOfChosen(chosen: FrameEntry): FrameTarget =
+        FrameTarget(note.path, listOf(chosen), lines = linesBy(said, setOf(chosen)))
 
     private fun targetGoingOn(before: FrameEntry): FrameTarget {
+        // The thing, when the newest message says it. One it does not say is of an earlier message, the line chosen:
+        // another line is then named by any word of the newest.
         val lines = linesBy(if (newest.own.contains(reply.words.trim(), true)) said else newest.own, setOf(before))
         return FrameTarget.openOn(note.path, listOf(before) + lines.sayingMoreThan(before), lines, today)
     }

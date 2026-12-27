@@ -9,13 +9,16 @@ import app.notekea.chat.domain.writing.LinePlace
  * 11:00", and the **rest** is its other words. The note it is about is **meant**. A line is **told** from another when
  * the request's words show it is not that one. The lines left **open** are those the person must choose between.
  *
- * 1. A line fits when it writes words of the thing, and no other writes the same ones and more ([fitting]).
+ * 1. A line fits when it writes words of the thing, and no other writes the same ones and more ([fitting]). One that
+ *    fits alone and writes every word of the thing ([isWhole]) is settled before the turn ([MeantEntries]): changed, it
+ *    is not compared with the others, and the next steps are for any other line (`UnsettledEnd`).
  * 2. A changed line is not told from another, its rival ([rivalsOf]), for one of two reasons: the other writes all the
  *    request words it writes ([saysAsMuch]), or one of the thing that no changed line writes ([saysWhatIsMissing]).
  *    The second does not hold when the changed line points further: it writes every day, name and code of the thing the
  *    other does, and one more.
  * 3. With a rival, the person is asked. A line they have [chosen] has none. While one is chosen, the second reason
- *    holds for no line: the thing is the chosen one, so what is missing is no sign of another.
+ *    holds for no line: the thing is the chosen one, so what is missing is no sign of another. This is for a line
+ *    chosen for an earlier message or in an answer: after a click on one for the newest, nothing is asked.
  *
  * The words come from what the request [said]. [everyLine] of the note is kept too, a paragraph as much as an entry.
  */

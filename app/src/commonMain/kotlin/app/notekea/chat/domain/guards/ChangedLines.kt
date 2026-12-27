@@ -17,7 +17,7 @@ internal object ChangedLines {
     /** Those of the note [frame] means that [step] changes; of one written again, by its text in [rewrites]. */
     fun of(step: PlannedStep, frame: TaskFrame, rewrites: List<ActionStep>): List<FrameEntry> {
         if (step.kind != ActionKind.REWRITE_NOTE) return overwrittenBy(step, frame)
-        val rewrite = rewrites.firstOrNull { it.kind == step.kind && it.notes == frame.notes } ?: return emptyList()
+        val rewrite = rewrites.firstOrNull { it.notes == frame.notes } ?: return emptyList()
         return rewordedBy(rewrite)
     }
 

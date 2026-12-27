@@ -4,11 +4,13 @@ package app.notekea.chat.domain.frame
  * The words of a request that may tell one line of a note from another. One of three letters or fewer never does,
  * unless it is a name or a code: "gym" is as rare in a short note as "the".
  *
- * - [long]: its words of four letters or more, a name too, in any case.
- * - [names]: its names of three letters or more, initials, numbers and codes, which a line has to write as such.
+ * - [long]: its words of four letters or more, which a line may write with a capital or without, a name's too.
+ * - [names]: its names, initials, numbers and codes. A line has to write them as such, which matters for the short
+ *   ones: a name of four letters or more is among the [long] too.
  * - [days]: the day or the month its thing is told by, known by the date of the line.
  *
- * [thing] holds those of the first two that are of the thing, whose day is always its own.
+ * [thing] holds those of the first two that are of the thing, but for the words of the note's title, which are over
+ * every line; the day is always the thing's.
  */
 internal class RequestWords(
     private val long: Set<String> = emptySet(),
@@ -50,7 +52,10 @@ internal class RequestWords(
          * The words of a request for its [thing], which alone tell a day on [today], and of the [rest] of it, for the
          * lines of [note].
          *
-         * The first word of a sentence tells nothing, "Mark" in "Mark the invoice as paid", unless it is of the thing.
+         * The first word of a sentence has a capital whatever it is. Outside the thing it tells nothing, "Mark" in
+         * "Mark the invoice as paid", unless it is a code. In the thing a long one counts as any other, and a short one
+         * when the notes show it is a name.
+         *
          * A long word of the rest counts when no more lines of the notes [shown] write it than the commonest of the
          * words that name the thing and its [note]: "labour" does beside "budget", and "with" is in many more.
          */
@@ -61,13 +66,20 @@ internal class RequestWords(
             shown: List<FrameCandidates.Candidate>,
             today: String?
         ): RequestWords {
-            val every = shown.flatMap { it.body + it.path.bare() }.map { FrameWords.everyOf(it) }
+            val texts = shown.flatMap { it.body + it.path.bare() }
+            val every = texts.map { FrameWords.everyOf(it) }
             val timesOf = { word: String -> every.count { FrameWords.holds(it, word) } }
 
             val title = FrameWords.of("${note.path.bare()}\n${note.title}")
             val own = longOf(thing)
-            val names = FrameWords.namesSaidIn("$thing\n$rest")
-            val named = FrameWords.everyOf(thing).let { said -> names.filter { FrameWords.holds(said, it) } }
+            val inThing = FrameWords.everyOf(thing)
+            val said = "$thing\n$rest"
+
+            val opening = (FrameWords.namesOf(said) - own)
+                .filter { FrameWords.holds(inThing, it) && isNameIn(it, note, texts) }
+
+            val names = FrameWords.namesSaidIn(said) + opening
+            val named = names.filter { FrameWords.holds(inThing, it) }
             val most = (own + title).maxOfOrNull(timesOf) ?: 0
 
             return RequestWords(
@@ -77,6 +89,11 @@ internal class RequestWords(
                 AskedDays(thing, today)
             )
         }
+
+        // Whether a line of [note] writes [word] with a capital, and none of the [texts] without: so "Ana" is a name,
+        // and "The" is not, though a line opens with it.
+        private fun isNameIn(word: String, note: FrameCandidates.Candidate, texts: List<String>): Boolean =
+            note.entries.any { word in FrameWords.namesOf(it.label) } && texts.none { word in FrameWords.smallOf(it) }
 
         /** The words of [text] that tell without their capitals: "The" is no name of three letters. */
         fun longOf(text: String): Set<String> = FrameWords.tellingOf(text.lowercase())

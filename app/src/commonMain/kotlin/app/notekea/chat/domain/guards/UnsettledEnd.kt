@@ -20,6 +20,8 @@ import app.notekea.core.notes.domain.RelativePath
  *    Never when the request is of several things, nor the line it had settled before the turn.
  * 3. With no line changed, the lines the frame left open are asked about in two cases: the turn changed nothing, unless
  *    it worked on other notes alone ([canBeOne]); or it added a line nobody asked to add ([isAddedUnasked]).
+ *
+ * It is looked at too when the model asks which one and gives nothing to choose from, before what it says is shown.
  */
 internal object UnsettledEnd {
     // A line the turn changed, and the request read [on] its note.
@@ -130,7 +132,7 @@ internal object UnsettledEnd {
             else -> null
         }
 
-        return if (step.kind == ActionKind.COMPLETE_TASK) on?.ofTicked() else on
+        return if (step.kind == ActionKind.COMPLETE_TASK) on?.ofUnticked() else on
     }
 
     private fun noteOf(step: PlannedStep, state: TurnState): RelativePath? =
