@@ -56,7 +56,7 @@ internal object UnsettledEnd {
             on?.doubting(line, (lines - one).map { it.second }, state.context.today)
         }
 
-        val isLeft = changes.isEmpty() || changes.any { isOfNoLine(it, frame, state) }
+        val isLeft = if (changes.isEmpty()) canBeOne(frame, state) else changes.any { isOfNoLine(it, frame, state) }
 
         return doubt ?: frame.takeIf { lines.isEmpty() && isLeft && it.openEntries.isNotEmpty() && !it.isAsked }
     }
@@ -143,6 +143,17 @@ internal object UnsettledEnd {
     }
 
     private fun wordsOf(line: String): Set<String> = FrameWords.everyOf(LineEdit.textOf(line))
+
+    // Whether, with nothing changed, the thing can be one of the lines of the note [frame] means: one writes a word of
+    // it, or the turn worked on that note. The model may have picked the note for a thing that is in another.
+    private fun canBeOne(frame: TaskFrame, state: TurnState): Boolean {
+        val worked = state.found.flatMap { found ->
+            val named = listOf(ActionField.NOTE, ActionField.NOTES).flatMap { found.call?.list(it.written).orEmpty() }
+            found.result.notes + named
+        }
+
+        return frame.targets.any { it.asked.isOfThese() } || worked.any { state.turn.noteNamed(it) == frame.meant }
+    }
 
     // Whether [step] adds a line where none was asked for, in the note [frame] means: a new phone under the two there
     // are, one of them to change.

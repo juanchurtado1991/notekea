@@ -81,8 +81,12 @@ class AskedLine internal constructor(
             ?.key
     }
 
-    /** Whether the request writes a word of [line]. */
-    fun isTold(line: FrameEntry): Boolean = toldOf(line).isNotEmpty()
+    /** Whether the request writes a word of [line] that some other does not: a title is in the label of each. */
+    fun isTold(line: FrameEntry): Boolean =
+        toldOf(line).any { word -> lines.size < 2 || lines.any { word !in toldOf(it) } }
+
+    /** Whether a line writes a word of the thing: with none, nothing says that it is one of them. */
+    fun isOfThese(): Boolean = lines.any { ofThing(it).isNotEmpty() }
 
     /** Whether [line] writes every word that names the thing, those of its day by the date. */
     fun isWhole(line: FrameEntry): Boolean {
