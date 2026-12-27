@@ -111,16 +111,16 @@ internal class FrameQuestions(
     }
 
     /**
-     * Those of [pairs], a word of the thing of [wording] and one a line of a note writes, that are one word. The model
-     * is not asked that, which it cannot say: it writes the basic form of each, and the code compares the two. The
-     * [written] words of the note are told as it writes them, without their lines. A form missing, or a reply unread,
-     * makes no pair one.
+     * Which of [pairs], a word of the thing of [wording] and one a note writes, are one word, and which are two. The
+     * model is not asked that, which it cannot say: it writes the basic form of each, and the code compares the two.
+     * The note's words are told as they are [written] there, alone. A form missing, or a reply unread, leaves the pair
+     * unknown.
      */
     suspend fun sameWordsOf(
         pairs: List<Pair<String, String>>,
         wording: Wording,
         written: String
-    ): Set<Pair<String, String>> {
+    ): SameWords {
         val texts = "${wording.request}\n${wording.thing}".lines()
 
         val shown = pairs.associateWith { (said, its) ->
@@ -142,9 +142,12 @@ internal class FrameQuestions(
 
         val formOf = { word: String -> TextFolder.fold(fields["${words.indexOf(word) + 1}"].orEmpty().trim()) }
 
-        return shown
-            .filterValues { (said, its) -> formOf(said).isNotEmpty() && formOf(said) == formOf(its) }
-            .keys
+        val (same, apart) = shown
+            .filterValues { (said, its) -> formOf(said).isNotEmpty() && formOf(its).isNotEmpty() }
+            .entries
+            .partition { (_, asked) -> formOf(asked.first) == formOf(asked.second) }
+
+        return SameWords(same.map { it.key }.toSet(), apart.map { it.key }.toSet())
     }
 
     private fun textsSchema(one: String, other: String): String =
