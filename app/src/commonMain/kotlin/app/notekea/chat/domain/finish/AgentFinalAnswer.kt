@@ -85,7 +85,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             first
         } else {
             keptOf(
-                task.newest.words,
+                task,
                 first,
                 messages,
                 // What a task of no note lacks is not pushed back in: a trip "in April" would be told as the best time
@@ -101,7 +101,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val isShort =
             isBrief &&
                 !isLeft &&
-                isShortOfNotes(task.newest.words, told, summary, looked)
+                isShortOfNotes(task, told, summary, looked)
 
         if (isShort) onText(summary)
         val kept = if (isShort) summary else told
@@ -133,7 +133,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
     // the answer tells of and what was found backs it.
     private suspend fun isShortOfNotes(
-        asked: String,
+        task: TurnTask,
         answer: String,
         summary: String,
         looked: List<Found>
@@ -143,7 +143,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         return lost.isNotEmpty() &&
             dropped.isEmpty() &&
-            answerNames.isBacked(asked, summary, Found.textsOf(looked))
+            answerNames.isBacked(task.text, summary, Found.textsOf(looked))
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
@@ -151,7 +151,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     // when it is one and loses fewer; a not found reply is never pushed into an answer, and a second that does not
     // fit the context leaves the first.
     private suspend fun keptOf(
-        asked: String,
+        task: TurnTask,
         first: String,
         messages: List<ChatMessage>,
         conclusion: String,
@@ -163,7 +163,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // The conclusion's names, read when an answer may have lost one, and once for both.
         val names = mutableMapOf<String, List<String>>()
 
-        val lost = lostOf(asked, first, conclusion, looked, isBrief, names)
+        val lost = lostOf(task, first, conclusion, looked, isBrief, names)
         if (lost.isEmpty()) return first
 
         val second = try {
@@ -182,14 +182,14 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         }
 
         val isBetter = !AnswerPrompt.isNotFoundReply(second) &&
-            lostOf(asked, second, conclusion, looked, isBrief, names).size < lost.size
+            lostOf(task, second, conclusion, looked, isBrief, names).size < lost.size
 
         if (!isBetter) onText(first)
         return if (isBetter) second else first
     }
 
     private suspend fun lostOf(
-        asked: String,
+        task: TurnTask,
         answer: String,
         conclusion: String,
         looked: List<Found>,
@@ -198,12 +198,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     ): List<String> {
         if (isBrief) return AnswerFacts.notesLost(conclusion, looked, answer)
 
-        val capitals = AnswerFacts.capitalsLost(conclusion, looked, answer, asked)
+        val capitals = AnswerFacts.capitalsLost(conclusion, looked, answer, task.newest.words)
         val figures = AnswerFacts.lost(conclusion, looked, answer)
         if (capitals.isEmpty()) return figures
 
         // A name the conclusion sets aside is not lost: "Atomic Habits is ticked", of the books still to read.
-        val written = names.getOrPut(conclusion) { answerNames.of(asked, conclusion)?.gives.orEmpty() }
+        val written = names.getOrPut(conclusion) { answerNames.of(task.text, conclusion)?.gives.orEmpty() }
         return figures + capitals.filter { word -> written.any { AnswerFacts.isNameIn(word, it) } }
     }
 
