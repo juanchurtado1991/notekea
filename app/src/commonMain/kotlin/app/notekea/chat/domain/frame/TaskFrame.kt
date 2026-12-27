@@ -155,8 +155,8 @@ data class TaskFrame(
 
     /**
      * The same [task], asked on [today], of a line of [note] that is changed, read by the notes [shown], and by what
-     * the model said of its words for that note, [resaid], too. What the frame settled of the note stays, with the lines
-     * it took as chosen; of another note, those the person chose.
+     * the model said of its words for that note, [resaid], too. What the frame settled of the note stays, with the
+     * lines it took as chosen; of another note, those the person chose.
      */
     internal fun on(
         note: FrameCandidates.Candidate,
