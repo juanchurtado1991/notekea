@@ -38,7 +38,7 @@ found	Litter/Puppy Weights.md
 found	Litter/Litter Juniper 2026.md
 found	Dogs/Juniper.md
 found	Home.md
-reply	4f0b5b48f9f5fa61d48ffacb	{\n  "count": "one",\n  "words": "juniper's litter",\n  "which": "",\n  "thing": "item"\n}
+reply	7a06e64d49d4a27c3c13ba87	{\n  "count": "one",\n  "words": "juniper's litter",\n  "which": "",\n  "thing": "item",\n  "named": "juniper's litter"\n}
 decision	ONE by NAMES: Litter/Litter Juniper 2026.md
 end
 task	how much in puppy deposits am I actually holding right now?
@@ -47,8 +47,8 @@ today	2026-11-11
 found	Litter/Puppy Buyers.md
 found	Litter/Puppy Contract.md
 found	Litter/Litter Juniper 2026.md
+reply	28aa025de0a963eff324de1d	{\n  "count": "one",\n  "words": "puppy deposits",\n  "which": "",\n  "thing": "item",\n  "named": "puppy deposits"\n}
 reply	bb3372ac7291a22dc3bdebc7	{"pick": "N2"}
-reply	bfa0d1c01b3e103fd9eb85f8	{\n  "count": "one",\n  "words": "puppy deposits",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Litter/Puppy Buyers.md ; Litter/Puppy Contract.md ; Litter/Puppy Weights.md
 end
 task	how much does Priya still owe me at pickup for her pup?
@@ -58,8 +58,8 @@ found	Litter/Puppy Buyers.md
 found	Litter/Litter Juniper 2026.md
 found	Litter/Puppy Contract.md
 found	Business/Invoices.md
-reply	54da0f093bbeaef8b51599d6	{\n  "count": "one",\n  "words": "Priya",\n  "which": "",\n  "thing": "item"\n}
 reply	8cbc07666399bded9a6b0ba9	{\n  "pick": "N2"\n}
+reply	d1610e8be82c5eb945bcd24b	{\n  "count": "one",\n  "words": "Priya",\n  "which": "",\n  "thing": "item",\n  "named": "Priya"\n}
 decision	ONE by PICK: Litter/Puppy Buyers.md
 end
 task	how many days between the puppies' first DHPP and their rabies shot?
@@ -69,7 +69,7 @@ found	Litter/Vaccination Schedule.md
 found	Journal/2026-11-02.md
 found	Business/Expenses November 2026.md
 found	Litter/Puppy Contract.md
-reply	7229f08541eba1efbb77015f	{\n  "count": "several",\n  "words": "the puppies' first DHPP and their rabies shot",\n  "which": "",\n  "thing": "item"\n}
+reply	4aecd8e6e31c63f0e41cd8d1	{\n  "count": "several",\n  "words": "the puppies' first DHPP and their rabies shot",\n  "which": "",\n  "thing": "item",\n  "named": "the puppies' first DHPP and their rabies shot"\n}
 reply	a4c937478c80c8f646f436d9	{\n  "picks": ["N1", "N2", "N3"]\n}
 decision	SEVERAL by NONE: Litter/Vaccination Schedule.md ; Journal/2026-11-02.md ; Business/Expenses November 2026.md
 end
@@ -78,7 +78,7 @@ change	false
 today	2026-11-11
 found	Litter/Puppy Contract.md
 found	Litter/Vaccination Schedule.md
-reply	4211efcee163daef443bc152	{\n  "count": "one",\n  "words": "my puppy contract",\n  "which": "",\n  "thing": "item"\n}
+reply	995dc2850858a8a9600e0233	{\n  "count": "one",\n  "words": "puppy contract",\n  "which": "",\n  "thing": "item",\n  "named": "puppy contract"\n}
 decision	ONE by NAMES: Litter/Puppy Contract.md
 end
 task	if a buyer picks up late, what's the boarding fee per day in the contract?
@@ -86,7 +86,7 @@ change	false
 today	2026-11-11
 found	Litter/Puppy Contract.md
 found	Business/Rates.md
-reply	1c5b7ce2f67212d41fb893d6	{\n  "count": "one",\n  "words": "the contract",\n  "which": "",\n  "thing": "item"\n}
+reply	35a719eae9a9b7ab6b1c8ebc	{\n  "count": "one",\n  "words": "the contract",\n  "which": "",\n  "thing": "item",\n  "named": "the contract"\n}
 decision	ONE by NAMES: Litter/Puppy Contract.md
 end
 task	how much is still owed to me on invoices?
@@ -95,7 +95,7 @@ today	2026-11-11
 found	Business/Invoices.md
 found	Clients/Megan Ashby.md
 found	Clients/Walt Hendricks.md
-reply	aaadfacd28bdff343e81c7f6	{\n  "count": "every",\n  "words": "invoices",\n  "which": "",\n  "thing": "item"\n}
+reply	5f1e23f29a81f2276a490823	{\n  "count": "every",\n  "words": "invoices",\n  "which": "",\n  "thing": "item",\n  "named": "invoices"\n}
 decision	EVERY by NONE: 
 end
 task	what did the business really spend in october, litter included? leave out my personal stuff and the refunded pen
@@ -103,10 +103,10 @@ change	false
 today	2026-11-11
 found	Business/Expenses October 2026.md
 found	Business/Expenses November 2026.md
-found	Litter/Puppy Buyers.md
 found	Home.md
-reply	a44621f8473f8b7e719b4386	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
-reply	ba310f48c3f69b08dd6b0f85	{\n  "count": "several",\n  "words": "the business, my personal stuff, the refunded pen",\n  "which": "",\n  "thing": "item"\n}
+found	Business/Budget.md
+reply	b178d3f2a603bfbf81439bd4	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
+reply	f78d20140c87f9b14d58fbb3	{\n  "count": "several",\n  "words": "the business, my personal stuff, the refunded pen",\n  "which": "",\n  "thing": "item",\n  "named": "the business, my personal stuff, the refunded pen"\n}
 decision	SEVERAL by NONE: Business/Expenses November 2026.md ; Business/Expenses October 2026.md
 end
 task	did the litter cost me more in october or november so far? don't count the refunded pen
@@ -116,7 +116,7 @@ found	Business/Expenses October 2026.md
 found	Business/Expenses November 2026.md
 found	Home.md
 found	Litter/Puppy Buyers.md
-reply	ac07bb91cb20339aeabfa3aa	{\n  "count": "several",\n  "words": "the litter",\n  "which": "not the refunded pen",\n  "thing": "item"\n}
+reply	1a370a221412f62e76181207	{\n  "count": "several",\n  "words": "the litter",\n  "which": "not the refunded pen",\n  "thing": "item",\n  "named": "the litter"\n}
 reply	df00610c8d1b2df61a6d5413	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Business/Expenses November 2026.md ; Business/Expenses October 2026.md
 end
@@ -126,7 +126,7 @@ today	2026-11-11
 found	Clients/Megan Ashby.md
 found	Home.md
 found	Litter/Puppy Buyers.md
-reply	670df16ba27983683f8b68ef	{\n  "count": "one",\n  "words": "Megan Ashby's puppy",\n  "which": "",\n  "thing": "item"\n}
+reply	84cc236c609e9ad75064e007	{\n  "count": "one",\n  "words": "Megan Ashby's puppy",\n  "which": "",\n  "thing": "item",\n  "named": "Megan Ashby's puppy"\n}
 decision	ONE by NAMES: Clients/Megan Ashby.md
 end
 task	who's doing the temperament test and what time?
@@ -137,7 +137,7 @@ found	Litter/Litter Juniper 2026.md
 found	Litter/Vaccination Schedule.md
 found	Personal/Vet Appointments.md
 found	Classes/Schedule.md
-reply	599fc635035a1e7665eeeca6	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
+reply	186a7ce05c91497f15830a21	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item",\n  "named": ""\n}
 decision	NONE by NONE: 
 end
 task	how old are the puppies today in days?
@@ -149,7 +149,7 @@ found	Litter/Puppy Weights.md
 found	Litter/Litter Juniper 2026.md
 found	Litter/Puppy Contract.md
 reply	2afa08fe303c5a16c45fa9c6	{\n  "pick": "N4"\n}
-reply	4218d5c43b9b9cfa4011d4c5	{\n  "count": "one",\n  "words": "the puppies",\n  "which": "",\n  "thing": "item"\n}
+reply	f69240937ae6196ef8df50c5	{\n  "count": "one",\n  "words": "the puppies",\n  "which": "",\n  "thing": "item",\n  "named": "the puppies"\n}
 decision	ONE by PICK: Litter/Litter Juniper 2026.md
 end
 task	what med is Ranger on for vet visits?
@@ -157,7 +157,7 @@ change	false
 today	2026-11-11
 found	Clients/Megan Pruitt.md
 found	Dogs/Pepper.md
-reply	7580d177fc97ec10dc04b124	{\n  "count": "one",\n  "words": "Ranger",\n  "which": "",\n  "thing": "item"\n}
+reply	ad914a67870469ecf22bdce4	{\n  "count": "one",\n  "words": "Ranger",\n  "which": "",\n  "thing": "item",\n  "named": "Ranger"\n}
 reply	c5101b537bdafe56a964d54d	{"pick": "N1"}
 decision	ONE by PICK: Clients/Megan Pruitt.md
 end
@@ -169,7 +169,7 @@ found	Classes/Puppy Basics Fall 2026.md
 found	Clients/Carla Benning.md
 found	Litter/Puppy Contract.md
 found	Classes/Schedule.md
-reply	5e8405047cc55bf1655fa2c5	{\n  "count": "none",\n  "words": "puppy basics",\n  "which": "",\n  "thing": "item"\n}
+reply	00ba482a10a5a6e78b408533	{\n  "count": "none",\n  "words": "puppy basics",\n  "which": "",\n  "thing": "item",\n  "named": "puppy basics"\n}
 decision	NONE by NONE: 
 end
 task	how much has the fall puppy basics class actually brought in? paid only
@@ -179,7 +179,7 @@ found	Classes/Puppy Basics Fall 2026.md
 found	Business/Rates.md
 found	Journal/2026-11-10.md
 found	Classes/Schedule.md
-reply	4cb83c08dac557055407fa3f	{\n  "count": "one",\n  "words": "the fall puppy basics class",\n  "which": "",\n  "thing": "item"\n}
+reply	d2a1932f36e75ca23e2b2e48	{\n  "count": "one",\n  "words": "the fall puppy basics class",\n  "which": "",\n  "thing": "item",\n  "named": "the fall puppy basics class"\n}
 decision	ONE by NAMES: Classes/Puppy Basics Fall 2026.md
 end
 task	what am I charging per dog for the reactive dog class in january?
@@ -189,7 +189,7 @@ found	Classes/Schedule.md
 found	Clients/Megan Pruitt.md
 found	Home.md
 found	Classes/Reactive Dog Winter 2027.md
-reply	e60742c318faf11f71f04e62	{\n  "count": "one",\n  "words": "the reactive dog class",\n  "which": "in january",\n  "thing": "item"\n}
+reply	404c57a3a458daada43ca433	{\n  "count": "one",\n  "words": "the reactive dog class",\n  "which": "in january",\n  "thing": "item",\n  "named": "the reactive dog class"\n}
 decision	ONE by NAMES: Classes/Reactive Dog Winter 2027.md
 end
 task	how much does Ranger weigh?
@@ -197,8 +197,8 @@ change	false
 today	2026-11-11
 found	Clients/Megan Pruitt.md
 found	Clients/Megan Ashby.md
-reply	25ea6c3e6cd4fa7d74c7e08b	{\n  "count": "one",\n  "words": "Ranger",\n  "which": "",\n  "thing": "item"\n}
-reply	7c2ee935c9f71841cf8f4d79	{\n  "pick": "N1"\n}
+reply	10833c9b394b7fb63533ab40	{\n  "count": "one",\n  "words": "Ranger",\n  "which": "",\n  "thing": "item",\n  "named": "Ranger"\n}
+reply	f7feefea18e5cf13fbbb1bd1	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Clients/Megan Pruitt.md
 end
 task	how much did juniper's progesterone testing cost me?
@@ -208,7 +208,7 @@ found	Dogs/Bramble.md
 found	Dogs/Juniper.md
 found	Business/Rates.md
 found	Litter/Puppy Contract.md
-reply	07807f90b05860ed6d56b523	{\n  "count": "one",\n  "words": "juniper's progesterone testing",\n  "which": "",\n  "thing": "item"\n}
+reply	d75e8a490daff5476c400215	{\n  "count": "one",\n  "words": "juniper's progesterone testing",\n  "which": "",\n  "thing": "item",\n  "named": "juniper's progesterone testing"\n}
 decision	ONE by NAMES: Dogs/Juniper.md
 end
 task	add a 40 lb bag of puppy kibble to my shopping list
@@ -218,7 +218,7 @@ found	Personal/Shopping List.md
 found	Business/Expenses October 2026.md
 found	Business/Expenses November 2026.md
 found	Home.md
-reply	01e774a94a79ed39e07aadd7	{\n  "count": "one",\n  "words": "my shopping list",\n  "which": "",\n  "thing": "new"\n}
+reply	e2bc0f657e41b1cf868ad7f2	{\n  "count": "one",\n  "words": "my shopping list",\n  "which": "",\n  "thing": "new",\n  "named": "my shopping list"\n}
 decision	ONE by NAMES: Personal/Shopping List.md
 end
 task	set the litter note's status to going home
@@ -228,7 +228,7 @@ found	Litter/Litter Juniper 2026.md
 found	Litter/Puppy Contract.md
 found	Home.md
 found	Litter/Puppy Buyers.md
-reply	aee3d07d60e2b7737c7d5e79	{\n  "count": "one",\n  "words": "the litter note",\n  "which": "",\n  "thing": "item"\n}
+reply	5e1d0ed5a2cdb71d165e7410	{\n  "count": "one",\n  "words": "the litter note",\n  "which": "",\n  "thing": "item",\n  "named": "the litter"\n}
 decision	ONE by NAMES: Litter/Litter Juniper 2026.md { | Red | Male | Black tri | 410 | $2,400 | Reserved — Tom Delgado | | | Blue | Male | Blue merle | 385 | $2,800 | Available | | | Green | Female | Red tri | 352 | $2,400 | Reserved — Megan Ashby | | | Yellow | Female | Black and white | 398 | — | Keeper (staying with me) | | | Purple | Male | Red merle | 421 | $2,800 | Reserved — Priya Nair | | | Orange | Female | Blue merle | 350 | $2,800 | Available | | | White | Female | Black tri | 407 | $2,400 | Reserved — Carla Benning | | - Buyers, deposits and pickup times: [[Puppy Buyers]] | - Shots and deworming: [[Vaccination Schedule]] | - Weekly weights: [[Puppy Weights]] | - Socialization plan: [[Litter/Schedule]] | - [x] Register the litter with the club | - [x] Puppy photos at 6 weeks | - [ ] Temperament test (date in the socialization schedule) | - [ ] Print puppy packets (contract, vet record, food sample, feeding chart) | - [ ] Order 7 microchip registrations }
 end
 task	tag Walt's note board-and-train
@@ -236,8 +236,8 @@ change	true
 today	2026-11-11
 found	Clients/Walt Hendricks.md
 found	Business/Invoices.md
-reply	613727ac2ec1daf2a84ba028	{\n  "count": "one",\n  "words": "Walt's note",\n  "which": "board-and-train",\n  "thing": "note"\n}
 reply	a578d8f7db302c164e3b41bf	{\n  "pick": "N2"\n}
+reply	ddea21f2804c49f6bebf1eb8	{\n  "count": "one",\n  "words": "Walt's note",\n  "which": "",\n  "thing": "note",\n  "named": "Walt"\n}
 decision	ONE by PICK: Business/Invoices.md
 end
 task	add to Lucy's note that Pip nailed her tunnel intro today
@@ -247,7 +247,7 @@ found	Clients/Lucy Fernsby.md
 found	Journal/2026-11-02.md
 found	Clients/Megan Ashby.md
 reply	030697dfe91c9d952482bc9c	{\n  "pick": "N1"\n}
-reply	18fbf3e4289f8c6cdc961666	{\n  "count": "one",\n  "words": "Lucy's note",\n  "which": "",\n  "thing": "new"\n}
+reply	660a99adb71279b1177b6081	{\n  "count": "one",\n  "words": "Lucy's note",\n  "which": "",\n  "thing": "new",\n  "named": "Lucy"\n}
 decision	ONE by PICK: Clients/Lucy Fernsby.md
 end
 task	make me a Pickup Day note: each buyer, their puppy's collar, pickup time and the balance they owe at pickup
@@ -257,7 +257,7 @@ found	Litter/Puppy Contract.md
 found	Litter/Puppy Buyers.md
 found	Clients/Tom Delgado.md
 reply	3d79c35b409e33eeec4a4c76	{\n  "pick": "N2"\n}
-reply	3dec3277da7ec522251feb8d	{\n  "count": "one",\n  "words": "Pickup Day note",\n  "which": "",\n  "thing": "new"\n}
+reply	c91da5f1199ab518aa7dbd01	{\n  "count": "one",\n  "words": "Pickup Day",\n  "which": "",\n  "thing": "note",\n  "named": "Pickup Day"\n}
 decision	ONE by PICK: Litter/Puppy Buyers.md
 end
 task	puppy basics fall 2026 is over, put it in an Archive folder
@@ -266,7 +266,7 @@ today	2026-11-11
 found	Home.md
 found	Classes/Puppy Basics Fall 2026.md
 found	Classes/Schedule.md
-reply	bb374895bea01f8612fbf5c3	{\n  "count": "one",\n  "words": "puppy basics fall 2026",\n  "which": "",\n  "thing": "note"\n}
+reply	66ab709495e9a1f60e90f138	{\n  "count": "one",\n  "words": "puppy basics fall 2026",\n  "which": "",\n  "thing": "note",\n  "named": "puppy basics fall 2026"\n}
 decision	ONE by NAMES: Classes/Puppy Basics Fall 2026.md
 end
 task	Carla got married, rename her note to Carla Benning-Ortiz
@@ -276,7 +276,7 @@ found	Clients/Carla Benning.md
 found	Home.md
 found	Litter/Litter Juniper 2026.md
 found	Litter/Puppy Buyers.md
-reply	5d48b4df428601421ab8d5c2	{\n  "count": "one",\n  "words": "her note",\n  "which": "Carla",\n  "thing": "note"\n}
+reply	19fa461986ab2818c6ee4500	{\n  "count": "one",\n  "words": "her note",\n  "which": "",\n  "thing": "note",\n  "named": "Carla"\n}
 reply	e5b6409c81f0f36f47a2a41d	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Clients/Carla Benning.md
 end
@@ -287,8 +287,8 @@ found	Litter/Puppy Buyers.md
 found	Litter/Puppy Contract.md
 found	Personal/Vet Appointments.md
 found	Litter/Litter Juniper 2026.md
-reply	5ed6ae0b75fab5a803478a82	{\n  "pick": "N2"\n}
-reply	994b15b35c5ce3709a40d789	{\n  "count": "one",\n  "words": "Priya's pickup time",\n  "which": "",\n  "thing": "item"\n}
+reply	b74ffceae245ed1e062f30e8	{\n  "pick": "N2"\n}
+reply	eb7a141b335d6bc651eeac5b	{\n  "count": "one",\n  "words": "Priya's pickup time",\n  "which": "",\n  "thing": "item",\n  "named": "Priya's pickup time"\n}
 decision	ONE by PICK: Litter/Puppy Buyers.md { - Tom Delgado — time to be confirmed, flying in from Boise, depends on his flight | - Priya Nair — 11:30 }
 end
 task	tag every client with an unpaid invoice #unpaid
@@ -297,7 +297,7 @@ today	2026-11-11
 found	Business/Invoices.md
 found	Home.md
 found	Clients/Walt Hendricks.md
-reply	60947bdf5e4e93c1cbe98847	{\n  "count": "every",\n  "words": "client with an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
+reply	446e8e915236c77b342f435f	{\n  "count": "every",\n  "words": "client with an unpaid invoice",\n  "which": "",\n  "thing": "note",\n  "named": "client"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to each puppy buyer's note: send the vaccination record
@@ -305,8 +305,8 @@ change	true
 today	2026-11-11
 found	Litter/Puppy Contract.md
 found	Litter/Litter Juniper 2026.md
-found	Clients/Megan Ashby.md
-reply	56b3138aa5e4426d544c69b1	{\n  "count": "every",\n  "words": "each puppy buyer's note",\n  "which": "",\n  "thing": "new"\n}
+found	Litter/Vaccination Schedule.md
+reply	331ee6d469798f6184ade461	{\n  "count": "every",\n  "words": "each puppy buyer's note",\n  "which": "",\n  "thing": "new",\n  "named": "puppy buyer's"\n}
 decision	EVERY by NONE: 
 end
 task	check off the vacuum noise thing on the puppy socialization schedule
@@ -316,8 +316,8 @@ found	Litter/Schedule.md
 found	Classes/Schedule.md
 found	Dogs/Pepper.md
 found	Home.md
-reply	42f89d2508856fb40671eedc	{\n  "count": "one",\n  "words": "the vacuum noise thing",\n  "which": "on the puppy socialization schedule",\n  "thing": "item"\n}
 reply	56c366d38ae7a522f9cfeaac	{\n  "pick": "N6"\n}
+reply	c6906633656715367f82d397	{\n  "count": "one",\n  "words": "the vacuum noise thing",\n  "which": "",\n  "thing": "item",\n  "named": "the puppy socialization schedule"\n}
 decision	ONE by NONE: Classes/Schedule.md ; Litter/Schedule.md
 end
 task	add to Megan's note that she's moving in december
@@ -325,7 +325,7 @@ change	true
 today	2026-11-11
 found	Clients/Megan Pruitt.md
 found	Clients/Megan Ashby.md
-reply	3c702dae3963a6ece7fe1431	{\n  "count": "one",\n  "words": "Megan's note",\n  "which": "",\n  "thing": "new"\n}
+reply	a232b1c885e3ef6a5783ba44	{\n  "count": "one",\n  "words": "Megan's note",\n  "which": "",\n  "thing": "new",\n  "named": "Megan"\n}
 decision	ONE by NONE: Clients/Megan Ashby.md ; Clients/Megan Pruitt.md
 end
 task	move Megan's next session to 16:00
@@ -335,7 +335,7 @@ found	Clients/Megan Ashby.md
 found	Litter/Puppy Buyers.md
 found	Clients/Megan Pruitt.md
 found	Classes/Schedule.md
-reply	8927e6909bd260a3136fa7fc	{\n  "count": "one",\n  "words": "Megan's next session",\n  "which": "",\n  "thing": "item"\n}
+reply	37d0e643831a54f4afea54ec	{\n  "count": "one",\n  "words": "Megan's next session",\n  "which": "",\n  "thing": "item",\n  "named": "Megan's next session"\n}
 decision	ONE by NONE: Clients/Megan Ashby.md ; Clients/Megan Pruitt.md
 end
 task	push the vet appointment back a week
@@ -345,8 +345,9 @@ found	Personal/Vet Appointments.md
 found	Litter/Vaccination Schedule.md
 found	Litter/Schedule.md
 found	Dogs/Pepper.md
-reply	9b64a259baddfdd58da7805c	{\n  "count": "one",\n  "words": "the vet appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Personal/Vet Appointments.md { - **2026-11-14 09:00** — [[Juniper]] — Post-whelp check (Dr. Halvorsen) | - **2026-11-19 14:30** — [[Pepper]] — Dental cleaning; no food after 20:00 the night before, drop off | - **2026-12-02 11:15** — [[Juniper]] — Rabies booster }
+reply	0e4ccb6d8875f8f364b2df4a	{\n  "pick": "N2"\n}
+reply	810b5919e7e11ca41ec46c9d	{\n  "count": "one",\n  "words": "the vet appointment",\n  "which": "",\n  "thing": "item",\n  "named": "the vet appointment"\n}
+decision	ONE by PICK: Litter/Vaccination Schedule.md { - [x] 2026-10-11 — Deworming (pyrantel), 3 weeks | - [x] 2026-10-25 — Deworming (pyrantel), 5 weeks | - [x] 2026-11-01 — **DHPP #1** at 6 weeks, all 7 puppies | - [x] 2026-11-08 — Deworming (fenbendazole, 3 days) | - [ ] 2026-11-20 — Microchips + full vet health exam (Dr. Halvorsen), 10:00 | - [ ] 2026-11-22 — Go home | | DHPP #2 | 10–12 weeks | 2026-12-06 | | | DHPP #3 | 14–16 weeks | 2027-01-03 | | | Rabies | 16 weeks | 2027-01-10 | | | Leptospirosis (optional) | 12 weeks + booster | ask your vet | }
 end
 task	move Juniper's vet appointment to the afternoon, 15:00
 change	true
@@ -356,8 +357,8 @@ found	Clients/Megan Ashby.md
 found	Litter/Vaccination Schedule.md
 found	Dogs/Juniper.md
 found	Classes/Schedule.md
-reply	e354feef9bde1f928835187b	{\n  "count": "one",\n  "words": "Juniper's vet appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Dogs/Juniper.md { - Upcoming vet visits are in [[Vet Appointments]]. }
+reply	b552239c6ee7a12e90bdd125	{\n  "count": "one",\n  "words": "Juniper's vet appointment",\n  "which": "",\n  "thing": "item",\n  "named": "Juniper's vet appointment"\n}
+decision	ONE by NAMES: Dogs/Juniper.md { | Hips (OFA) | Good | 2024-05-12 | | | Elbows (OFA) | Normal | 2024-05-12 | | | Eyes (CAER) | Clear | 2026-03-02 | | | MDR1 | Normal/Normal | 2023-01-18 | | | CEA / CL / TNS | Clear (DNA) | 2023-01-18 | | - 2024 — first litter (with Kestrel), 5 puppies, all placed. | - 2026 — second litter with [[Bramble]]. Progesterone timing done in July at Willamette Valley Animal | - Plan: retire from breeding after this litter. Spay sometime in 2027. | - Eats 3 cups a day while nursing (normally 2). | - Upcoming vet visits are in [[Vet Appointments]]. }
 end
 task	bump insurance in my budget to $150
 change	true
@@ -366,7 +367,8 @@ found	Business/Budget.md
 found	Personal/Budget.md
 found	Business/Expenses November 2026.md
 found	Business/Expenses October 2026.md
-reply	18f9cc6de2769c94624f9f22	{\n  "count": "one",\n  "words": "insurance",\n  "which": "in my budget",\n  "thing": "item"\n}
+reply	15427bb7eeca58aeaeffe6ea	{\n  "count": "one",\n  "words": "insurance",\n  "which": "",\n  "thing": "item",\n  "named": "my budget"\n}
+reply	7e7eb8f96ec9bc979940d6cd	{\n  "pick": "N2"\n}
 decision	ONE by NONE: Business/Budget.md ; Personal/Budget.md
 end
 task	add buy dry-erase markers to my schedule note
@@ -377,7 +379,7 @@ found	Litter/Schedule.md
 found	Classes/Schedule.md
 found	Litter/Vaccination Schedule.md
 found	Personal/Vet Appointments.md
-reply	cd7562f3c2c29254343c0070	{\n  "count": "one",\n  "words": "my schedule note",\n  "which": "",\n  "thing": "new"\n}
+reply	59988aeb89f10d3d8baf92b5	{\n  "count": "one",\n  "words": "my schedule",\n  "which": "",\n  "thing": "new",\n  "named": "schedule"\n}
 decision	ONE by NONE: Classes/Schedule.md ; Litter/Schedule.md ; Litter/Vaccination Schedule.md
 end
 task	mark Walt's invoice as paid
@@ -386,8 +388,8 @@ today	2026-11-11
 found	Business/Invoices.md
 found	Clients/Walt Hendricks.md
 found	Clients/Megan Pruitt.md
+reply	4422bf1388b2493cdc3d77bd	{\n  "count": "one",\n  "words": "Walt's invoice",\n  "which": "",\n  "thing": "item",\n  "named": "Walt's invoice"\n}
 reply	9f54f15a27c1ff247a7d6f20	{\n  "pick": "N2"\n}
-reply	dcdb3e0e4be16fdc80fe1251	{\n  "count": "one",\n  "words": "Walt's invoice",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Business/Invoices.md { | INV-2026-042 | 2026-10-24 | Walt Hendricks | Board-and-train, Duke | $1,400 | Unpaid | | | INV-2026-047 | 2026-11-06 | Walt Hendricks | Follow-up private session | $95 | Unpaid | }
 end
 task	drop the blue merle puppy's price to $2600
@@ -397,7 +399,7 @@ found	Litter/Litter Juniper 2026.md
 found	Business/Rates.md
 found	Classes/Puppy Basics Fall 2026.md
 found	Litter/Puppy Contract.md
-reply	54c6723726b00d7feab72f11	{\n  "count": "one",\n  "words": "the blue merle puppy's price",\n  "which": "",\n  "thing": "item"\n}
+reply	780ab279d46c4a590efc0d00	{\n  "count": "one",\n  "words": "the blue merle puppy's price",\n  "which": "",\n  "thing": "item",\n  "named": "the blue merle puppy's price"\n}
 reply	e059f1de27a46059851f1b58	{\n  "pick": "N3"\n}
 decision	ONE by NONE: Litter/Puppy Buyers.md ; Litter/Puppy Contract.md ; Litter/Puppy Weights.md
 end
@@ -408,7 +410,7 @@ found	Home.md
 found	Dogs/Juniper.md
 found	Personal/Budget.md
 found	Classes/Schedule.md
-reply	7c09c122f095d4e41f900e0e	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "note"\n}
+reply	369c495c3bbcd6ad00788430	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "note",\n  "named": "the budget"\n}
 decision	ONE by NONE: Business/Budget.md ; Personal/Budget.md
 end
 task	when's Megan Pruitt's next session?
@@ -418,7 +420,7 @@ found	Business/Invoices.md
 found	Clients/Megan Pruitt.md
 found	Litter/Puppy Buyers.md
 found	Clients/Megan Ashby.md
-reply	d64aec15dd031256d4a2f065	{\n  "count": "one",\n  "words": "Megan Pruitt",\n  "which": "",\n  "thing": "item"\n}
+reply	936a279342aa9fe3b8bf4c97	{\n  "count": "one",\n  "words": "Megan Pruitt",\n  "which": "",\n  "thing": "item",\n  "named": "Megan Pruitt"\n}
 decision	ONE by NAMES: Clients/Megan Pruitt.md
 end
 task	did both Megans pay their last invoice?
@@ -429,7 +431,7 @@ found	Clients/Megan Pruitt.md
 found	Clients/Megan Ashby.md
 found	Journal/2026-11-06.md
 reply	46ded9462f25fdb7db6c148c	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
-reply	7a8b9e400157e7a7662545ae	{\n  "count": "several",\n  "words": "both Megans",\n  "which": "",\n  "thing": "item"\n}
+reply	638c730d8eeaa87c0ea0ae59	{\n  "count": "several",\n  "words": "both Megans",\n  "which": "",\n  "thing": "item",\n  "named": "Megans"\n}
 decision	SEVERAL by NONE: Clients/Megan Pruitt.md ; Business/Invoices.md
 end
 task	move Pepper's vet appointment to 2026-11-21, same time
@@ -440,8 +442,8 @@ found	Litter/Schedule.md
 found	Litter/Vaccination Schedule.md
 found	Litter/Puppy Contract.md
 found	Dogs/Juniper.md
-reply	0943b4f7717659edb8f12df2	{\n  "count": "one",\n  "words": "Pepper's vet appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	2d0ad0f419164dda12815281	{\n  "pick": "N10"\n}
+reply	90159a8e7191eb02e3671f79	{\n  "count": "one",\n  "words": "Pepper's vet appointment",\n  "which": "",\n  "thing": "item",\n  "named": "Pepper's vet appointment"\n}
 decision	ONE by PICK: Personal/Vet Appointments.md { - **2026-11-19 14:30** — [[Pepper]] — Dental cleaning; no food after 20:00 the night before, drop off }
 end
 task	in my business budget raise advertising to $175
@@ -450,7 +452,7 @@ today	2026-11-11
 found	Business/Budget.md
 found	Personal/Budget.md
 found	Business/Invoices.md
-reply	3e06ee06b515a446f145839f	{\n  "count": "one",\n  "words": "business budget",\n  "which": "",\n  "thing": "item"\n}
+reply	52e21f605e0628b93c5a730a	{\n  "count": "one",\n  "words": "business budget",\n  "which": "",\n  "thing": "item",\n  "named": "business budget"\n}
 decision	ONE by NAMES: Business/Budget.md { | Advertising | $150 | | | Insurance (liability) | $85 | | | Training supplies | $120 | | | Hall rent | $160 | | | Continuing education | $60 | | | Vehicle and gas | $200 | }
 end
 task	mark both of Walt's invoices as paid
@@ -459,7 +461,7 @@ today	2026-11-11
 found	Clients/Walt Hendricks.md
 found	Business/Invoices.md
 found	Clients/Lucy Fernsby.md
-reply	7b5c47a1ba8124cdb79eb7a2	{\n  "count": "several",\n  "words": "Walt's invoices",\n  "which": "",\n  "thing": "item"\n}
+reply	315858964bb5c10c4d56ed67	{\n  "count": "several",\n  "words": "Walt's invoices",\n  "which": "",\n  "thing": "item",\n  "named": "Walt's invoices"\n}
 reply	8cac7386edcc17c8cb71460e	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Clients/Walt Hendricks.md ; Business/Invoices.md
 end

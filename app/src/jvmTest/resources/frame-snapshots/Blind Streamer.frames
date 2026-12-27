@@ -41,7 +41,7 @@ found	Stream/Registro de streams octubre.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Personas/Santi Morales.md
 found	Stream/Horario.md
-reply	5b9dcbf04de73d1b92a8cf35	{\n  "count": "every",\n  "words": "octubre",\n  "which": "",\n  "thing": "item"\n}
+reply	42347c65be64f71fc64f1911	{\n  "count": "every",\n  "words": "octubre",\n  "which": "",\n  "thing": "item",\n  "named": "octubre"\n}
 decision	EVERY by NONE: 
 end
 task	cuál fue el promedio de viewers pico en los streams de noviembre?
@@ -51,7 +51,7 @@ found	Stream/Registro de streams noviembre.md
 found	Diario/2026-11-03.md
 found	Stream/Registro de streams octubre.md
 found	Finanzas/Patrocinio Teclados Orbe.md
-reply	a823d4b3757edf3e770bf1e0	{\n  "count": "every",\n  "words": "streams de noviembre",\n  "which": "",\n  "thing": "item"\n}
+reply	441c06bba3cd5b57790eb1d4	{\n  "count": "every",\n  "words": "streams de noviembre",\n  "which": "",\n  "thing": "item",\n  "named": "streams de noviembre"\n}
 decision	EVERY by NONE: 
 end
 task	cuánto gané en subs en el tercer trimestre?
@@ -61,8 +61,8 @@ found	Finanzas/Ingresos 2026.md
 found	Finanzas/Presupuesto.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Finanzas/Donaciones noviembre.md
-reply	a886f7222015eeda086899c4	{\n  "pick": "N1"\n}
-reply	f1c0db1b6f6af520148d3b18	{\n  "count": "one",\n  "words": "subs",\n  "which": "en el tercer trimestre",\n  "thing": "item"\n}
+reply	b75345cf1874a91ae8db4a87	{\n  "count": "one",\n  "words": "subs",\n  "which": "",\n  "thing": "item",\n  "named": "subs"\n}
+reply	e63094d67b5b1e3aef37469e	{"pick": "N1"}
 decision	ONE by PICK: Finanzas/Ingresos 2026.md
 end
 task	which month before November had the most donations?
@@ -71,7 +71,7 @@ today	2026-11-11
 found	Finanzas/Ingresos 2026.md
 found	Finanzas/Donaciones noviembre.md
 found	Colaboraciones/Maratón benéfica.md
-reply	9222616ba6c88b5af67bf144	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	6305385463af5e0eca7a085c	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item",\n  "named": ""\n}
 decision	NONE by NONE: 
 end
 task	cuánto llevo de donaciones este mes?
@@ -81,7 +81,7 @@ found	Finanzas/Ingresos 2026.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Finanzas/Donaciones noviembre.md
 found	Colaboraciones/Maratón benéfica.md
-reply	bf891afe45796d428b72ece8	{\n  "count": "every",\n  "words": "donaciones este mes",\n  "which": "",\n  "thing": "item"\n}
+reply	cb67a86ab4b8b4b2e7dd0ba5	{\n  "count": "every",\n  "words": "donaciones",\n  "which": "",\n  "thing": "item",\n  "named": "donaciones"\n}
 decision	EVERY by NONE: 
 end
 task	hasta cuándo tiene garantía el micrófono?
@@ -91,15 +91,15 @@ found	Equipo/Garantías.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Equipo/Inventario.md
 found	Diario/2026-11-10.md
-reply	2790e30e09808d98ff91fb5f	{\n  "pick": "N1"\n}
-reply	d79ec22e472108937b58a3ce	{\n  "count": "one",\n  "words": "el micrófono",\n  "which": "",\n  "thing": "item"\n}
+reply	7ebcb314e4957813a9f13e45	{\n  "pick": "N1"\n}
+reply	deaa894917bf8d98c9e80c7f	{\n  "count": "one",\n  "words": "el micrófono",\n  "which": "",\n  "thing": "item",\n  "named": "el micrófono"\n}
 decision	ONE by PICK: Equipo/Garantías.md
 end
 task	con cuánto aviso puedo terminar el contrato con Kinetiq?
 change	false
 today	2026-11-11
 found	Finanzas/Acuerdo Kinetiq.md
-reply	0ea7cc2bea4ebdcb8fc15da5	{\n  "count": "one",\n  "words": "el contrato con Kinetiq",\n  "which": "",\n  "thing": "item"\n}
+reply	22be1bd69612f912bcb6290f	{\n  "count": "one",\n  "words": "el contrato con Kinetiq",\n  "which": "",\n  "thing": "item",\n  "named": "el contrato con Kinetiq"\n}
 reply	6f74477aec1a30cce7fc4235	{"pick": "N1"}
 decision	ONE by PICK: Finanzas/Acuerdo Kinetiq.md
 end
@@ -110,15 +110,15 @@ found	Finanzas/Acuerdo Kinetiq.md
 found	Colaboraciones/Maratón benéfica.md
 found	Home.md
 found	Stream/Metas 2026.md
-reply	7257cd1b87318f7e188b502b	{\n  "count": "one",\n  "words": "the Kinetiq year-end bonus",\n  "which": "",\n  "thing": "item"\n}
 reply	c56c7e8de25fb2a5cb49c4c6	{\n  "pick": "not said"\n}
+reply	da09d9a4397b9f45f985765a	{\n  "count": "one",\n  "words": "the Kinetiq year-end bonus",\n  "which": "",\n  "thing": "item",\n  "named": "the Kinetiq year-end bonus"\n}
 decision	ONE by PICK: 
 end
 task	a qué fundación va la plata del maratón?
 change	false
 today	2026-11-11
 found	Colaboraciones/Maratón benéfica.md
-reply	0ecc9ea5325b79b218df257c	{\n  "count": "one",\n  "words": "la plata del maratón",\n  "which": "",\n  "thing": "item"\n}
+reply	e2a315d7791936d6f17c2494	{\n  "count": "one",\n  "words": "la plata del maratón",\n  "which": "",\n  "thing": "item",\n  "named": "la plata del maratón"\n}
 decision	ONE by NAMES: Colaboraciones/Maratón benéfica.md
 end
 task	puedo pasar el maratón también por YouTube al mismo tiempo?
@@ -127,7 +127,7 @@ today	2026-11-11
 found	Colaboraciones/Maratón benéfica.md
 found	Stream/Metas 2026.md
 found	Finanzas/Acuerdo Kinetiq.md
-reply	049db9c9550af22041fd05a7	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+reply	5f3865eb5e6f2dc4546bbe9e	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new",\n  "named": ""\n}
 decision	NONE by NONE: 
 end
 task	cuántos días faltan para que termine la vigencia del acuerdo con Kinetiq?
@@ -135,7 +135,7 @@ change	false
 today	2026-11-11
 found	Finanzas/Acuerdo Kinetiq.md
 reply	33f95082cc92e2373203394b	{"pick": "N1"}
-reply	ddef9b13158d67b96feb8429	{\n  "count": "one",\n  "words": "el acuerdo con Kinetiq",\n  "which": "",\n  "thing": "item"\n}
+reply	8b613b7e5e2dad52a4958c74	{\n  "count": "one",\n  "words": "el acuerdo con Kinetiq",\n  "which": "",\n  "thing": "item",\n  "named": "el acuerdo con Kinetiq"\n}
 decision	ONE by PICK: Finanzas/Acuerdo Kinetiq.md
 end
 task	how many days has Café Altamira been sponsoring me?
@@ -146,7 +146,7 @@ found	Finanzas/Facturas patrocinadores.md
 found	Finanzas/Ingresos 2026.md
 found	Personas/Daniela Ospina.md
 reply	a716796714ef476eccf1777a	{\n  "pick": "N3"\n}
-reply	fac68260d71076dab0bb7335	{\n  "count": "one",\n  "words": "Café Altamira",\n  "which": "",\n  "thing": "item"\n}
+reply	acd13ac96457e9cdd2cd3374	{\n  "count": "one",\n  "words": "Café Altamira",\n  "which": "",\n  "thing": "item",\n  "named": "Café Altamira"\n}
 decision	ONE by PICK: Finanzas/Ingresos 2026.md
 end
 task	cuál de los dos Santis tiene más seguidores?
@@ -156,8 +156,8 @@ found	Personas/Santi Herrera.md
 found	Personas/Santi Morales.md
 found	Colaboraciones/Ideas.md
 found	Home.md
+reply	64cc5ab61e9c22e013ea9384	{\n  "count": "several",\n  "words": "los dos Santis",\n  "which": "",\n  "thing": "item",\n  "named": "los dos Santis"\n}
 reply	cca85708b24e92a61f4a2aec	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
-reply	fec4b8e3a293370bee603fb0	{\n  "count": "several",\n  "words": "los dos Santis",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Personas/Santi Herrera.md ; Personas/Santi Morales.md
 end
 task	cuánto le debo a Mateo por los clips?
@@ -168,8 +168,8 @@ found	Finanzas/Presupuesto.md
 found	Contenido/Clips para editar.md
 found	Diario/2026-11-03.md
 found	Home.md
-reply	5d78cf8af4997a58150d379d	{\n  "count": "one",\n  "words": "Mateo",\n  "which": "por los clips",\n  "thing": "item"\n}
 reply	89ecf3e17401322fa6622610	{\n  "pick": "N3"\n}
+reply	a955a0cd1b76593969e35bfe	{\n  "count": "one",\n  "words": "Mateo",\n  "which": "",\n  "thing": "item",\n  "named": "Mateo"\n}
 decision	ONE by NONE: Finanzas/Presupuesto.md ; Equipo/Presupuesto.md
 end
 task	who are my chat mods?
@@ -179,7 +179,7 @@ found	Stream/Reglas del chat.md
 found	Home.md
 found	Colaboraciones/Maratón benéfica.md
 found	Personas/Laura Pineda.md
-reply	553604269fd241274c355862	{\n  "count": "none",\n  "words": "chat mods",\n  "which": "",\n  "thing": "note"\n}
+reply	d90809e8e3d032ecfa669e29	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item",\n  "named": ""\n}
 decision	NONE by NONE: 
 end
 task	a qué hora es la reunión con Daniela?
@@ -190,8 +190,8 @@ found	Colaboraciones/Collabs pendientes.md
 found	Finanzas/Patrocinio Café Altamira.md
 found	Stream/Horario.md
 found	Colaboraciones/Maratón benéfica.md
-reply	67b32cf49d0094df74d4a9ee	{\n  "count": "one",\n  "words": "la reunión con Daniela",\n  "which": "",\n  "thing": "item"\n}
 reply	d388954f32e65177409608e4	{\n  "pick": "N2"\n}
+reply	fc9c2c97e09b99499800aa15	{\n  "count": "one",\n  "words": "la reunión",\n  "which": "con Daniela",\n  "thing": "item",\n  "named": "la reunión"\n}
 decision	ONE by PICK: Diario/2026-11-10.md
 end
 task	cuál es el teléfono de Santi Morales?
@@ -201,7 +201,7 @@ found	Personas/Santi Morales.md
 found	Stream/Registro de streams octubre.md
 found	Colaboraciones/Collabs pendientes.md
 found	Colaboraciones/Maratón benéfica.md
-reply	f8db3ea8dd56030307b45d54	{\n  "count": "one",\n  "words": "Santi Morales",\n  "which": "",\n  "thing": "item"\n}
+reply	ae7a432586dfe4be31999f73	{\n  "count": "one",\n  "words": "Santi Morales",\n  "which": "",\n  "thing": "item",\n  "named": "Santi Morales"\n}
 decision	ONE by NAMES: Personas/Santi Morales.md
 end
 task	cuánto gané en subs en noviembre?
@@ -211,7 +211,7 @@ found	Finanzas/Ingresos 2026.md
 found	Finanzas/Donaciones noviembre.md
 found	Finanzas/Patrocinio Teclados Orbe.md
 found	Finanzas/Presupuesto.md
-reply	38687077009454ab99f9a90f	{\n  "count": "every",\n  "words": "subs en noviembre",\n  "which": "",\n  "thing": "item"\n}
+reply	06b2a63341af026ddad3bef8	{\n  "count": "every",\n  "words": "subs en noviembre",\n  "which": "",\n  "thing": "item",\n  "named": "subs"\n}
 decision	EVERY by NONE: 
 end
 task	when does the warranty on my ring light end?
@@ -223,7 +223,7 @@ found	Stream/Horario.md
 found	Finanzas/Facturas patrocinadores.md
 found	Colaboraciones/Maratón benéfica.md
 reply	4471770b263363dbc2197a9a	{\n  "pick": "not said"\n}
-reply	b3cd9f7cd51273d43ba3c862	{\n  "count": "one",\n  "words": "my ring light",\n  "which": "",\n  "thing": "item"\n}
+reply	93ae6daee56449267bf3f309	{\n  "count": "one",\n  "words": "the warranty",\n  "which": "",\n  "thing": "item",\n  "named": "my ring light"\n}
 decision	ONE by PICK: 
 end
 task	agrega una tarea en Metas 2026: comprar micrófono de respaldo
@@ -233,8 +233,8 @@ found	Equipo/Inventario.md
 found	Equipo/Pedidos.md
 found	Finanzas/Donaciones noviembre.md
 found	Equipo/Garantías.md
-reply	4406e6ff75f6e1f6602437af	{\n  "count": "one",\n  "words": "Metas 2026",\n  "which": "",\n  "thing": "new"\n}
 reply	4ecec7f465fdc34e92590abe	{\n  "pick": "N1"\n}
+reply	cad0f3f662a46e419f19f00a	{\n  "count": "one",\n  "words": "Metas 2026",\n  "which": "",\n  "thing": "new",\n  "named": "Metas 2026"\n}
 decision	ONE by PICK: Stream/Metas 2026.md
 end
 task	ya me pagaron la FAC-023, márcala como pagada
@@ -244,7 +244,7 @@ found	Finanzas/Facturas patrocinadores.md
 found	Finanzas/Patrocinio Nébula Sillas.md
 found	Finanzas/Patrocinio Teclados Orbe.md
 reply	172fd680304492a1a9aaf00c	{\n  "pick": "N1"\n}
-reply	a500499b9cff5a0eaeae8eab	{\n  "count": "one",\n  "words": "la FAC-023",\n  "which": "",\n  "thing": "item"\n}
+reply	7342869adfb869592e56ff85	{\n  "count": "one",\n  "words": "la FAC-023",\n  "which": "",\n  "thing": "item",\n  "named": "la FAC-023"\n}
 decision	ONE by PICK: Finanzas/Facturas patrocinadores.md { | FAC-023 | Nébula Sillas | Reseña silla Nébula Orbit | 1.200.000 | pendiente, vence 2026-11-20 | }
 end
 task	set the status of the Nébula Sillas contract to cerrado
@@ -254,8 +254,8 @@ found	Finanzas/Patrocinio Nébula Sillas.md
 found	Finanzas/Facturas patrocinadores.md
 found	Home.md
 found	Finanzas/Ingresos 2026.md
+reply	27604f959eb11f6a15e41c88	{\n  "count": "one",\n  "words": "the Nébula Sillas contract",\n  "which": "",\n  "thing": "item",\n  "named": "the Nébula Sillas contract"\n}
 reply	41f6f81a1d3a22baa75ae68d	{\n  "pick": "N2"\n}
-reply	b03d88b74516ee4364f3ba9c	{\n  "count": "one",\n  "words": "the Nébula Sillas contract",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Finanzas/Facturas patrocinadores.md { | FAC-023 | Nébula Sillas | Reseña silla Nébula Orbit | 1.200.000 | pendiente, vence 2026-11-20 | | - Contratos: [[Patrocinio Café Altamira]], [[Patrocinio Nébula Sillas]], [[Patrocinio Teclados Orbe]]. }
 end
 task	ponle la etiqueta cobro-pendiente a cada contrato de patrocinio que tenga una factura sin pagar
@@ -264,7 +264,7 @@ today	2026-11-11
 found	Finanzas/Facturas patrocinadores.md
 found	Finanzas/Patrocinio Café Altamira.md
 found	Finanzas/Patrocinio Teclados Orbe.md
-reply	9e21b3f9ccdda2d297b85bc6	{\n  "count": "every",\n  "words": "contrato de patrocinio que tenga una factura sin pagar",\n  "which": "",\n  "thing": "note"\n}
+reply	e59ef0c5dcf45f9e92b27468	{\n  "count": "every",\n  "words": "contrato de patrocinio que tenga una factura sin pagar",\n  "which": "",\n  "thing": "note",\n  "named": "contrato de patrocinio que tenga una factura sin pagar"\n}
 decision	EVERY by NONE: 
 end
 task	agrega al registro de noviembre un stream de hoy: 2 h de Just Chatting, 41 de pico
@@ -273,7 +273,7 @@ today	2026-11-11
 found	Stream/Registro de streams noviembre.md
 found	Stream/Registro de streams octubre.md
 found	Finanzas/Patrocinio Teclados Orbe.md
-reply	7f63caeffded55c07341e2f3	{\n  "count": "one",\n  "words": "el registro de noviembre",\n  "which": "",\n  "thing": "new"\n}
+reply	3580e65be65f6e18a1411251	{\n  "count": "one",\n  "words": "el registro de noviembre",\n  "which": "",\n  "thing": "new",\n  "named": "el registro de noviembre"\n}
 decision	ONE by NAMES: Stream/Registro de streams noviembre.md
 end
 task	crea una nota Resumen sponsors 2026 con cada patrocinador y cuánto me paga
@@ -284,8 +284,8 @@ found	Finanzas/Patrocinio Nébula Sillas.md
 found	Finanzas/Impuestos.md
 found	Finanzas/Ingresos 2026.md
 found	Finanzas/Patrocinio Café Altamira.md
-reply	686042d4cf056f56e914f7a0	{\n  "pick": "not said"\n}
-reply	9f9cc671b1fea43f4b24f09b	{\n  "count": "one",\n  "words": "Resumen sponsors 2026",\n  "which": "",\n  "thing": "note"\n}
+reply	39f6d247e1488ef65fa35d77	{\n  "count": "one",\n  "words": "Resumen sponsors 2026",\n  "which": "",\n  "thing": "note",\n  "named": "Resumen sponsors 2026"\n}
+reply	d62b431420b9fe012a643931	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
 task	renombra Clips para editar a Clips Mateo
@@ -295,8 +295,8 @@ found	Personas/Mateo Cárdenas.md
 found	Contenido/Clips para editar.md
 found	Home.md
 found	Stream/Registro de streams noviembre.md
+reply	45c233a44a44c8af93c07be4	{\n  "count": "one",\n  "words": "Clips para editar",\n  "which": "",\n  "thing": "note",\n  "named": "Clips para editar"\n}
 reply	f7c3d7eb8279992ce0e1b4b6	{\n  "pick": "N1"\n}
-reply	f890e16e692c36c582b18f2e	{\n  "count": "one",\n  "words": "Clips para editar",\n  "which": "a Clips Mateo",\n  "thing": "note"\n}
 decision	ONE by PICK: Contenido/Clips para editar.md
 end
 task	move the Maratón benéfica note into the Stream folder
@@ -306,7 +306,7 @@ found	Colaboraciones/Maratón benéfica.md
 found	Stream/Metas 2026.md
 found	Personas/Santi Herrera.md
 found	Home.md
-reply	39ada516cf11400ab850dcc5	{\n  "count": "one",\n  "words": "the Maratón benéfica note",\n  "which": "",\n  "thing": "note"\n}
+reply	387f9b4fdcc70524caa0ae8a	{\n  "count": "one",\n  "words": "the Maratón benéfica",\n  "which": "",\n  "thing": "note",\n  "named": "the Maratón benéfica"\n}
 reply	b91076b5853a610c190c459b	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Colaboraciones/Maratón benéfica.md
 end
@@ -318,7 +318,7 @@ found	Contenido/Calendario de contenido.md
 found	Stream/Registro de streams noviembre.md
 found	Stream/Registro de streams octubre.md
 found	Stream/Metas 2026.md
-reply	13a364d908d415b8c6753e87	{\n  "count": "one",\n  "words": "el calendario de contenido",\n  "which": "",\n  "thing": "item"\n}
+reply	4759c43488ffbf8c67e67714	{\n  "count": "one",\n  "words": "el calendario de contenido",\n  "which": "",\n  "thing": "item",\n  "named": "el calendario de contenido"\n}
 decision	ONE by NAMES: Contenido/Calendario de contenido.md { | Mejores momentos de octubre | 2026-11-05 | publicado | | | Top 5 sustos de Hollow Lantern | 2026-11-15 | pendiente | | | Reseña Orbe K7 versión larga | 2026-11-18 | pendiente | | | Cómo armé mi setup con poco presupuesto | 2026-11-29 | pendiente | | - La reseña larga la tengo que mandar a Teclados Orbe antes de publicarla. | - Ideas para después en [[Ideas]]. }
 end
 task	ponle rating 4 a la nota de la serie de Hollow Lantern
@@ -327,8 +327,8 @@ today	2026-11-11
 found	Stream/Registro de streams octubre.md
 found	Contenido/Serie Hollow Lantern.md
 found	Diario/2026-11-03.md
+reply	3ec5ae9e337f874db89bab0d	{\n  "count": "one",\n  "words": "la nota de la serie de Hollow Lantern",\n  "which": "",\n  "thing": "item",\n  "named": "la serie de Hollow Lantern"\n}
 reply	8a70691f79d66a0385da8ca6	{\n  "pick": "N1"\n}
-reply	c6d1d6741d2b4b537bfabc32	{\n  "count": "one",\n  "words": "la nota de la serie de Hollow Lantern",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Contenido/Serie Hollow Lantern.md { | 1 | 2026-10-01 | El faro | | | 2 | 2026-10-06 | La cripta del pescador | | | 3 | 2026-10-15 | El primer jefe | | | 4 | 2026-10-22 | Se cayó el internet en el pantano | | | 5 | 2026-10-29 | Pantano terminado | | | 6 | 2026-11-03 | La iglesia hundida | | | 7 | 2026-11-10 | El segundo jefe (no lo pasé) | | - Calculo que faltan dos o tres episodios para el final. | - Los mejores sustos van al video del [[Calendario de contenido]]. }
 end
 task	in my pending collabs, add the task elegir juego under every collab that has no game yet
@@ -338,7 +338,7 @@ found	Colaboraciones/Collabs pendientes.md
 found	Personas/Santi Herrera.md
 found	Home.md
 found	Personas/Santi Morales.md
-reply	71cedc20380b4aa9263960ff	{\n  "count": "every",\n  "words": "collab that has no game yet",\n  "which": "",\n  "thing": "new"\n}
+reply	cce90aa69ba310f97e782799	{\n  "count": "every",\n  "words": "collab that has no game yet",\n  "which": "",\n  "thing": "new",\n  "named": "pending collabs"\n}
 decision	EVERY by NONE: 
 end
 task	me llegó hoy el brazo del micrófono, márcalo como entregado en pedidos
@@ -348,8 +348,8 @@ found	Equipo/Pedidos.md
 found	Diario/2026-11-10.md
 found	Equipo/Presupuesto.md
 found	Finanzas/Donaciones noviembre.md
-reply	73afd9a94f6b4fbaa6d87223	{\n  "count": "one",\n  "words": "el brazo del micrófono",\n  "which": "",\n  "thing": "item"\n}
 reply	983a99decb870cbc1b94b666	{\n  "pick": "N1"\n}
+reply	bf89260b3852c0397c75a187	{\n  "count": "one",\n  "words": "el brazo del micrófono",\n  "which": "",\n  "thing": "item",\n  "named": "el brazo del micrófono"\n}
 decision	ONE by PICK: Equipo/Pedidos.md { - Pedido #A-118 — Brazo articulado para micrófono — tienda Sonar Audio — 95.000 — pedido 2026-11-01 — llega aprox. 2026-11-14 — pendiente }
 end
 task	mueve el collab con Santi al sábado
@@ -360,7 +360,7 @@ found	Personas/Santi Morales.md
 found	Stream/Horario.md
 found	Personas/Santi Herrera.md
 found	Colaboraciones/Collabs pendientes.md
-reply	2947c76eb368da13ffee2e9a	{\n  "count": "one",\n  "words": "el collab con Santi",\n  "which": "",\n  "thing": "item"\n}
+reply	23aae03e56361ea0bd76c421	{\n  "count": "one",\n  "words": "el collab con Santi",\n  "which": "",\n  "thing": "item",\n  "named": "el collab con Santi"\n}
 decision	ONE by NONE: Personas/Santi Herrera.md ; Personas/Santi Morales.md
 end
 task	add Santi as a mod in the chat rules
@@ -370,9 +370,8 @@ found	Stream/Reglas del chat.md
 found	Colaboraciones/Maratón benéfica.md
 found	Home.md
 found	Personas/Santi Herrera.md
-reply	0aa77ec28c3b55c7644f260a	{\n  "pick": "N3"\n}
-reply	2061511c32ba3c657c1e5490	{\n  "count": "one",\n  "words": "the chat rules",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Stream/Reglas del chat.md
+reply	3b46b0fb40a69e6d65bea8a8	{\n  "count": "one",\n  "words": "the chat rules",\n  "which": "",\n  "thing": "item",\n  "named": "the chat rules"\n}
+decision	ONE by NAMES: Stream/Reglas del chat.md { 1. Nada de spoilers de la serie del martes. | 2. Cero insultos, racismo o acoso. Primera vez: timeout de 10 minutos. Segunda: ban. | 3. No se piden donaciones ni se hace autopromo sin permiso. | 4. Links solo los ponen los mods. | 5. Hablamos en español, pero bienvenidos los que escriben en inglés. | - [[Laura Pineda]] — mod principal desde marzo | - @trueno_bog — mod de los sábados | - `!horario` muestra el [[Horario]] | - `!cafe` muestra el código de [[Patrocinio Café Altamira]] | - `!silla` muestra el link de Nébula }
 end
 task	en el presupuesto cambia el disponible a 300.000
 change	true
@@ -381,7 +380,7 @@ found	Equipo/Presupuesto.md
 found	Finanzas/Presupuesto.md
 found	Finanzas/Patrocinio Teclados Orbe.md
 found	Finanzas/Facturas patrocinadores.md
-reply	b95896b4ce576862d3cb7b93	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item"\n}
+reply	19607522c53eeb415e8dfcc5	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item",\n  "named": "el presupuesto"\n}
 decision	ONE by NONE: Equipo/Presupuesto.md ; Finanzas/Presupuesto.md
 end
 task	agrega maratón de juegos de terror a mis ideas
@@ -391,8 +390,8 @@ found	Contenido/Ideas.md
 found	Colaboraciones/Maratón benéfica.md
 found	Colaboraciones/Collabs pendientes.md
 found	Contenido/Serie Hollow Lantern.md
-reply	023a76b166185772612b94b1	{\n  "count": "one",\n  "words": "maratón de juegos de terror",\n  "which": "",\n  "thing": "new"\n}
 reply	17ed70431858d899cad1e757	{\n  "pick": "N2"\n}
+reply	adff78d37434131b0f1fe760	{\n  "count": "one",\n  "words": "maratón de juegos de terror",\n  "which": "",\n  "thing": "new",\n  "named": "maratón de juegos de terror"\n}
 decision	ONE by PICK: Colaboraciones/Maratón benéfica.md
 end
 task	cancela el pedido de Sonar Audio
@@ -403,8 +402,9 @@ found	Equipo/Presupuesto.md
 found	Equipo/Garantías.md
 found	Finanzas/Patrocinio Teclados Orbe.md
 found	Finanzas/Facturas patrocinadores.md
-reply	a7630ebcbd312ca1901ca117	{\n  "count": "one",\n  "words": "el pedido de Sonar Audio",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Equipo/Pedidos.md { - Pedido #A-118 — Brazo articulado para micrófono — tienda Sonar Audio — 95.000 — pedido 2026-11-01 — llega aprox. 2026-11-14 — pendiente | - Pedido #A-121 — Cable XLR 3 m — tienda Sonar Audio — 28.000 — pedido 2026-11-05 — pendiente }
+reply	a50a6e1cff9e97aefee4648c	{\n  "pick": "N1"\n}
+reply	ff18442843cec9e0e211dfad	{\n  "count": "one",\n  "words": "el pedido de Sonar Audio",\n  "which": "",\n  "thing": "item",\n  "named": "el pedido de Sonar Audio"\n}
+decision	ONE by PICK: Equipo/Pedidos.md { - Pedido #A-118 — Brazo articulado para micrófono — tienda Sonar Audio — 95.000 — pedido 2026-11-01 — llega aprox. 2026-11-14 — pendiente | - Pedido #A-121 — Cable XLR 3 m — tienda Sonar Audio — 28.000 — pedido 2026-11-05 — pendiente }
 end
 task	en el calendario de contenido pasa el video pendiente al 2026-11-20
 change	true
@@ -414,18 +414,18 @@ found	Contenido/Serie Hollow Lantern.md
 found	Colaboraciones/Collabs pendientes.md
 found	Finanzas/Facturas patrocinadores.md
 found	Finanzas/Donaciones noviembre.md
-reply	9698868129208bde1ad63401	{\n  "count": "one",\n  "words": "el video pendiente",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Colaboraciones/Collabs pendientes.md { - Hora: 20:00 | - Juego: Casa Ceniza, parte 2 (cooperativo de terror) | - Cada uno en su canal, chat compartido. | - Hora: 16:00 | - Juego: por definir | - En su casa, él pone el PC. | - Hora: 19:30 | - Juego: por definir | - Primera vez que hacemos algo juntas. }
+reply	fe69470bcab596aae2a10618	{\n  "count": "one",\n  "words": "el calendario de contenido",\n  "which": "",\n  "thing": "item",\n  "named": "el calendario de contenido"\n}
+decision	ONE by NAMES: Contenido/Calendario de contenido.md { | Mejores momentos de octubre | 2026-11-05 | publicado | | | Top 5 sustos de Hollow Lantern | 2026-11-15 | pendiente | | | Reseña Orbe K7 versión larga | 2026-11-18 | pendiente | | | Cómo armé mi setup con poco presupuesto | 2026-11-29 | pendiente | | - La reseña larga la tengo que mandar a Teclados Orbe antes de publicarla. | - Ideas para después en [[Ideas]]. }
 end
 task	mark the pending invoice as paid
 change	true
 today	2026-11-11
 found	Finanzas/Impuestos.md
-found	Colaboraciones/Collabs pendientes.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Finanzas/Facturas patrocinadores.md
-reply	017e25b16b1c118f09dc629e	{\n  "pick": "N4"\n}
-reply	5c306a2cdc1e71590cd4648e	{\n  "count": "one",\n  "words": "the pending invoice",\n  "which": "",\n  "thing": "item"\n}
+found	Equipo/Presupuesto.md
+reply	a9bc29f5e9e6357c6a861cbd	{\n  "pick": "N3"\n}
+reply	ac91e1d8b109352606430278	{\n  "count": "one",\n  "words": "the pending invoice",\n  "which": "",\n  "thing": "item",\n  "named": "the pending invoice"\n}
 decision	ONE by PICK: Finanzas/Facturas patrocinadores.md { | FAC-021 | Café Altamira | Agosto | 800.000 | pagada 2026-09-12 | | | FAC-022 | Café Altamira | Septiembre | 800.000 | pagada 2026-10-15 | | | FAC-023 | Nébula Sillas | Reseña silla Nébula Orbit | 1.200.000 | pendiente, vence 2026-11-20 | | | FAC-024 | Café Altamira | Octubre | 800.000 | pagada 2026-11-06 | | | FAC-025 | Teclados Orbe | Reseña teclado Orbe K7 | 450.000 | pendiente, vence 2026-11-25 | | | FAC-026 | Teclados Orbe | Unboxing Orbe K7 | 300.000 | anulada (el unboxing se canceló) | | - Contratos: [[Patrocinio Café Altamira]], [[Patrocinio Nébula Sillas]], [[Patrocinio Teclados Orbe]]. | - Ojo: el pago de octubre de Nébula ya aparece en [[Ingresos 2026]] porque lo conté cuando me lo prometieron; }
 end
 task	anota en la nota de Laura que cumple años el 3 de diciembre
@@ -434,7 +434,7 @@ today	2026-11-11
 found	Personas/Laura Quintero.md
 found	Personas/Laura Pineda.md
 found	Colaboraciones/Maratón benéfica.md
-reply	f63a6d088aaa62e594f8244e	{\n  "count": "one",\n  "words": "la nota de Laura",\n  "which": "",\n  "thing": "new"\n}
+reply	c998c508934ab68020fc9404	{\n  "count": "one",\n  "words": "la nota de Laura",\n  "which": "",\n  "thing": "new",\n  "named": "Laura"\n}
 decision	ONE by NONE: Personas/Laura Pineda.md ; Personas/Laura Quintero.md
 end
 task	mueve el collab con Santi Herrera al sábado 28
@@ -445,7 +445,7 @@ found	Colaboraciones/Collabs pendientes.md
 found	Personas/Santi Herrera.md
 found	Personas/Santi Morales.md
 found	Stream/Horario.md
-reply	42066381bf4212ab2efcdda0	{\n  "count": "one",\n  "words": "el collab con Santi Herrera",\n  "which": "",\n  "thing": "item"\n}
+reply	88c849d3266a9fe03f9039d5	{\n  "count": "one",\n  "words": "el collab con Santi Herrera",\n  "which": "",\n  "thing": "item",\n  "named": "el collab con Santi Herrera"\n}
 decision	ONE by NAMES: Personas/Santi Herrera.md { - Próximo collab en [[Collabs pendientes]]. }
 end
 task	marca como pagada la factura de Teclados Orbe
@@ -454,9 +454,9 @@ today	2026-11-11
 found	Finanzas/Facturas patrocinadores.md
 found	Finanzas/Patrocinio Teclados Orbe.md
 found	Finanzas/Impuestos.md
+reply	0aaeb9ffd69a69c55efc6806	{\n  "count": "one",\n  "words": "la factura de Teclados Orbe",\n  "which": "",\n  "thing": "item",\n  "named": "la factura de Teclados Orbe"\n}
 reply	345d9b16ec0a05a8f6fb73bc	{\n  "pick": "N1"\n}
-reply	b161afae970287bd4c21ef5e	{\n  "count": "one",\n  "words": "la factura de Teclados Orbe",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Finanzas/Patrocinio Teclados Orbe.md { - Unboxing aparte: 300.000 COP — **cancelado** por ellos, la factura se anuló. | - Facturas: FAC-025 y FAC-026 en [[Facturas patrocinadores]]. }
+decision	ONE by PICK: Finanzas/Patrocinio Teclados Orbe.md { - Unboxing aparte: 300.000 COP — **cancelado** por ellos, la factura se anuló. }
 end
 task	en el presupuesto de equipo sube el tope a 1.800.000
 change	true
@@ -465,7 +465,7 @@ found	Equipo/Presupuesto.md
 found	Equipo/Inventario.md
 found	Finanzas/Presupuesto.md
 found	Finanzas/Facturas patrocinadores.md
-reply	0b6d310f013427377487300b	{\n  "count": "one",\n  "words": "el presupuesto de equipo",\n  "which": "",\n  "thing": "item"\n}
+reply	22b2ecee57631119d370975e	{\n  "count": "one",\n  "words": "el presupuesto de equipo",\n  "which": "",\n  "thing": "item",\n  "named": "el presupuesto de equipo"\n}
 decision	ONE by NAMES: Equipo/Presupuesto.md { | Brazo articulado | 95.000 | pedido | | | Paneles acústicos | 180.000 | pedido | | | Pulsar 15 | 410.000 | pedido | | | Cable XLR | 28.000 | pedido | | - Lo grande (PC nuevo) queda para el presupuesto de 2027. | - Detalle de los pedidos en [[Pedidos]]. }
 end
 task	add speedrun relay to my collab ideas
@@ -474,9 +474,9 @@ today	2026-11-11
 found	Personas/Santi Herrera.md
 found	Colaboraciones/Ideas.md
 found	Colaboraciones/Maratón benéfica.md
+reply	48911059d31e47791cc13b21	{\n  "count": "one",\n  "words": "my collab ideas",\n  "which": "",\n  "thing": "new",\n  "named": "collab ideas"\n}
 reply	77966658a8b846ffe369f20e	{\n  "pick": "N2"\n}
-reply	ec64cefaddbcc64aeb0e9161	{\n  "count": "one",\n  "words": "my collab ideas",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Colaboraciones/Ideas.md
+decision	ONE by NONE: Colaboraciones/Ideas.md ; Contenido/Ideas.md
 end
 task	what time are the collabs with both Santis?
 change	false
@@ -487,6 +487,6 @@ found	Colaboraciones/Collabs pendientes.md
 found	Stream/Registro de streams octubre.md
 found	Personas/Santi Herrera.md
 reply	021cf4af9a7f8b2e435d5791	{\n  "picks": [\n    "N2",\n    "N4"\n  ]\n}
-reply	42989b00d022f02e4412cfaf	{\n  "count": "several",\n  "words": "both Santis",\n  "which": "",\n  "thing": "item"\n}
+reply	1a3853af83264fd1329c300b	{\n  "count": "several",\n  "words": "both Santis",\n  "which": "",\n  "thing": "item",\n  "named": "the collabs"\n}
 decision	SEVERAL by NONE: Personas/Santi Morales.md ; Colaboraciones/Maratón benéfica.md
 end
