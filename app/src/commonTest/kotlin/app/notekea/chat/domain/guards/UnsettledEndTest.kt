@@ -92,7 +92,7 @@ class UnsettledEndTest {
 
     // The conversations of 2026-12-27: a turn that changed nothing asked among six lines of a guide it never opened.
     @Test
-    fun `with nothing changed, lines are asked about when one writes the thing or the turn read their note`() {
+    fun `with nothing changed, lines are asked about unless the turn worked on other notes and none writes the thing`() {
         val note = candidate("Hus/Guide.md", listOf("- [ ] Vask gulvet", "- [ ] Vand planterne"))
 
         fun askedOf(request: String, thing: String, read: String? = null): List<String> {
@@ -109,12 +109,12 @@ class UnsettledEndTest {
         val moved = "udskyd bestil billetterne to uger"
 
         assertEquals(
-            listOf(emptyList(), emptyList(), lines, lines),
+            listOf(lines, emptyList(), lines, lines),
             listOf(
                 askedOf(moved, "bestil billetterne"),
                 askedOf(moved, "bestil billetterne", read = "Hus/Rejse"),
                 askedOf(moved, "bestil billetterne", read = "Hus/Guide"),
-                askedOf("udskyd det med gulvet", "det med gulvet")
+                askedOf("udskyd det med gulvet", "det med gulvet", read = "Hus/Rejse")
             )
         )
     }

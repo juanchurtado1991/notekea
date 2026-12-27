@@ -202,8 +202,8 @@ What to know to go on:
 - A task whose text the note has still to do is told to the model only when the request is read as a change and as
   nothing to add. Read as one to add, a task that should have been moved is added a second time, as in main.
 - What the note's language question translates was not translated by the 12B, as its prompt asked to leave names as they
-  were; it now asks for a plain translation. With nothing changed, the lines of a note the turn never worked on, none
-  of which writes a word of the thing, are not asked about: the model had picked a guide for a task that was elsewhere.
+  were; it now asks for a plain translation. With nothing changed, lines that write no word of the thing are
+  not asked about when the turn worked on other notes alone: a guide had been taken for a task that was elsewhere.
 - The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
   synonym ("the baking" for "let it rest") is still asked about.
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the

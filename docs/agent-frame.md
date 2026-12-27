@@ -106,8 +106,8 @@ path, with its title when that says what its name does not.
   changes a note there is. A question risks nothing: it reads each of them, and says which note each thing is from
   (`TaskFrame.ofReading`).
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
-  question when the turn changes nothing (and one of the lines writes a word of the thing, or the turn read that note or
-  called a tool on it), adds to that note a line nobody asked to add, or changes a line, open or not,
+  question when the turn changes nothing (unless it worked on other notes
+  alone and none of the lines writes a word of the thing), adds to that note a line nobody asked to add, or changes a line, open or not,
   an entry or a paragraph, that the request does not tell from others: that line and those are offered
   (`TaskFrame.doubting`). A note written again changes the entries with no line left of exactly their words, each copy
   counted, so it is looked at once written: a word added to one, or one of two copies taken out, is a change of it; a

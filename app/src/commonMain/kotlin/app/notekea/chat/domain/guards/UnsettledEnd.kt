@@ -145,14 +145,15 @@ internal object UnsettledEnd {
     private fun wordsOf(line: String): Set<String> = FrameWords.everyOf(LineEdit.textOf(line))
 
     // Whether, with nothing changed, the thing can be one of the lines of the note [frame] means: one writes a word of
-    // it, or the turn worked on that note. The model may have picked the note for a thing that is in another.
+    // it, or the turn did not work on other notes alone. The model may have picked the note for a thing that is in one.
     private fun canBeOne(frame: TaskFrame, state: TurnState): Boolean {
-        val worked = state.found.flatMap { found ->
-            val named = listOf(ActionField.NOTE, ActionField.NOTES).flatMap { found.call?.list(it.written).orEmpty() }
-            found.result.notes + named
+        val named = state.found.flatMap { found ->
+            val called = listOf(ActionField.NOTE, ActionField.NOTES).flatMap { found.call?.list(it.written).orEmpty() }
+            found.result.notes + called
         }
 
-        return frame.targets.any { it.asked.isOfThese() } || worked.any { state.turn.noteNamed(it) == frame.meant }
+        val worked = named.mapNotNull { state.turn.noteNamed(it) }
+        return worked.isEmpty() || frame.meant in worked || frame.targets.any { it.asked.isOfThese() }
     }
 
     // Whether [step] adds a line where none was asked for, in the note [frame] means: a new phone under the two there
