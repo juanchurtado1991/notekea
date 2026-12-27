@@ -49,10 +49,11 @@ name in English ("Spanish"). Judge by its own words, never by the names of peopl
 JSON: note, the note's language; request, the request's language."""
 
     const val SAID =
-        """Translate a request made to a notes app into the language you are told, and the words of it that name its
-thing. Translate every word, the title of a task or an entry too. Keep as written only the names of people, codes,
-figures and dates. Do not answer the request. Reply with JSON: request, the translation of the whole request; words,
-the translation of its words for the thing."""
+        """Translate a request made to a notes app, and the words of it that name its thing, into the language you
+are told. Translate the title of a task or an entry too; keep only the names of people, codes, figures and dates.
+Into English, "sposta comprare il pane da Rosa al 12", words "comprare il pane" -> request "move buying the bread at
+Rosa's to the 12th", words "buying the bread". Reply with JSON: request, the whole request translated; words, its
+words translated."""
 
     const val SEVERAL =
         """A request made to a notes app is about several things it names. You are shown the notes it may be about

@@ -93,8 +93,7 @@ internal class FrameQuestions(
     suspend fun saidIn(language: String, said: SaidWords): SaidWords? {
         val fields = asked(
             FramePrompts.SAID,
-            "Request: ${said.request.take(MOST_READ)}\nWords for the thing: ${said.thing}\n\n" +
-                "Translate both into $language.",
+            "Translate into $language.\nRequest: ${said.request.take(MOST_READ)}\nWords: ${said.thing}",
             textsSchema(REQUEST, WORDS),
             SAID_TOKENS
         ) ?: return null
