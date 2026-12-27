@@ -13,10 +13,10 @@ import app.notekea.core.notes.domain.index.PassageSnippet
  * it is, never longer than a part of a result the context keeps, so it is never cut from its name ([StepChunks]).
  */
 internal object TopicLines {
-    /** What is given of each of [bodies] that writes any of [words]. */
-    fun of(bodies: Map<RelativePath, String>, words: Set<String>): Map<RelativePath, String> {
-        val lines = bodies.flatMap { (note, body) ->
-            linesOf(body).map { NoteLine(note, it) }
+    /** What is given of each of [texts] that writes any of [words]. */
+    fun of(texts: Map<RelativePath, String>, words: Set<String>): Map<RelativePath, String> {
+        val lines = texts.flatMap { (note, text) ->
+            linesOf(text).map { NoteLine(note, it) }
         }
 
         val written = lines.map { line -> wordsIn(line.text, words) }
@@ -24,7 +24,7 @@ internal object TopicLines {
         // The places in [lines] of those that write any, by note, each note's best first.
         val ranked = RarestWords.rankedOf(written).groupBy { lines[it].note }
 
-        return bodies
+        return texts
             .keys
             .filter { it in ranked }
             .associateWith { note -> givenOf(note, ranked.getValue(note), lines) }
@@ -61,12 +61,12 @@ internal object TopicLines {
     }
 
     // Each line without its marks, after its heading: "- Penicillin" under "## Allergies" is "Allergies: Penicillin".
-    private fun linesOf(body: String): List<String> {
+    private fun linesOf(text: String): List<String> {
         val fences = FenceTracker()
         val lines = mutableListOf<String>()
         var heading = ""
 
-        CalloutText.plain(body).lines().forEach { line ->
+        CalloutText.plain(text).lines().forEach { line ->
             val marks = LineMarks.of(line)
             val isHeading = !fences.read(line) && marks.isHeading
 

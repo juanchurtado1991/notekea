@@ -13,6 +13,8 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteFixtures.tags
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -117,6 +119,34 @@ class TopicNotesTest {
                 "walks" in first || "Monday" in first,
                 "Penicillin" in second
             )
+        )
+    }
+
+    // "The vendor is Quartz counters", said from the one line of the call that was given: its vendor is a property.
+    @Test
+    fun `a note of the topic is given by its properties too, but for its tags`() = runTest {
+        val notes = listOf("Projects/Kitchen.md", "Meetings/Call.md", "Meetings/Budget.md")
+
+        notes.zip(listOf("New counters.", "Six weeks.", "Nothing else.")).forEach { (path, text) ->
+            store.texts[RelativePath(path)] = text
+        }
+
+        val tagged = NoteProperty("tags", PropertyValue.Items(listOf("home")))
+        val vendor = NoteProperty("vendor", PropertyValue.Text("Stone & Co"))
+        val properties = listOf(listOf(tagged), listOf(tagged, vendor), listOf(tagged))
+
+        val context = ToolContext(
+            VAULT,
+            notes.zip(properties) { path, own -> entry(path, metadata = tags("home").copy(properties = own)) },
+            TurnTask("who is the vendor for my home?"),
+            null
+        )
+
+        val shown = replyOf(ReadTool(NoteTextCache(store)), context, ReadTool.NOTE to "Kitchen")
+
+        assertEquals(
+            listOf(true, false),
+            listOf(shown.endsWith("\n- Of Meetings/Call, not read:\n  \"vendor: Stone & Co\""), "Budget" in shown)
         )
     }
 
