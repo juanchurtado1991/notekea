@@ -26,7 +26,7 @@ internal class LineDoubts(
             if (note == null || note in said) return doubt
 
             val texts = readOf(state, note)
-            said[note] = saidIn(texts[note], state) ?: return doubt
+            said[note] = saidIn(state, texts[note]) ?: return doubt
             doubt = UnsettledEnd.of(state, texts, said)
         }
     }
@@ -35,7 +35,7 @@ internal class LineDoubts(
         textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state, note))
 
     // What the request says in the language of the note of [text], when it is another.
-    private suspend fun saidIn(text: String?, state: TurnState): SaidWords? {
+    private suspend fun saidIn(state: TurnState, text: String?): SaidWords? {
         val own = state.frame?.saidOf(state.task)
         if (text == null || own == null) return null
         return questions.otherLanguageOf(text, own.request)?.let { questions.saidIn(it, own) }
