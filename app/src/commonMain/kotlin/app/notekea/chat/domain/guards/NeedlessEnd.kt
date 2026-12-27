@@ -10,13 +10,13 @@ import app.notekea.chat.domain.understand.WorkKind
 /** An end with nothing behind it: a question with nothing to ask, or an answer or a proposal with no change made. */
 internal object NeedlessEnd {
     /**
-     * A question with nothing to ask: the frame leaves nothing open, or the pages are read. For good of a question the
-     * task itself is, or once the pages are read ("which source shall I use?" is rarely right); any other is asked
-     * when asked again, as it may lack something no tool finds.
+     * A question with nothing to ask: the frame leaves nothing open, the person was asked, or the pages are read. For
+     * good of a question the task itself is, or once the pages are read ("which source shall I use?" is rarely right);
+     * any other is asked when asked again, as it may lack something no tool finds.
      */
     fun askedOf(state: TurnState): Hold? {
         // With no frame, nothing says a question is needless.
-        val isSettled = state.frame?.isOpen == false
+        val isSettled = state.frame?.let { !it.isOpen || it.isAsked } == true
 
         val hasPages = state.turn.web.pagesRead
             .isNotEmpty()

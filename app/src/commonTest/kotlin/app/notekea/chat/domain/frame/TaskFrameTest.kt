@@ -32,7 +32,7 @@ class TaskFrameTest {
 
     @Test
     fun `one entry meant of three in a note is open, and one entry fitting is settled`() {
-        val entries = listOf("- 12/01 10:00 cleaning", "- 12/09 16:30 filling", "- 01/14 09:00 check-up")
+        val entries = entriesOf("- 12/01 10:00 cleaning", "- 12/09 16:30 filling", "- 01/14 09:00 check-up")
 
         val open = frame(
             FrameCount.ONE,
@@ -48,7 +48,7 @@ class TaskFrameTest {
         )
 
         assertEquals(
-            listOf(true, entries, false, dentist, entries.first()),
+            listOf(true, entries.map { it.line }, false, dentist, entries.first()),
             listOf(open.isOpen, open.options, settled.isOpen, settled.meant, settled.entry)
         )
     }
@@ -78,17 +78,26 @@ class TaskFrameTest {
     }
 
     @Test
-    fun `the loop is told to ask when the frame is open, and which note when it is settled`() {
-        val open = frame(FrameCount.ONE, FrameTarget(home), FrameTarget(work)).described()
+    fun `the loop is told which note a settled frame means`() {
+        assertEquals(
+            "The task means Work/Budget. Work on it; never ask which note.",
+            frame(FrameCount.ONE, FrameTarget(work)).described()
+        )
+    }
 
-        val settled = frame(FrameCount.ONE, FrameTarget(work)).described()
+    @Test
+    fun `the loop is told the open line the request names, which stays open`() {
+        val rows = candidate("Lavori/Preventivi.md", listOf("- Dana Conti, inviato", "- Ugo Rossi, inviato"))
+        val asked = CandidateLines.of("il preventivo", "ha detto sì Dana", rows, listOf(rows), null)
+        val open = frame(FrameCount.ONE, FrameTarget(rows.path, rows.entries, lines = asked))
 
         assertEquals(
-            listOf(true, true),
             listOf(
-                "ask the person with ask_user" in open,
-                "The task means Work/Budget" in settled
-            )
+                "The task means Lavori/Preventivi, and names of its lines \"- Dana Conti, inviato\" alone. Work on " +
+                    "it; never ask which note.",
+                rows.entries
+            ),
+            listOf(open.described(), open.openEntries)
         )
     }
 

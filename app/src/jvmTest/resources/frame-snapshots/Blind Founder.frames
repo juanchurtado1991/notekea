@@ -81,7 +81,7 @@ found	Fundraising/Owen Pratt.md
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Term Sheet.md
 found	Home.md
-reply	2fad1d2745f397595958972d	{\n  "picks": [\n    "N2",\n    "N4"\n  ]\n}
+reply	071d4e1c3135b4c86f6db57a	{\n  "picks": [\n    "N1",\n    "N4"\n  ]\n}
 reply	cf635766922fee7192589497	{\n  "count": "several",\n  "words": "the october board meeting and the term sheet deadline",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Company/Board Meeting 2026-10-15.md ; Fundraising/Checklist.md
 end
@@ -130,9 +130,8 @@ today	2026-11-11
 found	Customers/Pipeline.md
 found	Company/Board Meeting 2026-08-20.md
 found	Metrics/Churn Notes.md
-reply	5cca2ad44dfb9a57e095ece0	{\n  "pick": "N1"\n}
 reply	fd1cd003270d8e9323fe62ea	{\n  "count": "one",\n  "words": "the august board meeting",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Company/Board Meeting 2026-08-20.md
+decision	ONE by NAMES: Company/Board Meeting 2026-08-20.md
 end
 task	what's the salary band for the senior backend hire?
 change	false
@@ -240,9 +239,8 @@ found	Fundraising/Term Sheet.md
 found	Fundraising/Checklist.md
 found	Fundraising/Pipeline.md
 reply	0a569ab79fc5f82b7d50c80b	{\n  "pick": "N3"\n}
-reply	782c8ff89dc4922617189e08	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
 reply	c0be736c7a18a44bf2d4e3a6	{\n  "count": "one",\n  "words": "the term sheet note",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Fundraising/Checklist.md { - [ ] Sign the [[Term Sheet]] (deadline 2026-11-20) }
+decision	ONE by NONE: Fundraising/Checklist.md ; Team/Checklist.md
 end
 task	tag every customer note that has an unpaid invoice with #collections
 change	true
@@ -294,8 +292,9 @@ found	Customers/Lonestar Freight.md
 found	Customers/Pecan Street Distribution.md
 found	Metrics/Monthly Metrics 2026.md
 found	Customers/Call Log.md
+reply	40c1d37999d78f2128c25b43	{\n  "pick": "N3"\n}
 reply	5da9f76ccdaaac0aa89b4510	{\n  "count": "one",\n  "words": "brazos' november invoice",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Customers/Brazos Supply.md
+decision	ONE by PICK: Customers/Brazos Supply.md
 end
 task	kai thornton's onsite moved to 2026-11-18 at 10:00, update it
 change	true
@@ -338,10 +337,9 @@ found	Team/Candidates.md
 found	Team/Hiring Plan.md
 found	Customers/Call Log.md
 found	Company/Board Meeting 2026-10-15.md
-reply	8f833e068993f32f71120434	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no"\n}
 reply	90a010c535a22eafcdd9d92f	{\n  "pick": "N1"\n}
 reply	f201d3b057122866d50d9a5e	{\n  "count": "one",\n  "words": "elliot's phone screen",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Team/Candidates.md { - **Elliot Shaw**: phone screen 2026-11-13 16:30. }
+decision	ONE by PICK: Team/Candidates.md { - **Elliot Shaw**: phone screen 2026-11-13 16:30. }
 end
 task	add a task on the lonestar note: confirm EDI timeline with Marcus
 change	true
@@ -361,10 +359,9 @@ found	Fundraising/Rachel Duarte.md
 found	Fundraising/Rachel Kim.md
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Pipeline.md
-reply	927a4a9d37f2caaf840d63a6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
 reply	994aa6c8cb984f2e714ab26a	{\n  "count": "one",\n  "words": "my meeting with rachel",\n  "which": "",\n  "thing": "item"\n}
 reply	d35a2313f6554dabe3063c9f	{\n  "pick": "N3"\n}
-decision	ONE by ENTRY: Fundraising/Rachel Duarte.md { - 2026-11-13 10:00 — Partner meeting at Bluebonnet (in person, East Austin). | - Wants October churn before the partner meeting }
+decision	ONE by PICK: Fundraising/Rachel Duarte.md { - 2026-10-14 08:00 — Coffee on South Congress. Very sharp on yard operations. | - 2026-11-04 16:00 — Follow-up call. She soft-committed $250,000, pending her partners. | - 2026-11-13 10:00 — Partner meeting at Bluebonnet (in person, East Austin). | - Wants October churn before the partner meeting }
 end
 task	set rachel's status to committed
 change	true
@@ -374,7 +371,7 @@ found	Fundraising/Priya Nair.md
 found	Fundraising/Pipeline.md
 found	Fundraising/Rachel Kim.md
 reply	d4b87c608a4f9f74f3854b55	{\n  "count": "one",\n  "words": "rachel",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Fundraising/Rachel Duarte.md ; Fundraising/Rachel Kim.md
+decision	ONE by NONE: Fundraising/Rachel Duarte.md ; Fundraising/Rachel Kim.md
 end
 task	add a task to my pipeline note: chase everyone who went quiet
 change	true
@@ -383,7 +380,7 @@ found	Fundraising/Term Sheet.md
 found	Fundraising/Pipeline.md
 reply	864202d24f17b5077d67da1b	{\n  "pick": "N1"\n}
 reply	8fddcb4ccb3bc2938662a31c	{\n  "count": "one",\n  "words": "my pipeline note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Customers/Pipeline.md ; Fundraising/Pipeline.md
+decision	ONE by NONE: Customers/Pipeline.md ; Fundraising/Pipeline.md
 end
 task	tick off the first item on my checklist
 change	true
@@ -392,7 +389,7 @@ found	Team/Checklist.md
 found	Fundraising/Checklist.md
 found	Fundraising/Term Sheet.md
 reply	75e92c8f9550568f3bdb874f	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Fundraising/Checklist.md ; Team/Checklist.md
+decision	ONE by NONE: Fundraising/Checklist.md ; Team/Checklist.md
 end
 task	push the onsite to friday
 change	true
@@ -401,10 +398,9 @@ found	Journal/2026-11-03.md
 found	Journal/2026-11-10.md
 found	Team/Hiring Plan.md
 found	Team/Candidates.md
-reply	559179e037cb26b1a5821abc	{\n  "E1": "no",\n  "E2": "yes"\n}
 reply	65afddd84a8a573395c47627	{\n  "pick": "N4"\n}
 reply	ded36686955e506cce18ac0d	{\n  "count": "one",\n  "words": "the onsite",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Team/Candidates.md { - **Nadia Petrov**: onsite 2026-11-17 13:00. Her work sample was the best so far. | - **Kai Thornton**: onsite 2026-11-16 11:00. Built EDI integrations at a freight broker. }
+decision	ONE by PICK: Team/Candidates.md { - **Kai Thornton**: onsite 2026-11-16 11:00. Built EDI integrations at a freight broker. | - **Nadia Petrov**: onsite 2026-11-17 13:00. Her work sample was the best so far. }
 end
 task	move the pecan street call to monday
 change	true
@@ -413,10 +409,9 @@ found	Journal/2026-11-07.md
 found	Customers/Call Log.md
 found	Journal/2026-11-10.md
 found	Customers/Pecan Street Distribution.md
-reply	2fd8283f7f4dbe23f14d3b9f	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	7635057fe603494228c31c11	{\n  "count": "one",\n  "words": "the pecan street call",\n  "which": "",\n  "thing": "item"\n}
 reply	f25d8e40451a559a19687014	{\n  "pick": "N1"\n}
-decision	ONE by ENTRY: Customers/Call Log.md { - 2026-11-12 10:00 — [[Pecan Street Distribution]]: QBR with Javier Ortiz and their ops lead. | - 2026-11-19 14:00 — [[Pecan Street Distribution]]: ops sync on the second warehouse rollout. }
+decision	ONE by PICK: Customers/Call Log.md { - 2026-11-12 10:00 — [[Pecan Street Distribution]]: QBR with Javier Ortiz and their ops lead. | - 2026-11-19 14:00 — [[Pecan Street Distribution]]: ops sync on the second warehouse rollout. | - Apologised for the September outage. Agreed a service credit (see the customer note). | - Javier says their AP runs on the 15th of each month. }
 end
 task	append 'minutes sent to the board' to the board meeting note
 change	true
@@ -437,8 +432,7 @@ found	Journal/2026-11-10.md
 found	Customers/Pecan Street Distribution.md
 found	Customers/Lonestar Freight.md
 reply	08639511de6fe8777750aee2	{\n  "count": "one",\n  "words": "the pecan street invoice",\n  "which": "",\n  "thing": "item"\n}
-reply	aca2dd59fefbadb2a988314c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Customers/Pecan Street Distribution.md { | INV-1059 | 2026-10-01 | $4,600 | Unpaid, due 2026-10-31 | | | INV-1042 | 2026-09-01 | $4,600 | Paid 2026-09-20 | | | INV-1074 | 2026-11-01 | $4,600 | Unpaid, due 2026-11-30 | | - Service credit of $600 agreed on 2026-10-20 for the September outage (scheduler down 9 hours). }
+decision	ONE by NAMES: Customers/Pecan Street Distribution.md { | INV-1042 | 2026-09-01 | $4,600 | Paid 2026-09-20 | | | INV-1059 | 2026-10-01 | $4,600 | Unpaid, due 2026-10-31 | | | INV-1074 | 2026-11-01 | $4,600 | Unpaid, due 2026-11-30 | | - Service credit of $600 agreed on 2026-10-20 for the September outage (scheduler down 9 hours). | - Calls: see [[Call Log]]. }
 end
 task	when's my next call with rachel kim?
 change	false

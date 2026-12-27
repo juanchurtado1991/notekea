@@ -89,8 +89,9 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Compliance/Wiring rules notes.md
 found	Journal/2026-11-10.md
 found	Journal/2026-11-05.md
+reply	5a80b54c0db380942d6afd48	{\n  "pick": "N2"\n}
 reply	759cad6a58b36ebb0897d737	{\n  "count": "one",\n  "words": "the meter box key",\n  "which": "at Fraser's",\n  "thing": "item"\n}
-decision	ONE by WORDS: Jobs/Fraser switchboard upgrade.md
+decision	ONE by PICK: Jobs/Fraser switchboard upgrade.md
 end
 task	what colour are the RCD test stickers I put on the boards?
 change	false
@@ -98,8 +99,7 @@ today	2026-11-11
 found	Compliance/Wiring rules notes.md
 found	Jobs/Fraser switchboard upgrade.md
 reply	4b46fbf76805a25486cf3dd8	{\n  "count": "one",\n  "words": "the RCD test stickers",\n  "which": "",\n  "thing": "item"\n}
-reply	cf11b882aa00161e4aa1ae2f	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+decision	ONE by NAMES: Compliance/Test equipment.md
 end
 task	how many days till my public liability renews?
 change	false
@@ -142,7 +142,7 @@ found	Journal/2026-11-10.md
 found	Van/Expenses.md
 found	Compliance/Wiring rules notes.md
 reply	5d1eafe9b60154882a37d64a	{\n  "count": "one",\n  "words": "the van's next service",\n  "which": "",\n  "thing": "item"\n}
-reply	c8038d54c529020530550fe8	{\n  "pick": "N1"\n}
+reply	c8038d54c529020530550fe8	{"pick": "N1"}
 decision	ONE by PICK: Van/Servicing.md
 end
 task	what did Tayla earn on site the week of 2 Nov?
@@ -234,8 +234,7 @@ found	Jobs/Holt shed power.md
 found	Compliance/Safety certificates.md
 found	Jobs/Invoices.md
 reply	46c9c1b2070f7890c05f71e4	{\n  "count": "one",\n  "words": "Holt shed job",\n  "which": "",\n  "thing": "item"\n}
-reply	494b589e47c6e0f3b767a1d1	{\n"E1": "no",\n"E2": "no",\n"E3": "no",\n"E4": "no"\n}
-decision	ONE by NAMES: Jobs/Holt shed power.md
+decision	ONE by NAMES: Jobs/Holt shed power.md { - 42 m underground run, cable in conduit, warning tape above it | - Sub-board with 4 circuits: lights, two power circuits, welder outlet | - 4 LED battens and 6 double GPOs inside the shed | - Outside sensor light over the roller door | - [x] Trench inspected before backfill | - [x] Sub-board fitted and tested | - [x] Safety certificate | - [ ] Chase the final payment }
 end
 task	tag the Patel solar prep note #ev-charger
 change	true
@@ -254,8 +253,8 @@ found	Journal/2026-11-05.md
 found	Journal/2026-11-09.md
 found	Journal/2026-11-10.md
 found	Journal/2026-11-03.md
+reply	3f4131932f32da524a7b2f27	{\n  "pick": "N1"\n}
 reply	6c8c2929c98be8f71d4aec69	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
-reply	a4b4960a3aa4a7f35bad6db4	{\n  "pick": "N6"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
 end
 task	new note called Unpaid invoices listing what's still owed, with amounts
@@ -264,8 +263,9 @@ today	2026-11-11
 found	Jobs/Invoices.md
 found	Journal/2026-11-09.md
 found	Van/Expenses.md
+reply	339e5562375788e32ce6b3ea	{\n  "pick": "N2"\n}
 reply	9f1321e710fb71c9b22eef1b	{\n  "count": "one",\n  "words": "Unpaid invoices",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by NAMES: Jobs/Invoices.md
+decision	ONE by PICK: Jobs/Invoices.md
 end
 task	move the wiring rules notes into a new Reference folder
 change	true
@@ -301,9 +301,8 @@ found	Tools/Wishlist.md
 found	Tools/Inventory.md
 found	Tools/Expenses.md
 found	Home.md
-reply	0a97d0862bb442568c971118	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	d40b804d54588059674f832d	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Tools/Wishlist.md { - [ ] Label printer (about $220) }
+decision	ONE by NAMES: Tools/Wishlist.md { - [ ] Label printer (about $220) | - [ ] Thermal camera for finding hot joints (about $650) | - [ ] Second battery for the impact driver | - [ ] Knee pads that actually last | - [x] Fish tape 30 m }
 end
 task	set the Fraser job's status to waiting on asbestos
 change	true
@@ -313,7 +312,7 @@ found	Journal/2026-11-05.md
 found	Customers/Kelly Fraser.md
 found	Jobs/Quotes.md
 reply	a5f871d4d37b4ecf27006fea	{\n  "count": "one",\n  "words": "the Fraser job",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Jobs/Fraser switchboard upgrade.md
+decision	ONE by NAMES: Jobs/Fraser switchboard upgrade.md { 1. Lights front of house | 2. Lights back of house plus the laundry | 3. Power front rooms | 4. Power kitchen and the laundry (this is the overloaded one) | 5. Hot water (off-peak, on its own meter) | - 18-pole enclosure, surface mounted, with room for the solar later if they ever want it | - Main switch 63 A | - RCBO on each final circuit (5 now, 2 spare ways) | - Surge protection device | - New main earth conductor and a second earth stake if the reading is poor | - Label every circuit, and leave the RCD test card on the door | - Street parking only, carry everything up the steps. | - Pauline is home most days; Kelly is reachable after 3 pm. | - Dog next door barks at anything on the side path, ignore it. | - The meter box at the front is locked by the network, not the owner. Kelly said the key for the outer meter box | - [x] First inspection and test | - [ ] Confirm the removal date with ClearAir | - [ ] Order enclosure, RCBOs and surge protector | - [ ] Replace the circuit 1 cable in the roof | - [ ] Swap the kettle point faceplate | - [ ] Fit the new board, test, issue the safety certificate }
 end
 task	log Tayla's hours for the week of 2026-11-09: 31 on site, no TAFE
 change	true
@@ -323,8 +322,8 @@ found	Apprentice/Tayla Brooks.md
 found	Apprentice/Training plan.md
 found	Home.md
 found	Journal/2026-11-05.md
+reply	0d2030c60c314d319fcca3d4	{\n  "pick": "N3"\n}
 reply	51394623f5b98c002438294b	{\n  "count": "one",\n  "words": "Tayla's hours",\n  "which": "for the week of 2026-11-09",\n  "thing": "new"\n}
-reply	7a8ebb7b79cd08498081deae	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Apprentice/Hours.md
 end
 task	add ESC-2026-130 to the certificate log for the Nguyen kitchen, issued today
@@ -345,7 +344,7 @@ found	Home.md
 found	Jobs/Invoices.md
 found	Jobs/Quotes.md
 reply	c69301c9de2d90afa9346dd6	{\n  "count": "one",\n  "words": "my expenses",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Tools/Expenses.md ; Van/Expenses.md
+decision	ONE by NONE: Tools/Expenses.md ; Van/Expenses.md
 end
 task	set the expenses note's status to reviewed
 change	true
@@ -367,7 +366,7 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Customers/Kelly Nguyen.md
 found	Jobs/Invoices.md
 reply	e6d549138592e70b0b7f8956	{\n  "count": "one",\n  "words": "Kelly's page",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md
+decision	ONE by NONE: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md
 end
 task	put Kelly's new mobile 0400 555 222 in her note
 change	true
@@ -376,7 +375,7 @@ found	Customers/Kelly Fraser.md
 found	Customers/Kelly Nguyen.md
 found	Jobs/Fraser switchboard upgrade.md
 reply	1d79c406a07eb4bb5375c38e	{\n  "count": "one",\n  "words": "Kelly's new mobile",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md
+decision	ONE by NONE: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md
 end
 task	push Raj's visit back an hour
 change	true
@@ -387,9 +386,8 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Journal/2026-11-03.md
 found	Compliance/Wiring rules notes.md
 reply	c2e3f039addd4a64da2a0bdb	{\n  "pick": "N3"\n}
-reply	e2c7c7884849bdbae4667a68	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	ef401cb3f38790611915a61a	{\n  "count": "one",\n  "words": "Raj's visit",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Jobs/Patel solar prep.md
+decision	ONE by PICK: Jobs/Patel solar prep.md { - New dedicated solar main switch at the board | - Conduit from the meter box to the garage (for the inverter and, later, the EV charger) | - Space left in the board for the charger circuit if he accepts the quote | - [ ] Meter box inspection | - [ ] Conduit run | - [ ] Inverter connection prep }
 end
 task	mark the pending quote as accepted
 change	true
@@ -399,8 +397,7 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Jobs/Invoices.md
 found	Jobs/Patel solar prep.md
 reply	043c6f8f6f8848e7dc90a2e5	{\n  "count": "one",\n  "words": "the pending quote",\n  "which": "",\n  "thing": "item"\n}
-reply	58e3df72feffc157271d6d3f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "yes",\n  "E7": "yes"\n}
-decision	ONE by ENTRY: Jobs/Quotes.md { | Q-2026-036 | 2026-10-29 | Kelly Fraser | outdoor deck lights | 1,150 | pending | | | Q-2026-037 | 2026-11-03 | Raj Patel | EV charger | 1,890 | pending | | | Q-2026-038 | 2026-11-04 | Lena Okafor | four ceiling fans | 960 | pending | | | Q-2026-039 | 2026-11-07 | Morrison Strata | carpark sensor lights | 3,200 | pending | }
+decision	ONE by NAMES: Jobs/Quotes.md { | Q-2026-036 | 2026-10-29 | Kelly Fraser | outdoor deck lights | 1,150 | pending | | | Q-2026-037 | 2026-11-03 | Raj Patel | EV charger | 1,890 | pending | | | Q-2026-038 | 2026-11-04 | Lena Okafor | four ceiling fans | 960 | pending | | | Q-2026-039 | 2026-11-07 | Morrison Strata | carpark sensor lights | 3,200 | pending | }
 end
 task	move the van booking to the 27th
 change	true
@@ -409,10 +406,9 @@ found	Van/Servicing.md
 found	Customers/Kelly Fraser.md
 found	Tools/Inventory.md
 found	Home.md
-reply	13417fc1ea87ad6c7e3dfee1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
 reply	7624e11be65c054a4835470d	{\n  "pick": "N1"\n}
 reply	f9feed02a5c861501b34c115	{\n  "count": "one",\n  "words": "the van booking",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Van/Servicing.md { - Last service: 2026-10-02, odometer 60,240 km, at the dealer (see [[Van/Expenses]]). | - Next major service: at 75,000 km or by 2027-10-02, whichever comes first. | - 2026-11-20 08:00 — tyre rotation and wheel alignment at Midvale Tyre Co | - 2026-12-04 07:30 — aircon regas at Chill Van Services | - 2025-10-07 — service at 45,100 km | - 2026-04-15 — brake pads front | - 2026-10-02 — service at 60,240 km }
+decision	ONE by PICK: Van/Servicing.md { - Last service: 2026-10-02, odometer 60,240 km, at the dealer (see [[Van/Expenses]]). | - Next major service: at 75,000 km or by 2027-10-02, whichever comes first. | - Oil is the long-life type, no top-ups needed between services so far. | - 2026-11-20 08:00 — tyre rotation and wheel alignment at Midvale Tyre Co | - 2026-12-04 07:30 — aircon regas at Chill Van Services | - 2025-10-07 — service at 45,100 km | - 2026-04-15 — brake pads front | - 2026-10-02 — service at 60,240 km }
 end
 task	add a task to send the tester off for calibration
 change	true
@@ -433,8 +429,7 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Jobs/Invoices.md
 found	Customers/Kelly Fraser.md
 reply	e81fcea6ab75965a3c31b642	{\n  "count": "one",\n  "words": "her pending quote",\n  "which": "",\n  "thing": "item"\n}
-reply	efb45f7481886b3458605094	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
-decision	ONE by ENTRY: Jobs/Quotes.md { | Q-2026-036 | 2026-10-29 | Kelly Fraser | outdoor deck lights | 1,150 | pending | }
+decision	ONE by NAMES: Jobs/Quotes.md { | Q-2026-036 | 2026-10-29 | Kelly Fraser | outdoor deck lights | 1,150 | pending | | | Q-2026-037 | 2026-11-03 | Raj Patel | EV charger | 1,890 | pending | | | Q-2026-038 | 2026-11-04 | Lena Okafor | four ceiling fans | 960 | pending | | | Q-2026-039 | 2026-11-07 | Morrison Strata | carpark sensor lights | 3,200 | pending | }
 end
 task	Raj's 19 Nov visit is now 9:00 instead of 7:30
 change	true
@@ -445,8 +440,7 @@ found	Jobs/Patel solar prep.md
 found	Journal/2026-11-03.md
 reply	b57258edf9b40d8a1ef95cba	{\n  "pick": "N3"\n}
 reply	dd32c7c470a6457447ea202d	{\n  "count": "one",\n  "words": "Raj's 19 Nov visit",\n  "which": "",\n  "thing": "item"\n}
-reply	fbbc48fb20ac8d00afaaaae8	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by PICK: Jobs/Patel solar prep.md
+decision	ONE by PICK: Jobs/Patel solar prep.md { - New dedicated solar main switch at the board | - Conduit from the meter box to the garage (for the inverter and, later, the EV charger) | - Space left in the board for the charger circuit if he accepts the quote | - [ ] Meter box inspection | - [ ] Conduit run | - [ ] Inverter connection prep }
 end
 task	Greg Holt finally paid his outstanding invoice, mark it paid
 change	true
@@ -456,8 +450,7 @@ found	Jobs/Holt shed power.md
 found	Customers/Greg Holt.md
 found	Journal/2026-11-09.md
 reply	565fcdb3fff4570783ad1146	{\n  "count": "one",\n  "words": "Greg Holt",\n  "which": "",\n  "thing": "item"\n}
-reply	afc29e4522f4c1b8b97b9ea1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
-decision	ONE by ENTRY: Customers/Greg Holt.md { - Pays by bank transfer, usually a week or two late. }
+decision	ONE by NAMES: Customers/Greg Holt.md { - Address: 3 Kestrel Road, Armadale (rural block) | - Job: [[Holt shed power]] | - Retired mechanic, likes to watch and ask questions. Make time for a cuppa. | - Pays by bank transfer, usually a week or two late. }
 end
 task	what's Kelly Nguyen's number?
 change	false
