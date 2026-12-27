@@ -7,6 +7,6 @@ package app.notekea.chat.domain.frame
  */
 internal data class WordsTold(
     val askedPairs: Set<Pair<String, String>> = emptySet(),
-    val sameWords: SameWords = SameWords(),
+    val sameWords: SameWords = SameWords.UNKNOWN,
     val translated: Wording? = null
 )
