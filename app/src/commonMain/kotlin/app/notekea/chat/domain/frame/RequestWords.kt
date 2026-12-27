@@ -76,7 +76,7 @@ internal class RequestWords(
             val said = "$thing\n$rest"
 
             val opening = (FrameWords.namesOf(said) - own)
-                .filter { FrameWords.holds(inThing, it) && isNameIn(it, note, texts + said) }
+                .filter { FrameWords.holds(inThing, it) && isNameIn(it, note, texts + rest) }
 
             val names = FrameWords.namesSaidIn(said) + opening
             val named = names.filter { FrameWords.holds(inThing, it) }
