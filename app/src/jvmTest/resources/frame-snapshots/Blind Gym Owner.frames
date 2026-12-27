@@ -61,6 +61,7 @@ found	Home.md
 found	Finance/Expenses October 2026.md
 found	Finance/Budget.md
 found	Members/Cancellations.md
+reply	32ec2a0023079c06154bc373	{"named":"the gym's operating profit"}
 reply	3dfc32046a904caee3e81627	{\n  "count": "one",\n  "words": "the gym's operating profit",\n  "which": "in october, using revenue after refunds",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finance/Revenue October 2026.md
 end
@@ -118,6 +119,7 @@ found	Events/Mile High Throwdown 2026.md
 found	Events/Schedule.md
 found	Admin/Liability Waiver.md
 reply	1b6b598079b1ae23dc4fa6a0	{\n  "count": "one",\n  "words": "athlete check-in",\n  "which": "at the throwdown",\n  "thing": "item"\n}
+reply	54f2c101854b4a3763b263a9	{"named":"athlete check-in"}
 decision	ONE by NAMES: Events/Mile High Throwdown 2026.md
 end
 task	how many days until the throwdown?
@@ -126,6 +128,7 @@ today	2026-11-11
 found	Events/Mile High Throwdown 2026.md
 found	Events/Schedule.md
 reply	443e60e34ab8a7e7bf2c65c6	{\n  "count": "one",\n  "words": "the throwdown",\n  "which": "",\n  "thing": "item"\n}
+reply	e7f76ab6c55793d07d6708bc	{"named":"the throwdown"}
 decision	ONE by NAMES: Events/Mile High Throwdown 2026.md
 end
 task	how many days after marcus's freeze starts does it end?
@@ -135,6 +138,7 @@ found	Members/Marcus Bell.md
 found	Members/Membership Plans.md
 found	Members/Cancellations.md
 found	Admin/Staff Handbook.md
+reply	609dbb12bca8ec8744eefe4f	{"named":"marcus's freeze"}
 reply	b8da6d9cd85ed79dac49d521	{\n  "count": "one",\n  "words": "marcus's freeze",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Members/Marcus Bell.md
 end
@@ -144,7 +148,9 @@ today	2026-11-11
 found	Events/Sponsors.md
 found	Events/Budget.md
 found	Events/Mile High Throwdown 2026.md
+reply	69a5b025980c3378fe9efc80	{"named":"sponsor cash"}
 reply	7332747f0307c83bfa766d96	{\n  "count": "one",\n  "words": "sponsor cash",\n  "which": "for the throwdown",\n  "thing": "item"\n}
+reply	88f438c1a34255a063f7078c	{\n  "1": "sponsor",\n  "2": "sponsor"\n}
 decision	ONE by NAMES: Events/Sponsors.md
 end
 task	how much is still owed to me on invoices?
@@ -164,8 +170,9 @@ found	Events/Mile High Throwdown 2026.md
 found	Home.md
 found	Equipment/Repairs.md
 found	Admin/Staff Handbook.md
+reply	3f2233fa22d81552ccfe916a	{"named":"the fire inspector"}
 reply	77d6bbc669d9799384b0cda7	{\n  "count": "one",\n  "words": "the fire inspector",\n  "which": "",\n  "thing": "item"\n}
-reply	d1a5fdcf207a2cfdf7e9dfcb	{"pick": "N1"}
+reply	b15831d80aa6ac6bf524539b	{"pick": "N1"}
 decision	ONE by PICK: Journal/2026-11-07.md
 end
 task	which coach worked the most hours in october?
@@ -185,6 +192,7 @@ found	Finance/Expenses October 2026.md
 found	Finance/Invoices.md
 found	Members/Cancellations.md
 found	Finance/Revenue October 2026.md
+reply	a4ca02deab751a389457b9e8	{"named":"the october water bill"}
 reply	cb95b4ee7769711bd02ec8e4	{\n  "count": "one",\n  "words": "the october water bill",\n  "which": "",\n  "thing": "item"\n}
 reply	cfce2a568bb9150ea0eaf3c9	{\n  "pick": "N2"\n}
 decision	ONE by NONE: Finance/Expenses October 2026.md ; Finance/Revenue October 2026.md
@@ -195,8 +203,9 @@ today	2026-11-11
 found	Coaches/Certifications.md
 found	Coaches/Ryan Okafor.md
 found	Coaches/Payroll October.md
-found	Members/Priya Nandakumar.md
+found	Coaches/Schedule.md
 reply	71435099af90b417d02f852b	{\n  "count": "one",\n  "words": "ryan okafor's L2 cert",\n  "which": "",\n  "thing": "item"\n}
+reply	a978c0e2ce47ddbd61368073	{"named":"ryan okafor's L2 cert"}
 decision	ONE by NAMES: Coaches/Ryan Okafor.md
 end
 task	how many athletes have registered for the throwdown so far?
@@ -216,7 +225,9 @@ found	Equipment/Repairs.md
 found	Equipment/Vendors.md
 found	Equipment/Wishlist.md
 reply	3b85c8e81e9c88f76ec66ff7	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Equipment/Wishlist.md
+reply	79a0997b4d31216f8f3157d2	{\n  "pick": "N1"\n}
+reply	a51732a888db7acdc96e4385	{"named":"my wishlist"}
+decision	ONE by PICK: Equipment/Wishlist.md
 end
 task	marcus is back early, set his status to active
 change	true
@@ -224,8 +235,9 @@ today	2026-11-11
 found	Members/Member Roster.md
 found	Members/Marcus Bell.md
 found	Members/Tomás Reyes.md
-found	Members/Leah Whitford.md
+found	Journal/2026-11-10.md
 reply	32c3d908228bf3d68c13f5e8	{\n  "count": "one",\n  "words": "marcus",\n  "which": "",\n  "thing": "item"\n}
+reply	dca05a7a7bf8a26083a0ac53	{"named":"marcus"}
 decision	ONE by NAMES: Members/Marcus Bell.md { - Still owes for the PT pack and the last part of October, see [[Invoices]]. | - [ ] Get clearance letter from his physio | - [ ] Start with ring rows and banded presses only | - [ ] Book a check-in with [[Jess Amari]] the week he comes back }
 end
 task	tag leah's note #competitor
@@ -236,6 +248,7 @@ found	Events/Mile High Throwdown 2026.md
 found	Admin/Liability Waiver.md
 found	Coaches/Ryan Delgado.md
 reply	0818f60c9bedc1d97e611b59	{\n  "count": "one",\n  "words": "leah's note",\n  "which": "",\n  "thing": "note"\n}
+reply	9141a49d153e4d4c1b630590	{"named":"leah's"}
 decision	ONE by NAMES: Members/Leah Whitford.md
 end
 task	add to yesterday's journal: ordered the flywheel part for rower #3
@@ -246,6 +259,7 @@ found	Equipment/Repairs.md
 found	Journal/2026-11-07.md
 found	Journal/2026-10-31.md
 found	Journal/2026-11-10.md
+reply	065b0954d8b44525c0a305c5	{"named":"yesterday's journal"}
 reply	2b0c5dc3762ddb13aceb619e	{\n  "pick": "N1"\n}
 reply	734761a39c407d9d68c5cc2a	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -259,6 +273,7 @@ found	Finance/Expenses October 2026.md
 found	Finance/Invoices.md
 reply	00e469a2c6094bafb4429e32	{\n  "pick": "N3"\n}
 reply	ce44460140fcb6f2e6b00746	{\n  "count": "one",\n  "words": "October P&L",\n  "which": "",\n  "thing": "note"\n}
+reply	f17831058020a68d0118ad95	{"named":"October P&L"}
 decision	ONE by NONE: Finance/Expenses October 2026.md ; Finance/Revenue October 2026.md
 end
 task	move the volunteers note into the admin folder
@@ -269,6 +284,7 @@ found	Events/Mile High Throwdown 2026.md
 found	Events/Volunteers.md
 found	Admin/Liability Waiver.md
 reply	58ec64915f2a80b25efaa3a2	{\n  "count": "one",\n  "words": "the volunteers note",\n  "which": "",\n  "thing": "note"\n}
+reply	d4a3d231118508422abf80ed	{"named":"the volunteers"}
 decision	ONE by NAMES: Events/Volunteers.md
 end
 task	rename trial signups to Leads
@@ -286,9 +302,11 @@ change	true
 today	2026-11-11
 found	Members/Member Roster.md
 found	Members/Leah Whitford.md
-found	Members/Priya Nandakumar.md
 found	Events/Volunteers.md
+found	Coaches/Ryan Okafor.md
+reply	4f4375be09744b662546bb98	{\n  "1": "plan",\n  "2": "plan"\n}
 reply	500766e897f989e1df3a5c5f	{\n  "count": "one",\n  "words": "hannah cole's plan",\n  "which": "",\n  "thing": "item"\n}
+reply	c0a1741cf51f1759ff2286c1	{"named":"hannah cole's plan"}
 decision	ONE by NAMES: Members/Membership Plans.md { | Unlimited | $185 / month | Every class, open gym | | | Three per week | $155 / month | Up to 12 classes a month | | | Student | $125 / month | Every class, valid student ID | | | Foundations | $199 one-time | 6 intro sessions over 3 weeks | | | Drop-in | $25 per class | Visitors with experience | | | 10-class punch card | $220 | Expires 6 months after purchase | | - Freezes: up to 3 months per year, $15 freeze fee. | - Cancellation needs 30 days notice (see [[Cancellations]]). | - Everyone signs the [[Liability Waiver]] before the first class. }
 end
 task	tag every coach whose cpr card runs out this year with #renew-cpr
@@ -317,6 +335,7 @@ found	Events/Mile High Throwdown 2026.md
 found	Home.md
 found	Events/Volunteers.md
 found	Events/Schedule.md
+reply	95723b30314198009c1a80d7	{"named":"the throwdown"}
 reply	dd562e9591ac1657a73c3258	{\n  "count": "one",\n  "words": "the throwdown note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Events/Mile High Throwdown 2026.md { - Teams of one (individual), three divisions: Rx, Scaled and Masters 40+. | - Room for 20 athletes per division, 60 in total. The floor cannot take more than five lanes per heat. | - Entry fee $65, which includes a T-shirt and lunch. | - Three workouts across the day plus a final for the top five in each division. | 1. **Event 1 — "Larimer Ladder"**: ascending ladder of thrusters and bar-facing burpees, 10-minute cap. | 2. **Event 2 — "Thin Air"**: 2,000 m row for time, then max-effort clean & jerk in 6 minutes. | 3. **Event 3 — "Rig Run"**: three rounds of 400 m run, 15 toes-to-bar, 10 wall balls. Scaled does hanging knee | 4. **Final**: chipper announced at lunch, roughly 8 minutes. | - Points per placing (1st = 100, 2nd = 95, then minus 5 per place). | - Ties broken by the tiebreak time written on the scorecard. | - Scores go on the rented scoreboard and into the spreadsheet; the spreadsheet wins if they disagree. | - Score disputes go to the head judge within 15 minutes of the heat ending. After that the score stands. | - Five lanes in the main room, warm-up area in the back by the rowers. | - The pull-up rig has to be inspected before the event (see [[Repairs]]). | - EMT on site from 08:00 to the end of the awards. First-aid kit at the judges' table. | - Every athlete who is not a member signs the [[Liability Waiver]] online before the day. No waiver, no heat. | - Chalk bins away from the back exit (fire inspector). | - Free entry for spectators. Space for about 80 people standing on the mezzanine and by the garage door. | - Kids are welcome but stay off the floor. | - Coffee cart from Rocky Ridge Coffee in the parking lot, if they confirm. | - Cash for the top three in Rx (prize money line in the event budget). | - Gear prizes from Peak Gear Outlet for Scaled and Masters. | - Medals for the top three in every division. | - [ ] Confirm the scoreboard rental date | - [ ] Order medals | - [ ] Decide whether we stream the final | - [x] Book the EMT }
 end
@@ -340,6 +359,7 @@ found	Admin/Staff Handbook.md
 found	Coaches/Payroll October.md
 reply	2d9d8d86012523c9b9910554	{\n  "count": "one",\n  "words": "the technician visit",\n  "which": "",\n  "thing": "item"\n}
 reply	3469c772a005ebb4862f84b7	{\n  "pick": "N1"\n}
+reply	da2e0cea5d3198f18ed0d55c	{"named":"the technician visit"}
 decision	ONE by PICK: Equipment/Repairs.md { - 2026-11-14 09:00 — Front Range tech — rower #3 flywheel noise | - 2026-11-19 13:30 — Mile High Welding — inspect rig bolts | - 2026-11-25 10:00 — Front Range tech — yearly service of the air bikes }
 end
 task	cancel priya's PT session
@@ -349,6 +369,7 @@ found	Members/Priya Nandakumar.md
 found	Members/Member Roster.md
 found	Members/Cancellations.md
 found	Admin/Staff Handbook.md
+reply	5d9989fb466e20a3d3768e04	{"named":"priya's PT session"}
 reply	afe3edb14d61ab680c00190a	{\n  "count": "one",\n  "words": "priya's PT session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Members/Priya Nandakumar.md { - Strict pull-up by spring | - Snatch 95 lb | - 2026-11-04 07:30 — overhead squat mobility (done) | - 2026-11-13 07:30 — snatch technique | - 2026-11-18 07:30 — gymnastics: kipping pull-ups | - 2026-11-24 12:00 — strength test | - Left wrist gets sore on high-rep front rack work; use straps. | - Prefers morning slots before work. }
 end
@@ -359,6 +380,7 @@ found	Coaches/Ryan Delgado.md
 found	Coaches/Ryan Okafor.md
 found	Coaches/Payroll October.md
 reply	8200dd8e5f600fb996030700	{\n  "count": "one",\n  "words": "ryan",\n  "which": "",\n  "thing": "item"\n}
+reply	df649e6547232c18e6c09581	{"named":"ryan"}
 decision	ONE by NONE: Coaches/Ryan Delgado.md ; Coaches/Ryan Okafor.md
 end
 task	ryan is covering jess's saturday 8am class this week, put that on his page
@@ -368,6 +390,7 @@ found	Coaches/Schedule.md
 found	Coaches/Jess Amari.md
 found	Coaches/Ryan Delgado.md
 reply	0f0031e7b8ad6d082b9eed42	{\n  "pick": "N2"\n}
+reply	9f7b48b075677aa630ba8552	{"named":"his page"}
 reply	cf81c0902f415ec6a923f9ed	{\n  "count": "one",\n  "words": "his page",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Coaches/Ryan Delgado.md
 end
@@ -378,6 +401,7 @@ found	Events/Budget.md
 found	Finance/Budget.md
 found	Events/Mile High Throwdown 2026.md
 reply	d99c900eb4e9e654b64a8ba4	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "new"\n}
+reply	fb33bf0aa98919f077955d55	{"named":"the budget"}
 decision	ONE by NONE: Events/Budget.md ; Finance/Budget.md
 end
 task	link jess's note from the schedule
@@ -388,6 +412,7 @@ found	Coaches/Jess Amari.md
 found	Journal/2026-11-10.md
 found	Coaches/Schedule.md
 found	Members/Marcus Bell.md
+reply	8341f75ec179d3e3c1f7d79d	{"named":"jess's"}
 reply	a9047f6fe6f7d07bf6fc5b6c	{\n  "count": "one",\n  "words": "jess's note",\n  "which": "from the schedule",\n  "thing": "note"\n}
 decision	ONE by NAMES: Coaches/Jess Amari.md
 end
@@ -398,8 +423,10 @@ found	Finance/Invoices.md
 found	Journal/2026-11-10.md
 found	Members/Marcus Bell.md
 reply	aecd52020650b751c32dd4ca	{\n  "pick": "N2"\n}
+reply	b03d8472dd2904666651051a	{\n  "1": "invoice",\n  "2": "invoice"\n}
+reply	f16430f052523380db61b379	{"named":"marcus's invoice"}
 reply	fa496234dfdec9dde5066f2e	{\n  "count": "one",\n  "words": "marcus's invoice",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Members/Marcus Bell.md { - Still owes for the PT pack and the last part of October, see [[Invoices]]. }
+decision	ONE by PICK: Members/Marcus Bell.md { - Still owes for the PT pack and the last part of October, see [[Invoices]]. | - [ ] Get clearance letter from his physio | - [ ] Start with ring rows and banded presses only | - [ ] Book a check-in with [[Jess Amari]] the week he comes back }
 end
 task	move the saturday class to 11:00
 change	true
@@ -411,6 +438,7 @@ found	Journal/2026-11-10.md
 found	Coaches/Schedule.md
 reply	3b7deb787590fa275d52d272	{\n  "pick": "N6"\n}
 reply	8c4365560ce7a1c03be72b03	{\n  "count": "one",\n  "words": "the saturday class",\n  "which": "",\n  "thing": "item"\n}
+reply	be650a0a30477af8fc02b0b9	{"named":"the saturday class"}
 decision	ONE by NONE: Coaches/Schedule.md ; Events/Schedule.md
 end
 task	how many days until ryan delgado's cpr card expires?
@@ -421,6 +449,7 @@ found	Admin/Staff Handbook.md
 found	Coaches/Ryan Delgado.md
 found	Events/Mile High Throwdown 2026.md
 reply	746bd41bda22bfede1d7661a	{\n  "count": "one",\n  "words": "ryan delgado's cpr card",\n  "which": "",\n  "thing": "item"\n}
+reply	8cac0a3fcaea34b8cf752fcf	{"named":"ryan delgado's cpr card"}
 decision	ONE by NAMES: Coaches/Ryan Delgado.md
 end
 task	how many hours did both ryans coach in october combined?
@@ -441,6 +470,7 @@ today	2026-11-11
 found	Events/Budget.md
 found	Events/Mile High Throwdown 2026.md
 found	Home.md
+reply	0fae56336ec1f1b48a30704e	{\n  "1": "event",\n  "2": "event"\n}
 reply	da4176f27501ba98bd46a16d	{\n  "count": "one",\n  "words": "the event budget",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Events/Budget.md { | Medals | $480 | | | T-shirts | $1,150 | | | Judges' lunch | $350 | | | Prize money (Rx top three) | $1,500 | | | Scoreboard rental | $300 | | | EMT on site | $400 | | | Marketing | $250 | }
 end
@@ -452,6 +482,7 @@ found	Journal/2026-11-07.md
 found	Equipment/Inventory.md
 found	Events/Sponsors.md
 found	Events/Mile High Throwdown 2026.md
+reply	572db78f50bf7a41dec55e89	{"named":"the rig bolts inspection"}
 reply	62c377a426b8027c246bb586	{\n  "pick": "N9"\n}
 reply	81e71a413598b2b7fb1e83e1	{\n  "count": "one",\n  "words": "the rig bolts inspection",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Equipment/Inventory.md { | Air rower | 6 | rower #3 noisy flywheel | | | Air bike | 4 | bike #1 bearing replaced in October | | | Ski erg | 2 | new cable on #2 | | | Men's 20 kg barbell | 10 | good | | | Women's 15 kg barbell | 8 | 2 need new sleeves bearings | | | Competition barbell | 1 | good | | | Bumper plates (pairs, 10–45 lb) | 18 | 2 cracked 10s | | | Change plates set | 3 | good | | | Pull-up rig stations | 12 | bolts to be checked | | | Rings (pairs) | 6 | good | | | Wall balls | 20 | 3 leaking sand | | | Kettlebells | 32 | good | | | Plyo boxes | 10 | good | | | Jump ropes | 26 | good | }

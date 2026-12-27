@@ -38,6 +38,7 @@ found	Projects/Hampstead Townhouse/Meetings.md
 found	Projects/Hampstead Townhouse/Orders.md
 found	Studio/Invoices.md
 reply	8a4065e598060ac79c0e4a75	{\n  "count": "one",\n  "words": "hampstead",\n  "which": "not counting my fee",\n  "thing": "item"\n}
+reply	d778bd740b95a43701b9ca6f	{"named":"hampstead"}
 decision	ONE by NAMES: Inspiration/Mood board - Hampstead.md
 end
 task	total of whats still pending on the hampstead orders?
@@ -59,7 +60,7 @@ found	Projects/Islington Flat/Orders.md
 found	Clients/Meera Patel.md
 found	Studio/Invoices.md
 reply	1d98253ab3dba1e68627ff87	{\n  "count": "one",\n  "words": "the islington flat",\n  "which": "",\n  "thing": "item"\n}
-reply	84b72a23712ddd19ad84c6f3	{\n  "pick": "not said"\n}
+reply	2debfeae8b69974d76d6b6f6	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
 task	how much am I owed in unpaid invoices right now
@@ -90,6 +91,7 @@ found	Projects/Hampstead Townhouse/Orders.md
 found	Projects/Hampstead Townhouse/Schedule.md
 found	Projects/Hampstead Townhouse/Budget.md
 found	Projects/Hampstead Townhouse/Meetings.md
+reply	998e3dabd669d971a87db8c0	{"named":"the hampstead sofa"}
 reply	f2dc6ecc602f7c2701f127e8	{\n  "count": "one",\n  "words": "the hampstead sofa",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Inspiration/Mood board - Hampstead.md
 end
@@ -101,6 +103,7 @@ found	Studio/Rates.md
 found	Studio/Studio Expenses.md
 reply	35ffc829c2eddc6dc486f539	{\n  "count": "one",\n  "words": "my T&Cs",\n  "which": "",\n  "thing": "item"\n}
 reply	991424438b7c3c44fa1edf32	{\n  "pick": "not said"\n}
+reply	9e807d9ada95530564df164c	{"named":"my T&Cs"}
 decision	ONE by PICK: 
 end
 task	if a client disputes a bill and we can't sort it ourselves, what comes before court?
@@ -116,6 +119,7 @@ change	false
 today	2026-11-11
 found	Clients/Ravi Patel.md
 found	Projects/Hampstead Townhouse/Meetings.md
+reply	c2adc2fa93afcb1d6c1bdd76	{"named":"ravi"}
 reply	c916b2be9f1f977b2a890df1	{\n  "count": "one",\n  "words": "ravi",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Ravi Patel.md
 end
@@ -127,6 +131,7 @@ found	Projects/Hampstead Townhouse/Schedule.md
 found	Clients/Ravi Patel.md
 found	Projects/Hampstead Townhouse/Meetings.md
 found	Inspiration/Colour palettes.md
+reply	1a4b4d174982da9d1ccbbc34	{"named":"the hampstead alcove shelves"}
 reply	1fd9a76743523347c6bb2790	{\n  "count": "one",\n  "words": "the hampstead alcove shelves",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Inspiration/Mood board - Hampstead.md
 end
@@ -139,6 +144,7 @@ found	Studio/Invoices.md
 found	Journal/2026-11-06.md
 found	Studio/Terms and Conditions.md
 reply	0fb4f24ffa62172cbac31e71	{\n  "count": "one",\n  "words": "meera's fern fabric",\n  "which": "",\n  "thing": "item"\n}
+reply	f1bf75c2467b40a786be0837	{"named":"meera's fern fabric"}
 decision	ONE by NAMES: Clients/Meera Patel.md
 end
 task	which supplier gives me the best trade discount?
@@ -182,7 +188,9 @@ found	Projects/Islington Flat/Meetings.md
 found	Projects/Hampstead Townhouse/Meetings.md
 found	Clients/Tom Ashby.md
 found	Studio/Terms and Conditions.md
+reply	347884f3e75757bc39143fdf	{\n  "1": "client",\n  "2": "meeting",\n  "3": "client",\n  "4": "meeting"\n}
 reply	ab7e21904852fcb1531ac97c	{\n  "count": "one",\n  "words": "next client meeting",\n  "which": "",\n  "thing": "item"\n}
+reply	d7ca6dd4dc60a46641624fed	{"named":"next client meeting"}
 decision	ONE by NONE: Projects/Hampstead Townhouse/Meetings.md ; Projects/Islington Flat/Meetings.md
 end
 task	whats tom ashby's email
@@ -193,6 +201,7 @@ found	Journal/2026-11-03.md
 found	Home.md
 found	Studio/Invoices.md
 reply	25a85111738bd731d3cc01f1	{\n  "count": "one",\n  "words": "tom ashby",\n  "which": "",\n  "thing": "item"\n}
+reply	737f5a7fa3b0402ae97b7b48	{"named":"tom ashby"}
 decision	ONE by NAMES: Clients/Tom Ashby.md
 end
 task	what budget did hannah lowe give for her kitchen?
@@ -214,6 +223,7 @@ found	Clients/Tom Ashby.md
 found	Home.md
 found	Projects/Hampstead Townhouse/Schedule.md
 reply	20ee3bca4a54230b22f91c7a	{\n  "count": "one",\n  "words": "the clapham schedule",\n  "which": "",\n  "thing": "new"\n}
+reply	d33a420b681158e1141ffb0a	{"named":"the clapham schedule"}
 decision	ONE by NAMES: Projects/Clapham Cafe/Schedule.md
 end
 task	hannah lowe signed today, set her status to client
@@ -243,6 +253,7 @@ found	Projects/Hampstead Townhouse/Meetings.md
 found	Journal/2026-11-06.md
 reply	315bf95cfa90b4cec7fe465a	{\n  "pick": "N7"\n}
 reply	4f6906ee645130cc15b1cb23	{\n  "count": "one",\n  "words": "today's journal note",\n  "which": "",\n  "thing": "new"\n}
+reply	e3009048b41d371d4a492b8c	{"named":""}
 decision	ONE by NONE: Projects/Hampstead Townhouse/Orders.md ; Projects/Clapham Cafe/Orders.md ; Projects/Islington Flat/Orders.md
 end
 task	make a note Opening checklist in the clapham cafe folder with the clapham orders still pending
@@ -252,6 +263,7 @@ found	Projects/Clapham Cafe/Orders.md
 found	Clients/Tom Ashby.md
 found	Projects/Clapham Cafe/Schedule.md
 found	Home.md
+reply	9816f9a929f9b31b09a3b175	{"named":"Opening checklist"}
 reply	c39b57475b33cbff9752120d	{\n  "count": "one",\n  "words": "Opening checklist",\n  "which": "in the clapham cafe folder with the clapham orders still pending",\n  "thing": "note"\n}
 decision	ONE by NAMES: Projects/Clapham Cafe/Orders.md
 end
@@ -264,6 +276,7 @@ found	Journal/2026-11-06.md
 found	Projects/Hampstead Townhouse/Budget.md
 found	Journal/2026-11-10.md
 reply	0740f46575ee4239f6cb3a43	{\n  "count": "one",\n  "words": "the hampstead linen",\n  "which": "",\n  "thing": "item"\n}
+reply	1aa7a33f94b860935ebbb042	{"named":"the hampstead linen"}
 decision	ONE by NAMES: Inspiration/Mood board - Hampstead.md { - Ribbed glass pendants over a dark walnut table | - Deep green velvet curtains, floor-length, with a brass pole | - Music room: acoustic panels in olive felt | - Reference: [[Colour palettes]] }
 end
 task	move Mood board - Hampstead into the hampstead townhouse project folder
@@ -296,6 +309,7 @@ found	Projects/Hampstead Townhouse/Orders.md
 found	Suppliers/Oakbarrow Furniture.md
 found	Projects/Islington Flat/Orders.md
 reply	b1e035f566ad2d5ef933eb3a	{\n  "count": "one",\n  "words": "oakbarrow",\n  "which": "",\n  "thing": "item"\n}
+reply	cfc0294eca37a4c76848141f	{"named":"oakbarrow"}
 decision	ONE by NAMES: Suppliers/Oakbarrow Furniture.md { - Contact: Marcus Hale | - Workshop in Kent, solid oak and walnut | - Trade discount: 12% | - Lead time: 6–8 weeks for made-to-order | - Delivery: £85 per drop inside the M25 | - Always ask for hollowfibre cushions for [[Ravi Patel]]. }
 end
 task	push sofia's islington slot to 2026-11-25
@@ -308,6 +322,7 @@ found	Studio/Invoices.md
 found	Journal/2026-11-10.md
 reply	7886dc34f517ab313e9c20e1	{\n  "pick": "N8"\n}
 reply	a874f43c0679a1ac3925f4cf	{\n  "count": "one",\n  "words": "sofia's islington slot",\n  "which": "",\n  "thing": "item"\n}
+reply	b42b5862a448759394678e4e	{"named":"sofia's islington slot"}
 decision	ONE by PICK: Projects/Islington Flat/Schedule.md { - 2026-11-18 08:30 — Sofia Marsh — paint the bedroom (2 days) | - [ ] Notice for Sofia }
 end
 task	write me a note Studio/Owed listing every unpaid invoice with client and amount
@@ -336,6 +351,7 @@ found	Projects/Hampstead Townhouse/Budget.md
 found	Projects/Clapham Cafe/Budget.md
 found	Projects/Islington Flat/Orders.md
 found	Projects/Hampstead Townhouse/Meetings.md
+reply	7aa66e301ebaf8aa22a40dd7	{"named":"the budget"}
 reply	9c230cee2745cc41083afd50	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Projects/Clapham Cafe/Budget.md ; Projects/Hampstead Townhouse/Budget.md ; Projects/Islington Flat/Budget.md
 end
@@ -347,6 +363,8 @@ found	Projects/Hampstead Townhouse/Meetings.md
 found	Clients/Meera Patel.md
 found	Projects/Hampstead Townhouse/Schedule.md
 reply	132becfb39f70f80301b61d6	{\n  "pick": "N2"\n}
+reply	151904897650a53012845d00	{"named":"my meeting with ravi"}
+reply	31d109815e5a2372ec00a94f	{\n  "1": "meeting",\n  "2": "meeting"\n}
 reply	885c550dbebd0ba5b6d15e57	{\n  "count": "one",\n  "words": "my meeting with ravi",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Projects/Hampstead Townhouse/Meetings.md ; Projects/Islington Flat/Meetings.md
 end
@@ -357,6 +375,7 @@ found	Studio/Invoices.md
 found	Home.md
 found	Studio/Terms and Conditions.md
 reply	0cee36efceac0fb43c9cc7b6	{\n  "pick": "not said"\n}
+reply	49174631af4fb1a9a233163b	{"named":"the unpaid invoice"}
 reply	f67676ae16b1074f5b117b87	{\n  "count": "one",\n  "words": "the unpaid invoice",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: 
 end
@@ -368,6 +387,7 @@ found	Projects/Clapham Cafe/Schedule.md
 found	Projects/Islington Flat/Schedule.md
 found	Projects/Clapham Cafe/Orders.md
 found	Studio/Invoices.md
+reply	37bf5bf019065b1eb8958893	{"named":"dan's clapham slot"}
 reply	79a92df6f1c42f59dcf0db1b	{\n  "count": "one",\n  "words": "dan's clapham slot",\n  "which": "",\n  "thing": "item"\n}
 reply	c9b1092feba12153e539bd9e	{\n  "pick": "N7"\n}
 decision	ONE by NAMES: Projects/Clapham Cafe/Schedule.md { - 2026-11-14 07:00 — Dan Whelan — counter joinery install (5 days) | - 2026-11-26 07:30 — Dan Okafor — pendant install and under-counter lighting | - 2026-12-02 — soft launch for friends and family (Tom) | - [ ] Waste removal booked }
@@ -382,6 +402,8 @@ found	Projects/Hampstead Townhouse/Schedule.md
 found	Journal/2026-11-06.md
 reply	422293e462f5c4e6897727ed	{\n  "pick": "not said"\n}
 reply	5e23112426a7c137b60d4821	{\n  "count": "one",\n  "words": "the fenwick order for hampstead",\n  "which": "",\n  "thing": "item"\n}
+reply	aa27256d5d4d713acf5befa3	{"named":"the fenwick order for hampstead"}
+reply	f6ad37566eb88446439db1c6	{\n  "1": "order",\n  "2": "order"\n}
 decision	ONE by PICK: 
 end
 task	mark the pending linden order as delivered
@@ -391,7 +413,9 @@ found	Projects/Clapham Cafe/Orders.md
 found	Projects/Hampstead Townhouse/Orders.md
 found	Projects/Islington Flat/Orders.md
 reply	3176657d6847357e8bfae44e	{\n  "pick": "not said"\n}
+reply	41f077f1713e025e596b11fa	{\n  "1": "order",\n  "2": "order"\n}
 reply	62f457e0c556c68a49cadb25	{\n  "count": "one",\n  "words": "the pending linden order",\n  "which": "",\n  "thing": "item"\n}
+reply	d0af6e2a4b90f675b3c1f0a6	{"named":"the pending linden order"}
 decision	ONE by PICK: 
 end
 task	set dan's day rate to £340
@@ -401,6 +425,7 @@ found	Suppliers/Contractors.md
 found	Studio/Rates.md
 found	Projects/Clapham Cafe/Budget.md
 found	Projects/Hampstead Townhouse/Orders.md
+reply	117fc2c2cbd32488195109a3	{"named":"dan"}
 reply	334b93b1957d427eaeb3532b	{\n  "pick": "not said"\n}
 reply	d9c6acbc0fb3bbc44a240282	{\n  "count": "one",\n  "words": "dan",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
@@ -413,6 +438,7 @@ found	Projects/Hampstead Townhouse/Orders.md
 found	Projects/Islington Flat/Orders.md
 found	Projects/Clapham Cafe/Orders.md
 found	Projects/Hampstead Townhouse/Meetings.md
+reply	961e9ff069c53d6f26890c80	{"named":"the orders"}
 reply	aaecf8c0c278b6ba0e57b0b9	{\n  "count": "one",\n  "words": "the orders note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Projects/Clapham Cafe/Orders.md ; Projects/Hampstead Townhouse/Orders.md ; Projects/Islington Flat/Orders.md
 end
@@ -420,9 +446,9 @@ task	how much have I invoiced Ravi Patel this year?
 change	false
 today	2026-11-11
 found	Studio/Invoices.md
-found	Projects/Hampstead Townhouse/Budget.md
 found	Home.md
 found	Projects/Hampstead Townhouse/Meetings.md
+found	Suppliers/Oakbarrow Furniture.md
 reply	eabf05dc9053e63d5f245da2	{\n  "count": "one",\n  "words": "Ravi Patel",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Ravi Patel.md
 end
@@ -436,6 +462,7 @@ found	Projects/Islington Flat/Meetings.md
 found	Projects/Clapham Cafe/Schedule.md
 reply	ddebd2fe5e33636b3003abcc	{\n  "pick": "N4"\n}
 reply	e70ac5b308555f4dca491b6a	{\n  "count": "one",\n  "words": "dan whelan",\n  "which": "to the islington flat",\n  "thing": "item"\n}
+reply	f2d8fb828862cfa65f97d847	{"named":"dan whelan"}
 decision	ONE by NAMES: Projects/Islington Flat/Schedule.md
 end
 task	move both pending fenwick orders on hampstead to 2026-12-01
@@ -456,6 +483,7 @@ found	Projects/Islington Flat/Budget.md
 found	Projects/Islington Flat/Schedule.md
 found	Projects/Hampstead Townhouse/Budget.md
 found	Projects/Islington Flat/Orders.md
+reply	69cfbdb0ad1e10bc5b76d0fe	{"named":"the islington budget"}
 reply	954ed6cf28fc2cd313e1e867	{\n  "count": "one",\n  "words": "the islington budget",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Projects/Islington Flat/Budget.md
 end
@@ -466,6 +494,8 @@ found	Projects/Hampstead Townhouse/Meetings.md
 found	Projects/Islington Flat/Meetings.md
 found	Projects/Hampstead Townhouse/Schedule.md
 reply	4312059190a73aa25f153ef8	{\n  "count": "one",\n  "words": "meeting with ravi",\n  "which": "2026-11-28",\n  "thing": "item"\n}
+reply	845eb05a53e8718e9aef49f5	{"named":"meeting with ravi"}
 reply	95669c891734695ce2db601e	{\n  "pick": "N6"\n}
+reply	d635f6551b0b114d34181d8d	{\n  "1": "meeting",\n  "2": "meeting"\n}
 decision	ONE by NONE: Projects/Hampstead Townhouse/Meetings.md ; Projects/Islington Flat/Meetings.md
 end

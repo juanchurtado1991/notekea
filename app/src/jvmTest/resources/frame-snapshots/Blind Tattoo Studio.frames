@@ -41,6 +41,7 @@ found	Clients/Felix Neumann.md
 found	Artists/Guest spots 2026.md
 found	Studio/Deposits.md
 found	Clients/Jonas Wolf.md
+reply	15d7ea0f3170d6608b07862c	{"named":"jonas becker's next session"}
 reply	18309196c4b432de25ac4546	{\n  "count": "one",\n  "words": "jonas becker's next session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Jonas Becker.md
 end
@@ -53,6 +54,8 @@ found	Clients/Clara Hoffmann.md
 found	Clients/Priya Raman.md
 found	Clients/Jonas Becker.md
 reply	3d2b560848312ca83f9db4f6	{\n  "count": "one",\n  "words": "deposit money",\n  "which": "",\n  "thing": "item"\n}
+reply	710d288f8d573896066307f4	{"named":"deposit money"}
+reply	b6cd86f12d05417d716eaec0	{\n  "1": "deposit",\n  "2": "deposit"\n}
 decision	ONE by NAMES: Studio/Deposits.md
 end
 task	what do the deposits marked paid add up to? refunds don't count
@@ -73,6 +76,7 @@ found	Artists/Guest spots 2026.md
 found	Studio/Aftercare log.md
 found	Home.md
 reply	1e7ef955e0c5963e67ee64f0	{\n  "count": "one",\n  "words": "the re-inspection",\n  "which": "",\n  "thing": "item"\n}
+reply	f8887795045333be1648b2e0	{"named":"the re-inspection"}
 decision	ONE by NAMES: Studio/Hygiene inspection 2026.md
 end
 task	how many days between aylin's session and her aftercare check-in?
@@ -95,6 +99,7 @@ found	Clients/Nadia Kowalski.md
 found	Artists/Rosa Mendel.md
 found	Studio/Deposits.md
 reply	3b2b55390b6fdc42442a4591	{\n  "count": "one",\n  "words": "nadia's moth piece",\n  "which": "",\n  "thing": "item"\n}
+reply	b20c77dfc98ea6946d2dcf49	{"named":"nadia's moth piece"}
 reply	d0146d3f2320e447451a1690	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Designs/Moth chest.md
 end
@@ -104,7 +109,9 @@ today	2026-11-11
 found	Journal/2026-11-07.md
 found	Artists/Kenji Arata.md
 found	Artists/Guest spots 2026.md
+reply	b10efa133e80a414b8dcadee	{\n  "1": "spot",\n  "2": "spot"\n}
 reply	f2622096bcfcea90610aa785	{\n  "count": "one",\n  "words": "his december spot",\n  "which": "Kenji",\n  "thing": "item"\n}
+reply	fd572b336a6d3b5017979415	{"named":"his december spot"}
 decision	ONE by NAMES: Artists/Guest spots 2026.md
 end
 task	who still needs an aftercare check-in?
@@ -157,6 +164,7 @@ change	false
 today	2026-11-11
 found	Studio/Hygiene inspection 2026.md
 found	Home.md
+reply	821b4bc650ebd8b89c05d3c5	{"named":"the inspector"}
 reply	8b551cae6140dc8409e7af90	{"pick": "N1"}
 reply	8b7a6d40bc3ea484cb5bea06	{\n  "count": "one",\n  "words": "the inspector",\n  "which": "this year",\n  "thing": "item"\n}
 decision	ONE by PICK: Studio/Hygiene inspection 2026.md
@@ -180,6 +188,7 @@ found	Clients/Clara Hoffmann.md
 found	Studio/Deposits.md
 found	Studio/Consent form.md
 reply	89b6b0d74594d5b5fc32aef0	{\n  "count": "one",\n  "words": "clara's skin",\n  "which": "",\n  "thing": "item"\n}
+reply	cf838ce65125d021bc07ed2c	{"named":"clara's skin"}
 decision	ONE by NAMES: Clients/Clara Hoffmann.md
 end
 task	how many days till rosa's guest spot starts?
@@ -190,6 +199,7 @@ found	Studio/Hygiene inspection 2026.md
 found	Clients/Nadia Kowalski.md
 found	Designs/Moth chest.md
 reply	6cecc50b2617133e6edf64fc	{\n  "pick": "N2"\n}
+reply	7db5d4d6723cc3446b20c814	{"named":"rosa's guest spot"}
 reply	9ed54485911b02ab88755bb9	{\n  "count": "one",\n  "words": "rosa's guest spot",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Artists/Rosa Mendel.md
 end
@@ -199,7 +209,7 @@ today	2026-11-11
 found	Clients/Jonas Wolf.md
 found	Journal/2026-11-10.md
 found	Studio/Deposits.md
-found	Designs/Botanical forearm.md
+found	Artists/Guest spots 2026.md
 reply	fd338677362992ede2c9b312	{\n  "count": "one",\n  "words": "jonas wolf",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Jonas Wolf.md
 end
@@ -211,7 +221,8 @@ found	Studio/Monthly costs.md
 found	Artists/Kenji Arata.md
 found	Studio/Orders.md
 reply	2de3c2bf6e18c31ffe10d186	{\n  "count": "one",\n  "words": "the studio rent",\n  "which": "",\n  "thing": "item"\n}
-reply	971a6700710da0755094721f	{\n  "pick": "N6"\n}
+reply	3489b1d9541e3e2e313c7c9b	{"named":"the studio rent"}
+reply	8eddcd4e56fe101190e7f920	{\n  "pick": "N6"\n}
 decision	ONE by PICK: Studio/Monthly costs.md
 end
 task	which needle did i use for aylin's script?
@@ -232,6 +243,7 @@ found	Studio/Deposits.md
 found	Clients/Felix Neumann.md
 found	Clients/Jonas Becker.md
 reply	8e69cd844af44c0aa6a9ff31	{\n  "count": "one",\n  "words": "jonas wolf's note",\n  "which": "",\n  "thing": "new"\n}
+reply	d8f06b18fcae0ed06bdc8b1c	{"named":"jonas wolf"}
 decision	ONE by NAMES: Clients/Jonas Wolf.md
 end
 task	clara paid her deposit, update the deposits table
@@ -242,6 +254,7 @@ found	Studio/Deposits.md
 found	Clients/Clara Hoffmann.md
 found	Clients/Jonas Becker.md
 reply	078dbacc6203a6093b3d2149	{\n  "count": "one",\n  "words": "the deposits table",\n  "which": "",\n  "thing": "item"\n}
+reply	2312b11c191cd2aa4ae71f2d	{"named":"the deposits table"}
 decision	ONE by NAMES: Studio/Deposits.md { | [[Jonas Becker]] | Koi back piece | €200 | paid 2026-10-02 | | | [[Jonas Wolf]] | Botanical forearm | €80 | unpaid | | | [[Aylin Demir]] | Script collarbone | €50 | paid | | | [[Mats Lindqvist]] | Compass touch-up | €40 | refunded 2026-10-21 | | | [[Priya Raman]] | Mandala thigh | €120 | paid | | | [[Clara Hoffmann]] | Cover-up shoulder | €150 | unpaid | | | [[Nadia Kowalski]] | Moth chest | €90 | unpaid | | | [[Felix Neumann]] | Dagger flash | €60 | paid | | | [[Theo Brandt]] | Fine-line wave ankle | €75 | paid | }
 end
 task	set the moth chest design to approved
@@ -271,6 +284,7 @@ found	Home.md
 found	Journal/2026-11-10.md
 reply	42956cfb8abbcf0f5ff92aca	{\n  "pick": "N4"\n}
 reply	84b584986fb07befd6196706	{\n  "count": "one",\n  "words": "my nov 10 journal",\n  "which": "",\n  "thing": "new"\n}
+reply	9bd8b06e78394d3363a291a3	{"named":"my nov 10 journal"}
 decision	ONE by PICK: Journal/2026-11-10.md
 end
 task	make a note Re-inspection prep with what the inspector flagged and when he comes back
@@ -278,9 +292,10 @@ change	true
 today	2026-11-11
 found	Studio/Hygiene inspection 2026.md
 found	Home.md
+reply	6fc8620e81e1f1e04192186b	{"named":"Re-inspection prep"}
 reply	837aca4daa4515a0b08b3ceb	{\n  "count": "one",\n  "words": "Re-inspection prep",\n  "which": "",\n  "thing": "note"\n}
 reply	c4d852dc2a9d7ef3ee421a31	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Studio/Hygiene inspection 2026.md
+decision	ONE by NAMES: Studio/Hygiene inspection 2026.md
 end
 task	move the flash sheet into Designs/Archive
 change	true
@@ -310,6 +325,7 @@ found	Clients/Felix Neumann.md
 found	Studio/Deposits.md
 found	Clients/Clara Hoffmann.md
 reply	6d2eaeaa784e46a32ae5e7f4	{\n  "count": "one",\n  "words": "jonas becker's december session",\n  "which": "",\n  "thing": "item"\n}
+reply	b148652fc91a970d3a5afc1d	{"named":"jonas becker's december session"}
 decision	ONE by NAMES: Clients/Jonas Becker.md { - Session 2 — shading — 2026-12-05 at 12:00 (about 6 hours) }
 end
 task	link jonas becker's note to his koi design
@@ -331,6 +347,7 @@ found	Home.md
 found	Artists/Kenji Arata.md
 found	Clients/Mats Lindqvist.md
 reply	a74c7a295ff6f84834a14336	{\n  "count": "one",\n  "words": "kenji's note",\n  "which": "",\n  "thing": "new"\n}
+reply	d9e3dfac8816c25700a173cf	{"named":"kenji"}
 decision	ONE by NAMES: Artists/Kenji Arata.md
 end
 task	tag the guest artists' notes #guest-artist
@@ -351,16 +368,17 @@ found	Clients/Jonas Becker.md
 found	Studio/Consent form.md
 found	Clients/Jonas Wolf.md
 found	Artists/Guest spots 2026.md
+reply	39e2530f5838aaa9f9ae8c17	{"named":"jonas's session"}
 reply	d480d987a23c226c1a4c02ee	{\n  "count": "one",\n  "words": "jonas's session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Clients/Jonas Becker.md ; Clients/Jonas Wolf.md
 end
 task	add a task to jonas's note: bring the sketch revisions
 change	true
 today	2026-11-11
-found	Designs/Botanical forearm.md
 found	Studio/Consent form.md
 found	Clients/Jonas Becker.md
 found	Journal/2026-11-10.md
+reply	5184fc40dbb693c873fe8272	{"named":"jonas"}
 reply	5a7e8e72ab9408971567c1f8	{\n  "count": "one",\n  "words": "jonas's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Clients/Jonas Becker.md ; Clients/Jonas Wolf.md
 end
@@ -372,6 +390,7 @@ found	Clients/Felix Neumann.md
 found	Artists/Guest spots 2026.md
 found	Clients/Jonas Wolf.md
 found	Studio/Deposits.md
+reply	22b34f0e2515b712a9d87309	{"named":"jonas becker's session"}
 reply	8efb5ddb153a90eb73ab5420	{\n  "count": "one",\n  "words": "jonas becker's session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Jonas Becker.md { - Session 1 — outline — 2026-11-14 at 10:30 (about 5 hours) | - Session 2 — shading — 2026-12-05 at 12:00 (about 6 hours) | - Session 3 — background waves — 2027-01-09 at 10:00 (about 6 hours) | - Rate: my hourly rate from the [[Price list]], deposit comes off the last session }
 end
@@ -382,6 +401,7 @@ found	Studio/Orders.md
 found	Supplies/Orders.md
 found	Home.md
 found	Studio/Deposits.md
+reply	96026d372540b8c07af9ec0c	{"named":"my orders"}
 reply	c027d31bc7306f77b2f6ea41	{\n  "count": "one",\n  "words": "my orders note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Studio/Orders.md ; Supplies/Orders.md
 end
@@ -392,6 +412,7 @@ found	Supplies/Checklist.md
 found	Studio/Checklist.md
 found	Home.md
 reply	092937ad0b687d8713da62a1	{\n  "count": "one",\n  "words": "restock gloves",\n  "which": "",\n  "thing": "item"\n}
+reply	366ae639864b9202e171db03	{"named":"restock gloves"}
 reply	ce94dde0d0277655433767bd	{\n  "pick": "N1"\n}
 decision	ONE by NONE: Studio/Checklist.md ; Supplies/Checklist.md
 end
@@ -403,6 +424,8 @@ found	Studio/Orders.md
 found	Home.md
 found	Supplies/Checklist.md
 reply	1cc0dce023afe934765772a5	{\n  "count": "one",\n  "words": "the pending supply order",\n  "which": "",\n  "thing": "item"\n}
+reply	52eb2089c98240c753e969f6	{\n  "1": "order",\n  "2": "order"\n}
+reply	ba10a35f820b54e430086384	{"named":"the pending supply order"}
 decision	ONE by NONE: Studio/Orders.md ; Supplies/Orders.md
 end
 task	add a task to the jonas design: print the stencil
@@ -414,6 +437,7 @@ found	Designs/Botanical forearm.md
 found	Journal/2026-10-29.md
 found	Designs/Koi back piece.md
 reply	4c9e36d917d7bb41f992e4b5	{\n  "count": "one",\n  "words": "the jonas design",\n  "which": "",\n  "thing": "new"\n}
+reply	f3145740ec3fe969eefd75c6	{"named":"the jonas design"}
 decision	ONE by NONE: Clients/Jonas Becker.md ; Clients/Jonas Wolf.md
 end
 task	add a task to the guest artist's note: send the contract
@@ -424,7 +448,9 @@ found	Home.md
 found	Artists/Guest spots 2026.md
 found	Studio/Price list.md
 found	Studio/Hygiene inspection 2026.md
+reply	42d3886b8f0439d5f9641a67	{"named":"the guest artist"}
 reply	6ead5ec9212e2fca8b7cceae	{\n  "count": "one",\n  "words": "the guest artist's note",\n  "which": "",\n  "thing": "new"\n}
+reply	f44b15d328199951061777b1	{\n  "1": "artist",\n  "2": "artist"\n}
 decision	ONE by NAMES: Artists/Guest spots 2026.md
 end
 task	move the aftercare check-in to friday
@@ -436,6 +462,7 @@ found	Clients/Felix Neumann.md
 found	Artists/Guest spots 2026.md
 found	Journal/2026-11-07.md
 reply	1cbdf4b80bd115ae699c6749	{\n  "count": "one",\n  "words": "the aftercare check-in",\n  "which": "",\n  "thing": "item"\n}
+reply	f81e7f99669bd6e4ee4c930f	{"named":"the aftercare check-in"}
 decision	ONE by NAMES: Studio/Aftercare log.md { - [x] Mats Lindqvist — check-in 2026-04-14 — healed well after the spring rework | - [x] Theo Brandt — check-in 2026-11-02 — slight redness, fine | - [ ] Aylin Demir — check-in 2026-11-24 — session was 2026-10-30 | - [ ] Priya Raman — check-in 2026-11-13 — after session 2 | - [ ] Felix Neumann — check-in 2026-11-18 — calf, ask about the shading }
 end
 task	mark the gloves order in supplies orders as received
@@ -446,6 +473,7 @@ found	Studio/Orders.md
 found	Studio/Hygiene inspection 2026.md
 found	Supplies/Checklist.md
 reply	30c5b094e71c281f57826afc	{\n  "count": "one",\n  "words": "the gloves order",\n  "which": "in supplies orders",\n  "thing": "item"\n}
+reply	70822326a8385f14c2534158	{"named":"the gloves order"}
 decision	ONE by NAMES: Supplies/Orders.md { - 2026-11-06 — Gloves nitrile M, 10 boxes — €89 — pending }
 end
 task	tick restock gloves in both checklists
@@ -478,6 +506,7 @@ found	Clients/Felix Neumann.md
 found	Clients/Jonas Becker.md
 found	Clients/Jonas Wolf.md
 found	Clients/Priya Raman.md
+reply	57a77e5022a27de406ac4ec1	{"named":"the jonas with the koi"}
 reply	ae0c1f929bfdae08f19dc745	{\n  "count": "one",\n  "words": "the jonas with the koi",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Clients/Jonas Becker.md ; Clients/Jonas Wolf.md
 end
@@ -489,6 +518,7 @@ found	Studio/Deposits.md
 found	Clients/Felix Neumann.md
 found	Artists/Guest spots 2026.md
 found	Journal/2026-11-10.md
+reply	6c30348cab67a3023ebfa125	{"named":"jonas becker's last session"}
 reply	8ef303fc23e6cee2ce4f70fb	{\n  "count": "one",\n  "words": "jonas becker's last session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Jonas Becker.md { - Rate: my hourly rate from the [[Price list]], deposit comes off the last session }
 end

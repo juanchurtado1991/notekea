@@ -49,6 +49,7 @@ today	2026-11-11
 found	Personal/Budget.md
 found	Personal/Bills.md
 found	Personal/House Move.md
+reply	305fd643688cd8de5386c00b	{"named":"my october actuals"}
 reply	446c236af506b139a0f8d234	{\n  "count": "one",\n  "words": "my october actuals",\n  "which": "in the home budget, leaving out savings",\n  "thing": "item"\n}
 reply	c59ae72405f1156f37d8cac8	{\n  "pick": "N3"\n}
 decision	ONE by NAMES: Personal/Budget.md
@@ -79,6 +80,7 @@ found	Union/Pay Claim.md
 found	Work/Annual Leave.md
 found	Union/Meeting Notes.md
 found	Journal/2026-11-09.md
+reply	0d911525da2a01b20ec74a5e	{"named":"the union ballot"}
 reply	3cbb5e987802f7db87c49843	{\n  "count": "one",\n  "words": "the union ballot",\n  "which": "",\n  "thing": "item"\n}
 reply	4f8d5b2a3b886f8ad0eda814	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Union/Pay Claim.md
@@ -90,6 +92,7 @@ found	Personal/House Move.md
 found	Journal/2026-11-06.md
 found	Work/Annual Leave.md
 reply	64c82c4db987f3c3aa48f843	{\n  "count": "one",\n  "words": "the keys for the new house",\n  "which": "",\n  "thing": "item"\n}
+reply	fb69fdb52eb2937776c906dd	{"named":"the keys for the new house"}
 decision	ONE by NAMES: Personal/House Move.md
 end
 task	how many days from today until completion on the house?
@@ -98,6 +101,7 @@ today	2026-11-11
 found	Personal/House Move.md
 found	Work/Annual Leave.md
 reply	3521d7f1e7b65958a580a171	{\n  "count": "one",\n  "words": "completion on the house",\n  "which": "",\n  "thing": "item"\n}
+reply	f61f3599476ae1c495c16aec	{"named":"completion on the house"}
 decision	ONE by NAMES: Personal/House Move.md
 end
 task	is anyone lending me a van for the move?
@@ -147,7 +151,8 @@ found	Courses/Study Days.md
 found	Courses/ALS Recertification.md
 found	Courses/Certificates.md
 found	Work/Shift Roster November.md
-reply	bbb6acde09b60ee990f0d426	{\n  "pick": "N1"\n}
+reply	12f257e2b765f05aa3a18d75	{\n  "pick": "N1"\n}
+reply	821b17f4069f2bc9a2f41030	{"named":"ALS cert"}
 reply	e1280141d20073c2fb5ec2cb	{\n  "count": "one",\n  "words": "ALS cert",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Courses/ALS Recertification.md
 end
@@ -160,6 +165,7 @@ found	Journal/2026-11-02.md
 found	Courses/Critical Care Module.md
 found	Work/Shift Roster November.md
 reply	0a01fa1d9fa27b0b518aed81	{\n  "count": "one",\n  "words": "my long day on the 21st",\n  "which": "",\n  "thing": "item"\n}
+reply	14a0a01a3c0389d1b6eaff41	{"named":"my long day on the 21st"}
 reply	a0ed60a51b18a96d8d2cf529	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Work/Rota Swaps.md
 end
@@ -190,6 +196,7 @@ found	Union/Meeting Notes.md
 found	People/Tom Reilly.md
 found	Home.md
 reply	796681258d85d54191744e47	{"pick": "N4"}
+reply	9dacc505ac103a2b7514ff49	{"named":"Tom"}
 reply	d441ba0b52bdaac49e36dad4	{\n  "count": "one",\n  "words": "Tom",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Journal/2026-11-09.md
 end
@@ -199,6 +206,7 @@ today	2026-11-11
 found	Personal/House Move.md
 found	Personal/Move Checklist.md
 found	Personal/Removal Quotes.md
+reply	0f5993120c18afb92c786eac	{"named":"the survey on the new house"}
 reply	1f370d2601cb4f7f11926674	{\n  "count": "one",\n  "words": "the survey on the new house",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/House Move.md
 end
@@ -209,6 +217,7 @@ found	Courses/Study Days.md
 found	Courses/Critical Care Module.md
 found	Courses/CPD Log.md
 found	Personal/House Move.md
+reply	75b733998f6520411f253246	{"named":"the delirium study day"}
 reply	ab659d9d54b45ec09f0e90f1	{\n  "count": "one",\n  "words": "the delirium study day",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Courses/Study Days.md
 end
@@ -228,6 +237,7 @@ today	2026-11-11
 found	Personal/Move Checklist.md
 found	Personal/House Move.md
 found	Home.md
+reply	2e452683a7166eeafd3891e1	{"named":"my move checklist"}
 reply	4b64a8ce0916c0f462936b1e	{\n  "count": "one",\n  "words": "my move checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personal/Move Checklist.md
 end
@@ -238,6 +248,7 @@ found	Personal/Removal Quotes.md
 found	Journal/2026-11-06.md
 found	Personal/House Move.md
 found	Home.md
+reply	4a722e246da0823360332134	{"named":"the removal quotes"}
 reply	95041585ac27aa261e9709bc	{\n  "count": "one",\n  "words": "the removal quotes note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Removal Quotes.md { | Swiftvan Removals | £640 | included | free on 2026-12-12 | | | Two Rivers Removals | £585 | extra £70 | free on 2026-12-12 | | | Hollins & Sons | £710 | included, plus insurance | only free on 2026-12-13 | }
 end
@@ -247,9 +258,9 @@ today	2026-11-11
 found	Courses/Critical Care Module.md
 found	Courses/CPD Log.md
 found	People/Priya Nair.md
+reply	0db0b418d7ec95409d064dca	{"named":"my critical care module"}
 reply	28c8c3994498a7443a79bffa	{\n  "count": "one",\n  "words": "my critical care module note",\n  "which": "#revalidation",\n  "thing": "note"\n}
-reply	eb855771fdd14d27cee940fa	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Courses/Critical Care Module.md
+decision	ONE by NAMES: Courses/Critical Care Module.md
 end
 task	log today in my overtime log: stayed 1.5 h late after handover, 26.10 an hour, not claimed yet
 change	true
@@ -258,7 +269,9 @@ found	Work/Overtime Log.md
 found	Home.md
 found	Courses/CPD Log.md
 reply	0da0c078ab469f342baf8486	{\n  "count": "one",\n  "words": "my overtime log",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Work/Overtime Log.md
+reply	40c3b61999889a4091a8132f	{\n  "pick": "N7"\n}
+reply	47da8a497f81c5137b8ca880	{"named":"my overtime log"}
+decision	ONE by PICK: Work/Overtime Log.md
 end
 task	make a new note called Move Week with the completion date, moving day and key pick-up time from my house move note
 change	true
@@ -267,6 +280,7 @@ found	Personal/House Move.md
 found	Personal/Move Checklist.md
 found	Journal/2026-11-06.md
 reply	8b0462d4bbfd649210568c6f	{\n  "count": "one",\n  "words": "my house move note",\n  "which": "",\n  "thing": "note"\n}
+reply	b2c351fd933b6935051eb348	{"named":"house move"}
 decision	ONE by NAMES: Personal/House Move.md
 end
 task	AK has stepped down, move her handover into a Handover/Archive folder
@@ -278,6 +292,7 @@ found	Journal/2026-11-06.md
 found	Handover/Bed 5 RT.md
 reply	165441c42aa4c9d156cc409b	{\n  "count": "one",\n  "words": "her handover",\n  "which": "",\n  "thing": "note"\n}
 reply	398421ba1c06cc01c2832812	{\n  "pick": "N1"\n}
+reply	f68925a037e2459750234381	{"named":"her handover"}
 decision	ONE by PICK: Handover/Bed 2 AK.md
 end
 task	rename my study days note to Study Days 2026-27
@@ -288,6 +303,7 @@ found	Work/Shift Roster November.md
 found	Work/Annual Leave.md
 found	Union/Pay Claim.md
 reply	c73a5f41e0f1caf04a68d0fb	{\n  "count": "one",\n  "words": "my study days note",\n  "which": "",\n  "thing": "note"\n}
+reply	ea1bf77b47961ec62732ce87	{"named":"my study days"}
 decision	ONE by NAMES: Courses/Study Days.md
 end
 task	change the GP appointment to 17:10
@@ -296,6 +312,7 @@ today	2026-11-11
 found	Personal/Appointments.md
 found	Journal/2026-11-06.md
 found	Work/Shift Roster November.md
+reply	6476b0bf196ef5b30f5c7620	{\n  "1": "appointment",\n  "2": "appointment"\n}
 reply	8d6b3cdfd9b9510ab783db9d	{\n  "count": "one",\n  "words": "the GP appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Appointments.md { - 2026-11-19 16:40 — GP, blood test results }
 end
@@ -326,6 +343,7 @@ found	Handover/Bed 2 AK.md
 found	Handover/Bed 5 RT.md
 found	Home.md
 reply	477a8a34756552f218f4fc99	{\n  "count": "one",\n  "words": "his handover status",\n  "which": "",\n  "thing": "item"\n}
+reply	7e19309a747a7361d4affa11	{"named":"his handover status"}
 reply	c4322c70495b7631433b3161	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Handover/Bed 5 RT.md { - 72, urosepsis. Noradrenaline 0.12 mcg/kg/min, weaning. | - Not ventilated, on 2 L nasal cannula. | - CRRT started 2026-11-09. | - Allergies: none known. | - Plan: step down to the ward once off pressors. }
 end
@@ -336,6 +354,7 @@ found	Courses/Certificates.md
 found	Courses/Study Days.md
 found	Courses/CPD Log.md
 found	Courses/ALS Recertification.md
+reply	00a1cbce05b1a9f8d94588eb	{"named":"Cert Renewals"}
 reply	366a601aa1b8ef938cc5de2b	{\n  "count": "one",\n  "words": "Cert Renewals",\n  "which": "",\n  "thing": "note"\n}
 reply	d920e2c2b5163cd6d781c40e	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Courses/Certificates.md
@@ -347,6 +366,7 @@ found	Work/Meeting Notes.md
 found	Union/Meeting Notes.md
 found	Union/Pay Claim.md
 found	Home.md
+reply	4e19520a9c0f1972a08accff	{"named":"the meeting"}
 reply	797cb0b6d45466d7394bfddd	{\n  "count": "one",\n  "words": "the meeting notes",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Union/Meeting Notes.md ; Work/Meeting Notes.md
 end
@@ -359,6 +379,7 @@ found	Home.md
 found	Journal/2026-11-02.md
 found	People/Chris Doyle.md
 reply	39e11a51e0b9a7b043f71de0	{\n  "count": "one",\n  "words": "Chris's note",\n  "which": "",\n  "thing": "new"\n}
+reply	6739cb1796db62adb5fc8d41	{"named":"Chris"}
 decision	ONE by NONE: People/Chris Doyle.md ; People/Chris Okafor.md
 end
 task	add to JM's handover: chest x-ray booked for 06:00
@@ -368,6 +389,7 @@ found	Handover/Bed 3 JM.md
 found	Handover/Bed 7 JM.md
 found	Home.md
 reply	8c7d8b4d39957949c4d29bdc	{\n  "count": "one",\n  "words": "JM's handover",\n  "which": "",\n  "thing": "new"\n}
+reply	ab5acaab3430ac0ff916be03	{"named":"JM's handover"}
 decision	ONE by NONE: Handover/Bed 3 JM.md ; Handover/Bed 7 JM.md
 end
 task	move my appointment to the 20th, same time
@@ -377,6 +399,7 @@ found	Journal/2026-11-06.md
 found	Work/Annual Leave.md
 found	Work/Rota Swaps.md
 found	Work/Shift Roster November.md
+reply	515a4e7ec24590f09f59daed	{\n  "1": "appointment",\n  "2": "appointment"\n}
 reply	fecaaafefe76da44fbc71214	{\n  "count": "one",\n  "words": "my appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Appointments.md { - 2026-11-14 10:15 — Dentist, check-up, Wilmslow Road Dental Practice | - 2026-11-19 16:40 — GP, blood test results | - 2026-11-26 09:00 — Optician, eye test }
 end
@@ -386,6 +409,7 @@ today	2026-11-11
 found	Courses/CPD Log.md
 found	Courses/Critical Care Module.md
 found	Courses/Study Days.md
+reply	3378c039aea170875e5c21f4	{"named":"the study day"}
 reply	a5c5ba05b373dec330b3ad97	{\n  "count": "one",\n  "words": "the study day",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Courses/Study Days.md { - 2026-11-25 — ALS recertification, see [[ALS Recertification]] | - 2026-12-09 — Haemofiltration refresher, 09:00–16:00, room B12, Education Building | - 2027-01-20 — Delirium study day, 09:30–15:30, Education Building }
 end
@@ -404,6 +428,7 @@ today	2026-11-11
 found	Work/Overtime Log.md
 found	Home.md
 found	Union/Meeting Notes.md
+reply	52dd2561a9b4e07311c1f6c8	{"named":"the overtime log"}
 reply	6136469711c85cc0e05355c5	{\n  "count": "one",\n  "words": "the overtime log",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Work/Overtime Log.md { | 2026-09-14 | Bank night | 11.5 | 28.40 | paid | | | 2026-09-27 | Bank long day | 11.5 | 26.10 | paid | | | 2026-10-05 | Stayed late (handover) | 2 | 26.10 | not claimed yet | | | 2026-10-19 | Bank night | 11.5 | 28.40 | claimed, not paid | | | 2026-10-31 | Bank night | 11.5 | 28.40 | claimed, not paid | | | 2026-11-01 | Stayed late | 1.5 | 26.10 | cancelled — took time back instead | }
 end
@@ -425,6 +450,7 @@ found	Handover/Bed 3 JM.md
 found	Home.md
 found	Handover/Bed 5 RT.md
 reply	5d5edd6f591e7f028587a2dc	{\n  "count": "one",\n  "words": "JM in bed 7",\n  "which": "",\n  "thing": "item"\n}
+reply	a8afe157732d4d0ae8607746	{"named":"JM in bed 7"}
 decision	ONE by NAMES: Handover/Bed 7 JM.md
 end
 task	add to Chris Okafor's note: preceptorship midpoint review on 2026-12-04
@@ -435,6 +461,7 @@ found	Work/Meeting Notes.md
 found	Journal/2026-11-02.md
 found	Work/Rota Swaps.md
 reply	a0c65ec9b18a6fc6524feebd	{\n  "count": "one",\n  "words": "Chris Okafor's note",\n  "which": "",\n  "thing": "new"\n}
+reply	f73dc7f2a7578b11fe05ca30	{"named":"Chris Okafor"}
 decision	ONE by NAMES: People/Chris Okafor.md
 end
 task	what's my action from the ward meeting?
@@ -445,6 +472,7 @@ found	Union/Meeting Notes.md
 found	Home.md
 found	Work/Shift Roster November.md
 reply	4cdeddae1ffb3fdba5ea820e	{\n  "count": "one",\n  "words": "my action from the ward meeting",\n  "which": "",\n  "thing": "item"\n}
+reply	6b0a48f08c01d797f43385e0	{"named":"my action from the ward meeting"}
 decision	ONE by NAMES: Work/Meeting Notes.md
 end
 task	push both my dentist and optician appointments back a week, same times
