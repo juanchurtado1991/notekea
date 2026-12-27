@@ -3,6 +3,7 @@ package app.notekea.chat.domain.turn
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFramer
@@ -28,8 +29,9 @@ class RewrittenEntriesTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
-    // How the turn on [request], its thing said by [words], ends when the note is written again as [text].
-    private suspend fun endOf(request: String, words: String, text: String): AgentStep {
+    // How the turn on [request], its thing said by [words], ends when the note is written again as [text]; after the
+    // person was asked which entry, and clicked the one [chosen].
+    private suspend fun endOf(request: String, words: String, text: String, chosen: String? = null): AgentStep {
         store.texts[UMZUG] = BODY
         val calls = ArrayDeque(listOf("""{"tool":"rewrite_note","note":"Haus/Umzug","text":"$request"}"""))
 
@@ -50,13 +52,16 @@ class RewrittenEntriesTest {
         val framer = TaskFramer(engine, GhostModelJson())
         val note = candidate(UMZUG.value, TASKS, TASKS.associateWith { "Ziele" })
 
+        val asked = TurnTask(request)
+        val task = chosen?.let { asked.answered("Which one?", it, TASKS, Chosen(UMZUG, FrameEntry(it, "Ziele"))) }
+
         return loopTurn(
             engine,
             cache,
             Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ChangeTools.rewriteNote, ProposeTool()))),
             FrameSource { asked, _, _, _, _, _, _, _ -> framer.frameOf(asked, listOf(note), emptyList(), true) }
         )(
-            TurnTask(request),
+            task ?: asked,
             VAULT,
             listOf(entry(UMZUG.value)),
             ActionContext("2026-11-17", notes = listOf("Haus/Umzug")),
@@ -83,6 +88,28 @@ class RewrittenEntriesTest {
             listOf(
                 (renamed as? AgentStep.Proposed)?.steps?.map { it.kind },
                 (reworded as? AgentStep.Asked)?.options
+            )
+        )
+    }
+
+    // The review of 2026-12-27: what a rewrite added to one of three went to the card unasked, and after a click the
+    // finished text was thrown away to ask again.
+    @Test
+    fun `words added to an entry are asked about, and once one is chosen the card shows whatever changes`() = runTest {
+        val request = "vermerk im Umzug, dass die Aufgabe bestätigt ist"
+        val confirmed = BODY.replace("ummelden", "ummelden (bestätigt)")
+        val both = confirmed.replace("abgeben", "abgeben (bestätigt)")
+
+        val ends = listOf(
+            endOf(request, "die Aufgabe", confirmed),
+            endOf(request, "die Aufgabe", both, chosen = TASKS[1])
+        )
+
+        assertEquals(
+            listOf(TASKS, listOf(ActionKind.REWRITE_NOTE)),
+            listOf(
+                (ends[0] as? AgentStep.Asked)?.options,
+                (ends[1] as? AgentStep.Proposed)?.steps?.map { it.kind }
             )
         )
     }
