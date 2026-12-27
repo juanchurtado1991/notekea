@@ -111,7 +111,7 @@ class ChangeTool(
     // A refusal that sends the model to the person is marked so: the question it then asks is not held back.
     private fun toldOf(refused: Refusal, context: ToolContext): ToolResult {
         refused.dropped?.let { dropped -> context.work.remove { it.kind == dropped } }
-        return ToolResult(refused.said, isAsking = refused.isAsking)
+        return ToolResult(refused.said, isAsking = refused.isAsking, isOnce = refused.isOnce)
     }
 
     // A chart drawn again keeps its new drawing, in the folder the first named when it names none: the drawing put
