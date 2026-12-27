@@ -418,7 +418,6 @@ found	Sponsors/Rates.md
 found	Journal/2026-11-10.md
 found	Episodes/Checklist.md
 reply	83f8177620730a8b3af62198	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "new"\n}
-reply	8ff2afbf004bdcadb7d853e9	{\n  "pick": "N4"\n}
 decision	ONE by NONE: Sponsors/Rates.md ; Team/Rates.md
 end
 task	tag Priya Nair's guest note #returning-guest
