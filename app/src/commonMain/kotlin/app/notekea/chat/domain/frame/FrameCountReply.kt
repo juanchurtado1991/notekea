@@ -2,9 +2,10 @@ package app.notekea.chat.domain.frame
 
 /**
  * The frame's first answer: how many things a task means, its own [words] for them, [which] of those so named ("the one
- * from the chess club"), whether the one is an item inside a note ([isItem]), the [words] again without one that only
- * says it is a note ([named]), and whether it changes it ([isChange]): of a question no line is left open, as it may
- * add them up. [same] is what is known of its words that a note's name writes only alike ([NoteForms]).
+ * from the chess club"), whether the one is an item inside a note ([isItem]), and whether it changes it ([isChange]):
+ * of a question no line is left open, as it may add them up. Two more are known later: [named], the [words] without one
+ * that only says it is a note, null when it was not asked or not read ([FrameQuestions.calledOf]); and [same], what is
+ * known of its words that a note's name writes only alike ([NoteForms]).
  */
 internal data class FrameCountReply(
     val count: FrameCount,
