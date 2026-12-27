@@ -85,7 +85,7 @@ class FrameSnapshotTest {
             }
 
             val decision = FrameSnapshots.decisionOf(frame)
-            val task = "${vault.name} | ${record.inputs.task}"
+            val task = "${vault.name} | ${record.inputs.task.text}"
 
             val change = when {
                 replies.missing.isNotEmpty() -> "$task: $NEW_QUESTION: ${replies.missing.first()}"

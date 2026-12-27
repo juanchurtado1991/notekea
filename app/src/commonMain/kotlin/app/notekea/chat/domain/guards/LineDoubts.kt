@@ -1,0 +1,43 @@
+package app.notekea.chat.domain.guards
+
+import app.notekea.chat.domain.frame.FrameQuestions
+import app.notekea.chat.domain.frame.SaidWords
+import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.turn.TurnState
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
+
+/**
+ * Which line the person is asked about at the end of a turn ([UnsettledEnd]). Of one that writes no word of the request
+ * the model is asked first for the request in the language of its note, and the same rule judges by those words too: a
+ * line of an English note is told by a request in Spanish. The model tells no line, nor is shown any when it says it.
+ */
+internal class LineDoubts(
+    private val questions: FrameQuestions,
+    private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
+) {
+    /** The frame that asks, or null when nothing is in doubt; a reply that cannot be read leaves the doubt. */
+    suspend fun of(state: TurnState): TaskFrame? {
+        val said = mutableMapOf<RelativePath, SaidWords>()
+        var doubt = UnsettledEnd.of(state, readOf(state))
+
+        while (true) {
+            val note = doubt?.takeIf { it.isUnsaid }?.meant
+            if (note == null || note in said) return doubt
+
+            val texts = readOf(state, note)
+            said[note] = saidIn(state, texts[note]) ?: return doubt
+            doubt = UnsettledEnd.of(state, texts)
+        }
+    }
+
+    private suspend fun readOf(state: TurnState, note: RelativePath? = null): Map<RelativePath, String> =
+        textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state, note))
+
+    // What the request says in the language of the note of [text], when it is another.
+    private suspend fun saidIn(state: TurnState, text: String?): SaidWords? {
+        val own = state.frame?.saidOf(state.task)
+        if (text == null || own == null) return null
+        return questions.otherLanguageOf(text, own.request)?.let { questions.saidIn(it, own) }
+    }
+}
