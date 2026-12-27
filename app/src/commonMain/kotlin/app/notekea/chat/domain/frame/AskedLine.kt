@@ -9,32 +9,43 @@ import app.notekea.chat.domain.writing.LinePlace
  * "the payment" is any. The day, the names and the codes of the thing say which one, and its other words only what
  * kind: a line that writes more of the first is told from one that writes the others alone. One of those [chosen] by
  * the person is in no doubt, nor is any other for the thing they are. It is all told by what the request [said].
- * A line is told by the words it writes as they are, and is a rival by those it writes alike too: "Orders" is one for
- * "the order". A name it writes only alike leaves it in doubt whatever else it writes: "Luisa" for "Luis", "Berta" for
- * "Bertas".
+ * A word is written alike too, "Tomate" for "the tomatoes", which settles nothing alone: the lines that write it, as it
+ * is or alike, are rivals. A name written only alike leaves its line in doubt with every other: "Luisa" for "Luis",
+ * "Berta" for "Bertas".
  */
 class AskedLine internal constructor(
     val lines: List<FrameEntry>,
     val written: List<FrameEntry> = lines,
     private val words: Set<String> = emptySet(),
     private val names: Set<String> = emptySet(),
-    // Every word with a capital, the first of a sentence too: it may be a name.
+    // The words with a capital, which may be names: not the one that opens the request, most often what to do.
     private val capitals: Set<String> = emptySet(),
     private val needed: Set<String> = emptySet(),
     private val days: AskedDays? = null,
     internal val chosen: Set<FrameEntry> = emptySet(),
     internal val said: SaidWords? = null
 ) {
+    // Every word of the request.
+    private val spoken: Set<String> by lazy {
+        said?.let { FrameWords.everyOf("${it.thing}\n${it.request}") }.orEmpty()
+    }
+
     /** The other lines [line] is not told from, when those [beside] it, one of which may be the thing, change too. */
     fun rivalsOf(line: FrameEntry, beside: List<FrameEntry> = emptyList()): List<FrameEntry> {
         if (line in chosen) return emptyList()
-        val own = ownOf(line)
+        val telling = tellingOf(line)
         val isDoubted = isDoubted(line)
         val others = if (chosen.isEmpty()) sayingMore(beside + line) else emptyList()
         return lines.filter {
             val isMore = it in others && !isPointedAt(line, it)
-            it != line && (isDoubted || isMore || toldOf(it).containsAll(own))
+            it != line && (isDoubted || isMore || toldOf(it).containsAll(telling))
         }
+    }
+
+    // The words that tell [line]: those it writes as they are, and those of the thing alike; with none, any alike.
+    private fun tellingOf(line: FrameEntry): Set<String> {
+        val told = toldOf(line)
+        return (ownOf(line) + ofThing(told)).ifEmpty { told }
     }
 
     // Whether the request says [line] is the one, and not [other], by the day, a name or a code of the thing. As the
@@ -96,8 +107,8 @@ class AskedLine internal constructor(
             ?.key
     }
 
-    /** Whether [line] writes a word of the request as it is, and no name only alike. */
-    fun isTold(line: FrameEntry): Boolean = ownOf(line).isNotEmpty() && !isDoubted(line)
+    /** Whether [line] writes a word of the request as it is, and nothing only alike is what tells it. */
+    fun isTold(line: FrameEntry): Boolean = ownOf(line).isNotEmpty() && isSure(line)
 
     /** Whether [line] writes no word of the request as it is, nor a name alike: another language may tell it. */
     fun isUnsaid(line: FrameEntry): Boolean = ownOf(line).isEmpty() && !isDoubted(line)
@@ -106,9 +117,9 @@ class AskedLine internal constructor(
     fun isWhole(line: FrameEntry): Boolean {
         val told = ofThing(toldOf(line))
         val byDate = if (DAY in told) FrameWords.everyOf(days?.words.orEmpty()) else emptySet()
-        val own = ownOf(line).filter { it in told }
+        val own = ofThing(ownOf(line))
         val isAlone = lines.none { it != line && toldOf(it).containsAll(own) }
-        return own.isNotEmpty() && isAlone && !isDoubted(line) && told.containsAll(needed - byDate)
+        return own.isNotEmpty() && isAlone && isSure(line) && told.containsAll(needed - byDate)
     }
 
     /** The same request, of those lines alone that are [kept]. */
@@ -131,10 +142,23 @@ class AskedLine internal constructor(
         return if (days?.isWrittenIn(line.label) == true) said.toSet() + DAY else said.toSet()
     }
 
+    // Whether [line] writes a name only alike, by a word the request does not write itself.
     private fun isDoubted(line: FrameEntry): Boolean {
         val written = FrameWords.everyOf(line.label)
-        return capitals.any { it !in written && FrameWords.holds(written, it) }
+
+        return capitals.any { name ->
+            val alike = written.filter { FrameWords.isAlike(it, name) }
+            alike.isNotEmpty() && alike.none { it in spoken } && !isShared(name)
+        }
     }
+
+    // Whether no name is in doubt in [line], and each word of the thing is written as it is, or tells no line.
+    private fun isSure(line: FrameEntry): Boolean =
+        !isDoubted(line) && (ofThing(toldOf(line)) - ownOf(line)).all(::isShared)
+
+    // Whether every line writes [word], as it is or alike, as those under one heading do: it tells none of them.
+    private fun isShared(word: String): Boolean =
+        lines.size > 1 && lines.all { FrameWords.holds(FrameWords.everyOf(it.label), word) }
 
     internal companion object {
         // Stands among the words for the day they tell; no word is written so.
@@ -168,12 +192,25 @@ class AskedLine internal constructor(
                 NoteEntries.placedIn(note.body),
                 own + longOf(rest).filter { timesOf(it) <= most },
                 FrameWords.namesSaidIn("$thing\n$rest"),
-                FrameWords.namesOf("$thing\n$rest"),
+                capitalsOf(thing, rest),
                 FrameWords.tellingOf(thing).filterNot { FrameWords.holds(named, it) }.toSet(),
                 AskedDays(thing, today),
                 chosen,
                 SaidWords(thing, rest)
             )
+        }
+
+        // The words of a request with a capital, but for one that opens a sentence of the [rest]. The one that opens
+        // the words for the [thing] counts, "Luis's visit", unless they are the whole request.
+        private fun capitalsOf(thing: String, rest: String): Set<String> {
+            val requests = rest.lines().filter { it.isNotBlank() }
+
+            val ofThing = thing.lines().flatMap { words ->
+                val isWhole = requests.any { words.trim().startsWith(it.trim()) }
+                if (isWhole) FrameWords.namesSaidIn(words) else FrameWords.namesOf(words)
+            }
+
+            return FrameWords.namesSaidIn(rest) + ofThing
         }
 
         // The words of [text] that tell without their capitals: no name of three letters, which "The" is written as.

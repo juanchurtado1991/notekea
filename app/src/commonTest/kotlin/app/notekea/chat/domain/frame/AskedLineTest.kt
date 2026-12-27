@@ -281,6 +281,79 @@ class AskedLineTest {
         )
     }
 
+    // The review of 2026-12-27: "mark" is alike "market", and every row was asked about.
+    @Test
+    fun `the word that opens a request is no name, nor is one alike a word it writes, in any language`() {
+        val stalls = candidate("Shop/Rent.md", listOf("- Farmers market 40", "- Bakery 90"))
+        val oil = candidate("Coche/Tareas.md", listOf("- Cambiar aceite, lunes", "- Lavar el coche"))
+        val week = candidate("Home/Week.md", listOf("- Movers, Monday", "- Dentist"))
+
+        val told = listOf(
+            askedOf("the farmers market row", stalls, "Mark the farmers market row as paid") to stalls,
+            askedOf("el aceite", oil, "Cambia el aceite al viernes") to oil,
+            askedOf("the movers", week, "Move the movers to Friday") to week
+        )
+
+        assertEquals(List(3) { emptyList() }, told.map { (asked, note) -> asked.rivalsOf(note.entries.first()) })
+        assertEquals(true, told[1].first.isWhole(oil.entries.first()))
+    }
+
+    // The same review: the heading of every appointment was a name written alike in each.
+    @Test
+    fun `a word alike that every line is under tells none apart, in any language`() {
+        val visits = candidate(
+            "Praxis/Woche.md",
+            listOf("- Zahnarzt 10:00", "- Augenarzt 12:00"),
+            mapOf("- Zahnarzt 10:00" to "## Termine", "- Augenarzt 12:00" to "## Termine")
+        )
+
+        val bills = candidate(
+            "Casa/Gastos.md",
+            listOf("- Luz 45", "- Agua 30"),
+            mapOf("- Luz 45" to "## Facturas", "- Agua 30" to "## Facturas")
+        )
+
+        val asked = listOf(
+            askedOf("den Zahnarzt Termin", visits, "Verschiebe den Zahnarzt Termin auf 11:00") to visits,
+            askedOf("la Factura de la Luz", bills, "Pon la Factura de la Luz en 60") to bills
+        ).map { (asked, note) -> note.entries.first().let { asked.rivalsOf(it) to asked.isWhole(it) } }
+
+        assertEquals(List(2) { emptyList<FrameEntry>() to true }, asked)
+    }
+
+    // The same review: "luis", with no capital, was settled on Luisa, and never asked about.
+    @Test
+    fun `a line that writes a word of the thing only alike is not settled, capital or not, in any language`() {
+        val payments = candidate("Casa/Pagos.md", listOf("- [ ] Pago Luisa 40", "- [ ] Agua 30"))
+        val calls = candidate("Büro/Heute.md", listOf("- [ ] anruf paula", "- [ ] einkauf"))
+
+        val asked = listOf(
+            askedOf("el pago de luis", payments, "marca el pago de luis") to payments,
+            askedOf("den anruf paulas", calls, "hak den anruf paulas ab") to calls,
+            askedOf("el pago de luisa", payments, "marca el pago de luisa") to payments
+        ).map { (asked, note) -> note.entries.first().let { asked.isWhole(it) to asked.isTold(it) } }
+
+        assertEquals(listOf(false to false, false to false, true to true), asked)
+    }
+
+    // The same review: "- Pan 1" was asked about beside the only line that writes a tomato.
+    @Test
+    fun `a line told by a word alike has for rivals those that write it too, in any language`() {
+        val shop = candidate("Casa/Compra.md", listOf("- Tomate 2 kg", "- Pan 1"))
+        val both = candidate("Casa/Compra.md", listOf("- Tomate 2 kg", "- Pan 1", "- Salsa de tomates 1"))
+        val list = candidate("Home/Food.md", listOf("- Onion 2 kg", "- Bread 1"))
+        val said = "cambia los tomates a 3 kg"
+
+        assertEquals(
+            listOf(emptyList(), both.entries.drop(2), emptyList()),
+            listOf(
+                askedOf("los tomates", shop, said).rivalsOf(shop.entries.first()),
+                askedOf("los tomates", both, said).rivalsOf(both.entries.first()),
+                askedOf("the onions", list, "make the onions 3 kg").rivalsOf(list.entries.first())
+            )
+        )
+    }
+
     // The review of 2026-12-26: the order written as it was said was changed, with Marta's other orders unasked.
     @Test
     fun `a line that writes a word as it is said is not told from one that inflects it, equal in the rest`() {

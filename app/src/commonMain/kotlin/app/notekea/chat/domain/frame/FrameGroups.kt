@@ -33,13 +33,14 @@ internal object FrameGroups {
     }
 
     /**
-     * The one note whose name writes every word of the task that any name writes, though [of] makes no set of it: it
-     * writes them only alike, or the task says more. Picked by the model, the task's words bear it out; none do when
-     * they hold a name, which is another's when written only alike ("Luis" for Luisa) or not at all.
+     * The one note whose name writes every word of the task that any name writes, one as it is, though [of] makes no
+     * set of it as the task says more. Picked by the model, the task's words bear it out; none do when they hold a
+     * name.
      */
     fun aloneOf(task: String, candidates: List<FrameCandidates.Candidate>): FrameCandidates.Candidate? {
         val isOfName = FrameWords.namesOf(task).any { name -> name.any { it.isLetter() } }
-        return if (isOfName) null else fitOf(task, candidates).notes.singleOrNull()
+        val fit = fitOf(task, candidates)
+        return fit.notes.singleOrNull()?.takeUnless { isOfName || isDoubted(fit, candidates) }
     }
 
     // The notes whose names write every one of the [words] of the task that any name writes, of those [holding] one;

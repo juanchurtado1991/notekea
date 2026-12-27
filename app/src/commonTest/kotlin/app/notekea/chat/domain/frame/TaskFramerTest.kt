@@ -599,11 +599,12 @@ class TaskFramerTest {
         assertEquals(List(2) { listOf(home.path, work.path) }, frames.map { it?.openNotes })
     }
 
-    // Written only alike, the one note the words fit was a guess once picked, and a change to another went through.
+    // The one note the words fit was a guess once picked, and a change to another went through. By a word only alike it
+    // is one: "luis" is no more Luisa than "recipe" is Recipes.
     @Test
-    fun `the note picked that the task's words fit alone, in another form, is no guess, and any other is`() = runTest {
+    fun `the note picked that the task's words fit alone is no guess, and in another form or any other is`() = runTest {
         val recipes = candidate("Kitchen/Recipes.md")
-        val recetas = candidate("Cocina/Recetas.md")
+        val luisa = candidate("Personas/Luisa.md")
 
         suspend fun framed(words: String, notes: List<FrameCandidates.Candidate>, pick: String) = frameOf(
             "tag $words as ready",
@@ -615,13 +616,14 @@ class TaskFramerTest {
         )
 
         val frames = listOf(
+            framed("my recipes note", listOf(home, recipes), "N2"),
             framed("my recipe note", listOf(home, recipes), "N2"),
-            framed("mi receta", listOf(home, recetas), "N2"),
-            framed("my recipe note", listOf(home, recipes), "N1")
+            framed("la nota de luis", listOf(home, luisa), "N2"),
+            framed("my recipes note", listOf(home, recipes), "N1")
         )
 
         assertEquals(
-            listOf(recipes.path to false, recetas.path to false, home.path to true),
+            listOf(recipes.path to false, recipes.path to true, luisa.path to true, home.path to true),
             frames.map { it?.meant to it?.isGuessed }
         )
     }

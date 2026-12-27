@@ -138,6 +138,20 @@ class NoteLanguageTest {
         assertEquals(listOf(visits, 1), listOf(asked, toldBy(FramePrompts.SAID).size))
     }
 
+    // The review of 2026-12-27: the only line that writes a tomato was asked about, after a translation.
+    @Test
+    fun `no question and no language when one line alone writes the thing alike`() = runTest {
+        val shop = listOf("- Tomate 2 kg", "- Pan 1")
+        val food = listOf("- Onion 2 kg", "- Bread 1")
+
+        val asked = listOf(
+            askedOf("cambia los tomates a 3 kg", "los tomates", shop, shop[0], "Spanish" to "Spanish", ""),
+            askedOf("make the onions 3 kg", "the onions", food, food[0], "English" to "English", "")
+        )
+
+        assertEquals(listOf(List(2) { emptyList<String>() }, 0), listOf(asked, toldBy(FramePrompts.LANGUAGES).size))
+    }
+
     // A word said in the note's language is told as the person's own are: one that inflects it is a rival.
     @Test
     fun `a line is not told by a word of its note's language from one that inflects it, in any language`() = runTest {
