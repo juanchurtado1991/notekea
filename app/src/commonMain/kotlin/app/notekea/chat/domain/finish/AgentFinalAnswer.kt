@@ -101,7 +101,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val isShort =
             isBrief &&
                 !isLeft &&
-                isShortOfNotes(told, summary, looked)
+                isShortOfNotes(task.newest.words, told, summary, looked)
 
         if (isShort) onText(summary)
         val kept = if (isShort) summary else told
@@ -132,13 +132,18 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
     // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
     // the answer tells of and what was found backs it.
-    private suspend fun isShortOfNotes(answer: String, summary: String, looked: List<Found>): Boolean {
+    private suspend fun isShortOfNotes(
+        asked: String,
+        answer: String,
+        summary: String,
+        looked: List<Found>
+    ): Boolean {
         val lost = AnswerFacts.notesLost(summary, looked, answer)
         val dropped = AnswerFacts.notesLost(answer, looked, summary)
 
         return lost.isNotEmpty() &&
             dropped.isEmpty() &&
-            answerNames.isBacked(summary, Found.textsOf(looked))
+            answerNames.isBacked(asked, summary, Found.textsOf(looked))
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
@@ -197,7 +202,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val figures = AnswerFacts.lost(conclusion, looked, answer)
         if (capitals.isEmpty()) return figures
 
-        val written = names.getOrPut(conclusion) { answerNames.of(conclusion).orEmpty() }
+        // A name the conclusion sets aside is not lost: "Atomic Habits is ticked", of the books still to read.
+        val written = names.getOrPut(conclusion) { answerNames.of(asked, conclusion)?.gives.orEmpty() }
         return figures + capitals.filter { word -> written.any { AnswerFacts.isNameIn(word, it) } }
     }
 

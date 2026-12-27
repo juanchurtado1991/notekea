@@ -475,6 +475,7 @@ one form says the same. And two conversations judged blind against main: "garden
 table" asked which row, as the garden was in more lines than the budget; and "can the chat change my notes without me
 approving it?" was not answered, as the topic of the guide on what the chat cannot do did not say it. A third, a summary
 without what its note waits for, brought back the two examples of the answer's rule on one fact, as main has them.
+And a fourth, with a ticked book among those to read: the names a draft sets aside are told from those it gives.
 
 Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-10`: the
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
