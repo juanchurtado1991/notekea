@@ -23,8 +23,23 @@ internal object TopicNotes {
         val isAboutNothing = words.isEmpty() || isBlank(text)
         if (isAboutNothing) return emptyMap()
 
-        val known = context.reads.read.toSet() + context.reads.related + note.file.path
+        val near = nearOf(note, text, context)
+        if (near.isEmpty() || near.size > MOST_NEAR) return emptyMap()
 
+        val bodies = cache
+            .textsOf(vaultPath = context.vaultPath, notes = near)
+            .mapValues { (_, read) -> read.body }
+
+        return TopicLines
+            .of(bodies, words)
+            .entries
+            .take(MOST)
+            .associate { it.toPair() }
+    }
+
+    // The notes [note] links in its [text] or shares a tag with, but for those the turn has read or was given.
+    private fun nearOf(note: NoteEntry, text: String, context: ToolContext): List<NoteEntry> {
+        val known = context.reads.read.toSet() + context.reads.related + note.file.path
         val tags = note.allTags.map { it.lowercase() }.toSet()
 
         val linked = MarkdownPatterns
@@ -32,7 +47,7 @@ internal object TopicNotes {
             .mapNotNull { context.noteNamed(it) }
             .toSet()
 
-        val near = context.looked.filter { other ->
+        return context.looked.filter { other ->
             val path = other.file.path
             val isNear = path in linked || other.allTags.any { it.lowercase() in tags }
 
@@ -40,18 +55,6 @@ internal object TopicNotes {
                 path !in known &&
                 isNear
         }
-
-        if (near.isEmpty() || near.size > MOST_NEAR) return emptyMap()
-
-        val bodies = cache
-            .textsOf(vaultPath = context.vaultPath, notes = near)
-            .mapValues { (_, near) -> near.body }
-
-        return TopicLines
-            .of(bodies, words)
-            .entries
-            .take(MOST)
-            .associate { it.toPair() }
     }
 
     // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet, or
