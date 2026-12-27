@@ -70,6 +70,35 @@ class RewrittenAppendTest {
         )
     }
 
+    @Test
+    fun `a section written again in other words takes the earlier one's place, in any language`() {
+        val pairs = listOf(
+            "## Cuidar la menta\n### Riego\n- cada dos días" to "## Cuidar la menta\n- regar con la tierra seca",
+            "# 会議\n- 予算を確認する" to "# 会議\n- 来月の予算を見直す\n\n# 宿題\n- 資料を送る"
+        )
+
+        assertEquals(
+            pairs.map { (one, _) -> appended(one) },
+            pairs.map { (one, other) -> ChangeChecks.corrected(appended(other), listOf(appended(one))) }
+        )
+    }
+
+    @Test
+    fun `another heading, or a section beside it that is not written again, keeps both texts`() {
+        val pairs = listOf(
+            "## Riego\n- cada dos días" to "## Luz\n- media jornada de sol",
+            "## Notes\n- seeds" to "### Notes\n- pots",
+            "## Water\n- every two days\n\n## Light\n- half a day" to "## Water\n- once the soil is dry",
+            "## Light\n- half a day" to "## Water\n- every two days\n\n## Light\n- morning sun",
+            "Water\n- every two days" to "Water\n- once the soil is dry"
+        )
+
+        assertEquals(
+            listOf<PlannedStep?>(null, null, null, null, null),
+            pairs.map { (one, other) -> ChangeChecks.corrected(appended(other), listOf(appended(one))) }
+        )
+    }
+
     // Review of the repeated text (2026-12-12): close items of their own are not one said again.
     @Test
     fun `items alike but of their own stay apart`() {
