@@ -1,43 +1,42 @@
 package app.notekea.chat.domain.frame
 
 /**
- * The words of a request that may tell one line of a note from another. One of three letters or fewer never does,
- * unless it is a name or a code: "gym" is as rare in a short note as "the".
+ * The words of a request that may tell one line of a note from another. A plain one of three letters or fewer never
+ * does, unless it is a name or a code: "gym" is as rare in a short note as "the".
  *
- * - [long]: its words of four letters or more, which a line may write with a capital or without, a name's too.
- * - [names]: its names, initials, numbers and codes. A line has to write them as such, which matters for the short
- *   ones: a name of four letters or more is among the [long] too.
+ * - [long]: its words of four letters or more, a name's too, which a line may write with a capital or without; with
+ *   them those it joins by hyphens and, of the thing alone, numbers and codes, any part of which a line may write: "the
+ *   one at 10" is at 10:00.
+ * - [names]: its names, initials, numbers and codes. A line has to write them as such, and a code whole, which matters
+ *   for the short ones: a name of four letters or more is among the [long] too.
  * - [days]: the day or the month its thing is told by, known by the date of the line.
  *
- * [capitals] are those that may be a name when a line writes them only alike: the [names], and the first word of the
- * thing, "Luis" in "Luis's visit is cancelled".
- *
  * [thing] holds those of the first two that are of the thing, but for the words of the note's title, which are over
- * every line; the day is always the thing's.
+ * every line; the day is always the thing's. [sameWords] are those of [SaidWords].
  */
 internal class RequestWords(
     private val long: Set<String> = emptySet(),
     private val names: Set<String> = emptySet(),
-    private val capitals: Set<String> = emptySet(),
     private val thing: Set<String> = emptySet(),
+    private val sameWords: Set<Pair<String, String>> = emptySet(),
     private val days: AskedDays? = null
 ) {
-    /**
-     * Those [line] writes, itself or by its headings, as they are or alike. A word that the request says is never
-     * another in another form: in "Luisa's visit, after Luis's", a line of Luisa is not of Luis.
-     */
+    /** Those [line] writes, itself or by its headings, and those it has a word alike of. */
     fun writtenBy(line: FrameEntry): LineWords {
         val every = FrameWords.everyOf(line.label)
-        val named = FrameWords.namesOf(line.label)
+        val same = sameWords.filter { (_, its) -> its in every }.map { (said, _) -> said }.toSet()
 
-        val asSaid = (long intersect every) + (names intersect named)
-        val near = long.filter { FrameWords.holds(every - long - names, it) } +
-            names.filter { FrameWords.holds(named - long - names, it) }
+        val all = (long intersect (every + same)) +
+            (names intersect FrameWords.namesOf(line.label)) +
+            setOfNotNull(DAY.takeIf { days?.isWrittenIn(line.label) == true })
 
-        val alike = near.toSet() - asSaid
-        val all = asSaid + alike + setOfNotNull(DAY.takeIf { days?.isWrittenIn(line.label) == true })
         val ofThing = all.filter { it == DAY || it in thing }.toSet()
-        return LineWords(all, alike, ofThing, ofThing.filter { it == DAY || it in names }.toSet())
+        val pointing = ofThing.filter { it == DAY || it in names }.toSet()
+
+        // A word the request says is no other in another form: in "Luisa's visit, after Luis's", Luisa is not Luis.
+        val others = every - long - names
+        val alike = (thing - all).flatMap { word -> others.filter { FrameWords.isAlike(it, word) }.map { word to it } }
+        return LineWords(all, ofThing, pointing, alike.toSet())
     }
 
     /** Whether [line] writes every word of the thing; those of its day, by the date. */
@@ -47,15 +46,10 @@ internal class RequestWords(
     }
 
     /** Whether [line] writes a name of the request; a figure is no name. */
-    fun isNamedIn(line: FrameEntry): Boolean {
-        val called = names.filter { name -> name.any { it.isLetter() } }
-        return FrameWords.namesOf(line.label).any { FrameWords.holds(called, it) }
-    }
+    fun isNamedIn(line: FrameEntry): Boolean =
+        (names intersect FrameWords.namesOf(line.label)).any { name -> name.any { it.isLetter() } }
 
-    /** Whether [word] may be a name. */
-    fun isCapital(word: String): Boolean = word in capitals
-
-    /** Whether [word] is one of the thing's. */
+    /** Whether [word] is one of the thing's, or alike. */
     fun isOfThing(word: String): Boolean = FrameWords.holds(thing, word)
 
     internal companion object {
@@ -63,19 +57,19 @@ internal class RequestWords(
         private const val DAY = "📅"
 
         /**
-         * The words of a request for its [thing], which alone tell a day on [today], and of the [rest] of it, for the
-         * lines of [note].
+         * The words of a request, as it [said] them, for the lines of [note]; those for its thing alone tell a day, on
+         * [today].
          *
          * The first word of a sentence has a capital whatever it is. Outside the thing it tells nothing, "Mark" in
          * "Mark the invoice as paid", unless it is a code. In the thing a long one counts as any other, and a short one
          * when a line of the note shows it is a name.
          *
-         * A long word of the rest counts when no more lines of the notes [shown] write it than the commonest of the
-         * words that name the thing and its [note]: "labour" does beside "budget", and "with" is in many more.
+         * A long word outside the thing counts when no more lines of the notes [shown] write it than the commonest of
+         * the words that name the thing and its [note]: "labour" does beside "budget", and "with" is in many more. One
+         * with a figure is not looked for in parts, as it may be the new value: "to 3" is no line at 3:30.
          */
         fun of(
-            thing: String,
-            rest: String,
+            said: SaidWords,
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
             today: String?
@@ -85,23 +79,27 @@ internal class RequestWords(
             val timesOf = { word: String -> every.count { FrameWords.holds(it, word) } }
 
             val title = FrameWords.of("${note.path.bare()}\n${note.title}")
-            val own = longOf(thing)
-            val inThing = FrameWords.everyOf(thing)
-            val said = "$thing\n$rest"
+            val inThing = FrameWords.everyOf(said.thing)
+            val longInThing = longOf(said.thing)
+            val both = "${said.thing}\n${said.request}"
 
-            val opening = (FrameWords.namesOf(said) - own)
-                .filter { FrameWords.holds(inThing, it) && isNameIn(it, note, texts + rest) }
+            // The short names a sentence of the thing opens with, which no capital tells from "The".
+            val opening = (FrameWords.namesOf(both) - longInThing)
+                .filter { it in inThing && isNameIn(it, note, texts + said.request) }
 
-            val names = FrameWords.namesSaidIn(said) + opening
-            val named = names.filter { FrameWords.holds(inThing, it) }
-            val most = (own + title).maxOfOrNull(timesOf) ?: 0
+            val names = FrameWords.namesSaidIn(both) + opening
+            val namesInThing = names intersect inThing
+
+            val mostTimes = (longInThing + title).maxOfOrNull(timesOf) ?: 0
+            val longOutside = longOf(FrameWords.withoutOpeners(said.request))
+                .filter { word -> word.none { it.isDigit() } && timesOf(word) <= mostTimes }
 
             return RequestWords(
-                own + longOf(FrameWords.withoutOpeners(rest)).filter { timesOf(it) <= most },
+                longInThing + longOutside,
                 names,
-                names + FrameWords.namesOf(thing),
-                (own + named).filterNot { FrameWords.holds(title, it) }.toSet(),
-                AskedDays(thing, today)
+                (longInThing + namesInThing).filterNot { FrameWords.holds(title, it) }.toSet(),
+                said.sameWords,
+                AskedDays(said.thing, today)
             )
         }
 

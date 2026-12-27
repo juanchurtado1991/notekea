@@ -153,17 +153,18 @@ its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`M
 longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
 nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the
 guide, the country of a search and of each query, the names of a conclusion, which name of the memory a request says,
-and whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request
-may only say how to write the note ("include the prices"), and nothing tells them from its text, so with sources that
-say nothing the card shows those lines; with "la receta de lasaña" said and Compras/Lasaña open, the open one is meant;
-a name in another form ("Bertas" for Berta) is asked about when the note has other lines, as no list of endings tells it
-from "Luis" for Luisa, and in a note of one line it is not asked, as there is nothing to choose, and the card shows it;
-a figure or a name corrected by a second append leaves both texts on the card; a property's value in another form than
-the task's ("terminado" for "terminada") is refused when no note has it for that property, with the task's own form to
-be written, and the model may still ask for it: no form of a word is told from another without a list of endings.
-Compiled and tested by CI alone, where only the recorded frames fail (`FrameSnapshotTest`), which are to be made again,
-and **its measurement against main is pending**, with that of the checks marked "to be measured", each switched off. The
-smoke test by hand is not run.
+whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and whether two words alike are one
+(`FramePrompts.SAME`). Open: the lines under a request may only say how to write the note ("include the prices"), and
+nothing tells them from its text, so with sources that say nothing the card shows those lines; with "la receta de
+lasaña" said and Compras/Lasaña open, the open one is meant; a word of the thing the line has only in another form
+("Bertas" for Berta) costs one short question to the model before the person is asked, and in a note of one line nothing
+is asked, as there is nothing to choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the
+one at 10" is at 10:00; a figure or a name corrected by a second append leaves both texts on the card; a property's
+value in another form than the task's ("terminado" for "terminada") is refused when no note has it for that property,
+with the task's own form to be written, and the model may still ask for it: no form of a word is told from another
+without a list of endings. Compiled and tested by CI alone, where only the recorded frames fail (`FrameSnapshotTest`),
+which are to be made again, and **its measurement against main is pending**, with that of the checks marked "to be
+measured", each switched off. The smoke test by hand is not run.
 
 | Check or list | Decision | Why, and what prevents its error now |
 |---|---|---|
@@ -193,7 +194,7 @@ smoke test by hand is not run.
 | Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
 | Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |
 | Words for "a note" and "this note" | Gone | The model says the thing's words again without one that only means a note, none when the request only points at it, and the code takes only words of the request (`FrameCountReply.name`); the open note has one name in a call |
-| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), one word of it at least written as it is, and never by a word that may be a name. A line it tells has for rivals those that write it too, and one that writes a name only alike is asked about (`CandidateLines`) |
+| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), one word of it at least written as it is, and never by a word that may be a name. A line does not write a word it has only alike: before the person is asked, the model says whether both are one word (`LineDoubts`, `FramePrompts.SAME`), which is **not measured yet** |
 | Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
 | Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
@@ -317,7 +318,7 @@ What to know to go on:
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
 - To read the rule, in this order: `CandidateLines` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
-  to ask), `LineDoubts` (another language). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
+  to ask), `LineDoubts` (what the model says of the words). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
 - Whether a changed line is asked about is one rule (`CandidateLines`): it is not when some word of the request, or the day
   its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
   turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which
@@ -390,7 +391,7 @@ What to know to go on:
 - A new value tells a line only when that line writes it already, before the change; the entries of a thing to add are
   not looked at.
 - An entry written again in a line that is none, a heading or a paragraph, is a change of that entry
-  (`CandidateLines.copiedIn`): known by a long word or a name of the thing that the change adds there and the entry writes.
+  (`ChangedLines.copiedIn`): known by a long word or a name of the thing that the change adds there and the entry writes.
   One that writes none of them ("tea 9:00", or "9:00 Carla" for "the appointment") is not known so.
 - The day, the names and the codes of the thing say which line, and its other words what kind. In German every noun has
   a capital, so each counts as a name there, and it errs towards asking. And they can let through the wrong line when

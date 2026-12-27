@@ -44,7 +44,13 @@ internal class MeantEntries(
         // The thing, when the newest message says it. One it does not say is of an earlier message, the line chosen:
         // another line is then named by any word of the newest.
         val lines = linesBy(if (newest.own.contains(reply.words.trim(), true)) said else newest.own, setOf(before))
-        return FrameTarget.openOn(note.path, listOf(before) + lines.sayingMoreThan(before), lines, today)
+        return FrameTarget.openOn(note.path, listOf(before) + sayingMoreThan(before, lines), lines, today)
+    }
+
+    // Those of [lines] that may write a word of the thing that [before] does not.
+    private fun sayingMoreThan(before: FrameEntry, lines: CandidateLines): List<FrameEntry> {
+        val said = lines.wordsIn(before).mentioned
+        return lines.entries.filterNot { said.containsAll(lines.wordsIn(it).mentioned) }
     }
 
     private fun targetSaid(words: String): FrameTarget {
@@ -65,7 +71,7 @@ internal class MeantEntries(
     }
 
     private fun linesBy(thing: String, chosen: Set<FrameEntry> = emptySet()): CandidateLines =
-        CandidateLines.of(thing, newest.own, note, candidates, today, chosen)
+        CandidateLines.of(SaidWords(thing, newest.own), note, candidates, today, chosen)
 
     // The entry the person answered with as it was offered, when the model asked and not the code.
     private fun answered(): FrameEntry? = newest.after
