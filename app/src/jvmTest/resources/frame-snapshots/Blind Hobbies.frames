@@ -110,8 +110,7 @@ found	People/Tomás Pereira.md
 found	People/Inês Carvalho.md
 found	People/Rita Almeida.md
 reply	9781e8fdb05ddd8bb81d8fcc	{\n  "count": "one",\n  "words": "the december book club meeting",\n  "which": "",\n  "thing": "item"\n}
-reply	e85cb88439660a5c0a0804df	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Books/A House of Tides.md
+decision	ONE by NAMES: Books/Book club.md
 end
 task	when is my jlpt exam again?
 change	false
@@ -223,7 +222,7 @@ found	Travel/Scotland 2027/Itinerary.md
 found	Travel/Scotland 2027/Bookings.md
 found	Home.md
 reply	4a6498a899071b6b110ab401	{\n  "count": "one",\n  "words": "the scotland itinerary",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Travel/Scotland 2027/Itinerary.md
+decision	ONE by NAMES: Travel/Scotland 2027/Itinerary.md { - Flight Lisbon → Edinburgh at 10:40, land 13:35. | - Check in at The Grey Close Inn, Old Town. | - Old Town on foot: the Royal Mile, the closes, the National Museum. | - Evening: Arthur's Seat if the weather is kind. | - Train Edinburgh → Inverness at 09:33, about three and a half hours. | - Afternoon by the River Ness. | - Pick up the hire car in Inverness. Loch Ness south shore, Fort Augustus. | - Drive to Pitlochry. Two nights at a B&B there. | - Tea with Margaret and a look at her garden. | - With Margaret: the fish ladder, the dam, Blair Atholl. | - Drive west to Glencoe. Short walks only. | - Glencoe to Glasgow, drop the car. | - Glasgow: the cathedral, the botanic gardens. | - Train back to Edinburgh, last evening. | - Flight home. | - [ ] Ask Margaret what she wants from Lisbon | - [ ] Buy a proper waterproof }
 end
 task	tag the salt orchard note with #favourite
 change	true
@@ -243,7 +242,8 @@ found	Japanese/Vocabulary - Travel.md
 found	Japanese/Lesson notes.md
 found	Home.md
 reply	543c359a792026cfc4efc388	{\n  "count": "one",\n  "words": "travel vocab",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Japanese/Vocabulary - Travel.md
+reply	752252879ff0d82b7edc3686	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Japanese/Vocabulary - Travel.md
 end
 task	finished a house of tides today, 4 stars. put it in my reading log
 change	true
@@ -281,10 +281,8 @@ found	Hobbies/Seed orders.md
 found	Hobbies/Garden log 2026.md
 found	Hobbies/Food bank shifts.md
 found	Travel/Azores 2026/Trip log.md
-reply	4d748c8750549c108962edc9	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	67b0e1b43dbcd9460a89a043	{\n  "pick": "N1"\n}
 reply	7f291ddcacbeba72d50004c9	{\n  "count": "one",\n  "words": "that order",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Hobbies/Seed orders.md { | GS-2305 | 2026-10-22 | Onion sets | 9.75 | pending | }
+decision	ONE by NAMES: Hobbies/Seed orders.md { | GS-2210 | 2026-02-14 | Tomato and pepper seeds | 18.40 | delivered | | | GS-2291 | 2026-09-30 | Garlic bulbs and broad beans | 24.90 | delivered | | | GS-2305 | 2026-10-22 | Onion sets | 9.75 | pending | | | GS-2312 | 2026-10-29 | Early seed potatoes | 12.00 | cancelled, refunded | | | GS-2318 | 2026-11-02 | Winter lettuce mix | 6.30 | pending | | | GS-2320 | 2026-11-06 | Garden fleece, 10 m | 21.00 | pending | }
 end
 task	tag every friend who is in the book club with #bookclub
 change	true
@@ -331,7 +329,7 @@ found	Travel/Kyoto 2025/Itinerary.md
 found	Travel/Scotland 2027/Itinerary.md
 found	Hobbies/Food bank shifts.md
 reply	9a13180ff185696fa97477cc	{\n  "count": "one",\n  "words": "day 3",\n  "which": "in my itinerary",\n  "thing": "item"\n}
-decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
+decision	ONE by NONE: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
 end
 task	when is rita's birthday?
 change	false
@@ -342,7 +340,7 @@ found	Hobbies/Garden log 2026.md
 found	Books/Book club.md
 found	Journal/2026-11-10.md
 reply	fae2ea3c0f38414f201968b2	{\n  "count": "one",\n  "words": "rita",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: People/Rita Almeida.md ; People/Rita Fonseca.md
+decision	ONE by NONE: People/Rita Almeida.md ; People/Rita Fonseca.md
 end
 task	add a task to call rita on friday
 change	true
@@ -352,7 +350,7 @@ found	People/Rita Fonseca.md
 found	Japanese/Lesson notes.md
 found	Journal/2026-11-10.md
 reply	6099632a9bb78dd90a28949e	{\n  "count": "one",\n  "words": "call rita",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: People/Rita Almeida.md ; People/Rita Fonseca.md
+decision	ONE by NONE: People/Rita Almeida.md ; People/Rita Fonseca.md
 end
 task	the sementes ribeira order came, mark it delivered
 change	true
@@ -360,8 +358,7 @@ today	2026-11-11
 found	Hobbies/Seed orders.md
 found	Hobbies/Garden log 2026.md
 reply	3e2347549986abb6b2f8a0d9	{\n  "count": "one",\n  "words": "the sementes ribeira order",\n  "which": "",\n  "thing": "item"\n}
-reply	c2eb8a91dee94320a7303701	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Hobbies/Seed orders.md { | GS-2210 | 2026-02-14 | Tomato and pepper seeds | 18.40 | delivered | | | GS-2291 | 2026-09-30 | Garlic bulbs and broad beans | 24.90 | delivered | }
+decision	ONE by NAMES: Hobbies/Seed orders.md { | GS-2210 | 2026-02-14 | Tomato and pepper seeds | 18.40 | delivered | | | GS-2291 | 2026-09-30 | Garlic bulbs and broad beans | 24.90 | delivered | | | GS-2305 | 2026-10-22 | Onion sets | 9.75 | pending | | | GS-2312 | 2026-10-29 | Early seed potatoes | 12.00 | cancelled, refunded | | | GS-2318 | 2026-11-02 | Winter lettuce mix | 6.30 | pending | | | GS-2320 | 2026-11-06 | Garden fleece, 10 m | 21.00 | pending | }
 end
 task	move my food bank shift to 10:00
 change	true
@@ -369,9 +366,8 @@ today	2026-11-11
 found	Hobbies/Food bank shifts.md
 found	Japanese/Lesson notes.md
 found	Home.md
-reply	1195163e4191396bbc1a4105	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "yes",\n  "E9": "yes",\n  "E10": "no"\n}
 reply	517b2b79c9aed43b5e442971	{\n  "count": "one",\n  "words": "my food bank shift",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Hobbies/Food bank shifts.md { | 2026-09-19 | 09:00–13:00 | Sorting | 4 | | | 2026-09-26 | 09:00–13:00 | Sorting | 4 | | | 2026-10-03 | 09:00–13:00 | Sorting | 4 | | | 2026-11-07 | 09:00–13:00 | Sorting | 4 | | - 2026-11-14 (Saturday) 09:00–13:00 — sorting, warehouse in Marvila | - 2026-11-21 (Saturday) 09:00–13:00 — sorting, warehouse in Marvila }
+decision	ONE by NAMES: Hobbies/Food bank shifts.md { | 2026-09-19 | 09:00–13:00 | Sorting | 4 | | | 2026-09-26 | 09:00–13:00 | Sorting | 4 | | | 2026-10-03 | 09:00–13:00 | Sorting | 4 | | | 2026-10-10 | 09:00–13:00 | Packing boxes | 4 | | | 2026-10-24 | 09:00–12:00 | Sorting (left early) | 3 | | | 2026-10-31 | 14:00–18:00 | Supermarket collection | 4 | | | 2026-11-07 | 09:00–13:00 | Sorting | 4 | | - 2026-11-14 (Saturday) 09:00–13:00 — sorting, warehouse in Marvila | - 2026-11-21 (Saturday) 09:00–13:00 — sorting, warehouse in Marvila | - 2026-11-28 (Saturday) 14:00–18:00 — supermarket collection, Campo de Ourique }
 end
 task	mark the scotland booking as paid
 change	true
@@ -380,9 +376,8 @@ found	Travel/Scotland 2027/Bookings.md
 found	Travel/Scotland 2027/Itinerary.md
 found	Japanese/Lesson notes.md
 found	Home.md
-reply	09aca4862309314acf54916f	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	856cc76ecfdea3510b6f7857	{\n  "count": "one",\n  "words": "the scotland booking",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Travel/Scotland 2027/Bookings.md { - [ ] The Grey Close Inn, Edinburgh, 3 nights — 360 €, deposit of 120 € due 2027-01-15 | - [x] Flight Lisbon → Edinburgh, 2027-05-14 10:40 — paid 186 €, ref KX4471 | - [ ] Train Edinburgh → Inverness, 2027-05-16 09:33 — 54 €, not paid yet | - [ ] Car hire, Inverness → Glasgow, 2027-05-17 to 2027-05-21 — 230 €, pay at pick-up or in advance | - [x] Flight home, 2027-05-24 — paid 174 €, ref KX5902 }
+decision	ONE by NAMES: Travel/Scotland 2027/Bookings.md { - [x] Flight Lisbon → Edinburgh, 2027-05-14 10:40 — paid 186 €, ref KX4471 | - [ ] The Grey Close Inn, Edinburgh, 3 nights — 360 €, deposit of 120 € due 2027-01-15 | - [ ] Train Edinburgh → Inverness, 2027-05-16 09:33 — 54 €, not paid yet | - [ ] B&B in Pitlochry, 2 nights — waiting for the host to reply | - [ ] Car hire, Inverness → Glasgow, 2027-05-17 to 2027-05-21 — 230 €, pay at pick-up or in advance | - [x] Flight home, 2027-05-24 — paid 174 €, ref KX5902 }
 end
 task	rename the itinerary note to Day by day
 change	true
@@ -392,16 +387,15 @@ found	Travel/Kyoto 2025/Itinerary.md
 found	Travel/Scotland 2027/Itinerary.md
 reply	2478a88a73915ebb3f931fcd	{\n  "count": "one",\n  "words": "the itinerary note",\n  "which": "",\n  "thing": "note"\n}
 reply	df26016b877d930d31bb12de	{\n  "pick": "N2"\n}
-decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
+decision	ONE by NONE: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
 end
 task	change my japanese lesson to 19:00
 change	true
 today	2026-11-11
 found	Japanese/Lesson notes.md
 found	Hobbies/Library reading hour.md
-reply	3be5357699db1ca717ecc1fa	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
 reply	865c32d180bb12c94fb14541	{\n  "count": "one",\n  "words": "my japanese lesson",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Japanese/Lesson notes.md { - 2026-11-18 18:00 — mock exam, listening part | - 2026-11-25 18:00 — review of te form and particles | - 2026-12-02 18:00 — last lesson before the exam }
+decision	ONE by NAMES: Japanese/Lesson notes.md { - 2026-11-18 18:00 — mock exam, listening part | - 2026-11-25 18:00 — review of te form and particles | - 2026-12-02 18:00 — last lesson before the exam }
 end
 task	what time is the train on day 3 of the scotland itinerary?
 change	false
@@ -440,7 +434,7 @@ found	People/Inês Carvalho.md
 found	People/Tomás Pereira.md
 found	Books/Book club.md
 reply	cccc1014c0eeb002cd7492c0	{\n  "count": "one",\n  "words": "rita",\n  "which": "from the book club",\n  "thing": "item"\n}
-decision	ONE by WORDS: People/Rita Almeida.md
+decision	ONE by NONE: People/Rita Almeida.md ; People/Rita Fonseca.md
 end
 task	add 'book Edinburgh Castle tickets' to the to do in the itinerary of my may trip
 change	true
@@ -449,5 +443,5 @@ found	Travel/Scotland 2027/Itinerary.md
 found	Travel/Scotland 2027/Bookings.md
 reply	8d8eeda3b369ce471e7d2cb9	{\n  "pick": "N8"\n}
 reply	ef3bfcc05fd8a600cc79817c	{\n  "count": "one",\n  "words": "the itinerary of my may trip",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
+decision	ONE by NONE: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
 end

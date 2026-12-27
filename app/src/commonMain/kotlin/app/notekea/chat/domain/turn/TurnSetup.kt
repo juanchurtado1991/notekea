@@ -77,7 +77,7 @@ internal object TurnSetup {
      * means one of two). A note written from nothing frames nothing; the notes [nearOf] it come first.
      */
     suspend fun frameOf(
-        task: String,
+        task: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,

@@ -7,7 +7,6 @@ enum class Told {
     FIGURES_AGAIN,
     BLANK_LEFT,
     PATH_OFFERED,
-    OTHER_TARGETS,
     MEMBERS_CHOSEN,
     MEMBERS_ANSWERED,
     MEMBERS_LEFT_AGAIN,
@@ -29,5 +28,6 @@ enum class Told {
     NAMESAKE,
     NEW_FOR_TARGET,
     LINES_LEFT_OUT,
+    TASK_THERE,
     UNWRITTEN_WORDS
 }
