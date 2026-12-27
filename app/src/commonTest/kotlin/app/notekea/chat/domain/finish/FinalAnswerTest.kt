@@ -390,6 +390,34 @@ class FinalAnswerTest {
         )
     }
 
+    // The measurement of 2026-12-27: "7050 planned" was concluded, and the final answer added 860 spent, which is wrong.
+    @Test
+    fun `a figure made up only in the final answer leaves the move's own, in what is shown too`() = runTest {
+        engine.reply = { "Spent 860 of 7050." }
+
+        val answers = listOf("Planned: 7050.", "Spent 910 of 7050.", "").map { summary ->
+            val shown = mutableListOf<String>()
+
+            val answer = finalAnswer.written(
+                TurnTask("and how much was planned?"),
+                foundOf("tally sum of 4: 7050"),
+                summary,
+                emptyList(),
+                { shown += it },
+                isMadeUp = { "860" in it || "910" in it }
+            )
+
+            listOf(answer.text, shown.last())
+        }
+
+        val written = List(2) { "Spent 860 of 7050." }
+
+        assertEquals(
+            listOf(List(2) { "Planned: 7050." }, written, written),
+            answers
+        )
+    }
+
     private companion object {
         const val SUMMARY = "The summary."
         const val LACKING = "**Garden plan** no dice cuándo."
