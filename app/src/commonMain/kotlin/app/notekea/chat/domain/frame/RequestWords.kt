@@ -54,7 +54,7 @@ internal class RequestWords(
          *
          * The first word of a sentence has a capital whatever it is. Outside the thing it tells nothing, "Mark" in
          * "Mark the invoice as paid", unless it is a code. In the thing a long one counts as any other, and a short one
-         * when the notes show it is a name.
+         * when a line of the note shows it is a name.
          *
          * A long word of the rest counts when no more lines of the notes [shown] write it than the commonest of the
          * words that name the thing and its [note]: "labour" does beside "budget", and "with" is in many more.
@@ -76,7 +76,7 @@ internal class RequestWords(
             val said = "$thing\n$rest"
 
             val opening = (FrameWords.namesOf(said) - own)
-                .filter { FrameWords.holds(inThing, it) && isNameIn(it, note, texts) }
+                .filter { FrameWords.holds(inThing, it) && isNameIn(it, note, texts + said) }
 
             val names = FrameWords.namesSaidIn(said) + opening
             val named = names.filter { FrameWords.holds(inThing, it) }
@@ -90,8 +90,8 @@ internal class RequestWords(
             )
         }
 
-        // Whether a line of [note] writes [word] with a capital, and none of the [texts] without: so "Ana" is a name,
-        // and "The" is not, though a line opens with it.
+        // Whether a line of [note] writes [word] with a capital, and none of the [texts], the notes and the request,
+        // without: so "Ana" is a name, and "The" is not, though a line opens with it.
         private fun isNameIn(word: String, note: FrameCandidates.Candidate, texts: List<String>): Boolean =
             note.entries.any { word in FrameWords.namesOf(it.label) } && texts.none { word in FrameWords.smallOf(it) }
 
