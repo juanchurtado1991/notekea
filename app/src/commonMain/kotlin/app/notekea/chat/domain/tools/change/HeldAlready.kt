@@ -2,13 +2,15 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
-/** A property or tag its notes already hold as written: no change, and a card nobody asked for. */
+/** What a note already holds as written, a property, a tag or an open task: no change, and a card nobody asked for. */
 internal object HeldAlready {
     /** What the model is told of [step] when each of its notes holds it, unless one [before] it changes them. */
     fun unneeded(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? {
@@ -26,6 +28,30 @@ internal object HeldAlready {
         val names = notes.joinToString { it.file.path.bare() }
         val what = step.tag?.let { "the tag $it" } ?: "${step.property}: ${step.value}"
         return "$names has $what already: nothing to change there. Go on with the rest of the task, or say it is so."
+    }
+
+    /**
+     * What the model is told, once, of a task [step] adds whose very text the note has still to do, whatever their
+     * dates, when the request asks for a change of what is there and adds nothing. Not of one marked done [before] it.
+     */
+    fun taskOf(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? {
+        val isOfWritten = context.reading?.let { it.touchesNotes } ?: false
+        if (!isOfWritten) return null
+
+        val note = step.notes.singleOrNull() ?: return null
+        val text = TaskMatch.plain(step.text.orEmpty())
+        val isOfIt = { one: ActionStep -> note in one.notes && TaskMatch.plain(one.text.orEmpty()) == text }
+        val isDone = before.any { it.kind == ActionKind.COMPLETE_TASK && isOfIt(it) }
+
+        val there = TaskMatch
+            .tasksOf(note, context.notes, before.filter { it.kind != ActionKind.ADD_TASK })
+            .firstOrNull { !it.isDone && TaskMatch.plain(it.text) == text }
+
+        if (there == null || isDone || !context.work.told.add(Told.TASK_THERE, "${note.value}\n$text")) return null
+
+        return "${note.bare()} has this task still to do: \"- [ ] ${TaskMatch.textOf(there)}\". To change it, call " +
+            "${ChangeTools.changeLine.name} with that line; call ${ChangeTools.addTask.name} again only when the " +
+            "task asks for one more like it."
     }
 
     private fun isIn(note: NoteEntry, step: ActionStep): Boolean = when (step.kind) {

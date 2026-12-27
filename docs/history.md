@@ -285,6 +285,98 @@ was in the app: closing did not wait for the sort, the side panel nor the tabs t
 three faults in it: a settings file that cannot be written left a rename's links half done, a tab renamed by the close
 was saved under its old name, and a click on a text about to change could act on another task or link.
 
+### The chat asks which 2026-12-23 to 2026-12-25
+
+`refactor/chat-asks-reviewed`, part of the developer's goal of taking what is fragile out of the chat. In doubt the chat
+asks, and never assumes. The model used to look twice at which notes and entries a request could mean, and to be held
+back until it asked. Now the code finds what the words fit, settles it by the names, the memory or the open note, and
+asks the rest itself, before any step for a note and at the turn's end for a line.
+
+The review of the result found ten defects, most in what follows a question. A choice was lost when its line was
+longer than 140 characters, once its card was done, and when the chat was opened again. A message that went on was
+settled by the names of the one before ("the other budget" was the first one), or took the earlier line for another
+thing. Another request typed in place of choosing was worked on as the answer. More than six notes were left to the
+model to pick. So were two people at the root of a vault with no folders, where a rule of 2026-12-01 had kept a person
+and a meeting with them from being a choice; now only that pair is none. A turn that ran out of steps answered with no
+question. And "yesterday's meeting" was asked, though a name wrote its date.
+
+An independent review then found twelve more, of three causes. What was chosen was looked for again in the text: it
+was lost among many notes, taken from another note that wrote the same line, and asked again after a second change; now
+it is kept as data. One word in common settled a thing the rest of the request denied: "the electricity bill" was the
+water one, and "yesterday's meeting" the one whose name wrote a number of what was added; now only a full match does,
+and the model picks the rest, or none. And words of three letters were ignored in lines: "the gym" was the rent chosen
+before. The same line under two headings is now asked with its heading, a day is looked at before the notes are cut,
+and a question the model asks with nothing to choose from is the code's.
+
+A second independent review found four ways left to change a line nobody chose. The heading of a line was looked at only
+while the note wrote it twice, so once one copy was ticked the other was changed; three copies of that rule are now one
+(`LinePlace`). "And Berta's to the 30th" moved the line chosen before. A call that named another real line had its text
+written over the chosen one. And a repeated line that nothing settled was changed at its first place. The card now
+names the heading of such a line.
+
+A third one, and a first measurement, found the same causes further on. Once the chosen line or note was changed, the
+first message's words fitted only another one, which was settled unasked: now only the newest message may displace a
+choice. A paragraph written under two headings was asked about for ever, as only list items were looked for in the
+answer: the tools now take back the name they give a line, and what it stands for is kept. "Milk and Eggs" took out
+the Milk of both shops, as several things were read as every copy. And three requests were asked about with no need: a
+row added, a heading renamed, and a note written from others, held to the template Meeting for one word of its name.
+
+A fourth one found that a line was compared loosely in each of those places: of two waterings that differ only in their
+dates, clicking the second ticked the first. What is said of a line is now read by one function, written so before
+nearly so. Of thirty checkups one that was not offered could be taken out unasked: every line that fits is open, and
+only the offer is cut. "Sort my shopping list" was looked for among the open notes alone, and "la" reopened a choice.
+
+A fifth one found what that one reading had broken, as it served both the person's answers and the model's copies:
+"Milk", told to "To what?", became the line to change. A choice, a copy and loose words are now read apart. A budget the
+model picked of two was held as the one meant, a note in the folder "lab" was not asked about, and a task done hid
+another still to do, told apart by its date. And with the card's line gone, Do it ticked or changed one that held its
+words; a task's date, which the index keeps apart, was lost on the card, so of two only a date apart the first was ticked.
+A sixth one found "Bread", which copies no line, written over the milk chosen; a rent asked about with one of the two
+paid; tasks told without their boxes, so the one clicked stood for none; and a new date told as no change.
+
+The first measurement (2026-12-26, the 12B, seed 10, at `c973efce9`) gave 371 of 439 against main's 391. It asked with
+one line named by the rest of the request, asked before reading on requests that only ask, and changed a line that
+shared "la" with the request, or none of its words. One rule took the place of the three it had: a changed line is asked
+about unless the request writes words of it that no other line writes all of. The model is no longer asked which line,
+a question reads the notes that fit, and the same rule hints at the one of several notes whose lines write what is said.
+The first form of it counted a plain word only when no other note wrote it, and asked about rows whose words the other
+notes on the same thing write too; it counts now by how common the word is beside those for the thing.
+On the 54 cases that had changed, where main has 37 right, it went from 17 to 33 and then 36. The last one lost for it
+was a line settled by "the". Counting a short word only as the rarest of the thing's gave 36 again, as in short notes
+"the" is as rare as "gym", so no short word tells a line.
+A reader of that version found the first word of a sentence taken for a name ("Mark the invoice"), a line told by one
+word of the thing where another wrote the other ("the garage invoice"), one change told that silenced the doubt about
+another, the open list losing to a namesake that wrote the same milk, "open the budget" opening either of two, and a
+line chosen offered again for another name in the next message. All are mended in the same rule.
+The whole pool then gave 386 of 439 against main's 391, and the conversations 93 right against 94. A task to add had gone
+to the one of several notes whose lines wrote its words, and so had a visit to move: what its lines write settles no
+note now. A visit was written again, with its new hour, in the heading above it: a heading is no entry, so no doubt was
+seen. An entry written again in a line that is none is a change of that entry now.
+A second seed gave 379 of 435 against 386, by the same cause and two more. "My visit of the 28th about the lease" was
+asked about with a line that writes only the lease: the day, a name or a code says which one, and a common word only
+what kind. And a line changed in another note than the frame's was not looked at, though that note had two like it: the
+doubt is of the note the line is in.
+Another reader found a task ticked that was read as its copy done already, and asked about after every click; a line
+answered about in words asked about again when the next question was another; and a new date taken for the entry of
+that date, copied. Each was mended in the same rule.
+The conversations then asked three times with no need, each time of a request in another language than its note: it
+wrote no word of any line. The model now says such a request in the note's language, without seeing the lines, and the
+rule judges by that; asked with the lines before it, it would have copied one, and settled the doubt itself.
+Two more questions were about lines nobody changed: a section renamed by writing the note again, and a task added to
+another note than the one with entries open. Only a change of an entry, in its own note, asks now. That task was there
+already, under another date: the tool says so, and the model changes it.
+
+An independent review of that found three faults. One more task asked for was refused as the one there already, and its
+tool was held back from the next call; now it is told only of a request that adds nothing, and the tool stays. An entry
+a rewrite added a word to, or one of two copies it left out, went to the card unasked, as a line that held its words
+was enough; now each copy needs a line of exactly its words. And after a click, a rewrite that touched another line too
+was thrown away to ask again; now a request is asked about its line once.
+
+It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
+moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
+`DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations
+are written and mended as main does.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the
