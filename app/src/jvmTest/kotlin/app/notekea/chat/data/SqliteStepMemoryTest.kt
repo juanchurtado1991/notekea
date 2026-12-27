@@ -96,9 +96,9 @@ class SqliteStepMemoryTest {
             0,
             listOf(
                 "read Garten",
-                "Die Tomaten brauchen viel Sonne.",
                 "Der Zaun ist alt und die Farbe blättert ab.",
-                "Die Hecke wächst, und die Vögel kommen."
+                "Die Hecke wächst, und die Vögel kommen.",
+                "Die Tomaten brauchen viel Sonne."
             )
         )
 
@@ -118,9 +118,9 @@ class SqliteStepMemoryTest {
 
         assertEquals(
             listOf(
-                StepChunk(0, 1),
+                StepChunk(0, 3),
                 setOf(StepChunk(0, 1), StepChunk(0, 2), StepChunk(0, 3), StepChunk(1, 1)),
-                listOf(StepChunk(0, 1))
+                listOf(StepChunk(0, 3))
             ),
             listOf(ranked.first().first(), ranked.first().toSet(), ranked.last())
         )
@@ -159,7 +159,9 @@ class SqliteStepMemoryTest {
             )
         )
 
-        val ranked = listOf(setOf(0, 1), setOf(1)).map { memory.ranked("turn", "Tomaten Sonne Wasser Dünger", it, 5) }
+        val ranked = listOf(setOf(0, 1) to 5, setOf(1) to 1).map { (hidden, most) ->
+            memory.ranked("turn", "Tomaten Sonne Wasser Dünger", hidden, most)
+        }
 
         assertEquals(
             listOf(listOf(StepChunk(0, 0), StepChunk(0, 1), StepChunk(1, 1)), listOf(StepChunk(1, 1))),

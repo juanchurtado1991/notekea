@@ -67,6 +67,16 @@ class MemoryAgainstTaskTest {
     }
 
     @Test
+    fun `no line is said to be used when no one note is meant`() {
+        val open = TaskFrame(listOf(FrameTarget(home), FrameTarget(work)), FrameCount.ONE, listOf(home, work))
+
+        assertEquals(
+            List(2) { emptyList<MemoryLine>() },
+            listOf(null, open).map { TurnSetup.usedOf("add 40 to the budget", listOf(budget), it) }
+        )
+    }
+
+    @Test
     fun `the answer is written knowing what the memory says`() = runTest {
         engine.reply = { "Her phone is **8855-2310**." }
 
