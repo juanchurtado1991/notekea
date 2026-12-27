@@ -170,14 +170,14 @@ What to know to go on:
   word tells a line now.
 - The whole pool at `e0dd358bf` (12B): seed 10, **386 of 439 against main's 391**, 22 lost and 17 won; seed 11, **379 of
   435 against 386**; the conversations 93 right against 94, with 14 errors against 11. What was found in them is mended
-  after it and **not measured yet**: a note was settled by what its lines write, for a thing to add and for a line to
+  after it: a note was settled by what its lines write, for a thing to add and for a line to
   change; an entry was written again in the heading above it, which nobody was asked about; a line of the day or the
   name said was asked about beside one that shares only a common word; and a line changed in another note than the one
   the frame took was not looked at.
 - On the tasks that had changed, `8f8cfead8` ties with main: 43 of 43 and 23 of 23, where `e0dd358bf` had 38 and 16. At
   `4405cf5c3` the conversations gave 92 right against 94, with three questions nobody needed, of one cause: the request
   was in another language than the note, so it wrote no word of any line. The whole pool of that code: seed 10, **394 of
-  439 against main's 391**; seed 11, **388 of 435 against 386**. **What mends the three questions is not measured yet.**
+  439 against main's 391**; seed 11, **388 of 435 against 386**.
 - Before asking about a line for want of any word of it, the model says the request in the note's language, not shown
   the note, and the same rule judges by those words too (`LineDoubts`): two calls more, only where a question was about
   to be asked, and one when the languages are the same. The languages are the model's to name: the app's lists
@@ -191,7 +191,10 @@ What to know to go on:
   that reads every note that fits; how the tools tell a line written in several places, a line that is not the one
   chosen, and a task by its date; and the questions of the language and of whether a typed reply is an answer. The
   example "tag the other plan too" is out of `COUNT`: that "the other" is told apart by it rests on the model, and
-  where it leaves it out, a message after a choice goes on with the note chosen before. **Not measured since.**
+  where it leaves it out, a message after a choice goes on with the note chosen before.
+- **Measured at its last code, `a87b8454a`** (12B at 3 bits, against main of the same day): seed 10, **390 of 439 against
+  391**; seed 11, **391 of 435 against 386**. Of 158 conversations 25 differ, judged blind by two judges: **21 right against
+  20**, 3 errors each, 1 against 2 that leave something out, and no question nobody needed.
 - What is asked is about a change of an entry, in the note it is in (2026-12-27): a section renamed by `rewrite_note`
   asked which of three tasks, and a task added to a trip which of six of a guide. A note written again is looked at once
   it is written, so a question may cost that writing. Of a note the frame does not mean, it is not looked at.
@@ -306,7 +309,7 @@ What to know to go on:
 - A line changed above the first heading, when it is repeated under one, has no heading for the card to name.
 - Notes of different names in different folders are still told apart by the model, and a day `DatePhrases` does not
   read ("last week") is asked about.
-- The frames (`FrameSnapshotTest`) are recorded with this frame, at `4405cf5c3`. The smoke test by hand is not run.
+- The frames (`FrameSnapshotTest`) are recorded with this frame, at `608ebdbe7`. The smoke test by hand is not run.
 
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
