@@ -14,14 +14,21 @@ a name with one of these; the code looks at every note the task names, past thos
 the person wrote is read for names (`TurnTask.own`), never what the app asked. The notes the request itself names
 (`TurnTask.request`) come before those named only by what came with it, an answer to keep, a file or the pages ticked,
 and the day is the request's alone. Each comes with its entries: list items,
-tasks and table rows, with the heading they are under. Words are matched by their stem; no word list says what a task
-means.
+tasks and table rows, with the heading they are under. No word list says what a task means, nor which endings a
+language has: a word finds another it starts, or that starts it, two letters longer at most ("cita", "citas"). As that
+finds "Luisa" for "Luis" too, a word only alike opens a choice, and the code alone never settles one by it. A note or a
+line that writes the word itself does not end that choice for one that inflects it ("Rechnung Strom" and "Rechnungen
+2026" for "die Rechnung"), unless another word tells it. A note the
+memory names is shown also when the task says that name with other small words ("my garden budget").
 
 ## 2. How many things (`FrameQuestions.countOf`)
 
 The model is asked, from the task's words and the memory alone, with no notes shown: one, several, every or none; the
-task's own words for the thing and what else tells it apart; and whether it is a whole note, an entry already written
-in one, or something new. A reply that cannot be read is no frame, and nothing is held back for it.
+task's own words for the thing and what else tells it apart; whether it is a whole note, an entry already written in
+one, or something new; and its words again without one that only says it is a note, "the shed" for "the shed note", which
+are none when it only points at one ("that note"). The code takes only those the task's words have
+(`FrameCountReply.name`), and looks for all the words first: "the meeting notes" is Meeting notes. A reply that cannot be
+read is no frame, and nothing is held back for it.
 
 - **Several:** the model lists the notes the task names.
 - **Every, none:** nothing more is asked.
@@ -40,22 +47,29 @@ folder write all of them ("focus time vs meetings" is not the template Meeting),
    one, nothing below is looked at: they are asked;
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
-   nothing else to tell its thing apart ("the other budget" is not the one open).
+   nothing else to tell its thing apart ("the other budget" is not the one open);
+5. the model says the task says a name of the memory with other small words, asked when nothing else tells its thing
+   apart (`FramePrompts.NAMED`), and only of the names one of whose words the task writes itself.
 
 A word of the rest of the request that names one ("add the work laptop to the budget") is a hint: the model is asked,
 and the note is meant only when it picks it too, as a guess. What the lines of the notes write is no hint: of several
 gradebooks that fit, the person says which, though one alone writes the pupil.
 
-Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
+Otherwise the set is **open**, also when a word of the task is another form of a rival's folder ("la receta de lasaña"
+with Recetas/Lasaña and Compras/Lasaña). Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
 tells the kinds apart there, a note whose name writes another's whole name and more ("2026-10-28 Marco Brandt" beside
 "Marco Brandt") is about it, and no choice; two meetings with him are one (`FrameGroups.rivalsOf`).
 
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
-among the notes the chat is on, when the task names none ("that note"), with those whose names write some of its words
-(`FrameGroups.namedIn`). That pick is marked as a guess
-(`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
-to others of its kind, is a set too, and goes through the same four rules.
+among the notes the chat is on, when the task names none, with those whose names write some of its words
+(`FrameGroups.writingAnyOf`). A request that only points at its note is given no set and no such names, or "that note"
+would be Related notes; so with a question that points at the open note. That pick is marked as a guess
+(`TaskFrame.isGuessed`), and no turn is held to it, unless the
+words for the thing fit that note alone, one of them as its name writes it ("my recipes, please" for Recipes,
+`FrameGroups.aloneOf`), and hold no word with a capital, which may be a name: "Luis's phone" may be a line of Contacts,
+not the note on Luisa. A note picked that has namesakes, or that a name in the task ties
+to others of its kind, is a set too, and goes through the same rules.
 
 ## 4. Which entry (`CandidateLines`)
 
@@ -75,18 +89,23 @@ dentist to 11:00", and the **rest** its other words. The code reads the rule in 
 - the day or the month in the words for the thing ("the december session"), by the line's date, never the day it is
   moved to. It is read as every other day is (`DatePhrases`); one it does not read ("last week") tells nothing.
 
-**What a line writes of them** (`LineWords`), itself or by its headings: all; those of the thing, which say what kind it
-is; and of those, the day, the names and the codes, which point to one.
+**What a line writes of them** (`LineWords`), itself or by its headings: all; those it writes only alike, in another
+form ("tomatoes" for "the tomato", but "Luisa" for "Luis" too); those of the thing, which say what kind it is; and of
+those, the day, the names and the codes, which point to one. A word every line writes, under "## Termine", tells none.
 
 **Which lines fit** (`CandidateLines.fitting`): those that write words of the thing, unless another writes the same ones
-and more; or every one when none does. One that fits alone and writes every word of the thing is settled (`isWhole`).
+and more; or every one when none does. One that fits alone and writes every word of the thing, and none of them nor
+a name only alike, is settled (`isWhole`): "luis", even with no capital, does not settle Luisa's.
 Several are open; and one that fits alone and is not whole opens them all, as it is only the nearest (`MeantEntries`).
 
-**The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of two reasons:
+**The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of three reasons:
 
 - the other writes every word of the request it writes: of "Lena's payment", Lena's of May and of June;
 - the other writes a word of the thing that no changed line does: of "the garage invoice", a garage door and a plumber's
-  invoice. Not when the changed line points further, by its day, a name or a code.
+  invoice; or one that they write only alike. Not when the changed line points further, by its day, a name or a code;
+- the changed line writes a name only alike: with Luisa's changed for "Luis's visit", every other is its rival, and so
+  with Berta's for "Bertas", as no list of endings tells the two apart. A line told by another word alike has for rivals
+  those that write it too: "los tomates", with "- Tomate 2 kg" and "- Pan 1", asks nothing.
 
 A line the person chose has none, and while one is chosen the second reason holds for no line.
 
@@ -138,8 +157,8 @@ path, with its title when that says what its name does not.
   counted. A heading, the order and the marks (a list made a table) are no entry's.
 - When the model asks with nothing to choose from, the question is the code's.
 
-A request in another language than its note writes no word of the line it changes, but one that every line has, as the
-title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
+A request in another language than its note writes no word of the line it changes as it is ("visit" is only like
+"visita"), but one that every line has, as the title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
 languages the note and the request are in and, when they are two, for the request and its words for the thing translated
 into the note's (`LineDoubts`). It is not shown the note for that, or it would copy a line. The same rule then judges by
 the words of both. "La cita" is "the appointment", which no line writes, and is asked; so is what follows a reply that
@@ -163,7 +182,7 @@ opened again. For notes, the task's words are offered to the memory with the not
 
 | Frame | What the loop does |
 |---|---|
-| One, settled | Work that only answers is not offered `ask_user` (`OfferedTools`), unless the note is the model's own pick. A change to another note it was shown (not one a new note is written from) is held once, and an answer from one while the note meant is unread has the loop read that note (`MustRead.concludedOf`), unless the note is the model's own pick (`FrameChoice`). The other notes of its name are neither shown nor read by the tools that look (`TaskFrame.namesakes`); the tools that change see the whole vault. A second new note is held once (`NewNoteCheck`) |
+| One, settled | Work that only answers is not offered `ask_user` (`OfferedTools`), unless the note is the model's own pick or none was found. A change to another note it was shown (not one a new note is written from) is held once, and an answer from one while the note meant is unread has the loop read that note (`MustRead.concludedOf`), unless the note is the model's own pick (`FrameChoice`). The other notes of its name are neither shown nor read by the tools that look, but for one the task names too (`TaskFrame.namesakes`); the tools that change see the whole vault. A second new note is held once (`NewNoteCheck`) |
 | Several | A shared name is read as each of them (`SharedNames`). When they are the notes a question's words fit, an answer with one of them unread is held once (`MustRead.fittingOf`) |
 | Every | Never asked which. Before a change to them is proposed, the notes the model chose, and those beside them, are each read and looked at against the condition (`ConditionMembers`) |
 | None | A second new note is held once (`NewNoteCheck`) |
@@ -174,5 +193,6 @@ mean is not given (`TurnSetup.memoryOf`).
 ## Cost
 
 One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
-when the rest of the request names a note, by its name or by words only its lines write; and one short one when a question back is
+short one when several fit and the memory names one of them; one
+when the rest of the request names a note by its name; and one short one when a question back is
 answered by typing.

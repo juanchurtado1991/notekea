@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   there when the chat is opened again, and another request typed instead of choosing is worked on by itself.
   "Yesterday's meeting" is found by its date, with no question.
 - Asked to search the web for where to buy something, the chat asks which country to search in when it knows none, with
-  an Anywhere button, once for each request.
+  an Anywhere button, and again only when your answer names none.
 - An answer to a change you asked for that was not made says that nothing was changed.
 - A web search that names a note of yours is not sent when the chat could not tell whether it is private.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
