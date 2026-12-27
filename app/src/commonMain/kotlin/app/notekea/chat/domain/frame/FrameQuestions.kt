@@ -18,21 +18,20 @@ internal class FrameQuestions(
     private val modelJson: ModelJson
 ) {
     /**
-     * How many things [task] means, its own words for them, whether the thing is an item inside a note, and whether it
-     * only points at its note.
+     * How many things [task] means, its own words for them, with the word for a note and without, and whether the thing
+     * is an item inside a note.
      */
     suspend fun countOf(task: String, memory: List<MemoryLine>): FrameCountReply? {
         val counts = FrameCount.entries.joinToString(",") { "\"${it.written}\"" }
         val things = "\"${FramePrompts.NOTE}\",\"${FramePrompts.ITEM}\",\"${FramePrompts.NEW}\""
-        val pointed = "\"${FramePrompts.YES}\",\"${FramePrompts.NO}\""
 
         val fields = asked(
             FramePrompts.COUNT,
             "${remembered(memory)}Request: $task",
             "{\"type\":\"object\",\"properties\":{\"$COUNT\":{\"enum\":[$counts]}," +
                 "\"$WORDS\":{\"type\":\"string\"},\"$WHICH\":{\"type\":\"string\"},\"$THING\":{\"enum\":[$things]}," +
-                "\"$POINTED\":{\"enum\":[$pointed]}}," +
-                "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\",\"$POINTED\"]}"
+                "\"$CALLED\":{\"type\":\"string\"}}," +
+                "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\",\"$CALLED\"]}"
         ) ?: return null
 
         val count = FrameCount.entries.firstOrNull {
@@ -45,7 +44,7 @@ internal class FrameQuestions(
             fields[WHICH].orEmpty(),
             fields[THING] == FramePrompts.ITEM,
             fields[THING] == FramePrompts.NEW,
-            fields[POINTED] == FramePrompts.YES
+            fields[CALLED]
         )
     }
 
@@ -207,7 +206,7 @@ internal class FrameQuestions(
         const val WORDS = "words"
         const val THING = "thing"
         const val WHICH = "which"
-        const val POINTED = "pointed"
+        const val CALLED = "named"
         const val MEETS = "meets"
         const val NOTE = "note"
         const val REQUEST = "request"

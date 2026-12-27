@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.frame
 
-import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
@@ -9,7 +8,7 @@ import app.notekea.core.notes.domain.nameKeyOf
 /**
  * The words the frame's candidates are matched by (`FrameCandidates`): letters and digits, accents folded, of four
  * letters or more, or of three when written with a capital (a name: Ana, Leo). A word finds another alike ("cita" and
- * "citas", but "Luis" and "Luisa" too), so it opens a choice; only the word itself settles one.
+ * "citas", but "Luis" and "Luisa" too), so it opens a choice; the code alone settles one by the word itself.
  */
 internal object FrameWords {
     fun of(text: String): Set<String> = WORD
@@ -28,14 +27,6 @@ internal object FrameWords {
 
     /** The words of [text] that may tell a thing: the long ones and names, initials, joined words and codes. */
     fun tellingOf(text: String): Set<String> = of(text) + initialsOf(text) + compoundsOf(text) + codesOf(text)
-
-    /** [text] without the word for a note itself, in the app's two languages ("that note" is "that"). */
-    fun withoutNoteWord(text: String): String = WORD
-        .replace(input = text) { match ->
-            val word = TextFolder.fold(match.value)
-            if (holds(NOTE_WORDS, word)) "" else match.value
-        }.replace(StringPatterns.WHITESPACE, " ")
-        .trim()
 
     /** The words of three letters [text] writes in any case: one names a note only as a word of its path, "lab". */
     fun shortOf(text: String): Set<String> = WORD
@@ -147,9 +138,6 @@ internal object FrameWords {
     private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*+")
     private val OPENER = Regex("(?:^|[.!?:;\\n])[\\s\\p{P}]*\\p{L}\\p{Ll}*(?![\\p{L}\\p{N}-])")
     private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
-
-    // Words, as a note may be called "Notes": only what the word means tells "that note" from a name.
-    private val NOTE_WORDS = setOf("note", "nota")
 
     private const val LONG = 4
     private const val NAME = 3

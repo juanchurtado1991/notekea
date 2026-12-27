@@ -9,24 +9,35 @@ package app.notekea.chat.domain.frame
  *   ones: a name of four letters or more is among the [long] too.
  * - [days]: the day or the month its thing is told by, known by the date of the line.
  *
+ * [capitals] are those that may be a name when a line writes them only alike: the [names], and the first word of the
+ * thing, "Luis" in "Luis's visit is cancelled".
+ *
  * [thing] holds those of the first two that are of the thing, but for the words of the note's title, which are over
  * every line; the day is always the thing's.
  */
 internal class RequestWords(
     private val long: Set<String> = emptySet(),
     private val names: Set<String> = emptySet(),
+    private val capitals: Set<String> = emptySet(),
     private val thing: Set<String> = emptySet(),
     private val days: AskedDays? = null
 ) {
-    /** Those [line] writes, itself or by its headings. */
+    /**
+     * Those [line] writes, itself or by its headings, as they are or alike. A word that the request says is never
+     * another in another form: in "Luisa's visit, after Luis's", a line of Luisa is not of Luis.
+     */
     fun writtenBy(line: FrameEntry): LineWords {
         val every = FrameWords.everyOf(line.label)
         val named = FrameWords.namesOf(line.label)
 
-        val said = long.filter { FrameWords.holds(every, it) } + names.filter { FrameWords.holds(named, it) }
-        val all = if (days?.isWrittenIn(line.label) == true) said + DAY else said
-        val ofThing = all.filter { it == DAY || it in thing }
-        return LineWords(all.toSet(), ofThing.toSet(), ofThing.filter { it == DAY || it in names }.toSet())
+        val asSaid = (long intersect every) + (names intersect named)
+        val near = long.filter { FrameWords.holds(every - long - names, it) } +
+            names.filter { FrameWords.holds(named - long - names, it) }
+
+        val alike = near.toSet() - asSaid
+        val all = asSaid + alike + setOfNotNull(DAY.takeIf { days?.isWrittenIn(line.label) == true })
+        val ofThing = all.filter { it == DAY || it in thing }.toSet()
+        return LineWords(all, alike, ofThing, ofThing.filter { it == DAY || it in names }.toSet())
     }
 
     /** Whether [line] writes every word of the thing; those of its day, by the date. */
@@ -40,6 +51,9 @@ internal class RequestWords(
         val called = names.filter { name -> name.any { it.isLetter() } }
         return FrameWords.namesOf(line.label).any { FrameWords.holds(called, it) }
     }
+
+    /** Whether [word] may be a name. */
+    fun isCapital(word: String): Boolean = word in capitals
 
     /** Whether [word] is one of the thing's. */
     fun isOfThing(word: String): Boolean = FrameWords.holds(thing, word)
@@ -85,6 +99,7 @@ internal class RequestWords(
             return RequestWords(
                 own + longOf(FrameWords.withoutOpeners(rest)).filter { timesOf(it) <= most },
                 names,
+                names + FrameWords.namesOf(thing),
                 (own + named).filterNot { FrameWords.holds(title, it) }.toSet(),
                 AskedDays(thing, today)
             )
