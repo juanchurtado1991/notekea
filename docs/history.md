@@ -287,7 +287,7 @@ was saved under its old name, and a click on a text about to change could act on
 
 ### The chat asks which 2026-12-23 to 2026-12-25
 
-`refactor/chat-asks-reviewed`, part of the developer's goal of taking what is fragile out of the chat. In doubt the chat
+Merged as #370 on 2026-12-27, part of the developer's goal of taking what is fragile out of the chat. In doubt the chat
 asks, and never assumes. The model used to look twice at which notes and entries a request could mean, and to be held
 back until it asked. Now the code finds what the words fit, settles it by the names, the memory or the open note, and
 asks the rest itself, before any step for a note and at the turn's end for a line.
@@ -388,7 +388,7 @@ are written and mended as main does.
 
 ### The rules of the chat 2026-12-23 to 2026-12-25
 
-`refactor/chat-rules-10`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
+`refactor/chat-rules-11`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
 `ChatRules` held back what the model did wrong and told it to try again. Each was looked at for a way to prevent its
 error before, and ten went that way, after the two that went with the question of which note. The table with each
 decision is in `docs/HANDOFF.md`.
