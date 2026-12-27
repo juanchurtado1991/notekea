@@ -21,8 +21,14 @@ data class FrameInputs(
 ) {
     companion object {
         /** The notes shown to the frame, in order. */
-        fun pathsOf(inputs: FrameInputs, notes: Collection<NoteEntry>): List<RelativePath> =
-            FrameCandidates.pathsOf(inputs.task.own, notes, inputs.found, inputs.first, inputs.today)
+        fun pathsOf(inputs: FrameInputs, notes: Collection<NoteEntry>): List<RelativePath> = FrameCandidates.pathsOf(
+            inputs.task.own,
+            notes,
+            inputs.found,
+            inputs.first,
+            inputs.today,
+            inputs.task.request
+        )
 
         /** The frame of [inputs], the texts of the notes shown read by [textsOf]. */
         suspend fun frameOf(

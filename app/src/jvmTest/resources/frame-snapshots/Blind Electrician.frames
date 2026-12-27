@@ -354,9 +354,8 @@ found	Tools/Expenses.md
 found	Jobs/Quotes.md
 found	Jobs/Invoices.md
 found	Home.md
-reply	0fff0995c31722444c828f63	{\n  "pick": "not said"\n}
 reply	1f6ca1e7ebfab1a377a724ad	{\n  "count": "one",\n  "words": "the expenses note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: 
+decision	ONE by NONE: Tools/Expenses.md ; Van/Expenses.md
 end
 task	add to Kelly's page that she's away until 1 December
 change	true

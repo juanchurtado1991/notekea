@@ -59,6 +59,19 @@ class TaskThereTest {
         )
     }
 
+    // The conversations of 2026-12-27: told only that no task was asked for, the model gave up.
+    @Test
+    fun `the line there is told before that no task is asked for`() = runTest {
+        val told = listOf("Reservar o voo", "Lavar o carro").map { text ->
+            added(contextOf("passa reservar o voo para a semana que vem", AskedChange.MOVE), text)
+        }
+
+        assertEquals(
+            listOf(true, true),
+            listOf("Viagem has this task still to do" in told[0], "asks for no task" in told[1])
+        )
+    }
+
     @Test
     fun `a task asked for, one done, one marked done now and one that only holds its words are added`() = runTest {
         val ticked = contextOf("reservar o voo está feito, e repete em fevereiro")

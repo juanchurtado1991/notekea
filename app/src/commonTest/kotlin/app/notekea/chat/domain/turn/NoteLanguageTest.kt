@@ -51,10 +51,11 @@ class NoteLanguageTest {
         line: String,
         languages: Pair<String, String>,
         said: String,
-        end: String = PROPOSE
+        end: String = PROPOSE,
+        heading: String? = null
     ): List<String> {
-        val note = candidate(PLAN.value, lines)
-        store.texts[note.path] = lines.joinToString("\n")
+        val note = candidate(PLAN.value, lines, lines.mapNotNull { one -> heading?.let { one to it } }.toMap())
+        store.texts[note.path] = (listOfNotNull(heading?.let { "# $it" }) + lines).joinToString("\n")
 
         val calls = ArrayDeque(
             listOf("""{"tool":"change_line","note":"Home/Plan","line":"$line","text":"$line, ok"}""")
@@ -166,6 +167,24 @@ class NoteLanguageTest {
                 toldBy(FramePrompts.LANGUAGES).size
             )
         )
+    }
+
+    // The conversations of 2026-12-27: the note's title, in every label, passed for a word of the line changed.
+    @Test
+    fun `a word that every line has, as the heading over them, tells none, and the language is asked`() = runTest {
+        val steps = listOf("- Mix the flour", "- Rest for an hour", "- Bake until golden")
+
+        val asked = askedOf(
+            TurnTask("bei den Waffles nur zehn Minuten ruhen lassen"),
+            "das Ruhen",
+            steps,
+            steps[1],
+            "English" to "German",
+            """{"request":"let the Waffles rest for ten minutes only","words":"the rest"}""",
+            heading = "Waffles"
+        )
+
+        assertEquals(listOf(emptyList<String>(), 1), listOf(asked, toldBy(FramePrompts.SAID).size))
     }
 
     @Test

@@ -238,9 +238,8 @@ found	Personal/Removal Quotes.md
 found	Journal/2026-11-06.md
 found	Personal/House Move.md
 found	Home.md
-reply	675da6d87c2dba079233fb65	{\n  "pick": "N1"\n}
 reply	95041585ac27aa261e9709bc	{\n  "count": "one",\n  "words": "the removal quotes note",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Personal/Removal Quotes.md { | Swiftvan Removals | £640 | included | free on 2026-12-12 | | | Two Rivers Removals | £585 | extra £70 | free on 2026-12-12 | | | Hollins & Sons | £710 | included, plus insurance | only free on 2026-12-13 | }
+decision	ONE by NAMES: Personal/Removal Quotes.md { | Swiftvan Removals | £640 | included | free on 2026-12-12 | | | Two Rivers Removals | £585 | extra £70 | free on 2026-12-12 | | | Hollins & Sons | £710 | included, plus insurance | only free on 2026-12-13 | }
 end
 task	tag my critical care module note #revalidation
 change	true
@@ -267,7 +266,6 @@ today	2026-11-11
 found	Personal/House Move.md
 found	Personal/Move Checklist.md
 found	Journal/2026-11-06.md
-reply	66ed57ad34c743fa71f76e3a	{\n  "pick": "N1"\n}
 reply	8b0462d4bbfd649210568c6f	{\n  "count": "one",\n  "words": "my house move note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Personal/House Move.md
 end
@@ -289,9 +287,8 @@ found	Courses/Study Days.md
 found	Work/Shift Roster November.md
 found	Work/Annual Leave.md
 found	Union/Pay Claim.md
-reply	c009436f889327bebb6e5f4a	{\n  "pick": "N1"\n}
 reply	c73a5f41e0f1caf04a68d0fb	{\n  "count": "one",\n  "words": "my study days note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: Courses/Study Days.md
+decision	ONE by NAMES: Courses/Study Days.md
 end
 task	change the GP appointment to 17:10
 change	true
