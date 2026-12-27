@@ -64,12 +64,19 @@ internal class PlannedLines private constructor(
     /** What [tool] is told when several [alike] lines, that differ, read as the [said] of its [field]. */
     fun alike(tool: String, field: ActionField, alike: List<String>, said: String): ToolResult {
         offer(alike)
+        val isTask = field == ActionField.TEXT
+        val what = if (isTask) "open tasks" else "lines"
+        val shown = if (isTask) alike.map { "- ${LineEdit.textOf(it)}" } else alike
+
+        val next = if (isTask) {
+            ", or ask_user when it does not say."
+        } else {
+            " as ${field.written}, or ask_user with them as the options when it does not say."
+        }
 
         return ToolResult(
-            "$tool: not added. ${alike.size} lines of ${path.bare()} read like \"$said\":\n" +
-                alike.joinToString("\n") +
-                "\nCall $tool with the one the task means as ${field.written}, or ask_user with them as the options " +
-                "when it does not say.",
+            "$tool: not added. ${alike.size} $what of ${path.bare()} read like \"$said\":\n" +
+                "${shown.joinToString("\n")}\nCall $tool with the one the task means$next",
             isAsking = true
         )
     }
