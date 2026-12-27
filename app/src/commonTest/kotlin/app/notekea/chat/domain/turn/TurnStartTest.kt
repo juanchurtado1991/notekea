@@ -189,11 +189,12 @@ class TurnStartTest {
         val about = listOf("Soy de Lima.", "I live in Campo de Ourique, Lisbon, Portugal, since March 2025.")
             .map { MemoryLine(MemorySection.ABOUT, it, null) }
 
+        val teacher = MemoryLine(MemorySection.ABOUT, "Soy maestra.", null)
         val other = MemoryLine(MemorySection.SOURCES, "fao.org is reliable", null)
 
         assertEquals(
-            listOf(about.last().text, "Soy de Lima.", ""),
-            listOf(about + other, about.take(1) + other, listOf(other)).map { TurnSetup.homeOf(it) }
+            listOf(about.last().text, "Soy de Lima.\nSoy maestra.", ""),
+            listOf(about + other, listOf(about.first(), teacher, other), listOf(other)).map { TurnSetup.homeOf(it) }
         )
     }
 

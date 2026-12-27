@@ -454,6 +454,13 @@ the bread, though one line alone writes a tomato. And only the capital kept "Lui
 on her by the code. A question offered when no note was found, which the first of these reviews asked for, was taken
 out again: there "it is not in your notes" is the answer, and only a request that could mean several things is a doubt.
 
+A reader who had not seen the rule, the same day, traced four requests that went wrong, all of them because a word only
+alike was half written. "Move luis to 11:00", with no capital, changed Luisa's line unasked. "Move Luis" asked, though
+one line writes Luis. "Tomatoes with basil plants" took "tomatoes" for a word the tomato's line lacks. And a run given to
+Luis was asked about because the line says Luisa. A line writes a word or does not since, and the model says whether
+"tomato" is "tomatoes" before the person is asked. With it went an earlier rule of these reviews, that "Rechnung Strom"
+is not told from Rechnungen 2026 for "die Rechnung": the word as it is said is the line's.
+
 Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-9`: the
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
 moves most conversations, and no behaviour needed another. "Note" and "nota", which that pull request read in three
