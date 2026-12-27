@@ -388,7 +388,7 @@ are written and mended as main does.
 
 ### The rules of the chat 2026-12-23 to 2026-12-25
 
-`refactor/chat-rules-9`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
+`refactor/chat-rules-10`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
 `ChatRules` held back what the model did wrong and told it to try again. Each was looked at for a way to prevent its
 error before, and ten went that way, after the two that went with the question of which note. The table with each
 decision is in `docs/HANDOFF.md`.
