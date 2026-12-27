@@ -2,14 +2,18 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FrameWords
+import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.frame.SaidWords
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.AskedChange
+import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.chat.domain.writing.LinePlace
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.NoteEntry
@@ -23,12 +27,14 @@ internal object UnsettledEnd {
      * Null when each it changes is told. The rest it changes is worked on again with the answer. A line of a note the
      * frame does not mean is told from those of that note, by its text among the [texts] of [toRead]. One that was
      * offered, and answered in words, is worked out by the model with the answer: it is not asked about again.
-     * What the request says in the language of a note, when that was asked, is in [said].
+     * What the request says in the language of a note, when that was asked, is in [said]. A note written again changes
+     * the entries its text, once [written], has no longer: before it is, nothing is known to ask about.
      */
     fun of(
         state: TurnState,
         texts: Map<RelativePath, String> = emptyMap(),
-        said: Map<RelativePath, SaidWords> = emptyMap()
+        said: Map<RelativePath, SaidWords> = emptyMap(),
+        written: List<ActionStep> = emptyList()
     ): TaskFrame? {
         val frame = state.frame ?: return null
         val changes = state.turn.work.changes
@@ -36,7 +42,7 @@ internal object UnsettledEnd {
 
         val lines = changes.flatMap { step ->
             val on = frameOn(step, frame, shown, said, state)
-            val changed = if (on == null) emptyList() else linesOf(step, on, state)
+            val changed = if (on == null) emptyList() else linesOf(step, on, state) + rewordedOf(step, on, written)
             changed.map { on to it }
         }
 
@@ -52,7 +58,7 @@ internal object UnsettledEnd {
             on?.doubting(line, (lines - one).map { it.second } + chosen, state.context.today)
         }
 
-        val isLeft = changes.isEmpty() || changes.any { isOfNoLine(it, state) }
+        val isLeft = changes.isEmpty() || changes.any { isOfNoLine(it, frame, state) }
 
         return doubt ?: frame.takeIf { lines.isEmpty() && isLeft && it.openEntries.isNotEmpty() && !it.isAsked }
     }
@@ -118,12 +124,28 @@ internal object UnsettledEnd {
         return listOfNotNull(own ?: FrameEntry(line, section.orEmpty()), copied)
     }
 
-    // Whether [step] writes the note again, or adds a line where none was asked for: a new phone under the two there
+    // The entries of the note [frame] means that [step] leaves out or says in other words, by its text as [written]: no
+    // line of it holds every word of one. A heading, the order and the marks (a list made a table) are no entry's.
+    private fun rewordedOf(step: PlannedStep, frame: TaskFrame, written: List<ActionStep>): List<FrameEntry> {
+        if (step.kind != ActionKind.REWRITE_NOTE) return emptyList()
+        val rewrite = written.firstOrNull { it.kind == step.kind && it.notes == frame.notes } ?: return emptyList()
+
+        val lines = rewrite.content
+            .flatMap { it.text.lines() }
+            .map { FrameWords.everyOf(it) }
+
+        return NoteEntries.of(rewrite.line.orEmpty()).filterNot { entry ->
+            val words = FrameWords.everyOf(LineEdit.textOf(entry.line))
+            lines.any { it.containsAll(words) }
+        }
+    }
+
+    // Whether [step] adds a line where none was asked for, in the note [frame] means: a new phone under the two there
     // are, one of them to change.
-    private fun isOfNoLine(step: PlannedStep, state: TurnState): Boolean = when (step.kind) {
-        ActionKind.REWRITE_NOTE -> true
-        ActionKind.APPEND_TEXT, ActionKind.ADD_TASK -> ADDED.none { it in state.reading?.changes.orEmpty() }
-        else -> false
+    private fun isOfNoLine(step: PlannedStep, frame: TaskFrame, state: TurnState): Boolean {
+        val isAdded = step.kind == ActionKind.APPEND_TEXT || step.kind == ActionKind.ADD_TASK
+        val isThere = noteOf(step, state).let { it == null || it == frame.meant }
+        return isAdded && isThere && ADDED.none { it in state.reading?.changes.orEmpty() }
     }
 
     private val ADDED = setOf(AskedChange.ADD_TEXT, AskedChange.ADD_TASK)
