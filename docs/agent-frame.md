@@ -67,7 +67,7 @@ dentist to 11:00", and the **rest** its other words. The code reads the rule in 
   the thing and its note: "labour" does beside "budget", and "with", in many more, does not. A short one never does:
   no count tells "gym" from "the" in short notes;
 - its names and codes, where the line writes them as such; the first word of a sentence is no name, but for a short one
-  of the thing that a line of the note writes with a capital and no note shown writes without: "Ana's invoice is paid";
+  of the thing that a line of the note writes with a capital and neither the notes shown nor the request write without: "Ana's invoice is paid";
 - of the words for the thing, not those the note's title writes too, as it is over every line;
 - the day or the month in the words for the thing ("the december session"), by the line's date, never the day it is
   moved to. It is read as every other day is (`DatePhrases`); one it does not read ("last week") tells nothing.
