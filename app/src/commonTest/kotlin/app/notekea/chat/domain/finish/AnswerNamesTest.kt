@@ -20,12 +20,34 @@ class AnswerNamesTest {
     @Test
     fun `an answer that names many is backed when each is written, and not when the last is not`() = runTest {
         val answer = "They all come: ${guests.joinToString()}."
-        engine.reply = { guests.joinToString(",", "{\"names\":[", "]}") { "\"$it\"" } }
+        engine.reply = { guests.joinToString(",", "{\"names\":[", "],\"aside\":[]}") { "\"$it\"" } }
 
         assertEquals(
             listOf(true, false),
-            listOf(guests, guests.dropLast(1)).map { found -> answerNames.isBacked(answer, found) }
+            listOf(guests, guests.dropLast(1)).map { found -> answerNames.isBacked("who comes?", answer, found) }
         )
         assertEquals(false, engine.options.any { "maxItems" in it.jsonSchema.orEmpty() })
     }
+
+    @Test
+    fun `an answer is backed only when the names it sets aside are written too, and when both lists are read`() =
+        runTest {
+            val answer = "Nora still has to sign; Bernardo already has."
+
+            val replies = listOf(
+                """{"names":["Nora"],"aside":["Bernardo"]}""",
+                """{"names":["Nora"],"aside":["Someone else"]}""",
+                """{"names":["Nora"]}"""
+            )
+
+            val backed = replies.map { reply ->
+                engine.reply = { reply }
+
+                listOf("Nora: to sign. Bernardo: signed.", "Nora: to sign.").map { found ->
+                    answerNames.isBacked("who still has to sign?", answer, listOf(found))
+                }
+            }
+
+            assertEquals(listOf(listOf(true, false), listOf(false, false), listOf(false, false)), backed)
+        }
 }

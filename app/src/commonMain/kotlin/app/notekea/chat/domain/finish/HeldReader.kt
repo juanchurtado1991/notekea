@@ -26,7 +26,7 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
         val isDenied =
             held == Held.NOTHING &&
                 conclusion.isNotBlank() &&
-                answerNames.isBacked(conclusion, found + task)
+                answerNames.isBacked(task, conclusion, found + task)
 
         // "No one has a dog, two have cats" is an answer, over many notes that write of no dog: said to be nothing, it
         // would be thrown away and the web offered in its place. One that names what nothing found writes is made up,
