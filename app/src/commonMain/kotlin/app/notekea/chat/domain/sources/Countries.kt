@@ -13,12 +13,12 @@ object Countries {
      */
     fun codeAnswered(answer: String): String? = codeOf(answer) { _, _ -> true }
 
-    private fun codeOf(text: String, isPlace: (named: MatchResult, words: String) -> Boolean): String? {
+    private fun codeOf(text: String, isCountry: (named: MatchResult, words: String) -> Boolean): String? {
         val words = TextFolder.foldInPlace(text)
 
         val places = NAMED
             .findAll(input = words)
-            .filter { isPlace(it, words) }
+            .filter { isCountry(it, words) }
             .toList()
 
         // "Armenia, Quindío, Colombia": a place is written from the small to the large, its parts joined by commas,

@@ -74,29 +74,33 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         // Counted here, not by the model, which counts "how many words does Arepas have?" differently each time.
         val words = TextOutline.wordsIn(read.text)
 
-        val more = if (read.text.length > NOTE_CHARS) {
-            "\n(Its first $NOTE_CHARS of ${read.text.length} characters. A write_from_notes step that names " +
-                "this note reads all of it.)" +
-                LongNote.restOf(read.text, context.task.text, NOTE_CHARS)
-        } else {
-            ""
-        }
-
-        val with = read
-            .attached
-            .takeIf { it.isNotEmpty() }
-            ?.let { ", with its attached ${it.joinToString()}" }
-            .orEmpty()
-
+        val with = attachedOf(read)
+        val start = CalloutText.plain(read.text.take(NOTE_CHARS))
+        val more = moreOf(read.text, context.task.text)
         val also = topicOf(note, read.text, context)
         val apart = TicksApart.of(note, context)
 
         return ToolResult(
             "read \"$shown\" ($words words$with):\n$properties" +
-                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$apart$also",
+                "$start$more$unread$apart$also",
             notes = named,
             beside = also
         )
+    }
+
+    private fun attachedOf(read: ReadNote): String = read
+        .attached
+        .takeIf { it.isNotEmpty() }
+        ?.let { ", with its attached ${it.joinToString()}" }
+        .orEmpty()
+
+    // What follows the start of a long note: how much was left out, and its parts closest to the [task].
+    private fun moreOf(text: String, task: String): String {
+        if (text.length <= NOTE_CHARS) return ""
+
+        return "\n(Its first $NOTE_CHARS of ${text.length} characters. A write_from_notes step that names " +
+            "this note reads all of it.)" +
+            LongNote.restOf(text, task, NOTE_CHARS)
     }
 
     // What the notes on the same topic say in the task's words (`docs/agent-loop.md`, "Figures and topics"): a note's
