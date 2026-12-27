@@ -32,32 +32,32 @@ class FrameMemoryTest {
         assertEquals(
             listOf(mendez, work, work, null, castro, null),
             listOf(
-                FrameMemory.settledOf(
+                FrameMemory.oneRememberedIn(
                     "what is Laura's phone number?",
                     listOf(castro, mendez),
                     memory
                 ),
-                FrameMemory.settledOf(
+                FrameMemory.oneRememberedIn(
                     "what is the total of the budget?",
                     listOf(home, work),
                     memory
                 ),
-                FrameMemory.settledOf(
+                FrameMemory.oneRememberedIn(
                     "¿cuánto suma el presupuesto 2026?",
                     listOf(home, work),
                     memory
                 ),
-                FrameMemory.settledOf(
+                FrameMemory.oneRememberedIn(
                     "what is the total of the budgets?",
                     listOf(home, work),
                     memory
                 ),
-                FrameMemory.settledOf(
+                FrameMemory.oneRememberedIn(
                     "José's email",
                     listOf(castro, mendez),
                     memory
                 ),
-                FrameMemory.settledOf(
+                FrameMemory.oneRememberedIn(
                     "Joséfina's email",
                     listOf(castro, mendez),
                     memory
@@ -71,7 +71,7 @@ class FrameMemoryTest {
     fun `the memory's words are matched with their accents folded`() {
         assertEquals(
             castro,
-            FrameMemory.settledOf(
+            FrameMemory.oneRememberedIn(
                 "Jose's email",
                 listOf(castro, mendez),
                 memory

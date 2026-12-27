@@ -18,15 +18,14 @@ internal class RequestWords(
     private val inAnyCase: Set<String> = emptySet(),
     private val asWritten: Set<String> = emptySet(),
     private val thing: Set<String> = emptySet(),
-    private val sameWords: Set<Pair<String, String>> = emptySet(),
+    private val sameWords: SameWords = SameWords(),
     private val days: AskedDays? = null
 ) {
     /** Those [line] writes, itself or by its headings, and those it has a word alike of. */
     fun writtenBy(line: FrameEntry): LineWords {
         val every = FrameWords.everyOf(line.label)
-        val same = sameWords.filter { (_, its) -> its in every }.map { (said, _) -> said }.toSet()
 
-        val all = (inAnyCase intersect (every + same)) +
+        val all = inAnyCase.filter { said -> every.any { sameWords.isSame(said, it) } }.toSet() +
             (asWritten intersect FrameWords.namesOf(line.label)) +
             setOfNotNull(DAY.takeIf { days?.isWrittenIn(line.label) == true })
 
@@ -36,11 +35,7 @@ internal class RequestWords(
         // A word the request says is no other in another form: in "Luisa's visit, after Luis's", Luisa is not Luis.
         val notInRequest = every - inAnyCase - asWritten
 
-        val alike = (thing - all).flatMap { word ->
-            notInRequest.filter { FrameWords.isAlike(it, word) }.map { word to it }
-        }
-
-        return LineWords(all, ofThing, pointing, alike.toSet())
+        return LineWords(all, ofThing, pointing, SameWords.alikeIn(thing - all, notInRequest))
     }
 
     /**
@@ -76,7 +71,7 @@ internal class RequestWords(
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
             today: String?,
-            sameWords: Set<Pair<String, String>> = emptySet()
+            sameWords: SameWords = SameWords()
         ): RequestWords {
             val texts = shown.flatMap { it.body + it.path.bare() }
             val title = FrameWords.of("${note.path.bare()}\n${note.title}")
@@ -89,10 +84,19 @@ internal class RequestWords(
             val names = FrameWords.namesSaidIn(both) + openers.filter { isNameIn(it, note, texts + wording.request) }
             val ofThing = longInThing + (names intersect inThing)
 
+            val ofLine = ofThing.filterNot { FrameWords.holds(title, it) }.toSet()
+
+            // When the thing said is the note itself, "the 2026 budget table", only the rest tells a line: in "garden
+            // spend is now 180", "garden" does, though it opens the sentence and is in more lines than "budget".
+            val called = FrameWords.of("${note.path.nameWithoutExtension}\n${note.title}")
+            val isOfNote = longInThing.any { it in called } && note.entries.none { hasAnyOf(ofLine, it) }
+            val outside = if (isOfNote) longOf(wording.request) else rareIn(wording.request, longInThing + title, texts)
+
+            // A word with a figure may be the new value, and is not looked for in parts: "to 3" is no line at 3:30.
             return RequestWords(
-                longInThing + longOutsideThing(wording.request, longInThing + title, texts),
+                longInThing + outside.filterNot { word -> word.any { it.isDigit() } },
                 names,
-                ofThing.filterNot { FrameWords.holds(title, it) }.toSet(),
+                ofLine,
                 sameWords,
                 AskedDays(wording.thing, today)
             )
@@ -104,16 +108,17 @@ internal class RequestWords(
         private fun isNameIn(word: String, note: FrameCandidates.Candidate, texts: List<String>): Boolean =
             note.entries.any { word in FrameWords.namesOf(it.label) } && texts.none { word in FrameWords.smallOf(it) }
 
-        // The long words of [request] that no more of the [texts] write than the commonest of those [naming] the thing
-        // and its note: "labour" does beside "budget", and "with" is in many more. One with a figure may be the new
-        // value, and is not looked for in parts: "to 3" is no line at 3:30.
-        private fun longOutsideThing(request: String, naming: Set<String>, texts: List<String>): List<String> {
+        private fun hasAnyOf(words: Set<String>, line: FrameEntry): Boolean =
+            FrameWords.everyOf(line.label).let { its -> words.any { FrameWords.holds(its, it) } }
+
+        // The long words of [request], but the first of a sentence, that no more of the [texts] write than the
+        // commonest of those [naming] the thing and its note: "labour" beside "budget", and not "with", in many more.
+        private fun rareIn(request: String, naming: Set<String>, texts: List<String>): List<String> {
             val every = texts.map { FrameWords.everyOf(it) }
             val timesOf = { word: String -> every.count { FrameWords.holds(it, word) } }
             val most = naming.maxOfOrNull(timesOf) ?: 0
 
-            return longOf(FrameWords.withoutOpeners(request))
-                .filter { word -> word.none { it.isDigit() } && timesOf(word) <= most }
+            return longOf(FrameWords.withoutOpeners(request)).filter { timesOf(it) <= most }
         }
 
         /** The words of [text] that tell without their capitals: "The" is no name of three letters. */

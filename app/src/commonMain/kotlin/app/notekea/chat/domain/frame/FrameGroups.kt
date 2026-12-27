@@ -3,21 +3,25 @@ package app.notekea.chat.domain.frame
 /**
  * The set of shown notes a task's words fit alike: those whose names, not folders, write every word of the task any
  * shown name writes (two Budget 2026, two Lauras). Found by the vault's own names, never a list of words; a set the
- * names tell apart is settled by them ([settledOf]), and the person chooses among the rest.
+ * names tell apart is settled by them ([oneNamedBy]), and the person chooses among the rest.
+ *
+ * A name writes a word as it is or in another form of the same word, and one only alike is no word of it. While it is
+ * not known which of the two it is ([SameWords]), it puts its note in the set and settles none.
  */
 internal object FrameGroups {
     /**
-     * The one set, or none. Notes sharing one word of several the names write are no set: "the food in the Azores"
-     * is not open between Food bank shifts and Vocabulary - Food. One name writing them all, among others writing
-     * some, is a set of one: that note.
+     * The set, or null when there is none. Notes sharing one word of several the names write are no set: "the food in
+     * the Azores" is not open between Food bank shifts and Vocabulary - Food. One name writing them all, among others
+     * writing some, is a set of one: that note.
      */
     fun of(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         isAloneSet: Boolean = true,
-        isItem: Boolean = false
-    ): List<List<FrameCandidates.Candidate>> {
-        val fit = fitOf(task, candidates)
+        isItem: Boolean = false,
+        same: SameWords = SameWords()
+    ): List<FrameCandidates.Candidate>? {
+        val fit = fitOf(task, candidates, same)
 
         // One name writing them all among others writing some is that note, as its name settles a set; so is the one
         // note whose name writes the task's words, alone: "the retreat" is Blue Mountains Retreat, not the Bookings
@@ -26,10 +30,10 @@ internal object FrameGroups {
         // Alone it writes all that is said, its folder's words with it: of "focus time vs meetings", Templates/Meeting
         // writes a word among others. Those said for a line in it ([isItem]) are the line's as well.
         val said = FrameWords.of(task)
-        val isWhole = isItem || fit.holding.any { one -> said.all { FrameWords.holds(titleOf(one), it) } }
+        val isWhole = isItem || fit.holding.any { one -> said.all { mayWrite(titleOf(one), it, same) } }
         val isSet = fit.holding.size >= 2 || (isAloneSet && !fit.isOfName && isWhole)
 
-        return listOf(fit.notes).filter { isSet && it.isNotEmpty() && !isDoubted(fit, candidates) }
+        return fit.notes.takeIf { isSet && it.isNotEmpty() && !isDoubted(fit, candidates, same) }
     }
 
     /**
@@ -37,10 +41,14 @@ internal object FrameGroups {
      * set of it as the task says more. Picked by the model, the task's words bear it out; none do when they hold a
      * name.
      */
-    fun aloneOf(task: String, candidates: List<FrameCandidates.Candidate>): FrameCandidates.Candidate? {
+    fun aloneOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>,
+        same: SameWords = SameWords()
+    ): FrameCandidates.Candidate? {
         val isOfName = FrameWords.namesOf(task).any { name -> name.any { it.isLetter() } }
-        val fit = fitOf(task, candidates)
-        return fit.notes.singleOrNull()?.takeUnless { isOfName || isDoubted(fit, candidates) }
+        val fit = fitOf(task, candidates, same)
+        return fit.notes.singleOrNull()?.takeUnless { isOfName || isDoubted(fit, candidates, same) }
     }
 
     // The notes whose names write every one of the [words] of the task that any name writes, of those [holding] one;
@@ -52,23 +60,36 @@ internal object FrameGroups {
         val notes: List<FrameCandidates.Candidate>
     )
 
-    private fun fitOf(task: String, candidates: List<FrameCandidates.Candidate>): Fit {
+    private fun fitOf(task: String, candidates: List<FrameCandidates.Candidate>, same: SameWords): Fit {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris would be no set.
         // One written alike is in the set too: "Rechnung" is of Rechnungen 2026 as of Rechnung Strom.
-        val names = namedOf(FrameWords.namesOf(task), candidates)
-        val words = names.ifEmpty { namedOf(FrameWords.of(task), candidates) }
+        val names = writtenOf(FrameWords.namesOf(task), candidates, same)
+        val words = names.ifEmpty { writtenOf(FrameWords.of(task), candidates, same) }
 
-        val holding = candidates.filter { candidate -> words.any { isNamed(candidate, it) } }
-        val notes = holding.filter { candidate -> words.all { isNamed(candidate, it) } }
+        val holding = candidates.filter { candidate -> words.any { isNamed(candidate, it, same) } }
+        val notes = holding.filter { candidate -> words.all { isNamed(candidate, it, same) } }
         return Fit(words, names.isNotEmpty(), holding, notes)
     }
 
-    // One note no word its name writes as it is tells from the others ("planta" for "plan") is for the model to say.
-    private fun isDoubted(fit: Fit, candidates: List<FrameCandidates.Candidate>): Boolean {
+    // One note told from the others by no word its name writes, itself or one said to be the [same], is for the model
+    // to pick: "planta" for "plan".
+    private fun isDoubted(fit: Fit, candidates: List<FrameCandidates.Candidate>, same: SameWords): Boolean {
         val one = fit.notes.singleOrNull() ?: return false
-        val sure = fit.words.filter { it in nameOf(one) }
-        return sure.isEmpty() || candidates.any { other -> other != one && sure.all { isNamed(other, it) } }
+        val sure = fit.words.filter { said -> nameOf(one).any { same.isSame(said, it) } }
+        return sure.isEmpty() || candidates.any { other -> other != one && sure.all { isNamed(other, it, same) } }
+    }
+
+    /** Whether the name of [one] has a word of [said] only alike, not known to be the same: Luis of "Luisa". */
+    fun isOnlyAlike(said: String, one: FrameCandidates.Candidate, same: SameWords): Boolean {
+        val own = nameOf(one)
+        return FrameWords.of(said).any { word -> mayWrite(own, word, same) && own.none { same.isSame(word, it) } }
+    }
+
+    /** The words of [said] with those only alike them in the names, the folders and the titles of [candidates]. */
+    fun alikeWords(said: String, candidates: List<FrameCandidates.Candidate>): Set<Pair<String, String>> {
+        val words = FrameWords.of(said)
+        return candidates.flatMap { titleOf(it).let { its -> SameWords.alikeIn(words - its, its) } }.toSet()
     }
 
     /**
@@ -76,9 +97,10 @@ internal object FrameGroups {
      * email", "the work budget" for Work/Budget 2026), else the one whose whole name the task writes ("Declan Moran"
      * beside "Transcript - Declan Moran"); null when the names tell none apart.
      */
-    fun settledOf(
+    fun oneNamedBy(
         task: String,
-        group: List<FrameCandidates.Candidate>
+        group: List<FrameCandidates.Candidate>,
+        same: SameWords = SameWords()
     ): FrameCandidates.Candidate? {
         // A number of a name is a word of it too: "sprint 47";
         // and one of three letters: "my lab budget" is Lab/Budget.
@@ -87,16 +109,12 @@ internal object FrameGroups {
             FrameWords.shortOf(task)
 
         val named = group.filter { candidate ->
-            val others = group
-                .filter { it != candidate }
-                .flatMap { titleOf(it) }
-                .toSet()
+            val own = titleOf(candidate)
+            val others = group.filter { it != candidate }.flatMap { titleOf(it) }.toSet()
 
-            // A word of another's name in another form is no word of its own: "Renovación de lotes" beside "Lote El
-            // Higuerón" is not settled for "el lote".
-            val ownWords = titleOf(candidate = candidate).filterNot { FrameWords.holds(others, it) }
-
-            ownWords.any { it in words }
+            // A word another's name may write too, in another form, is not its own: "Renovación de lotes" beside "Lote
+            // El Higuerón" is not settled for "el lote".
+            words.any { said -> own.any { same.isSame(said, it) } && !mayWrite(others, said, same) }
         }
 
         // A note named by the task's words alone is the thing; the others are about it: "pon Jaén 9 como reservado"
@@ -105,9 +123,9 @@ internal object FrameGroups {
         val whole = group
             .filter { candidate ->
                 val own = wholeNameOf(candidate)
-                own.isNotEmpty() && own.all { FrameWords.holds(words, it) }
+                own.isNotEmpty() && own.all { its -> words.any { same.mayBeSame(it, its) } }
             }.singleOrNull()
-            ?.takeIf { words.containsAll(wholeNameOf(it)) }
+            ?.takeIf { one -> wholeNameOf(one).all { its -> words.any { same.isSame(it, its) } } }
 
         return named.singleOrNull() ?: whole
     }
@@ -137,11 +155,12 @@ internal object FrameGroups {
     fun wholeOf(
         said: String,
         group: List<FrameCandidates.Candidate>,
-        others: List<FrameCandidates.Candidate>
+        others: List<FrameCandidates.Candidate>,
+        same: SameWords
     ): List<FrameCandidates.Candidate> {
-        val shared = FrameWords.of(said).filter { word -> group.all { isNamed(it, word) } }
+        val shared = FrameWords.of(said).filter { word -> group.all { isNamed(it, word, same) } }
         if (shared.isEmpty()) return group
-        return group + others.filter { other -> shared.all { isNamed(other, it) } }
+        return group + others.filter { other -> shared.all { isNamed(other, it, same) } }
     }
 
     // Whether the name of [one] writes the whole name of [other] and more: "2026-10-28 Marco Brandt" is about
@@ -179,7 +198,7 @@ internal object FrameGroups {
         }
     }
 
-    // The words that say [candidate] in place of another note: those that tell it apart ([settledOf]), its initials,
+    // The words that say [candidate] in place of another note: those that tell it apart ([oneNamedBy]), its initials,
     // and every one of a name with short ones alone ("TV"). Not the "la" of a longer name, which says nothing.
     private fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> =
         titleOf(candidate) + nameOf(candidate).ifEmpty { FrameWords.everyOf(candidate.path.nameWithoutExtension) }
@@ -191,15 +210,22 @@ internal object FrameGroups {
     }
 
     // The [words] a name of [candidates] writes.
-    private fun namedOf(
+    private fun writtenOf(
         words: Set<String>,
-        candidates: List<FrameCandidates.Candidate>
+        candidates: List<FrameCandidates.Candidate>,
+        same: SameWords
     ): List<String> = words.filter { word ->
-        word.any { it.isLetter() } && candidates.any { isNamed(it, word) }
+        word.any { it.isLetter() } && candidates.any { isNamed(it, word, same) }
     }
 
-    private fun isNamed(candidate: FrameCandidates.Candidate, word: String): Boolean =
-        FrameWords.holds(nameOf(candidate), word)
+    private fun isNamed(
+        candidate: FrameCandidates.Candidate,
+        word: String,
+        same: SameWords = SameWords()
+    ): Boolean = mayWrite(nameOf(candidate), word, same)
+
+    private fun mayWrite(written: Set<String>, said: String, same: SameWords): Boolean =
+        written.any { same.mayBeSame(said, it) }
 
     // The words of a note's name: what a set is made by. A folder's words would make "the books budget" a set of
     // every note in Books.

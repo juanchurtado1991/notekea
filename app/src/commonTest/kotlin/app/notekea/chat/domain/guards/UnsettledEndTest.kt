@@ -253,7 +253,10 @@ class UnsettledEndTest {
         val ticked = mapOf(ActionField.NOTE to "Home/List", ActionField.TEXT to text)
         val step = PlannedStep(ActionKind.COMPLETE_TASK, ticked)
         state.turn.work.change(step)
-        return UnsettledEnd.of(state, mapOf(list.path to lines.joinToString("\n")))?.options.orEmpty()
+
+        val texts = mapOf(list.path to lines.joinToString("\n"))
+        val doubt = UnsettledEnd.doubtIn(state, texts, emptyMap(), emptyList())
+        return doubt?.frame?.options.orEmpty()
     }
 
     // The review of 2026-12-27: "Milk" was read as the copy done already, and asked about after every click.
@@ -306,7 +309,7 @@ class UnsettledEndTest {
             ActionStep(ActionKind.REWRITE_NOTE, listOf(lists), line = body, content = content)
         }
 
-        return UnsettledEnd.of(state, rewrites = written)?.options.orEmpty()
+        return UnsettledEnd.of(state, written)?.options.orEmpty()
     }
 
     // The review of 2026-12-27: an entry counted as kept while any line held its words, its copy or another entry.

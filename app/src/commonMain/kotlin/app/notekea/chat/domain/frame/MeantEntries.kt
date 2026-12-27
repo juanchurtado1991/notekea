@@ -11,8 +11,9 @@ import app.notekea.core.domain.markdown.LineMarks
  * 1. The one the person chose for it.
  * 2. For a change of an item, the one chosen for an earlier message, with the lines the newest says more of.
  * 3. The one line that fits, when it writes every word of the thing; else the options answered in words; else the
- *    several that fit; else every one. One that fits and is not whole is only the nearest: for "the dentist's invoice",
- *    "- 10:00 dentist" fits alone, and the invoice may be the line "- bill of the 3rd".
+ *    several that fit; else every one, of two or more. One that fits and is not whole is only the nearest: for "the
+ *    dentist's invoice", "- 10:00 dentist" fits alone, and the invoice may be the line "- bill of the 3rd". So the only
+ *    entry of a note is not taken for it when it is not whole.
  */
 internal class MeantEntries(
     private val task: TurnTask,

@@ -93,7 +93,7 @@ internal object MeantNotes {
                 )
             }
 
-        val told = FrameGroups.settledOf(context.task.text, group) ?: return false
+        val told = FrameGroups.oneNamedBy(context.task.text, group) ?: return false
         return nameKeyOf(told.path.bare()) == nameKeyOf(RelativePath.withoutMarkdownExtension(named))
     }
 }

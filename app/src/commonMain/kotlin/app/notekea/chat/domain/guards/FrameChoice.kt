@@ -15,7 +15,7 @@ internal object FrameChoice {
     /** A change to another note; those a new note is written from are not changed. */
     fun changedOf(call: ToolCall, state: TurnState): String? {
         if (call.name == ChangeTools.writeNote.name) return null
-        val (frame, meant) = settledOf(state) ?: return null
+        val (frame, meant) = meantUnguessed(state) ?: return null
 
         val named = (listOf(call.text(NOTE)) + call.list(NOTES))
             .filter { it.isNotEmpty() }
@@ -29,12 +29,12 @@ internal object FrameChoice {
 
     /** The note the task means, when it is unread and another was read. */
     fun unreadOf(state: TurnState): RelativePath? {
-        val (frame, meant) = settledOf(state) ?: return null
+        val (frame, meant) = meantUnguessed(state) ?: return null
         val reads = state.turn.reads
         return meant.takeIf { it !in reads.opened && frame.others.any { other -> other in reads.read } }
     }
 
-    private fun settledOf(state: TurnState): Pair<TaskFrame, RelativePath>? {
+    private fun meantUnguessed(state: TurnState): Pair<TaskFrame, RelativePath>? {
         val frame = state.frame?.takeIf { !it.isGuessed } ?: return null
 
         return frame.meant?.let {
