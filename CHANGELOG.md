@@ -729,6 +729,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   appointment" in a note of three.
 - When the chat reads a note, it also sees what the notes about the same topic, by links or tags, say in the request's
   words, in their text and in their properties.
+- The chat reads a note before it changes a line of it or ticks one of its tasks, unless it already has that line.
 
 - The chat's new loop reads a vault's instructions from `Notekea/Notekea.md`, in a folder of its own where the
   chat's memory will go too, instead of `Notekea.md` at the vault's root.

@@ -923,19 +923,21 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
 When `read` reads a note, `TopicNotes` also looks at the note's neighbours: the notes it links, and the notes that
 share one of its tags. Of those that write a word of the task, in their text or their properties (not their tags,
 which only say why they are near), `read` gives up to three, each with its lines that write the task's words
-(`TopicLines`), each note once a turn (`TurnReads.related`). Each line goes after its heading, and those with the
-words rarest in all the notes near are chosen first. What is given of a note is one paragraph that says whose it is
-and that it was not read, no longer than one part of a result as the turn's memory cuts them
-(`StepChunks.MOST_CHARS`), so it is never recalled as the text of the note read. A note's name alone is no reason to
-read it; what it says is there without another step. When more than 25 notes are near, their tag says nothing about
-the topic, and none is given.
+(`TopicLines`), each note once a turn (`TurnReads.related`). Each line is shown as its note writes it, with its
+heading apart and once, since a model that changes a line copies it. Those with the words rarest in all the notes near
+are chosen first. What is given of a note is one paragraph that says whose it is and that it was not read, no longer
+than one part of a result as the turn's memory cuts them (`StepChunks.MOST_CHARS`), so it is never recalled as the
+text of the note read. A note's name alone is no reason to read it; what it says is there without another step. When
+more than 25 notes are near, their tag says nothing about the topic, and none is given.
 
 They are found by the note's own links and tags and by the task's words. No list says what a topic is. An answer is
 not held back for them. Those lines are never proof that the note was read (`ToolResult.own` is a result without
 them): their figures, and the sums of them, back no text added to a note, and for a conclusion that names such a note
-the loop reads it whole first (`MustRead.concludedOf`). Three names ask for no reading: one under four letters, a
-template's, and one quoted with its figure from a note that was read. A note an answer names from its lines alone is
-still shown as its source.
+the loop reads it whole first (`MustRead.concludedOf`). So does a change to a line of such a note, or a task ticked in
+it (`change_line`, `complete_task`): the loop reads the note first, unless a part of it was read, the frame settled
+the line (a table's row aside, as its header explains it) or, for a tick, its tasks were listed. Three names ask for
+no reading: one under four letters, a template's, and one quoted with its figure from a note that was read. A note an
+answer names from its lines alone is still shown as its source.
 
 ## A memory of the turn's steps
 
