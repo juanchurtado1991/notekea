@@ -369,6 +369,46 @@ class FrameTurnTest {
         )
     }
 
+    // A row is read with its table before it is changed, and the person asked at the end: neither stands for the other.
+    @Test
+    fun `a table's row changed has its note read once, and is asked about only when nothing settled it`() = runTest {
+        val rows = listOf("| Lundi | Salade |", "| Mardi | Salade |")
+        store.texts[home] = "| Jour | Repas |\n|---|---|\n" + rows.joinToString("\n")
+        val change = """{"tool":"change_line","note":"Home/Budget","line":"${rows[0]}","text":"| Lundi | Soupe |"}"""
+
+        val ends = listOf(rows.take(1), rows).map { fitting ->
+            engine.generated.clear()
+            val calls = ArrayDeque(listOf(change, change))
+
+            engine.reply = { messages ->
+                val isStep = messages.first().text.startsWith(LOOP_PROMPT)
+                if (isStep) calls.removeFirstOrNull() ?: PROPOSE else RouteReply.of("organize")
+            }
+
+            val target = FrameTarget(home, fitting.map { FrameEntry(it) })
+            val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(home), isOfLine = true)
+
+            val end = loopTurn(
+                engine,
+                cache,
+                Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ReadTool(cache), ChangeLineTool(cache), ProposeTool()))),
+                FrameSource { _, _, _, _, _, _, _, _ -> frame }
+            )(
+                TurnTask("remplace la salade par une soupe"),
+                VAULT,
+                listOf(entry(home.value)),
+                ActionContext("2026-11-17", notes = listOf("Home/Budget")),
+                null
+            ).toList().last()
+
+            val told = engine.generated.last { it.isLoopCall() }.joinToString("\n") { it.text }
+            val held = told.split("which you had not read").size - 1
+            Triple(held, end is AgentStep.Proposed, (end as? AgentStep.Asked)?.options.orEmpty())
+        }
+
+        assertEquals(listOf(Triple(1, true, emptyList()), Triple(1, false, rows)), ends)
+    }
+
     private suspend fun runOrganize(frame: TaskFrame): AgentStep = loopTurn(
         engine,
         cache,

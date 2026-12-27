@@ -25,10 +25,15 @@ memory names is shown also when the task says that name with other small words (
 
 The model is asked, from the task's words and the memory alone, with no notes shown: one, several, every or none; the
 task's own words for the thing and what else tells it apart; whether it is a whole note, an entry already written in
-one, or something new; and its words again without one that only says it is a note, "the shed" for "the shed note", which
-are none when it only points at one ("that note"). The code takes only those the task's words have
-(`FrameCountReply.name`), and looks for all the words first: "the meeting notes" is Meeting notes. A reply that cannot be
-read is no frame, and nothing is held back for it.
+one, or something new. Nothing else is asked there: one field more moved the others.
+
+The words without one that only says it is a note, "the shed" for "the shed note", are a question of their own
+(`FrameQuestions.calledOf`), and none are left when it only points at one ("that note"). It is asked once, of a task of
+one thing with no note clicked, before the words are looked for in any name, and not when they are a name as they are
+(`NoteNames.isNamed`): one note's path and title write them all, and a word alone is its whole name, or a name of the
+memory does. Of something new it is always asked: a name with a word for a note is of one there is. The code takes only
+those the task's words have (`FrameCountReply.name`), all when it is not read, and looks for all the words first: "the
+meeting notes" is Meeting notes. A first reply that cannot be read is no frame, and nothing is held back for it.
 
 - **Several:** the model lists the notes the task names.
 - **Every, none:** nothing more is asked.

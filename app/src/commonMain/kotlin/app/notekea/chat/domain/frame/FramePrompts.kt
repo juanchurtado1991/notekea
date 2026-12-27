@@ -32,11 +32,22 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   "item" when it changes or asks about one line already written inside a note (an appointment moved, an order
   cancelled, a row or a payment marked, a task done). "note" when it is a whole note, a person or a document, and
   always when the request tags, links, renames or moves the note, reorders or sorts its lines, or sets a property of
-  it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle").
-- named: the words again, whole, without the ones that only say it is a note, in any language ("the shed note" ->
-  "the shed", "la nota di Marco" -> "Marco"). Every other word stays: a budget, a list, a plan or a recipe is what the
-  thing is, no word for a note ("the kitchen budget" -> "the kitchen budget"). "" when the request only points at the
-  note, the one open or just talked about, and gives no name for it ("this note", "tag that one", "bu nota ekle")."""
+  it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle")."""
+
+    // Measured as it is with the 12B, its examples as turns, against the same with them inside (docs/HANDOFF.md).
+    const val CALLED =
+        """You are given a request made to a notes app, and the words of it that name its thing. Write those words
+again, whole, without the ones that only say it is a note, in any language. Every other word stays: a budget, a list, a
+plan or a recipe is what the thing is, no word for a note. Write "" when the request only points at the note, the one
+open or just talked about, and gives no name for it. Reply with JSON: named, the words that are left."""
+
+    /** Requests with their words for the thing, and what [CALLED] leaves of them. */
+    val CALLED_EXAMPLES = listOf(
+        Triple("tag the attic note", "the attic note", "the attic"),
+        Triple("aggiungi una riga alla nota di Marco", "la nota di Marco", "Marco"),
+        Triple("add 20 to the holiday budget", "the holiday budget", "the holiday budget"),
+        Triple("link this note with the trip", "this note", "")
+    )
 
     const val PICK =
         """A request made to a notes app is about one thing in the person's notes. Reply with JSON, pick: the note
