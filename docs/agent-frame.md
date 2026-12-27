@@ -106,7 +106,8 @@ path, with its title when that says what its name does not.
   changes a note there is. A question risks nothing: it reads each of them, and says which note each thing is from
   (`TaskFrame.ofReading`).
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
-  question when the turn changes nothing, adds to that note a line nobody asked to add, or changes a line, open or not,
+  question when the turn changes nothing (and one of the lines writes a word of the thing, or the turn read that note or
+  called a tool on it), adds to that note a line nobody asked to add, or changes a line, open or not,
   an entry or a paragraph, that the request does not tell from others: that line and those are offered
   (`TaskFrame.doubting`). A note written again changes the entries with no line left of exactly their words, each copy
   counted, so it is looked at once written: a word added to one, or one of two copies taken out, is a change of it; a
@@ -119,6 +120,7 @@ path, with its title when that says what its name does not.
   entry, and looked at as one (`AskedLine.copiedIn`). When the model asks with nothing to choose from, the question is the code's.
 
 A request in another language than its note writes no word of the line it changes, and every line would be in doubt.
+A word that every line has, as the title over them, counts as none here.
 Just before asking for want of any word, and never else, the model is asked two things (`LineDoubts`): which languages
 the note and the request are in, and, when they are two, the request and its words for the thing in the note's. It is
 not shown the note for the second, or it would copy a line. The same rule then judges by the words of both. "La cita"
@@ -127,7 +129,7 @@ the thing and the lines chosen are those the frame was built with: only the word
 
 When the request is read as a change of what is there, and as nothing to add (`Asked.isToAdd`), a task added whose very
 text the note has still to do is told to the model once, with its line, which it may change instead
-(`HeldAlready.taskOf`). `add_task` stays among its next tools, and called again it adds the task. A request read as one
+(`HeldAlready.taskOf`), before any other reason not to add it. `add_task` stays among its next tools, and called again it adds the task. A request read as one
 to add something is told nothing, nor is one that could not be read.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never

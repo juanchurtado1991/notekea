@@ -372,6 +372,11 @@ a rewrite added a word to, or one of two copies it left out, went to the card un
 was enough; now each copy needs a line of exactly its words. And after a click, a rewrite that touched another line too
 was thrown away to ask again; now a request is asked about its line once.
 
+Four needless questions were left in the conversations, of three causes. The model was asked to leave names as they were
+and gave the request back untranslated; the note's title, in the label of every line, passed for a word that told one;
+and a task that was there was refused as not asked for, so nothing changed, and six lines of a guide nobody had opened
+were offered.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations
