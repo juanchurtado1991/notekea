@@ -38,7 +38,7 @@ today	2026-11-11
 found	Entregas/Octubre.md
 found	Pagos/Octubre.md
 found	Pagos/Pendientes.md
-reply	fe9b9071e577666bf9e51c03	{\n  "count": "every",\n  "words": "espadín",\n  "which": "sin contar lo rechazado",\n  "thing": "item",\n  "named": "espadín"\n}
+reply	d4c8f21b0c8b2af6c729c899	{\n  "count": "every",\n  "words": "espadín en octubre",\n  "which": "sin contar lo rechazado",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuánto llevamos pagado por las entregas de octubre?
@@ -47,7 +47,7 @@ today	2026-11-11
 found	Pagos/Octubre.md
 found	Entregas/Octubre.md
 found	Pagos/Pendientes.md
-reply	e9ec84c4908e5d56f329f1d4	{\n  "count": "one",\n  "words": "las entregas de octubre",\n  "which": "",\n  "thing": "item",\n  "named": "las entregas de octubre"\n}
+reply	afbc0f88ddbf3fa1c9e50f3f	{\n  "count": "one",\n  "words": "las entregas de octubre",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Entregas/Octubre.md
 end
 task	cuánto le tengo que pagar a Aurelio ya con su anticipo descontado?
@@ -58,7 +58,8 @@ found	Pagos/Anticipos.md
 found	Camioneta/Bitácora de combustible.md
 found	Bitácora/Pendientes de la semana.md
 found	Camioneta/Reparaciones.md
-reply	75fe12d56a75d38a84fe1908	{\n  "count": "one",\n  "words": "Aurelio",\n  "which": "",\n  "thing": "item",\n  "named": "Aurelio"\n}
+reply	8c69eaec770e283b846e210c	{\n  "count": "one",\n  "words": "Aurelio",\n  "which": "",\n  "thing": "item"\n}
+reply	9c7e1714c332a2ca9e4eacbc	{"named":"Aurelio"}
 reply	e0289ba770276403993e5466	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Pagos/Pendientes.md
 end
@@ -70,7 +71,7 @@ found	Asambleas/Acta 2026-10-18.md
 found	Asambleas/Acta 2026-09-13.md
 found	Camioneta/Bitácora de combustible.md
 found	Entregas/Octubre.md
-reply	eb38dcec7d2c80d3e96a2691	{\n  "count": "every",\n  "words": "diésel en octubre",\n  "which": "",\n  "thing": "item",\n  "named": "diésel"\n}
+reply	e17b25c737a42a102b0427eb	{\n  "count": "every",\n  "words": "diésel en octubre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuánto nos queda del presupuesto de reparaciones de la camioneta?
@@ -79,7 +80,8 @@ today	2026-11-11
 found	Camioneta/Presupuesto.md
 found	Camioneta/Reparaciones.md
 found	Asambleas/Presupuesto.md
-reply	a2305b857c3aff15a586d127	{\n  "count": "one",\n  "words": "el presupuesto de reparaciones de la camioneta",\n  "which": "",\n  "thing": "item",\n  "named": "el presupuesto de reparaciones de la camioneta"\n}
+reply	880bb5b717781874652f55e9	{\n  "count": "one",\n  "words": "el presupuesto de reparaciones de la camioneta",\n  "which": "",\n  "thing": "item"\n}
+reply	a855581457f863df8aa1d72e	{"named":"el presupuesto de reparaciones de la camioneta"}
 reply	b078ced64aeb2e2b6f342af0	{\n  "pick": "N3"\n}
 decision	ONE by NAMES: Camioneta/Presupuesto.md
 end
@@ -91,7 +93,7 @@ found	Asambleas/Acta 2026-10-18.md
 found	Camioneta/Bitácora de combustible.md
 found	Camioneta/Reparaciones.md
 found	Bitácora/2026-11-06.md
-reply	91f455747ba580b8db40ec98	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new",\n  "named": ""\n}
+reply	7f0706bea679e2edfc719f0e	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	cuántos días faltan para que se venza el seguro de la camioneta?
@@ -100,7 +102,7 @@ today	2026-11-11
 found	Camioneta/Seguro y tenencia.md
 found	Camioneta/Reparaciones.md
 found	Camioneta/Bitácora de combustible.md
-reply	f6cdd9e07091117f29f496ee	{\n  "count": "one",\n  "words": "el seguro de la camioneta",\n  "which": "",\n  "thing": "item",\n  "named": "el seguro de la camioneta"\n}
+reply	ce127a84216701580b7893a5	{\n  "count": "one",\n  "words": "el seguro de la camioneta",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Camioneta/Seguro y tenencia.md
 end
 task	por qué le rechazaron el agave a Marcelina y cuándo puede volver a entregar?
@@ -110,7 +112,8 @@ found	Entregas/Calidad del agave.md
 found	Entregas/Octubre.md
 found	Asambleas/Acta 2026-10-18.md
 found	Entregas/Noviembre.md
-reply	644f59824567eb3040e43d51	{\n  "count": "one",\n  "words": "el agave",\n  "which": "a Marcelina",\n  "thing": "item",\n  "named": "el agave"\n}
+reply	3f531cb1130fd14fdae39993	{\n  "count": "one",\n  "words": "el agave",\n  "which": "a Marcelina",\n  "thing": "item"\n}
+reply	961832d063eb5792c882414e	{"named":"el agave"}
 reply	98dc1ad41741017e1dd606e6	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Entregas/Calidad del agave.md
 end
@@ -118,7 +121,8 @@ task	qué dice el estatuto si alguien falta a tres asambleas seguidas?
 change	false
 today	2026-11-11
 found	Asambleas/Estatuto de la cooperativa.md
-reply	202ed94f9304f99c51aa4142	{\n  "count": "one",\n  "words": "el estatuto",\n  "which": "",\n  "thing": "item",\n  "named": "el estatuto"\n}
+reply	933280f1972aa15ad4c42c62	{\n  "count": "one",\n  "words": "el estatuto",\n  "which": "",\n  "thing": "item"\n}
+reply	a9ff1af3ade999bd57bdca59	{"named":"el estatuto"}
 decision	ONE by NAMES: Asambleas/Estatuto de la cooperativa.md
 end
 task	si le entregamos a la destilería un lote de 100 mil pesos con dos semanas de retraso, de cuánto es la pena?
@@ -127,7 +131,8 @@ today	2026-11-11
 found	Compradores/Contrato de agave 2026-2027.md
 found	Entregas/Calidad del agave.md
 found	Pagos/Octubre.md
-reply	918cc59cd6ae3fd5c9e77d41	{\n  "count": "one",\n  "words": "un lote de 100 mil pesos",\n  "which": "",\n  "thing": "item",\n  "named": "un lote de 100 mil pesos"\n}
+reply	284deb352b03b10c798351e2	{\n  "count": "one",\n  "words": "un lote de 100 mil pesos",\n  "which": "",\n  "thing": "item"\n}
+reply	eee879a06f27ff4b73c0c8c9	{"named":"un lote de 100 mil pesos"}
 reply	fe7d6c7069d64d9939ea2a2a	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Compradores/Contrato de agave 2026-2027.md
 end
@@ -137,7 +142,7 @@ today	2026-11-11
 found	Entregas/Cosecha de maíz 2026.md
 found	Socios/Teodora Ramírez.md
 found	Asambleas/Acta 2026-09-13.md
-reply	b1bd9c83db854eeb3ba4c7c5	{\n  "count": "none",\n  "words": "la bodega del maíz",\n  "which": "",\n  "thing": "item",\n  "named": "la bodega del maíz"\n}
+reply	9cccdf90717953e8ade41e86	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	cuántos socios activos tenemos?
@@ -146,7 +151,7 @@ today	2026-11-11
 found	Asambleas/Estatuto de la cooperativa.md
 found	Socios/Padrón de socios.md
 found	Home.md
-reply	593f7abbbf8e9f25dbad6e20	{\n  "count": "every",\n  "words": "socios activos",\n  "which": "",\n  "thing": "item",\n  "named": "socios activos"\n}
+reply	c5979ab265de18b9dc374598	{\n  "count": "every",\n  "words": "socios activos",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuánto le falta a Bartolo para completar su aportación?
@@ -156,8 +161,9 @@ found	Socios/Bartolo García.md
 found	Pagos/Pendientes.md
 found	Pagos/Anticipos.md
 found	Camioneta/Bitácora de combustible.md
-reply	173c57eeec239261d0bfb570	{\n  "count": "one",\n  "words": "Bartolo",\n  "which": "",\n  "thing": "item",\n  "named": "Bartolo"\n}
+reply	077c05efc44ad8f0bbe14dcc	{\n  "count": "one",\n  "words": "Bartolo",\n  "which": "",\n  "thing": "item"\n}
 reply	79f990a29b30884abd056e43	{\n  "pick": "N1"\n}
+reply	7e6f71f7460c269715591dfa	{"named":"Bartolo"}
 decision	ONE by PICK: Socios/Bartolo García.md
 end
 task	doña Rosa Hernández entregó más agave en octubre o en noviembre?
@@ -167,7 +173,8 @@ found	Socios/Rosa Hernández.md
 found	Socios/Rosa Méndez.md
 found	Entregas/Noviembre.md
 found	Entregas/Octubre.md
-reply	7e79ad68658f430ee20066b0	{\n  "count": "one",\n  "words": "doña Rosa Hernández",\n  "which": "",\n  "thing": "item",\n  "named": "doña Rosa Hernández"\n}
+reply	73d4d396d8b2d710ad4a1731	{"named":"doña Rosa Hernández"}
+reply	b23010091d3f1a42574227d0	{\n  "count": "one",\n  "words": "doña Rosa Hernández",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Socios/Rosa Hernández.md
 end
 task	cuántos días lleva Bartolo en la coop?
@@ -179,7 +186,8 @@ found	Compradores/Contrato de agave 2026-2027.md
 found	Bitácora/2026-11-10.md
 found	Camioneta/Bitácora de combustible.md
 reply	1722b3603565bdfa5abf78c4	{\n  "pick": "N1"\n}
-reply	edef0c3f5abe9c8631902b17	{\n  "count": "one",\n  "words": "Bartolo",\n  "which": "",\n  "thing": "item",\n  "named": "Bartolo"\n}
+reply	519bd447bfab9f72257c6533	{"named":"Bartolo"}
+reply	78750321e666097c54318ec6	{\n  "count": "one",\n  "words": "Bartolo",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Socios/Bartolo García.md
 end
 task	cuál es el teléfono de Fermín?
@@ -189,8 +197,9 @@ found	Socios/Fermín Santiago.md
 found	Camioneta/Seguro y tenencia.md
 found	Home.md
 found	Pagos/Anticipos.md
-reply	2aff4f4317f8cca7b54b9b00	{\n  "count": "one",\n  "words": "Fermín",\n  "which": "",\n  "thing": "item",\n  "named": "Fermín"\n}
+reply	480bdd1ddf7c0ccf0f2db5d4	{"named":"Fermín"}
 reply	99f6ad50c87b77acdd3a28b3	{\n  "pick": "not said"\n}
+reply	b2fd799ad206540d83ded550	{\n  "count": "one",\n  "words": "Fermín",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	cuánto pagamos de seguro de la camioneta en 2025?
@@ -200,8 +209,10 @@ found	Camioneta/Seguro y tenencia.md
 found	Camioneta/Presupuesto.md
 found	Camioneta/Reparaciones.md
 found	Asambleas/Presupuesto.md
-reply	49d09beee22a9af1d889e6b9	{\n  "count": "one",\n  "words": "seguro de la camioneta",\n  "which": "",\n  "thing": "item",\n  "named": "seguro de la camioneta"\n}
-decision	ONE by NAMES: Camioneta/Seguro y tenencia.md
+reply	6338b58a2c25183e939d0db4	{\n  "pick": "N2"\n}
+reply	814dcc537b66e43d877ebb31	{\n  "pick": "N1"\n}
+reply	f627fcdb44a95fc1b9b1446d	{\n  "count": "one",\n  "words": "seguro de la camioneta",\n  "which": "en 2025",\n  "thing": "item"\n}
+decision	ONE by PICK: Camioneta/Presupuesto.md
 end
 task	a cómo nos paga la tortillería el maíz amarillo?
 change	false
@@ -210,7 +221,8 @@ found	Compradores/Contrato de maíz.md
 found	Entregas/Cosecha de maíz 2026.md
 found	Bitácora/2026-11-10.md
 found	Compradores/Tortillería La Espiga.md
-reply	901a700af1153b5e00a566a0	{\n  "count": "one",\n  "words": "la tortillería",\n  "which": "",\n  "thing": "item",\n  "named": "la tortillería"\n}
+reply	115b01e7e38cb95499a70d0d	{\n  "count": "one",\n  "words": "la tortillería",\n  "which": "",\n  "thing": "item"\n}
+reply	6acf743b97859b90cc5fd52c	{"named":"la tortillería"}
 decision	ONE by NAMES: Compradores/Tortillería La Espiga.md
 end
 task	agrega a mis pendientes de la semana: comprar costales para el maíz
@@ -219,7 +231,8 @@ today	2026-11-11
 found	Entregas/Cosecha de maíz 2026.md
 found	Bitácora/Pendientes de la semana.md
 found	Bitácora/2026-11-10.md
-reply	691ec46d02b09ade27129c2e	{\n  "count": "one",\n  "words": "pendientes de la semana",\n  "which": "",\n  "thing": "new",\n  "named": "pendientes de la semana"\n}
+reply	244966c6abc1bc80111b433a	{\n  "count": "one",\n  "words": "pendientes de la semana",\n  "which": "",\n  "thing": "new"\n}
+reply	dcc3349cbe5378e0c1434344	{"named":"pendientes de la semana"}
 decision	ONE by NAMES: Bitácora/Pendientes de la semana.md
 end
 task	marca como pagado lo de Teodora en los pagos pendientes
@@ -229,7 +242,8 @@ found	Bitácora/2026-11-06.md
 found	Pagos/Octubre.md
 found	Pagos/Pendientes.md
 reply	23b3e502bb1a85362e96b15a	{\n  "pick": "N5"\n}
-reply	75b6f024b2c4db165efae2d8	{\n  "count": "one",\n  "words": "lo de Teodora",\n  "which": "",\n  "thing": "item",\n  "named": "los pagos pendientes"\n}
+reply	8430c0a41767993fdcfe8d06	{\n  "count": "one",\n  "words": "lo de Teodora",\n  "which": "en los pagos pendientes",\n  "thing": "item"\n}
+reply	d89b1817b633ad8ad67cfe26	{"named":"lo de Teodora"}
 decision	ONE by PICK: Pagos/Pendientes.md { - [ ] Teodora Ramírez — maíz del 24 de octubre — $7,260 }
 end
 task	ponle status firmado al contrato de maíz
@@ -239,7 +253,7 @@ found	Compradores/Contrato de maíz.md
 found	Bitácora/2026-11-10.md
 found	Entregas/Cosecha de maíz 2026.md
 found	Compradores/Tortillería La Espiga.md
-reply	c0024be2331dda72689c6425	{\n  "count": "one",\n  "words": "el contrato de maíz",\n  "which": "",\n  "thing": "item",\n  "named": "el contrato de maíz"\n}
+reply	7643c61cb9c0e440bc330866	{\n  "count": "one",\n  "words": "el contrato de maíz",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Compradores/Contrato de maíz.md { - Producto: maíz blanco criollo, seco y limpio. | - Cantidad: 18 toneladas en tres lotes. | - Precio: $8 por kg, puesto en la tortillería. | - Pago: contra entrega, en efectivo o transferencia. | - Solo maíz blanco. El maíz amarillo no entra en este contrato. | | Lote 1 | 2026-12-05 | 6 | | | Lote 2 | 2026-12-12 | 6 | | | Lote 3 | 2026-12-19 | 6 | }
 end
 task	etiqueta con #adeudo a todos los socios a los que les debemos un pago
@@ -249,7 +263,7 @@ found	Pagos/Pendientes.md
 found	Socios/Rosa Méndez.md
 found	Pagos/Anticipos.md
 found	Pagos/Octubre.md
-reply	c2c5dccd02c39725060fb7f0	{\n  "count": "every",\n  "words": "socios a los que les debemos un pago",\n  "which": "",\n  "thing": "note",\n  "named": "socios a los que les debemos un pago"\n}
+reply	f0dbc5711c87622f69709f1a	{\n  "count": "every",\n  "words": "socios a los que les debemos un pago",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	haz una nota Adeudos a socios con lo que le debemos a cada uno, ya con los anticipos descontados
@@ -261,7 +275,8 @@ found	Socios/Rosa Hernández.md
 found	Bitácora/2026-11-10.md
 found	Asambleas/Estatuto de la cooperativa.md
 reply	1a90ab42c58cdc243b34ab71	{\n  "pick": "N9"\n}
-reply	2c124c70c48e8fe7e3a7ed30	{\n  "count": "one",\n  "words": "Adeudos a socios",\n  "which": "",\n  "thing": "note",\n  "named": "Adeudos a socios"\n}
+reply	58b5a423da55eda98f900634	{\n  "count": "one",\n  "words": "Adeudos a socios",\n  "which": "",\n  "thing": "note"\n}
+reply	a7de8d8881222b203204776f	{"named":"Adeudos a socios"}
 decision	ONE by PICK: Pagos/Pendientes.md
 end
 task	crea una carpeta Contratos y mete ahí los dos contratos
@@ -270,7 +285,7 @@ today	2026-11-11
 found	Compradores/Contrato de agave 2026-2027.md
 found	Compradores/Contrato de maíz.md
 found	Home.md
-reply	5909904959d4cf9b791531cc	{\n  "count": "several",\n  "words": "los dos contratos",\n  "which": "",\n  "thing": "note",\n  "named": "los dos contratos"\n}
+reply	2cc57d4bf8e85247ebb96d96	{\n  "count": "several",\n  "words": "los dos contratos",\n  "which": "",\n  "thing": "note"\n}
 reply	f10b61db4a93b5f1bc2fc255	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Compradores/Contrato de agave 2026-2027.md ; Compradores/Contrato de maíz.md
 end
@@ -281,7 +296,8 @@ found	Bitácora/2026-11-06.md
 found	Entregas/Cosecha de maíz 2026.md
 found	Pagos/Octubre.md
 found	Socios/Teodora Ramírez.md
-reply	8a69ba2d6df628e6d150e120	{\n  "count": "one",\n  "words": "la nota del 2026-11-06",\n  "which": "",\n  "thing": "note",\n  "named": "2026-11-06"\n}
+reply	2cc381ddcfe48401c387dd40	{"named":"del 2026-11-06"}
+reply	662c0b3740011c985e36b45d	{\n  "count": "one",\n  "words": "la nota del 2026-11-06",\n  "which": "",\n  "thing": "note"\n}
 reply	a1d5c151f49839cfde0e1a1d	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Bitácora/2026-11-06.md
 end
@@ -293,8 +309,10 @@ found	Compradores/Tortillería La Espiga.md
 found	Compradores/Contrato de agave 2026-2027.md
 found	Bitácora/2026-11-10.md
 found	Entregas/Cosecha de maíz 2026.md
+reply	5a602fecf7d054e4157a3cc7	{"named":"la cita con la tortillería"}
+reply	6149d8041f6f5c3a2801caf5	{\n  "1": "cita",\n  "2": "cita"\n}
 reply	673be370bfb08f2db2f4f0c1	{\n  "pick": "N1"\n}
-reply	efc1b5d6bd671d23be162ee1	{\n  "count": "one",\n  "words": "la cita con la tortillería",\n  "which": "",\n  "thing": "item",\n  "named": "la cita con la tortillería"\n}
+reply	88bb3c12ce059161a2317704	{\n  "count": "one",\n  "words": "la cita con la tortillería",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Compradores/Citas con compradores.md { - 2026-11-19 16:30 — [[Tortillería La Espiga]] — Precio del maíz para 2027, en la tortillería. }
 end
 task	anota la carga de diésel de hoy: 40 litros, 990 pesos, km 185120, Aurelio
@@ -304,7 +322,8 @@ found	Camioneta/Bitácora de combustible.md
 found	Bitácora/Pendientes de la semana.md
 found	Socios/Aurelio Cruz.md
 reply	07b1aed1f0c71a7f730a5a5f	{\n  "pick": "N2"\n}
-reply	0d3a08071d3820840bbbe7f0	{\n  "count": "one",\n  "words": "la carga de diésel de hoy",\n  "which": "",\n  "thing": "new",\n  "named": "la carga de diésel de hoy"\n}
+reply	0daa02edc1f55dae1e9a6085	{\n  "count": "one",\n  "words": "la carga de diésel de hoy",\n  "which": "",\n  "thing": "new"\n}
+reply	1b96eb5b09e59f041f8cf26b	{"named":"la carga de diésel de hoy"}
 decision	ONE by PICK: Camioneta/Bitácora de combustible.md
 end
 task	ponle la etiqueta #jima a doña Rosa Hernández
@@ -314,7 +333,8 @@ found	Socios/Rosa Hernández.md
 found	Socios/Rosa Méndez.md
 found	Home.md
 found	Entregas/Noviembre.md
-reply	067a2842bfe4769da495aaaf	{\n  "count": "one",\n  "words": "doña Rosa Hernández",\n  "which": "",\n  "thing": "note",\n  "named": "doña Rosa Hernández"\n}
+reply	0a29b4d2f24385a60f7181fd	{"named":"doña Rosa Hernández"}
+reply	5ac14514c6dbec7fa1fedf4b	{\n  "count": "one",\n  "words": "doña Rosa Hernández",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Socios/Rosa Hernández.md
 end
 task	en el padrón pon que Bartolo ya completó su aportación
@@ -325,7 +345,8 @@ found	Socios/Padrón de socios.md
 found	Entregas/Noviembre.md
 found	Bitácora/2026-11-10.md
 found	Home.md
-reply	1771c9429fc663146ce88943	{\n  "count": "one",\n  "words": "el padrón",\n  "which": "",\n  "thing": "item",\n  "named": "el padrón"\n}
+reply	986bfe4b8de22fe2d679e286	{"named":"el padrón"}
+reply	c5c18aa39b162c5bf83540ad	{\n  "count": "one",\n  "words": "el padrón",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Socios/Padrón de socios.md { | 01 | Melquiades Torres Cruz | Matatlán | agave | 2015 | activo | completa | | | 02 | Juana Antonio Sosa | San Baltazar | maíz | 2015 | activo | completa | | | 03 | Fermín Santiago Cruz | Matatlán | agave y maíz | 2015 | activo | completa | | | 04 | Celestino Luis Mendoza | Tlacolula | maíz | 2016 | activo | completa | | | 05 | Aurelio Cruz Antonio | Matatlán | agave | 2016 | activo | completa | | | 06 | Hermelinda Sosa Pérez | San Baltazar | agave | 2017 | activo | completa | | | 07 | Rosa Hernández López | San Baltazar | agave | 2017 | activo | completa | | | 08 | Gaudencio Pérez Ruiz | Tlacolula | maíz | 2018 | activo | completa | | | 09 | Teodora Ramírez Luis | Matatlán | agave y maíz | 2018 | activo | completa | | | 10 | Odilón Martínez Cruz | Tlacolula | maíz | 2019 | activo | completa | | | 11 | Marcelina López García | Matatlán | agave | 2020 | activo | completa | | | 12 | Rosa Méndez Ruiz | Matatlán | maíz y agave | 2021 | activo | completa | | | 15 | Cirilo Vásquez Santiago | San Baltazar | maíz | 2021 | baja (junio 2026) | devuelta | | | 16 | Bartolo García Pérez | Tlacolula | agave | 2026 | activo | parcial | }
 end
 task	haz la nota de la asamblea del 6 de diciembre con el orden del día que quedó en el acta de octubre
@@ -335,7 +356,8 @@ found	Asambleas/Acta 2026-10-18.md
 found	Bitácora/Pendientes de la semana.md
 found	Asambleas/Estatuto de la cooperativa.md
 reply	84f2b07b46f3cabc4ede78db	{\n  "pick": "N2"\n}
-reply	8a28ec26d0aa59b53b140554	{\n  "count": "one",\n  "words": "la asamblea del 6 de diciembre",\n  "which": "",\n  "thing": "note",\n  "named": "la asamblea del 6 de diciembre"\n}
+reply	b3842e98099ae82a2ee93ef9	{\n  "count": "one",\n  "words": "la asamblea del 6 de diciembre",\n  "which": "con el orden del día que quedó en el acta de octubre",\n  "thing": "note"\n}
+reply	f6062de97dbb1f2a4747e1b6	{"named":"la asamblea del 6 de diciembre"}
 decision	ONE by PICK: Asambleas/Acta 2026-10-18.md
 end
 task	mueve la entrega programada de doña Rosa al 22 de noviembre
@@ -346,7 +368,8 @@ found	Socios/Rosa Hernández.md
 found	Entregas/Noviembre.md
 found	Bitácora/2026-11-03.md
 found	Bitácora/2026-11-10.md
-reply	79a3df7f6299b42485b8078b	{\n  "count": "one",\n  "words": "la entrega programada de doña Rosa",\n  "which": "",\n  "thing": "item",\n  "named": "la entrega programada de doña Rosa"\n}
+reply	4cf71e7fc6554e24759a6639	{\n  "count": "one",\n  "words": "la entrega programada de doña Rosa",\n  "which": "",\n  "thing": "item"\n}
+reply	f7ccb561ffdd3fb729e10154	{"named":"la entrega programada de doña Rosa"}
 decision	ONE by NONE: Socios/Rosa Hernández.md ; Socios/Rosa Méndez.md
 end
 task	agrega en la nota de doña Rosa que ya entregó copia de su INE
@@ -357,7 +380,8 @@ found	Socios/Rosa Méndez.md
 found	Bitácora/2026-11-03.md
 found	Asambleas/Acta 2026-09-13.md
 found	Entregas/Noviembre.md
-reply	ac09dcdadada522b6c7e9887	{\n  "count": "one",\n  "words": "la nota de doña Rosa",\n  "which": "",\n  "thing": "new",\n  "named": "doña Rosa"\n}
+reply	01a180c4b51edb7ffb553c1e	{\n  "count": "one",\n  "words": "la nota de doña Rosa",\n  "which": "",\n  "thing": "new"\n}
+reply	1257bb643bf8d6848d187f94	{"named":"doña Rosa"}
 decision	ONE by NONE: Socios/Rosa Hernández.md ; Socios/Rosa Méndez.md
 end
 task	pasa la cita con la destilería al viernes 20
@@ -368,8 +392,10 @@ found	Compradores/Citas con compradores.md
 found	Compradores/Destilería Cerro Alto.md
 found	Bitácora/Pendientes de la semana.md
 found	Compradores/Contrato de agave 2026-2027.md
+reply	591a6e3b77fed91db8bb2caf	{"named":"la cita con la destilería"}
+reply	597d71aade77071233c9d001	{\n  "count": "one",\n  "words": "la cita con la destilería",\n  "which": "",\n  "thing": "item"\n}
+reply	5b1db9605eaee39198492b76	{\n  "1": "cita",\n  "2": "cita"\n}
 reply	e3f3c96bab088a67f26fe99b	{\n  "pick": "N4"\n}
-reply	fe9bd72ba84c2393b4f9b8af	{\n  "count": "one",\n  "words": "la cita con la destilería",\n  "which": "",\n  "thing": "item",\n  "named": "la cita con la destilería"\n}
 decision	ONE by PICK: Bitácora/Pendientes de la semana.md { - [ ] Llamar a la destilería para confirmar la cita del viernes }
 end
 task	agrega 3000 de imprevistos al presupuesto
@@ -380,7 +406,8 @@ found	Camioneta/Presupuesto.md
 found	Camioneta/Reparaciones.md
 found	Asambleas/Presupuesto.md
 found	Asambleas/Acta 2026-09-13.md
-reply	f1bfd1ce3d4fee644713d837	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "new",\n  "named": "el presupuesto"\n}
+reply	764ce379818f756ff5f5fb2c	{"named":"el presupuesto"}
+reply	8608ad3ba6aa2ade121bd38f	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Asambleas/Presupuesto.md ; Camioneta/Presupuesto.md
 end
 task	agrega al final de la nota de octubre: cerrado el 2026-11-11
@@ -391,7 +418,8 @@ found	Pagos/Pendientes.md
 found	Pagos/Octubre.md
 found	Pagos/Anticipos.md
 found	Entregas/Noviembre.md
-reply	a7bd5d915e7df83523e199a5	{\n  "count": "one",\n  "words": "la nota de octubre",\n  "which": "",\n  "thing": "new",\n  "named": "octubre"\n}
+reply	095eb095cdee82462426b132	{"named":"octubre"}
+reply	ca2d186cc2702356d28dd238	{\n  "count": "one",\n  "words": "la nota de octubre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Entregas/Octubre.md ; Pagos/Octubre.md
 end
 task	cambia la entrega a la tortillería a 7 toneladas
@@ -401,9 +429,9 @@ found	Bitácora/2026-11-10.md
 found	Entregas/Cosecha de maíz 2026.md
 found	Compradores/Contrato de agave 2026-2027.md
 found	Compradores/Contrato de maíz.md
-reply	3d67739241b9b4d1c4fb361c	{\n  "pick": "N8"\n}
-reply	59d23c3052aea4feac13b7c8	{\n  "count": "one",\n  "words": "la entrega",\n  "which": "",\n  "thing": "item",\n  "named": "la tortillería"\n}
-decision	ONE by PICK: Compradores/Contrato de maíz.md { - Pago: contra entrega, en efectivo o transferencia. }
+reply	57dacbdfb8392285ea2b8928	{\n  "count": "one",\n  "words": "la entrega a la tortillería",\n  "which": "",\n  "thing": "item"\n}
+reply	aea0b44dabf66b9ee7ef9b3c	{"named":"la entrega a la tortillería"}
+decision	ONE by NAMES: Compradores/Tortillería La Espiga.md { - Contrato de este año: [[Contrato de maíz]]. | - Exige maíz seco y limpio, sin gorgojo. | - Le gusta mucho el maíz de [[Rosa Méndez]]. | - Citas: ver [[Citas con compradores]]. }
 end
 task	cancela la entrega del 28
 change	true
@@ -411,7 +439,8 @@ today	2026-11-11
 found	Pagos/Anticipos.md
 found	Entregas/Octubre.md
 found	Entregas/Noviembre.md
-reply	95fa19e6622bf6edc9f11a87	{\n  "count": "one",\n  "words": "la entrega",\n  "which": "del 28",\n  "thing": "item",\n  "named": "la entrega"\n}
+reply	94f3820b5463bdd9a1273537	{"named":"la entrega del 28"}
+reply	e4e9412509efaa0c0272acaf	{\n  "count": "one",\n  "words": "la entrega del 28",\n  "which": "",\n  "thing": "item"\n}
 reply	e94489167546bf41969ca8d9	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -423,9 +452,10 @@ found	Compradores/Citas con compradores.md
 found	Asambleas/Estatuto de la cooperativa.md
 found	Asambleas/Acta 2026-09-13.md
 found	Asambleas/Acta 2026-10-18.md
-reply	50b23811b6a8ab3012bfc06b	{\n  "pick": "N1"\n}
-reply	d1e4741685d4c0efd3e1b75a	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item",\n  "named": "la cita"\n}
-decision	ONE by PICK: Compradores/Citas con compradores.md { - 2026-11-13 10:00 — [[Destilería Cerro Alto]] — Revisión de entregas de octubre, en la | - 2026-11-19 16:30 — [[Tortillería La Espiga]] — Precio del maíz para 2027, en la tortillería. | - 2026-11-25 12:00 — [[Destilería Cerro Alto]] — Firma de la adenda del contrato de agave, en | - 2026-10-08 — Palenque Los Nogales — precio del tobalá (quedó en $30). }
+reply	057ce4facd9e186c783a12c7	{\n  "1": "cita",\n  "2": "cita"\n}
+reply	9e1d5101bd190c2186baabbc	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item"\n}
+reply	c0061e12c7d441741427fec1	{"named":"la cita"}
+decision	ONE by NAMES: Compradores/Citas con compradores.md { - 2026-11-13 10:00 — [[Destilería Cerro Alto]] — Revisión de entregas de octubre, en la | - 2026-11-19 16:30 — [[Tortillería La Espiga]] — Precio del maíz para 2027, en la tortillería. | - 2026-11-25 12:00 — [[Destilería Cerro Alto]] — Firma de la adenda del contrato de agave, en | - 2026-10-08 — Palenque Los Nogales — precio del tobalá (quedó en $30). }
 end
 task	ponle status renovar al contrato
 change	true
@@ -433,7 +463,8 @@ today	2026-11-11
 found	Compradores/Contrato de agave 2026-2027.md
 found	Compradores/Contrato de maíz.md
 found	Asambleas/Estatuto de la cooperativa.md
-reply	5b9e7d710b329a5f1ee0b15f	{\n  "count": "one",\n  "words": "el contrato",\n  "which": "",\n  "thing": "item",\n  "named": "el contrato"\n}
+reply	98d97ff15d970d8d76e9d64d	{\n  "count": "one",\n  "words": "el contrato",\n  "which": "",\n  "thing": "item"\n}
+reply	ad826156add87548b399be8e	{"named":"el contrato"}
 decision	ONE by NONE: Compradores/Contrato de agave 2026-2027.md ; Compradores/Contrato de maíz.md
 end
 task	cuántos días faltan para la firma de la adenda?
@@ -442,7 +473,8 @@ today	2026-11-11
 found	Compradores/Contrato de agave 2026-2027.md
 found	Compradores/Citas con compradores.md
 found	Asambleas/Estatuto de la cooperativa.md
-reply	b55a49e5a5a734cfa269e905	{\n  "count": "one",\n  "words": "la adenda",\n  "which": "",\n  "thing": "item",\n  "named": "la adenda"\n}
+reply	0b8f9baeb378d05be50b784c	{\n  "count": "one",\n  "words": "la adenda",\n  "which": "",\n  "thing": "item"\n}
+reply	aa5da8d2f8c7bdee6016b3d7	{"named":"la adenda"}
 reply	b8f2cfd2ce35eb60c83de2ef	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Compradores/Citas con compradores.md
 end
@@ -454,7 +486,8 @@ found	Socios/Rosa Méndez.md
 found	Socios/Rosa Hernández.md
 found	Entregas/Octubre.md
 found	Pagos/Octubre.md
-reply	46569886374b71dbed42df42	{\n  "count": "one",\n  "words": "doña Rosa Méndez",\n  "which": "",\n  "thing": "item",\n  "named": "doña Rosa Méndez"\n}
+reply	7e294738ece060e2cb4198f6	{"named":"doña Rosa Méndez"}
+reply	98b5564fd8b5812b1b102f5c	{\n  "count": "one",\n  "words": "doña Rosa Méndez",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Socios/Rosa Méndez.md
 end
 task	en el presupuesto de la camioneta sube combustible a 32000
@@ -464,7 +497,7 @@ found	Camioneta/Presupuesto.md
 found	Asambleas/Acta 2026-10-18.md
 found	Asambleas/Presupuesto.md
 found	Home.md
-reply	2c4580e003edfbc56e41ad88	{\n  "count": "one",\n  "words": "el presupuesto de la camioneta",\n  "which": "",\n  "thing": "item",\n  "named": "el presupuesto de la camioneta"\n}
+reply	78e8e41d171ab51a715a4e96	{\n  "count": "one",\n  "words": "el presupuesto de la camioneta",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Camioneta/Presupuesto.md { | Combustible | $30,000 | | | Reparaciones y mantenimiento | $15,000 | | | Seguro | $14,300 | | | Tenencia y verificación | $3,200 | | | **Total** | **$62,500** | }
 end
 task	mueve las entregas programadas de las dos doñas Rosas al 22 de noviembre
@@ -474,7 +507,7 @@ found	Socios/Rosa Méndez.md
 found	Socios/Rosa Hernández.md
 found	Entregas/Noviembre.md
 found	Bitácora/2026-11-03.md
-reply	1c105efe2830588670291b7b	{\n  "count": "several",\n  "words": "las dos doñas Rosas",\n  "which": "",\n  "thing": "item",\n  "named": "las entregas"\n}
+reply	5a6a7b741cee26f1afbff9ec	{\n  "count": "several",\n  "words": "las dos doñas Rosas",\n  "which": "",\n  "thing": "item"\n}
 reply	ad58a417c60563eeec9e9a6c	{\n  "picks": [\n    "N1",\n    "N2",\n    "N5"\n  ]\n}
 decision	SEVERAL by NONE: Socios/Rosa Hernández.md ; Socios/Rosa Méndez.md ; Entregas/Noviembre.md
 end
@@ -483,6 +516,7 @@ change	true
 today	2026-11-11
 found	Entregas/Calidad del agave.md
 found	Entregas/Octubre.md
-reply	b532c1c662b32ac7483795e1	{\n  "count": "one",\n  "words": "la nota de entregas de octubre",\n  "which": "",\n  "thing": "new",\n  "named": "la nota de entregas de octubre"\n}
+reply	2a1a177b63da7d2216a63d3a	{"named":"entregas de octubre"}
+reply	84efcdcb81a67f4da2b67146	{\n  "count": "one",\n  "words": "la nota de entregas de octubre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Entregas/Octubre.md
 end

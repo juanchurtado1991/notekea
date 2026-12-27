@@ -38,7 +38,8 @@ found	Finanzas/Ahorros.md
 found	Mudanza/Venta de muebles.md
 found	Mudanza/Cotizaciones mudanza.md
 found	Mudanza/Presupuesto.md
-reply	bda659fe7daf7c82fab67f93	{\n  "count": "one",\n  "words": "los muebles",\n  "which": "",\n  "thing": "item",\n  "named": "los muebles"\n}
+reply	7c87e7d5c4660b68fb0e7037	{\n  "count": "one",\n  "words": "los muebles",\n  "which": "",\n  "thing": "item"\n}
+reply	de4066c880f296d97e6de37a	{"named":"los muebles"}
 decision	ONE by NAMES: Mudanza/Venta de muebles.md
 end
 task	How much have we paid so far in Canadian immigration fees?
@@ -48,8 +49,9 @@ found	Finanzas/Gastos trámites.md
 found	Trámites/Guía de inmigración.md
 found	Home.md
 found	Finanzas/Presupuesto.md
-reply	1d1b47cf71c1a259b6299b7b	{\n  "count": "one",\n  "words": "Canadian immigration fees",\n  "which": "",\n  "thing": "item",\n  "named": "Canadian immigration fees"\n}
+reply	4e9d37b6aa9f4a7f9c595c60	{\n  "count": "one",\n  "words": "Canadian immigration fees",\n  "which": "",\n  "thing": "item"\n}
 reply	748059144c71517f945f491e	{\n  "pick": "N1"\n}
+reply	bf902cfbd44204efac2a2c3a	{"named":"Canadian immigration fees"}
 decision	ONE by PICK: Finanzas/Gastos trámites.md
 end
 task	¿cuántos días faltan para que caduque el pasaporte de Martina?
@@ -60,7 +62,8 @@ found	Colegio/Inscripción escolar.md
 found	Mudanza/Cotizaciones mudanza.md
 found	Diario/2026-10-30.md
 found	Trámites/Checklist.md
-reply	cfa61317c858dde827ff16f0	{\n  "count": "one",\n  "words": "el pasaporte de Martina",\n  "which": "",\n  "thing": "item",\n  "named": "el pasaporte de Martina"\n}
+reply	9568a706721bd1e684c57992	{"named":"el pasaporte de Martina"}
+reply	d6ac239216a882f7b49e7f29	{\n  "count": "one",\n  "words": "el pasaporte de Martina",\n  "which": "",\n  "thing": "item"\n}
 reply	e1febfd0a736647e1c1bb678	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -70,8 +73,10 @@ today	2026-11-11
 found	Mudanza/Cotizaciones mudanza.md
 found	Trámites/Guía de inmigración.md
 found	Trámites/Vuelos.md
-reply	b1dbae151b5dbde0dc086191	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item",\n  "named": ""\n}
-decision	NONE by NONE: 
+reply	10f013a741ff7fe721e9a5fa	{\n  "pick": "N3"\n}
+reply	648427534a83e688159fcdb4	{\n  "count": "one",\n  "words": "our flight",\n  "which": "",\n  "thing": "item"\n}
+reply	afb9397f6f830b37163e6c27	{"named":"our flight"}
+decision	ONE by PICK: Trámites/Vuelos.md
 end
 task	¿a qué hora llegamos a Toronto?
 change	false
@@ -81,15 +86,17 @@ found	Home.md
 found	Diario/2026-11-05.md
 found	Trámites/Guía de inmigración.md
 found	Mudanza/Cotizaciones mudanza.md
-reply	78c62c93c4b94460bad30fc7	{\n  "count": "none",\n  "words": "Toronto",\n  "which": "",\n  "thing": "item",\n  "named": "Toronto"\n}
-decision	NONE by NONE: 
+reply	5effc09ba035d7672bd05309	{\n  "pick": "N1"\n}
+reply	8b43679017ab66cd428b0750	{"named":"Toronto"}
+reply	940a826b157efb1184a8b6f3	{\n  "count": "one",\n  "words": "Toronto",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Trámites/Vuelos.md
 end
 task	¿qué formulario hay que presentar en el aeropuerto para declarar lo que llega en el contenedor?
 change	false
 today	2026-11-11
 found	Trámites/Guía de inmigración.md
 found	Mudanza/Cotizaciones mudanza.md
-reply	4b1b2f87a01eb537e46b72f9	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new",\n  "named": ""\n}
+reply	32617dcb7286922c52cd0076	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	¿quién va a ser el jefe de Marc en Toronto?
@@ -101,7 +108,8 @@ found	Personas/Jordi Vidal.md
 found	Trámites/Oferta Marc.md
 found	Trámites/Guía de inmigración.md
 reply	76147825bc0286d1a61eae28	{\n  "pick": "not said"\n}
-reply	a2cf420387dcf048c26b8c14	{\n  "count": "one",\n  "words": "Marc",\n  "which": "in Toronto",\n  "thing": "item",\n  "named": "Marc"\n}
+reply	b0a5e46581dab6d9e5367aa4	{\n  "count": "one",\n  "words": "el jefe de Marc",\n  "which": "en Toronto",\n  "thing": "item"\n}
+reply	c504df7f515e539baa19211b	{"named":"el jefe de Marc"}
 decision	ONE by PICK: 
 end
 task	¿cuál de los pisos tiene el alquiler más barato?
@@ -110,7 +118,7 @@ today	2026-11-11
 found	Pisos/Apartamento Davisville.md
 found	Pisos/Apartamento High Park.md
 found	Finanzas/Presupuesto.md
-reply	e2e881a3196df515cee59207	{\n  "count": "every",\n  "words": "los pisos",\n  "which": "",\n  "thing": "item",\n  "named": "los pisos"\n}
+reply	7a50ed039ecb9f805519349c	{\n  "count": "every",\n  "words": "los pisos",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	¿cuánta diferencia de alquiler hay entre el piso más caro y el más barato?
@@ -121,7 +129,7 @@ found	Pisos/Apartamento Davisville.md
 found	Pisos/Visitas.md
 found	Mudanza/Cotizaciones mudanza.md
 found	Pisos/Apartamento High Park.md
-reply	ad1bb1d7b71ae3a664cc2164	{\n  "count": "several",\n  "words": "el piso más caro y el más barato",\n  "which": "",\n  "thing": "item",\n  "named": "el piso más caro y el más barato"\n}
+reply	7a802c20de590afe0fee4f24	{\n  "count": "several",\n  "words": "el piso más caro y el más barato",\n  "which": "",\n  "thing": "item"\n}
 reply	ddc16943c1ff2e5756be5309	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3",\n    "N6"\n  ]\n}
 decision	SEVERAL by NONE: Pisos/Apartamento Davisville.md ; Pisos/Apartamento High Park.md ; Pisos/Apartamento Leslieville.md ; Finanzas/Presupuesto.md
 end
@@ -132,7 +140,7 @@ found	Colegio/Colegios candidatos.md
 found	Pisos/Apartamento Davisville.md
 found	Pisos/Apartamento Leslieville.md
 found	Pisos/Visitas.md
-reply	0ffc6eec7701d07b7fbac7e4	{\n  "count": "one",\n  "words": "el piso de Davisville",\n  "which": "",\n  "thing": "item",\n  "named": "el piso de Davisville"\n}
+reply	953cefe75fac335c81e99578	{\n  "count": "one",\n  "words": "el piso de Davisville",\n  "which": "",\n  "thing": "item"\n}
 reply	9bfd278724a8eb1903662e96	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Colegio/Colegios candidatos.md
 end
@@ -143,7 +151,7 @@ found	Finanzas/Presupuesto.md
 found	Home.md
 found	Finanzas/Gastos trámites.md
 found	Mudanza/Cotizaciones mudanza.md
-reply	dc2b3e8595091d9515212be5	{\n  "count": "every",\n  "words": "gastos",\n  "which": "",\n  "thing": "item",\n  "named": "gastos"\n}
+reply	bdcc5c7b81812f7bef281c8e	{\n  "count": "every",\n  "words": "gastos",\n  "which": "en Toronto",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	si cambiamos 600 euros, ¿cuántos dólares canadienses son con nuestro tipo de cambio?
@@ -153,7 +161,7 @@ found	Finanzas/Ahorros.md
 found	Finanzas/Gastos trámites.md
 found	Trámites/Guía de inmigración.md
 found	Finanzas/Presupuesto.md
-reply	5629d21f29a26f33f71f04a6	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item",\n  "named": ""\n}
+reply	5f0653bbcc53e12c000a27ff	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	Where do we get the SIN number once we land?
@@ -161,7 +169,7 @@ change	false
 today	2026-11-11
 found	Trámites/Guía de inmigración.md
 found	Colegio/Inscripción escolar.md
-reply	d4f0c3e3470e550188fb5839	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new",\n  "named": ""\n}
+reply	622204d5d3e5adfe638eb559	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	¿quién les va a hacer la evaluación de inglés a los niños?
@@ -169,7 +177,7 @@ change	false
 today	2026-11-11
 found	Colegio/Inscripción escolar.md
 found	Colegio/Pau.md
-reply	a85914fd1a28ca9e2801e9a6	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new",\n  "named": ""\n}
+reply	06f82e73e9f9231a661a73de	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	¿Marc puede canjear el carnet de conducir español en Ontario sin hacer examen?
@@ -178,7 +186,7 @@ today	2026-11-11
 found	Trámites/Guía de inmigración.md
 found	Trámites/Documentos.md
 found	Trámites/Checklist.md
-reply	34729529b87ddc3dd9ef4eae	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new",\n  "named": ""\n}
+reply	c113070cbd45fa1386825311	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	¿cuál es el email de Jordi?
@@ -188,8 +196,9 @@ found	Personas/Elena Kowalski.md
 found	Personas/Jordi Vidal.md
 found	Pisos/Visitas.md
 found	Personas/Elena Prats.md
-reply	55e5e1cbd439accc002af1c2	{\n  "count": "one",\n  "words": "Jordi",\n  "which": "",\n  "thing": "item",\n  "named": "Jordi"\n}
+reply	17a1ea263d179f8c02972e78	{"named":"Jordi"}
 reply	6a8a886a4df6eace6304b554	{\n  "pick": "not said"\n}
+reply	770ac945a12240ee5fb86963	{\n  "count": "one",\n  "words": "Jordi",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	Who's the landlord of the Davisville apartment?
@@ -199,7 +208,8 @@ found	Pisos/Apartamento Davisville.md
 found	Pisos/Visitas.md
 found	Personas/Jordi Vidal.md
 found	Home.md
-reply	d8ee9f9ba1f286c4f1a36b7c	{\n  "count": "one",\n  "words": "the Davisville apartment",\n  "which": "",\n  "thing": "item",\n  "named": "the Davisville apartment"\n}
+reply	729cd70a412a1fe91b028207	{"named":"the Davisville apartment"}
+reply	7e6bd6aecdcaed3e1ed72772	{\n  "count": "one",\n  "words": "the Davisville apartment",\n  "which": "",\n  "thing": "item"\n}
 reply	deb77297d0ab9790e8ef06c3	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -211,8 +221,9 @@ found	Trámites/Guía de inmigración.md
 found	Personas/Jordi Vidal.md
 found	Colegio/Inscripción escolar.md
 found	Personas/Elena Prats.md
+reply	15481762fe1a1dd11e2ba3c6	{\n  "count": "one",\n  "words": "la doctora del examen médico",\n  "which": "",\n  "thing": "item"\n}
 reply	54c6b5c4ddd7cdc337240504	{\n  "pick": "not said"\n}
-reply	faa1a1d1a0ec7c11a617af1d	{\n  "count": "one",\n  "words": "la doctora del examen médico",\n  "which": "",\n  "thing": "item",\n  "named": "la doctora del examen médico"\n}
+reply	95f6b6df92ae1c057c332c15	{"named":"la doctora del examen médico"}
 decision	ONE by PICK: 
 end
 task	marca como hecha la traducción jurada del libro de familia
@@ -223,8 +234,9 @@ found	Trámites/Documentos.md
 found	Mudanza/Presupuesto.md
 found	Home.md
 found	Mudanza/Inventario.md
+reply	4316dc1ecc0a63cfa33e24a9	{\n  "count": "one",\n  "words": "la traducción jurada del libro de familia",\n  "which": "",\n  "thing": "item"\n}
 reply	9680d3ebcedd60e54a2116a8	{\n  "pick": "N3"\n}
-reply	dae60ad6e2f86bdf0dd28f5c	{\n  "count": "one",\n  "words": "la traducción jurada del libro de familia",\n  "which": "",\n  "thing": "item",\n  "named": "la traducción jurada del libro de familia"\n}
+reply	f3146bee596d9b061aac3668	{"named":"la traducción jurada del libro de familia"}
 decision	ONE by PICK: Trámites/Documentos.md { | Pasaporte | Lucía | vigente | 2031-03-14 | | | Pasaporte | Marc | vigente | 2029-08-02 | | | Pasaporte | Pau | vigente | 2027-05-31 | | | Pasaporte | Martina | renovar | 2026-12-18 | | | Partida de nacimiento | Pau | pendiente de apostilla | — | | | Partida de nacimiento | Martina | pendiente de apostilla | — | | | Libro de familia | todos | pendiente de traducción | — | | | Título de enfermería | Lucía | traducido y apostillado | — | | | Carnet de conducir | Marc | vigente | 2028-06-11 | }
 end
 task	marca el piso de High Park como descartado
@@ -235,7 +247,7 @@ found	Pisos/Visitas.md
 found	Colegio/Colegios candidatos.md
 found	Home.md
 reply	2a67c9c096049c25e5c702e7	{\n  "pick": "N1"\n}
-reply	a5a2bd2792073bc4bce9fd59	{\n  "count": "one",\n  "words": "el piso de High Park",\n  "which": "",\n  "thing": "item",\n  "named": "el piso de High Park"\n}
+reply	6cda5ea46dc204bc58265af1	{\n  "count": "one",\n  "words": "el piso de High Park",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Pisos/Apartamento High Park.md { - Planta baja con jardín pequeño, junto al parque. | - Dos dormitorios: los niños tendrían que compartir. | - Plaza de garaje incluida en el alquiler. | - Suministros aparte. | - Sin lavadora; lavandería del barrio a dos calles. }
 end
 task	tag my documents note with #urgent
@@ -244,8 +256,9 @@ today	2026-11-11
 found	Trámites/Documentos.md
 found	Trámites/Checklist.md
 found	Colegio/Inscripción escolar.md
-reply	15417a9703f5f996af220a0a	{\n  "count": "one",\n  "words": "my documents",\n  "which": "",\n  "thing": "note",\n  "named": "my documents"\n}
 reply	ac3628967de4da7ed77fc2dc	{\n  "pick": "N1"\n}
+reply	ba942702734cb4be83c06c0b	{"named":"my documents"}
+reply	d6a28897aa21a6b842dac254	{\n  "count": "one",\n  "words": "my documents note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Trámites/Documentos.md
 end
 task	crea la nota del diario de hoy: he llamado al Riverdale Heights y nos piden el contrato de alquiler
@@ -254,8 +267,9 @@ today	2026-11-11
 found	Colegio/Inscripción escolar.md
 found	Diario/2026-10-21.md
 found	Diario/2026-11-10.md
-reply	675b612918cca3465bd7f93e	{\n  "count": "one",\n  "words": "el diario de hoy",\n  "which": "",\n  "thing": "note",\n  "named": "el diario de hoy"\n}
+reply	55c0fb5cf1ffb15249e85130	{\n  "count": "one",\n  "words": "la nota del diario de hoy",\n  "which": "",\n  "thing": "new"\n}
 reply	7dbe03fe17fea09acb8e7e7b	{\n  "pick": "N5"\n}
+reply	a778f24af199277c4996eca7	{"named":"il diario de hoy"}
 decision	ONE by PICK: Colegio/Inscripción escolar.md
 end
 task	Write a new note comparing the three apartments: rent, bedrooms and rating
@@ -264,7 +278,7 @@ today	2026-11-11
 found	Pisos/Apartamento Davisville.md
 found	Pisos/Apartamento Leslieville.md
 found	Pisos/Apartamento High Park.md
-reply	c81a53e46ace6bb3d452fdf5	{\n  "count": "several",\n  "words": "the three apartments",\n  "which": "",\n  "thing": "note",\n  "named": "the three apartments"\n}
+reply	5fcd703615520a6763667a94	{\n  "count": "several",\n  "words": "the three apartments",\n  "which": "",\n  "thing": "note"\n}
 reply	d56e486ea0fdee6c17fa4723	{"picks": ["N1", "N2", "N3"]}
 decision	SEVERAL by NONE: Pisos/Apartamento Davisville.md ; Pisos/Apartamento Leslieville.md ; Pisos/Apartamento High Park.md
 end
@@ -274,8 +288,9 @@ today	2026-11-11
 found	Personas/Jordi Vidal.md
 found	Personas/Elena Kowalski.md
 found	Trámites/Vuelos.md
-reply	7df561920fbc5a655b394bcd	{\n  "count": "one",\n  "words": "la nota de Jordi Vidal",\n  "which": "",\n  "thing": "note",\n  "named": "Jordi Vidal"\n}
+reply	43ab2e946b82791d8a59c115	{"named":"Jordi Vidal"}
 reply	b40a2c90c3d186a82b495f07	{\n  "pick": "N1"\n}
+reply	b7f20f66410f7600e00cf1a2	{\n  "count": "one",\n  "words": "la nota de Jordi Vidal",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Personas/Jordi Vidal.md
 end
 task	rename my Gastos trámites note to Tasas IRCC
@@ -286,7 +301,8 @@ found	Mudanza/Presupuesto.md
 found	Home.md
 found	Trámites/Guía de inmigración.md
 reply	005a47adf81793d62f09490f	{\n  "pick": "N1"\n}
-reply	3fe34a2ed7de993e7e939ad3	{\n  "count": "one",\n  "words": "my Gastos trámites",\n  "which": "",\n  "thing": "note",\n  "named": "Gastos trámites"\n}
+reply	aed246bf4ca00557ca3cf43e	{"named":"Gastos trámites"}
+reply	e5c1a9df11c8101f2305122f	{\n  "count": "one",\n  "words": "my Gastos trámites note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Finanzas/Gastos trámites.md
 end
 task	cambia la hora del examen médico a las 11:30
@@ -297,8 +313,9 @@ found	Trámites/Guía de inmigración.md
 found	Mudanza/Presupuesto.md
 found	Colegio/Inscripción escolar.md
 found	Diario/2026-10-21.md
-reply	1d4f840aee4508ff0a169aa8	{\n  "count": "one",\n  "words": "el examen médico",\n  "which": "",\n  "thing": "item",\n  "named": "el examen médico"\n}
 reply	7cf1586574da8b0995f6ed6a	{\n  "pick": "N1"\n}
+reply	7d585a6a669bf06d1c306153	{"named":"el examen médico"}
+reply	cbba2e4b494a8d46c899a101	{\n  "count": "one",\n  "words": "el examen médico",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Trámites/Citas.md { - **2026-11-24, 09:00** — Examen médico con la Dra. Inés Calatayud (panel physician), Clínica Marítim, calle }
 end
 task	añade la etiqueta #con-garaje a los pisos que ofrecen plaza de garaje
@@ -309,7 +326,7 @@ found	Pisos/Apartamento High Park.md
 found	Pisos/Apartamento Leslieville.md
 found	Pisos/Checklist.md
 found	Mudanza/Cotizaciones mudanza.md
-reply	80fc8c99acac84829c782631	{\n  "count": "every",\n  "words": "los pisos que ofrecen plaza de garaje",\n  "which": "",\n  "thing": "note",\n  "named": "los pisos que ofrecen plaza de garaje"\n}
+reply	db4f2b17bc266eb0be394b8d	{\n  "count": "every",\n  "words": "los pisos que ofrecen plaza de garaje",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	pon el nivel de inglés de Pau en B2
@@ -317,8 +334,9 @@ change	true
 today	2026-11-11
 found	Colegio/Pau.md
 found	Colegio/Inscripción escolar.md
-reply	291aece58102731ff642d263	{\n  "count": "one",\n  "words": "el nivel de inglés de Pau",\n  "which": "",\n  "thing": "item",\n  "named": "el nivel de inglés de Pau"\n}
+reply	1a95b3fc7cae24a35c644eaa	{"named":"el nivel de inglés de Pau"}
 reply	3dfc6c2e54287d0992321f15	{\n  "pick": "N1"\n}
+reply	755d54d05397950c0c3118ff	{\n  "count": "one",\n  "words": "el nivel de inglés de Pau",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Colegio/Pau.md { - Nivel de inglés estimado por su profesora: B1. }
 end
 task	añade al inventario que la bici de Martina va en el contenedor
@@ -327,8 +345,10 @@ today	2026-11-11
 found	Mudanza/Inventario.md
 found	Trámites/Guía de inmigración.md
 found	Personas/Sofía Marín.md
-reply	573fdabba9fdfe3a6b3a2cfb	{\n  "count": "one",\n  "words": "el inventario",\n  "which": "",\n  "thing": "new",\n  "named": "el inventario"\n}
-decision	ONE by NAMES: Mudanza/Inventario.md
+reply	0c49765d523fbc3b05ab8b68	{\n  "pick": "N2"\n}
+reply	4060425211678f6a9fee5bcd	{"named":"la bici de Martina"}
+reply	814ac5132840919a096b583a	{\n  "count": "one",\n  "words": "la bici de Martina",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Mudanza/Inventario.md
 end
 task	add a task to Marc's job offer note: send the signed relocation form by Nov 20
 change	true
@@ -336,7 +356,8 @@ today	2026-11-11
 found	Trámites/Oferta Marc.md
 found	Home.md
 found	Diario/2026-11-05.md
-reply	b6ae242fe8aa9ead9e11ff99	{\n  "count": "one",\n  "words": "Marc's job offer",\n  "which": "",\n  "thing": "new",\n  "named": "Marc's job offer"\n}
+reply	397c96a5ffedaa693453aaa0	{\n  "count": "one",\n  "words": "Marc's job offer note",\n  "which": "",\n  "thing": "new"\n}
+reply	a141f0e395e76b30c97af55c	{"named":"Marc's job offer"}
 reply	e9801f340428cf2081f8e664	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Trámites/Oferta Marc.md
 end
@@ -347,7 +368,7 @@ found	Home.md
 found	Diario/2026-11-05.md
 found	Trámites/Guía de inmigración.md
 found	Diario/2026-10-30.md
-reply	d8b2b1dc2d7cec1babaeb10a	{\n  "count": "every",\n  "words": "los contactos que viven en Toronto",\n  "which": "",\n  "thing": "note",\n  "named": "los contactos que viven en Toronto"\n}
+reply	14d9636a63927586c1517519	{\n  "count": "every",\n  "words": "contactos que viven en Toronto",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	mueve la cita al 26 de noviembre
@@ -357,9 +378,9 @@ found	Trámites/Citas.md
 found	Colegio/Inscripción escolar.md
 found	Mudanza/Cotizaciones mudanza.md
 found	Diario/2026-11-10.md
-reply	462bab7d0382299849cec4a4	{\n  "pick": "N1"\n}
-reply	c30361d6d38dc527c4159e4d	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item",\n  "named": "la cita"\n}
-decision	ONE by PICK: Trámites/Citas.md { - **2026-11-19, 10:15** — Biometría en el centro de solicitudes de visados de Madrid (los cuatro). Llevar | - **2026-11-24, 09:00** — Examen médico con la Dra. Inés Calatayud (panel physician), Clínica Marítim, calle | - **2026-12-02, 12:30** — Notaría Albors: poder notarial para Sofía. Vamos Lucía y Sofía. | - 2026-09-03 — Videollamada de bienvenida con RR. HH. de Northbay Analytics (Marc). | - 2026-10-08 — Consulta con [[Elena Prats]] para revisar las solicitudes. }
+reply	35a2d74f9c5d8d05f823b32b	{\n  "1": "cita",\n  "2": "cita"\n}
+reply	cad8d4893b128ba0b9c07a7c	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Trámites/Citas.md { - **2026-11-19, 10:15** — Biometría en el centro de solicitudes de visados de Madrid (los cuatro). Llevar | - **2026-11-24, 09:00** — Examen médico con la Dra. Inés Calatayud (panel physician), Clínica Marítim, calle | - **2026-12-02, 12:30** — Notaría Albors: poder notarial para Sofía. Vamos Lucía y Sofía. | - 2026-09-03 — Videollamada de bienvenida con RR. HH. de Northbay Analytics (Marc). | - 2026-10-08 — Consulta con [[Elena Prats]] para revisar las solicitudes. }
 end
 task	cambia la visita del 14 a las 12:00
 change	true
@@ -368,9 +389,9 @@ found	Pisos/Visitas.md
 found	Pisos/Checklist.md
 found	Trámites/Citas.md
 found	Mudanza/Cotizaciones mudanza.md
-reply	2a88c3cee2ac7e02c048e6ea	{\n  "pick": "not said"\n}
-reply	faeb161c5f784c06154a1767	{\n  "count": "one",\n  "words": "la visita",\n  "which": "del 14",\n  "thing": "item",\n  "named": "la visita"\n}
-decision	ONE by PICK: 
+reply	092f7cb5dc4567b74fceb310	{\n  "count": "one",\n  "words": "la visita",\n  "which": "del 14",\n  "thing": "item"\n}
+reply	955bd2b5c67f2d00b9e31b7d	{\n  "1": "visita",\n  "2": "visita"\n}
+decision	ONE by NAMES: Pisos/Visitas.md { - **2026-11-14, 10:00** — [[Apartamento Leslieville]], videollamada con la agente. | - **2026-11-14, 16:30** — [[Apartamento High Park]], videollamada con la agente. }
 end
 task	añade 'llevar fotocopia de los pasaportes' al checklist
 change	true
@@ -379,7 +400,8 @@ found	Trámites/Checklist.md
 found	Trámites/Citas.md
 found	Trámites/Guía de inmigración.md
 found	Pisos/Checklist.md
-reply	5c5408026a814904d2a14363	{\n  "count": "one",\n  "words": "the checklist",\n  "which": "",\n  "thing": "new",\n  "named": "the checklist"\n}
+reply	3918655c78ec63b3f42db8bd	{"named":"checklist"}
+reply	63609641e400887d0c1329c4	{\n  "count": "one",\n  "words": "checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Pisos/Checklist.md ; Trámites/Checklist.md
 end
 task	añade al presupuesto una partida de 200 para imprevistos
@@ -390,7 +412,8 @@ found	Finanzas/Gastos trámites.md
 found	Mudanza/Presupuesto.md
 found	Finanzas/Ahorros.md
 found	Home.md
-reply	c3c938f8fa344a4f61b2d367	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "new",\n  "named": "el presupuesto"\n}
+reply	404c4b980eb5fa036473008d	{"named":"el presupuesto"}
+reply	bde6594a25e4da6757b871ac	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Finanzas/Presupuesto.md ; Mudanza/Presupuesto.md
 end
 task	apunta en la nota de Elena que la llamo el lunes
@@ -401,7 +424,8 @@ found	Trámites/Citas.md
 found	Colegio/Inscripción escolar.md
 found	Personas/Elena Kowalski.md
 found	Personas/Elena Prats.md
-reply	afc90a6d7b3a7be7eda001a2	{\n  "count": "one",\n  "words": "la nota de Elena",\n  "which": "",\n  "thing": "new",\n  "named": "Elena"\n}
+reply	4406b802fa516f2870d9c3e7	{\n  "count": "one",\n  "words": "la nota de Elena",\n  "which": "",\n  "thing": "new"\n}
+reply	e276473a4115738371e028c3	{"named":"Elena"}
 decision	ONE by NONE: Personas/Elena Kowalski.md ; Personas/Elena Prats.md
 end
 task	marca el piso como descartado
@@ -411,8 +435,9 @@ found	Pisos/Checklist.md
 found	Diario/2026-11-05.md
 found	Pisos/Visitas.md
 found	Colegio/Colegios candidatos.md
-reply	2de29951c7315d8d33732def	{\n  "count": "one",\n  "words": "el piso",\n  "which": "",\n  "thing": "item",\n  "named": "el piso"\n}
+reply	404645d08e5f1c49d96d63e8	{"named":"el piso"}
 reply	62754f8342e1353b9bb3c8f9	{\n  "pick": "not said"\n}
+reply	bd8fd6e4a76fd92308d6daf0	{\n  "count": "one",\n  "words": "el piso",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	add 'buy a school uniform' to my kid's note
@@ -423,8 +448,9 @@ found	Home.md
 found	Colegio/Martina.md
 found	Colegio/Pau.md
 found	Mudanza/Inventario.md
+reply	199777fc0bb9d8cc6bf81b6f	{\n  "count": "one",\n  "words": "my kid's note",\n  "which": "",\n  "thing": "new"\n}
 reply	60aaf3c4d753703eba5d5938	{\n  "pick": "N4"\n}
-reply	f4f3eba958fcff4057596fd5	{\n  "count": "one",\n  "words": "my kid's note",\n  "which": "",\n  "thing": "new",\n  "named": "my kid's note"\n}
+reply	94753b12303dfac59f9a1c36	{"named":"my kid's"}
 decision	ONE by PICK: Colegio/Pau.md
 end
 task	mark the moving quote as accepted
@@ -434,7 +460,8 @@ found	Mudanza/Cotizaciones mudanza.md
 found	Home.md
 found	Trámites/Documentos.md
 reply	112a5669eef255f5066cacba	{\n  "pick": "N1"\n}
-reply	be21c4fc8024d5835b971173	{\n  "count": "one",\n  "words": "the moving quote",\n  "which": "",\n  "thing": "item",\n  "named": "the moving quote"\n}
+reply	41f54cdea44522077b8e3139	{"named":"the moving quote"}
+reply	b5ca0ecf41b7f927f1fb9527	{\n  "count": "one",\n  "words": "the moving quote",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Mudanza/Cotizaciones mudanza.md { - Precio: **6.400 €** | - Modalidad: grupaje (compartimos contenedor con otras familias). | - Plazo de entrega: de 8 a 14 semanas desde la recogida. | - Seguro a todo riesgo: no incluido, cuesta 380 € aparte. | - Embalaje: incluido, pero los libros los embalamos nosotros. | - Contacto: Ramón, comercial. Nos visitó el 2026-10-14. | - Precio: **7.850 €** | - Modalidad: contenedor de 20 pies solo para nosotros. | - Plazo de entrega: de 10 a 12 semanas. | - Seguro a todo riesgo: incluido. | - Embalaje y desembalaje: incluidos. | - Guardan las cosas en su almacén de Toronto hasta 30 días gratis si aún no tenemos piso. | - Precio: **9.200 €** | - Modalidad: contenedor exclusivo, puerta a puerta. | - Plazo de entrega: de 7 a 9 semanas. | - Incluye desembalaje y montaje de muebles en el piso de Toronto. | - Nos mandaron el presupuesto por correo, sin visita técnica (lo calcularon con nuestro vídeo). | - Las tres nos darán la plantilla para la lista de bienes de la aduana (ver [[Guía de inmigración]]). | - La recogida sería la primera semana de enero, antes del vuelo. | - Hay que decidir antes del 2026-11-30 para que nos guarden la fecha. }
 end
 task	¿a qué hora es la cita de biometría?
@@ -445,9 +472,10 @@ found	Trámites/Guía de inmigración.md
 found	Diario/2026-10-21.md
 found	Diario/2026-11-10.md
 found	Trámites/Checklist.md
-reply	b0e70f6c09e00f44d6c71f3c	{\n  "count": "one",\n  "words": "la cita de biometría",\n  "which": "",\n  "thing": "item",\n  "named": "la cita de biometría"\n}
-reply	f009e473518e123242ad2b70	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+reply	b1f10d15419ae2c2de83e568	{"named":"la cita de biometría"}
+reply	df82c47723781396117d37e8	{\n  "count": "one",\n  "words": "la cita de biometría",\n  "which": "",\n  "thing": "item"\n}
+reply	f7de60ff5494855238c3d352	{\n  "1": "cita",\n  "2": "cita"\n}
+decision	ONE by NAMES: Trámites/Citas.md
 end
 task	cambia la visita de Davisville al 22 de noviembre, a la misma hora
 change	true
@@ -456,8 +484,9 @@ found	Pisos/Visitas.md
 found	Personas/Jordi Vidal.md
 found	Pisos/Apartamento Davisville.md
 found	Home.md
-reply	8507eede4d51d5c67a1124db	{\n  "count": "one",\n  "words": "la visita de Davisville",\n  "which": "",\n  "thing": "item",\n  "named": "la visita de Davisville"\n}
+reply	e6570298aa04a85f0c65c29e	{"named":"la visita de Davisville"}
 reply	ee6687a39db9e319b5aa86ce	{\n  "pick": "N2"\n}
+reply	f16ed899dcae6f66a8d748db	{\n  "count": "one",\n  "words": "la visita de Davisville",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Pisos/Visitas.md { - **2026-11-21, 11:00** — [[Apartamento Davisville]], Jordi va en persona y nos conecta por vídeo. }
 end
 task	¿cuánto nos queda por pagar del presupuesto de la mudanza?
@@ -468,7 +497,7 @@ found	Mudanza/Cotizaciones mudanza.md
 found	Finanzas/Gastos trámites.md
 found	Home.md
 reply	64591051fbd074a32efdc374	{\n  "pick": "N4"\n}
-reply	c5ae6a8f7fa03288066928e2	{\n  "count": "one",\n  "words": "el presupuesto de la mudanza",\n  "which": "",\n  "thing": "item",\n  "named": "el presupuesto de la mudanza"\n}
+reply	83c5d49ba5501800edf54583	{\n  "count": "one",\n  "words": "el presupuesto de la mudanza",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Mudanza/Presupuesto.md
 end
 task	¿qué teléfono tiene Elena Kowalski?
@@ -478,7 +507,7 @@ found	Personas/Elena Kowalski.md
 found	Pisos/Visitas.md
 found	Personas/Elena Prats.md
 found	Pisos/Apartamento Davisville.md
-reply	93d579289adf7572779faf31	{\n  "count": "one",\n  "words": "Elena Kowalski",\n  "which": "",\n  "thing": "item",\n  "named": "Elena Kowalski"\n}
+reply	0b72b73da910b3adc76b00dc	{\n  "count": "one",\n  "words": "Elena Kowalski",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personas/Elena Kowalski.md
 end
 task	add 'buy winter boots' to both kids' notes
@@ -489,7 +518,7 @@ found	Colegio/Inscripción escolar.md
 found	Mudanza/Inventario.md
 found	Finanzas/Ahorros.md
 found	Home.md
-reply	313dc3129652cd0de3687672	{\n  "count": "several",\n  "words": "kids' notes",\n  "which": "",\n  "thing": "new",\n  "named": "kids' notes"\n}
+reply	c2d5e6dadfe77c8354727157	{\n  "count": "several",\n  "words": "both kids' notes",\n  "which": "",\n  "thing": "new"\n}
 reply	c5c6f3c851e7827f1686466c	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Colegio/Martina.md ; Colegio/Inscripción escolar.md
 end

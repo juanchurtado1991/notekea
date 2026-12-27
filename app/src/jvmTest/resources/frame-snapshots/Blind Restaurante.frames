@@ -38,7 +38,8 @@ today	2026-11-11
 found	Ventas/Bitácora noviembre.md
 found	Proveedores/Facturas octubre.md
 found	Proveedores/Pedidos pendientes.md
-reply	62c8f908bf1ac31033e078f0	{\n  "count": "one",\n  "words": "la carnicería",\n  "which": "",\n  "thing": "item",\n  "named": "la carnicería"\n}
+reply	247cf7cd69894aea194849de	{\n  "count": "one",\n  "words": "la carnicería",\n  "which": "",\n  "thing": "item"\n}
+reply	e39bc231247379622a01835d	{"named":"la carnicería"}
 decision	ONE by NAMES: Proveedores/Carnicería Hermanos Ibarra.md
 end
 task	cuántos días faltan para la boda Hernández Ruvalcaba?
@@ -48,7 +49,7 @@ found	Eventos/Boda Hernández Ruvalcaba.md
 found	Eventos/Calendario de eventos.md
 found	Ventas/Bitácora noviembre.md
 reply	8266431320f63b48fefbc57e	{\n  "pick": "N2"\n}
-reply	a5e01ce3c69d1224f1896f2e	{\n  "count": "one",\n  "words": "la boda Hernández Ruvalcaba",\n  "which": "",\n  "thing": "item",\n  "named": "la boda Hernández Ruvalcaba"\n}
+reply	e4b27f45083b3d59a686a901	{\n  "count": "one",\n  "words": "la boda Hernández Ruvalcaba",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Eventos/Calendario de eventos.md
 end
 task	cuánto me queda por orden de birria ya quitando lo que cuestan los ingredientes?
@@ -58,7 +59,8 @@ found	Recetas/Birria de res.md
 found	Recetas/Costeo general.md
 found	Personal/Luis Ramírez.md
 found	Ventas/Bitácora noviembre.md
-reply	237bb8c7e769e08d652dab90	{\n  "count": "one",\n  "words": "orden de birria",\n  "which": "",\n  "thing": "item",\n  "named": "orden de birria"\n}
+reply	b012fc7631db96ba403bf0d8	{"named":"orden de birria"}
+reply	e82cdcc60d9241fd5f1a4add	{\n  "count": "one",\n  "words": "orden de birria",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Recetas/Birria de res.md
 end
 task	qué me deja más ganancia por orden, la torta ahogada o los tacos al pastor? y cuánto me queda en la que gana?
@@ -68,8 +70,8 @@ found	Recetas/Tacos al pastor.md
 found	Recetas/Costeo general.md
 found	Recetas/Torta ahogada.md
 found	Home.md
-reply	14d42ccce2bcf289653e5455	{\n  "count": "several",\n  "words": "la torta ahogada, los tacos al pastor",\n  "which": "",\n  "thing": "item",\n  "named": "la torta ahogada, los tacos al pastor"\n}
 reply	4748261d2676c366e09c100b	{\n  "picks": [\n    "N3",\n    "N1",\n    "N2"\n  ]\n}
+reply	dac6be3d29dbe5ba36c914bc	{\n  "count": "several",\n  "words": "la torta ahogada, los tacos al pastor",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Recetas/Costeo general.md ; Recetas/Tacos al pastor.md ; Recetas/Torta ahogada.md
 end
 task	cuánto les voy a pagar esta semana a Carmen y a Diego sin contar propinas?
@@ -80,7 +82,7 @@ found	Personal/Carmen Villaseñor.md
 found	Personal/Reglamento interno.md
 found	Ventas/Bitácora noviembre.md
 found	Eventos/Bautizo Sofía Treviño.md
-reply	7d476ce0c4630433fb04871f	{\n  "count": "several",\n  "words": "Carmen y a Diego",\n  "which": "",\n  "thing": "item",\n  "named": "Carmen y a Diego"\n}
+reply	8a301c5f8612c970fdfcd3b5	{\n  "count": "several",\n  "words": "Carmen y a Diego",\n  "which": "",\n  "thing": "item"\n}
 reply	8a40f3158803beabe6d08ff7	{\n  "picks": [\n    "N1",\n    "N2",\n    "N4"\n  ]\n}
 decision	SEVERAL by NONE: Personal/Carmen Villaseñor.md ; Personal/Diego Partida.md ; Personal/Turnos semana 46.md
 end
@@ -90,7 +92,7 @@ today	2026-11-11
 found	Proveedores/Pedidos pendientes.md
 found	Eventos/Bautizo Sofía Treviño.md
 found	Ventas/Bitácora noviembre.md
-reply	997484e22abc00cedbaf1bb8	{\n  "count": "every",\n  "words": "los pedidos que todavía no me llegan",\n  "which": "",\n  "thing": "item",\n  "named": "los pedidos que todavía no me llegan"\n}
+reply	4c720018577ecbd0ff37ba7a	{\n  "count": "every",\n  "words": "los pedidos que todavía no me llegan",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuánto vendí en octubre sin contar eventos y ya quitando las devoluciones?
@@ -101,7 +103,7 @@ found	Ventas/Septiembre 2026.md
 found	Proveedores/Facturas octubre.md
 found	Proveedores/Pedidos pendientes.md
 found	Eventos/Calendario de eventos.md
-reply	2fb003c791837c7bd775ee39	{\n  "count": "every",\n  "words": "octubre",\n  "which": "sin contar eventos y ya quitando las devoluciones",\n  "thing": "item",\n  "named": "octubre"\n}
+reply	57d17a1145e6a2420de74790	{\n  "count": "every",\n  "words": "octubre",\n  "which": "sin contar eventos y ya quitando las devoluciones",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	el food truck vendió más en septiembre o en octubre? de cuánto fue la diferencia?
@@ -112,8 +114,8 @@ found	Ventas/Octubre 2026.md
 found	Ventas/Bitácora noviembre.md
 found	Recetas/Tacos al pastor.md
 found	Home.md
+reply	612dec2fa95457ba7355d586	{\n  "count": "several",\n  "words": "septiembre, octubre",\n  "which": "",\n  "thing": "item"\n}
 reply	cb7c01f24f8e047c5ed9864a	{\n  "picks": [\n    "N5",\n    "N6"\n  ]\n}
-reply	d91eb4844407e48b1deda99f	{\n  "count": "several",\n  "words": "septiembre, octubre",\n  "which": "",\n  "thing": "item",\n  "named": "el food truck"\n}
 decision	SEVERAL by NONE: Ventas/Octubre 2026.md ; Ventas/Septiembre 2026.md
 end
 task	cuándo se le vence la licencia a Luis Ochoa?
@@ -123,7 +125,8 @@ found	Food truck/Ruta y permisos.md
 found	Personal/Reglamento interno.md
 found	Personal/Luis Ochoa.md
 found	Personal/Turnos semana 46.md
-reply	944a55986e7147331a96acc6	{\n  "count": "one",\n  "words": "la licencia",\n  "which": "a Luis Ochoa",\n  "thing": "item",\n  "named": "la licencia"\n}
+reply	00925702faaf929ffbd3c3d2	{"named":"la licencia"}
+reply	946fd0c3d0aced759ec10d15	{\n  "count": "one",\n  "words": "la licencia",\n  "which": "Luis Ochoa",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Luis Ochoa.md
 end
 task	según el reglamento, hasta cuándo tengo para pagar el aguinaldo?
@@ -131,14 +134,16 @@ change	false
 today	2026-11-11
 found	Personal/Reglamento interno.md
 found	Eventos/Calendario de eventos.md
-reply	0cd2fd7756eaba34efd2c2c9	{\n  "count": "one",\n  "words": "el reglamento",\n  "which": "",\n  "thing": "item",\n  "named": "el reglamento"\n}
+reply	a9c18960ed1769ba934ecf94	{\n  "count": "one",\n  "words": "el reglamento",\n  "which": "",\n  "thing": "item"\n}
+reply	ef1e47e088f4c3546696e45d	{"named":"el reglamento"}
 decision	ONE by NAMES: Personal/Reglamento interno.md
 end
 task	de cuánto fue la multa de la inspección sanitaria del año pasado?
 change	false
 today	2026-11-11
 found	Restaurante/Inspección sanitaria.md
-reply	735ca21f8a77857ce478e096	{\n  "count": "one",\n  "words": "la multa de la inspección sanitaria",\n  "which": "",\n  "thing": "item",\n  "named": "la multa de la inspección sanitaria"\n}
+reply	6ead73c58889e0a7602ce76b	{"named":"la multa de la inspección sanitaria"}
+reply	ab718786b3e478b5cccd29a3	{\n  "count": "one",\n  "words": "la multa de la inspección sanitaria",\n  "which": "del año pasado",\n  "thing": "item"\n}
 decision	ONE by NAMES: Restaurante/Inspección sanitaria.md
 end
 task	qué día se descompuso la plancha del truck?
@@ -147,7 +152,8 @@ today	2026-11-11
 found	Ventas/Bitácora noviembre.md
 found	Ventas/Septiembre 2026.md
 found	Food truck/Inventario semanal.md
-reply	afbd915304c96dd5f63ce6be	{\n  "count": "one",\n  "words": "la plancha del truck",\n  "which": "",\n  "thing": "item",\n  "named": "la plancha del truck"\n}
+reply	8f9e1886e7117adfbfdff2e8	{\n  "count": "one",\n  "words": "la plancha del truck",\n  "which": "",\n  "thing": "item"\n}
+reply	dcc84e32434146be2b356fe0	{"named":"la plancha del truck"}
 reply	e22fb2e8ac7f0e03b75b96f3	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -157,8 +163,9 @@ today	2026-11-11
 found	Restaurante/Mantenimiento.md
 found	Restaurante/Inspección sanitaria.md
 found	Personal/Reglamento interno.md
-reply	0ff80598e6d1c3b211a2a3a9	{\n  "count": "one",\n  "words": "la última fumigación del restaurante",\n  "which": "",\n  "thing": "item",\n  "named": "la última fumigación del restaurante"\n}
 reply	6962bed94121374bf3d7948f	{\n  "pick": "N3"\n}
+reply	a93995074b8ab461f94606b0	{"named":"la última fumigación del restaurante"}
+reply	c00f68a80da46396afd360f1	{\n  "count": "one",\n  "words": "la última fumigación del restaurante",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Restaurante/Mantenimiento.md
 end
 task	cuánto llevo cobrado en anticipos de los eventos?
@@ -167,7 +174,7 @@ today	2026-11-11
 found	Eventos/Calendario de eventos.md
 found	Eventos/XV años Sofía Márquez.md
 found	Eventos/Bautizo Sofía Treviño.md
-reply	93b9a544ebb0eefc4007427d	{\n  "count": "every",\n  "words": "anticipos de los eventos",\n  "which": "",\n  "thing": "item",\n  "named": "anticipos de los eventos"\n}
+reply	6fa3533595685ab07b6ad6bc	{\n  "count": "every",\n  "words": "anticipos de los eventos",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuánto me falta por cobrar de los eventos de diciembre?
@@ -177,7 +184,7 @@ found	Eventos/Calendario de eventos.md
 found	Eventos/XV años Sofía Márquez.md
 found	Personal/Reglamento interno.md
 found	Eventos/Boda Hernández Ruvalcaba.md
-reply	0e713438b4517d4db1950fd2	{\n  "count": "every",\n  "words": "eventos de diciembre",\n  "which": "",\n  "thing": "item",\n  "named": "eventos de diciembre"\n}
+reply	33c5b0aa50dbfb5ca0bc8aa6	{\n  "count": "every",\n  "words": "eventos de diciembre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuál es el teléfono de Doña Licha?
@@ -187,8 +194,8 @@ found	Proveedores/Frutas y Verduras Doña Licha.md
 found	Proveedores/Facturas octubre.md
 found	Home.md
 found	Eventos/Bautizo Sofía Treviño.md
-reply	db2e59a41d3af6226151dd76	{\n  "count": "one",\n  "words": "Doña Licha",\n  "which": "",\n  "thing": "item",\n  "named": "Doña Licha"\n}
 reply	dfa1e08001953b27f779e924	{\n  "pick": "not said"\n}
+reply	ee44b833e0c08edf431d3b73	{\n  "count": "one",\n  "words": "Doña Licha",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	cuánto vendió el food truck en agosto?
@@ -199,8 +206,8 @@ found	Ventas/Octubre 2026.md
 found	Ventas/Bitácora noviembre.md
 found	Recetas/Tacos al pastor.md
 found	Eventos/Bautizo Sofía Treviño.md
-reply	5adc4760269b3e90f2c5d009	{\n  "count": "one",\n  "words": "el food truck",\n  "which": "",\n  "thing": "item",\n  "named": "el food truck"\n}
 reply	9d14ff0c8f307b88d9c5ac63	{\n  "pick": "not said"\n}
+reply	e5f1e9687f4b74e3b012e8f0	{\n  "count": "one",\n  "words": "el food truck",\n  "which": "en agosto",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	cuándo fue la última inspección sanitaria del food truck?
@@ -209,7 +216,7 @@ today	2026-11-11
 found	Restaurante/Inspección sanitaria.md
 found	Personal/Diego Partida.md
 found	Personal/Reglamento interno.md
-reply	44671048098c9ced2d642bae	{\n  "count": "one",\n  "words": "food truck",\n  "which": "",\n  "thing": "item",\n  "named": "food truck"\n}
+reply	c6d44054a6ddf3373c6824f3	{\n  "count": "one",\n  "words": "food truck",\n  "which": "",\n  "thing": "item"\n}
 reply	f06d0350a78bbccff2a842b3	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -219,7 +226,8 @@ today	2026-11-11
 found	Proveedores/Abarrotes Sánchez.md
 found	Proveedores/Pedidos pendientes.md
 found	Proveedores/Facturas octubre.md
-reply	0ccc2442d65ff6106c718766	{\n  "count": "one",\n  "words": "Pedidos pendientes",\n  "which": "",\n  "thing": "new",\n  "named": "Pedidos pendientes"\n}
+reply	2ba61bb41c2caf9d615e0b7c	{\n  "count": "one",\n  "words": "Pedidos pendientes",\n  "which": "",\n  "thing": "new"\n}
+reply	7780f91912cea36d80083cbd	{"named":"Pedidos pendientes"}
 reply	dbb41b2d0aa7421107697789	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Proveedores/Pedidos pendientes.md
 end
@@ -230,7 +238,7 @@ found	Eventos/Boda Hernández Ruvalcaba.md
 found	Eventos/Calendario de eventos.md
 found	Ventas/Bitácora noviembre.md
 found	Eventos/XV años Sofía Márquez.md
-reply	52f8be4961a660785120a000	{\n  "count": "one",\n  "words": "la boda Hernández Ruvalcaba",\n  "which": "",\n  "thing": "item",\n  "named": "la boda Hernández Ruvalcaba"\n}
+reply	3cf87616be837b0de6a19125	{\n  "count": "one",\n  "words": "la boda Hernández Ruvalcaba",\n  "which": "",\n  "thing": "item"\n}
 reply	9a5262b2c23caf5353d3e766	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Eventos/Calendario de eventos.md { | [[Boda Hernández Ruvalcaba]] | 2026-12-05 | 200 | $98,000 | $30,000 | Pagado | }
 end
@@ -240,8 +248,10 @@ today	2026-11-11
 found	Ventas/Bitácora noviembre.md
 found	Restaurante/Inspección sanitaria.md
 found	Personal/Reglamento interno.md
-reply	398bbe23bf285b475c0a8370	{\n  "count": "one",\n  "words": "la bitácora de noviembre",\n  "which": "",\n  "thing": "new",\n  "named": "la bitácora de noviembre"\n}
-decision	ONE by NAMES: Ventas/Bitácora noviembre.md
+reply	b90979fbb85cd360c37c4be4	{\n  "pick": "N4"\n}
+reply	cef5e47c7ab61b31110aef1f	{"named":"la bitácora de noviembre"}
+reply	f26d67170e1d697d0caaa4ff	{\n  "count": "one",\n  "words": "la bitácora de noviembre",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Ventas/Bitácora noviembre.md
 end
 task	hazme una nota Resumen de anticipos con lo que ha pagado cada evento y lo que falta
 change	true
@@ -249,9 +259,8 @@ today	2026-11-11
 found	Eventos/Calendario de eventos.md
 found	Eventos/XV años Sofía Márquez.md
 found	Eventos/Boda Hernández Ruvalcaba.md
-reply	bc2872cf36b149bab7504219	{\n  "pick": "N3"\n}
-reply	e87c376ab2901379f1138dac	{\n  "count": "one",\n  "words": "Resumen de anticipos",\n  "which": "",\n  "thing": "new",\n  "named": "Resumen de anticipos"\n}
-decision	ONE by PICK: Eventos/Calendario de eventos.md
+reply	47c6472f230854f785c11754	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+decision	NONE by NONE: 
 end
 task	mueve la receta del agua de jamaica a una carpeta nueva Bebidas
 change	true
@@ -260,7 +269,8 @@ found	Recetas/Agua de jamaica.md
 found	Home.md
 found	Eventos/XV años Sofía Márquez.md
 found	Recetas/Costeo general.md
-reply	bd9c01c3ee1c04b85e1dab3c	{\n  "count": "one",\n  "words": "la receta del agua de jamaica",\n  "which": "",\n  "thing": "note",\n  "named": "la receta del agua de jamaica"\n}
+reply	39121646a25b5eea38a46bab	{\n  "count": "one",\n  "words": "la receta del agua de jamaica",\n  "which": "",\n  "thing": "note"\n}
+reply	61c60499399f38675f8672b8	{\n  "1": "receta",\n  "2": "receta"\n}
 decision	ONE by NAMES: Recetas/Agua de jamaica.md
 end
 task	renombra Turnos semana 46 a Turnos 9 al 15 de noviembre
@@ -271,7 +281,7 @@ found	Ventas/Bitácora noviembre.md
 found	Restaurante/Inventario semanal.md
 found	Food truck/Inventario semanal.md
 reply	369359ec3d6e71e7fed61fd1	{\n  "pick": "N1"\n}
-reply	ad07a97e7b936a4cd4ce9ad6	{\n  "count": "one",\n  "words": "Turnos semana 46",\n  "which": "",\n  "thing": "note",\n  "named": "Turnos semana 46"\n}
+reply	5b75dab39f9170f596ff6040	{\n  "count": "one",\n  "words": "Turnos semana 46",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Personal/Turnos semana 46.md
 end
 task	en Pedidos pendientes cambia el pedido del gas a $1,600
@@ -280,9 +290,10 @@ today	2026-11-11
 found	Restaurante/Mantenimiento.md
 found	Proveedores/Pedidos pendientes.md
 found	Proveedores/Facturas octubre.md
-reply	2e63cd4672588eb20d234ac1	{\n  "pick": "N1"\n}
-reply	94f3c9b82add440826bcaaa7	{\n  "count": "one",\n  "words": "el pedido del gas",\n  "which": "",\n  "thing": "item",\n  "named": "el pedido del gas"\n}
-decision	ONE by PICK: Proveedores/Pedidos pendientes.md { - [ ] Tortillería La Esperanza — 74 kg de tortilla para el fin de semana — $1,850 — entrega jueves 12 nov | - [ ] Frutas y Verduras Doña Licha — jitomate, cebolla, cilantro, limón y 8 piñas — $2,640 — entrega viernes 13 nov | - [ ] Abarrotes Sánchez — aceite, chiles secos, jamaica y desechables — $3,215 — entrega viernes 13 nov | - [ ] Gas Occidente Express — 2 cilindros de 30 kg para el truck — $1,480 — entrega sábado 14 nov | - [x] Carnicería Hermanos Ibarra — res y cerdo — $7,140 — recibido lunes 9 nov, pagado en efectivo al recibir | - [x] Tortillería La Esperanza — 72 kg — $1,790 — recibido jueves 5 nov }
+reply	587564f91a8c8930ee11412e	{"named":"el pedido del gas"}
+reply	9f2b12d3dd0c69da78f732e6	{\n  "count": "one",\n  "words": "el pedido del gas",\n  "which": "en Pedidos pendientes",\n  "thing": "item"\n}
+reply	a604377db0c66079e830bc03	{\n  "1": "pedido",\n  "2": "pedido"\n}
+decision	ONE by NAMES: Proveedores/Pedidos pendientes.md { - [ ] Tortillería La Esperanza — 74 kg de tortilla para el fin de semana — $1,850 — entrega jueves 12 nov | - [ ] Frutas y Verduras Doña Licha — jitomate, cebolla, cilantro, limón y 8 piñas — $2,640 — entrega viernes 13 nov | - [ ] Abarrotes Sánchez — aceite, chiles secos, jamaica y desechables — $3,215 — entrega viernes 13 nov | - [ ] Gas Occidente Express — 2 cilindros de 30 kg para el truck — $1,480 — entrega sábado 14 nov | - [x] Carnicería Hermanos Ibarra — res y cerdo — $7,140 — recibido lunes 9 nov, pagado en efectivo al recibir | - [x] Tortillería La Esperanza — 72 kg — $1,790 — recibido jueves 5 nov }
 end
 task	ponle #anticipo-pendiente a los eventos que todavía no pagan el anticipo
 change	true
@@ -290,7 +301,7 @@ today	2026-11-11
 found	Eventos/Bautizo Sofía Treviño.md
 found	Eventos/Boda Hernández Ruvalcaba.md
 found	Eventos/Calendario de eventos.md
-reply	3118ea4479f2fa71618a296b	{\n  "count": "every",\n  "words": "los eventos que todavía no pagan el anticipo",\n  "which": "",\n  "thing": "note",\n  "named": "los eventos que todavía no pagan el anticipo"\n}
+reply	71646f77487f803c46336dc9	{\n  "count": "every",\n  "words": "los eventos que todavía no pagan el anticipo",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	ponle #por-pagar a cada proveedor que tenga facturas pendientes
@@ -301,7 +312,7 @@ found	Home.md
 found	Proveedores/Carnicería Hermanos Ibarra.md
 found	Eventos/Posada Despacho Contable Arreola.md
 found	Proveedores/Pedidos pendientes.md
-reply	26cc612590d26fa12636e7b8	{\n  "count": "every",\n  "words": "proveedor que tenga facturas pendientes",\n  "which": "",\n  "thing": "note",\n  "named": "proveedor que tenga facturas pendientes"\n}
+reply	27d3e7a3b8ddb2eb2833f2ef	{\n  "count": "every",\n  "words": "proveedor que tenga facturas pendientes",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	sube el precio de los tacos al pastor a $90
@@ -311,7 +322,7 @@ found	Recetas/Tacos al pastor.md
 found	Recetas/Costeo general.md
 found	Proveedores/Carnicería Hermanos Ibarra.md
 found	Ventas/Bitácora noviembre.md
-reply	6de1715a341e7aa4ab5b309c	{\n  "count": "one",\n  "words": "los tacos al pastor",\n  "which": "",\n  "thing": "item",\n  "named": "los tacos al pastor"\n}
+reply	f6384384c35ca8a137bbf01d	{\n  "count": "one",\n  "words": "los tacos al pastor",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Recetas/Tacos al pastor.md { - Carne al pastor marinada (150 g): $21.75 | - Tortillas (5 piezas): $7.50 | - Piña, cebolla y cilantro: $1.20 | - Salsa: $0.75 | - El trompo de 18 kg sale en unas 120 órdenes. | - La pierna de cerdo se marina 24 horas mínimo. }
 end
 task	en la nota de Luis Ochoa pon un enlace a Ruta y permisos
@@ -321,7 +332,8 @@ found	Food truck/Ruta y permisos.md
 found	Restaurante/Inspección sanitaria.md
 found	Home.md
 found	Personal/Luis Ochoa.md
-reply	d0593a1e5ce32bf057d79645	{\n  "count": "one",\n  "words": "la nota de Luis Ochoa",\n  "which": "",\n  "thing": "note",\n  "named": "Luis Ochoa"\n}
+reply	64ffd9cd1baa71df4d1467ad	{"named":"Luis Ochoa"}
+reply	e3461a94db7ce37f41646896	{\n  "count": "one",\n  "words": "la nota de Luis Ochoa",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Personal/Luis Ochoa.md
 end
 task	ponle a Diego Partida la propiedad puesto: taquero
@@ -331,9 +343,9 @@ found	Personal/Diego Partida.md
 found	Personal/Reglamento interno.md
 found	Restaurante/Inspección sanitaria.md
 found	Personal/Turnos semana 46.md
+reply	2f9805d520cb1f7dfae5cd2c	{\n  "count": "one",\n  "words": "Diego Partida",\n  "which": "",\n  "thing": "item"\n}
 reply	86344cf4e96ef7da32474666	{\n  "pick": "N1"\n}
-reply	feeddacfb356f8f10509c660	{\n  "count": "one",\n  "words": "Diego Partida",\n  "which": "",\n  "thing": "note",\n  "named": "Diego Partida"\n}
-decision	ONE by PICK: Personal/Diego Partida.md
+decision	ONE by PICK: Personal/Diego Partida.md { - Pago: $350 por turno | - Teléfono: 33 3398 0517 | - Le falta el curso de manejo higiénico de alimentos (inscribirlo antes de enero). }
 end
 task	agrega a mantenimiento: revisar extintores
 change	true
@@ -342,7 +354,8 @@ found	Personal/Reglamento interno.md
 found	Food truck/Mantenimiento.md
 found	Restaurante/Mantenimiento.md
 found	Restaurante/Inspección sanitaria.md
-reply	d0134a9a6f1842d51d26884c	{\n  "count": "one",\n  "words": "mantenimiento",\n  "which": "",\n  "thing": "new",\n  "named": "mantenimiento"\n}
+reply	a06e92e291da4267ae3f2df7	{"named":"mantenimiento"}
+reply	a22496392e39eaa2ed9af0bc	{\n  "count": "one",\n  "words": "mantenimiento",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Food truck/Mantenimiento.md ; Restaurante/Mantenimiento.md
 end
 task	actualiza el inventario semanal, ya no hay aceite
@@ -351,7 +364,7 @@ today	2026-11-11
 found	Restaurante/Inventario semanal.md
 found	Food truck/Inventario semanal.md
 found	Ventas/Bitácora noviembre.md
-reply	29b9b426f08f26c1f8a76f3f	{\n  "count": "one",\n  "words": "el inventario semanal",\n  "which": "",\n  "thing": "item",\n  "named": "el inventario"\n}
+reply	447b07fff74dbc52ca9099ed	{\n  "count": "one",\n  "words": "el inventario semanal",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Food truck/Inventario semanal.md ; Restaurante/Inventario semanal.md
 end
 task	cuánto le pago a Luis por turno?
@@ -362,7 +375,8 @@ found	Personal/Luis Ochoa.md
 found	Personal/Luis Ramírez.md
 found	Personal/Turnos semana 46.md
 found	Personal/Carmen Villaseñor.md
-reply	4a8adea389e18cab1e80f27b	{\n  "count": "one",\n  "words": "Luis",\n  "which": "",\n  "thing": "item",\n  "named": "Luis"\n}
+reply	51b06bf3f641cee6ff02fb9b	{\n  "count": "one",\n  "words": "Luis",\n  "which": "",\n  "thing": "item"\n}
+reply	b31b7493c9ae20f1219f0cad	{"named":"Luis"}
 decision	ONE by NONE: Personal/Luis Ochoa.md ; Personal/Luis Ramírez.md
 end
 task	dale el domingo libre a Luis
@@ -372,7 +386,8 @@ found	Personal/Luis Ochoa.md
 found	Food truck/Ruta y permisos.md
 found	Personal/Reglamento interno.md
 found	Personal/Turnos semana 46.md
-reply	8e005fae4cc545585a118190	{\n  "count": "one",\n  "words": "Luis",\n  "which": "",\n  "thing": "item",\n  "named": "Luis"\n}
+reply	0377f1ac164f457ce1ccb41d	{"named":"Luis"}
+reply	cacc53b3737bb9e74c29fa31	{\n  "count": "one",\n  "words": "Luis",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Personal/Luis Ochoa.md ; Personal/Luis Ramírez.md
 end
 task	agrega al evento de Sofía que quieren mesa de postres
@@ -381,7 +396,7 @@ today	2026-11-11
 found	Eventos/XV años Sofía Márquez.md
 found	Eventos/Bautizo Sofía Treviño.md
 found	Eventos/Calendario de eventos.md
-reply	15b25ee666c7e32cad296a42	{\n  "count": "one",\n  "words": "el evento de Sofía",\n  "which": "",\n  "thing": "item",\n  "named": "el evento de Sofía"\n}
+reply	3ad6ab7119f57bc2b32d4fe2	{\n  "count": "one",\n  "words": "el evento de Sofía",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Eventos/Bautizo Sofía Treviño.md ; Eventos/XV años Sofía Márquez.md
 end
 task	cambia la entrega del pedido al lunes
@@ -392,9 +407,10 @@ found	Proveedores/Frutas y Verduras Doña Licha.md
 found	Proveedores/Carnicería Hermanos Ibarra.md
 found	Restaurante/Inventario semanal.md
 found	Ventas/Bitácora noviembre.md
-reply	8d1ed50d20d487c68e76659e	{\n  "pick": "N1"\n}
-reply	c980293d793b3759feaca951	{\n  "count": "one",\n  "words": "la entrega del pedido",\n  "which": "",\n  "thing": "item",\n  "named": "la entrega del pedido"\n}
-decision	ONE by PICK: Proveedores/Pedidos pendientes.md { - [ ] Tortillería La Esperanza — 74 kg de tortilla para el fin de semana — $1,850 — entrega jueves 12 nov | - [ ] Frutas y Verduras Doña Licha — jitomate, cebolla, cilantro, limón y 8 piñas — $2,640 — entrega viernes 13 nov | - [ ] Abarrotes Sánchez — aceite, chiles secos, jamaica y desechables — $3,215 — entrega viernes 13 nov | - [ ] Gas Occidente Express — 2 cilindros de 30 kg para el truck — $1,480 — entrega sábado 14 nov }
+reply	1b4acd9956608e78e129d99c	{\n  "count": "one",\n  "words": "la entrega del pedido",\n  "which": "",\n  "thing": "item"\n}
+reply	21306e2d6a9f5957d73f1888	{\n  "1": "pedido",\n  "2": "pedido"\n}
+reply	fc1aba232f9e8108b76fd84d	{"named":"la entrega del pedido"}
+decision	ONE by NAMES: Proveedores/Pedidos pendientes.md { - [ ] Tortillería La Esperanza — 74 kg de tortilla para el fin de semana — $1,850 — entrega jueves 12 nov | - [ ] Frutas y Verduras Doña Licha — jitomate, cebolla, cilantro, limón y 8 piñas — $2,640 — entrega viernes 13 nov | - [ ] Abarrotes Sánchez — aceite, chiles secos, jamaica y desechables — $3,215 — entrega viernes 13 nov | - [ ] Gas Occidente Express — 2 cilindros de 30 kg para el truck — $1,480 — entrega sábado 14 nov }
 end
 task	pasa la cita del food truck una hora más tarde
 change	true
@@ -403,7 +419,8 @@ found	Personal/Reglamento interno.md
 found	Ventas/Bitácora noviembre.md
 found	Personal/Diego Partida.md
 reply	257e34c7193d3ac97cc8e495	{\n  "pick": "N3"\n}
-reply	c5443e42aa1cda5c80d11cba	{\n  "count": "one",\n  "words": "la cita del food truck",\n  "which": "",\n  "thing": "item",\n  "named": "la cita del food truck"\n}
+reply	59df5fc2acef86b4fa0c3c6a	{"named":"la cita del food truck"}
+reply	b32f21a094180f417a3831f7	{\n  "count": "one",\n  "words": "la cita del food truck",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Food truck/Ruta y permisos.md { | Martes y miércoles | Av. Providencia y Rubén Darío | 13:00 a 22:00 | | | Jueves y viernes | Glorieta Chapalita | 13:00 a 22:30 | | | Sábado y domingo | Parque Rojo (con el tianguis) | 12:00 a 21:00 | | - Permiso municipal de comercio en vía pública: vigente hasta el 31 de diciembre de 2026, renovar en diciembre. | - Seguro del vehículo: póliza anual, vence el 2027-04-30. | - Tarjeta de circulación: al corriente. | - Licencia de conducir tipo C de [[Luis Ochoa]]: vence el 18 de febrero de 2027. | - [ ] Juntar papeles para la renovación del permiso municipal }
 end
 task	pásale a pagada la factura pendiente de la carnicería
@@ -413,8 +430,10 @@ found	Proveedores/Facturas octubre.md
 found	Ventas/Bitácora noviembre.md
 found	Eventos/Posada Despacho Contable Arreola.md
 found	Proveedores/Pedidos pendientes.md
-reply	3f783868b05c2900efcd9591	{\n  "count": "one",\n  "words": "la factura pendiente",\n  "which": "de la carnicería",\n  "thing": "item",\n  "named": "la factura pendiente"\n}
+reply	34c93a3191db9f20496b50d6	{\n  "count": "one",\n  "words": "la factura pendiente de la carnicería",\n  "which": "",\n  "thing": "item"\n}
+reply	5439fc209da70e0bb1c0f5d7	{\n  "1": "factura",\n  "2": "pendiente",\n  "3": "factura",\n  "4": "pendiente"\n}
 reply	9063d52c692b1abb115d545a	{\n  "pick": "N2"\n}
+reply	b4b39ee380a5012bc14eaeab	{"named":"la factura pendiente de la carnicería"}
 decision	ONE by PICK: Proveedores/Facturas octubre.md { | F-1034 | Carnicería Hermanos Ibarra | 2026-10-17 | $6,920 | Pendiente | | | F-1047 | Carnicería Hermanos Ibarra | 2026-10-29 | $5,380 | Pendiente | }
 end
 task	qué me falta resurtir en el inventario del food truck?
@@ -424,7 +443,7 @@ found	Personal/Reglamento interno.md
 found	Food truck/Inventario semanal.md
 found	Personal/Diego Partida.md
 found	Ventas/Bitácora noviembre.md
-reply	1a25f13432a42748e6e539fc	{\n  "count": "one",\n  "words": "el inventario del food truck",\n  "which": "",\n  "thing": "item",\n  "named": "el inventario del food truck"\n}
+reply	fb371847c5e97b120f841e3b	{\n  "count": "one",\n  "words": "el inventario del food truck",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Food truck/Inventario semanal.md
 end
 task	ponle #urgente a la nota de mantenimiento del food truck
@@ -433,7 +452,8 @@ today	2026-11-11
 found	Personal/Reglamento interno.md
 found	Food truck/Mantenimiento.md
 found	Home.md
-reply	a78bb0b7c80dde1df62011df	{\n  "count": "one",\n  "words": "la nota de mantenimiento del food truck",\n  "which": "",\n  "thing": "note",\n  "named": "mantenimiento del food truck"\n}
+reply	138c67c422db7ede1872c008	{\n  "count": "one",\n  "words": "la nota de mantenimiento del food truck",\n  "which": "",\n  "thing": "note"\n}
+reply	186ab91e9a1c9ff90c46856e	{"named":"mantenimiento del food truck"}
 decision	ONE by NAMES: Food truck/Mantenimiento.md
 end
 task	cuánto gana Luis Ochoa por turno?
@@ -444,7 +464,7 @@ found	Personal/Diego Partida.md
 found	Personal/Turnos semana 46.md
 found	Ventas/Bitácora noviembre.md
 found	Personal/Luis Ramírez.md
-reply	0964fc35481bd8ef18760ad0	{\n  "count": "one",\n  "words": "Luis Ochoa",\n  "which": "",\n  "thing": "item",\n  "named": "Luis Ochoa"\n}
+reply	8bc9b2de9870fe1405b55b73	{\n  "count": "one",\n  "words": "Luis Ochoa",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Luis Ochoa.md
 end
 task	agrega al evento de Sofía Treviño que quieren mesa de postres
@@ -454,7 +474,7 @@ found	Eventos/Bautizo Sofía Treviño.md
 found	Eventos/Calendario de eventos.md
 found	Ventas/Bitácora noviembre.md
 found	Eventos/XV años Sofía Márquez.md
-reply	1e611cb65eceb72a3983be27	{\n  "count": "one",\n  "words": "el evento de Sofía Treviño",\n  "which": "",\n  "thing": "item",\n  "named": "el evento de Sofía Treviño"\n}
+reply	56cb3ec838830d0506e8af5c	{\n  "count": "one",\n  "words": "el evento de Sofía Treviño",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Eventos/Bautizo Sofía Treviño.md { - Taquiza de pastor con el food truck, de 14:00 a 18:00. | - Total: $21,000. Anticipo de $6,000 todavía no lo deposita; quedó de mandarlo esta semana. | - [ ] Recordarle el anticipo }
 end
 task	marca como pagadas las dos facturas pendientes de la carnicería
@@ -465,6 +485,6 @@ found	Ventas/Bitácora noviembre.md
 found	Home.md
 found	Proveedores/Pedidos pendientes.md
 reply	5280c3b74310e4f2c7ac935c	{\n  "picks": [\n    "N2"\n  ]\n}
-reply	7f53421406e9f099ad2d2046	{\n  "count": "several",\n  "words": "las dos facturas pendientes",\n  "which": "de la carnicería",\n  "thing": "item",\n  "named": "las dos facturas pendientes"\n}
+reply	ff9bef60dae6d273419aca5e	{\n  "count": "several",\n  "words": "las dos facturas pendientes de la carnicería",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Proveedores/Facturas octubre.md
 end
