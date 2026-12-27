@@ -1195,6 +1195,7 @@
     <string name="chat_problem_not_kept">I could not write the note again with all it holds as it was (its figures, links and images), so I left it as it is.</string>
     <string name="chat_problem_not_backed">I could not write it from what your notes say alone, so I wrote nothing rather than fill it with examples.</string>
     <string name="chat_problem_not_in_notes">Your notes say nothing about it, so I wrote no note.</string>
+    <string name="chat_problem_day_unasked">the due day %1$s, which you did not ask for. Ask for it and I will add it.</string>
     <string name="chat_problem_unrelated">Links between notes whose content is not related were left out.</string>
     <string name="chat_problem_shared">More than one note or folder is called “%1$s” (%2$s), so I changed nothing: say which one, with its folder.</string>
     <string name="rail_study">Study cards</string>

@@ -40,12 +40,6 @@ internal object UnwrittenValue {
             .flatMap { it.metadata.properties }
             .any { held -> PropertyKeys.isSame(held.key, property) && held.value.texts.any { it.equals(value, true) } }
 
-        val given = listOfNotNull(context.task.text, context.lastAnswer) +
-            context.remembered.map { it.text } +
-            context.reads.texts +
-            context.passages.map { it.text } +
-            context.web.pagesRead.map { it.text }
-
-        return isVaults || given.any { MemoryLines.says(it, value) }
+        return isVaults || (context.known + context.task.text).any { MemoryLines.says(it, value) }
     }
 }

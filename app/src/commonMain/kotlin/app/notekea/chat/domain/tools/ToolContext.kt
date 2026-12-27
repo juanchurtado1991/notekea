@@ -84,6 +84,14 @@ class ToolContext(
     /** The passages the turn's searches gave the model: an answer's sources, with the notes it read. */
     val passages = mutableListOf<AnswerSource>()
 
+    /** What the turn knows but by its request: the memory, the answer before it, and the notes and pages read. */
+    val known: List<String>
+        get() = listOfNotNull(lastAnswer) +
+            remembered.map { it.text } +
+            reads.texts +
+            passages.map { it.text } +
+            web.pagesRead.map { it.text }
+
     private val names = VaultNames(notes, openNote)
 
     /** Where the web is searched for [query], as it, the request or the memory names it; null when none does. */
