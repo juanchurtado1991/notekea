@@ -141,6 +141,64 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
+**2026-12-25, `refactor/chat-checks-7` (one pull request), the fifth of the developer's goal of taking what is
+fragile out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in
+words, one by one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced
+by a small question to the model whose answer the code checks, or kept with its reason. It was written over days,
+language and citations said in fixed forms, which are left out (below), and brought here without them: days are read by
+`DatePhrases`, the language of a reply is told by `SpokenLanguage`, and links are written and mended, as in main. No
+other decision of the table rested on those three. What to know to go on: a tool has one name in its call, its result
+and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at
+once, its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that
+no longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
+nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the guide, the country of a search and of
+each query, the names of a conclusion, which name of the memory a request says, and whether a value nothing writes is
+left to the chat (`WordsQuestions.LEFT_TO_CHAT`). Open: the lines under a request may only say how to write the note
+("include the prices"), and nothing tells them from its text, so with sources that say nothing the card shows those
+lines; with "la receta de lasaña" said and Compras/Lasaña open, the open one is meant; a name in another form ("Bertas"
+for Berta) is asked about when the note has other lines, as no list of endings tells it from "Luis" for Luisa, and in a
+note of one line it is not asked, as there is nothing to choose, and the card shows it; a figure or a name corrected by
+a second append leaves both texts on the card. Compiled and tested by CI alone, where only the recorded frames fail
+(`FrameSnapshotTest`), which are to be made again, and **its measurement against main is pending**, with that of the
+checks marked "to be measured", each switched off. The smoke test by hand is not run.
+
+| Check or list | Decision | Why, and what prevents its error now |
+|---|---|---|
+| A document of the same name read from another folder | Prevented | The link is resolved as the vault does; one that could be several is not read (`AttachedTexts`) |
+| An unread memory section taken as People | Prevented | The grammar admits only the memory's own sections, and one not read is refused (`MemoryTool`) |
+| A task refused as unasked | Asks first | The words of the request are asked for it before it is refused (`AskedOtherwise`) |
+| A clip of an address not written | Prevented | `clip` is offered only when the person writes an address; of several, never the first is taken (`UrlsNamed`) |
+| An answer to keep written again | Prevented | `create_note` is offered in place of `write_note` (`Toolsets`) |
+| A text given lost, "not in your notes" | Prevented | The text the request gives is the note when the model repeats it, or its sources give none (`DictatedNote`, `ComposeNotesUseCase`) |
+| A text added again | Stays | Protects notes. It replaces the first only when it holds all of it (`AppendedText`) |
+| Two charts of one name | Asks | The first of them was a guess (`VaultNames`) |
+| A link of little relation | Stays | Never for notes the person names (`RelatedLinkCheck`) |
+| A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. "None" as a title or a folder still reaches the card |
+| The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer.settledOf`) |
+| A sum written wrong | Stays | Done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
+| A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask (`AnswerNames`) |
+| A move's folder taken as its target | Gone | The grammar cannot write it |
+| The folder "Tags/" | Gone | A tag is read by its mark |
+| A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for days said in English or Spanish, those `DatePhrases` reads |
+| A day that tells a note or a line apart | Stays | Read by `DatePhrases`, so only in English or Spanish; a day it does not read tells none apart, and the person is asked |
+| A tag or property the task does not write | Stays, to be measured | Told once (`UnwrittenWords`) |
+| Items of the last answer left out | Stays, to be measured | Told once (`AnswerItemsLost`) |
+| A value only an earlier request wrote | Stays, to be measured | `FollowedValue` |
+| General text no one asked for | Stays, to be measured | `GeneralPart` leaves it out without a word |
+| Notes that do not fit a change | Stays, to be measured | `ProposalReview` takes them out of the card |
+| Words of the guide's topics | Gone | The model picks the topics by their titles, in any language (`HelpTopicReader`) |
+| Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
+| Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |
+| Words for "a note" and "this note" | Gone | The model says the thing's words again without one that only means a note, none when the request only points at it, and the code takes only words of the request (`FrameCountReply.name`); the open note has one name in a call |
+| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing alone: a note is meant by it when the model picks that note (`FrameGroups.aloneOf`), one word of it at least written as it is, and never by a word that may be a name. A line it tells has for rivals those that write it too, and one that writes a name only alike is asked about (`CandidateLines`) |
+| Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
+| Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
+| Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
+| Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
+| Links the model writes, mended after it: a page's address set back (`PageLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
+| Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search |
+| Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
+
 **2026-12-25, `refactor/chat-rules-14` (one pull request), the fourth of the developer's goal of taking what is
 fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what
 error it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the
@@ -151,8 +209,8 @@ question of which note now rests on it (below). It was first written over days, 
 forms, which are left out (below): here all three are main's, and no rule that went needed them. What to know to go
 on: `OfferedTools` offers one end at a time and none before the web asked for is searched; `MustRead.ahead` reads the
 first page and the note meant; `Asked.owed` is what the messages ask and is neither made nor on the card that waits;
-the country of a shop is asked by the code, once (`TurnEnd.countryAskedOf`). A new check must say why its error cannot
-be prevented before, and bring its measurement (`GUIDELINES.md` §16).
+the country of a shop is asked by the code, and again only when the answer names none (`TurnEnd.countryAskedOf`). A
+new check must say why its error cannot be prevented before, and bring its measurement (`GUIDELINES.md` §16).
 
 **How the rules were measured:** each undecided one switched off alone, with no time limit, on the pool's two seeds
 with the 12B at 3 bits, on this pull request's older base, before the citations by number were left out. With every
@@ -347,12 +405,9 @@ What to know to go on:
   names (an answer to keep, a file, the pages ticked). The days it tells count from the request alone: an answer with
   opening hours put the notes of its days first, and the note asked for was cut. With more than ten named by the
   request's own words, as "note" does in many vaults, the one that writes most of them can still be cut.
-- The word for a note (`FrameWords.NOTE_WORDS`) is read for two things in `TaskFramer.groupMeant`: to tell that "that
-  note" names none, and to read "the lisbon trip note" without it when no name writes every word, as "Related notes"
-  writes that one. It is English and Spanish only: in another language the model picks, as before. The step that takes
-  the list out has to replace it in both, and in `FrameGroups`, which leaves the word out in `of` and `writingAnyOf`.
-  By the names alone "note" cannot be told from "budget": "the lisbon trip budget", with Trip to Lisbon and Budget
-  2027, is not to be settled on the trip.
+- By the notes' names alone "note" cannot be told from "budget": "the lisbon trip note" is Trip to Lisbon beside
+  Related notes, and "the lisbon trip budget" is not beside Budget 2027. The model says which word only means a note
+  (above), in any language. One that left out "budget" too would settle the trip.
 - How common a word of the rest is cannot be left out: without it "über" told a line, and with no word of the rest at
   all "move the task of the beds" tells none, the thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
@@ -1040,7 +1095,8 @@ half merged comes after step 1. Before the design, an audit: 90,400 code lines i
 - **Steps 2 to 6, written together while step 1 was measured** (the measurement holds Gradle, so they were built
   without compiling, then made to build and test): this departs from "each step measured before the next", said
   here so the numbers are read as what they are. They are measured together:
-  - **Step 2, the memory written:** `remember` / `forget` (`MemoryTool`, on the card, `ActionKind.REMEMBER` and
+  - **Step 2, the memory written:** `remember` / `forget` (`MemoryTool`, on the card, a line to remember kept at once
+    with its Undo since 2026-12-10, `ActionKind.REMEMBER` and
     `FORGET`, loop-only), `MemoryCheck` (the person's words only, nothing secret, guessed or permitting, notes and
     folders that exist), `MemoryEdit` (a contradicting line replaced), the Remember checkbox under a question back
     (`Remembering`, `ChatAskedOptions`), Forget on a memory step (`ChatMemoryStep`), the poisoning tasks.
