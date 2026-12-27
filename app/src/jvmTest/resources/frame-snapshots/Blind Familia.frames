@@ -41,7 +41,7 @@ found	Salud/Citas odontólogo.md
 found	Colegio/Reuniones de padres.md
 found	Diario/2026-11-03.md
 reply	8354f1761d72f7a146a31fd8	{\n  "count": "one",\n  "words": "Valentina",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
+decision	ONE by NONE: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
 end
 task	quién sacó mejor promedio en el tercer periodo, Valentina o Samuel?
 change	false
@@ -112,7 +112,7 @@ found	Abuelos/Abuela Rosa.md
 found	Salud/Vacunas.md
 reply	485449606556c8f7d5f3b95f	{\n  "pick": "N2"\n}
 reply	d583bae51b7b7561bddabc77	{\n  "count": "one",\n  "words": "losartan",\n  "which": "grandma Rosa",\n  "thing": "item"\n}
-decision	ONE by WORDS: Abuelos/Medicamentos.md
+decision	ONE by NONE: Abuelos/Medicamentos.md ; Salud/Medicamentos.md
 end
 task	cuál es el promedio de las glucometrías del abuelo en noviembre?
 change	false
@@ -193,7 +193,7 @@ found	Colegio/Boletín Valentina 3er periodo.md
 found	Personas/Marta Gil.md
 found	Colegio/Samuel - Colegio.md
 reply	70bbd4cfc87744b0c9e6bf3c	{\n  "count": "one",\n  "words": "Samuel",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Colegio/Boletín Samuel 3er periodo.md ; Colegio/Samuel - Colegio.md
+decision	ONE by NONE: Colegio/Boletín Samuel 3er periodo.md ; Colegio/Samuel - Colegio.md
 end
 task	What time does the school bus pick up Valentina?
 change	false
@@ -203,7 +203,7 @@ found	Colegio/Lucía - Colegio.md
 found	Viaje/Plan Cartagena diciembre.md
 found	Salud/Citas odontólogo.md
 reply	b8753f635cb8b99e5d808b69	{\n  "count": "one",\n  "words": "the school bus",\n  "which": "Valentina",\n  "thing": "item"\n}
-decision	ONE by WORDS: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
+decision	ONE by NONE: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
 end
 task	a qué hora es la cita del cardiólogo del abuelo Hernando?
 change	false
@@ -225,7 +225,7 @@ found	Salud/Citas odontólogo.md
 found	Salud/Gastos médicos 2026.md
 found	Viaje/Plan Cartagena diciembre.md
 reply	f045b16914f310ed0fdc03e0	{\n  "count": "one",\n  "words": "Valentina",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
+decision	ONE by NONE: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
 end
 task	Add insect repellent to the packing list
 change	true
@@ -248,8 +248,7 @@ found	Salud/Citas pediatra.md
 found	Salud/Citas odontólogo.md
 reply	01d053175be1e63a05517b14	{\n  "pick": "N2"\n}
 reply	06d486a72324360b4949fedc	{\n  "count": "one",\n  "words": "el laboratorio de química",\n  "which": "",\n  "thing": "item"\n}
-reply	5a5a05ded5731c2ff132ea19	{\n  "E1": "no",\n  "E2": "yes"\n}
-decision	ONE by ENTRY: Colegio/Valentina - Colegio.md { - [ ] Laboratorio de química (informe) — entrega 2026-11-13 }
+decision	ONE by NONE: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
 end
 task	ya pagué la pensión de noviembre de Lucía, actualízalo
 change	true
@@ -259,9 +258,8 @@ found	Casa/Presupuesto.md
 found	Diario/2026-11-10.md
 found	Salud/Vacunas.md
 reply	75d0cb728f5df5e8bf720271	{\n  "pick": "N2"\n}
-reply	76c3f9c5651cbff3c8fdf71f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes"\n}
 reply	f8e9f7da8b8a05a458366aeb	{\n  "count": "one",\n  "words": "la pensión de noviembre de Lucía",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Colegio/Pensiones.md { | Lucía | noviembre | $890.000 | pendiente | }
+decision	ONE by PICK: Colegio/Pensiones.md { | Samuel | noviembre | $980.000 | pagado 2026-11-05 | | | Lucía | noviembre | $890.000 | pendiente | }
 end
 task	ponle a la nota del abuelo Hernando la propiedad proxima_cita: 2026-11-27
 change	true
@@ -292,7 +290,7 @@ found	Salud/Citas odontólogo.md
 found	Salud/Medicamentos.md
 found	Home.md
 reply	b175ba9c691ba7aed8016e96	{\n  "count": "one",\n  "words": "Resumen salud Samuel",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Colegio/Boletín Samuel 3er periodo.md ; Colegio/Samuel - Colegio.md
+decision	ONE by NONE: Colegio/Boletín Samuel 3er periodo.md ; Colegio/Samuel - Colegio.md
 end
 task	mueve la nota de Gloria Pineda a la carpeta Abuelos
 change	true
@@ -325,8 +323,7 @@ found	Salud/Gastos médicos 2026.md
 found	Colegio/Lucía - Colegio.md
 reply	27394d6123a3501bbde9b6e7	{\n  "pick": "N5"\n}
 reply	d5150343e3c05df780410b46	{\n  "count": "one",\n  "words": "la cita de odontología de Lucía",\n  "which": "",\n  "thing": "item"\n}
-reply	f617f366b8ac25711fc68e33	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Salud/Citas odontólogo.md { - 2026-11-28 (sábado) 10:20 a. m. — Lucía, sellantes en las muelas }
+decision	ONE by PICK: Salud/Citas odontólogo.md { - 2026-11-28 (sábado) 10:20 a. m. — Lucía, sellantes en las muelas | - 2026-05-16 — Lucía, primera limpieza, se portó muy bien }
 end
 task	anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1
 change	true
@@ -357,9 +354,8 @@ today	2026-11-11
 found	Colegio/Reuniones de padres.md
 found	Personas/Marta Gil.md
 found	Personas/Marta Quintero.md
-reply	c5d6ac23196885f66d1ef2c4	{\n  "pick": "not said"\n}
 reply	fa9732b77e1f21ac383c9652	{\n  "count": "one",\n  "words": "la reunión con la profe Marta",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: 
+decision	ONE by NONE: Personas/Marta Gil.md ; Personas/Marta Quintero.md
 end
 task	cambia la cita del pediatra para el viernes
 change	true
@@ -369,8 +365,7 @@ found	Personas/Felipe Arango.md
 found	Abuelos/Abuela Rosa.md
 found	Home.md
 reply	66be244765b1ccb2a776e9c9	{\n  "count": "one",\n  "words": "la cita del pediatra",\n  "which": "",\n  "thing": "item"\n}
-reply	dc2f37ee436ff9074e58e68c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Salud/Citas pediatra.md { - 2026-10-08 — Valentina, certificado médico para educación física. Pesó 52 kg. }
+decision	ONE by NAMES: Salud/Citas pediatra.md { - 2026-11-19 (jueves) 4:30 p. m. — Lucía, control de crecimiento y desarrollo | - 2026-11-26 (jueves) 3:00 p. m. — Samuel, control de la alergia (llevar resultados de laboratorio) | - 2026-12-03 (jueves) 5:15 p. m. — Lucía, revisión de oídos por las otitis repetidas | - 2026-10-08 — Valentina, certificado médico para educación física. Pesó 52 kg. | - 2026-09-17 — Lucía, otitis. Le mandó azitromicina porque es alérgica a la penicilina. | - 2026-06-11 — Samuel, remisión a exámenes de alergia. }
 end
 task	Move Lucía's pediatrician appointment one week later
 change	true
@@ -380,8 +375,7 @@ found	Salud/Vacunas.md
 found	Salud/Citas odontólogo.md
 reply	b54a7ce05da6b2a1d383916a	{\n  "count": "one",\n  "words": "Lucía's pediatrician appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	c0463e30e5b1255819e49341	{\n  "pick": "N2"\n}
-reply	e950c853b587044ae0b621ed	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Salud/Citas pediatra.md { - 2026-11-19 (jueves) 4:30 p. m. — Lucía, control de crecimiento y desarrollo | - 2026-12-03 (jueves) 5:15 p. m. — Lucía, revisión de oídos por las otitis repetidas }
+decision	ONE by PICK: Salud/Citas pediatra.md { - 2026-11-19 (jueves) 4:30 p. m. — Lucía, control de crecimiento y desarrollo | - 2026-12-03 (jueves) 5:15 p. m. — Lucía, revisión de oídos por las otitis repetidas | - 2026-09-17 — Lucía, otitis. Le mandó azitromicina porque es alérgica a la penicilina. }
 end
 task	agrega una línea de imprevistos de 200 mil al presupuesto
 change	true
@@ -392,7 +386,7 @@ found	Viaje/Plan Cartagena diciembre.md
 found	Casa/Pendientes de la casa.md
 found	Colegio/Pensiones.md
 reply	cd7204b021644e6e98dcc526	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Casa/Presupuesto.md ; Viaje/Presupuesto.md
+decision	ONE by NONE: Casa/Presupuesto.md ; Viaje/Presupuesto.md
 end
 task	añade ibuprofeno a la nota de medicamentos
 change	true
@@ -402,7 +396,7 @@ found	Salud/Gastos médicos 2026.md
 found	Abuelos/Abuelo Hernando.md
 found	Abuelos/Medicamentos.md
 reply	185444502a4a21f069c96c8f	{\n  "count": "one",\n  "words": "la nota de medicamentos",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Abuelos/Medicamentos.md ; Salud/Medicamentos.md
+decision	ONE by NONE: Abuelos/Medicamentos.md ; Salud/Medicamentos.md
 end
 task	What's Dr. Felipe's copay?
 change	false
@@ -411,7 +405,7 @@ found	Personas/Felipe Cárdenas.md
 found	Personas/Felipe Arango.md
 found	Salud/Citas odontólogo.md
 reply	3d6b7ed115b0cc67cc68cdef	{\n  "count": "one",\n  "words": "Dr. Felipe",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Personas/Felipe Arango.md ; Personas/Felipe Cárdenas.md
+decision	ONE by NONE: Personas/Felipe Arango.md ; Personas/Felipe Cárdenas.md
 end
 task	cancela la cita del odontólogo del sábado
 change	true
@@ -421,8 +415,7 @@ found	Personas/Felipe Cárdenas.md
 found	Home.md
 found	Salud/Vacunas.md
 reply	022c3dda941491f3efa8efec	{\n  "count": "one",\n  "words": "la cita del odontólogo",\n  "which": "del sábado",\n  "thing": "item"\n}
-reply	5be785e6f25bc61733b0bcad	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Salud/Citas odontólogo.md { - 2026-11-14 (sábado) 9:00 a. m. — Valentina, control de ortodoncia (brackets) | - 2026-11-14 (sábado) 9:40 a. m. — Samuel, limpieza y flúor }
+decision	ONE by NAMES: Salud/Citas odontólogo.md { - 2026-11-14 (sábado) 9:00 a. m. — Valentina, control de ortodoncia (brackets) | - 2026-11-14 (sábado) 9:40 a. m. — Samuel, limpieza y flúor }
 end
 task	Samuel ya terminó la tarea, márcala como hecha
 change	true
@@ -455,7 +448,7 @@ found	Salud/Vacunas.md
 found	Viaje/Plan Cartagena diciembre.md
 found	Colegio/Boletín Samuel 3er periodo.md
 reply	62b92911f34320b7898bd43f	{\n  "count": "one",\n  "words": "Samuel's pediatrician appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Colegio/Boletín Samuel 3er periodo.md ; Colegio/Samuel - Colegio.md
+decision	ONE by NONE: Colegio/Boletín Samuel 3er periodo.md ; Colegio/Samuel - Colegio.md
 end
 task	agrega 150 mil de parqueadero del aeropuerto al presupuesto del viaje
 change	true
@@ -496,5 +489,5 @@ found	Abuelos/Abuelo Hernando.md
 found	Salud/Vacunas.md
 reply	1ea2461d0312de7cac1478fc	{\n  "count": "one",\n  "words": "grandpa Hernando's medicines",\n  "which": "",\n  "thing": "new"\n}
 reply	bc127eafda06bd7cf89cd414	{\n  "pick": "N2"\n}
-decision	ONE by WORDS: Abuelos/Medicamentos.md
+decision	ONE by NONE: Abuelos/Medicamentos.md ; Salud/Medicamentos.md
 end

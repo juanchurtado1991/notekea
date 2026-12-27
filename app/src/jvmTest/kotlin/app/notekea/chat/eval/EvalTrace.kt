@@ -49,7 +49,7 @@ internal class EvalTrace(private val engine: LlmEngine) {
     fun framed(source: FrameSource): FrameSource =
         FrameSource { task, vaultPath, notes, memory, isChange, openNote, isScoped, today ->
             source.of(task, vaultPath, notes, memory, isChange, openNote, isScoped, today)?.also {
-                frames[task] = it
+                frames[task.text] = it
             }
         }
 
@@ -85,9 +85,7 @@ internal class EvalTrace(private val engine: LlmEngine) {
 
         val FRAME_PROMPTS = setOf(
             FramePrompts.COUNT,
-            FramePrompts.MARK_NOTES,
             FramePrompts.PICK,
-            FramePrompts.MARK_ENTRIES,
             FramePrompts.SEVERAL
         )
     }
