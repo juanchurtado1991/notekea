@@ -69,19 +69,16 @@ internal class TurnEnd(
      */
     suspend fun countryAskedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {
         val question = countryQuestion ?: return null
+        if (call.name != WebSearchTool.NAME) return null
+
         val query = call.text(WebSearchTool.QUERY)
+        val isCountryKnown = state.turn.country != null || Countries.codeIn(query) != null
+        if (isCountryKnown) return null
 
-        val isUnplaced =
-            call.name == WebSearchTool.NAME &&
-                state.turn.country == null &&
-                Countries.codeIn(query) == null
+        val isAnswered = question.answeredIn(state.task) != null
+        if (isAnswered || !WebSearchTool.isBuying(query, state.turn)) return null
 
-        val isLeft =
-            isUnplaced &&
-                question.answeredIn(state.task) == null &&
-                WebSearchTool.isBuying(query, state.turn)
-
-        return if (isLeft) question.of(ReplyLanguage.named(state.context.language)) else null
+        return question.of(ReplyLanguage.named(state.context.language))
     }
 
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
