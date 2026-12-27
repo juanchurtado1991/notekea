@@ -18,8 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so; a task to tick is shown with its date, and only those still to do are asked about. Nothing is asked when your
   request names the line that changes, in the note's language or in yours, for a row added or a heading renamed, for a
   change of another note, nor to answer a question: the notes that fit are read, and the answer says which note each
-  thing is from. Which of several notes you mean is asked even when one alone writes what you say. The buttons are still
-  there when the chat is opened again, and another request typed instead of choosing is worked on by itself.
+  thing is from. Which of several notes you mean is asked even when one alone writes what you say, unless it is the one
+  open and its name writes all you said: "Luisa's visit" is not that of Luis. It is asked too when the note you chose
+  before is no longer there. The buttons are still there when the chat is opened again, and another request typed
+  instead of choosing is worked on by itself.
   "Yesterday's meeting" is found by its date, with no question.
 - Asked to search the web for where to buy something, the chat asks which country to search in when it knows none, with
   an Anywhere button, and again only when your answer names none.
