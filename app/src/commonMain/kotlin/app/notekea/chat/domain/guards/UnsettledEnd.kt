@@ -131,7 +131,7 @@ internal object UnsettledEnd {
 
         val old = rewrite.line.orEmpty()
         val new = rewrite.content.joinToString("\n") { it.text }
-        val gone = old.lines().map(::wordsOf).filter { it.isNotEmpty() }.toMutableList()
+        val gone = old.lines().mapNotNullTo(mutableListOf()) { line -> wordsOf(line).takeIf { it.isNotEmpty() } }
         new.lines().forEach { gone.remove(wordsOf(it)) }
 
         val kept = NoteEntries.of(new).map { it.section to wordsOf(it.line) }
