@@ -158,7 +158,9 @@ What to know to go on:
 
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
-- Whether a changed line is asked about is one rule (`AskedLine`): it is not when some word of the request, or the day
+- To read the rule, in this order: `CandidateLines` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
+  to ask), `LineDoubts` (another language). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
+- Whether a changed line is asked about is one rule (`CandidateLines`): it is not when some word of the request, or the day
   its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
   turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which
   line. The first measurement (12B, seed 10, `c973efce9`: 371 of 439 against main's 391) lost by asking with one line
@@ -181,7 +183,7 @@ What to know to go on:
   to be asked, and one when the languages are the same. The languages are the model's to name: the app's lists
   (`SpokenLanguage`) know six, and take a Dutch sentence with "in" for English. When the two languages share a word
   that the line writes, the rule judges by that word alone, as in one language. The lines taken as chosen and the
-  words for the thing are those the frame was built with (`AskedLine.said`), so a click for an earlier message settles
+  words for the thing are those the frame was built with (`CandidateLines.said`), so a click for an earlier message settles
   nothing once the newest names another thing. A reply that leaves the words for the thing out is unread.
 - Measured with one sentence of `LoopPrompt` as main has it, 40 conversations differ from main and not 113: most of the
   difference was the wording. So the texts the model reads are main's again, but where the new behaviour needs another:
@@ -194,13 +196,19 @@ What to know to go on:
   asked which of three tasks, and a task added to a trip which of six of a guide. A note written again is looked at once
   it is written, so a question may cost that writing. Of a note the frame does not mean, it is not looked at.
 - Of a note written again, an entry is changed when no line is left of exactly its words, copies counted
-  (`UnsettledEnd.rewordedOf`). Open: an entry moved to another heading with its words as they were is not seen, for it
+  (`ChangedLines`). Open: an entry moved to another heading with its words as they were is not seen, for it
   cannot be told from a heading renamed; and a list the model takes for one entry, written again with something added to
   each ("a table of it, with a column for the price"), is asked about, as every entry has changed.
 - After a click on a line, that request is asked nothing more, not even about another thing it asks for whose line is in
   doubt: the card is where it is seen.
 - A task whose text the note has still to do is told to the model only when the request is read as a change and as
   nothing to add. Read as one to add, a task that should have been moved is added a second time, as in main.
+- What the note's language question translates was not translated by the 12B, as its prompt asked to leave names as they
+  were; it now asks for a plain translation. Of three wordings, by the 12B at 3 bits on 14 requests over six
+  languages, the one with an example translated the words for the thing in 14, the same without it in 13, and a shorter
+  one in 7 (it looped once). The example shows the shape of the reply, and is of no case. A verb may still come out wrong
+  ("take off" as "move"), which tells no line. With nothing changed, lines that write no word of the thing are
+  not asked about when the turn worked on other notes alone: a guide had been taken for a task that was elsewhere.
 - The line is told only if the translation writes one of its words, and none of the thing that another line writes: a
   synonym ("the baking" for "let it rest") is still asked about.
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the
@@ -221,15 +229,28 @@ What to know to go on:
 - A new value tells a line only when that line writes it already, before the change; the entries of a thing to add are
   not looked at.
 - An entry written again in a line that is none, a heading or a paragraph, is a change of that entry
-  (`AskedLine.copiedIn`): known by a long word or a name of the thing that the change adds there and the entry writes.
+  (`CandidateLines.copiedIn`): known by a long word or a name of the thing that the change adds there and the entry writes.
   One that writes none of them ("tea 9:00", or "9:00 Carla" for "the appointment") is not known so.
 - The day, the names and the codes of the thing say which line, and its other words what kind. In German every noun has
   a capital, so each counts as a name there, and it errs towards asking. And they can let through the wrong line when
   the model changes it: "move the december payment to the gardener", changed on the plumber's of december, is not
   asked about when the gardener's is of another month.
-- An ordinary word of the request that one line alone happens to write tells it: "Mark the invoice as paid" and
-  "- Mark's invoice 40". The model has to have chosen that line too, and it is no longer told so: the first word of a
-  sentence is not read as a name, so "Ana paid hers" does not name Ana's line either, which is then asked about.
+- An ordinary word of the request that one line alone happens to write tells it: "please mark the invoice as paid" and
+  "- Mark's invoice 40". The model has to have chosen that line too. The first word of a sentence tells nothing, unless
+  it is of the thing or a code, so "Mark the invoice as paid" asks; and so does "Lena paid hers", though it names Lena's.
+  The full stop of "Dr. Vidal" makes "Vidal" a first word too, so "the payment of Dr. Vidal" asks needlessly.
+- A short name that opens the thing ("Ana's invoice is paid") counts when a line of the note writes it with a capital
+  and neither the notes shown nor the request write it without. One that is a common word there too ("Sol" and "sol")
+  is missed, and an article is taken for a name when a line opens with it and none of them writes it without its
+  capital: for "The tax is 40", with no "the" in the notes, the line "- The rent 900" is settled on, as "tax" is short.
+- The word for a note (`FrameWords.NOTE_WORDS`) is read for two things in `TaskFramer.groupMeant`: to tell that "that
+  note" names none, and to read "the lisbon trip note" without it when no name writes every word, as "Related notes"
+  writes that one. It is English and Spanish only: in another language the model picks, as before. The step that takes
+  the list out has to replace it in both, and in `FrameGroups`, which leaves the word out in `of` and `writingAnyOf`.
+  By the names alone "note" cannot be told from "budget": "the lisbon trip budget", with Trip to Lisbon and Budget
+  2027, is not to be settled on the trip.
+- How common a word of the rest is cannot be left out: without it "über" told a line, and with no word of the rest at
+  all "move the task of the beds" tells none, the thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
   change of a line is asked about, unless a code, a day or the whole of a longer word tells it.
 - A short word tells no line, so "raise the gym" is asked about though one line alone writes it, and a name of three

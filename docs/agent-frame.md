@@ -55,32 +55,48 @@ among the notes the chat is on, when the task names none ("that note"), with tho
 (`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same four rules.
 
-## 4. Which entry (`AskedLine`)
+## 4. Which entry (`CandidateLines`)
 
-Only for a change to an entry already written. One rule says whether the request tells a line from the others: of the
-request's words, those the line writes, itself or by its headings, are not all written by another line too, and no other writes a word of the thing it does not ("the garage invoice",
-between a garage door and a plumber's invoice). A line that writes none is told from no other. One the person chose is
-in no doubt. The words are those of the whole newest message and of what was typed as an answer,
-of these kinds. The long ones for the thing count, and a name or a code the line writes as one; the first word of a sentence is no name. Any other long one
-counts when no more lines of the notes shown write it than the commonest of the words that name the thing and its note:
-"labour" does beside "budget", and "with", in many more, does not. A short one never does: no count tells
-"gym" from "the" in short notes. Of the
-words for the thing, its day, its names and its codes say which one, and the others only what kind: a line that writes
-more of the first is told from one that writes only the others ("my visit of the 28th about the lease", beside a line
-that writes the lease on another day), and never the other way round. A day or a month in the words for the
-thing ("the december session") tells apart by the entries' dates, never the day it is moved to. It is read as every
-other day is (`DatePhrases`), "next week" is any day of it, and a weekday alone the last one or the coming one. A day it
-does not read ("last week") tells none apart, and is asked.
+Only for a change to an entry already written. The **thing** is what the request is about, "the dentist" in "move the
+dentist to 11:00", and the **rest** its other words. The code reads the rule in this order.
 
-The frame settles an entry only when it alone writes every word said for the thing (`AskedLine.isWhole`). Else those
-that write most of them are open, or every one. The model is never asked which: it is told the open line the request
-names, if one alone (`AskedLine.named`), without being held to it, and what it changes is looked at by the rule when the
-turn ends (§5). The same line under two headings is two entries, each offered with its headings. Twelve are
-offered at most, of dated ones the
-nearest to today, and the question says when there are more; those not offered are open too (`FrameTarget.offered`). An entry chosen goes on being the one in the messages that
-go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing
-("the haircut"). When the newest message writes a word or tells the day of another line, which the chosen one does not
-("and Berta's to the 30th"), both are open; the words of the earlier messages displace nothing. Words that tell a day are answered by the line's date (`AskedDays.words`).
+**The words that may tell a line** (`RequestWords`) are those of the newest message and of what was typed as an answer:
+
+- those of four letters or more for the thing, and any other as long that opens no sentence ("Mark the invoice as paid"
+  is not of Mark's line) and is no commoner, in the notes shown, than the commonest word that names
+  the thing and its note: "labour" does beside "budget", and "with", in many more, does not. A short one never does:
+  no count tells "gym" from "the" in short notes;
+- its names and codes, where the line writes them as such; the first word of a sentence is no name, but for a short one
+  of the thing that a line of the note writes with a capital, and neither the notes shown nor the request write
+  without: "Ana's invoice is paid";
+- of the words for the thing, not those the note's title writes too, as it is over every line;
+- the day or the month in the words for the thing ("the december session"), by the line's date, never the day it is
+  moved to. It is read as every other day is (`DatePhrases`); one it does not read ("last week") tells nothing.
+
+**What a line writes of them** (`LineWords`), itself or by its headings: all; those of the thing, which say what kind it
+is; and of those, the day, the names and the codes, which point to one.
+
+**Which lines fit** (`CandidateLines.fitting`): those that write words of the thing, unless another writes the same ones
+and more; or every one when none does. One that fits alone and writes every word of the thing is settled (`isWhole`).
+Several are open; and one that fits alone and is not whole opens them all, as it is only the nearest (`MeantEntries`).
+
+**The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of two reasons:
+
+- the other writes every word of the request it writes: of "Lena's payment", Lena's of May and of June;
+- the other writes a word of the thing that no changed line does: of "the garage invoice", a garage door and a plumber's
+  invoice. Not when the changed line points further, by its day, a name or a code.
+
+A line the person chose has none, and while one is chosen the second reason holds for no line.
+
+The model is never asked which: it is told the open line the request names, if one alone (`CandidateLines.named`),
+without being held to it, and what it changes is looked at when the turn ends (§5). The same line under two headings is two
+entries, each offered with its headings. Twelve are offered at most, of dated ones the nearest to today, and the question
+says when there are more; those not offered are open too (`FrameTarget.offered`).
+
+An entry chosen goes on being the one in the messages that go on with it ("better on Saturday"), also once its card
+changed it (`TurnTask.changedBy`), until one says another thing ("the haircut"). When the newest message writes a word or
+tells the day of another line, which the chosen one does not ("and Berta's to the 30th"), both are open; the words of the
+earlier messages displace nothing.
 
 It is the line `change_line` and `complete_task` act on (`TaskFrame.entryOf`): a call that copies it wrong is
 still of it, and one of another line of the note is refused, naming the one chosen, unless the task's words name that
@@ -90,7 +106,7 @@ when that heading is gone and the line is written once. A line in several places
 the model is told each with its headings, which both tools take back as the line, to call again or to ask, unless the
 task means every one. What each stands for is kept with the question (`TurnWork.offered`).
 Three readings are kept apart. **A choice:** the person's answer is a line only when it is one of the lines the question
-offered, as the note writes it (`TaskFramer.linesAsked`); an answer in free words ("Milk", to "To what?") never is.
+offered, as the note writes it (`MeantEntries.linesAsked`); an answer in free words ("Milk", to "To what?") never is.
 **A copy:** the model's, of a line it was shown, is matched whole first, then without its marks, then without its dates
 and Markdown, with or without its headings; several alike are none (`LinePlace.copied`). **Words:** those that only hold
 some of a line's are `TaskMatch.closest`'s, and never read a line already meant. Do it reads none: it acts on the card's
@@ -105,30 +121,33 @@ path, with its title when that says what its name does not.
 - **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`), when the request
   changes a note there is. A question risks nothing: it reads each of them, and says which note each thing is from
   (`TaskFrame.ofReading`).
-- **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. It is the
-  question when the turn changes nothing, adds to that note a line nobody asked to add, or changes a line, open or not,
-  an entry or a paragraph, that the request does not tell from others: that line and those are offered
-  (`TaskFrame.doubting`). A note written again changes the entries with no line left of exactly their words, each copy
-  counted, so it is looked at once written: a word added to one, or one of two copies taken out, is a change of it; a
-  section renamed, a list made a table or put in order changes none. Once the person has clicked a line, nothing more is
-  asked of that request: the card shows every line it changes. A change of another note
-  asks nothing of the entries open in this one. Each
-  change is looked at, whatever the others are, in the note its line is in: one of a note the frame does not mean is
-  told from the other lines of that note (`TaskFrame.on`), when the request means one line. Nothing is asked for what the request asks to add (its reading, `AskedChange`), nor for a
-  heading put in other words (`UnsettledEnd`). An entry written again in a heading or a paragraph is a change of that
-  entry, and looked at as one (`AskedLine.copiedIn`). When the model asks with nothing to choose from, the question is the code's.
+- **Entries open:** the turn works until it ends, as only then is it known what it changes (`UnsettledEnd`):
+  1. Once the person clicked a line, nothing more is asked of that request: the card shows every line it changes.
+  2. Each line changed (`ChangedLines`), open or not, is asked about with its rivals (`TaskFrame.doubting`), but for one
+     offered before and answered in words. One of a note the frame does not mean is told from the lines of that note
+     (`TaskFrame.on`), when the request means one line. Nothing is asked when the request means several things, nor of
+     the line that was settled before the turn.
+  3. With no line changed, those the frame left open are asked about: when the turn added to their note a line nobody
+     asked to add; or changed nothing, unless it worked on other notes alone and none of them writes a word of the
+     thing.
 
-A request in another language than its note writes no word of the line it changes, and every line would be in doubt.
-Just before asking for want of any word, and never else, the model is asked two things (`LineDoubts`): which languages
-the note and the request are in, and, when they are two, the request and its words for the thing in the note's. It is
-not shown the note for the second, or it would copy a line. The same rule then judges by the words of both. "La cita"
-is "the appointment", which no line writes, and is asked; so is what follows a reply that cannot be read. The words for
-the thing and the lines chosen are those the frame was built with: only the words are added to.
+  A change is to the line it writes over; to an entry it writes again in a heading or a paragraph
+  (`CandidateLines.copiedIn`); and, in a note written again, to each entry with no line left of exactly its words, copies
+  counted. A heading, the order and the marks (a list made a table) are no entry's.
+- When the model asks with nothing to choose from, the question is the code's.
+
+A request in another language than its note writes no word of the line it changes, but one that every line has, as the
+title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
+languages the note and the request are in and, when they are two, for the request and its words for the thing translated
+into the note's (`LineDoubts`). It is not shown the note for that, or it would copy a line. The same rule then judges by
+the words of both. "La cita" is "the appointment", which no line writes, and is asked; so is what follows a reply that
+cannot be read. The words for the thing and the lines chosen are those the frame was built with: only the words are added
+to.
 
 When the request is read as a change of what is there, and as nothing to add (`Asked.isToAdd`), a task added whose very
 text the note has still to do is told to the model once, with its line, which it may change instead
-(`HeldAlready.taskOf`). `add_task` stays among its next tools, and called again it adds the task. A request read as one
-to add something is told nothing, nor is one that could not be read.
+(`HeldAlready.taskOf`), before any other reason not to add it. `add_task` stays among its next tools, and called again it
+adds the task. A request read as one to add something is told nothing, nor is one that could not be read.
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
