@@ -238,7 +238,7 @@ class UnsettledEndTest {
         val body = "# Ziele\n- [ ] Kisten packen\n- [ ] Strom ummelden"
         val lines = listOf("- [ ] Kisten packen", "- [ ] Strom ummelden")
         val umzug = RelativePath("Haus/Umzug.md")
-        val note = candidate(umzug.value, lines)
+        val note = candidate(umzug.value, lines, lines.associateWith { "Ziele" })
 
         fun askedOf(request: String, thing: String, vararg texts: String): List<String> {
             val asked = AskedLine.of(thing, request, note, listOf(note), null)

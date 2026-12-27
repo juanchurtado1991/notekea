@@ -48,7 +48,7 @@ class RewrittenEntriesTest {
 
         val cache = NoteTextCache(store)
         val framer = TaskFramer(engine, GhostModelJson())
-        val note = candidate(UMZUG.value, TASKS)
+        val note = candidate(UMZUG.value, TASKS, TASKS.associateWith { "Ziele" })
 
         return loopTurn(
             engine,
