@@ -39,7 +39,8 @@ class WhichOneTest {
         words: String,
         thing: String = "item",
         note: String? = null,
-        named: String = words
+        named: String = words,
+        forms: String = ""
     ): TaskFrame? {
         notes.forEach { (path, text) ->
             store.texts[RelativePath(path)] = text
@@ -49,7 +50,15 @@ class WhichOneTest {
         engine.reply = { messages ->
             when (messages.first().text) {
                 FramePrompts.COUNT -> {
-                    """{"count":"one","words":"$words","which":"","thing":"$thing","named":"$named"}"""
+                    """{"count":"one","words":"$words","which":"","thing":"$thing"}"""
+                }
+
+                FramePrompts.CALLED -> {
+                    """{"named":"$named"}"""
+                }
+
+                FramePrompts.FORMS -> {
+                    forms
                 }
 
                 FramePrompts.PICK -> {
@@ -151,8 +160,11 @@ class WhichOneTest {
         val shed = listOf("Home/Shed for the garden.md", "Work/Meeting notes.md", "Ideas/Related notes.md")
         val move = listOf("Casa/Trasloco.md", "Lavoro/Nota spese.md")
 
+        // "The related note" is a name as it is, once "note" and "notes" are said to be one word.
+        val forms = """{"1":"note","2":"note"}"""
+
         suspend fun meantBy(words: String, named: String, notes: List<String>) =
-            frameOf(TurnTask("add it to $words"), notesOf(notes), words, "new", named = named)
+            frameOf(TurnTask("add it to $words"), notesOf(notes), words, "new", named = named, forms = forms)
                 ?.let { it.meant?.value to it.reason }
 
         assertEquals(
