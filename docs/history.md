@@ -418,7 +418,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-15`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-16`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -473,7 +473,8 @@ The recorded frames then showed that notes had lost by the endings what lines ha
 A cold reading then found "add a visit to Luisa" given to Luis, whose note was open: two forms now say another word, as
 one form says the same. And two conversations judged blind against main: "garden spend is now 180, update the 2026 budget
 table" asked which row, as the garden was in more lines than the budget; and "can the chat change my notes without me
-approving it?" was not answered, as the topic of the guide on what the chat cannot do did not say it.
+approving it?" was not answered, as the topic of the guide on what the chat cannot do did not say it. A third, a summary
+without what its note waits for, brought back the two examples of the answer's rule on one fact, as main has them.
 
 Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-10`: the
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
