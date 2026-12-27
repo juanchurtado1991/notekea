@@ -238,6 +238,10 @@ What to know to go on:
 - An ordinary word of the request that one line alone happens to write tells it: "please mark the invoice as paid" and
   "- Mark's invoice 40". The model has to have chosen that line too. The first word of a sentence tells nothing, unless
   it is of the thing or a code, so "Mark the invoice as paid" asks; and so does "Lena paid hers", though it names Lena's.
+  The full stop of "Dr. Vidal" makes "Vidal" a first word too, so "the payment of Dr. Vidal" asks needlessly.
+- A short name that opens the thing ("Ana's invoice is paid") counts when a line of the note writes it with a capital
+  and none of the notes shown writes it without. One that is a common word there too ("Sol" and "sol") is missed, and an
+  article is taken for a name when a line opens with it and no note shown writes it without its capital.
 - How common a word of the rest is cannot be left out: without it "über" told a line, and with no word of the rest at
   all "move the task of the beds" tells none, the thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every

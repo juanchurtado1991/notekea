@@ -378,7 +378,8 @@ and a task that was there was refused as not asked for, so nothing changed, and 
 were offered.
 
 The rule had gained a condition in each round and was hard to follow, so the code that matches words was taken apart from
-the code that decides, with no change of behaviour.
+the code that decides, with no change of behaviour. Its last reader found "Ana's invoice is paid" settled on Bob's, as
+"Ana" opens the sentence and has three letters: the notes say now whether such a word is a name.
 
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
