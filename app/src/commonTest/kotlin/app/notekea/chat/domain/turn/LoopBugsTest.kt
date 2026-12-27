@@ -1,11 +1,14 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
@@ -13,7 +16,10 @@ import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -26,9 +32,8 @@ import kotlin.test.assertEquals
 class LoopBugsTest {
     private val engine = FakeLlmEngine()
 
-    private val cache = NoteTextCache(
-        FakeNoteContentStore()
-    )
+    private val store = FakeNoteContentStore()
+    private val cache = NoteTextCache(store)
 
     private val notes = listOf("Recipes/Arepas.md", "Recipes/Black beans.md").map {
         entry(it)
@@ -119,7 +124,57 @@ class LoopBugsTest {
         )
     }
 
+    // How the turn on [task], read as one that asks for [change], ends when its first [adds] calls add the task the
+    // note has still to do; and whether the call after the first may add a task.
+    private suspend fun added(task: String, change: AskedChange, adds: Int): Pair<List<ActionKind>?, Boolean> {
+        val family = entry(
+            FAMILY.value,
+            metadata = NoteMetadata.NONE.copy(
+                tasks = listOf(NoteTask(0, 0, CALL, false, date = CalendarDate.ofIso("2026-11-23")))
+            )
+        )
+
+        store.texts[FAMILY] = "- [ ] $CALL 📅 2026-11-23"
+        engine.generated.clear()
+        engine.options.clear()
+        var made = 0
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                ReadingReply.ASKED in asked -> ReadingReply.of(change)
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                !asked.startsWith(LOOP_PROMPT) -> "Fatto."
+                made++ < adds -> """{"tool":"add_task","note":"Famiglia","text":"$CALL"}"""
+                else -> """{"tool":"propose","summary":"Fatto."}"""
+            }
+        }
+
+        val end = runTurn(
+            TurnTask(task),
+            VAULT,
+            listOf(family),
+            ActionContext("2026-11-17", notes = listOf("Famiglia")),
+            null
+        ).toList().last()
+
+        val second = engine.generated.indices.filter { engine.generated[it].isLoopCall() }[1]
+        val isOffered = "add_task" in engine.options[second].jsonSchema.orEmpty()
+        return (end as? AgentStep.Proposed)?.steps?.map { it.kind } to isOffered
+    }
+
+    // The review of 2026-12-27: one more call to grandma was refused, and the tool to add it was not offered next.
+    @Test
+    fun `a task asked to be added is, and one told to be there already may be added right after`() = runTest {
+        val oneMore = added("aggiungi a Famiglia: telefonare alla nonna, venerdì", AskedChange.ADD_TASK, 1)
+        val insisted = added("in Famiglia sposta telefonare alla nonna a venerdì", AskedChange.EDIT_TEXT, 2)
+        assertEquals(List(2) { listOf(ActionKind.ADD_TASK) to true }, listOf(oneMore, insisted))
+    }
+
     private companion object {
         const val MOST_CALLS = 12
+        const val CALL = "Telefonare alla nonna"
+        val FAMILY = RelativePath("Famiglia.md")
     }
 }
