@@ -90,37 +90,28 @@ internal object FrameCandidates {
 
     /**
      * The paths shown, at most [MOST]: [first] (chosen, the memory's, the open note), then those named, of the day the
-     * task tells before the rest, those found, then their namesakes.
+     * task tells before the rest, those found, then their namesakes. Those the [request] itself names come before those
+     * only what came with it does: an answer to keep that tells a month names every day's note of it, and "add it to
+     * the trip note" lost the trip.
      */
     fun pathsOf(
         task: String,
         notes: Collection<NoteEntry>,
         found: List<RelativePath>,
         first: List<RelativePath>,
-        today: String? = null
+        today: String? = null,
+        request: String = task
     ): List<RelativePath> {
         val markdown = notes
             .map { it.file.path }
             .filter { it.isMarkdown }
             .toSet()
 
-        val named = namedOf(task, notes)
-        val days = AskedDays(task, today)
+        val named = byNameFirst(request, notes)
+        val days = AskedDays(request, today)
         val byDay = named.filter { days.isWrittenIn(it.nameWithoutExtension) }
 
-        // The notes a name the task writes names come first: in "add to Callum's note … office hours", note and
-        // hours name a dozen notes, and neither Callum is cut.
-        val names = FrameWords
-            .namesOf(text = task)
-            .filter { name ->
-                name.any { it.isLetter() }
-            }
-
-        val (byName, byWord) = named.partition { path ->
-            FrameWords.of(text = path.nameWithoutExtension).any { FrameWords.holds(names, it) }
-        }
-
-        val picked = (first + byDay + byName + byWord + found)
+        val picked = (first + byDay + named + byNameFirst(task, notes) + found)
             .filter {
                 it in markdown
             }.distinct()
@@ -133,6 +124,22 @@ internal object FrameCandidates {
         // The namesakes come after the notes picked, past their limit: the choice between them is the one the frame
         // must see.
         return (picked + namesakes).distinct().take(MOST + NAMESAKES)
+    }
+
+    // The notes named by [text], those a name it writes names first: in "add to Callum's note … office hours", note and
+    // hours name a dozen notes, and neither Callum is cut.
+    private fun byNameFirst(text: String, notes: Collection<NoteEntry>): List<RelativePath> {
+        val names = FrameWords
+            .namesOf(text = text)
+            .filter { name ->
+                name.any { it.isLetter() }
+            }
+
+        val (byName, byWord) = namedOf(text, notes).partition { path ->
+            FrameWords.of(text = path.nameWithoutExtension).any { FrameWords.holds(names, it) }
+        }
+
+        return byName + byWord
     }
 
     // A heading of the first level at a line's start: the note's title.

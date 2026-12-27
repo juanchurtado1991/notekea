@@ -43,17 +43,13 @@ data class TurnTask(
         }
 
     /**
-     * What the person wrote, whole: never what the app asked, nor an option they took, which is what it stands for
-     * ([TaskPart.Answered.chosen]).
+     * What the person wrote, whole, with what came with it ([file], [kept], [pages]): never what the app asked, nor an
+     * option they took, which is what it stands for ([TaskPart.Answered.chosen]).
      */
-    val own: String
-        get() = after
-            .mapNotNull { part ->
-                when (part) {
-                    is TaskPart.GoesOn -> part.message
-                    is TaskPart.Answered -> part.answer.takeIf { part.chosen == null }
-                }
-            }.fold(openedWith(KEPT)) { all, said -> "$all\n$said" }
+    val own: String get() = typedAfter(openedWith(KEPT))
+
+    /** [own] without what came with it: what the person asks, and of what. */
+    val request: String get() = typedAfter(said)
 
     /** What the person chose when asked back, the newest first. */
     val choices: List<TaskPart.Answered>
@@ -126,6 +122,14 @@ data class TurnTask(
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
 
     private fun with(part: TaskPart): TurnTask = copy(after = after + part)
+
+    private fun typedAfter(opening: String): String = after
+        .mapNotNull { part ->
+            when (part) {
+                is TaskPart.GoesOn -> part.message
+                is TaskPart.Answered -> part.answer.takeIf { part.chosen == null }
+            }
+        }.fold(opening) { all, said -> "$all\n$said" }
 
     private fun openedWith(lead: String): String = listOfNotNull(
         said,
