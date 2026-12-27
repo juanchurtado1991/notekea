@@ -366,6 +366,12 @@ Two more questions were about lines nobody changed: a section renamed by writing
 another note than the one with entries open. Only a change of an entry, in its own note, asks now. That task was there
 already, under another date: the tool says so, and the model changes it.
 
+An independent review of that found three faults. One more task asked for was refused as the one there already, and its
+tool was held back from the next call; now it is told only of a request that adds nothing, and the tool stays. An entry
+a rewrite added a word to, or one of two copies it left out, went to the card unasked, as a line that held its words
+was enough; now each copy needs a line of exactly its words. And after a click, a rewrite that touched another line too
+was thrown away to ask again; now a request is asked about its line once.
+
 It was written on `refactor/chat-asks-which`, over the days, the language and the citations as the model said them, and
 moved each time some were left out (below). It stands on main's: a day in the words for a thing is read by
 `DatePhrases`, as every other day, the question is said in the language `SpokenLanguage` tells, and links and citations
