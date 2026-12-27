@@ -72,22 +72,24 @@ class TalkedAboutTest {
     fun `a set found by the word for a note is no name, in any language, unless the request names one`() = runTest {
         val related = candidate("Ideas/Related notes.md")
         val garden = candidate("Ideeën/Tuin notitie.md")
+        val quick = listOf(candidate("Ideas/Nota rápida.md"), candidate("Ideas/Nota larga.md"))
 
         val framed = listOf(
-            Triple(related, "that note", ""),
-            Triple(garden, "deze notitie", ""),
-            Triple(related, "the related note", "the related")
-        ).map { (other, words, named) ->
+            Triple(listOf(related), "that note", ""),
+            Triple(listOf(garden), "de notitie", ""),
+            Triple(quick, "esa nota", ""),
+            Triple(listOf(related), "the related note", "the related")
+        ).map { (others, words, named) ->
             frameOf(
                 "N1",
-                candidates = listOf(other, deepWork),
+                candidates = others + deepWork,
                 words = words,
                 named = named
             )
         }
 
         assertEquals(
-            listOf(listOf(deepWork.path), listOf(deepWork.path), listOf(related.path)),
+            List(3) { listOf(deepWork.path) } + listOf(listOf(related.path)),
             framed
         )
     }

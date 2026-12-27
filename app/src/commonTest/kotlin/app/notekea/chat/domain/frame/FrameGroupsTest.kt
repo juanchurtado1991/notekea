@@ -256,6 +256,21 @@ class FrameGroupsTest {
         )
     }
 
+    @Test
+    fun `a note whose whole name the task writes only in another form is not settled on, in any language`() {
+        val bills = listOf(candidate("Haus/Rechnungen.md"), candidate("Haus/Rechnung Strom.md"))
+        val orders = listOf(candidate("Shop/Orders.md"), candidate("Shop/Order Milan.md"))
+
+        assertEquals(
+            listOf(null, bills.first(), null),
+            listOf(
+                FrameGroups.settledOf("die Rechnung", bills),
+                FrameGroups.settledOf("die Rechnungen", bills),
+                FrameGroups.settledOf("the order", orders)
+            )
+        )
+    }
+
     // The frame alone, 2026-11-18: "mark ADR-015 as accepted" was asked which ADR.
     // The frame alone, 2026-11-18: "pon Jaén 9 como reservado" was open between the flat and its visits.
     @Test
