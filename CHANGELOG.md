@@ -69,8 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The chat no longer sends an answer back for a figure no tool gave, or for a note on the topic it did not read. What it
-  adds to a note, and a change to several notes, are still checked before the card.
+- The chat no longer sends an answer back for a note on the topic it did not read. What it adds to a note, and a change
+  to several notes, are still checked before the card. A total that nothing it read or worked out gives is still sent
+  back, in an answer too, and one that only the final wording adds is left out.
 - A note no longer turns into Markdown where the cursor is: bold, italic, strikethrough, highlight, inline code,
   headings, lists, quotes and callouts look the same while you write in them. Markdown still works as you type it, and
   deleting never leaves a mark alone. Source shows the note as written.

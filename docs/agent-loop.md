@@ -915,10 +915,11 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   2.500 €.
 - **`days`** (`DaysTool`) counts the days between two days. Each day can be a date as the notes write it or a phrase
   `DatePhrases` reads, such as "today" or "el 15 de noviembre".
-- **`AnswerFigures`** checks a text added to a note. One whose figure (two digits or more) is in no tool result and
-  not in the task is held back, twice at most. The model is told to work it out with a tool from the lines it read, or
-  to leave it out. An answer is not held back: when its conclusion gives such a figure and a tool worked one out, it
-  is written from the tool's.
+- **`AnswerFigures`** checks an answer, the one beside the changes too, and a text added to a note. One whose figure
+  (two digits or more) is in no tool result and not in the task is held back, twice at most. The model is told to work
+  it out with a tool from the lines it read, or to leave it out. An answer may also give a figure of the messages before
+  and the number of rows a tool listed. When its conclusion still gives a figure nothing backs and a tool worked one
+  out, it is written from the tool's. When only the final answer has one, the conclusion is given in its place.
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
 - **The question toolset** now holds `tally` and `days` too.

@@ -404,6 +404,11 @@ which the chat reads in place of asking which), a change only answered, and a ne
 gave, and of notes left out, only the half that corrected an answer went: what is written into a note, or changes
 several, is still looked at.
 
+The half of the figures came back on 2026-12-27. The pools it was measured by hardly ask for sums. The conversations do,
+and in both runs two answers gave a total no one had worked out: 360 with no tool called, and 860 where the conclusion
+was right and the final answer added it. Main had held the first. The second is new: the final answer may add what the
+notes write beside the fact asked, so a figure nothing backs is looked for in it too.
+
 The last one held an answer until the notes on the topic of one read were read too. A note read now gives the lines of
 those notes that write the task's words. With them the pool gained 3 and 4 tasks on its two seeds, the same with the
 rule and without it, so the rule went and the lines stayed. A review then found that those lines passed for the note
@@ -418,7 +423,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-21`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-22`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 

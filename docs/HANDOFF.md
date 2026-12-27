@@ -141,14 +141,14 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-21` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-22` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
 citations said in fixed forms, which are left out (below), and brought here without them: days are read by
 `DatePhrases`, the language of a reply is told by `SpokenLanguage`, and links are written and mended, as in main. No
 other decision of the table rested on those three. What to know to go on: a tool has one name in its call, its result
-and its refusal; the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at once,
+and its refusal (with main's names put back, 121 right of 142 against main's 125 on 2026-12-27, no better); the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at once,
 its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that no
 longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
 nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the
@@ -226,7 +226,7 @@ fragile out of the chat:** the rules that hold a call of the model back (`ChatRu
 error it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the
 wrong option, or by asking the person. Of the 24 rules, two went with the question of which note, ten go as their
 error is prevented before, three as they changed no result when switched off, and one as what it asked to read is
-given before. Eight stay, two of them only for what is written into a note, and of one that went a part stays, as the
+given before. Eight stay, one of them only for what is written into a note, and of one that went a part stays, as the
 question of which note now rests on it (below). It was first written over days, language and citations said in fixed
 forms, which are left out (below): here all three are main's, and no rule that went needed them. What to know to go
 on: `OfferedTools` offers one end at a time and none before the web asked for is searched; `MustRead.ahead` reads the
@@ -298,7 +298,7 @@ not said, and those of the rules that stay keep their words. Which tools are off
 | Another note changed | Stays | 5 + 7 |  | Protects notes: the change would go to a note the task does not mean. A new note written from others is not held |
 | A blank left to fill | Stays |  |  | Protects notes: a text with a blank would be saved as it is. It only shows once the text is written |
 | A conclusion from text unread | Stays | 45 + 43 |  | The loop reads the note itself; which one is known only once the model concludes, or calls to change one of its lines |
-| A figure no tool gave | Stays for a text added to a note; gone for an answer | 13 + 15 | 373, 357 | Protects notes: a made-up total would be saved. An answer is written from the figure a tool worked out, when there is one (`AnswerFigures.workedFor`), also beside a change (`TurnEnd`) |
+| A figure no tool gave | Stays, for an answer too | 13 + 15 | 373, 357 | Protects notes: a made-up total would be saved. It had gone for an answer, as the pools lost nothing without it, but they hardly ask for sums and the conversations do: on 2026-12-27, with 123 right of 143 against main's 128, two answers gave a total no one worked out, 860 for 760 and 360 for 760, in both runs. An answer, and the one beside a change, is held twice as a text added is (`AnswerFigures`). After that it is written from the figure a tool worked out, when there is one. A final answer that adds such a figure to a conclusion that has none is not given: the conclusion is (`AgentFinalAnswer`) |
 | Notes left out | Stays for a change to several notes; gone for an answer | 15 + 18 | 372, 358 | Protects notes: a tag or a property would miss some, or go on others. An answer is no longer looked at |
 | A needless question | Gone | 0 + 0 | 372, 357 | It never acted, and a question is better than an assumption. Work that only answers is not offered `ask_user` with nothing left open (`OfferedTools`) |
 | A change only answered | Gone | 7 + 6 | 372, 357 | No lower without it. An answer that made no change says so (`TurnEnd`), and writes nothing in a note |

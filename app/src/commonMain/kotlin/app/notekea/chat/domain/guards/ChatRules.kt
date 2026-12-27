@@ -51,7 +51,7 @@ internal object ChatRules {
 
     // AnswerFigures counts its own times: a wrong figure is told twice.
     private val written = listOf(
-        Correction("a figure no tool gave", CHANGES, EVERY_TIME) { call, state ->
+        Correction("a figure no tool gave", ANSWERS + PROPOSES + CHANGES, EVERY_TIME) { call, state ->
             AnswerFigures.heldOf(call, state)
         },
         told("a blank left to fill", CHANGES, EVERY_TIME) { call, state ->
