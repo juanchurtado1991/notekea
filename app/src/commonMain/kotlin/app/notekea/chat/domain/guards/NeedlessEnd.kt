@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.turn.TurnState
@@ -14,17 +15,19 @@ internal object NeedlessEnd {
      */
     fun hasNothingToAsk(state: TurnState): Boolean {
         val isAnswering = state.kind in ANSWERING && !canChange(state)
-        val frame = state.frame
+        return isAnswering && (isSettled(state.frame) || isAnsweredByPages(state))
+    }
 
-        val isSettled =
-            frame != null &&
-                !frame.isGuessed &&
-                (!frame.isOpen || frame.isAsked)
+    private fun isSettled(frame: TaskFrame?): Boolean {
+        if (frame == null || frame.isGuessed) return false
+        return !frame.isOpen || frame.isAsked
+    }
 
+    private fun isAnsweredByPages(state: TurnState): Boolean {
         val hasPages = state.turn.web.pagesRead
             .isNotEmpty()
 
-        return isAnswering && (isSettled || (hasPages && frame?.isOpen != true))
+        return hasPages && state.frame?.isOpen != true
     }
 
     /** Whether a change or a note asked is still owed ([Asked.owed]) and the turn has added none. */

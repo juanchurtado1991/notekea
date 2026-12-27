@@ -34,10 +34,8 @@ internal class ConditionMembers(
 
         val meeting = meetingOf(candidates, state) ?: return null
 
-        val added = meeting - chosen
-        val left = chosen - meeting
-        val isAgreed = meeting.isEmpty() || (added.isEmpty() && left.isEmpty())
-        return if (isAgreed) null else heldWith(meeting, left)
+        val isAgreed = meeting.isEmpty() || meeting == chosen
+        return if (isAgreed) null else heldWith(meeting, chosen - meeting)
     }
 
     // The notes the proposal changes, when every change is to whole notes (a tag, a property); else none to look at.
