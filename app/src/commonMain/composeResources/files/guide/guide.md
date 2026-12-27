@@ -28,12 +28,13 @@ is shown first on a card with Do it and Cancel, and Undo takes it back. It can a
 the chat with {chat}.
 
 # What the chat cannot do
-It works only with the notes of this vault, on this computer, and it never goes online by itself. It cannot send
-emails or messages, set reminders or alarms (it can add a task with a due date, which shows in Today and Tasks),
+It works only with the notes of this vault, on this computer, and it never goes online by itself. It changes none of
+your notes without your approval: a card shows each change first, and nothing is done until you press Do it. It cannot
+send emails or messages, set reminders or alarms (it can add a task with a due date, which shows in Today and Tasks),
 look at the calendar, or know the weather and the news by itself. It searches the web only when you ask it to (see
-Search the web). It can't change Settings or the AI model (it can change the color theme), delete notes for good (it moves
-them to the trash, where you can take them back; Undo does not), or reach files outside the vault. When it cannot do something it says
-so, and what it can do instead.
+Search the web). It can't change Settings or the AI model (it can change the color theme), delete notes for good (it
+moves them to the trash, where you can take them back; Undo does not), or reach files outside the vault. When it cannot
+do something it says so, and what it can do instead.
 
 # Create a note
 try: create a note called …
@@ -363,7 +364,7 @@ in Study cards, in the tool rail on the left: Show answer (Space), then Hard, Go
 back when it is due.
 
 
-# How the chat works: its steps, the model in use, its limits
+# How the chat works: its steps, your approval of each change, the model in use, its limits
 try: find my unfinished books and tag them with to-read
 The chat works on every request step by step, with any model, listing each step (searched, read a note, listed notes,
 looked at the tasks); there are no modes to choose. The model in use shows at the bottom right of the question field.

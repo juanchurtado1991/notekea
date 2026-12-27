@@ -165,8 +165,8 @@ class NoteLanguageTest {
         val asked = listOf(
             askedOf("cambia los tomates a 3 kg", "los tomates", shop, shop[0], "Spanish" to "Spanish", ""),
             askedOf(
-                "water the tomatoes with basil plants",
-                "tomatoes with basil plants",
+                "water the tomatoes with basil pots",
+                "tomatoes with basil pots",
                 plants,
                 plants[0],
                 "English" to "English",

@@ -360,6 +360,178 @@ class TaskFramerTest {
         )
     }
 
+    // The frame when the words [said] for the thing are, by the [forms] the model writes, those of a name or not, with
+    // the chat on the note [open]. Asked which note, the model picks the second.
+    private suspend fun framedByForms(
+        said: String,
+        paths: List<String>,
+        forms: List<String>,
+        open: String? = null
+    ): TaskFrame? = frameOf(
+        "tag $said",
+        paths.map { candidate(it, isTalkedAbout = it == open) },
+        mapOf(
+            FramePrompts.COUNT to """{"count":"one","words":"$said","thing":"note"}""",
+            FramePrompts.FORMS to
+                forms.withIndex().joinToString(",", "{", "}") { (index, form) -> "\"${index + 1}\":\"$form\"" },
+            FramePrompts.PICK to """{"pick":"N2"}"""
+        )
+    )
+
+    private fun timesAsked(prompt: String): Int = engine.generated.count { it.first().text == prompt }
+
+    // The recorded frames of 2026-12-27: a note whose name has the word in another form was left to the model's pick.
+    @Test
+    fun `the note whose name has the word in another form is meant once both have one basic form, in any language`() =
+        runTest {
+            val meant = listOf(
+                framedByForms("the recipes", listOf("Home/Recipe.md", "Home/Garden.md"), listOf("recipe", "recipe")),
+                framedByForms("de rekeningen", listOf("Huis/Rekening.md", "Huis/Tuin.md"), List(2) { "rekening" }),
+                framedByForms("plany", listOf("Dom/Plan.md", "Dom/Ogród.md"), listOf("plan", "plan"))
+            ).map { it?.meant?.value to it?.reason }
+
+            assertEquals(
+                listOf("Home/Recipe.md", "Huis/Rekening.md", "Dom/Plan.md").map { it to FrameReason.NAMES },
+                meant
+            )
+            assertEquals(listOf(3, 0), listOf(timesAsked(FramePrompts.FORMS), timesAsked(FramePrompts.PICK)))
+        }
+
+    @Test
+    fun `a folder that has the word in another form tells its note from a namesake, in any language`() = runTest {
+        val budgets = listOf("Books/Budget.md", "Garden/Budget.md")
+        val plans = listOf("Tuinen/Schema.md", "Werk/Schema.md")
+
+        assertEquals(
+            listOf(budgets[0], plans[0]).map { it to FrameReason.NAMES },
+            listOf(
+                framedByForms("the book budget", budgets, listOf("book", "book")),
+                framedByForms("het schema voor de tuin", plans, listOf("tuin", "tuin"))
+            ).map { it?.meant?.value to it?.reason }
+        )
+    }
+
+    @Test
+    fun `the title of a note picked tells it from its namesake by a word in another form too`() = runTest {
+        val home = candidate("Home/Plan.md").copy(title = "# Kitchen")
+        val work = candidate("Work/Plan.md").copy(title = "# Recipes to try")
+
+        val frame = frameOf(
+            "add it to the recipe plan",
+            listOf(home, work, candidate("Work/Recipes.md")),
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"the recipe plan","thing":"new"}""",
+                FramePrompts.FORMS to """{"1":"recipe","2":"recipe"}""",
+                FramePrompts.PICK to """{"pick":"N1"}"""
+            )
+        )
+
+        assertEquals(work.path to FrameReason.NAMES, frame?.meant to frame?.reason)
+    }
+
+    @Test
+    fun `a note named only alike is not the one said, in any language`() = runTest {
+        val people = listOf("People/Luisa.md", "People/Marta.md")
+
+        val alone = listOf(
+            framedByForms("luis", people, listOf("Luis", "Luisa")),
+            framedByForms("paul", listOf("Leute/Paula.md", "Leute/Uwe.md"), listOf("Paul", "Paula"))
+        )
+
+        assertEquals(
+            listOf("People/Marta.md", "Leute/Uwe.md").map { it to FrameReason.PICK },
+            alone.map { it?.meant?.value to it?.reason }
+        )
+        assertEquals(2, timesAsked(FramePrompts.FORMS))
+    }
+
+    // A cold reading of 2026-12-27: "add a visit to Luisa" went to Luis, whose note was open, and nobody was asked.
+    @Test
+    fun `the note a name says is meant beside one alike, open or not, in any language`() = runTest {
+        val sets = listOf(
+            Triple("luisa", listOf("People/Luis.md", "People/Luisa.md"), listOf("Luisa", "Luis")),
+            Triple("luis", listOf("People/Luisa.md", "People/Luis.md"), listOf("Luis", "Luisa")),
+            Triple("Luisa", listOf("People/Luis.md", "People/Luisa.md"), listOf("Luisa", "Luis")),
+            Triple("paulas", listOf("Leute/Paul.md", "Leute/Paula.md"), listOf("Paula", "Paul", "Paula")),
+            Triple("Paulas Notiz", listOf("Leute/Paul.md", "Leute/Paula.md"), listOf("Paula", "Paul", "Paula"))
+        )
+
+        val meant = sets.flatMap { (said, paths, forms) ->
+            listOf(null, paths[0]).map { open -> framedByForms(said, paths, forms, open = open) }
+        }
+
+        assertEquals(
+            sets.flatMap { (_, paths, _) -> List(2) { paths[1] to FrameReason.NAMES } },
+            meant.map { it?.meant?.value to it?.reason }
+        )
+    }
+
+    @Test
+    fun `beside the note open, a name alike it stays the person's to choose when no form is read`() = runTest {
+        val people = listOf("People/Luis.md", "People/Luisa.md")
+        val frame = framedByForms("luisa", people, emptyList(), open = people[0])
+
+        assertEquals(people, frame?.openNotes?.map { it.value })
+    }
+
+    // Both are the invoice, and a list of them may hold it: the open one is meant, and with none the person says.
+    @Test
+    fun `a note named by the word and one by its plural are both said, in any language`() = runTest {
+        val bills = listOf("Casa/Factura.md", "Casa/Facturas.md")
+        val orders = listOf("Winkel/Bestelling.md", "Winkel/Bestellingen.md")
+
+        val frames = listOf("la factura" to bills, "de bestelling" to orders).flatMap { (said, paths) ->
+            val forms = List(2) { said.substringAfter(' ') }
+            listOf(null, paths[1]).map { open -> framedByForms(said, paths, forms, open = open) }
+        }
+
+        assertEquals(
+            listOf(bills, bills.drop(1), orders, orders.drop(1)),
+            frames.map { frame -> frame?.notes?.map { it.value } }
+        )
+    }
+
+    @Test
+    fun `forms not read, or one missing, leave the note to the model's pick`() = runTest {
+        val notes = listOf("Home/Recipe.md", "Home/Garden.md")
+
+        assertEquals(
+            List(2) { notes[1] to FrameReason.PICK },
+            listOf(emptyList(), listOf("recipe")).map { forms ->
+                framedByForms("the recipes", notes, forms).let { it?.meant?.value to it?.reason }
+            }
+        )
+    }
+
+    // "We like" is in no name, so the words make no set, and the note is picked by the model.
+    @Test
+    fun `the note picked is no guess when its name alone has the words in another form, in any language`() = runTest {
+        val picked = listOf(
+            framedByForms("the recipes we like", listOf("Home/Garden.md", "Home/Recipe.md"), List(2) { "recipe" }),
+            framedByForms("de recepten van vroeger", listOf("Huis/Tuin.md", "Huis/Recept.md"), List(2) { "recept" })
+        )
+
+        assertEquals(
+            listOf("Home/Recipe.md", "Huis/Recept.md").map { Triple(it, FrameReason.NAMES, false) },
+            picked.map { Triple(it?.meant?.value, it?.reason, it?.isGuessed) }
+        )
+    }
+
+    @Test
+    fun `forms asked before the model picks are not asked again after it, though none was read`() = runTest {
+        val frame = framedByForms("the recipes", listOf("Home/Garden.md", "Home/Recipe.md"), emptyList())
+
+        assertEquals(true to 1, frame?.isGuessed to timesAsked(FramePrompts.FORMS))
+    }
+
+    @Test
+    fun `no form is asked when it would change nothing`() = runTest {
+        framedByForms("the garden shed", listOf("Home/Garden shed.md", "Home/Gardens.md"), emptyList())
+        framedByForms("the recipe", listOf("Home/Recipe.md", "Home/Garden.md"), emptyList())
+
+        assertEquals(0, timesAsked(FramePrompts.FORMS))
+    }
+
     // The entry's own words name another note ("work"), and the message after it still means the same entry.
     @Test
     fun `the entry chosen keeps its note, and is the one a message going on with it means`() = runTest {

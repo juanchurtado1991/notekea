@@ -165,7 +165,7 @@ data class TaskFrame(
         val chosen = target?.lines?.chosen
             ?: task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }.toSet()
 
-        val lines = CandidateLines.of(wording, note, shown, today, chosen, told?.sameWords.orEmpty())
+        val lines = CandidateLines.of(wording, note, shown, today, chosen, told?.sameWords ?: SameWords())
         return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(lines = lines)))
     }
 

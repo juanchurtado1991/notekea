@@ -71,6 +71,18 @@ class HelpGuideFileTest {
         assertEquals(emptyList<String>(), untold)
     }
 
+    // The conversations of 2026-12-27: asked whether it changes notes without approval, the chat did not know.
+    @Test
+    fun `each topic on what the chat does says that a change waits for Do it, and one says so in its title`() {
+        val topics = listOf("What the chat can do", "What the chat cannot do", "How the chat works")
+            .map { title -> guide.topics.single { it.title.startsWith(title) } }
+
+        assertEquals(
+            topics to topics.takeLast(1),
+            topics.filter { "Do it" in it.text } to topics.filter { "approval" in it.title }
+        )
+    }
+
     @Test
     fun `the topic each section of Settings reads is one of the guide's`() {
         val titles = guide.topics.map { it.title }

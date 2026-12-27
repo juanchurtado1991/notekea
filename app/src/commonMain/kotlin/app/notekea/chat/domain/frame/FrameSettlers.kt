@@ -10,9 +10,10 @@ internal object FrameSettlers {
      * The one note of [group] the task means and what settled it; else its rivals, for the person to choose; none when
      * it holds things of several kinds, or its one note is of another day than the task tells. The note the chat is on
      * is no answer to a task that tells its thing from another by something else ([FrameCountReply.which]: "the other
-     * budget", "the one from the chess club"), nor to one whose other words name another ([hintedOf]).
+     * budget", "the one from the chess club"), nor to one whose other words name another ([hintedOf]), nor when
+     * its name may have a word of the thing only alike: with Luis open, "Luisa" is not him.
      */
-    fun meantOf(
+    fun settledByCode(
         task: TurnTask,
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
@@ -27,12 +28,16 @@ internal object FrameSettlers {
         val named = dated.singleOrNull() ?: namedOf(task, dated, reply)
         if (named != null) return listOf(named) to FrameReason.NAMES
 
-        val remembered = FrameMemory.settledOf(task.own, dated, memory)
+        val remembered = FrameMemory.oneRememberedIn(task.own, dated, memory)
         if (remembered != null) return listOf(remembered) to FrameReason.MEMORY
 
         val rivals = FrameGroups.rivalsOf(dated)
 
-        val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }.singleOrNull()
+        val talked = rivals
+            .filter { it.isTalkedAbout && reply.which.isBlank() }
+            .singleOrNull()
+            ?.takeUnless { FrameGroups.isOnlyAlike(reply.words.ifBlank { task.own }, it, reply.same) }
+
         val hinted = hintedOf(task, reply, rivals, today)
 
         return when {
@@ -85,7 +90,7 @@ internal object FrameSettlers {
         today: String?
     ): FrameCandidates.Candidate? {
         if (isOfNone(daysOf(reply, today), group)) return null
-        return FrameGroups.settledOf(if (isToldApart(task, reply)) task.newest.own else task.own, group)
+        return FrameGroups.oneNamedBy(if (isToldApart(task, reply)) task.newest.own else task.own, group, reply.same)
     }
 
     // The days the thing is told by, "yesterday's meeting".
@@ -104,7 +109,7 @@ internal object FrameSettlers {
         val told = listOf(reply.words, reply.which)
             .filter { !isToldApart(task, reply) || task.newest.own.contains(it, true) }
 
-        return FrameGroups.settledOf((told + task.newest.typedReplies).joinToString(" "), group)
+        return FrameGroups.oneNamedBy((told + task.newest.typedReplies).joinToString(" "), group, reply.same)
     }
 
     // Whether the newest message says what tells its thing from another of its kind.

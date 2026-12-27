@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.TextFolder
 /** The names the person's memory gives the notes of a set: "Laura" is [[Laura Castro]] settles the two Lauras. */
 internal object FrameMemory {
     /** The one note of [group] a name of the [memory] the task writes whole means; null when none does. */
-    fun settledOf(
+    fun oneRememberedIn(
         task: String,
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>

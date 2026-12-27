@@ -14,7 +14,10 @@ enum class FrameReason {
     /** The code: one note of the set is open, or the chat's last answer worked on it. */
     TALKED,
 
-    /** The model, asked which shown note the task is about, when no set fits its words. */
+    /**
+     * The model, asked which note the task is about: when no set fits its words, or the set holds things of several
+     * kinds, or the rest of the request names one of it.
+     */
     PICK,
 
     /** Nothing was settled: the person chooses, or the task means several things, every one, or none. */
