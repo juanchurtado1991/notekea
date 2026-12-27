@@ -129,7 +129,9 @@ path, with its title when that says what its name does not.
 A request in another language than its note writes no word of the line it changes, and every line would be in doubt.
 Just before asking for want of any word, and never else, the model is asked two things (`LineDoubts`): which languages
 the note and the request are in, and, when they are two, the request and its words for the thing in the note's. It is
-not shown the note for the second, or it would copy a line. The same rule then judges by the words of both. "La cita"
+not shown the note for the second, or it would copy a line. The same rule then judges by the words of both, a word of the
+note's language only alike telling no line either. A line that writes the request's words only alike ("visit" for
+"visita") writes none, unless one may be a name. "La cita"
 is "the appointment", which no line writes, and is asked; so is what follows a reply that cannot be read. The words for
 the thing and the lines chosen are those the frame was built with: only the words are added to.
 
@@ -157,5 +159,5 @@ mean is not given (`TurnSetup.memoryOf`).
 
 One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
 short one when several fit and the memory names one of them; one
-when the rest of the request names a note, by its name or by words only its lines write; and one short one when a question back is
+when the rest of the request names a note by its name; and one short one when a question back is
 answered by typing.

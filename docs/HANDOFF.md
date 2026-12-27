@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-5` (one pull request), the fifth of the developer's goal of taking what is
+**2026-12-25, `refactor/chat-checks-6` (one pull request), the fifth of the developer's goal of taking what is
 fragile out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in
 words, one by one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced
 by a small question to the model whose answer the code checks, or kept with its reason. It was written over days,
