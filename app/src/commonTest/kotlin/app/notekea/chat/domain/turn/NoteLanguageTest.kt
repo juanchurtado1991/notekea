@@ -156,7 +156,7 @@ class NoteLanguageTest {
 
     // The review of 2026-12-27: the only line that writes a tomato was asked about, after a translation.
     @Test
-    fun `a line that writes the thing in another form is it when both have one basic form, in no other language`() = runTest {
+    fun `a line with the thing in another form is it when both have one basic form, in no other language`() = runTest {
         val shop = listOf("- Tomate 2 kg", "- Pan 1")
         val plants = listOf("- tomato, basil", "- tomatoes, mint")
         val calls = listOf("- Anruf Paula", "- Termin Uwe")
