@@ -8,6 +8,7 @@ import app.notekea.chat.domain.frame.AskedLine
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.candidate
 import app.notekea.chat.domain.frame.entriesOf
@@ -232,29 +233,57 @@ class UnsettledEndTest {
         )
     }
 
+    // The entries asked about when [request], of a [thing], has a note of [body] written again as each of [texts].
+    private fun askedAgain(body: String, request: String, thing: String, vararg texts: String): List<String> {
+        val lists = RelativePath("Haus/Umzug.md")
+        val note = candidate(lists.value).copy(entries = NoteEntries.of(body), body = body.lines())
+        val asked = AskedLine.of(thing, request, note, listOf(note), null)
+        val target = FrameTarget(lists, note.entries, asked = asked)
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(lists), thing, isOfLine = true)
+        val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), listOf(entry(lists.value)), frame)
+        val fields = mapOf(ActionField.NOTE to "Haus/Umzug", ActionField.TEXT to request)
+        state.turn.work.change(PlannedStep(ActionKind.REWRITE_NOTE, fields))
+
+        val written = texts.map { text ->
+            val content = listOf(NoteDraft(lists, text))
+            ActionStep(ActionKind.REWRITE_NOTE, listOf(lists), line = body, content = content)
+        }
+
+        return UnsettledEnd.of(state, written = written)?.options.orEmpty()
+    }
+
+    // The review of 2026-12-27: an entry counted as kept while any line held its words, its copy or another entry.
+    @Test
+    fun `a note written again asks about an entry it adds to, or of whose copies it leaves out one`() {
+        val shops = "# Aldi\n- Leite de amêndoa\n- Leite\n\n# Lidl\n- Leite\n- Pão"
+        val withoutLidl = "# Aldi\n- Leite de amêndoa\n- Leite\n\n# Lidl\n- Pão"
+        val withoutBoth = "# Aldi\n- Leite de amêndoa\n\n# Lidl\n- Pão"
+        val turned = "# Lidl\n- Pão\n- Leite\n\n# Aldi\n- Leite\n- Leite de amêndoa"
+        val milks = listOf("- Leite de amêndoa", "- Leite (Aldi)", "- Leite (Lidl)")
+        val visits = "# Consultas\n- 9:00 Dentista\n- 11:00 Dentista\n- 13:00 Dentista"
+
+        assertEquals(
+            listOf(milks, milks, emptyList(), emptyList(), visits.lines().drop(1)),
+            listOf(
+                askedAgain(shops, "tira o leite", "o leite", withoutLidl),
+                askedAgain(shops, "tira o leite", "o leite", withoutBoth),
+                askedAgain(shops, "tira o leite do Lidl", "o leite do Lidl", withoutLidl),
+                askedAgain(shops, "arruma a lista do leite", "a lista do leite", turned),
+                askedAgain(
+                    visits,
+                    "marca a consulta como confirmada",
+                    "a consulta",
+                    visits.replace("11:00 Dentista", "11:00 Dentista (confirmada)")
+                )
+            )
+        )
+    }
+
     // The conversations of 2026-12-27: a section was renamed by a rewrite, and which of three tasks was asked.
     @Test
     fun `a note written again asks about an entry it says otherwise, never of its headings, order or marks`() {
         val body = "# Ziele\n- [ ] Kisten packen\n- [ ] Strom ummelden"
         val lines = listOf("- [ ] Kisten packen", "- [ ] Strom ummelden")
-        val umzug = RelativePath("Haus/Umzug.md")
-        val note = candidate(umzug.value, lines, lines.associateWith { "Ziele" })
-
-        fun askedOf(request: String, thing: String, vararg texts: String): List<String> {
-            val asked = AskedLine.of(thing, request, note, listOf(note), null)
-            val target = FrameTarget(umzug, note.entries, asked = asked)
-            val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(umzug), thing, isOfLine = true)
-            val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), listOf(entry(umzug.value)), frame)
-            val fields = mapOf(ActionField.NOTE to "Haus/Umzug", ActionField.TEXT to request)
-            state.turn.work.change(PlannedStep(ActionKind.REWRITE_NOTE, fields))
-
-            val written = texts.map { text ->
-                val content = listOf(NoteDraft(umzug, text))
-                ActionStep(ActionKind.REWRITE_NOTE, listOf(umzug), line = body, content = content)
-            }
-
-            return UnsettledEnd.of(state, written = written)?.options.orEmpty()
-        }
 
         val renamed = "nenne den Abschnitt Ziele in Zwecke um"
         val table = "# Ziele\n| Aufgabe |\n|---|\n| Strom ummelden |\n| Kisten packen |"
@@ -263,11 +292,11 @@ class UnsettledEndTest {
         assertEquals(
             listOf(emptyList(), emptyList(), emptyList(), lines, emptyList()),
             listOf(
-                askedOf(renamed, "den Abschnitt Ziele"),
-                askedOf(renamed, "den Abschnitt Ziele", body.replace("Ziele", "Zwecke")),
-                askedOf("mach eine Tabelle daraus", "die Liste", table),
-                askedOf("sag die Aufgabe anders", "die Aufgabe", reworded),
-                askedOf("sag das mit den Kisten anders", "das mit den Kisten", reworded)
+                askedAgain(body, renamed, "den Abschnitt Ziele"),
+                askedAgain(body, renamed, "den Abschnitt Ziele", body.replace("Ziele", "Zwecke")),
+                askedAgain(body, "mach eine Tabelle daraus", "die Liste", table),
+                askedAgain(body, "sag die Aufgabe anders", "die Aufgabe", reworded),
+                askedAgain(body, "sag das mit den Kisten anders", "das mit den Kisten", reworded)
             )
         )
     }

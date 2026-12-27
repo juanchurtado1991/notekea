@@ -6,6 +6,8 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.understand.Asked
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -28,7 +30,9 @@ class TaskThereTest {
         )
     )
 
-    private fun contextOf(task: String) = ToolContext(VAULT, listOf(trip), TurnTask(task), null)
+    // The turn on [task], read as one that asks for [changes].
+    private fun contextOf(task: String, vararg changes: AskedChange = arrayOf(AskedChange.EDIT_TEXT)) =
+        ToolContext(VAULT, listOf(trip), TurnTask(task), null, reading = Asked("", changes.toSet()))
 
     private suspend fun added(context: ToolContext, text: String, due: String = ""): String =
         replyOf(ChangeTools.addTask, context, "note" to "Viagem", "text" to text, "due" to due)
@@ -56,10 +60,7 @@ class TaskThereTest {
     }
 
     @Test
-    fun `a task asked again, one done, one marked done now and one that only holds its words are added`() = runTest {
-        val again = contextOf("mais uma tarefa de reservar o voo")
-        added(again, "Reservar o voo")
-
+    fun `a task asked for, one done, one marked done now and one that only holds its words are added`() = runTest {
         val ticked = contextOf("reservar o voo está feito, e repete em fevereiro")
         val done = mapOf(ActionField.NOTE to "Viagem", ActionField.TEXT to "Reservar o voo")
         ticked.work.change(PlannedStep(ActionKind.COMPLETE_TASK, done))
@@ -67,7 +68,7 @@ class TaskThereTest {
         assertEquals(
             List(4) { true },
             listOf(
-                added(again, "Reservar o voo"),
+                added(contextOf("mais uma tarefa de reservar o voo", AskedChange.ADD_TASK), "Reservar o voo"),
                 added(contextOf("comprar o seguro outra vez"), "Comprar o seguro"),
                 added(ticked, "Reservar o voo", "2027-02-04"),
                 added(contextOf("reservar o voo de volta"), "Reservar o voo de volta")
