@@ -19,8 +19,9 @@ internal class FrameQuestions(
     private val modelJson: ModelJson
 ) {
     /**
-     * How many things [task] means, its own words for them, with the word for a note and without, and whether the thing
-     * is an item inside a note.
+     * How many things [task] means, its own words for them, and whether the thing is an item inside a note. Another
+     * field in this reply moves the ones there are: one more of its words made items of whole notes. What else is
+     * asked of the words has a question of its own ([calledOf]).
      */
     suspend fun countOf(task: String, memory: List<MemoryLine>): FrameCountReply? {
         val counts = FrameCount.entries.joinToString(",") { "\"${it.written}\"" }
@@ -30,9 +31,8 @@ internal class FrameQuestions(
             FramePrompts.COUNT,
             "${remembered(memory)}Request: $task",
             "{\"type\":\"object\",\"properties\":{\"$COUNT\":{\"enum\":[$counts]}," +
-                "\"$WORDS\":{\"type\":\"string\"},\"$WHICH\":{\"type\":\"string\"},\"$THING\":{\"enum\":[$things]}," +
-                "\"$CALLED\":{\"type\":\"string\"}}," +
-                "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\",\"$CALLED\"]}"
+                "\"$WORDS\":{\"type\":\"string\"},\"$WHICH\":{\"type\":\"string\"},\"$THING\":{\"enum\":[$things]}}," +
+                "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\"]}"
         ) ?: return null
 
         val count = FrameCount.entries.firstOrNull {
@@ -44,10 +44,25 @@ internal class FrameQuestions(
             fields[WORDS].orEmpty(),
             fields[WHICH].orEmpty(),
             fields[THING] == FramePrompts.ITEM,
-            fields[THING] == FramePrompts.NEW,
-            fields[CALLED]
+            fields[THING] == FramePrompts.NEW
         )
     }
+
+    /**
+     * The [words] of [task] for its thing without those that only say it is a note, blank when it only points at one;
+     * null when the reply is not read. One short call more, for the requests whose words are no name of a note as they
+     * are ([NoteNames.isNamed]): about a second on the Mac it was measured on.
+     */
+    suspend fun calledOf(task: String, words: String): String? = asked(
+        FramePrompts.CALLED,
+        calledText(task, words),
+        "{\"type\":\"object\",\"properties\":{\"$CALLED\":{\"type\":\"string\"}},\"required\":[\"$CALLED\"]}",
+        examples = FramePrompts.CALLED_EXAMPLES.map { (request, its, name) ->
+            calledText(request, its) to "{\"$CALLED\":\"$name\"}"
+        }
+    )?.get(CALLED)
+
+    private fun calledText(task: String, words: String): String = "Request: $task\nWords: $words"
 
     /** The shown note [task] is about; null when none is. */
     suspend fun pickOf(
@@ -215,15 +230,17 @@ internal class FrameQuestions(
         system: String,
         user: String,
         schema: String,
-        tokens: Int = TOKENS
+        tokens: Int = TOKENS,
+        examples: List<Pair<String, String>> = emptyList()
     ): Map<String, String>? {
+        val shown = examples.flatMap { (given, reply) ->
+            listOf(ChatMessage(ChatRole.USER, given), ChatMessage(ChatRole.ASSISTANT, reply))
+        }
+
         return ModelQuestion.fieldsOf(
             llmEngine,
             modelJson,
-            listOf(
-                ChatMessage(ChatRole.SYSTEM, system),
-                ChatMessage(ChatRole.USER, user)
-            ),
+            listOf(ChatMessage(ChatRole.SYSTEM, system)) + shown + ChatMessage(ChatRole.USER, user),
             tokens,
             schema
         )

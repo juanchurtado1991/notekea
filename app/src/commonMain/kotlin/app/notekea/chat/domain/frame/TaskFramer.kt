@@ -39,14 +39,23 @@ class TaskFramer(
     ): TaskFrame? {
         if (candidates.isEmpty()) return null
 
-        val reply = asking.countOf(task.text, memory) ?: return null
-        val asked = reply.copy(isChange = isChange)
+        val counted = asking.countOf(task.text, memory) ?: return null
 
         // What the person clicked when asked which, whatever else the task's words name now.
         val chosen = task.newest.choices
             .firstOrNull()
             ?.chosen
             ?.let { choice -> candidates.firstOrNull { it.path == choice.note } }
+
+        // Which of its words only say it is a note, asked once and before they are looked for in any name. Of
+        // something new always, as they tell "the meeting notes", which are there, from a task to add.
+        val isAsName =
+            chosen != null ||
+                counted.count != FrameCount.ONE ||
+                (!counted.isNew && NoteNames(candidates, memory).isNamed(counted.words))
+
+        val reply = if (isAsName) counted else counted.copy(named = asking.calledOf(task.text, counted.words))
+        val asked = reply.copy(isChange = isChange)
 
         val (targets, reason) = when {
             chosen != null -> {

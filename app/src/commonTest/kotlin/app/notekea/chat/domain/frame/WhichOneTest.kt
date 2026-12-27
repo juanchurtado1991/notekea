@@ -49,7 +49,11 @@ class WhichOneTest {
         engine.reply = { messages ->
             when (messages.first().text) {
                 FramePrompts.COUNT -> {
-                    """{"count":"one","words":"$words","which":"","thing":"$thing","named":"$named"}"""
+                    """{"count":"one","words":"$words","which":"","thing":"$thing"}"""
+                }
+
+                FramePrompts.CALLED -> {
+                    """{"named":"$named"}"""
                 }
 
                 FramePrompts.PICK -> {
