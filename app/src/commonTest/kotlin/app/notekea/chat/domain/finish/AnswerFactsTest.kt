@@ -71,7 +71,7 @@ class AnswerFactsTest {
                 engine.reply = { messages ->
                     when {
                         messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
-                        messages.first().text.startsWith("You list the names") -> """{"names":["Stein"]}"""
+                        messages.first().text.startsWith("You list the names") -> """{"names":["Stein"],"aside":[]}"""
                         messages.last().text.startsWith(AGAIN) -> whole
                         else -> first
                     }
@@ -91,6 +91,42 @@ class AnswerFactsTest {
             assertEquals(listOf(whole to 1, whole to 0), answers)
         }
 
+    // The conversations of 2026-12-27: the books still to read were written again with the one ticked among them.
+    @Test
+    fun `a name the conclusion sets aside is not asked back into the answer, nor any when none is read`() = runTest {
+        val drafts = listOf(
+            Triple("who still has to sign?", "Nora still has to, while Bernardo already has.", "Nora still has to."),
+            Triple("¿quién falta por pagar?", "Falta Nora, pues Bernardo ya pagó.", "Falta Nora."),
+            Triple("wer kommt noch?", "Es kommt noch Nora, denn Bernardo war schon da.", "Es kommt noch Nora.")
+        )
+
+        val replies = listOf(
+            """{"names":["Nora"],"aside":["Bernardo"]}""",
+            """{"names":["Nora","Bernardo"],"aside":[]}""",
+            "no list"
+        )
+
+        val again = drafts.map { (asked, drafted, first) ->
+            replies.map { names ->
+                val engine = FakeLlmEngine()
+
+                engine.reply = { messages ->
+                    when {
+                        messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
+                        messages.first().text.startsWith("You list the names") -> names
+                        else -> first
+                    }
+                }
+
+                val found = foundOf("read List:\n$drafted")
+                AgentFinalAnswer(engine).written(TurnTask(asked), found, drafted, emptyList(), {})
+                engine.generated.count { it.last().text.startsWith(AGAIN) }
+            }
+        }
+
+        assertEquals(List(3) { listOf(0, 1, 0) }, again)
+    }
+
     @Test
     fun `the names of a conclusion are read once, though the answer written again loses one too`() = runTest {
         val engine = FakeLlmEngine()
@@ -98,7 +134,7 @@ class AnswerFactsTest {
         engine.reply = { messages ->
             when {
                 messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
-                messages.first().text.startsWith("You list the names") -> """{"names":["Stein"]}"""
+                messages.first().text.startsWith("You list the names") -> """{"names":["Stein"],"aside":[]}"""
                 else -> "Laut Notiz liefert der Anbieter den Quarz in sechs Wochen."
             }
         }

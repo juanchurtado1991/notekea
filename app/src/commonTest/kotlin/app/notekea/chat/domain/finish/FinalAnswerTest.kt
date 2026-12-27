@@ -137,7 +137,8 @@ class FinalAnswerTest {
         engine.reply = { messages ->
             when {
                 messages.first().text.startsWith("You list the names") -> {
-                    if (invented in messages.last().text) """{"names":["Bernardo"]}""" else """{"names":["Ana"]}"""
+                    val named = if (invented in messages.last().text) "Bernardo" else "Ana"
+                    """{"names":["$named"],"aside":[]}"""
                 }
 
                 messages.first().text.startsWith("Say how much") -> {
@@ -194,7 +195,7 @@ class FinalAnswerTest {
             engine.reply = { messages ->
                 when {
                     messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
-                    messages.first().text.startsWith("You list the names") -> """{"names":["Kickoff"]}"""
+                    messages.first().text.startsWith("You list the names") -> """{"names":["Kickoff"],"aside":[]}"""
                     else -> some
                 }
             }
