@@ -72,24 +72,40 @@ class TalkedAboutTest {
     fun `a set found by the word for a note is no name, in any language, unless the request names one`() = runTest {
         val related = candidate("Ideas/Related notes.md")
         val garden = candidate("Ideeën/Tuin notitie.md")
+        val quick = listOf(candidate("Ideas/Nota rápida.md"), candidate("Ideas/Nota larga.md"))
 
         val framed = listOf(
-            Triple(related, "that note", ""),
-            Triple(garden, "deze notitie", ""),
-            Triple(related, "the related note", "the related")
-        ).map { (other, words, named) ->
+            Triple(listOf(related), "that note", ""),
+            Triple(listOf(garden), "de notitie", ""),
+            Triple(quick, "esa nota", ""),
+            Triple(listOf(related), "the related note", "the related")
+        ).map { (others, words, named) ->
             frameOf(
                 "N1",
-                candidates = listOf(other, deepWork),
+                candidates = others + deepWork,
                 words = words,
                 named = named
             )
         }
 
         assertEquals(
-            listOf(listOf(deepWork.path), listOf(deepWork.path), listOf(related.path)),
+            List(3) { listOf(deepWork.path) } + listOf(listOf(related.path)),
             framed
         )
+    }
+
+    @Test
+    fun `beside the note open, only those named by more than the word for a note are asked about`() = runTest {
+        val asked = listOf(
+            Triple("my shopping things note", "my shopping things", listOf("Lists/Shopping.md", "Ideas/Old notes.md")),
+            Triple("die Notiz Einkauf Sachen", "Einkauf Sachen", listOf("Haus/Einkauf.md", "Ideen/Notiz Garten.md"))
+        ).map { (words, named, paths) ->
+            picks.clear()
+            frameOf("N1", candidates = paths.map { candidate(it) } + deepWork, words = words, named = named)
+            paths.map { it.substringAfter('/').removeSuffix(".md") in picks.first() }
+        }
+
+        assertEquals(List(2) { listOf(true, false) }, asked)
     }
 
     @Test

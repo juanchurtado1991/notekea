@@ -1,28 +1,24 @@
 package app.notekea.chat.domain.frame
 
-import app.notekea.chat.domain.writing.LinePlace
-
 /**
- * The [entries] of a note a request could be about, and which of them its [words] mean.
+ * The [entries] of a note a request could be about, and which of them its words mean.
  *
  * The words used here and around: the **thing** is what the request is about, "the dentist" in "move the dentist to
- * 11:00", and the **rest** is its other words. The note it is about is **meant**. A line is **told** from another when
- * the request's words show it is not that one. The lines left **open** are those the person must choose between.
- * A line writes a word as it is or only **alike**, in another form: "tomatoes" for "the tomato", but "Luisa" for "Luis"
- * too. One that every line writes, as those under one heading do, tells none of them, however it is written.
+ * 11:00". The note it is about is **meant**. A line is **told** from another when the request's words show it is not
+ * that one. The lines left **open** are those the person must choose between.
  *
- * 1. A line fits when it writes words of the thing, and no other writes the same ones and more ([fitting]). One that
- *    fits alone and writes every word of the thing, and none of them nor a name only alike ([isWhole]), is settled
- *    before the turn ([MeantEntries]): changed, it is not compared with the others, and the next steps are for any
- *    other line (`UnsettledEnd`).
- * 2. A changed line is not told from another, its rival ([rivalsOf]), for one of three reasons. The other writes all
- *    the request words it writes ([saysAsMuch]). The other writes one of the thing that no changed line does, or that
- *    they write only alike ([saysWhatIsMissing]). Or the changed line writes a name only alike, so it may be of someone
- *    else, and every line is its rival ([mayBeOfAnother]). The second does not hold when the changed line points
- *    further: it writes every day, name and code of the thing the other does, and one more.
- * 3. With a rival, the person is asked. A line they have [chosen] has none. While one is chosen, the second reason
- *    holds for no line: the thing is the chosen one, so what is missing is no sign of another. This is for a line
- *    chosen for an earlier message or in an answer: after a click on one for the newest, nothing is asked.
+ * A line writes a word as it is, or does not write it. One **alike**, "tomato" for "tomatoes" but "Luisa" for "Luis"
+ * too, is not written until the model says both are one word (`LineDoubts`).
+ *
+ * 1. Before the turn, the line that fits alone ([fitting]) and writes every word of the thing ([isWhole]) is settled.
+ * 2. Any other line the turn changes is asked about (`TaskFrame.doubting`) when it has rivals, the lines it is not told
+ *    from ([rivalsOf]). For one of three reasons:
+ *    - it has a word only alike one of the thing, so it may be of another ([mayBeOfAnother]): every line is its rival;
+ *    - the other writes all the words of the request it writes ([saysAsMuch]): every line, when it writes none;
+ *    - the other writes a word of the thing no changed line does ([saysWhatIsMissing]).
+ * 3. A line the person has [chosen] has no rival. While one is chosen the last reason holds for no line: the thing is
+ *    the chosen one, so a word missing is no sign of another. This is for a line chosen for an earlier message or in an
+ *    answer: after a click on one for the newest, nothing is asked.
  *
  * The words come from what the request [said]. [everyLine] of the note is kept too, a paragraph as much as an entry.
  */
@@ -33,91 +29,73 @@ class CandidateLines internal constructor(
     internal val chosen: Set<FrameEntry> = emptySet(),
     internal val said: SaidWords? = null
 ) {
-    /** The lines that write words of the thing, unless another writes the same ones and more; all when none does. */
+    /**
+     * The lines that write words of the thing, or some alike, unless another has the same ones and more; of those, the
+     * ones that write each as it is, when any does. All when none has one.
+     */
     fun fitting(): List<FrameEntry> {
-        val ofThing = entries.associateWith { words.writtenBy(it).ofThing }.filterValues { it.isNotEmpty() }
-        val sets = ofThing.values.distinct()
+        val mentioned = entries.associateWith { wordsIn(it).mentioned }.filterValues { it.isNotEmpty() }
+        val sets = mentioned.values.distinct()
         val widest = sets.filterNot { one -> sets.any { it.size > one.size && it.containsAll(one) } }
-        return entries.filter { ofThing[it] in widest }.ifEmpty { entries }
+
+        val fits = entries.filter { mentioned[it] in widest }
+        return fits.filterNot(::mayBeOfAnother).ifEmpty { fits }.ifEmpty { entries }
     }
 
-    /** Whether [line] writes every word of the thing, and each as it is ([isAsSaid]). */
-    fun isWhole(line: FrameEntry): Boolean = words.isWholeThingIn(words.writtenBy(line)) && isAsSaid(line)
-
-    /** Whether [line] writes no word of the thing, nor a name, only alike, but for those that every line does. */
-    fun isAsSaid(line: FrameEntry): Boolean {
-        val own = words.writtenBy(line)
-        return shared.containsAll(own.alike intersect own.ofThing) && !mayBeOfAnother(own)
-    }
+    /** Whether [line] writes every word of the thing. */
+    fun isWhole(line: FrameEntry): Boolean = words.isWholeThingIn(wordsIn(line))
 
     /** The lines [line] is not told from, when it is changed and those [beside] it too. */
     fun rivalsOf(line: FrameEntry, beside: List<FrameEntry> = emptyList()): List<FrameEntry> {
         if (line in chosen) return emptyList()
+        val others = entries.filter { it != line }
+        if (mayBeOfAnother(line)) return others
 
-        val own = words.writtenBy(line)
-        val changed = (beside + line).map(words::writtenBy)
+        val own = wordsIn(line)
+        val changed = (beside + line).flatMap { wordsIn(it).ofThing }
 
-        return entries.filter { it != line }.filter { other ->
-            val its = words.writtenBy(other)
-            saysAsMuch(its, own) || mayBeOfAnother(own) || (chosen.isEmpty() && saysWhatIsMissing(its, own, changed))
+        return others.filter { other ->
+            val its = wordsIn(other)
+            saysAsMuch(its, own) || (chosen.isEmpty() && saysWhatIsMissing(its, own, changed))
         }
     }
+
+    /** Whether [line] has a word only alike one of the thing: "Luis's visit" may not be Luisa's. */
+    fun mayBeOfAnother(line: FrameEntry): Boolean = wordsIn(line).alike.isNotEmpty()
 
     // "Lena's payment is done", Lena's of May changed: her payment of June writes "Lena" too, and Marta's does not.
     private fun saysAsMuch(other: LineWords, line: LineWords): Boolean = other.all.containsAll(line.all)
 
-    // "The garage invoice", the plumber's invoice changed: the garage door writes "garage", and that no changed line
-    // does. But of "my visit of the 28th about the lease", the visit of the 28th is it, whatever writes the lease.
-    private fun saysWhatIsMissing(other: LineWords, line: LineWords, changed: List<LineWords>): Boolean {
-        val asSaid = changed.flatMap { it.ofThing - it.alike }
-        val isMore = isMissing(other, changed) || !asSaid.containsAll(other.ofThing - other.alike)
-        return isMore && !line.pointsPast(other)
+    // "The garage invoice", the plumber's changed: the garage door writes "garage", and that no changed line does.
+    private fun saysWhatIsMissing(other: LineWords, line: LineWords, changed: List<String>): Boolean {
+        // Of "my visit of the 28th about the lease", the visit of the 28th is it, whatever writes the lease.
+        if (line.pointsPast(other)) return false
+        return !changed.containsAll(other.ofThing)
     }
 
-    // "Luis's visit", Luisa's changed: whose the visit is, only the person knows.
-    private fun mayBeOfAnother(line: LineWords): Boolean = (line.alike - shared).any(words::isCapital)
-
-    private fun isMissing(other: LineWords, lines: List<LineWords>): Boolean =
-        !lines.flatMap { it.ofThing }.containsAll(other.ofThing)
-
-    /** The lines that write a word of the thing that [line] does not. */
-    fun sayingMoreThan(line: FrameEntry): List<FrameEntry> =
-        entries.filter { isMissing(words.writtenBy(it), listOf(words.writtenBy(line))) }
-
-    /** Whether [line] writes no word of the request as it is, but for those that every line does. */
-    fun isUnsaid(line: FrameEntry): Boolean = words.writtenBy(line).let { shared.containsAll(it.all - it.alike) }
-
     // The words of the request that every line writes, of two or more, which tell none: a title is over them all.
-    private val shared: Set<String> by lazy {
-        val ofEach = entries.map { words.writtenBy(it).all }
+    private val writtenByAll: Set<String> by lazy {
+        val ofEach = entries.map { wordsIn(it).all }
         if (ofEach.size > 1) ofEach.reduce { one, other -> one intersect other } else emptySet()
     }
 
-    /** Whether a line writes a word of the thing: with none, nothing shows that the thing is one of them. */
-    fun hasWordOfThing(): Boolean = entries.any { words.writtenBy(it).ofThing.isNotEmpty() }
+    /** Whether [line] writes no word of the request, but for those that every line does. */
+    fun isUnsaid(line: FrameEntry): Boolean = writtenByAll.containsAll(wordsIn(line).all)
+
+    /** Whether a line may write a word of the thing: with none, nothing shows that the thing is one of them. */
+    fun hasWordOfThing(): Boolean = entries.any { wordsIn(it).mentioned.isNotEmpty() }
 
     /** The one line that writes a name the request does, when it is told from the others; null when none is. */
     fun named(): FrameEntry? = entries.singleOrNull(words::isNamedIn)?.takeIf { rivalsOf(it).isEmpty() }
 
-    /**
-     * The line that a change of [old], which is none of them, to [new] writes there again: of those that write a word
-     * of the thing it adds, the one that writes most of what it adds, or the one chosen; null when none does.
-     */
-    fun copiedIn(old: String, new: String): FrameEntry? {
-        if (LinePlace.copied(entries, old) { it }.isNotEmpty()) return null
-        val had = FrameWords.everyOf(old)
-        val added = (RequestWords.longOf(new) + FrameWords.namesSaidIn(new)).filterNot { FrameWords.holds(had, it) }
+    /** The words of the thing with those of the lines alike them ([LineWords.alike]). */
+    internal fun alikeWords(): Set<Pair<String, String>> = entries.flatMap { wordsIn(it).alike }.toSet()
 
-        val copied = entries.associateWith { line ->
-            val own = FrameWords.everyOf(line.line)
-            added.filter { FrameWords.holds(own, it) }
-        }
+    /** What [line] writes of the request. */
+    internal fun wordsIn(line: FrameEntry): LineWords = words.writtenBy(line)
 
-        return copied
-            .filterValues { it.any(words::isOfThing) }
-            .maxWithOrNull(compareBy({ it.value.size }, { it.key in chosen }))
-            ?.key
-    }
+    /** Whether [word] is one of the thing's, or alike. */
+    internal fun isOfThing(word: String): Boolean = words.isOfThing(word)
 
     /** The same request, of those lines alone that are [kept]. */
     fun only(kept: (FrameEntry) -> Boolean): CandidateLines =
@@ -126,8 +104,7 @@ class CandidateLines internal constructor(
     internal companion object {
         /** The lines of [note] by the words of a request: see [RequestWords.of]. */
         fun of(
-            thing: String,
-            rest: String,
+            said: SaidWords,
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
             today: String?,
@@ -135,9 +112,9 @@ class CandidateLines internal constructor(
         ): CandidateLines = CandidateLines(
             note.entries,
             NoteEntries.placedIn(note.body),
-            RequestWords.of(thing, rest, note, shown, today),
+            RequestWords.of(said, note, shown, today),
             chosen,
-            SaidWords(thing, rest)
+            said
         )
     }
 }

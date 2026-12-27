@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.chat.domain.guards.ChangedLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,8 +13,9 @@ class CandidateLinesTest {
         thing: String,
         note: FrameCandidates.Candidate,
         rest: String = "",
-        others: List<FrameCandidates.Candidate> = emptyList()
-    ) = CandidateLines.of(thing, rest, note, others + note, TODAY)
+        others: List<FrameCandidates.Candidate> = emptyList(),
+        same: Set<Pair<String, String>> = emptySet()
+    ) = CandidateLines.of(SaidWords(thing, rest, same), note, others + note, TODAY)
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -356,7 +358,7 @@ class CandidateLinesTest {
 
     // The same review: the heading of every appointment was a name written alike in each.
     @Test
-    fun `a word alike that every line is under tells none apart, in any language`() {
+    fun `a word that is the heading's in another form tells none of its lines apart, in any language`() {
         val visits = candidate(
             "Praxis/Woche.md",
             listOf("- Zahnarzt 10:00", "- Augenarzt 12:00"),
@@ -369,58 +371,98 @@ class CandidateLinesTest {
             mapOf("- Luz 45" to "## Facturas", "- Agua 30" to "## Facturas")
         )
 
+        val visit = "den Zahnarzt Termin"
+        val bill = "la Factura de la Luz"
+
         val asked = listOf(
-            askedOf("den Zahnarzt Termin", visits, "Verschiebe den Zahnarzt Termin auf 11:00") to visits,
-            askedOf("la Factura de la Luz", bills, "Pon la Factura de la Luz en 60") to bills
+            askedOf(visit, visits, "Verschiebe $visit auf 11:00", same = setOf("termin" to "termine")) to visits,
+            askedOf(bill, bills, "Pon $bill en 60", same = setOf("factura" to "facturas")) to bills
         ).map { (asked, note) -> note.entries.first().let { asked.rivalsOf(it) to asked.isWhole(it) } }
 
         assertEquals(List(2) { emptyList<FrameEntry>() to true }, asked)
     }
 
-    // The same review: "luis", with no capital, was settled on Luisa, and never asked about.
+    // "luis", with no capital, was settled on Luisa, and never asked about: in its line alone, or beside another word.
     @Test
-    fun `a line that writes a word of the thing only alike is not settled, capital or not, in any language`() {
-        val payments = candidate("Casa/Pagos.md", listOf("- [ ] Pago Luisa 40", "- [ ] Agua 30"))
-        val calls = candidate("Büro/Heute.md", listOf("- [ ] anruf paula", "- [ ] einkauf"))
+    fun `a line that has a word of the thing only alike is told from none, capital or not, in any language`() {
+        val moves = candidate("Clinic/Log.md", listOf("- Luisa 10:00", "- Marta 12:00"))
+        val payments = candidate("Casa/Caja.md", listOf("- Pago Luisa 40", "- Agua 30"))
+        val calls = candidate("Büro/Heute.md", listOf("- anruf paula", "- einkauf"))
 
         val asked = listOf(
+            askedOf("luis", moves, "move luis to 11:00") to moves,
             askedOf("el pago de luis", payments, "marca el pago de luis") to payments,
             askedOf("den anruf paulas", calls, "hak den anruf paulas ab") to calls,
             askedOf("el pago de luisa", payments, "marca el pago de luisa") to payments
-        ).map { (asked, note) -> note.entries.first().let { asked.isWhole(it) to asked.isAsSaid(it) } }
+        ).map { (asked, note) -> note.entries.first().let { asked.isWhole(it) to asked.rivalsOf(it) } }
 
-        assertEquals(listOf(false to false, false to false, true to true), asked)
+        assertEquals(
+            listOf(moves, payments, calls).map { false to it.entries.drop(1) } + (true to emptyList()),
+            asked
+        )
     }
 
     // The same review: "- Pan 1" was asked about beside the only line that writes a tomato.
     @Test
-    fun `a line told by a word alike has for rivals those that write it too, in any language`() {
+    fun `a word said to be the line's in another form is written by it as by any that has it, in any language`() {
         val shop = candidate("Casa/Compra.md", listOf("- Tomate 2 kg", "- Pan 1"))
         val both = candidate("Casa/Compra.md", listOf("- Tomate 2 kg", "- Pan 1", "- Salsa de tomates 1"))
-        val list = candidate("Home/Food.md", listOf("- Onion 2 kg", "- Bread 1"))
+        val food = candidate("Home/Food.md", listOf("- tomato, basil", "- tomatoes, mint"))
         val said = "cambia los tomates a 3 kg"
+        val same = setOf("tomates" to "tomate", "tomatoes" to "tomato")
 
         assertEquals(
             listOf(emptyList(), both.entries.drop(2), emptyList()),
             listOf(
-                askedOf("los tomates", shop, said).rivalsOf(shop.entries.first()),
-                askedOf("los tomates", both, said).rivalsOf(both.entries.first()),
-                askedOf("the onions", list, "make the onions 3 kg").rivalsOf(list.entries.first())
+                askedOf("los tomates", shop, said, same = same).rivalsOf(shop.entries.first()),
+                askedOf("los tomates", both, said, same = same).rivalsOf(both.entries.first()),
+                askedOf("tomatoes with basil plants", food, same = same).rivalsOf(food.entries.first())
             )
         )
     }
 
-    // The review of 2026-12-26: the order written as it was said was changed, with Marta's other orders unasked.
+    // A cold reading of 2026-12-27: "move Luis" asked, though one line writes the name as it is.
     @Test
-    fun `a line that writes a word as it is said is not told from one that inflects it, equal in the rest`() {
-        val orders = candidate("Shop/Log.md", listOf("- Order 1042: Marta", "- Orders for Marta, June", "- Order Leo"))
-        val bills = candidate("Büro/Offen.md", listOf("- Rechnung Strom", "- Rechnungen 2026", "- Miete"))
+    fun `a line that writes a word as it is said is it beside one that has it only alike, in any language`() {
+        val people = candidate("Clinic/Log.md", listOf("- Luis", "- Luisa"))
+        val bills = candidate("Büro/Offen.md", listOf("- Rechnung Strom", "- Rechnungen 2026"))
+        val visits = candidate("Studio/Agenda.md", listOf("- Visita Ana", "- Visitas Ana, junio"))
+
+        val asked = listOf("Luis" to people, "die Rechnung" to bills, "la visita de Ana" to visits)
+            .map { (said, note) -> askedOf(said, note, "mira $said") to note.entries }
 
         assertEquals(
-            listOf(orders, bills).map { it.entries.take(2) to it.entries.slice(1..1) },
-            listOf("Marta's order" to orders, "die Rechnung" to bills).map { (said, note) ->
-                askedOf(said, note).let { it.fitting() to it.rivalsOf(note.entries.first()) }
-            }
+            asked.map { (_, lines) -> listOf(lines.take(1), emptyList(), lines.take(1)) },
+            asked.map { (asked, lines) -> listOf(asked.fitting(), asked.rivalsOf(lines[0]), asked.rivalsOf(lines[1])) }
+        )
+    }
+
+    // The same reading: the new value was a name alike the line's, and every line was asked about.
+    @Test
+    fun `a new value alike a word of the line leaves it told, and names no line, in any language`() {
+        val rounds = candidate("Work/Rounds.md", listOf("- milk run: Luisa", "- bread run: Marta"))
+        val tours = candidate("Travail/Semaine.md", listOf("- tournée du lait : Paula", "- tournée du pain : Marc"))
+
+        val asked = listOf(
+            askedOf("the milk run", rounds, "Give the milk run to Luis") to rounds,
+            askedOf("la tournée du lait", tours, "Donne la tournée du lait à Paul") to tours
+        )
+
+        assertEquals(
+            List(2) { emptyList<FrameEntry>() to null },
+            asked.map { (asked, note) -> asked.rivalsOf(note.entries.first()) to asked.named() }
+        )
+    }
+
+    // The same reading: "to 3" was the 3 of 3:30, and that call was changed with the other unasked.
+    @Test
+    fun `an hour in the thing finds its line, and one a line is moved to is no part of another's`() {
+        val calls = candidate("Work/Calls.md", listOf("- 3:30 call Ana", "- 5:00 call Leo"))
+        val moved = askedOf("the call", calls, "move the call to 3")
+
+        assertEquals(
+            listOf(calls.entries.drop(1), calls.entries.drop(1)),
+            listOf(moved.rivalsOf(calls.entries.first()), fits("the call at 5", calls))
         )
     }
 
@@ -485,9 +527,9 @@ class CandidateLinesTest {
         val woche = candidate("Praxis/Plan.md", listOf("- 9:00 Besuch bei Greta", "- 11:00 Besuch bei Uwe"))
 
         val copied = woche.entries.map { chosen ->
-            CandidateLines
-                .of("den Besuch", "verschieb den Besuch", woche, listOf(woche), TODAY, setOf(chosen))
-                .copiedIn("## Woche", "## Woche - 16:30 Besuch")
+            val said = SaidWords("den Besuch", "verschieb den Besuch")
+            val lines = CandidateLines.of(said, woche, listOf(woche), TODAY, setOf(chosen))
+            ChangedLines.copiedIn(lines, "## Woche", "## Woche - 16:30 Besuch")
         }
 
         assertEquals(woche.entries, copied)

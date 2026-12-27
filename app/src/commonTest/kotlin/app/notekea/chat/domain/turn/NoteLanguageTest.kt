@@ -32,6 +32,9 @@ class NoteLanguageTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
+    // The pairs of words the model says are one word, by their number.
+    private var same = emptyList<Int>()
+
     // The options asked with when the turn on [request], its thing said by [words], changes [line] of [lines] and ends
     // on [end]; none when the card is shown. The model names the languages as [languages], the note's first, and says
     // it as [said].
@@ -68,6 +71,7 @@ class NoteLanguageTest {
                 prompt.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: end
                 prompt == FramePrompts.LANGUAGES -> """{"note":"${languages.first}","request":"${languages.second}"}"""
                 prompt == FramePrompts.SAID -> said
+                prompt == FramePrompts.SAME -> """{"same":[${same.joinToString { "\"$it\"" }}]}"""
                 prompt == FramePrompts.COUNT -> """{"count":"one","words":"$words","thing":"item"}"""
                 prompt == FramePrompts.PICK -> """{"pick":"N1"}"""
                 else -> RouteReply.of("organize")
@@ -141,34 +145,66 @@ class NoteLanguageTest {
 
     // The review of 2026-12-27: the only line that writes a tomato was asked about, after a translation.
     @Test
-    fun `no question and no language when one line alone writes the thing alike`() = runTest {
+    fun `a line that writes the thing in another form is it once the model says so, in no other language`() = runTest {
         val shop = listOf("- Tomate 2 kg", "- Pan 1")
-        val food = listOf("- Onion 2 kg", "- Bread 1")
+        val plants = listOf("- tomato, basil", "- tomatoes, mint")
+        val calls = listOf("- Anruf Paula", "- Termin Uwe")
+        same = listOf(1)
 
         val asked = listOf(
             askedOf("cambia los tomates a 3 kg", "los tomates", shop, shop[0], "Spanish" to "Spanish", ""),
-            askedOf("make the onions 3 kg", "the onions", food, food[0], "English" to "English", "")
+            askedOf(
+                "water the tomatoes with basil plants",
+                "tomatoes with basil plants",
+                plants,
+                plants[0],
+                "English" to "English",
+                ""
+            ),
+            askedOf("streich Paulas Anruf", "Paulas Anruf", calls, calls[0], "German" to "German", "")
         )
 
-        assertEquals(listOf(List(2) { emptyList<String>() }, 0), listOf(asked, toldBy(FramePrompts.LANGUAGES).size))
+        assertEquals(
+            listOf(List(3) { emptyList<String>() }, 3, 0),
+            listOf(asked, toldBy(FramePrompts.SAME).size, toldBy(FramePrompts.LANGUAGES).size)
+        )
     }
 
-    // A word said in the note's language is told as the person's own are: one that inflects it is a rival.
+    // The most serious of a cold reading of 2026-12-27: Luisa's line was changed for "luis", and nobody was asked.
     @Test
-    fun `a line is not told by a word of its note's language from one that inflects it, in any language`() = runTest {
-        val orders = listOf("- Order 12: Marta", "- Orders for June", "- Lunch with Leo")
-        val bills = listOf("- Rechnung Strom", "- Rechnungen 2026", "- Miete")
-        val order = """{"request":"cancel the order","words":"the order"}"""
-        val bill = """{"request":"streich die Rechnung","words":"die Rechnung"}"""
+    fun `a line with another name alike the one said is asked about, in any language`() = runTest {
+        val visits = listOf("- Luisa 10:00", "- Marta 12:00")
+        val calls = listOf("- anruf paula", "- einkauf")
 
         assertEquals(
-            listOf(orders.take(2), bills.take(2)),
+            listOf(visits, calls),
             listOf(
-                askedOf("anula el pedido", "el pedido", orders, orders[0], "English" to "Spanish", order),
-                askedOf("cancel the bill", "the bill", bills, bills[0], "German" to "English", bill)
+                askedOf("move luis to 11:00", "luis", visits, visits[0], "English" to "English", ""),
+                askedOf("streich den anruf von paul", "den anruf von paul", calls, calls[0], "German" to "German", "")
             )
         )
     }
+
+    // A word said in the note's language is told as the person's own are.
+    @Test
+    fun `a line that writes a word of its note's language as it is said is it, and one that inflects it is asked`() =
+        runTest {
+            val orders = listOf("- Order 12: Marta", "- Orders for June", "- Lunch with Leo")
+            val bills = listOf("- Rechnung Strom", "- Rechnungen 2026", "- Miete")
+            val order = """{"request":"cancel the order","words":"the order"}"""
+            val bill = """{"request":"streich die Rechnung","words":"die Rechnung"}"""
+            same = listOf(1)
+
+            suspend fun asked(line: Int) = listOf(
+                askedOf("anula el pedido", "el pedido", orders, orders[line], "English" to "Spanish", order),
+                askedOf("cancel the bill", "the bill", bills, bills[line], "German" to "English", bill)
+            )
+
+            assertEquals(
+                listOf(List(2) { emptyList() }, listOf(orders.take(2), bills.take(2))),
+                listOf(asked(0), asked(1))
+            )
+        }
 
     // "Visita" is alike "visit" by chance: it tells no line, and the note's language does.
     @Test
