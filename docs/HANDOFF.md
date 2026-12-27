@@ -243,6 +243,12 @@ What to know to go on:
   and neither the notes shown nor the request write it without. One that is a common word there too ("Sol" and "sol")
   is missed, and an article is taken for a name when a line opens with it and none of them writes it without its
   capital: for "The tax is 40", with no "the" in the notes, the line "- The rent 900" is settled on, as "tax" is short.
+- The word for a note (`FrameWords.NOTE_WORDS`) is read for two things in `TaskFramer.groupMeant`: to tell that "that
+  note" names none, and to read "the lisbon trip note" without it when no name writes every word, as "Related notes"
+  writes that one. It is English and Spanish only: in another language the model picks, as before. The step that takes
+  the list out has to replace it in both, and in `FrameGroups`, which leaves the word out in `of` and `writingAnyOf`.
+  By the names alone "note" cannot be told from "budget": "the lisbon trip budget", with Trip to Lisbon and Budget
+  2027, is not to be settled on the trip.
 - How common a word of the rest is cannot be left out: without it "über" told a line, and with no word of the rest at
   all "move the task of the beds" tells none, the thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every
