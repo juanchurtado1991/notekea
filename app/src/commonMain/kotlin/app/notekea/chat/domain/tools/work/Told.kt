@@ -28,5 +28,6 @@ enum class Told {
     NAMESAKE,
     NEW_FOR_TARGET,
     LINES_LEFT_OUT,
+    TASK_THERE,
     UNWRITTEN_WORDS
 }
