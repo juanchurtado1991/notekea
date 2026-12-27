@@ -69,6 +69,9 @@ sealed interface ActionProblem {
     /** A link between notes whose meaning is not related: left out of the card. */
     data object Unrelated : ActionProblem
 
+    /** The due [days] the person did not ask for, nor did a line read write beside the task: it is added with none. */
+    data class DayUnasked(val days: List<String>) : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 

@@ -3,10 +3,13 @@ package app.notekea.chat.presentation.view
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 
 /** Why a change could not be proposed, as the chat says it. */
@@ -29,8 +32,28 @@ class ChatActionProblemTest {
         onNodeWithText(UNREAD).assertExists()
     }
 
+    @Test
+    fun `a due day no one asked for is said to be left out of the card`() = runComposeUiTest {
+        val action = ChatAction(
+            ActionStatus.PROPOSED,
+            steps = listOf(ActionStep(ActionKind.ADD_TASK, listOf(RelativePath("Trip.md")), text = "book the ferry")),
+            problem = ActionProblem.DayUnasked(listOf("2027-05-08"))
+        )
+
+        setContent {
+            NotekeaTheme(false) {
+                ChatActionView(1, action, {})
+            }
+        }
+
+        onNodeWithText(DAY_LEFT_OUT).assertExists()
+    }
+
     private companion object {
         const val PAGE = "https://es.wikipedia.org/wiki/Arepa"
         const val UNREAD = "The page $PAGE was not read in this turn, so nothing is written from it."
+
+        const val DAY_LEFT_OUT =
+            "Not on the card: the due day 2027-05-08, which you did not ask for. Ask for it and I will add it."
     }
 }
