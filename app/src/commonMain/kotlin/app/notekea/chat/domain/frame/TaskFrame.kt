@@ -26,6 +26,9 @@ data class TaskFrame(
     val isRead: Boolean = false,
     // The task changes a line already written, in whichever note it is.
     val isOfLine: Boolean = false,
+    // The note chosen for an earlier message, which the task goes on with, is no more: the one its words fit now is
+    // asked about, though it is one alone.
+    private val isChoiceGone: Boolean = false,
     // The other notes the task names, by a word or a day the one it means does not write: "the work budget" copied into
     // the home one.
     private val named: Set<RelativePath> = emptySet()
@@ -50,10 +53,10 @@ data class TaskFrame(
     // Several meant and none of those shown picked: the notes are still to find.
     private val isSeveralUnpicked = count == FrameCount.SEVERAL && notes.isEmpty()
 
-    /** The notes the person must choose between: the task means one, and its words fit several. */
+    /** The notes the person must choose between: the task means one, and its words fit several, or one in doubt. */
     val openNotes: List<RelativePath> = notes
         .takeIf {
-            isOne && it.size > 1
+            isOne && (it.size > 1 || isChoiceGone)
         }.orEmpty()
 
     /** The entries of the one note the person must choose between: "the appointment" in a note of three. */
@@ -66,8 +69,8 @@ data class TaskFrame(
 
     val isOpen: Boolean = openNotes.isNotEmpty() || openEntries.isNotEmpty()
 
-    /** The one note the task means, when its words fit that one alone. */
-    val meant: RelativePath? = notes.singleOrNull()?.takeIf { isOne }
+    /** The one note the task means, by its words, the person's choice, or the model's pick alone ([isGuessed]). */
+    val meant: RelativePath? = notes.singleOrNull()?.takeIf { isOne && openNotes.isEmpty() }
 
     /** Whether [meant] is the model's own pick, which nothing the person said settled ([FrameTarget.isGuessed]). */
     val isGuessed: Boolean = meant != null && targets.all { it.isGuessed }
@@ -165,7 +168,7 @@ data class TaskFrame(
         val chosen = target?.lines?.chosen
             ?: task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }.toSet()
 
-        val lines = CandidateLines.of(wording, note, shown, today, chosen, told?.sameWords ?: SameWords())
+        val lines = CandidateLines.of(wording, note, shown, today, chosen, told?.sameWords ?: SameWords.UNKNOWN)
         return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(lines = lines)))
     }
 

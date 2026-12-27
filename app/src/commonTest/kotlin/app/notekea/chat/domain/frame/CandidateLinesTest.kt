@@ -15,7 +15,7 @@ class CandidateLinesTest {
         rest: String = "",
         others: List<FrameCandidates.Candidate> = emptyList(),
         same: Set<Pair<String, String>> = emptySet()
-    ) = CandidateLines.of(Wording(thing, rest), note, others + note, TODAY, sameWords = SameWords(same))
+    ) = CandidateLines.of(Wording(thing, rest), note, others + note, TODAY, sameWords = SameWords.same(same))
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -229,7 +229,7 @@ class CandidateLinesTest {
 
     // The conversations of 2026-12-27: "garden spend is now 180, update the 2026 budget table" asked which row.
     @Test
-    fun `when the thing said is the note itself, any long word of the request tells its line, in any language`() {
+    fun `a line the request says whole is told from those it does not, in any language`() {
         val rows = listOf("| Garden | 300 | 120 |", "| Kitchen | 4500 | 0 |", "| Garden shed | 90 | 20 |")
         val budget = candidate("Projects/Budget 2026.md", rows.take(2))
         val sheds = candidate("Projects/Budget 2026.md", rows)
@@ -246,6 +246,26 @@ class CandidateLinesTest {
                 askedOf("de begroting", kosten, "tuin is nu 180, werk de begroting bij", listOf(plants))
                     .rivalsOf(kosten.entries[0]),
                 askedOf(table, budget, "put 180 in the 2026 budget table", listOf(plants)).rivalsOf(budget.entries[0])
+            )
+        )
+    }
+
+    // A reading of 2026-12-27: "with" settled the oven's line for the fridge, and nobody was asked.
+    @Test
+    fun `a line is not told by a small word of it, and two said whole are rivals, in any language`() {
+        val kitchen = candidate("Home/Kitchen budget.md", listOf("- Refrigerator 700", "- Oven with hood 400"))
+        val cocina = candidate("Casa/Presupuesto.md", listOf("- Nevera 700", "- Horno para pan 400"))
+        val both = candidate("Home/Money.md", listOf("- Rent 700", "- Food 400", "- Trips 90"))
+        val calls = candidate("Work/Calls.md", listOf("- tea with Ana", "- pan para Bo", "- go with Cy", "- té para D"))
+
+        assertEquals(
+            listOf(kitchen.entries.take(1), cocina.entries.take(1), listOf(both.entries[1])),
+            listOf(
+                askedOf("the fridge price", kitchen, "the fridge price is 650 with the discount", listOf(calls))
+                    .rivalsOf(kitchen.entries[1]),
+                askedOf("el frigorífico", cocina, "el frigorífico baja a 650 para enero", listOf(calls))
+                    .rivalsOf(cocina.entries[1]),
+                askedOf("the note", both, "rent and food go up, change the note").rivalsOf(both.entries[0])
             )
         )
     }

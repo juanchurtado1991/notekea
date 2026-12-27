@@ -21,7 +21,9 @@ import app.notekea.core.notes.domain.RelativePath
  * ([CandidateLines.rivalsOf]). Another line is one for any of three reasons:
  * 1. The changed line has a word only alike one of the thing: every other line. "Luis's visit" may not be Luisa's.
  * 2. The other writes every word **of the request** the changed one does, so every line when it writes none: of "Lena's
- *    payment", hers of May and hers of June.
+ *    payment", hers of May and hers of June. When it writes none that tells a line, and the request says all its words,
+ *    "garden spend is now 180" of "Garden | 300", only another said whole is, or one that
+ *    writes them all too: "Garden shed".
  * 3. The other writes a word **of the thing** that no changed line does: of "the garage invoice", the garage door, with
  *    the plumber's invoice changed. Not when the changed line points past it, writing each name, code or day of the
  *    thing the other does, and one more; nor while a line is chosen.
@@ -69,7 +71,7 @@ internal object UnsettledEnd {
     ): Doubt? {
         val newest = state.task.newest
         val isChosen = newest.choices.any { it.chosen?.entry != null }
-        val frame = state.frame.takeUnless { isChosen } ?: return null
+        val frame = state.frame?.takeIf { it.isOfOneLine && !isChosen } ?: return null
 
         val shown = FrameCandidates.of(state.task.own, texts.keys.toList(), texts)
 
