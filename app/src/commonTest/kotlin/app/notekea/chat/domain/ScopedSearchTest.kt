@@ -7,12 +7,10 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.TurnFrames
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.model.ModelWordsReader
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.lookup.SearchTool
 import app.notekea.chat.domain.tools.replyOf
-import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnStart
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.TurnRoute
@@ -26,8 +24,6 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.putBody
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,7 +65,7 @@ class ScopedSearchTest {
         val lease = listOf(entry(LEASE.value))
 
         val found = listOf(true, false).map { isScoped ->
-            source.inputsOf(QUERY, VAULT, lease, emptyList(), false, emptyList(), null, isScoped).found
+            source.inputsOf(TurnTask(QUERY), VAULT, lease, emptyList(), false, emptyList(), null, isScoped).found
         }
 
         assertEquals(listOf(listOf(LEASE), emptyList()), found)
@@ -88,21 +84,16 @@ class ScopedSearchTest {
         val start = TurnStart(engine, Toolsets(emptyMap()), guide, frames, null, null, null)
 
         listOf(setOf(LEASE), null).forEach { scope ->
-            flow<AgentStep> {
-                with(start) {
-                    started(
-                        TurnTask(QUERY),
-                        VAULT,
-                        notes,
-                        ActionContext("2026-11-14"),
-                        TurnRoute(WorkKind.ASK, null),
-                        emptyList(),
-                        ModelWordsReader(engine, GhostModelJson()),
-                        null,
-                        scope
-                    )
-                }
-            }.collect()
+            start.frameOf(
+                TurnTask(QUERY),
+                VAULT,
+                notes,
+                ActionContext("2026-11-14"),
+                TurnRoute(WorkKind.ASK, null),
+                emptyList(),
+                null,
+                scope
+            )
         }
 
         assertEquals(listOf(true, false), asked)

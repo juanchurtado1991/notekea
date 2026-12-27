@@ -163,7 +163,7 @@ change	false
 today	2026-11-11
 found	Trámites/Guía de inmigración.md
 found	Colegio/Inscripción escolar.md
-reply	622204d5d3e5adfe638eb559	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	622204d5d3e5adfe638eb559	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	¿quién les va a hacer la evaluación de inglés a los niños?
@@ -227,8 +227,7 @@ found	Home.md
 found	Mudanza/Inventario.md
 reply	4316dc1ecc0a63cfa33e24a9	{\n  "count": "one",\n  "words": "la traducción jurada del libro de familia",\n  "which": "",\n  "thing": "item"\n}
 reply	e9a39440bde895e256625a2c	{\n  "pick": "N1"\n}
-reply	f025e896ee8db5c1263f3a08	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "yes",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no"\n}
-decision	ONE by ENTRY: Trámites/Checklist.md { - [ ] Traducción jurada del libro de familia }
+decision	ONE by NONE: Trámites/Checklist.md ; Pisos/Checklist.md
 end
 task	marca el piso de High Park como descartado
 change	true
@@ -238,9 +237,8 @@ found	Pisos/Visitas.md
 found	Colegio/Colegios candidatos.md
 found	Home.md
 reply	6cda5ea46dc204bc58265af1	{\n  "count": "one",\n  "words": "el piso de High Park",\n  "which": "",\n  "thing": "item"\n}
-reply	6d3364489922ae36926f69ab	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
-reply	8a24dd1c06d9c9c03172612c	{\n  "pick": "N5"\n}
-decision	ONE by ENTRY: Pisos/Visitas.md { - **2026-11-14, 16:30** — [[Apartamento High Park]], videollamada con la agente. }
+reply	8a24dd1c06d9c9c03172612c	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Pisos/Apartamento High Park.md { - Planta baja con jardín pequeño, junto al parque. | - Dos dormitorios: los niños tendrían que compartir. | - Plaza de garaje incluida en el alquiler. | - Suministros aparte. | - Sin lavadora; lavandería del barrio a dos calles. }
 end
 task	tag my documents note with #urgent
 change	true
@@ -302,9 +300,8 @@ found	Mudanza/Presupuesto.md
 found	Colegio/Inscripción escolar.md
 found	Diario/2026-10-21.md
 reply	12aa3ea3f3739dfb7e128e2f	{\n  "pick": "N1"\n}
-reply	c8765b2f44e256cd672aed07	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	cbba2e4b494a8d46c899a101	{\n  "count": "one",\n  "words": "el examen médico",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Trámites/Citas.md { - **2026-11-24, 09:00** — Examen médico con la Dra. Inés Calatayud (panel physician), Clínica Marítim, calle }
+decision	ONE by PICK: Trámites/Citas.md { - **2026-11-24, 09:00** — Examen médico con la Dra. Inés Calatayud (panel physician), Clínica Marítim, calle }
 end
 task	añade la etiqueta #con-garaje a los pisos que ofrecen plaza de garaje
 change	true
@@ -324,7 +321,7 @@ found	Colegio/Pau.md
 found	Colegio/Inscripción escolar.md
 reply	3dfc6c2e54287d0992321f15	{\n  "pick": "N1"\n}
 reply	755d54d05397950c0c3118ff	{\n  "count": "one",\n  "words": "el nivel de inglés de Pau",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Colegio/Pau.md
+decision	ONE by PICK: Colegio/Pau.md { - Nivel de inglés estimado por su profesora: B1. }
 end
 task	añade al inventario que la bici de Martina va en el contenedor
 change	true
@@ -364,9 +361,8 @@ found	Trámites/Citas.md
 found	Colegio/Inscripción escolar.md
 found	Mudanza/Cotizaciones mudanza.md
 found	Diario/2026-11-10.md
-reply	6eab4537099fc380959c250e	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	cad8d4893b128ba0b9c07a7c	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Trámites/Citas.md { - **2026-11-24, 09:00** — Examen médico con la Dra. Inés Calatayud (panel physician), Clínica Marítim, calle | - **2026-11-19, 10:15** — Biometría en el centro de solicitudes de visados de Madrid (los cuatro). Llevar }
+decision	ONE by NAMES: Trámites/Citas.md { - **2026-11-19, 10:15** — Biometría en el centro de solicitudes de visados de Madrid (los cuatro). Llevar | - **2026-11-24, 09:00** — Examen médico con la Dra. Inés Calatayud (panel physician), Clínica Marítim, calle | - **2026-12-02, 12:30** — Notaría Albors: poder notarial para Sofía. Vamos Lucía y Sofía. | - 2026-09-03 — Videollamada de bienvenida con RR. HH. de Northbay Analytics (Marc). | - 2026-10-08 — Consulta con [[Elena Prats]] para revisar las solicitudes. }
 end
 task	cambia la visita del 14 a las 12:00
 change	true
@@ -376,8 +372,7 @@ found	Pisos/Checklist.md
 found	Trámites/Citas.md
 found	Mudanza/Cotizaciones mudanza.md
 reply	092f7cb5dc4567b74fceb310	{\n  "count": "one",\n  "words": "la visita",\n  "which": "del 14",\n  "thing": "item"\n}
-reply	93744774a3b396eea8f91fb9	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Pisos/Visitas.md { - **2026-11-14, 10:00** — [[Apartamento Leslieville]], videollamada con la agente. | - **2026-11-14, 16:30** — [[Apartamento High Park]], videollamada con la agente. | - **2026-11-21, 11:00** — [[Apartamento Davisville]], Jordi va en persona y nos conecta por vídeo. }
+decision	ONE by NAMES: Pisos/Visitas.md { - **2026-11-14, 10:00** — [[Apartamento Leslieville]], videollamada con la agente. | - **2026-11-14, 16:30** — [[Apartamento High Park]], videollamada con la agente. }
 end
 task	añade 'llevar fotocopia de los pasaportes' al checklist
 change	true
@@ -387,7 +382,7 @@ found	Trámites/Citas.md
 found	Trámites/Guía de inmigración.md
 found	Pisos/Checklist.md
 reply	63609641e400887d0c1329c4	{\n  "count": "one",\n  "words": "checklist",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Pisos/Checklist.md ; Trámites/Checklist.md
+decision	ONE by NONE: Pisos/Checklist.md ; Trámites/Checklist.md
 end
 task	añade al presupuesto una partida de 200 para imprevistos
 change	true
@@ -398,7 +393,7 @@ found	Mudanza/Presupuesto.md
 found	Finanzas/Ahorros.md
 found	Home.md
 reply	bde6594a25e4da6757b871ac	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Finanzas/Presupuesto.md ; Mudanza/Presupuesto.md
+decision	ONE by NONE: Finanzas/Presupuesto.md ; Mudanza/Presupuesto.md
 end
 task	apunta en la nota de Elena que la llamo el lunes
 change	true
@@ -409,8 +404,7 @@ found	Colegio/Inscripción escolar.md
 found	Personas/Elena Kowalski.md
 found	Personas/Elena Prats.md
 reply	4406b802fa516f2870d9c3e7	{\n  "count": "one",\n  "words": "la nota de Elena",\n  "which": "",\n  "thing": "new"\n}
-reply	86b0ae032c2f909e6493a98a	{\n  "pick": "N3"\n}
-decision	ONE by PICK: Diario/2026-10-21.md
+decision	ONE by NONE: Personas/Elena Kowalski.md ; Personas/Elena Prats.md
 end
 task	marca el piso como descartado
 change	true
@@ -442,9 +436,8 @@ found	Mudanza/Cotizaciones mudanza.md
 found	Home.md
 found	Trámites/Documentos.md
 reply	112a5669eef255f5066cacba	{\n  "pick": "N1"\n}
-reply	aca5589952793b149476d39a	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
 reply	b5ca0ecf41b7f927f1fb9527	{\n  "count": "one",\n  "words": "the moving quote",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Mudanza/Cotizaciones mudanza.md
+decision	ONE by PICK: Mudanza/Cotizaciones mudanza.md { - Precio: **6.400 €** | - Modalidad: grupaje (compartimos contenedor con otras familias). | - Plazo de entrega: de 8 a 14 semanas desde la recogida. | - Seguro a todo riesgo: no incluido, cuesta 380 € aparte. | - Embalaje: incluido, pero los libros los embalamos nosotros. | - Contacto: Ramón, comercial. Nos visitó el 2026-10-14. | - Precio: **7.850 €** | - Modalidad: contenedor de 20 pies solo para nosotros. | - Plazo de entrega: de 10 a 12 semanas. | - Seguro a todo riesgo: incluido. | - Embalaje y desembalaje: incluidos. | - Guardan las cosas en su almacén de Toronto hasta 30 días gratis si aún no tenemos piso. | - Precio: **9.200 €** | - Modalidad: contenedor exclusivo, puerta a puerta. | - Plazo de entrega: de 7 a 9 semanas. | - Incluye desembalaje y montaje de muebles en el piso de Toronto. | - Nos mandaron el presupuesto por correo, sin visita técnica (lo calcularon con nuestro vídeo). | - Las tres nos darán la plantilla para la lista de bienes de la aduana (ver [[Guía de inmigración]]). | - La recogida sería la primera semana de enero, antes del vuelo. | - Hay que decidir antes del 2026-11-30 para que nos guarden la fecha. }
 end
 task	¿a qué hora es la cita de biometría?
 change	false
@@ -464,10 +457,9 @@ found	Pisos/Visitas.md
 found	Personas/Jordi Vidal.md
 found	Pisos/Apartamento Davisville.md
 found	Home.md
-reply	9631c7d433da864b38bee1cf	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
 reply	ee6687a39db9e319b5aa86ce	{\n  "pick": "N2"\n}
 reply	f16ed899dcae6f66a8d748db	{\n  "count": "one",\n  "words": "la visita de Davisville",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Pisos/Visitas.md { - **2026-11-21, 11:00** — [[Apartamento Davisville]], Jordi va en persona y nos conecta por vídeo. }
+decision	ONE by PICK: Pisos/Visitas.md { - **2026-11-21, 11:00** — [[Apartamento Davisville]], Jordi va en persona y nos conecta por vídeo. }
 end
 task	¿cuánto nos queda por pagar del presupuesto de la mudanza?
 change	false

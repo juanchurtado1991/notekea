@@ -162,7 +162,7 @@ class ChatRulesTest {
             FrameCount.ONE,
             listOf(home, work),
             "my home budget",
-            reason = FrameReason.WORDS
+            reason = FrameReason.NAMES
         )
 
         val state = RulesOfApp.stateOf(

@@ -50,7 +50,7 @@ found	Honorarios/Octubre.md
 found	Gastos/Noviembre.md
 found	Home.md
 reply	9ddcf925736492ac63ace98a	{\n  "count": "one",\n  "words": "el despacho",\n  "which": "en octubre",\n  "thing": "item"\n}
-decision	ONE by WORDS: Gastos/Octubre.md ; Honorarios/Octubre.md
+decision	ONE by NONE: Gastos/Octubre.md ; Honorarios/Octubre.md
 end
 task	cuántos días pasaron entre que corrieron a Mario y que presentamos la demanda?
 change	false
@@ -92,9 +92,8 @@ change	false
 today	2026-11-11
 found	Reuniones/2026-11-06 Reunión Constructora Arista.md
 found	Clientes/Constructora Arista.md
-reply	152dc754cd8c14e2b2507b3f	{\n  "pick": "N2"\n}
 reply	f475900fe0f0305f8f62e334	{\n  "count": "one",\n  "words": "el abogado del ferretero",\n  "which": "en lo de Arista",\n  "thing": "item"\n}
-decision	ONE by PICK: Reuniones/2026-11-06 Reunión Constructora Arista.md
+decision	ONE by NAMES: Reuniones/2026-10-15 Sesión Colegio de Abogados.md
 end
 task	cuántos días faltan para la audiencia preliminar de Mario?
 change	false
@@ -197,9 +196,8 @@ found	Contactos/Lic. Jorge Villarreal.md
 found	Contactos/Lic. Jorge Treviño.md
 found	Reuniones/2026-11-04 Reunión Lic. Villarreal.md
 found	Clientes/Lucía Fernández.md
-reply	4af3a6a99ab4d8cc706fca8a	{\n  "pick": "not said"\n}
 reply	d3741b1c80e1d9e0430110ad	{\n  "count": "one",\n  "words": "la cédula profesional de Jorge Villarreal",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+decision	ONE by NAMES: Contactos/Lic. Jorge Villarreal.md
 end
 task	cuánto me va a subir la renta de la oficina el año que entra?
 change	false
@@ -230,9 +228,8 @@ found	Honorarios/Facturas 2026.md
 found	Home.md
 found	Clientes/Mario Fernández.md
 reply	97b822504ebbc563cb5070a2	{\n  "count": "one",\n  "words": "Ramiro Olvera",\n  "which": "",\n  "thing": "item"\n}
-reply	c809902e014838221e0d1881	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
 reply	de5bcaf7f145840a591361e4	{\n  "pick": "N2"\n}
-decision	ONE by ENTRY: Honorarios/Facturas 2026.md { | A-101 | 2026-07-15 | Ramiro Olvera | Amparo, honorario único | $18,500 | Pagada | }
+decision	ONE by PICK: Honorarios/Facturas 2026.md { | A-101 | 2026-07-15 | Ramiro Olvera | Amparo, honorario único | $18,500 | Pagada | }
 end
 task	ponle #adeudo a cada cliente que tenga una factura pendiente
 change	true
@@ -290,9 +287,8 @@ today	2026-11-11
 found	Reuniones/2026-11-06 Reunión Constructora Arista.md
 found	Clientes/Constructora Arista.md
 found	Bitácora/2026-11-09.md
-reply	0adc8b3c694e57331e71d07f	{\n  "pick": "N6"\n}
 reply	cb0cd6a0e1706238f6ca497b	{\n  "count": "one",\n  "words": "la Lic. Mónica Esparza",\n  "which": "la nueva abogada del ferretero en lo de Arista",\n  "thing": "note"\n}
-decision	ONE by PICK: Reuniones/2026-11-06 Reunión Constructora Arista.md
+decision	ONE by NONE: Contactos/Lic. Jorge Treviño.md ; Contactos/Lic. Jorge Villarreal.md ; Reuniones/2026-10-22 Reunión Lic. Treviño.md ; Reuniones/2026-11-04 Reunión Lic. Villarreal.md
 end
 task	la audiencia de alimentos de Lucía se pasó al 2026-12-16 a las 13:00, actualízala
 change	true
@@ -300,10 +296,9 @@ today	2026-11-11
 found	Clientes/Lucía Fernández.md
 found	Clientes/Escritos presentados.md
 found	Bitácora/2026-11-10.md
-reply	5b0ffdd2cda986b1b6b17621	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	e56c70480e1500ebb602d0f0	{\n  "pick": "N1"\n}
 reply	fb9edfe0d75ad5848438b88d	{\n  "count": "one",\n  "words": "la audiencia de alimentos de Lucía",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Clientes/Lucía Fernández.md { - 2026-12-09, 13:00 — Audiencia de alimentos (Juzgado Tercero de lo Familiar) }
+decision	ONE by PICK: Clientes/Lucía Fernández.md { - 2026-12-09, 13:00 — Audiencia de alimentos (Juzgado Tercero de lo Familiar) }
 end
 task	ponle a Patricia Ibarra la propiedad expediente: SUC-0412/2026
 change	true
@@ -330,8 +325,8 @@ today	2026-11-11
 found	Reuniones/2026-11-06 Reunión Constructora Arista.md
 found	Clientes/Constructora Arista.md
 found	Bitácora/2026-11-03.md
+reply	133973f0de1dc9102b38c854	{\n  "pick": "N5"\n}
 reply	1614a7f4d5a970d3d59f1008	{\n  "count": "one",\n  "words": "mi bitácora de ayer",\n  "which": "",\n  "thing": "new"\n}
-reply	3d142135572f65832b4f1c8a	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Bitácora/2026-11-09.md
 end
 task	renombra la nota Octubre a Octubre 2026
@@ -342,7 +337,7 @@ found	Clientes/Escritos presentados.md
 found	Honorarios/Facturas 2026.md
 found	Gastos/Octubre.md
 reply	484af4166c7e2202e8fa5945	{\n  "count": "one",\n  "words": "Octubre",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Gastos/Octubre.md ; Honorarios/Octubre.md
+decision	ONE by NONE: Gastos/Octubre.md ; Honorarios/Octubre.md
 end
 task	ponle #prioridad a la nota de Fernández
 change	true
@@ -353,7 +348,7 @@ found	Honorarios/Facturas 2026.md
 found	Clientes/Mario Fernández.md
 found	Home.md
 reply	2fbff7f92f39590e9fc8672e	{\n  "count": "one",\n  "words": "la nota de Fernández",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Clientes/Mario Fernández.md
+decision	ONE by NONE: Clientes/Lucía Fernández.md ; Clientes/Mario Fernández.md
 end
 task	pásame la audiencia de Mario al 26 de noviembre
 change	false
@@ -374,8 +369,8 @@ found	Contactos/Lic. Jorge Treviño.md
 found	Contactos/Lic. Jorge Villarreal.md
 found	Bitácora/2026-11-10.md
 found	Reuniones/2026-11-04 Reunión Lic. Villarreal.md
-reply	07c4c37c1d18aa4bf2764773	{\n  "count": "one",\n  "words": "Jorge",\n  "which": "lo del convenio",\n  "thing": "new"\n}
-decision	ONE by WORDS: Contactos/Lic. Jorge Treviño.md ; Contactos/Lic. Jorge Villarreal.md
+reply	07c4c37c1d18aa4bf2764773	{\n  "count": "one",\n  "words": "Jorge",\n  "which": "por lo del convenio",\n  "thing": "new"\n}
+decision	ONE by NONE: Contactos/Lic. Jorge Treviño.md ; Contactos/Lic. Jorge Villarreal.md
 end
 task	marca como cobrado el pagaré de Arista
 change	true
@@ -384,9 +379,9 @@ found	Clientes/Constructora Arista.md
 found	Home.md
 found	Honorarios/Octubre.md
 found	Honorarios/Cobranza.md
-reply	b0cec07df35c53a6b126b8ad	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	326b45d751635264ad8f6fac	{\n  "pick": "N1"\n}
 reply	d8fd4a2ff2e8f7d0e618f3f9	{\n  "count": "one",\n  "words": "el pagaré de Arista",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Clientes/Constructora Arista.md { | P-01 | 2026-02-28 | $136,000 | Sin pagar | | | P-02 | 2026-03-31 | $136,000 | Sin pagar | | | P-03 | 2026-04-30 | $136,000 | Sin pagar | }
+decision	ONE by PICK: Clientes/Constructora Arista.md { | P-01 | 2026-02-28 | $136,000 | Sin pagar | | | P-02 | 2026-03-31 | $136,000 | Sin pagar | | | P-03 | 2026-04-30 | $136,000 | Sin pagar | | - Si el ferretero propone pagos, exigir garantía (pagarés nuevos con aval). }
 end
 task	cambia a las 12:00 la audiencia de la señora Fernández
 change	true
@@ -396,7 +391,7 @@ found	Clientes/Mario Fernández.md
 found	Clientes/Héctor Galindo.md
 found	Clientes/Escritos presentados.md
 reply	57e2b6852af50ebe03410d7c	{\n  "count": "one",\n  "words": "la audiencia de la señora Fernández",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Clientes/Lucía Fernández.md ; Clientes/Mario Fernández.md
+decision	ONE by NONE: Clientes/Lucía Fernández.md ; Clientes/Mario Fernández.md
 end
 task	ponle la etiqueta #cerrado a la nota de octubre
 change	true
@@ -406,8 +401,7 @@ found	Honorarios/Octubre.md
 found	Clientes/Escritos presentados.md
 found	Honorarios/Facturas 2026.md
 reply	698c3f360cfb2fe977f0bcbc	{\n  "count": "one",\n  "words": "la nota de octubre",\n  "which": "",\n  "thing": "note"\n}
-reply	e25dcc1ff21aa6e0d29f48d0	{\n  "pick": "N5"\n}
-decision	ONE by PICK: Honorarios/Facturas 2026.md
+decision	ONE by NONE: Gastos/Octubre.md ; Honorarios/Octubre.md
 end
 task	anota en el escrito de Lucía que ya salió el acuerdo
 change	true
@@ -438,9 +432,8 @@ found	Clientes/Mario Fernández.md
 found	Clientes/Escritos presentados.md
 found	Bitácora/2026-11-05.md
 found	Reuniones/2026-10-15 Sesión Colegio de Abogados.md
-reply	84d019c053806116418b3af6	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no"\n}
 reply	bb438292c83cce25485d3f5c	{\n  "count": "one",\n  "words": "la audiencia preliminar de Mario Fernández",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Clientes/Mario Fernández.md { | 2026-11-19 | 10:00 | Audiencia preliminar | Sala 3 | }
+decision	ONE by NAMES: Clientes/Mario Fernández.md { | 2026-11-19 | 10:00 | Audiencia preliminar | Sala 3 | }
 end
 task	ponle #prioridad a los dos Fernández
 change	true
@@ -460,10 +453,9 @@ today	2026-11-11
 found	Honorarios/Octubre.md
 found	Honorarios/Facturas 2026.md
 found	Clientes/Héctor Galindo.md
-reply	7aff69c2c0e29f6f1028cce0	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	af6439fd53ff5accaeaaf8ce	{\n  "count": "one",\n  "words": "Facturas 2026",\n  "which": "",\n  "thing": "item"\n}
 reply	c851a66b9fef0bf3b85d4241	{\n  "pick": "N5"\n}
-decision	ONE by ENTRY: Bitácora/2026-11-05.md { - Facturé el segundo pago de Héctor. }
+decision	ONE by PICK: Bitácora/2026-11-05.md { - Presenté el ofrecimiento de testigos de [[Mario Fernández]]. El testigo es Rubén Salinas, compañero | - Facturé el segundo pago de Héctor. | - Mucha fila en oficialía de partes; llegar antes de las 9. }
 end
 task	renombra la nota Gastos/Octubre a Octubre 2026
 change	true

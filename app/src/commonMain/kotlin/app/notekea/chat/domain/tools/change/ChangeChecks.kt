@@ -155,8 +155,8 @@ internal object ChangeChecks {
         ?.let { context.isTemplate(it) } == true
 
     /**
-     * A change the vault cannot take, told before the card: a task matching no open task of the note. [checked] is
-     * the step the plan's check found, [before] the steps before it.
+     * A change the vault cannot take, told before the card: a task matching no open task of the note, or added where
+     * it is. [checked] is the step the plan's check found, [before] the steps before it.
      */
     fun impossible(
         checked: ActionStep,
@@ -213,7 +213,7 @@ internal object ChangeChecks {
         val open = tasks
             .filterNot {
                 it.isDone || it.text.isBlank()
-            }.map { "- ${it.text.trim()}" }
+            }.map { "- ${TaskMatch.textOf(it)}" }
             .let { CutList.inLines(it, MOST_TASKS) }
             .ifEmpty { "(none)" }
 

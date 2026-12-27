@@ -6,6 +6,7 @@ import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.context.ShownFile
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.frame.FrameSource
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
@@ -27,8 +28,8 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlin.random.Random
 
 /**
- * The start of a turn, once its route is known: the frame of what the task means, the tools and the prompt the model
- * is given, and the budget of what it is shown ([TurnState]).
+ * The start of a turn, once its route is known: the frame of what the task means, then the tools and the prompt the
+ * model is given and the budget of what it is shown ([TurnState]).
  */
 internal class TurnStart(
     private val llmEngine: LlmEngine,
@@ -39,6 +40,28 @@ internal class TurnStart(
     private val sourceSites: SourceSites?,
     private val vaultSettings: VaultSettingsReader?
 ) {
+    /** What [task] means, of the notes it may look in: asked of a note or a folder, only those there. */
+    suspend fun frameOf(
+        task: TurnTask,
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        context: ActionContext,
+        route: TurnRoute,
+        remembered: List<MemoryLine>,
+        openNote: RelativePath?,
+        scope: Set<RelativePath>?
+    ): TaskFrame? = TurnSetup.frameOf(
+        task,
+        vaultPath,
+        TurnSetup.lookedOf(TurnSetup.ownOf(notes), scope),
+        TurnSetup.relevantOf(task.own, remembered, route.isWeb),
+        route.kind,
+        context,
+        frames,
+        scope != null,
+        openNote
+    )
+
     suspend fun FlowCollector<AgentStep>.started(
         task: TurnTask,
         vaultPath: String,
@@ -48,22 +71,15 @@ internal class TurnStart(
         remembered: List<MemoryLine>,
         words: ModelWordsReader,
         openNote: RelativePath?,
-        scope: Set<RelativePath>?
+        scope: Set<RelativePath>?,
+        frame: TaskFrame?
     ): TurnState {
         val relevant = TurnSetup.relevantOf(task.text, remembered, route.isWeb)
-
-        val own = TurnSetup.ownOf(notes)
-
-        // Asked of a note or a folder, the task means only notes there.
-        val looked = TurnSetup.lookedOf(own, scope)
-
-        val frame = TurnSetup
-            .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, frames, scope != null, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(
             vaultPath,
-            own,
+            TurnSetup.ownOf(notes),
             task,
             openNote,
             today = CalendarDate.ofIso(context.today),

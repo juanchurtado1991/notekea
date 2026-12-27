@@ -51,7 +51,7 @@ found	Tienda/Ventas noviembre.md
 found	Clientes/Teresa Mas.md
 found	Tienda/Manual de la tienda.md
 found	Diario/2026-11-10.md
-reply	2b2d6aa0cee2724821a46a15	{\n  "count": "one",\n  "words": "el martes 10",\n  "which": "ya quitando la devolución",\n  "thing": "item"\n}
+reply	2b2d6aa0cee2724821a46a15	{\n  "count": "one",\n  "words": "el martes 10",\n  "which": "",\n  "thing": "item"\n}
 reply	9b53156a2d7fe5b736ecadf8	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Diario/2026-11-10.md
 end
@@ -184,9 +184,8 @@ change	false
 today	2026-11-11
 found	Proveedores/Acuerdo Viveros del Maresme.md
 found	Proveedores/Viveros del Maresme.md
-reply	18f7c7dfa9bae3a168cbc328	{\n  "pick": "N2"\n}
 reply	3ec2b4fb5c8d3cdd5177d64d	{\n  "count": "one",\n  "words": "un pedido grande de eventos",\n  "which": "a Viveros del Maresme",\n  "thing": "item"\n}
-decision	ONE by NAMES: Proveedores/Viveros del Maresme.md
+decision	ONE by NAMES: Proveedores/Pedidos pendientes.md
 end
 task	¿quién lleva más tiempo en la tienda, Núria o Jordi?
 change	false
@@ -249,9 +248,8 @@ found	Eventos/Boda Puig-Serra.md
 found	Clientes/Montserrat Puig.md
 found	Eventos/Presupuestos 2026.md
 found	Home.md
-reply	4c3d33ffc3642059db20210b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
 reply	6d2e729462172cdb6b0cd638	{\n  "count": "one",\n  "words": "la boda Puig-Serra",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Eventos/Boda Puig-Serra.md
+decision	ONE by NAMES: Eventos/Boda Puig-Serra.md { - Ramo de novia y ramito para lanzar | - 6 prendidos (novio, padres, testigos) | - Arco de ceremonia con olivo y rosas | - 14 centros de mesa bajos para el banquete y uno largo para la mesa presidencial | - Decoración de la escalera de piedra con jarrones de cristal | - Montaje el día anterior por la tarde y desmontaje el mismo día de la boda a medianoche | - Desplazamiento con la furgoneta (dos viajes) | | Rosa de jardín melocotón | 300 | [[Viveros del Maresme]] | | | Ranúnculo crema | 120 | [[Tulipa Import]] | | | Paniculata | 30 manojos | Viveros del Maresme | | | Eucalipto y olivo | 25 manojos | [[Verds del Montseny]] | | - 2026-11-16 17:00 — Prueba del ramo en la tienda | - 2026-11-27 11:00 — Visita a la finca Mas de les Oliveres con Montserrat y su madre | - 2027-05-08 18:00 — Prueba final del ramo y de los prendidos | - Yo y [[Pau Gil]] montamos el arco y la escalera. | - [[Núria Soler]] se queda en la tienda el viernes; el sábado cerramos a mediodía. | - [[Jordi Roca]] hace los dos viajes de la furgoneta y ayuda con los centros. | - [x] Enviar presupuesto firmado (2026-10-18) | - [x] Cobrar la señal de 960 € (2026-10-20) | - [ ] Confirmar número final de mesas en marzo | - [ ] Reservar los jarrones de cristal del [[Eventos/Inventario]] | - [ ] Hablar con la finca sobre el horario de montaje }
 end
 task	ponle la etiqueta proveedor-principal al acuerdo con Viveros del Maresme
 change	true
@@ -313,8 +311,7 @@ found	Furgoneta/Gasolina y peajes.md
 found	Eventos/Presupuestos 2026.md
 reply	222f223f1db770f59aff4c83	{\n  "count": "one",\n  "words": "la cita de los neumáticos",\n  "which": "",\n  "thing": "item"\n}
 reply	8266dc4caf193b55974004e5	{\n  "pick": "N5"\n}
-reply	da6731a0a08cdbe50a783c05	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
-decision	ONE by ENTRY: Furgoneta/Furgoneta.md { - 2026-12-02 10:15 — Cambio de neumáticos en Pneumàtics Rovira }
+decision	ONE by PICK: Furgoneta/Furgoneta.md { - 2026-12-02 10:15 — Cambio de neumáticos en Pneumàtics Rovira }
 end
 task	etiqueta con #moroso todas las notas de clientes que tengan alguna factura pendiente
 change	true
@@ -334,9 +331,8 @@ found	Equipo/Jordi Roca.md
 found	Tienda/Suscripciones semanales.md
 found	Furgoneta/Furgoneta.md
 found	Tienda/Ventas noviembre.md
-reply	0465e35e67f7c31c19534c89	{\n  "pick": "N2"\n}
 reply	163aed421d872a940ce952a3	{\n  "count": "one",\n  "words": "la nota de Jordi Roca",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: Equipo/Jordi Roca.md
+decision	ONE by NAMES: Equipo/Jordi Roca.md
 end
 task	hazme una nota 'Llegadas antes del 15' con los pedidos pendientes que llegan antes del 15 de noviembre
 change	true
@@ -366,9 +362,8 @@ found	Furgoneta/Furgoneta.md
 found	Eventos/Gala Hotel Miramar Port.md
 found	Equipo/Jordi Roca.md
 found	Furgoneta/Seguro.md
-reply	0b78ab5e98eb816995e88767	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
 reply	b6d15535d4a5310af1936a15	{\n  "count": "one",\n  "words": "la cita de la furgoneta",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Furgoneta/Furgoneta.md { - 2026-11-13 09:00 — Taller Mecànica Rius: revisión de los frenos | - 2026-11-24 08:30 — ITV en la estación del polígono | - 2026-12-02 10:15 — Cambio de neumáticos en Pneumàtics Rovira }
+decision	ONE by NAMES: Furgoneta/Furgoneta.md { - 2026-11-13 09:00 — Taller Mecànica Rius: revisión de los frenos | - 2026-11-24 08:30 — ITV en la estación del polígono | - 2026-12-02 10:15 — Cambio de neumáticos en Pneumàtics Rovira }
 end
 task	añade 10 jarrones al inventario
 change	true
@@ -378,7 +373,7 @@ found	Eventos/Inventario.md
 found	Eventos/Boda Puig-Serra.md
 found	Eventos/Boda Casals-Ortega.md
 reply	bcd451c0597cdb2eb77481c5	{\n  "count": "one",\n  "words": "el inventario",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Eventos/Inventario.md ; Tienda/Inventario.md
+decision	ONE by NONE: Eventos/Inventario.md ; Tienda/Inventario.md
 end
 task	pon en la nota de Montserrat que prefiere que le escriban por WhatsApp
 change	true
@@ -388,9 +383,8 @@ found	Proveedores/Acuerdo Viveros del Maresme.md
 found	Tienda/Manual de la tienda.md
 found	Eventos/Boda Puig-Serra.md
 found	Tienda/Ventas noviembre.md
-reply	27f69e6a2c1ea0b614ac611f	{\n  "pick": "N1"\n}
 reply	b83f54594f92289e3c5857f1	{\n  "count": "one",\n  "words": "la nota de Montserrat",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Clientes/Montserrat Puig.md ; Clientes/Montserrat Vidal.md
+decision	ONE by NONE: Clientes/Montserrat Puig.md ; Clientes/Montserrat Vidal.md
 end
 task	marca el seguro como renovado
 change	true
@@ -400,7 +394,7 @@ found	Furgoneta/Seguro.md
 found	Proveedores/Acuerdo Viveros del Maresme.md
 found	Furgoneta/Furgoneta.md
 reply	5d5724e2a6089595ae34bc79	{\n  "count": "one",\n  "words": "el seguro",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Furgoneta/Seguro.md ; Tienda/Seguro.md
+decision	ONE by NONE: Furgoneta/Seguro.md ; Tienda/Seguro.md
 end
 task	pasa el pedido de Viveros del Maresme al lunes
 change	true
@@ -410,8 +404,7 @@ found	Tienda/Manual de la tienda.md
 found	Proveedores/Acuerdo Viveros del Maresme.md
 found	Proveedores/Pedidos pendientes.md
 reply	0a84a51268901880c594eb84	{\n  "count": "one",\n  "words": "el pedido de Viveros del Maresme",\n  "which": "",\n  "thing": "item"\n}
-reply	ccda83c8f878bb69c136fc9a	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
-decision	ONE by ENTRY: Proveedores/Viveros del Maresme.md { - Pedidos por correo o por su web de clientes, antes de las 12:00 del día anterior | - Pedidos abiertos: [[Pedidos pendientes]] }
+decision	ONE by NAMES: Proveedores/Viveros del Maresme.md { - Pedidos por correo o por su web de clientes, antes de las 12:00 del día anterior | - Pedidos abiertos: [[Pedidos pendientes]] }
 end
 task	cambia la fecha de la boda al sábado siguiente
 change	true
@@ -421,7 +414,7 @@ found	Eventos/Presupuestos 2026.md
 found	Diario/2026-11-07.md
 found	Tienda/Ventas noviembre.md
 reply	a82b0c14ede74af1f4a52d4d	{\n  "count": "one",\n  "words": "la boda",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Eventos/Boda Casals-Ortega.md ; Eventos/Boda Puig-Serra.md
+decision	ONE by NONE: Eventos/Boda Casals-Ortega.md ; Eventos/Boda Puig-Serra.md
 end
 task	sube la suscripción semanal a 45 €
 change	true
@@ -431,8 +424,7 @@ found	Clientes/Teresa Mas.md
 found	Equipo/Jordi Roca.md
 found	Diario/2026-11-10.md
 reply	ecf372e77442a38044feb1b8	{\n  "count": "one",\n  "words": "la suscripción semanal",\n  "which": "",\n  "thing": "item"\n}
-reply	fb8f410415b69920e7ea6990	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
-decision	ONE by ENTRY: Tienda/Suscripciones semanales.md { | [[Despacho Ribas Advocats]] | miércoles | ramo para la recepción | 35 € | }
+decision	ONE by NAMES: Tienda/Suscripciones semanales.md { | [[Restaurante La Barra Blava]] | jueves | 6 centros pequeños para las mesas | 60 € | | | Hotel Miramar Port ([[Montserrat Vidal]]) | lunes | gran centro del vestíbulo y ramo de recepción | 105 € | | | [[Despacho Ribas Advocats]] | miércoles | ramo para la recepción | 35 € | }
 end
 task	pasa la cita con Montserrat Puig a las 19:00
 change	true
@@ -441,8 +433,7 @@ found	Clientes/Montserrat Puig.md
 found	Eventos/Boda Puig-Serra.md
 found	Diario/2026-11-04.md
 reply	0075b66b0de65fd42c317908	{\n  "count": "one",\n  "words": "la cita con Montserrat Puig",\n  "which": "",\n  "thing": "item"\n}
-reply	53469c23b6e57c43af6c3944	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by NAMES: Clientes/Montserrat Puig.md
+decision	ONE by NAMES: Clientes/Montserrat Puig.md { - Su madre la acompaña a todas las citas y opina mucho }
 end
 task	¿a qué hora es la ITV de la furgo?
 change	false
@@ -473,9 +464,9 @@ found	Eventos/Inventario.md
 found	Tienda/Manual de la tienda.md
 found	Eventos/Boda Puig-Serra.md
 reply	0c04a62147d5b3dbf20d59d3	{\n  "count": "one",\n  "words": "la cinta de raso",\n  "which": "",\n  "thing": "item"\n}
-reply	13a3183007721cd6d802f4d6	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+reply	5d992f265bd9f1c3f40be816	{\n  "pick": "N2"\n}
 reply	e1ad48d418424ee76007ac51	{\n  "pick": "N3"\n}
-decision	ONE by ENTRY: Tienda/Inventario.md { | Cinta de raso (rollos) | 6 | 4 | }
+decision	ONE by PICK: Tienda/Inventario.md { | Cinta de raso (rollos) | 6 | 4 | }
 end
 task	añade a la nota de Montserrat Vidal la tarea de confirmar el número de centros de mesa
 change	true
@@ -486,8 +477,7 @@ found	Eventos/Gala Hotel Miramar Port.md
 found	Tienda/Suscripciones semanales.md
 found	Clientes/Montserrat Vidal.md
 reply	6097a5f49a57a3a3935b036f	{\n  "count": "one",\n  "words": "la nota de Montserrat Vidal",\n  "which": "",\n  "thing": "new"\n}
-reply	8d9307c2d77ab46056a7652d	{\n  "pick": "N5"\n}
-decision	ONE by PICK: Eventos/Gala Hotel Miramar Port.md
+decision	ONE by NAMES: Clientes/Montserrat Vidal.md
 end
 task	¿cuánto pagamos al año entre los dos seguros?
 change	false
