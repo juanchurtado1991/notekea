@@ -2,6 +2,7 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemoryLines
 
 /** What settles a set of notes a task's words fit alike, all by the code; the person chooses what nothing here does. */
 internal object FrameSettlers {
@@ -50,7 +51,26 @@ internal object FrameSettlers {
         val earlier = task.earlier ?: return false
         val before = FrameWords.everyOf(earlier.own + earlier.choices.joinToString("") { "\n${it.answer}" })
         val said = FrameWords.everyOf(reply.words)
-        return reply.which.isBlank() && said.isNotEmpty() && said.all { FrameWords.holds(before, it) }
+        return reply.which.isBlank() && said.isNotEmpty() && said.all { it in before }
+    }
+
+    /**
+     * The names the [memory] gives notes of [group] the [task] may say with other small words, as it writes a word of
+     * each itself; none of a task that tells its thing by something else, as for the note the chat is on.
+     */
+    fun rememberedOf(
+        task: TurnTask,
+        reply: FrameCountReply,
+        group: List<FrameCandidates.Candidate>,
+        memory: List<MemoryLine>,
+        today: String?
+    ): List<Pair<String, FrameCandidates.Candidate>> {
+        val isToldApart = reply.which.isNotBlank() || isOfNone(AskedDays(reply.words, today), group)
+        if (isToldApart) return emptyList()
+
+        return FrameMemory.namedOf(group, memory).filter { (name, _) ->
+            FrameWords.tellingOf(name).any { MemoryLines.says(task.own, it) }
+        }
     }
 
     /**
