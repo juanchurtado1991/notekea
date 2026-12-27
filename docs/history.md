@@ -418,7 +418,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-on-main`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-7`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -437,6 +437,27 @@ web query.
 It was written on `refactor/chat-checks`, over days, language and citations said in fixed forms. All three were left out
 (below), so here a day is read by `DatePhrases`, the lines the code writes are in the language `SpokenLanguage` tells,
 and the links the model writes are mended by main's five files.
+
+On 2026-12-26 it was put on the pull requests that settle which note and which line a request means and that leave
+fewer rules. The line is theirs to tell (`CandidateLines`), so the choice of the nearest entries written here went. The words
+for a note and the endings, which that code still listed, went for good, with one way to say that two words are alike.
+
+An independent review of the result, the same day, found that a word only alike still settled things. Luis's phone, a
+line of Contacts, was held back for the note on Luisa, and "Rechnung Strom" was taken for "die Rechnung" with Rechnungen
+2026 beside it. A note named beside another of its name could not be read. A question about the open note was answered
+from the notes that write "note". No question could be asked when no note was found. And the memory settled a note on the
+model's word alone. The person is asked in more cases since: also for "Bertas", which nothing tells from "Luis" for
+Luisa.
+
+The next review, of 2026-12-27, found that ordinary requests asked for nothing. The verb that opens a sentence was
+taken for a name, "Mark" for the farmers market, and so was the heading every line is under. "Los tomates" asked beside
+the bread, though one line alone writes a tomato. And only the capital kept "Luis" from being Luisa: "luis" was settled
+on her by the code.
+
+Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-9`: the
+loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
+moves most conversations, and no behaviour needed another. "Note" and "nota", which that pull request read in three
+places, became a word the model says.
 
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
