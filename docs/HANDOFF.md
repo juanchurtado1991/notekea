@@ -179,7 +179,7 @@ measured", each switched off. The smoke test by hand is not run.
 | A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. "None" as a title or a folder still reaches the card |
 | The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer`) |
 | A sum written wrong | Stays | Done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
-| A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask (`AnswerNames`) |
+| A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask. Those the draft only sets aside ("Harrow already has", of who still has to sign) go in a list of their own and are not asked back; what must be in what was found is both (`AnswerNames`), measured below |
 | A move's folder taken as its target | Gone | The grammar cannot write it |
 | The folder "Tags/" | Gone | A tag is read by its mark |
 | A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for days said in English or Spanish, those `DatePhrases` reads |
@@ -202,6 +202,21 @@ measured", each switched off. The smoke test by hand is not run.
 | Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search |
 | The two examples in the answer's rule on one fact, "the amount planned beside the amount spent in its row, what a state waits for" | Stays | It says a general thing, with two examples of it, and main was measured with it. While they were out, a summary in German left out what the note waits for, which its draft had: they are the likely cause, not a proven one. A rule with no examples is to be measured alone, if ever (`FoundAnswerPrompt`) |
 | Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
+
+**The names of a draft, five wordings measured (2026-12-27, the 12B at 3 bits):** the retry for lost names had put
+a book already ticked among those still to read, as the draft named it to leave it out. Asked of 14 drafts in English,
+Spanish and German, with 30 names given as the answer and 8 set aside; every reply was read.
+
+| Wording | Drafts exact | Given, left out | Set aside, taken as given |
+|---|---|---|---|
+| A. Every name (as it was) | 6 | 0 | 8 |
+| B. Those given, the draft alone | 6 | 2 | 7 |
+| C. Those given, with the request | 8 | 0 | 6 |
+| D. Two lists, the draft alone | 7 | 0 | 7 |
+| **E. Two lists, with the request** | **10** | **0** | **4** |
+
+E is what is asked (`NamesPrompt`), word for word. **Its limit:** 4 of the 8 set aside are still taken as given, and may
+be asked back into the answer, as all were before.
 
 **2026-12-25, `refactor/chat-rules-14` (one pull request), the fourth of the developer's goal of taking what is
 fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what
