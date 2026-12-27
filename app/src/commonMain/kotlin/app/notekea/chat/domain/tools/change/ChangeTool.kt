@@ -182,7 +182,10 @@ class ChangeTool(
 
         val found = (checked as Outcome.Success).value
 
-        val refused = refusedOf(
+        // Before what says no more than that a task is not asked for: this one names the line to change.
+        val there = HeldAlready.taskOf(found.last(), found.dropLast(1), context)
+
+        val refused = there ?: refusedOf(
             step,
             context,
             words
