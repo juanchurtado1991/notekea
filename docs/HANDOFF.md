@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-rules-7` (one pull request), the fourth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-rules-8` (one pull request), the fourth of the developer's goal of taking what is fragile
 out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what error it
 stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the wrong option,
 or by asking the person. Of the 24 rules, two went with the question of which note, ten go as their error is prevented
@@ -169,7 +169,7 @@ note's. A word is rare by all the notes near, not by one. The notes given alread
 figure of those lines, or their sum, backs no text added to a note, nor a conclusion, until that note is read
 (`ToolResult.own`).
 
-**On the chat that asks which** (`refactor/chat-asks-which-5`, 2026-12-26): a question whose words fit several notes
+**On the chat that asks which** (`refactor/chat-asks-which-6`, 2026-12-26): a question whose words fit several notes
 no longer asks which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, some unread" made sure of
 it. Its measurement, off, was made before that existed. So it stays for those questions alone (`MustRead.fittingOf`),
 with the words it had, and is gone for a request that names several. None of the eight is made needless by
@@ -181,6 +181,14 @@ again by the model when the task is a change (the rule that held it never acted 
 about no line it offered then, and the model is told not to). The recorded frames (`FrameSnapshotTest`) are that pull
 request's, and hold here. **The whole pull request's measurement against main is pending**. The smoke test by hand is
 not run (new case 4.7-15).
+
+**What the model reads otherwise than on that chat**, whose `LoopPrompt`, frame and tool descriptions are untouched: a
+note read ends on the lines of the notes on its topic, in place of "Read them too", as no rule makes it read them; a
+namesake of the note meant is said not to be that note; a page that cannot be read says so and shows the one read beside
+it; work that writes a note has `answer` among its tools, as `propose` is not offered with no change made; and an answer
+drawn from another note than the one meant is told that this one is now read above. The holds of the rules that went are
+not said, and those of the rules that stay keep their words. Which tools are offered at each step differs too
+(`OfferedTools`).
 
 | Rule | Decision | Acts, seeds 10 + 11 | Right when off, seeds 10, 11 | Why, and what prevents its error now |
 |---|---|---|---|---|
@@ -196,7 +204,7 @@ not run (new case 4.7-15).
 | A change only answered | Gone | 7 + 6 | 372, 357 | No lower without it. An answer that made no change says so (`TurnEnd`), and writes nothing in a note |
 | Several notes, some unread | Gone for a request that names several; stays for a question whose words fit several | 1 + 4 | 373, 358 | No lower without it, measured before a question read the notes that fit. For those it takes the place of asking which (`MustRead.fittingOf`). A name several notes share is read as each of them (`SharedNames`) |
 | Notes of the topic unread | Gone | 122 + 120 | 375, 361, with their lines given | A note read gives the lines of the notes on its topic that write the task's words (`TopicLines`). A conclusion that names one of them has the loop read it whole (`MustRead.concludedOf`) |
-| Must ask | Gone |  |  | The code asks which note or line, before this pull request (`refactor/chat-asks-which-5`) |
+| Must ask | Gone |  |  | The code asks which note or line, before this pull request (`refactor/chat-asks-which-6`) |
 | A change of several | Gone |  |  | The same |
 | A choice of notes unread | Gone |  |  | The code asks which note, and an answer with nothing open is not offered a question |
 | A place asked | Gone |  |  | A new note, cards or a chart with no folder named are placed by the app. If the model asks where, it is asked |
