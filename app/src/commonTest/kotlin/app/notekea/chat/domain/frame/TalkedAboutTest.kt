@@ -27,14 +27,14 @@ class TalkedAboutTest {
         isChange: Boolean = true,
         candidates: List<FrameCandidates.Candidate> = listOf(readingList, deepWork),
         words: String = "esa nota",
-        pointed: String = "yes"
+        named: String = ""
     ): List<RelativePath>? {
         engine.reply = { messages ->
             val shown = messages.last().text
 
             when (messages.first().text) {
                 FramePrompts.COUNT -> {
-                    """{"count":"one","words":"$words","thing":"note","pointed":"$pointed"}"""
+                    """{"count":"one","words":"$words","thing":"note","named":"$named"}"""
                 }
 
                 FramePrompts.PICK -> {
@@ -74,15 +74,15 @@ class TalkedAboutTest {
         val garden = candidate("Ideeën/Tuin notitie.md")
 
         val framed = listOf(
-            Triple(related, "that note", "yes"),
-            Triple(garden, "deze notitie", "yes"),
-            Triple(related, "the related note", "no")
-        ).map { (other, words, pointed) ->
+            Triple(related, "that note", ""),
+            Triple(garden, "deze notitie", ""),
+            Triple(related, "the related note", "the related")
+        ).map { (other, words, named) ->
             frameOf(
                 "N1",
                 candidates = listOf(other, deepWork),
                 words = words,
-                pointed = pointed
+                named = named
             )
         }
 
@@ -104,8 +104,20 @@ class TalkedAboutTest {
     fun `a question is asked of every note, as before, an open note being no that-note to it`() = runTest {
         assertEquals(
             listOf(readingList.path),
-            frameOf("N1", false)
+            frameOf("N1", false, named = "esa nota")
         )
+    }
+
+    // The review of 2026-12-26: "what does this note say?" was answered from the notes that write "note".
+    @Test
+    fun `a question that points at the open note is of it, whatever other notes are named`() = runTest {
+        val others = listOf("this note" to "Ideas/Related notes.md", "diese Notiz" to "Ideen/Notiz Garten.md")
+
+        val framed = others.map { (words, path) ->
+            frameOf("N1", false, listOf(candidate(path), deepWork), words)
+        }
+
+        assertEquals(List(2) { listOf(deepWork.path) }, framed)
     }
 
     @Test
