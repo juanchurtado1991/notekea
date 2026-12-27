@@ -50,11 +50,8 @@ internal object MadeCalls {
         val before = state.turn.work.changes
         state.foundAt[key] = state.found.size
 
-        state.found += Found(
-            StepRecall.resultOf(call, tool, state),
-            FoundOrigin.RESULT,
-            call
-        )
+        val result = StepRecall.resultOf(call, tool, state)
+        state.found += Found(result, FoundOrigin.RESULT, call)
 
         // A change not added (refused, or held back with a question) may be asked again as it was.
         // The changes are compared, not their count: a change put in an earlier one's place leaves the
@@ -63,8 +60,8 @@ internal object MadeCalls {
         if (isRefused) state.made.remove(key)
 
         // A refused tool is not offered until another call is made: at temperature 0 a model makes the same
-        // refused call again and again.
-        if (isRefused) state.withheld += call.name
+        // refused call again and again. One told once is: made again, it is added.
+        if (isRefused && !result.isOnce) state.withheld += call.name
 
         // Refused again as it was, it counts as made again and is not offered next: refused over and over, it
         // ends the turn.

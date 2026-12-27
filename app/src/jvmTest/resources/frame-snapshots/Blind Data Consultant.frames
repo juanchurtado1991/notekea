@@ -177,9 +177,8 @@ found	Timesheets/2026-W43.md
 found	Clients/Müller Logistik contract.md
 found	Timesheets/2026-W44.md
 found	Timesheets/2026-W45.md
-reply	1fb2a793b6c2b02f643d1037	{\n  "pick": "not said"\n}
-reply	707aa7a9fd34e78be622c91c	{\n  "count": "one",\n  "words": "ML-2026-08",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+reply	707aa7a9fd34e78be622c91c	{\n  "count": "one",\n  "words": "ML-2026-08",\n  "which": "Logistik",\n  "thing": "item"\n}
+decision	ONE by NONE: Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	what's Hannah's phone number?
 change	false
@@ -242,8 +241,7 @@ found	Learning/Bayesian Workflows.md
 found	Home.md
 reply	1a378186525b40d17bbb20dd	{\n  "pick": "N2"\n}
 reply	3a6c0a381339dcd4a18a046b	{\n  "count": "one",\n  "words": "the Bayesian Workflows course",\n  "which": "",\n  "thing": "item"\n}
-reply	d1406d7fd333c54165ca3b33	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Learning/Learning plan.md { | [[Bayesian Workflows]] (online course) | in progress | 2026-09-01 | 2026-12-15 | }
+decision	ONE by PICK: Learning/Learning plan.md { | [[Bayesian Workflows]] (online course) | in progress | 2026-09-01 | 2026-12-15 | }
 end
 task	add a line to yesterday's journal: Kliniken wants a training session in December
 change	true
@@ -253,7 +251,7 @@ found	Clients/Müller Kliniken contract.md
 found	Journal/2026-11-05.md
 found	Clients/Müller Logistik contract.md
 found	Journal/2026-10-28.md
-reply	a02b9e055b93b1b9fa3afd57	{\n  "pick": "N7"\n}
+reply	30feadbf79dcf100b7d3fa08	{\n  "pick": "N1"\n}
 reply	d457e36b5777ba87da0e864d	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
 end
@@ -286,9 +284,7 @@ found	Journal/2026-11-09.md
 found	Timesheets/2026-W46.md
 found	Talks/Nordwind Data Days talk.md
 reply	270b91f6ea54648398d0325b	{\n  "count": "one",\n  "words": "the Logistik sprint demo",\n  "which": "",\n  "thing": "item"\n}
-reply	7d4247f720d2bc282c2d33ea	{\n  "pick": "N3"\n}
-reply	d7b5fa6faeb7d7658062fb68	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Clients/Meetings.md { - 2026-11-17 09:30 — [[Müller Logistik]] — sprint demo for dispatch (Teams, 1 h) }
+decision	ONE by NONE: Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	set Nordlicht Media to paused
 change	true
@@ -300,8 +296,7 @@ found	Home.md
 found	Timesheets/2026-W43.md
 reply	7cce8cfdaa5d74c77744fab1	{\n  "pick": "N1"\n}
 reply	9e015092d6b37612a7bd0c81	{\n  "count": "one",\n  "words": "Nordlicht Media",\n  "which": "",\n  "thing": "item"\n}
-reply	ca1516a8501b10db6178ec2b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Clients/Nordlicht Media.md { | NM-2026-11 | 2026-10-15 | 2,850 | paid | | | NM-2026-12 | 2026-11-02 | 1,425 | paid | }
+decision	ONE by PICK: Clients/Nordlicht Media.md { | NM-2026-11 | 2026-10-15 | 2,850 | paid | | | NM-2026-12 | 2026-11-02 | 1,425 | paid | | - They pay fast, usually within a week. | - Possible follow-up in 2027: pricing experiment design. }
 end
 task	add a task to my tax note to pay the Q4 income tax before it's due
 change	true
@@ -335,7 +330,7 @@ found	Clients/Müller Kliniken.md
 found	Clients/Müller Kliniken contract.md
 found	Clients/Nordlicht Media.md
 reply	cd7996fe442f804871ebfbdb	{\n  "count": "one",\n  "words": "the Müller invoice",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md ; Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
+decision	ONE by NONE: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md ; Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	mark the Kliniken invoice as paid
 change	true
@@ -346,7 +341,7 @@ found	Clients/Müller Kliniken contract.md
 found	Clients/Müller Logistik contract.md
 found	Timesheets/2026-W45.md
 reply	58ef18af3c342a781e00ac32	{\n  "count": "one",\n  "words": "the Kliniken invoice",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md
+decision	ONE by NONE: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md
 end
 task	add a task to call Jonas back next week
 change	true
@@ -357,7 +352,7 @@ found	Clients/Pipeline.md
 found	Clients/Müller Logistik contract.md
 found	Journal/2026-10-28.md
 reply	1c3111c982de0db86041c3d9	{\n  "count": "one",\n  "words": "call Jonas",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: People/Jonas Albrecht.md ; People/Jonas Weber.md
+decision	ONE by NONE: People/Jonas Albrecht.md ; People/Jonas Weber.md
 end
 task	set the budget note to final
 change	true
@@ -366,9 +361,8 @@ found	Finance/Expenses.md
 found	Talks/Budget.md
 found	Clients/Müller Logistik contract.md
 found	Finance/Budget.md
-reply	4e970f0231faa14c65f1aab4	{\n  "pick": "N2"\n}
 reply	c69ad0767478a5d528d20416	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Finance/Budget.md ; Talks/Budget.md
+decision	ONE by NONE: Finance/Budget.md ; Talks/Budget.md
 end
 task	move my Müller Logistik call to 15:00
 change	true
@@ -378,8 +372,7 @@ found	Timesheets/2026-W43.md
 found	Clients/Müller Logistik contract.md
 found	Clients/Pipeline.md
 reply	670cdabb1203f9ae973e6258	{\n  "count": "one",\n  "words": "my Müller Logistik call",\n  "which": "",\n  "thing": "item"\n}
-reply	89fbbf00b69143bc3cf22db7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
-decision	ONE by ENTRY: Clients/Müller Logistik.md { | M1 | Data audit | 2026-09-15 | done | | | M2 | Baseline model | 2026-10-20 | done | | | M3 | Production pipeline | 2026-12-04 | in progress | | | M4 | Handover and docs | 2027-01-22 | open | | | ML-2026-07 | 2026-09-18 | 7,680 | paid | 2026-10-02 | | | ML-2026-08 | 2026-10-23 | 9,600 | paid | 2026-11-04 | | | ML-2026-09 | 2026-11-06 | 4,320 | unpaid | — | }
+decision	ONE by NAMES: Clients/Müller Logistik.md { | M1 | Data audit | 2026-09-15 | done | | | M2 | Baseline model | 2026-10-20 | done | | | M3 | Production pipeline | 2026-12-04 | in progress | | | M4 | Handover and docs | 2027-01-22 | open | | | ML-2026-07 | 2026-09-18 | 7,680 | paid | 2026-10-02 | | | ML-2026-08 | 2026-10-23 | 9,600 | paid | 2026-11-04 | | | ML-2026-09 | 2026-11-06 | 4,320 | unpaid | — | | - [ ] Ask Jonas Weber for the October shipment export | - [ ] Draft the Airflow DAG review for M3 | - [x] Send ML-2026-09 }
 end
 task	tag the Müller contract with #renewal
 change	true
@@ -387,7 +380,7 @@ today	2026-11-11
 found	Clients/Müller Logistik contract.md
 found	Clients/Müller Kliniken contract.md
 reply	5948d788b788b6f07926650f	{\n  "count": "one",\n  "words": "the Müller contract",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md ; Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
+decision	ONE by NONE: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md ; Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	mark the course as finished in my learning plan
 change	true
@@ -397,8 +390,7 @@ found	Learning/Bayesian Workflows.md
 found	Home.md
 reply	16267d1b41bbb10fb7207af0	{\n  "count": "one",\n  "words": "the course",\n  "which": "",\n  "thing": "item"\n}
 reply	5c2d3b9da0d4f311cea0ec89	{\n  "pick": "N2"\n}
-reply	66192b2746980835928cadd7	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Learning/Learning plan.md { | [[Bayesian Workflows]] (online course) | in progress | 2026-09-01 | 2026-12-15 | | | Causal Inference for Practitioners (online course) | in progress | 2026-10-05 | 2027-01-31 | }
+decision	ONE by PICK: Learning/Learning plan.md { | [[Bayesian Workflows]] (online course) | in progress | 2026-09-01 | 2026-12-15 | | | Causal Inference for Practitioners (online course) | in progress | 2026-10-05 | 2027-01-31 | | | SQL Window Functions Deep Dive | done | 2026-06-01 | 2026-07-15 | }
 end
 task	mark the tax prepayment as paid
 change	true
@@ -406,9 +398,8 @@ today	2026-11-11
 found	Finance/Tax prepayments.md
 found	People/Petra Lindqvist.md
 found	Home.md
-reply	ead7c7f7ef67a74bfeabfb6b	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes"\n}
 reply	fd97d55ed7c4cd303db119f2	{\n  "count": "one",\n  "words": "the tax prepayment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Finance/Tax prepayments.md { | Q1 | 2026-03-10 | 2,350 | paid | | | Q2 | 2026-06-10 | 2,350 | paid | | | Q3 | 2026-09-10 | 2,350 | paid | | | August | 2026-09-10 | 1,412 | paid | | | September | 2026-10-12 | 1,786 | paid | }
+decision	ONE by NAMES: Finance/Tax prepayments.md { | Q1 | 2026-03-10 | 2,350 | paid | | | Q2 | 2026-06-10 | 2,350 | paid | | | Q3 | 2026-09-10 | 2,350 | paid | | | Q4 | 2026-12-10 | 2,350 | open | | | August | 2026-09-10 | 1,412 | paid | | | September | 2026-10-12 | 1,786 | paid | | | October | 2026-11-10 | 2,063 | open | }
 end
 task	add 3 hours for Müller to this week's timesheet
 change	true
@@ -430,8 +421,7 @@ found	Clients/Müller Logistik.md
 found	Clients/Müller Kliniken contract.md
 found	Timesheets/2026-W45.md
 reply	91331f9ef4a4f515ee0d0133	{\n  "count": "one",\n  "words": "the Müller Logistik invoice",\n  "which": "",\n  "thing": "item"\n}
-reply	9794b289efc35965568690ad	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
-decision	ONE by ENTRY: Clients/Müller Logistik.md { | ML-2026-09 | 2026-11-06 | 4,320 | unpaid | — | | | ML-2026-07 | 2026-09-18 | 7,680 | paid | 2026-10-02 | | | ML-2026-08 | 2026-10-23 | 9,600 | paid | 2026-11-04 | }
+decision	ONE by NAMES: Clients/Müller Logistik.md { | ML-2026-07 | 2026-09-18 | 7,680 | paid | 2026-10-02 | | | ML-2026-08 | 2026-10-23 | 9,600 | paid | 2026-11-04 | | | ML-2026-09 | 2026-11-06 | 4,320 | unpaid | — | }
 end
 task	add a task to send Jonas Albrecht the updated DPIA by 2026-11-20
 change	true
@@ -440,9 +430,8 @@ found	Clients/Meetings.md
 found	Clients/Müller Kliniken.md
 found	People/Jonas Albrecht.md
 found	Clients/Müller Kliniken contract.md
-reply	10f93e2a49c465dcfec7c512	{\n  "count": "one",\n  "words": "a task",\n  "which": "",\n  "thing": "new"\n}
-reply	c7b0bac307a53a22a73f3469	{\n  "pick": "N1"\n}
-decision	ONE by PICK: People/Jonas Albrecht.md
+reply	10f93e2a49c465dcfec7c512	{\n  "count": "one",\n  "words": "a task",\n  "which": "to send Jonas Albrecht the updated DPIA by 2026-11-20",\n  "thing": "new"\n}
+decision	ONE by NAMES: People/Jonas Albrecht.md
 end
 task	move the Nordlicht call to 2026-11-20, same time
 change	true

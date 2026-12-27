@@ -137,9 +137,8 @@ found	Contratos/Renovaciones y IPC.md
 found	Pisos/Delicias 40.md
 found	Diario/2026-11-04.md
 found	Diario/2026-10-28.md
-reply	15834c3c5cf1dbffc0fb8100	{\n  "pick": "N3"\n}
 reply	5def8ad8e18a099080c976cb	{\n  "count": "one",\n  "words": "el contrato de Samuel",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Contratos/Renovaciones y IPC.md
+decision	ONE by NAMES: Contratos/Contrato tipo de arrendamiento.md
 end
 task	qué propietario me deja más honorarios al mes?
 change	false
@@ -233,8 +232,7 @@ found	Visitas/Visitas Jaén 9.md
 found	Propietarios/Carmen Vidal.md
 found	Diario/2026-10-28.md
 reply	168616dce69d470ec8557595	{\n  "count": "one",\n  "words": "Jaén 9",\n  "which": "reservado",\n  "thing": "item"\n}
-reply	984ae7fd51a9f64671cb75c6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
-decision	ONE by NAMES: Pisos/Jaén 9.md
+decision	ONE by NAMES: Pisos/Jaén 9.md { - Libre desde que Tomás Herrero entregó las llaves el 31/10/2026. | - Renta pedida: 780 € al mes. Carmen acepta bajar a 750 € si el inquilino es muy solvente. | - Hay que pintar todo el piso antes de entrar nadie. | - Anuncio publicado en dos portales el 03/11/2026. | - [x] Limpieza a fondo tras la salida | - [ ] Pintura completa | - [ ] Revisar la cerradura del patio | - [ ] Fotos nuevas }
 end
 task	etiqueta Delicias 40 con #moroso
 change	true
@@ -255,8 +253,9 @@ found	Mantenimiento/Proveedores.md
 found	Pisos/Ercilla 22.md
 found	Mantenimiento/Incidencias abiertas.md
 found	Mantenimiento/Incidencias cerradas 2026.md
+reply	dca7d22ca4feb8254bf80ba1	{\n  "pick": "N1"\n}
 reply	e493bb9cb654272993ac6cf7	{\n  "count": "one",\n  "words": "proveedores",\n  "which": "el antenista: Antenas Sol, Iván Sol, 622 310 845",\n  "thing": "new"\n}
-decision	ONE by NAMES: Mantenimiento/Proveedores.md
+decision	ONE by PICK: Mantenimiento/Proveedores.md
 end
 task	hazme una nota con los pisos de Javier Ortega, su inquilino y su renta
 change	true
@@ -298,9 +297,8 @@ found	Visitas/Visitas Jaén 9.md
 found	Visitas/Candidatos.md
 found	Visitas/Visitas Bravo Murillo 212.md
 found	Diario/2026-11-04.md
-reply	25e6aaa216b5fa9d768c163b	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	f9e70beb7d9b9e8186790a1c	{\n  "count": "one",\n  "words": "la visita de Hugo Marín",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Visitas/Visitas Jaén 9.md { - 2026-11-12 (jueves) 10:00 — Hugo Marín Sanz — viene solo }
+decision	ONE by NONE: Visitas/Visitas Bravo Murillo 212.md ; Visitas/Visitas Jaén 9.md
 end
 task	pon #pago-pendiente en los pisos que todavía no han pagado noviembre
 change	true
@@ -331,9 +329,8 @@ found	Pisos/Ercilla 22.md
 found	Diario/2026-11-10.md
 found	Finanzas/Cuotas de comunidad.md
 reply	115a918fa926df170e00087c	{\n  "pick": "N2"\n}
-reply	149b28ba9fdd82b218a076cf	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	2efc098e6373a7b4214c5002	{\n  "count": "one",\n  "words": "el termo de Ercilla 22",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Mantenimiento/Incidencias abiertas.md { | INC-033 | [[Ercilla 22]] | El termo eléctrico no calienta | Electricidad Lumen | pendiente | abierta | }
+decision	ONE by PICK: Mantenimiento/Incidencias abiertas.md { | INC-033 | [[Ercilla 22]] | El termo eléctrico no calienta | Electricidad Lumen | pendiente | abierta | }
 end
 task	enlaza la nota de Jaén 9 con sus visitas
 change	true
@@ -353,7 +350,7 @@ found	Finanzas/Presupuesto 2027.md
 found	Mantenimiento/Presupuesto 2027.md
 found	Contratos/Contrato tipo de arrendamiento.md
 reply	40b1976ff1b337ba0de00d39	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Finanzas/Presupuesto 2027.md ; Mantenimiento/Presupuesto 2027.md
+decision	ONE by NONE: Finanzas/Presupuesto 2027.md ; Mantenimiento/Presupuesto 2027.md
 end
 task	mete 300 € de imprevistos en el presupuesto 2027
 change	true
@@ -362,7 +359,7 @@ found	Finanzas/Presupuesto 2027.md
 found	Mantenimiento/Presupuesto 2027.md
 found	Contratos/Renovaciones y IPC.md
 reply	54295655507785b628a860b8	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Finanzas/Presupuesto 2027.md ; Mantenimiento/Presupuesto 2027.md
+decision	ONE by NONE: Finanzas/Presupuesto 2027.md ; Mantenimiento/Presupuesto 2027.md
 end
 task	qué honorarios le cobro a Javier?
 change	false
@@ -371,7 +368,7 @@ found	Propietarios/Javier Ortega.md
 found	Finanzas/Liquidaciones octubre 2026.md
 found	Propietarios/Javier Lozano.md
 reply	2063a075c7f223488dadb579	{\n  "count": "one",\n  "words": "Javier",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Propietarios/Javier Lozano.md ; Propietarios/Javier Ortega.md
+decision	ONE by NONE: Propietarios/Javier Lozano.md ; Propietarios/Javier Ortega.md
 end
 task	añade una tarea para llamar a Javier el lunes
 change	true
@@ -381,7 +378,7 @@ found	Pisos/Fuencarral 88.md
 found	Home.md
 found	Propietarios/Javier Ortega.md
 reply	d02b1f56f90d8bf4cf584c51	{\n  "count": "one",\n  "words": "Javier",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Propietarios/Javier Lozano.md ; Propietarios/Javier Ortega.md
+decision	ONE by NONE: Propietarios/Javier Lozano.md ; Propietarios/Javier Ortega.md
 end
 task	cuándo se le acaba el contrato a Laura?
 change	false
@@ -410,8 +407,7 @@ found	Visitas/Visitas Jaén 9.md
 found	Diario/2026-10-28.md
 found	Diario/2026-11-10.md
 reply	764d73b1166e2eec0014a739	{\n  "count": "one",\n  "words": "la visita de Jaén 9",\n  "which": "",\n  "thing": "item"\n}
-reply	d806a8e5f02d1d229f9174f1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Visitas/Visitas Jaén 9.md { - 2026-11-12 (jueves) 10:00 — Hugo Marín Sanz — viene solo | - 2026-11-14 (sábado) 11:30 — Sofía Llorente y su pareja | - 2026-11-18 (miércoles) 19:00 — Bruno Esteve — pregunta si admite perro }
+decision	ONE by NAMES: Visitas/Visitas Jaén 9.md { - 2026-11-12 (jueves) 10:00 — Hugo Marín Sanz — viene solo | - 2026-11-14 (sábado) 11:30 — Sofía Llorente y su pareja | - 2026-11-18 (miércoles) 19:00 — Bruno Esteve — pregunta si admite perro | - 2026-11-06 (viernes) 17:00 — Clara Mendo — le pareció pequeño, descartada }
 end
 task	cierra la incidencia de Toledo 14
 change	true
@@ -421,9 +417,8 @@ found	Mantenimiento/Incidencias cerradas 2026.md
 found	Pisos/Toledo 14.md
 found	Diario/2026-11-10.md
 reply	32403ae0665fc6f43dd33d8e	{\n  "count": "one",\n  "words": "la incidencia de Toledo 14",\n  "which": "",\n  "thing": "item"\n}
-reply	9ef195c7b9c61d9f045f4bff	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
 reply	a873fce0cc6c47441597fec8	{\n  "pick": "N2"\n}
-decision	ONE by ENTRY: Mantenimiento/Incidencias abiertas.md { | INC-034 | [[Toledo 14]] | Puerta del armario del dormitorio descolgada | Carpintería Ruiz Tena | 75 € | abierta | | | INC-031 | [[Toledo 14]] | Humedad en el techo del baño | Fontanería Hermanos Gálvez | 380 € | aprobada, obra el 19/11 | }
+decision	ONE by PICK: Mantenimiento/Incidencias abiertas.md { | INC-031 | [[Toledo 14]] | Humedad en el techo del baño | Fontanería Hermanos Gálvez | 380 € | aprobada, obra el 19/11 | | | INC-034 | [[Toledo 14]] | Puerta del armario del dormitorio descolgada | Carpintería Ruiz Tena | 75 € | abierta | }
 end
 task	a qué hora es la visita de Bravo Murillo?
 change	false
@@ -463,8 +458,7 @@ found	Visitas/Visitas Jaén 9.md
 found	Diario/2026-10-28.md
 found	Diario/2026-11-10.md
 reply	8d961c542fe35a614b56ad5a	{\n  "count": "one",\n  "words": "la visita del sábado de Jaén 9",\n  "which": "",\n  "thing": "item"\n}
-reply	afbe5f95e7ea00dccf849cf7	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Visitas/Visitas Jaén 9.md { - 2026-11-14 (sábado) 11:30 — Sofía Llorente y su pareja }
+decision	ONE by NAMES: Visitas/Visitas Jaén 9.md { - 2026-11-14 (sábado) 11:30 — Sofía Llorente y su pareja }
 end
 task	cuándo se acaban los contratos de las dos Lauras?
 change	false

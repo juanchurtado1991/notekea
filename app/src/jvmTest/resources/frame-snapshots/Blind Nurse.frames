@@ -126,9 +126,9 @@ change	false
 today	2026-11-11
 found	Personal/Removal Quotes.md
 found	Personal/House Move.md
-reply	67da9c06f4851330e6306105	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	67da9c06f4851330e6306105	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	d4def7b7817b074b514b90a8	{\n  "count": "several",\n  "words": "the three removal quotes",\n  "which": "",\n  "thing": "item"\n}
-decision	SEVERAL by NONE: Personal/Removal Quotes.md
+decision	SEVERAL by NONE: Personal/Removal Quotes.md ; Personal/House Move.md
 end
 task	which of my certificates run out before the end of this year?
 change	false
@@ -238,10 +238,8 @@ found	Personal/Removal Quotes.md
 found	Journal/2026-11-06.md
 found	Personal/House Move.md
 found	Home.md
-reply	1ae7c17604a6d38737f63289	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
-reply	675da6d87c2dba079233fb65	{\n  "pick": "N1"\n}
 reply	95041585ac27aa261e9709bc	{\n  "count": "one",\n  "words": "the removal quotes note",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Personal/Removal Quotes.md { | Swiftvan Removals | £640 | included | free on 2026-12-12 | }
+decision	ONE by NAMES: Personal/Removal Quotes.md { | Swiftvan Removals | £640 | included | free on 2026-12-12 | | | Two Rivers Removals | £585 | extra £70 | free on 2026-12-12 | | | Hollins & Sons | £710 | included, plus insurance | only free on 2026-12-13 | }
 end
 task	tag my critical care module note #revalidation
 change	true
@@ -268,7 +266,6 @@ today	2026-11-11
 found	Personal/House Move.md
 found	Personal/Move Checklist.md
 found	Journal/2026-11-06.md
-reply	66ed57ad34c743fa71f76e3a	{\n  "pick": "N1"\n}
 reply	8b0462d4bbfd649210568c6f	{\n  "count": "one",\n  "words": "my house move note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Personal/House Move.md
 end
@@ -290,9 +287,8 @@ found	Courses/Study Days.md
 found	Work/Shift Roster November.md
 found	Work/Annual Leave.md
 found	Union/Pay Claim.md
-reply	c009436f889327bebb6e5f4a	{\n  "pick": "N1"\n}
 reply	c73a5f41e0f1caf04a68d0fb	{\n  "count": "one",\n  "words": "my study days note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: Courses/Study Days.md
+decision	ONE by NAMES: Courses/Study Days.md
 end
 task	change the GP appointment to 17:10
 change	true
@@ -300,9 +296,8 @@ today	2026-11-11
 found	Personal/Appointments.md
 found	Journal/2026-11-06.md
 found	Work/Shift Roster November.md
-reply	1b7ee319da60874c4ce6928f	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	8d6b3cdfd9b9510ab783db9d	{\n  "count": "one",\n  "words": "the GP appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Personal/Appointments.md { - 2026-11-19 16:40 — GP, blood test results }
+decision	ONE by NAMES: Personal/Appointments.md { - 2026-11-19 16:40 — GP, blood test results }
 end
 task	tag every handover note of a ventilated patient #ventilated
 change	true
@@ -331,9 +326,8 @@ found	Handover/Bed 2 AK.md
 found	Handover/Bed 5 RT.md
 found	Home.md
 reply	477a8a34756552f218f4fc99	{\n  "count": "one",\n  "words": "his handover status",\n  "which": "",\n  "thing": "item"\n}
-reply	9a141924fca4a4c8e502bcfd	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
 reply	c4322c70495b7631433b3161	{\n  "pick": "N3"\n}
-decision	ONE by ENTRY: Handover/Bed 5 RT.md { - Plan: step down to the ward once off pressors. }
+decision	ONE by PICK: Handover/Bed 5 RT.md { - 72, urosepsis. Noradrenaline 0.12 mcg/kg/min, weaning. | - Not ventilated, on 2 L nasal cannula. | - CRRT started 2026-11-09. | - Allergies: none known. | - Plan: step down to the ward once off pressors. }
 end
 task	write a note called Cert Renewals listing the certificates that expire in 2027 with their expiry dates
 change	true
@@ -354,7 +348,7 @@ found	Union/Meeting Notes.md
 found	Union/Pay Claim.md
 found	Home.md
 reply	797cb0b6d45466d7394bfddd	{\n  "count": "one",\n  "words": "the meeting notes",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Union/Meeting Notes.md ; Work/Meeting Notes.md
+decision	ONE by NONE: Union/Meeting Notes.md ; Work/Meeting Notes.md
 end
 task	add to Chris's note that he's moving to the HDU side in january
 change	true
@@ -365,7 +359,7 @@ found	Home.md
 found	Journal/2026-11-02.md
 found	People/Chris Doyle.md
 reply	39e11a51e0b9a7b043f71de0	{\n  "count": "one",\n  "words": "Chris's note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: People/Chris Doyle.md ; People/Chris Okafor.md
+decision	ONE by NONE: People/Chris Doyle.md ; People/Chris Okafor.md
 end
 task	add to JM's handover: chest x-ray booked for 06:00
 change	true
@@ -374,7 +368,7 @@ found	Handover/Bed 3 JM.md
 found	Handover/Bed 7 JM.md
 found	Home.md
 reply	8c7d8b4d39957949c4d29bdc	{\n  "count": "one",\n  "words": "JM's handover",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Handover/Bed 3 JM.md ; Handover/Bed 7 JM.md
+decision	ONE by NONE: Handover/Bed 3 JM.md ; Handover/Bed 7 JM.md
 end
 task	move my appointment to the 20th, same time
 change	true
@@ -383,9 +377,8 @@ found	Journal/2026-11-06.md
 found	Work/Annual Leave.md
 found	Work/Rota Swaps.md
 found	Work/Shift Roster November.md
-reply	40fc5978ddb1b696e653f8ae	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	fecaaafefe76da44fbc71214	{\n  "count": "one",\n  "words": "my appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Personal/Appointments.md { - 2026-11-19 16:40 — GP, blood test results | - 2026-11-14 10:15 — Dentist, check-up, Wilmslow Road Dental Practice | - 2026-11-26 09:00 — Optician, eye test }
+decision	ONE by NAMES: Personal/Appointments.md { - 2026-11-14 10:15 — Dentist, check-up, Wilmslow Road Dental Practice | - 2026-11-19 16:40 — GP, blood test results | - 2026-11-26 09:00 — Optician, eye test }
 end
 task	cancel the study day, I can't make it
 change	true
@@ -393,9 +386,8 @@ today	2026-11-11
 found	Courses/CPD Log.md
 found	Courses/Critical Care Module.md
 found	Courses/Study Days.md
-reply	2361075ca64e7a640a0d871b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
 reply	a5c5ba05b373dec330b3ad97	{\n  "count": "one",\n  "words": "the study day",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Courses/Study Days.md { - 2027-01-20 — Delirium study day, 09:30–15:30, Education Building | - 2026-11-25 — ALS recertification, see [[ALS Recertification]] | - 2026-12-09 — Haemofiltration refresher, 09:00–16:00, room B12, Education Building }
+decision	ONE by NAMES: Courses/Study Days.md { - 2026-11-25 — ALS recertification, see [[ALS Recertification]] | - 2026-12-09 — Haemofiltration refresher, 09:00–16:00, room B12, Education Building | - 2027-01-20 — Delirium study day, 09:30–15:30, Education Building }
 end
 task	set status: reviewed on my budget
 change	true
@@ -404,7 +396,7 @@ found	Courses/Budget.md
 found	Personal/Budget.md
 found	Personal/Bills.md
 reply	4be661475693760d2bfea734	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Courses/Budget.md ; Personal/Budget.md
+decision	ONE by NONE: Courses/Budget.md ; Personal/Budget.md
 end
 task	the bank night got paid, update it in the overtime log
 change	true
@@ -413,8 +405,7 @@ found	Work/Overtime Log.md
 found	Home.md
 found	Union/Meeting Notes.md
 reply	6136469711c85cc0e05355c5	{\n  "count": "one",\n  "words": "the overtime log",\n  "which": "",\n  "thing": "item"\n}
-reply	a03324787f9cfcc3bdbb2e8c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Work/Overtime Log.md { | 2026-10-19 | Bank night | 11.5 | 28.40 | claimed, not paid | | | 2026-10-31 | Bank night | 11.5 | 28.40 | claimed, not paid | }
+decision	ONE by NAMES: Work/Overtime Log.md { | 2026-09-14 | Bank night | 11.5 | 28.40 | paid | | | 2026-09-27 | Bank long day | 11.5 | 26.10 | paid | | | 2026-10-05 | Stayed late (handover) | 2 | 26.10 | not claimed yet | | | 2026-10-19 | Bank night | 11.5 | 28.40 | claimed, not paid | | | 2026-10-31 | Bank night | 11.5 | 28.40 | claimed, not paid | | | 2026-11-01 | Stayed late | 1.5 | 26.10 | cancelled — took time back instead | }
 end
 task	put it in rota swaps: I'm doing Chris's night on 2026-11-27
 change	true
@@ -423,8 +414,8 @@ found	Work/Rota Swaps.md
 found	People/Chris Okafor.md
 found	People/Chris Doyle.md
 found	Work/Shift Roster November.md
-reply	45c7d0f392a75bb1990f03a5	{\n  "count": "one",\n  "words": "rota swaps",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Work/Rota Swaps.md
+reply	45c7d0f392a75bb1990f03a5	{\n  "count": "one",\n  "words": "rota swaps",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Work/Rota Swaps.md { - 2026-10-24 — I covered [[Chris Doyle]]'s night. In return he covers my long day on 2026-11-21 | - 2026-11-05 — [[Chris Okafor]] asked to swap his long day on 2026-11-16 for my long day on 2026-11-13. }
 end
 task	what's JM in bed 7 allergic to?
 change	false
@@ -476,6 +467,5 @@ found	Personal/Bills.md
 found	Personal/House Move.md
 reply	770617f983e14f3b2c46eb1c	{\n  "count": "one",\n  "words": "my home budget",\n  "which": "",\n  "thing": "item"\n}
 reply	7a6c3f751efbcbf9c05f9758	{\n  "pick": "N2"\n}
-reply	aefcd2dccdf8997357d574a0	{\n  "E1": "no",\n  "E2": "yes"\n}
-decision	ONE by ENTRY: Home.md { - [[Personal/Budget]] — home budget | - [[Courses/Budget]] — CPD fund }
+decision	ONE by PICK: Home.md { - [[Courses/Budget]] — CPD fund | - [[Personal/Budget]] — home budget }
 end

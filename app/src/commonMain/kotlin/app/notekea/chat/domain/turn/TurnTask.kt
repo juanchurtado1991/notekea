@@ -1,5 +1,9 @@
 package app.notekea.chat.domain.turn
 
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.core.notes.domain.RelativePath
+
 /**
  * What a turn works on: the message [said] with the [file] sent, the answer [kept] or the [pages] ticked under it, what
  * was said [after] it, and the [choice] a button took. Only [text] writes it for the model.
@@ -38,6 +42,22 @@ data class TurnTask(
             }
         }
 
+    /**
+     * What the person wrote, whole, with what came with it ([file], [kept], [pages]): never what the app asked, nor an
+     * option they took, which is what it stands for ([TaskPart.Answered.chosen]).
+     */
+    val own: String get() = typedAfter(openedWith(KEPT))
+
+    /** [own] without what came with it: what the person asks, and of what. */
+    val request: String get() = typedAfter(said)
+
+    /** What the person chose when asked back, the newest first. */
+    val choices: List<TaskPart.Answered>
+        get() = after.filterIsInstance<TaskPart.Answered>().filter { it.chosen != null }.asReversed()
+
+    /** The line of [note] the person chose last; null when they chose none of it. */
+    fun choiceIn(note: RelativePath): FrameEntry? = choices.firstOrNull { it.chosen?.note == note }?.chosen?.entry
+
     /** Each message apart, with the answers to what was asked back of it: the oldest first. */
     val messages: List<TurnTask>
         get() = after.fold(listOf(copy(after = emptyList()))) { all, part ->
@@ -56,13 +76,44 @@ data class TurnTask(
             .takeIf { it >= 0 }
             ?.let { copy(after = after.take(it)) }
 
+    /** What the person typed in place of clicking one of the options last asked back; null when they did not. */
+    val typedReply: TaskPart.Answered?
+        get() = (after.lastOrNull() as? TaskPart.Answered)
+            ?.takeIf { it.isTyped }
+
+    /** What the person wrote in place of taking an option, which says the thing asked about as much as the request. */
+    val typedReplies: List<String> get() = typed.map { it.answer }
+
+    /** The options they were offered each time and wrote that instead: none of them is asked about again. */
+    val optionsAnswered: List<String> get() = typed.flatMap { it.options }
+
+    private val typed: List<TaskPart.Answered>
+        get() = after.filterIsInstance<TaskPart.Answered>().filter { it.isTyped }
+
     /** The task until the chat first asked back, and what followed: its questions and the person's answers. */
     val unanswered: TurnTask get() = copy(after = after.take(answeredAt))
     val answers: String get() = after.drop(answeredAt).joinToString("") { it.text }
 
     fun goingOn(message: String): TurnTask = with(TaskPart.GoesOn(message))
 
-    fun answered(question: String, answer: String): TurnTask = with(TaskPart.Answered(question, answer))
+    fun answered(
+        question: String,
+        answer: String,
+        options: List<String> = emptyList(),
+        chosen: Chosen? = null
+    ): TurnTask = with(TaskPart.Answered(question, answer, options, chosen))
+
+    /** Whether the person was asked to choose between [options], in any order, and has said something to it. */
+    fun wasAsked(options: List<String>): Boolean = newest.after.any { part ->
+        part is TaskPart.Answered && part.options.toSet() == options.toSet()
+    }
+
+    /** The task with what the person chose as the changes [done] since left it: it goes on being the choice. */
+    fun changedBy(done: List<ActionStep>): TurnTask = copy(
+        after = after.map { part ->
+            if (part is TaskPart.Answered) part.copy(chosen = part.chosen?.after(done)) else part
+        }
+    )
 
     /** The web searched for what was asked, without the file sent or the answer kept: what is the person's stays here. */
     fun searched(): TurnTask = copy(said = "$SEARCH$said", file = null, kept = null, choice = TaskChoice.Web)
@@ -71,6 +122,14 @@ data class TurnTask(
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
 
     private fun with(part: TaskPart): TurnTask = copy(after = after + part)
+
+    private fun typedAfter(opening: String): String = after
+        .mapNotNull { part ->
+            when (part) {
+                is TaskPart.GoesOn -> part.message
+                is TaskPart.Answered -> part.answer.takeIf { part.chosen == null }
+            }
+        }.fold(opening) { all, said -> "$all\n$said" }
 
     private fun openedWith(lead: String): String = listOfNotNull(
         said,

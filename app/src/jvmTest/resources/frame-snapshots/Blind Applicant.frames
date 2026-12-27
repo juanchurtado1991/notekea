@@ -92,8 +92,8 @@ found	Applications/Rainier State University.md
 found	Visits/Rainier State Tour.md
 found	People/Grace Lee.md
 found	Applications/Cascade Pacific University.md
-reply	c3c17bfe4060fc7833e51f8b	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
-decision	NONE by NONE: 
+reply	c3c17bfe4060fc7833e51f8b	{\n  "count": "every",\n  "words": "school",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	how many days between when I submitted the FAFSA and when the Sound Valley offer came?
 change	false
@@ -113,9 +113,8 @@ found	Scholarships/Washington Futures Scholarship.md
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Applications/Northbridge Institute of Technology.md
 found	Essays/Personal Statement.md
-reply	1fd4b7caa6154aaaa63eab82	{\n  "pick": "not said"\n}
 reply	42d7ed9801e7d42e3ad17b79	{\n  "count": "one",\n  "words": "the washington futures deadline",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+decision	ONE by NAMES: Scholarships/Washington Futures Scholarship.md
 end
 task	what's the word limit for the rainier state honors essay?
 change	false
@@ -245,7 +244,7 @@ found	People/Grace Lee.md
 found	Essays/Personal Statement.md
 reply	35bcf46280790dd3a4de3411	{\n  "pick": "N1"\n}
 reply	8f1aa1708c3fcee5694b9908	{\n  "count": "one",\n  "words": "Rainier State",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Applications/Rainier State University.md
+decision	ONE by PICK: Applications/Rainier State University.md { - Fee still unpaid. | - Engineering admits directly into the major, which is a big plus. | - Honors College: separate essay. The prompt and the word limit were explained at the info session; | - Net price estimate is the lowest on my list, see [[Net Price Estimates]]. }
 end
 task	tag the pacific robotics grant #stem
 change	true
@@ -328,9 +327,8 @@ found	Visits/Rainier State Tour.md
 found	Visits/Campus Visits.md
 found	Applications/Rainier State University.md
 found	Essays/Supplements.md
-reply	d45b34cdab57a1e85fec3614	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
 reply	fec2c94a15dd997c9cd572bc	{\n  "count": "one",\n  "words": "my rainier state tour",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Visits/Rainier State Tour.md
+decision	ONE by NAMES: Visits/Rainier State Tour.md { - Huge campus, a lot of walking. The tour was almost two hours. | - The engineering quad is on the far side, next to the agriculture buildings. | - Dorms: the newer ones are suites with four people, the old ones are doubles with a shared bathroom | - Dining hall was better than I expected; there is a late-night place open until 1:00. | - The rec center has a climbing wall and an indoor track. | - Direct admission into the major, no pre-major like at Cascade Pacific. | - Class sizes for intro courses are big (around 200), then drop to 30 or 40 in the major. | - Senior capstone projects are with local companies; one team built an irrigation controller for | - The robotics club is small and mostly juniors. They seemed happy to get new people. | - Co-op is not built in, but there are summer internships. | - The price. It is the lowest estimate on my list by a lot. | - The engineering professors talked to us like future students, not like customers. | - Being in-state; I can take the bus home for holidays. | - Yakima is far from the water and from everyone I know. | - The campus felt empty on a Monday afternoon. | - The old dorms. | - Honors students get priority registration and live in the honors hall in the second year. | - Honors classes are capped at 20. | - The application is a separate essay submitted with the main application, by the priority deadline. | - Prompt: describe a problem in your community and one thing you did about it. | - Limit: 350 words. She said they actually read the limit and stop at it. | - Decisions on Honors come with the admission decision. }
 end
 task	add to my nov 10 journal that i submitted the css profile
 change	true
@@ -361,9 +359,8 @@ found	Applications/Recommendation Letters.md
 found	Journal/2026-11-10.md
 found	Applications/Northbridge Institute of Technology.md
 reply	4a9c0d70650ea5f2a6185abf	{\n  "pick": "N2"\n}
-reply	5a1ccc160c481c209ff894dc	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	a3103876c8f592669019633f	{\n  "count": "one",\n  "words": "Dr. Abernathy's letter",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Applications/Recommendation Letters.md { | [[Ruth Abernathy]] | AP English Language teacher | 2026-09-10 | in progress, promised by 2026-11-14 | Northbridge, Cascade Pacific | }
+decision	ONE by PICK: Applications/Recommendation Letters.md { | [[Ruth Abernathy]] | AP English Language teacher | 2026-09-10 | in progress, promised by 2026-11-14 | Northbridge, Cascade Pacific | }
 end
 task	add 'ask Dad to proofread' to my checklist
 change	true
@@ -374,7 +371,7 @@ found	Visits/Rainier State Tour.md
 found	Home.md
 found	Scholarships/Checklist.md
 reply	8b1c649469ae80697511d6df	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Applications/Checklist.md ; Scholarships/Checklist.md
+decision	ONE by NONE: Applications/Checklist.md ; Scholarships/Checklist.md
 end
 task	add a $60 line for train tickets to my budget
 change	true
@@ -383,7 +380,7 @@ found	Financial Aid/Budget.md
 found	Visits/Budget.md
 found	Applications/Application List.md
 reply	5b7bd995451894e9c64c4337	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Financial Aid/Budget.md ; Visits/Budget.md
+decision	ONE by NONE: Financial Aid/Budget.md ; Visits/Budget.md
 end
 task	delete the parking line from my budget
 change	true
@@ -394,7 +391,7 @@ found	Home.md
 found	Essays/Feedback Log.md
 found	Essays/Personal Statement.md
 reply	c0be75ffb10173fe066fced0	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Financial Aid/Budget.md ; Visits/Budget.md
+decision	ONE by NONE: Financial Aid/Budget.md ; Visits/Budget.md
 end
 task	move my meeting with Ms. Lee to 15:00
 change	true
@@ -405,8 +402,7 @@ found	Journal/2026-10-21.md
 found	Applications/Interviews.md
 found	Essays/Personal Statement.md
 reply	4adf3edda4cc179ba8dae52c	{\n  "count": "one",\n  "words": "my meeting with Ms. Lee",\n  "which": "",\n  "thing": "item"\n}
-reply	78f6cc08acce83f4174f399e	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
-decision	ONE by ENTRY: People/Grace Lee.md { - **Next: 2026-11-13, 10:15** — midyear report plan and a check of the Rainier State honors essay. }
+decision	ONE by NONE: People/Grace Lee.md ; People/Hannah Lee.md
 end
 task	add to Ms. Lee's note that she's out sick next week
 change	true
@@ -417,7 +413,7 @@ found	People/Hannah Lee.md
 found	Journal/2026-11-08.md
 found	Applications/Recommendation Letters.md
 reply	d51175a91ab076203ed6d241	{\n  "count": "one",\n  "words": "Ms. Lee's note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: People/Grace Lee.md ; People/Hannah Lee.md
+decision	ONE by NONE: People/Grace Lee.md ; People/Hannah Lee.md
 end
 task	push the interview to 17:00
 change	true
@@ -427,9 +423,8 @@ found	Applications/Interviews.md
 found	Applications/Northbridge Institute of Technology.md
 found	Visits/Rainier State Tour.md
 found	Journal/2026-10-21.md
-reply	a3b092755997ece5193a364f	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	be992bf98d0724346a9c7616	{\n  "count": "one",\n  "words": "the interview",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Applications/Interviews.md { - **Northbridge Institute of Technology** — 2026-11-14, 16:00, alumni interview at Ravenna Commons café. | - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. | - **Harbor Bay College** — 2026-12-03, 15:00, phone call with a student ambassador. }
+decision	ONE by NAMES: Applications/Interviews.md { - **Northbridge Institute of Technology** — 2026-11-14, 16:00, alumni interview at Ravenna Commons café. | - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. | - **Harbor Bay College** — 2026-12-03, 15:00, phone call with a student ambassador. | - Practice the "tell me about yourself" answer with [[Hannah Lee]]. | - Bring the robotics build log on the tablet, not the paper copy. | - Questions to ask: co-op programs, first-year housing, maker space hours. }
 end
 task	change the campus visit time to 10:00
 change	true
@@ -438,8 +433,7 @@ found	Visits/Campus Visits.md
 found	Visits/Cascade Pacific Tour.md
 found	Visits/Rainier State Tour.md
 reply	44332eaf7df12bf98a4bb34d	{\n  "count": "one",\n  "words": "the campus visit",\n  "which": "",\n  "thing": "item"\n}
-reply	8c728e10388dbf33d675da76	{\n  "E1": "no",\n  "E2": "yes"\n}
-decision	ONE by ENTRY: Visits/Campus Visits.md { - 2026-12-02, 11:00 — Olympic Coast University campus tour and engineering lab. | - 2026-11-21, 16:00 — Evergreen Ridge College overnight visit, hosted by a current student. }
+decision	ONE by NAMES: Visits/Campus Visits.md { | 2026-07-18 | Northbridge Institute of Technology | — | virtual tour only | | | 2026-08-05 | Cascade Pacific University | see [[Cascade Pacific Tour]] | drove down with Dad | | | 2026-09-19 | Sound Valley University | 8/10 | ferry ride, small classes | | | 2026-10-12 | Rainier State University | see [[Rainier State Tour]] | bus, stayed one night | | - 2026-11-21, 16:00 — Evergreen Ridge College overnight visit, hosted by a current student. | - 2026-12-02, 11:00 — Olympic Coast University campus tour and engineering lab. | - 2026-12-05, 09:30 — Sound Valley University admitted students day. }
 end
 task	mark the why-us supplement as second draft
 change	true
@@ -469,9 +463,8 @@ found	People/Hannah Lee.md
 found	Visits/Campus Visits.md
 found	Scholarships/Washington Futures Scholarship.md
 found	Applications/Test Scores.md
-reply	6e86f8d066d9a045319b2a58	{\n  "E1": "no",\n  "E2": "yes"\n}
 reply	fdf2ce915e6db3a712fc0ec5	{\n  "count": "one",\n  "words": "the olympic coast interview",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Applications/Interviews.md { - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. }
+decision	ONE by NAMES: Applications/Interviews.md { - **Olympic Coast University** — 2026-11-19, 18:30, Zoom with an admissions officer. }
 end
 task	how much is parking in both my budgets together?
 change	false
@@ -493,8 +486,7 @@ found	Journal/2026-11-04.md
 found	Applications/Interviews.md
 found	Essays/Personal Statement.md
 reply	23afb492c9a1db46df714f69	{\n  "count": "one",\n  "words": "my session with hannah lee",\n  "which": "",\n  "thing": "item"\n}
-reply	d5e613454174dab513f6fbb4	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+decision	ONE by NAMES: People/Hannah Lee.md { - 2026-06-24 — #1 school list | - 2026-07-20 — #2 personal statement topic | - 2026-08-12 — #3 activities list | - 2026-09-16 — #4 ED or not | - 2026-10-15 — #5 Why Northbridge | - 2026-10-27 — #6 interview practice | - 2026-11-04 — #7 Harbor Bay community essay | - **Next: 2026-11-16, 17:00** — #8 Why Olympic Coast and Why Evergreen Ridge outlines (Zoom) | - On early decision: ED at Cascade Pacific is a real boost, their ED admit rate was 41% against 23% | - Treat Northbridge as a reach and keep the regular list strong. }
 end
 task	what did ms lee, my counselor at lakeview, say about ED?
 change	false

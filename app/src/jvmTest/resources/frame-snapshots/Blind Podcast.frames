@@ -60,7 +60,7 @@ found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Northfield Coffee.md
 found	Episodes/Ep 141 - Priya Nair.md
 found	Sponsors/Ad Reads Log.md
-reply	1060b6571096aeda9fead572	{\n  "count": "one",\n  "words": "the ad reads log",\n  "which": "Northfield",\n  "thing": "item"\n}
+reply	1060b6571096aeda9fead572	{\n  "count": "one",\n  "words": "the ad reads log",\n  "which": "billed Northfield",\n  "thing": "item"\n}
 decision	ONE by NAMES: Sponsors/Ad Reads Log.md
 end
 task	average 7-day downloads for eps 137 to 141?
@@ -89,7 +89,7 @@ change	false
 today	2026-11-11
 found	Sponsors/Northfield Sponsorship Agreement.md
 reply	c72afa872d8f151e8635bf55	{\n  "count": "one",\n  "words": "the Northfield download bonus",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Sponsors/Northfield Sponsorship Agreement.md
+decision	ONE by NONE: Sponsors/Northfield Coffee.md ; Sponsors/Northfield Sponsorship Agreement.md
 end
 task	what's the late fee if Northfield pays late?
 change	false
@@ -97,7 +97,7 @@ today	2026-11-11
 found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Ad Reads Log.md
 reply	632ff84dab5ac4b83ff15d8b	{\n  "count": "one",\n  "words": "Northfield",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Sponsors/Northfield Coffee.md ; Sponsors/Northfield Sponsorship Agreement.md
+decision	ONE by NONE: Sponsors/Northfield Coffee.md ; Sponsors/Northfield Sponsorship Agreement.md
 end
 task	what topic did listeners ask for most in the survey?
 change	false
@@ -222,9 +222,8 @@ found	Episodes/Ep 144 - Okonkwo Adeyemi.md
 found	Team/Sam Whitford.md
 found	Stats/Downloads 2026.md
 reply	17c42137cf20e7db07220eec	{\n  "count": "one",\n  "words": "ep 144",\n  "which": "",\n  "thing": "item"\n}
-reply	1814d46d0a2cc82e8d88a0b2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
 reply	4c734f09af357bd9671db4eb	{\n  "pick": "N3"\n}
-decision	ONE by ENTRY: Team/Sam Whitford.md { - Ep 144 — in the edit, not invoiced yet }
+decision	ONE by PICK: Team/Sam Whitford.md { - Ep 144 — in the edit, not invoiced yet }
 end
 task	tag every sponsor that still has an unpaid ad read with #overdue
 change	true
@@ -284,8 +283,7 @@ found	Team/Sam Osei.md
 found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Episodes/Pipeline.md
 reply	b9c1551410ec9e5058034ac2	{\n  "count": "one",\n  "words": "Marguerite's recording",\n  "which": "",\n  "thing": "item"\n}
-reply	ff79a996675e8654e19cd42f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
-decision	ONE by ENTRY: Episodes/Recording Schedule.md { - 2026-11-27, 16:00 — Marguerite Bell (Ep 147), Studio B }
+decision	ONE by NAMES: Episodes/Recording Schedule.md { - 2026-11-27, 16:00 — Marguerite Bell (Ep 147), Studio B }
 end
 task	add to yesterday's journal: Northfield wants a live read at the Dundas café in December
 change	true
@@ -293,9 +291,9 @@ today	2026-11-11
 found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Northfield Coffee.md
 found	Sponsors/Ad Reads Log.md
-reply	9f3aff4fa164978087701387	{\n  "pick": "N3"\n}
 reply	b5c4b230e83b23d5aebc7778	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Journal/2026-11-03.md
+reply	bd78f32552390d10a509102a	{\n  "pick": "N5"\n}
+decision	ONE by PICK: Journal/2026-11-06.md
 end
 task	mic 2 is back from the shop today, it cost $85. note it in repairs
 change	true
@@ -347,7 +345,7 @@ found	Guests/Priya Nair.md
 found	Episodes/Pipeline.md
 found	Episodes/Ep 143 - Priya Desai.md
 reply	1ba22c22f88602fa0b730ded	{\n  "count": "one",\n  "words": "Priya's note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Episodes/Ep 141 - Priya Nair.md ; Episodes/Ep 143 - Priya Desai.md ; Guests/Priya Desai.md ; Guests/Priya Nair.md
+decision	ONE by NONE: Episodes/Ep 141 - Priya Nair.md ; Episodes/Ep 143 - Priya Desai.md ; Guests/Priya Desai.md ; Guests/Priya Nair.md
 end
 task	push the recording back an hour
 change	true
@@ -356,9 +354,8 @@ found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Gear/Repairs.md
 found	Journal/2026-11-06.md
 found	Gear/Checklist.md
-reply	dc6df422d66bc25d38b2e8b6	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
 reply	dd25fff544f794ffcba01b60	{\n  "count": "one",\n  "words": "the recording",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Episodes/Recording Schedule.md { - 2026-11-13, 14:00 — Lucia Ferraro (Ep 145), Studio B | - 2026-11-20, 10:30 — Dev Raman (Ep 146), remote | - 2026-11-27, 16:00 — Marguerite Bell (Ep 147), Studio B }
+decision	ONE by NAMES: Episodes/Recording Schedule.md { - 2026-11-13, 14:00 — Lucia Ferraro (Ep 145), Studio B | - 2026-11-20, 10:30 — Dev Raman (Ep 146), remote | - 2026-11-27, 16:00 — Marguerite Bell (Ep 147), Studio B }
 end
 task	tick off the first item on my checklist
 change	true
@@ -369,7 +366,7 @@ found	Gear/Equipment.md
 found	Episodes/Checklist.md
 found	Stats/Listener Survey.md
 reply	75e92c8f9550568f3bdb874f	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Episodes/Checklist.md ; Gear/Checklist.md
+decision	ONE by NONE: Episodes/Checklist.md ; Gear/Checklist.md
 end
 task	mark Sam Whitford's invoice as paid
 change	true
@@ -380,8 +377,7 @@ found	Journal/2026-11-03.md
 found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Quillstack.md
 reply	694e4730e83b65d8dc658818	{\n  "count": "one",\n  "words": "Sam Whitford's invoice",\n  "which": "",\n  "thing": "item"\n}
-reply	f59c38383a7370923767f4df	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no"\n}
-decision	ONE by ENTRY: Team/Sam Whitford.md { - Ep 142 — $280 — unpaid | - Ep 143 — $280 — unpaid }
+decision	ONE by NAMES: Team/Sam Whitford.md { - Ep 140 — $280 — paid 2026-10-24 | - Ep 141 — $280 — paid 2026-10-31 | - Ep 142 — $280 — unpaid | - Ep 143 — $280 — unpaid | - Ep 144 — in the edit, not invoiced yet }
 end
 task	add a task to call Sam on Friday
 change	true
@@ -390,9 +386,8 @@ found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Gear/Checklist.md
 found	Stats/Listener Survey.md
 found	Episodes/Recording Schedule.md
-reply	016154b10aa803bcef21bf58	{\n  "pick": "not said"\n}
 reply	cad0819e6e85c43eb3ae81c2	{\n  "count": "one",\n  "words": "call Sam",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: 
+decision	ONE by NONE: Team/Sam Osei.md ; Team/Sam Whitford.md
 end
 task	mark the Northfield read as paid
 change	true
@@ -401,7 +396,7 @@ found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Rates.md
 found	Sponsors/Ad Reads Log.md
 reply	3e18a7c5009f7b2792a4c0aa	{\n  "count": "one",\n  "words": "the Northfield read",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Sponsors/Northfield Coffee.md ; Sponsors/Northfield Sponsorship Agreement.md
+decision	ONE by NONE: Sponsors/Northfield Coffee.md ; Sponsors/Northfield Sponsorship Agreement.md
 end
 task	mark the guest who never replied as declined
 change	true
@@ -423,8 +418,7 @@ found	Sponsors/Rates.md
 found	Journal/2026-11-10.md
 found	Episodes/Checklist.md
 reply	83f8177620730a8b3af62198	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "new"\n}
-reply	8ff2afbf004bdcadb7d853e9	{\n  "pick": "N4"\n}
-decision	ONE by WORDS: Sponsors/Rates.md ; Team/Rates.md
+decision	ONE by NONE: Sponsors/Rates.md ; Team/Rates.md
 end
 task	tag Priya Nair's guest note #returning-guest
 change	true
@@ -443,9 +437,8 @@ found	Guests/Dev Raman.md
 found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Episodes/Checklist.md
 reply	805d83fa83df00937382a1ec	{\n  "pick": "N2"\n}
-reply	8da4d50730732d189cb2303d	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	d3d179800ca8f5c03981eb28	{\n  "count": "one",\n  "words": "Dev's recording",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Episodes/Recording Schedule.md { - 2026-11-20, 10:30 — Dev Raman (Ep 146), remote }
+decision	ONE by PICK: Episodes/Recording Schedule.md { - 2026-11-20, 10:30 — Dev Raman (Ep 146), remote }
 end
 task	add a task to Sam Osei's note: confirm Studio B for the 27th
 change	true
