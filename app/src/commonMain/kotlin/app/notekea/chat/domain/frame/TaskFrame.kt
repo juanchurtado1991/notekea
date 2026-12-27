@@ -26,7 +26,7 @@ data class TaskFrame(
     val isRead: Boolean = false,
     // The task changes a line already written, in whichever note it is.
     val isOfLine: Boolean = false,
-    // The line it asks about writes no word of the task: it may be in another language than its note.
+    // The line it asks about writes no word of the task as it is: it may be in another language than its note.
     val isUnsaid: Boolean = false,
     // The other notes the task names, by a word or a day the one it means does not write: "the work budget" copied into
     // the home one.
@@ -134,7 +134,7 @@ data class TaskFrame(
 
         // In the note's order; a line that is no item, a paragraph, comes last.
         val open = openOn((asked.lines.filter { it == line || it in rivals } + line).distinct(), asked, today, line)
-        return open.copy(isUnsaid = !asked.isTold(line))
+        return open.copy(isUnsaid = asked.isUnsaid(line))
     }
 
     /** What the newest message of [task] says, and its words for its thing: those the frame's one note was read by. */

@@ -138,6 +138,39 @@ class NoteLanguageTest {
         assertEquals(listOf(visits, 1), listOf(asked, toldBy(FramePrompts.SAID).size))
     }
 
+    // A word said in the note's language is told as the person's own are: one that inflects it is a rival.
+    @Test
+    fun `a line is not told by a word of its note's language from one that inflects it, in any language`() = runTest {
+        val orders = listOf("- Order 12: Marta", "- Orders for June", "- Lunch with Leo")
+        val bills = listOf("- Rechnung Strom", "- Rechnungen 2026", "- Miete")
+        val order = """{"request":"cancel the order","words":"the order"}"""
+        val bill = """{"request":"streich die Rechnung","words":"die Rechnung"}"""
+
+        assertEquals(
+            listOf(orders.take(2), bills.take(2)),
+            listOf(
+                askedOf("anula el pedido", "el pedido", orders, orders[0], "English" to "Spanish", order),
+                askedOf("cancel the bill", "the bill", bills, bills[0], "German" to "English", bill)
+            )
+        )
+    }
+
+    // "Visita" is alike "visit" by chance: it tells no line, and the note's language does.
+    @Test
+    fun `a line that writes a word of the request only alike is told by the language of its note`() = runTest {
+        val visits = listOf("- Visit of the plumber", "- Visit to Ana")
+        val said = """{"request":"cancel the plumber's visit","words":"the plumber's visit"}"""
+
+        val asked = listOf(
+            Triple("anula la visita del fontanero", "la visita del fontanero", "Spanish"),
+            Triple("annule la visite du plombier", "la visite du plombier", "French")
+        ).map { (request, words, language) ->
+            askedOf(request, words, visits, visits[0], "English" to language, said)
+        }
+
+        assertEquals(List(2) { emptyList() }, asked)
+    }
+
     @Test
     fun `a reply that is empty or cannot be read leaves the question`() = runTest {
         val replies = listOf(

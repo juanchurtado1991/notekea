@@ -46,20 +46,27 @@ class AskedLine internal constructor(
     }
 
     private fun pointersOf(told: Set<String>): Set<String> =
-        told.filterTo(mutableSetOf()) { it == DAY || (it in names && it in needed) }
+        ofThing(told).filterTo(mutableSetOf()) { it == DAY || it in names }
 
     /** The lines that write words of the thing, but for those another writes more of; all when none does. */
     fun fitting(): List<FrameEntry> {
-        val told = lines.associateWith(::ofThing).filterValues { it.isNotEmpty() }
+        val told = lines.associateWith { ofThing(toldOf(it)) }.filterValues { it.isNotEmpty() }
         val sets = told.values.distinct()
         val most = sets.filterNot { one -> sets.any { it.size > one.size && it.containsAll(one) } }
         return lines.filter { told[it] in most }.ifEmpty { lines }
     }
 
-    /** The others that write a word of the thing, or its day, that none of [these] does as it is; one chosen, alike. */
+    /**
+     * The others that write a word of the thing, or its day, that none of [these] does, or as it is where they write it
+     * only alike; one chosen writes it either way.
+     */
     fun sayingMore(these: List<FrameEntry>): List<FrameEntry> {
+        val told = these.flatMap(::toldOf)
         val own = these.flatMap { if (it in chosen) toldOf(it) else ownOf(it) }
-        return lines.filterNot { it in these || own.containsAll(ofThing(it)) }
+
+        return lines.filterNot {
+            it in these || (told.containsAll(ofThing(toldOf(it))) && own.containsAll(ofThing(ownOf(it))))
+        }
     }
 
     /** The one line that writes a name the request does, when it is told from the others; null when none is. */
@@ -89,12 +96,15 @@ class AskedLine internal constructor(
             ?.key
     }
 
-    /** Whether the request writes a word of [line]. */
-    fun isTold(line: FrameEntry): Boolean = toldOf(line).isNotEmpty()
+    /** Whether [line] writes a word of the request as it is, and no name only alike. */
+    fun isTold(line: FrameEntry): Boolean = ownOf(line).isNotEmpty() && !isDoubted(line)
+
+    /** Whether [line] writes no word of the request as it is, nor a name alike: another language may tell it. */
+    fun isUnsaid(line: FrameEntry): Boolean = ownOf(line).isEmpty() && !isDoubted(line)
 
     /** Whether [line] writes every word that names the thing, those of its day by the date, and is told from all. */
     fun isWhole(line: FrameEntry): Boolean {
-        val told = ofThing(line)
+        val told = ofThing(toldOf(line))
         val byDate = if (DAY in told) FrameWords.everyOf(days?.words.orEmpty()) else emptySet()
         val own = ownOf(line).filter { it in told }
         val isAlone = lines.none { it != line && toldOf(it).containsAll(own) }
@@ -105,8 +115,8 @@ class AskedLine internal constructor(
     fun only(kept: (FrameEntry) -> Boolean): AskedLine =
         AskedLine(lines.filter(kept), written.filter(kept), words, names, capitals, needed, days, chosen, said)
 
-    private fun ofThing(line: FrameEntry): Set<String> =
-        toldOf(line).filterTo(mutableSetOf()) { it == DAY || it in needed }
+    // Of the words [said] by a line, those of the thing, and its day.
+    private fun ofThing(said: Set<String>): Set<String> = said.filterTo(mutableSetOf()) { it == DAY || it in needed }
 
     // The words of the request [line] writes, as they are or alike.
     private fun toldOf(line: FrameEntry): Set<String> = saidOf(line, FrameWords::holds)
