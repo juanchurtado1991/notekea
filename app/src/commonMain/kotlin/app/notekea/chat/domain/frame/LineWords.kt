@@ -5,8 +5,10 @@ package app.notekea.chat.domain.frame
  * and of these the ones [pointing] to one line, which the plain words do not. In "Ana's payment of the 3rd", "payment"
  * is no pointer.
  *
- * [alike] pairs a word of the thing the line does not write with one it writes that begins the same: "luis" with its
- * "luisa", "tomatoes" with its "tomato". Whether they are one word is not known, so it is not written.
+ * [alike] pairs a word of the thing the line does not write with one it writes that begins the same: one starts the
+ * other, is of four letters or more and at most two shorter, with no figure in either ([FrameWords.isAlike]). "luis"
+ * with its "luisa", "tomatoes" with its "tomato", but never "mario" with "maria". Whether they are one word is not
+ * known, so it is not written.
  */
 internal class LineWords(
     val all: Set<String>,

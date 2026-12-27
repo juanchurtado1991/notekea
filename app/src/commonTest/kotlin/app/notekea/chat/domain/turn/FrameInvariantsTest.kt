@@ -2,7 +2,7 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.frame.CandidateLines
 import app.notekea.chat.domain.frame.FrameCandidates
-import app.notekea.chat.domain.frame.SaidWords
+import app.notekea.chat.domain.frame.Wording
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,7 +26,7 @@ class FrameInvariantsTest {
             listOf(note),
             mapOf(note to text)
         ).single()
-        .let { CandidateLines.of(SaidWords(task, ""), it, listOf(it), null) }
+        .let { CandidateLines.of(Wording(task, ""), it, listOf(it), null) }
         .fitting()
         .map { it.line }
 
