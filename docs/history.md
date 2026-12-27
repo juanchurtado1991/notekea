@@ -388,7 +388,7 @@ are written and mended as main does.
 
 ### The rules of the chat 2026-12-23 to 2026-12-25
 
-`refactor/chat-rules-11`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
+`refactor/chat-rules-13`, part of the developer's goal of taking what is fragile out of the chat. The 24 rules of
 `ChatRules` held back what the model did wrong and told it to try again. Each was looked at for a way to prevent its
 error before, and ten went that way, after the two that went with the question of which note. The table with each
 decision is in `docs/HANDOFF.md`.
@@ -408,7 +408,8 @@ The last one held an answer until the notes on the topic of one read were read t
 those notes that write the task's words. With them the pool gained 3 and 4 tasks on its two seeds, the same with the
 rule and without it, so the rule went and the lines stayed. A review then found that those lines passed for the note
 read: they backed a figure added to a note, and could be recalled under its name. A result now tells its own text from
-them.
+them. The first batch against main then showed an answer drawn from one such line, wrong because the fact was in the
+note's properties. The lines now include the properties.
 
 It was written on `refactor/chat-rules`, over days, language and citations said in fixed forms. All three were left out
 (below), so here the country's question is in the language `SpokenLanguage` tells, and links and citations are main's.
