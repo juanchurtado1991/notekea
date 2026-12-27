@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-rules-11` (one pull request), the fourth of the developer's goal of taking what is
+**2026-12-25, `refactor/chat-rules-13` (one pull request), the fourth of the developer's goal of taking what is
 fragile out of the chat:** the rules that hold a call of the model back (`ChatRules`), one by one. For each: what
 error it stops, why it happens, and whether it can be prevented before, by the code doing it, by not offering the
 wrong option, or by asking the person. Of the 24 rules, two went with the question of which note, ten go as their
@@ -168,6 +168,16 @@ as the turn's memory cuts them (`StepChunks.MOST_CHARS`, 700 characters), so its
 note's. A word is rare by all the notes near, not by one. The notes given already leave their places to others. A
 figure of those lines, or their sum, backs no text added to a note, nor a conclusion, until that note is read
 (`ToolResult.own`).
+
+**The first batch, lost (2026-12-27):** together with the next pull request of the goal (the chat's checks and lists),
+39 right against main's 44, of the 54 conversations that differ. Five of the lost ones were read, and one comes from
+here: asked for the vendor of the counters, the chat read the kitchen's note, was given the line "Quartz counters, six
+weeks" of the vendor's call, and answered that the vendor is Quartz. Main, told to read that note, saw its property
+`vendor: Stone & Co`. `TopicLines` saw a note's text and not its properties: it is now given both, but for the tags,
+which only say why the note is near. In the other four nothing this pull request changed can be pointed at as the
+cause. Not measured yet. **An idea kept, not built:** if the next batch still shows answers taken from such lines, the
+loop could read the note whole when a conclusion writes a word of its lines that neither the task, the memory nor the
+tools gave.
 
 **On the chat that asks which** (#370, merged on 2026-12-27): a question whose words fit several notes no longer asks
 which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, some unread" made sure of it. Its
