@@ -79,8 +79,8 @@ class FrameGroupsTest {
     fun `the notes whose names share a word the task writes are a set`() {
         assertEquals(
             listOf(
-                listOf(listOf(castro, mendez)),
-                listOf(listOf(home, work))
+                listOf(castro, mendez),
+                listOf(home, work)
             ),
             listOf(
                 FrameGroups.of("what is Laura's phone?", shown),
@@ -108,7 +108,7 @@ class FrameGroupsTest {
         )
 
         assertEquals(
-            listOf(emptyList(), listOf(listOf(azoresFood))),
+            listOf(null, listOf(azoresFood)),
             listOf(none, named)
         )
     }
@@ -122,7 +122,7 @@ class FrameGroupsTest {
         val minutes = candidate("Work/Meeting Notes.md")
 
         assertEquals(
-            listOf(listOf(doyle, okafor)),
+            listOf(doyle, okafor),
             FrameGroups.of(
                 "Chris's note",
                 listOf(doyle, okafor, minutes)
@@ -139,7 +139,7 @@ class FrameGroupsTest {
         val five = candidate("Handover/Bed 5 RT.md")
 
         assertEquals(
-            listOf(listOf(three, seven)),
+            listOf(three, seven),
             FrameGroups.of(
                 "JM's handover",
                 listOf(three, seven, five)
@@ -158,7 +158,7 @@ class FrameGroupsTest {
         val letters = candidate("Applications/Recommendation Letters.md")
 
         assertEquals(
-            listOf(listOf(listOf(retreat)), emptyList()),
+            listOf(listOf(retreat), null),
             listOf(
                 FrameGroups.of(
                     "the retreat",
@@ -182,7 +182,7 @@ class FrameGroupsTest {
         val luis = candidate("People/Luis Mora.md")
 
         assertEquals(
-            listOf(listOf(listOf(lunch, dinner)), emptyList(), listOf(listOf(luis, luisa))),
+            listOf(listOf(lunch, dinner), null, listOf(luis, luisa)),
             listOf(
                 FrameGroups.of("das Rezept", listOf(lunch, dinner)),
                 FrameGroups.of("my plan", listOf(plants)),
@@ -199,7 +199,7 @@ class FrameGroupsTest {
         )
 
         assertEquals(
-            List(2) { emptyList<List<FrameCandidates.Candidate>>() to null },
+            List(2) { null to null },
             sets.map { (said, notes) -> FrameGroups.of(said, notes) to FrameGroups.aloneOf(said, notes) }
         )
     }
@@ -213,8 +213,8 @@ class FrameGroupsTest {
         )
 
         assertEquals(
-            sets.map { (_, notes) -> listOf(notes) to null },
-            sets.map { (said, notes) -> FrameGroups.of(said, notes) to FrameGroups.settledOf(said, notes) }
+            sets.map { (_, notes) -> notes to null },
+            sets.map { (said, notes) -> FrameGroups.of(said, notes) to FrameGroups.oneNamedBy(said, notes) }
         )
     }
 
@@ -222,7 +222,7 @@ class FrameGroupsTest {
     @Test
     fun `a folder's word makes no set`() {
         assertEquals(
-            listOf(listOf(home, work)),
+            listOf(home, work),
             FrameGroups.of(
                 "how much of the books budget is still unspent?",
                 shown
@@ -235,15 +235,15 @@ class FrameGroupsTest {
         assertEquals(
             listOf(castro, work, null),
             listOf(
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy(
                     "what is Laura Castro's email?",
                     listOf(castro, mendez)
                 ),
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy(
                     "the work budget's total",
                     listOf(home, work)
                 ),
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy(
                     "the budget's total",
                     listOf(home, work)
                 )
@@ -262,7 +262,7 @@ class FrameGroupsTest {
 
         assertEquals(
             null,
-            FrameGroups.settledOf(
+            FrameGroups.oneNamedBy(
                 "poné el status del lote como terminado",
                 lots
             )
@@ -277,9 +277,9 @@ class FrameGroupsTest {
         assertEquals(
             listOf(null, bills.first(), null),
             listOf(
-                FrameGroups.settledOf("die Rechnung", bills),
-                FrameGroups.settledOf("die Rechnungen", bills),
-                FrameGroups.settledOf("the order", orders)
+                FrameGroups.oneNamedBy("die Rechnung", bills),
+                FrameGroups.oneNamedBy("die Rechnungen", bills),
+                FrameGroups.oneNamedBy("the order", orders)
             )
         )
     }
@@ -294,11 +294,11 @@ class FrameGroupsTest {
         assertEquals(
             listOf(flat, null),
             listOf(
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy(
                     "pon Jaén 9 como reservado",
                     listOf(flat, visits)
                 ),
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy(
                     "the budget 2026's total",
                     listOf(home, work)
                 )
@@ -316,8 +316,8 @@ class FrameGroupsTest {
         assertEquals(
             listOf(sprints[1], null),
             listOf(
-                FrameGroups.settledOf("rename sprint 47 to Sprint 47 beta", sprints),
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy("rename sprint 47 to Sprint 47 beta", sprints),
+                FrameGroups.oneNamedBy(
                     "add a task to the sprint for 470 users",
                     sprints
                 )
@@ -337,11 +337,11 @@ class FrameGroupsTest {
         assertEquals(
             listOf(lab, admin),
             listOf(
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy(
                     "how much of my lab budget is paid?",
                     listOf(lab, travel)
                 ),
-                FrameGroups.settledOf(
+                FrameGroups.oneNamedBy(
                     "how much of the team budget is left?",
                     listOf(admin, hiring)
                 )
