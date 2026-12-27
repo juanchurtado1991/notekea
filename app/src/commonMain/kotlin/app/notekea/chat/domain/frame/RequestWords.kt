@@ -1,22 +1,22 @@
 package app.notekea.chat.domain.frame
 
 /**
- * The words of a request that may tell one line of a note from another. A plain one of three letters or fewer never
- * does, unless it is a name or a code: "gym" is as rare in a short note as "the".
+ * The words of a request that may tell one line of a note from another, by how a line has to write them. A plain one of
+ * three letters or fewer never does, unless it is a name or a code: "gym" is as rare in a short note as "the".
  *
- * - [long]: its words of four letters or more, a name's too, which a line may write with a capital or without; with
- *   them those it joins by hyphens and, of the thing alone, numbers and codes, any part of which a line may write: "the
- *   one at 10" is at 10:00.
- * - [names]: its names, initials, numbers and codes. A line has to write them as such, and a code whole, which matters
- *   for the short ones: a name of four letters or more is among the [long] too.
+ * - [inAnyCase]: words of four letters or more and those joined by hyphens, which a line may write with a capital or
+ *   without. Of the thing alone, its numbers and codes too, any part of which a line may write: "the one at 10" is
+ *   at 10:00.
+ * - [asWritten]: names, initials, numbers and codes, which a line has to write as such, and a code whole. A name of
+ *   four letters or more is in both; this one matters for "Ana", and to know which words point to one line.
  * - [days]: the day or the month its thing is told by, known by the date of the line.
  *
  * [thing] holds those of the first two that are of the thing, but for the words of the note's title, which are over
- * every line; the day is always the thing's. [sameWords] are those of [SaidWords].
+ * every line; the day is always the thing's. [sameWords] are those of [WordsTold].
  */
 internal class RequestWords(
-    private val long: Set<String> = emptySet(),
-    private val names: Set<String> = emptySet(),
+    private val inAnyCase: Set<String> = emptySet(),
+    private val asWritten: Set<String> = emptySet(),
     private val thing: Set<String> = emptySet(),
     private val sameWords: Set<Pair<String, String>> = emptySet(),
     private val days: AskedDays? = null
@@ -26,20 +26,27 @@ internal class RequestWords(
         val every = FrameWords.everyOf(line.label)
         val same = sameWords.filter { (_, its) -> its in every }.map { (said, _) -> said }.toSet()
 
-        val all = (long intersect (every + same)) +
-            (names intersect FrameWords.namesOf(line.label)) +
+        val all = (inAnyCase intersect (every + same)) +
+            (asWritten intersect FrameWords.namesOf(line.label)) +
             setOfNotNull(DAY.takeIf { days?.isWrittenIn(line.label) == true })
 
         val ofThing = all.filter { it == DAY || it in thing }.toSet()
-        val pointing = ofThing.filter { it == DAY || it in names }.toSet()
+        val pointing = ofThing.filter { it == DAY || it in asWritten }.toSet()
 
         // A word the request says is no other in another form: in "Luisa's visit, after Luis's", Luisa is not Luis.
-        val others = every - long - names
-        val alike = (thing - all).flatMap { word -> others.filter { FrameWords.isAlike(it, word) }.map { word to it } }
+        val notInRequest = every - inAnyCase - asWritten
+
+        val alike = (thing - all).flatMap { word ->
+            notInRequest.filter { FrameWords.isAlike(it, word) }.map { word to it }
+        }
+
         return LineWords(all, ofThing, pointing, alike.toSet())
     }
 
-    /** Whether [line] writes every word of the thing; those of its day, by the date. */
+    /**
+     * Whether [line] writes every word of the thing. Those of its day are written by the date: "- 2026-12-04
+     * session" is the whole of "december session".
+     */
     fun isWholeThingIn(line: LineWords): Boolean {
         val byDate = if (DAY in line.ofThing) FrameWords.everyOf(days?.words.orEmpty()) else emptySet()
         return line.ofThing.isNotEmpty() && line.ofThing.containsAll(thing - byDate)
@@ -47,7 +54,7 @@ internal class RequestWords(
 
     /** Whether [line] writes a name of the request; a figure is no name. */
     fun isNamedIn(line: FrameEntry): Boolean =
-        (names intersect FrameWords.namesOf(line.label)).any { name -> name.any { it.isLetter() } }
+        (asWritten intersect FrameWords.namesOf(line.label)).any { name -> name.any { it.isLetter() } }
 
     /** Whether [word] is one of the thing's, or alike. */
     fun isOfThing(word: String): Boolean = FrameWords.holds(thing, word)
@@ -57,56 +64,57 @@ internal class RequestWords(
         private const val DAY = "📅"
 
         /**
-         * The words of a request, as it [said] them, for the lines of [note]; those for its thing alone tell a day, on
-         * [today].
+         * The words of a request for the lines of [note], as its [wording] says them; those for its thing alone tell a
+         * day, on [today].
          *
-         * The first word of a sentence has a capital whatever it is. Outside the thing it tells nothing, "Mark" in
-         * "Mark the invoice as paid", unless it is a code. In the thing a long one counts as any other, and a short one
-         * when a line of the note shows it is a name.
-         *
-         * A long word outside the thing counts when no more lines of the notes [shown] write it than the commonest of
-         * the words that name the thing and its [note]: "labour" does beside "budget", and "with" is in many more. One
-         * with a figure is not looked for in parts, as it may be the new value: "to 3" is no line at 3:30.
+         * For "Move Ana's dentist visit to 11:00 with Luis", its thing "Ana's dentist visit", in the note Dentist: in
+         * any case, dentist, visit and luis; as written, ana, luis and 11:00; of the thing, ana and visit, as the title
+         * writes dentist. "Move" opens the sentence, and "with" is in more lines than any word that names the thing.
          */
         fun of(
-            said: SaidWords,
+            wording: Wording,
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
-            today: String?
+            today: String?,
+            sameWords: Set<Pair<String, String>> = emptySet()
         ): RequestWords {
             val texts = shown.flatMap { it.body + it.path.bare() }
-            val every = texts.map { FrameWords.everyOf(it) }
-            val timesOf = { word: String -> every.count { FrameWords.holds(it, word) } }
-
             val title = FrameWords.of("${note.path.bare()}\n${note.title}")
-            val inThing = FrameWords.everyOf(said.thing)
-            val longInThing = longOf(said.thing)
-            val both = "${said.thing}\n${said.request}"
+            val longInThing = longOf(wording.thing)
 
-            // The short names a sentence of the thing opens with, which no capital tells from "The".
-            val opening = (FrameWords.namesOf(both) - longInThing)
-                .filter { it in inThing && isNameIn(it, note, texts + said.request) }
+            val both = "${wording.thing}\n${wording.request}"
+            val inThing = FrameWords.everyOf(wording.thing)
+            val openers = (FrameWords.namesOf(both) intersect inThing) - longInThing
 
-            val names = FrameWords.namesSaidIn(both) + opening
-            val namesInThing = names intersect inThing
-
-            val mostTimes = (longInThing + title).maxOfOrNull(timesOf) ?: 0
-            val longOutside = longOf(FrameWords.withoutOpeners(said.request))
-                .filter { word -> word.none { it.isDigit() } && timesOf(word) <= mostTimes }
+            val names = FrameWords.namesSaidIn(both) + openers.filter { isNameIn(it, note, texts + wording.request) }
+            val ofThing = longInThing + (names intersect inThing)
 
             return RequestWords(
-                longInThing + longOutside,
+                longInThing + longOutsideThing(wording.request, longInThing + title, texts),
                 names,
-                (longInThing + namesInThing).filterNot { FrameWords.holds(title, it) }.toSet(),
-                said.sameWords,
-                AskedDays(said.thing, today)
+                ofThing.filterNot { FrameWords.holds(title, it) }.toSet(),
+                sameWords,
+                AskedDays(wording.thing, today)
             )
         }
 
-        // Whether a line of [note] writes [word] with a capital, and none of the [texts], the notes and the request,
-        // without: so "Ana" is a name, and "The" is not, though a line opens with it.
+        // The first word of a sentence has a capital whatever it is, so it is no name: "Mark the invoice as paid". A
+        // short one of the thing is when a line of [note] writes [word] with a capital, and none of the [texts], the
+        // notes and the request, without: so "Ana" is a name, and "The" is not, though a line opens with it.
         private fun isNameIn(word: String, note: FrameCandidates.Candidate, texts: List<String>): Boolean =
             note.entries.any { word in FrameWords.namesOf(it.label) } && texts.none { word in FrameWords.smallOf(it) }
+
+        // The long words of [request] that no more of the [texts] write than the commonest of those [naming] the thing
+        // and its note: "labour" does beside "budget", and "with" is in many more. One with a figure may be the new
+        // value, and is not looked for in parts: "to 3" is no line at 3:30.
+        private fun longOutsideThing(request: String, naming: Set<String>, texts: List<String>): List<String> {
+            val every = texts.map { FrameWords.everyOf(it) }
+            val timesOf = { word: String -> every.count { FrameWords.holds(it, word) } }
+            val most = naming.maxOfOrNull(timesOf) ?: 0
+
+            return longOf(FrameWords.withoutOpeners(request))
+                .filter { word -> word.none { it.isDigit() } && timesOf(word) <= most }
+        }
 
         /** The words of [text] that tell without their capitals: "The" is no name of three letters. */
         fun longOf(text: String): Set<String> = FrameWords.tellingOf(text.lowercase())
