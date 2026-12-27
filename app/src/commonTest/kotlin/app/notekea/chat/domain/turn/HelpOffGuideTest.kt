@@ -35,7 +35,7 @@ class HelpOffGuideTest {
         helpGuide = { guide }
     )
 
-    private suspend fun firstOf(task: String, webWords: String = "", topic: Int = 0): AgentStep {
+    private suspend fun firstOf(task: String, webWords: String = "", topics: String = "\"0\""): AgentStep {
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -49,7 +49,7 @@ class HelpOffGuideTest {
                 }
 
                 asked.startsWith(TOPICS_ASKED) -> {
-                    """{"topics":["$topic"]}"""
+                    """{"topics":[$topics]}"""
                 }
 
                 asked.startsWith(PERSON_ASKED) -> {
@@ -85,11 +85,19 @@ class HelpOffGuideTest {
                 ),
                 listOf(
                     firstOf("como creo un click listener en android"),
-                    firstOf("como creo una nota", topic = 1),
-                    firstOf("wie lege ich eine Notiz an?", topic = 1)
+                    firstOf("como creo una nota", topics = "\"1\""),
+                    firstOf("wie lege ich eine Notiz an?", topics = "\"1\"")
                 )
             )
         }
+
+    @Test
+    fun `a how-to whose topics could not be read stays help, with none told`() = runTest {
+        assertEquals(
+            List(2) { AgentStep.Replied(WorkKind.HELP) },
+            listOf("como creo una nota", "wie lege ich eine Notiz an?").map { firstOf(it, topics = "") }
+        )
+    }
 
     // The web offer's own request, 2026-12-14: "Busca en internet: como arreglo un iphone" was explained as how to
     // search the web in Notekea.
