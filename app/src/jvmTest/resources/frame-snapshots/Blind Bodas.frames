@@ -312,10 +312,9 @@ found	Agenda/Reuniones de noviembre.md
 found	Diario/2026-10-28.md
 found	Agenda/Visitas a salones.md
 found	Diario/2026-11-03.md
-reply	0d6cc14bb771d72832a0a8b4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
 reply	c248ec300a7bb8e3cfc8d9cd	{\n  "pick": "N2"\n}
 reply	f333c11eb2544777adb1e7d4	{\n  "count": "one",\n  "words": "la reunión con Camila",\n  "which": "del 19",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-19 16:00 — Camila Rossi y Diego Méndez — repaso de salones (café en Caballito) }
+decision	ONE by PICK: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-19 16:00 — Camila Rossi y Diego Méndez — repaso de salones (café en Caballito) }
 end
 task	poneles el tag #seña-pendiente a las notas de los proveedores que tienen una seña sin pagar
 change	true
@@ -334,9 +333,8 @@ found	Bodas/Luna-Ibarra/Sofía y Federico.md
 found	Bodas/Luna-Ibarra/Cronograma.md
 found	Diario/2026-10-28.md
 found	Proveedores/Salón Palermo Alto.md
-reply	c27198ce1bdc281a189ad240	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	fa3424a0b9b618fc2ae3af0c	{\n  "count": "one",\n  "words": "invitados_confirmados",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Bodas/Paz-Gómez/Invitados.md
+decision	ONE by NAMES: Bodas/Paz-Gómez/Invitados.md { | Familia Paz | 52 | 44 | 3 | 5 | | | Familia Gómez | 48 | 39 | 6 | 3 | | | Amigos | 60 | 45 | 5 | 10 | | | **Total** | **160** | **128** | **14** | **18** | | - Vegetarianos: 11 | - Celíacos: 3 | - Menús infantiles: 9 | - [ ] Llamar a los 18 sin respuesta antes del 2026-11-20 | - [x] Pasar los menús especiales al catering }
 end
 task	en el diario del 10 de noviembre agregá la tarea llamar a Bruno Carrizo por el álbum
 change	true
@@ -345,8 +343,9 @@ found	Proveedores/Bruno Carrizo.md
 found	Bodas/Luna-Ibarra/Cronograma.md
 found	Bodas/Luna-Ibarra/Sofía y Federico.md
 found	Diario/2026-11-10.md
+reply	4d3397b6c03d4cd87beab00a	{\n  "pick": "N1"\n}
 reply	e27d1c2c339c5cd0488b405e	{\n  "count": "one",\n  "words": "el diario del 10 de noviembre",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Agenda/Reuniones de noviembre.md
+decision	ONE by PICK: Diario/2026-11-10.md
 end
 task	agregá al cronograma la tarea: mandar a todos los proveedores el horario final
 change	true
@@ -356,7 +355,7 @@ found	Bodas/Luna-Ibarra/Cronograma.md
 found	Bodas/Paz-Gómez/Cronograma.md
 found	Home.md
 reply	7d3f68c4204edc7e34115cb5	{\n  "count": "one",\n  "words": "el cronograma",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Bodas/Luna-Ibarra/Cronograma.md ; Bodas/Paz-Gómez/Cronograma.md
+decision	ONE by NONE: Bodas/Luna-Ibarra/Cronograma.md ; Bodas/Paz-Gómez/Cronograma.md
 end
 task	poné rating 8 en la nota de la degustación
 change	true
@@ -365,7 +364,7 @@ found	Agenda/Degustación Luna-Ibarra 2026-11-04.md
 found	Agenda/Degustación Paz-Gómez 2026-10-14.md
 found	Bodas/Luna-Ibarra/Cronograma.md
 reply	d53642bcde7b74cbba7b1290	{\n  "count": "one",\n  "words": "la nota de la degustación",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Agenda/Degustación Luna-Ibarra 2026-11-04.md ; Agenda/Degustación Paz-Gómez 2026-10-14.md
+decision	ONE by NONE: Agenda/Degustación Luna-Ibarra 2026-11-04.md ; Agenda/Degustación Paz-Gómez 2026-10-14.md
 end
 task	pasá la reunión con Sofía a las 17:00
 change	true
@@ -376,9 +375,8 @@ found	Diario/2026-10-28.md
 found	Bodas/Luna-Ibarra/Música.md
 found	Bodas/Luna-Ibarra/Cronograma.md
 reply	3dbbb7c5625fac3025ae6d7b	{\n  "pick": "N2"\n}
-reply	4b5306007a25eabb9d115491	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no"\n}
 reply	7e10a0aec19a8ac439524b77	{\n  "count": "one",\n  "words": "la reunión con Sofía",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-13 10:00 — Sofía Luna — revisión de presupuesto (oficina) | - [ ] 2026-11-17 15:30 — Sofía Luna — música y entrada, viene Federico (videollamada) | - [ ] 2026-11-24 12:00 — Sofía Luna — centros de mesa en el taller de [[Lucía Ferreyra]] }
+decision	ONE by PICK: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-13 10:00 — Sofía Luna — revisión de presupuesto (oficina) | - [ ] 2026-11-17 15:30 — Sofía Luna — música y entrada, viene Federico (videollamada) | - [ ] 2026-11-24 12:00 — Sofía Luna — centros de mesa en el taller de [[Lucía Ferreyra]] }
 end
 task	actualizá el teléfono del catering, ahora es 11 3987-4410
 change	true
@@ -387,7 +385,7 @@ found	Proveedores/Catering Almagro Sur.md
 found	Proveedores/Catering Almagro.md
 found	Bodas/Rossi-Méndez/Camila y Diego.md
 reply	95ba26bd01f9195fe5d8a1b0	{\n  "count": "one",\n  "words": "el teléfono del catering",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Proveedores/Catering Almagro Sur.md ; Proveedores/Catering Almagro.md
+decision	ONE by NONE: Proveedores/Catering Almagro Sur.md ; Proveedores/Catering Almagro.md
 end
 task	cambiá la partida de flores del presupuesto a $ 1.300.000
 change	true
@@ -398,8 +396,7 @@ found	Bodas/Paz-Gómez/Martina y Tomás.md
 found	Administración/Facturas emitidas.md
 reply	49bfc9d527e514614a21ec75	{\n  "pick": "N2"\n}
 reply	6a80963edca8a9c93180d18f	{\n  "count": "one",\n  "words": "la partida de flores del presupuesto",\n  "which": "",\n  "thing": "item"\n}
-reply	a1ac5c6ceb2f0ac188a1752b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Bodas/Rossi-Méndez/Camila y Diego.md { | Flores | $ 1.400.000 | | | Flores | a definir | | }
+decision	ONE by PICK: Bodas/Rossi-Méndez/Camila y Diego.md { - **Camila Rossi** — médica pediatra. 11 5874-0219. Guardias los martes. | - **Diego Méndez** — chef. 11 4013-6652. Opina mucho del catering, con razón. | - Carpeta: Bodas/Rossi-Méndez | - Fecha: sábado 2027-04-17, de día. | - Invitados: 210 estimados (todavía no mandaron invitaciones). | - Salón: en búsqueda, ver [[Búsqueda de salón]] y [[Visitas a salones]]. | | Fotografía | [[Lucía Benítez]] | Fecha reservada | | | Catering | a definir | Diego quiere probar los dos Almagro | | | Flores | a definir | | | | DJ | a definir | | | | Salón | $ 14.000.000 | | | Catering | $ 17.000.000 | | | Flores | $ 1.400.000 | | | Fotografía | $ 1.900.000 | | | Honorarios Aguirre Bodas | $ 4.800.000 | }
 end
 task	marcá como pagado el saldo de Lucía en lo de Martina
 change	true
@@ -407,10 +404,8 @@ today	2026-11-11
 found	Bodas/Paz-Gómez/Cronograma.md
 found	Administración/Señas y pagos.md
 found	Administración/Facturas emitidas.md
-reply	3401b692046fad4d3f196bfa	{\n  "pick": "N1"\n}
-reply	7f50c38e2a641305492aa485	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	8f4ac124be11b5f6f2873547	{\n  "count": "one",\n  "words": "el saldo de Lucía",\n  "which": "en lo de Martina",\n  "thing": "item"\n}
-decision	ONE by PICK: Bodas/Paz-Gómez/Martina y Tomás.md
+decision	ONE by NONE: Proveedores/Lucía Benítez.md ; Proveedores/Lucía Ferreyra.md
 end
 task	cancelá la visita pendiente de Camila y Diego
 change	true
@@ -418,10 +413,9 @@ today	2026-11-11
 found	Administración/Facturas emitidas.md
 found	Agenda/Visitas a salones.md
 found	Bodas/Rossi-Méndez/Camila y Diego.md
-reply	06b52bc67e78fc46912cae86	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	59c921c3146e96d1dcd7b73e	{\n  "pick": "N3"\n}
 reply	82df00f1af711c6b1d290dfa	{\n  "count": "one",\n  "words": "la visita pendiente de Camila y Diego",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Administración/Facturas emitidas.md { | F-0045 | 2026-10-15 | Camila Rossi y Diego Méndez | Visitas a salones (3) | $ 255.000 | Cobrada | | | F-0048 | 2026-11-06 | Camila Rossi y Diego Méndez | Segunda cuota honorarios (reemplaza F-0047) | $ 1.450.000 | Pendiente | }
+decision	ONE by PICK: Administración/Facturas emitidas.md { | F-0045 | 2026-10-15 | Camila Rossi y Diego Méndez | Visitas a salones (3) | $ 255.000 | Cobrada | | | F-0048 | 2026-11-06 | Camila Rossi y Diego Méndez | Segunda cuota honorarios (reemplaza F-0047) | $ 1.450.000 | Pendiente | }
 end
 task	agregale a la nota del salón que pidieron el plano de mesas actualizado
 change	true
@@ -441,9 +435,9 @@ found	Bodas/Luna-Ibarra/Cronograma.md
 found	Administración/Contrato estándar.md
 found	Home.md
 found	Agenda/Reuniones de noviembre.md
-reply	5952a25c145a62aa0c65416a	{\n  "picks": [\n    "N2",\n    "N1",\n    "N4",\n    "N6",\n    "N8",\n    "N9"\n  ]\n}
+reply	5952a25c145a62aa0c65416a	{\n  "picks": [\n    "N2",\n    "N4",\n    "N6",\n    "N8",\n    "N9"\n  ]\n}
 reply	9fb3b7a7a17b9edb1a267e9a	{\n  "count": "several",\n  "words": "Sofía y Federico",\n  "which": "",\n  "thing": "new"\n}
-decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Cronograma.md ; Bodas/Luna-Ibarra/Sofía y Federico.md ; Proveedores/Bruno Carrizo.md ; Proveedores/Catering Almagro.md ; Proveedores/Lucía Ferreyra.md ; Proveedores/Nicolás Sosa.md
+decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Cronograma.md ; Proveedores/Bruno Carrizo.md ; Proveedores/Catering Almagro.md ; Proveedores/Lucía Ferreyra.md ; Proveedores/Nicolás Sosa.md
 end
 task	marcá como pagado el saldo de Lucía la florista en lo de Martina
 change	true
@@ -452,9 +446,8 @@ found	Bodas/Paz-Gómez/Cronograma.md
 found	Administración/Señas y pagos.md
 found	Proveedores/Lucía Ferreyra.md
 found	Administración/Facturas emitidas.md
-reply	43736d5e022aa5cb6b53a233	{\n  "pick": "not said"\n}
 reply	8de68caddfe2e66bb3f1ea31	{\n  "count": "one",\n  "words": "el saldo de Lucía la florista",\n  "which": "en lo de Martina",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+decision	ONE by NONE: Proveedores/Lucía Benítez.md ; Proveedores/Lucía Ferreyra.md
 end
 task	cuánto sale el cubierto del menú Clásico Sur?
 change	false
@@ -485,7 +478,6 @@ found	Bodas/Luna-Ibarra/Sofía y Federico.md
 found	Bodas/Paz-Gómez/Martina y Tomás.md
 found	Administración/Horas por boda.md
 reply	47d14a8921757d12b59da53d	{\n  "pick": "N2"\n}
-reply	cb4261e32dd725512283b85c	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
 reply	cb8587e12c8b70862ae99bbf	{\n  "count": "one",\n  "words": "la reunión de presupuesto con Sofía",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-13 10:00 — Sofía Luna — revisión de presupuesto (oficina) }
+decision	ONE by PICK: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-13 10:00 — Sofía Luna — revisión de presupuesto (oficina) }
 end
