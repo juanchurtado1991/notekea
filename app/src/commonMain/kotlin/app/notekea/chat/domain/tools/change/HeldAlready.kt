@@ -32,9 +32,12 @@ internal object HeldAlready {
 
     /**
      * What the model is told, once, of a task [step] adds whose very text the note has still to do, whatever their
-     * dates: it is that one the request changes, unless it asks for one more. Not of one marked done [before] it.
+     * dates, when the request asks for a change of what is there and adds nothing. Not of one marked done [before] it.
      */
     fun taskOf(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? {
+        val isOfWritten = context.reading?.let { it.touchesNotes && !it.isToAdd } ?: false
+        if (!isOfWritten) return null
+
         val note = step.notes.singleOrNull() ?: return null
         val text = TaskMatch.plain(step.text.orEmpty())
         val isOfIt = { one: ActionStep -> note in one.notes && TaskMatch.plain(one.text.orEmpty()) == text }
