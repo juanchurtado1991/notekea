@@ -26,8 +26,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override val description =
         "what to count, ${COUNTED.joinToString()}, and where (a folder, a #tag or a note's name; the whole vault " +
-            "when left out); you get the number. With $FIGURES, of is the property to sum (servings), or a word a note " +
-            "writes with a figure many times (Spent, points); you get the sum, or every such line and their sum."
+            "when left out); you get the number. With $FIGURES, of is the property to sum (servings), or a word a " +
+            "note writes with a figure many times (Spent, points); you get the sum, or every such line and their sum."
 
     override val arguments = listOf(
         ToolArgument(WHAT, options = COUNTED),
