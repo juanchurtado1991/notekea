@@ -28,49 +28,54 @@ internal object OfferedTools {
     /** The tools the next call may be: once the turn must end, only those that change or end. */
     fun leftOf(state: TurnState): ToolRegistry = if (state.mustEnd) state.tools.ending() else state.tools
 
+    /** The tools offered for the next call; were none left, those that fit the turn, whatever was held back. */
     fun of(state: TurnState, isEnding: Boolean): ToolRegistry {
-        // The web's work with no page to read starts by searching: its first call is offered the search alone, so
-        // what to do first is not the model's to choose, as a small one may end with no search at all.
+        val first = firstOf(state)
+        if (first != null) return first
+
+        val fitting = when {
+            state.mustStop -> state.tools.ends()
+
+            isEnding -> state.tools.ending()
+
+            // Recall is offered once something is no longer shown: before, there is nothing to ask back.
+            state.hidden.isEmpty() -> state.tools.without(RecallTool.NAME)
+
+            else -> state.tools
+        }
+
+        val needless = AskUserTool.NAME.takeIf { NeedlessEnd.hasNothingToAsk(state) }
+        val leftOut = listOfNotNull(madeAgainOf(state), needless) + state.withheld + endsLeftOut(state, isEnding)
+
+        return fitting
+            .without(names = leftOut)
+            .takeIf { it.tools.isNotEmpty() }
+            ?: fitting
+    }
+
+    // The one tool a turn starts by, when what to do first is not the model's to choose: the search of the web's work
+    // with no page to read, as a small model may end with none, and the clip of a page asked to be kept as a note.
+    private fun firstOf(state: TurnState): ToolRegistry? {
         val searching = state
             .tools
             .only(name = WebSearchTool.NAME)
             .takeIf { isSearchFirst(state) }
 
-        if (searching != null) return searching
-
-        // A page asked to be kept as a note is clipped first: the turn's first call is offered the clip alone.
         val clipping = state
             .tools
             .only(name = ChangeTools.clip.name)
             .takeIf { KeptPage.isNext(state) }
 
-        if (clipping != null) return clipping
-
-        // A call just made again is not offered for the next one: the model takes another way.
-        val again = state
-            .found
-            .lastOrNull()
-            ?.takeIf { it.origin == FoundOrigin.MADE_AGAIN }
-            ?.call
-            ?.name
-
-        // Recall is offered once something is no longer shown: before, there is nothing to ask back.
-        val looking = if (state.hidden.isEmpty()) state.tools.without(RecallTool.NAME) else state.tools
-
-        val offered = when {
-            state.mustStop -> state.tools.ends()
-            isEnding -> state.tools.ending()
-            else -> looking
-        }
-
-        val needless = AskUserTool.NAME.takeIf { NeedlessEnd.hasNothingToAsk(state) }
-
-        val withheld = offered
-            .without(names = listOfNotNull(again, needless) + state.withheld + endsLeftOut(state, isEnding))
-            .takeIf { it.tools.isNotEmpty() }
-
-        return withheld ?: offered
+        return searching ?: clipping
     }
+
+    // The tool of a call just made again: not offered for the next one, the model takes another way.
+    private fun madeAgainOf(state: TurnState): String? = state
+        .found
+        .lastOrNull()
+        ?.takeIf { it.origin == FoundOrigin.MADE_AGAIN }
+        ?.call
+        ?.name
 
     // The ends that do not fit the turn as it stands: none fits while the web asked for is still to search, a
     // proposal has nothing to show with no change added, and an answer would only show the changes added.

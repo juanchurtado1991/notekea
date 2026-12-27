@@ -35,11 +35,12 @@ internal object MustRead {
         val canRead = state.tools[ReadTool.NAME] != null
         if (!canRead || call.name !in CONCLUDING) return null
 
-        val (note, why) = namedOf(call, state) ?: meantOf(state) ?: searchedOf(state) ?: return null
+        val unread = namedOf(call, state) ?: meantOf(state) ?: searchedOf(state) ?: return null
+        val name = unread.note.bare()
 
         return Hold(
-            "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)",
-            listOf(readOf(note))
+            "(Not done: ${call.name} ${unread.why}. $name is read above, whole: work it out again from it.)",
+            listOf(readOf(unread.note))
         )
     }
 
@@ -62,51 +63,45 @@ internal object MustRead {
         val page = WebChecks.pagesOf(state).firstOrNull() ?: return null
         val isKept = WebChecks.isClipped(state) || KeptPage.isNext(state)
 
-        val isLeft =
+        val isNeedless =
             isKept ||
                 state.hasMade(FetchTool.NAME) ||
                 WebChecks.isOnlyNamed(state)
 
-        return page.takeIf { !isLeft && state.told.add(Told.PAGE_AHEAD) }
+        return page.takeIf { !isNeedless && state.told.add(Told.PAGE_AHEAD) }
     }
 
     // The note a task of the web means, beside a page it may read, once. Not beside a page kept whole, no part of it.
     private fun noteAhead(state: TurnState): RelativePath? {
         val note = state.frame?.meant?.takeIf { state.isWeb } ?: return null
 
-        val isLeft =
+        val isNeedless =
             note in state.turn.reads.opened ||
                 WebChecks.pagesOf(state).isEmpty() ||
                 KeptPage.isAsked(state)
 
-        return note.takeIf { !isLeft && state.told.add(Told.NOTE_AHEAD) }
+        return note.takeIf { !isNeedless && state.told.add(Told.NOTE_AHEAD) }
     }
 
-    private fun namedOf(call: ToolCall, state: TurnState): Pair<RelativePath, String>? = UnreadConclusion
+    // A note a conclusion needs and the turn has not read, and what the model is told of it.
+    private class Unread(val note: RelativePath, val why: String)
+
+    private fun namedOf(call: ToolCall, state: TurnState): Unread? = UnreadConclusion
         .noteOf(call, state)
-        ?.let { it to "names ${it.bare()}, which you had not read" }
+        ?.let { Unread(it, "names ${it.bare()}, which you had not read") }
 
     // Once, as the note named is.
-    private fun meantOf(state: TurnState): Pair<RelativePath, String>? = FrameChoice
+    private fun meantOf(state: TurnState): Unread? = FrameChoice
         .unreadOf(state)
         ?.takeIf { state.told.add(Told.UNREAD_NAMED, it.value) }
-        ?.let { it to "is not from ${it.bare()}, the note the task means, which you had not read" }
+        ?.let { Unread(it, "is not from ${it.bare()}, the note the task means, which you had not read") }
 
     // With nothing read, the first note the search showed, once.
-    private fun searchedOf(state: TurnState): Pair<RelativePath, String>? {
-        val shown = state.turn.passages
-            .firstOrNull()
-            ?.note
-
-        val isFirst =
-            shown != null &&
-                state.turn.reads.read
-                    .isEmpty() &&
-                state.told.add(Told.UNREAD_SEARCHED)
-
-        return shown
-            ?.takeIf { isFirst }
-            ?.let { it to "came from search results, which show only part of a note" }
+    private fun searchedOf(state: TurnState): Unread? {
+        val reads = state.turn.reads
+        val shown = state.turn.passages.firstOrNull() ?: return null
+        val isFirst = reads.read.isEmpty() && state.told.add(Told.UNREAD_SEARCHED)
+        return if (isFirst) Unread(shown.note, "came from search results, which show only part of a note") else null
     }
 
     private fun namesOf(notes: Collection<RelativePath>): String = notes.joinToString { it.bare() }
