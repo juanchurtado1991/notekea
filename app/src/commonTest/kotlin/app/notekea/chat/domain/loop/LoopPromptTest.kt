@@ -14,9 +14,7 @@ class LoopPromptTest {
         val tools = loopToolsets().of(WorkKind.ASK, TurnTask("how much did I spend?"), false)
         val rules = LoopPrompt.system(tools, null, null).substringBefore("Tools:")
 
-        assertEquals(
-            true,
-            "(${CountTool.WHAT}: ${CountTool.FIGURES}, ${CountTool.OF}: the word, ${CountTool.WHERE}: the note)" in rules
-        )
+        val written = "${CountTool.WHAT}: ${CountTool.FIGURES}, ${CountTool.OF}: the word, ${CountTool.WHERE}: the note"
+        assertEquals(true, "($written)" in rules)
     }
 }
