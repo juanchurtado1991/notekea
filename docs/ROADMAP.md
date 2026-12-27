@@ -257,10 +257,11 @@ Built in #142:
   the wrong option is not offered or the person is asked: one end is offered at a time, the loop reads the page and
   the note meant, the namesakes of a note are not shown, and the country of a shop is asked, with a button for
   anywhere. Three go as the result is no lower without them, and one as a note read now gives the lines of the notes
-  on its topic. Two are cut to what is written into a note, and one to a question whose words fit several notes.
-  Eight stay. The decision on each, with its measurement, is in `docs/HANDOFF.md`, and a new check must say why its
+  on its topic. One is cut to what is written into a note, and one to a question whose words fit several notes.
+  Eight stay. A figure no tool gave had gone for an answer, and came back on 2026-12-27, as two answers gave a total no
+  one worked out. The decision on each, with its measurement, is in `docs/HANDOFF.md`, and a new check must say why its
   error cannot be prevented before (`GUIDELINES.md` §16).
-- **What the chat still corrected or listed in words (2026-12-25, `refactor/chat-checks-21`):** the checks of the
+- **What the chat still corrected or listed in words (2026-12-25, `refactor/chat-checks-22`):** the checks of the
   tools, of the end of a turn and of the writers were looked at one by one, and prevented, asked of the person or the
   model, or kept with a reason. Gone are the lists of countries, of the guide's words, of common words, of words for
   "a note" and of endings; a tool has one name everywhere; the memory is given whole up to 3,000 bytes, but to a step

@@ -274,7 +274,8 @@ internal class TurnEnd(
                 .isNotEmpty(),
             isOfNoNote(state),
             state.frame?.count == FrameCount.EVERY,
-            state.short
+            state.short,
+            { AnswerFigures.isMadeUp(it, state) }
         )
     }
 
