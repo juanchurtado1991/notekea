@@ -177,7 +177,7 @@ internal object ChangeChecks {
         }
 
         ActionKind.ADD_TASK -> {
-            HeldAlready.taskOf(checked, before, context)?.let { Refusal(it) }
+            HeldAlready.taskOf(checked, before, context)?.let { Refusal(it, isOnce = true) }
         }
 
         ActionKind.ADD_TAG -> {

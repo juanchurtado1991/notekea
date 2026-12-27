@@ -24,6 +24,9 @@ data class Asked(
     /** Whether it asks for a change to a note there is. */
     val touchesNotes: Boolean = changes.any { it != AskedChange.NEW_NOTE }
 
+    /** Whether it asks for something a note does not write yet, text or a task: no line there is the one it means. */
+    val isToAdd: Boolean = changes.any { it == AskedChange.ADD_TEXT || it == AskedChange.ADD_TASK }
+
     /** The reading once the changes [done] of the messages before are made: what those asked is not asked again. */
     fun after(done: List<ActionStep>): Asked = if (done.isEmpty()) this else copy(earlier = emptySet())
 
