@@ -19,6 +19,16 @@ class FrameWordsTest {
         )
     }
 
+    @Test
+    fun `a word is found again as the text writes it, one joined by a hyphen whole`() {
+        assertEquals(
+            listOf("Reunión", "E-Bike", "Paulas", "visita"),
+            listOf("reunion", "e-bike", "paulas", "visita").map {
+                FrameWords.asWrittenIn("la Reunión de Paulas E-Bike", it)
+            }
+        )
+    }
+
     // The code review of 2026-11-30: a number was one that starts it.
     @Test
     fun `a number or a code is alike only itself`() {
