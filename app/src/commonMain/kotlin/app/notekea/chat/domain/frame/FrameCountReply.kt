@@ -14,7 +14,7 @@ internal data class FrameCountReply(
     val isNew: Boolean = false,
     val named: String? = null,
     val isChange: Boolean = false,
-    val same: SameWords = SameWords()
+    val same: SameWords = SameWords.UNKNOWN
 ) {
     /** Whether the request only points at its note, giving no name for it: "that note". */
     val isPointed: Boolean = named?.isBlank() == true
@@ -26,4 +26,7 @@ internal data class FrameCountReply(
         .filter { it.isNotEmpty() && words.contains(it, true) }
         .joinToString(" ")
         .ifEmpty { if (isPointed) "" else words }
+
+    /** Whether the [words] name a note there is: all but for a thing to add, "a task", unless they say it is a note. */
+    val isOfNote: Boolean = !isNew || name != words
 }

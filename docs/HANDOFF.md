@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-16` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-17` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -416,11 +416,11 @@ What to know to go on:
 - Several notes that fit a request in another language are not looked at so: they are asked about, or picked by the
   model, before any step, by another path.
 - What that rule does not know. A long word of the rest of the request counts when no more lines of the notes shown
-  write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with" may tell a line, and a long one among the words for the thing
-  ("para") always counts. When the thing is the note itself ("the 2026 budget table") every long word of the request
-  counts, however common: nothing else can tell a line, and in "garden spend is now 180" the other notes on the garden
-  made it too common. There "update" may tell a line that writes it. A new value that is a word of a line ("to 10:00",
-  beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
+  write it than the commonest of the words that name the thing and its note. So in a vault of one or two notes "with"
+  may tell a line, and a long one among the words for the thing ("para") always counts. A line whose words the request
+  says whole, figures aside, is told by them whatever else is so ("garden spend is now 180", of "Garden | 300"), and its
+  rivals are another said whole and one that writes all it does ("Garden shed"). A new value that is a word of a line
+  ("to 10:00", beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
 - What the lines of several notes write settles none of them: "Lena got 76 in the gradebook" asks between the gradebooks
   though one alone writes Lena. A word of the note's name or folder is a hint, as in main.
 - A line changed in a note the frame does not mean is told from the lines of that note, when the request is of one line
@@ -453,6 +453,18 @@ What to know to go on:
   - A line named only to place another: "below Luis's" counts as Luis's line being said.
   - All of it needs the model to say, when it counts the things of a request, that this one is an item: said to be a
     note, no line is looked at.
+- **Four more limits, from the last reading of 2026-12-27, known and not mended:**
+  - A name whose case replaces letters: in Polish "Marka" is Marek, and nothing says they may be one word. With another
+    note open, that one may be meant, and a line of Marek's is told by none of his name.
+  - A line that writes a name for another thing: "- Luisa: visit, Luis drives" is taken for Luis's beside "- Luis:
+    check-up".
+  - The only task still to do, when it is another's: it is taken as the only entry of a note is.
+  - A word of three small letters ("gym") tells no line, so it asks.
+- **What is asked more since that reading.** The open note is meant only when its name writes each word said and no
+  other name writes one more exactly: "the budget table", with Home/Budget open beside Work/Budget, is asked about. So
+  is a request in another language than the names of two namesakes, one of them open. To be watched in the measurement.
+- **A note the model picks among those the chat is on is still no guess**, when it has no namesake, though its name does
+  not write the words said: the model was shown them and could say none.
 - **A German noun is taken for a name, known and not mended.** "Rechnung", with the note Rechnungen or Rechnung alone,
   is a guess of the model where "invoice" is settled, as in main: by its capital it cannot be told from "Laura", who may
   be a person several notes write of, and both words having one form says nothing of it. The note is the right one; only
@@ -479,7 +491,7 @@ What to know to go on:
   "plan", gave no name for the eight that only point at a note, and once kept the word for a note, "a nota da varanda" in
   Portuguese: the note is then found by all the words, or the model picks it. One that left out "budget" would settle
   the trip.
-- How common a word of the rest is cannot be left out when the thing is something in the note: without it
+- How common a word of the rest is cannot be left out: without it
   "über" told a line, and with no word of the rest at all "move the task of the beds" tells none, the
   thing being "the task".
 - Words under four letters tell no line, and Korean, Chinese or Japanese write most of theirs so: there nearly every

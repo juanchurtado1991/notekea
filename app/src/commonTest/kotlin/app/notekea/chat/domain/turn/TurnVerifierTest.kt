@@ -100,7 +100,8 @@ class TurnVerifierTest {
                 )
             ),
             FrameCount.ONE,
-            listOf(laura)
+            listOf(laura),
+            isOfLine = true
         )
 
         suspend fun ended(task: String, change: String): AgentStep {
@@ -168,7 +169,12 @@ class TurnVerifierTest {
             val choices = phones.associate { it.line to Chosen(lauras[0], it) }
             val append = """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}"""
 
-            frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
+            frames += TaskFrame(
+                listOf(FrameTarget(lauras[0], phones)),
+                FrameCount.ONE,
+                lauras.take(1),
+                isOfLine = true
+            )
 
             suspend fun ended(vararg calls: String): AgentStep {
                 engine.scriptTurn(*calls, work = "organize")
