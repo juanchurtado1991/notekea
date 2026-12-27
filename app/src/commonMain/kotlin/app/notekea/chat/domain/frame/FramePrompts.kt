@@ -66,7 +66,7 @@ same. Say which pairs are one word in another form: its plural, its possessive, 
 with a meaning each are two words ("port" and "porta"). Reply with JSON, same: the numbers of the pairs that are one
 word; an empty list when none is."""
 
-    const val SAID =
+    const val TRANSLATE =
         """Translate a request made to a notes app, and the words of it that name its thing, into the language you
 are told. Translate the title of a task or an entry too; keep only the names of people, codes, figures and dates.
 Into English, "sposta comprare il pane da Rosa al 12", words "comprare il pane" -> request "move buying the bread at

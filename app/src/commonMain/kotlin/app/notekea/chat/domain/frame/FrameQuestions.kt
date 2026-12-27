@@ -95,18 +95,18 @@ internal class FrameQuestions(
         return note.takeIf { it.isNotEmpty() && own.isNotEmpty() && !it.equals(own, true) }
     }
 
-    /** [said] in [language], by a model not shown the note, whose lines it would copy; null when it is unread. */
-    suspend fun saidIn(language: String, said: SaidWords): SaidWords? {
+    /** [own] in [language], by a model not shown the note, whose lines it would copy; null when it is unread. */
+    suspend fun translated(own: Wording, language: String): Wording? {
         val fields = asked(
-            FramePrompts.SAID,
-            "Translate into $language.\nRequest: ${said.request.take(MOST_READ)}\nWords: ${said.thing}",
+            FramePrompts.TRANSLATE,
+            "Translate into $language.\nRequest: ${own.request.take(MOST_READ)}\nWords: ${own.thing}",
             textsSchema(REQUEST, WORDS),
-            SAID_TOKENS
+            TRANSLATED_TOKENS
         ) ?: return null
 
-        val words = SaidWords(fields[WORDS].orEmpty(), fields[REQUEST].orEmpty())
-        val isLeftOut = words.thing.isBlank() && said.thing.isNotBlank()
-        return words.takeIf { it.request.isNotBlank() && !isLeftOut }
+        val translated = Wording(fields[WORDS].orEmpty(), fields[REQUEST].orEmpty())
+        val isLeftOut = translated.thing.isBlank() && own.thing.isNotBlank()
+        return translated.takeIf { it.request.isNotBlank() && !isLeftOut }
     }
 
     /** Those of [pairs], a word of [request] and one of a note, that are one word in another form; none when unread. */
@@ -241,6 +241,6 @@ internal class FrameQuestions(
         const val TOKENS = 100
 
         // A request said whole again, with its words for the thing. One that does not fit is unread, and asked about.
-        const val SAID_TOKENS = 600
+        const val TRANSLATED_TOKENS = 600
     }
 }

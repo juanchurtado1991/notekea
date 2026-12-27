@@ -15,7 +15,7 @@ class CandidateLinesTest {
         rest: String = "",
         others: List<FrameCandidates.Candidate> = emptyList(),
         same: Set<Pair<String, String>> = emptySet()
-    ) = CandidateLines.of(SaidWords(thing, rest, same), note, others + note, TODAY)
+    ) = CandidateLines.of(Wording(thing, rest), note, others + note, TODAY, sameWords = same)
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -527,7 +527,7 @@ class CandidateLinesTest {
         val woche = candidate("Praxis/Plan.md", listOf("- 9:00 Besuch bei Greta", "- 11:00 Besuch bei Uwe"))
 
         val copied = woche.entries.map { chosen ->
-            val said = SaidWords("den Besuch", "verschieb den Besuch")
+            val said = Wording("den Besuch", "verschieb den Besuch")
             val lines = CandidateLines.of(said, woche, listOf(woche), TODAY, setOf(chosen))
             ChangedLines.copiedIn(lines, "## Woche", "## Woche - 16:30 Besuch")
         }
