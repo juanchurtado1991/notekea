@@ -418,7 +418,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-20`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-21`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -487,6 +487,10 @@ Of that branch, two things that only reworded a prompt were left out when it was
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
 moves most conversations, and no behaviour needed another. "Note" and "nota", which that pull request read in three
 places, became a word the model says.
+
+Measured whole on 2026-12-27, it had 123 right of 143 where main had 128. One of the errors was a task due the day its
+trip starts, which the note writes and no one asked for: only today was taken out. Now any day no one asked for is, but
+the one the task's own line writes, and the card says which was left out.
 
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
