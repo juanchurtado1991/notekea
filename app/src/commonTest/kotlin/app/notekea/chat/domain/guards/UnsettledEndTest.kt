@@ -2,6 +2,7 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.AskedLine
 import app.notekea.chat.domain.frame.FrameCount
@@ -15,6 +16,7 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
@@ -228,6 +230,64 @@ class UnsettledEndTest {
                 listOf(askedToTick("Milk", "milk", milk, isMeant), askedToTick("Pane", "il pane", pane, isMeant))
             }
         )
+    }
+
+    // The conversations of 2026-12-27: a section was renamed by a rewrite, and which of three tasks was asked.
+    @Test
+    fun `a note written again asks about an entry it says otherwise, never of its headings, order or marks`() {
+        val body = "# Ziele\n- [ ] Kisten packen\n- [ ] Strom ummelden"
+        val lines = listOf("- [ ] Kisten packen", "- [ ] Strom ummelden")
+        val umzug = RelativePath("Haus/Umzug.md")
+        val note = candidate(umzug.value, lines)
+
+        fun askedOf(request: String, thing: String, vararg texts: String): List<String> {
+            val asked = AskedLine.of(thing, request, note, listOf(note), null)
+            val target = FrameTarget(umzug, note.entries, asked = asked)
+            val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(umzug), thing, isOfLine = true)
+            val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), listOf(entry(umzug.value)), frame)
+            val fields = mapOf(ActionField.NOTE to "Haus/Umzug", ActionField.TEXT to request)
+            state.turn.work.change(PlannedStep(ActionKind.REWRITE_NOTE, fields))
+
+            val written = texts.map { text ->
+                val content = listOf(NoteDraft(umzug, text))
+                ActionStep(ActionKind.REWRITE_NOTE, listOf(umzug), line = body, content = content)
+            }
+
+            return UnsettledEnd.of(state, written = written)?.options.orEmpty()
+        }
+
+        val renamed = "nenne den Abschnitt Ziele in Zwecke um"
+        val table = "# Ziele\n| Aufgabe |\n|---|\n| Strom ummelden |\n| Kisten packen |"
+        val reworded = "# Ziele\n- [ ] Kartons packen\n- [ ] Strom ummelden"
+
+        assertEquals(
+            listOf(emptyList(), emptyList(), emptyList(), lines, emptyList()),
+            listOf(
+                askedOf(renamed, "den Abschnitt Ziele"),
+                askedOf(renamed, "den Abschnitt Ziele", body.replace("Ziele", "Zwecke")),
+                askedOf("mach eine Tabelle daraus", "die Liste", table),
+                askedOf("sag die Aufgabe anders", "die Aufgabe", reworded),
+                askedOf("sag das mit den Kisten anders", "das mit den Kisten", reworded)
+            )
+        )
+    }
+
+    // The conversations of 2026-12-27: a task added to a trip asked which of six tasks of a guide.
+    @Test
+    fun `the entries left open in a note are asked about only when the change is in that note`() {
+        val tarefas = RelativePath("Casa/Tarefas.md")
+        val lines = entriesOf("- [ ] Pintar a porta", "- [ ] Regar o jardim")
+        val frame = TaskFrame(listOf(FrameTarget(tarefas, lines)), FrameCount.ONE, listOf(tarefas), isOfLine = true)
+        val notes = listOf(entry(tarefas.value), entry("Casa/Viagem.md"))
+
+        val asked = listOf("Casa/Viagem", "Casa/Tarefas").map { note ->
+            val state = RulesOfApp.stateOf("adia a reserva do voo", listOf(ProposeTool()), notes, frame)
+            val task = mapOf(ActionField.NOTE to note, ActionField.TEXT to "Reservar o voo")
+            state.turn.work.change(PlannedStep(ActionKind.ADD_TASK, task))
+            UnsettledEnd.of(state)?.options.orEmpty()
+        }
+
+        assertEquals(listOf(emptyList(), lines.map { it.line }), asked)
     }
 
     private companion object {
