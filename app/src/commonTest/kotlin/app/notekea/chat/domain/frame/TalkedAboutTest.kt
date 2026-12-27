@@ -34,7 +34,11 @@ class TalkedAboutTest {
 
             when (messages.first().text) {
                 FramePrompts.COUNT -> {
-                    """{"count":"one","words":"$words","thing":"note","named":"$named"}"""
+                    """{"count":"one","words":"$words","thing":"note"}"""
+                }
+
+                FramePrompts.CALLED -> {
+                    """{"named":"$named"}"""
                 }
 
                 FramePrompts.PICK -> {
