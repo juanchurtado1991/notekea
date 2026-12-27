@@ -92,4 +92,22 @@ class AttachedTextsTest {
             listOf("The flat." in read.text, "The office." in read.text)
         )
     }
+
+    @Test
+    fun `the one beside the note is found also when its name writes its accents apart`() = runTest {
+        val store = FakeNoteContentStore()
+        val note = entry("Casa/Contratos.md")
+        val other = entry("A/Garant\u00EDa.pdf")
+        val beside = entry("Casa/Garanti\u0301a.pdf")
+        store.texts[note.file.path] = "Ver ![[Garant\u00EDa.pdf]]"
+        store.texts[other.file.path] = "La oficina."
+        store.texts[beside.file.path] = "El piso."
+
+        val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, other, beside))
+
+        assertEquals(
+            listOf(true, false),
+            listOf("El piso." in read.text, "La oficina." in read.text)
+        )
+    }
 }

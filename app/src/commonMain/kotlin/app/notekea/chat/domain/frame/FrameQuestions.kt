@@ -109,6 +109,29 @@ internal class FrameQuestions(
         return words.takeIf { it.request.isNotBlank() && !isLeftOut }
     }
 
+    /** Those of [pairs], a word of [request] and one of a note, that are one word in another form; none when unread. */
+    suspend fun sameWordsOf(request: String, pairs: List<Pair<String, String>>): Set<Pair<String, String>> {
+        val listed = pairs.withIndex().joinToString("\n") { (index, pair) ->
+            "${index + 1}: \"${pair.first}\" and \"${pair.second}\""
+        }
+
+        val ids = pairs.indices.joinToString(",") { "\"${it + 1}\"" }
+
+        val fields = asked(
+            FramePrompts.SAME,
+            "Request: ${request.take(MOST_READ)}\n\nPairs:\n$listed",
+            "{\"type\":\"object\",\"properties\":{\"$SAME\":{\"type\":\"array\",\"items\":{\"enum\":[$ids]}}}," +
+                "\"required\":[\"$SAME\"]}"
+        )
+
+        return fields
+            ?.get(SAME)
+            .orEmpty()
+            .lines()
+            .mapNotNull { id -> id.trim().toIntOrNull()?.let { pairs.getOrNull(it - 1) } }
+            .toSet()
+    }
+
     private fun textsSchema(one: String, other: String): String =
         "{\"type\":\"object\",\"properties\":{\"$one\":{\"type\":\"string\"},\"$other\":{\"type\":\"string\"}}," +
             "\"required\":[\"$one\",\"$other\"]}"
@@ -211,6 +234,7 @@ internal class FrameQuestions(
         const val NOTE = "note"
         const val REQUEST = "request"
         const val NAME = "name"
+        const val SAME = "same"
 
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000

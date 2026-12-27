@@ -317,6 +317,49 @@ class TaskFramerTest {
         assertEquals(dentist.entries[1], frame?.entry)
     }
 
+    // Alike is not the same word: Luisa's note was taken for the one of Luis, chosen before, and no one was asked.
+    @Test
+    fun `a name alike the one of the choice before is another's, and is asked about, in any language`() = runTest {
+        val visits = listOf(candidate("People/Luis Mora.md"), candidate("People/Luisa Gil.md"))
+        val calls = listOf(candidate("Leute/Paul Weber.md"), candidate("Leute/Paula Krug.md"))
+
+        suspend fun framed(people: List<FrameCandidates.Candidate>, first: String, then: String, words: String) =
+            frameOf(
+                TurnTask(first).chose(people.first()).goingOn(then),
+                people,
+                mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""")
+            )
+
+        assertEquals(
+            listOf(visits.map { it.path }, calls.map { it.path }, visits.first().path),
+            listOf(
+                framed(visits, "tag Luis's note", "and Luisa's note too", "Luisa's note")?.openNotes,
+                framed(calls, "markier Pauls Notiz", "und Paulas Notiz auch", "Paulas Notiz")?.openNotes,
+                framed(visits, "tag Luis's note", "and rename Luis's note", "Luis's note")?.meant
+            )
+        )
+    }
+
+    @Test
+    fun `the word for a note counts where the names of notes write it, in any language`() = runTest {
+        val shed = listOf("Shed note roof", "Shed note door", "Shed plan").map { candidate("Home/$it.md") }
+        val garden = listOf("Tuin notitie muur", "Tuin notitie deur", "Tuin plan").map { candidate("Huis/$it.md") }
+
+        suspend fun framed(notes: List<FrameCandidates.Candidate>, words: String, named: String) = frameOf(
+            "tag $words",
+            notes,
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note","named":"$named"}""")
+        )
+
+        assertEquals(
+            listOf(shed.take(2).map { it.path }, garden.take(2).map { it.path }),
+            listOf(
+                framed(shed, "the shed note", "the shed")?.openNotes,
+                framed(garden, "de tuin notitie", "de tuin")?.openNotes
+            )
+        )
+    }
+
     // The entry's own words name another note ("work"), and the message after it still means the same entry.
     @Test
     fun `the entry chosen keeps its note, and is the one a message going on with it means`() = runTest {

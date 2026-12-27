@@ -26,9 +26,12 @@ data class TaskFrame(
     val isRead: Boolean = false,
     // The task changes a line already written, in whichever note it is.
     val isOfLine: Boolean = false,
-    // The line it asks about writes no word of the task as it is, or only those every line does: they may be in two
+    // The changed line it asks about writes no word of the task, or only those every line does: they may be in two
     // languages.
     val isUnsaid: Boolean = false,
+    // When it asks about a changed line, the words of the thing with those of the lines that may be the same in another
+    // form ([LineWords.alike]).
+    val alikeWords: Set<Pair<String, String>> = emptySet(),
     // The other notes the task names, by a word or a day the one it means does not write: "the work budget" copied into
     // the home one.
     private val named: Set<RelativePath> = emptySet()
@@ -115,9 +118,10 @@ data class TaskFrame(
         val open = openEntries.filter { LineEdit.isOpen(it.line) }
         if (open.isEmpty()) return this
 
-        // One left that writes no word of the request as it is, or one only alike, may be no more than the only one.
+        // One left that writes no word of the request, or has one only alike, may be no more than the only one.
         val lines = ofUnticked().targets.first().lines
-        return openOn(open.filter { open.size > 1 || (!lines.isUnsaid(it) && lines.isAsSaid(it)) }, lines, today)
+        val isTold = { line: FrameEntry -> !lines.isUnsaid(line) && !lines.mayBeOfAnother(line) }
+        return openOn(open.filter { open.size > 1 || isTold(it) }, lines, today)
     }
 
     /** The frame of the tasks not ticked alone: one marked done is none of the others, nor in doubt with them. */
@@ -141,7 +145,8 @@ data class TaskFrame(
 
         // In the note's order; a line that is no item, a paragraph, comes last.
         val open = (lines.entries.filter { it == line || it in rivals } + line).distinct()
-        return openOn(open, lines, today, line).copy(isUnsaid = lines.isUnsaid(line))
+        val doubt = openOn(open, lines, today, line)
+        return doubt.copy(isUnsaid = lines.isUnsaid(line), alikeWords = lines.alikeWords())
     }
 
     /** What the newest message of [task] says, and its words for its thing: those the frame's one note was read by. */
@@ -149,27 +154,25 @@ data class TaskFrame(
         ?: SaidWords((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
 
     /**
-     * The same [task], asked on [today], of a line of [note] that is changed, read by the notes [shown], and by what it
-     * says [inItsLanguage] too. What the frame settled of the note stays, with the lines it took as chosen; of another
-     * note, those the person chose.
+     * The same [task], asked on [today], of a line of [note] that is changed, read by the notes [shown], and by what
+     * the model said of its words for that note, [resaid], too. What the frame settled of the note stays, with the
+     * lines it took as chosen; of another note, those the person chose.
      */
     internal fun on(
         note: FrameCandidates.Candidate,
         shown: List<FrameCandidates.Candidate>,
         task: TurnTask,
         today: String?,
-        inItsLanguage: SaidWords? = null
+        resaid: SaidWords? = null
     ): TaskFrame {
-        // Each on its own line: the first word of a sentence is no name.
-        val said = listOfNotNull(saidOf(task), inItsLanguage)
-        val thing = said.joinToString("\n") { it.thing }
-        val request = said.joinToString("\n") { it.request }
+        val own = saidOf(task)
+        val said = resaid?.let { own.with(it) } ?: own
         val target = targets.singleOrNull { it.note == note.path }
 
         val chosen = target?.lines?.chosen
             ?: task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }.toSet()
 
-        val lines = CandidateLines.of(thing, request, note, shown, today, chosen)
+        val lines = CandidateLines.of(said, note, shown, today, chosen)
         return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(lines = lines)))
     }
 
