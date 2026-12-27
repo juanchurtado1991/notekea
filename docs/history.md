@@ -415,7 +415,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-7`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-10`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -464,7 +464,7 @@ stood for several things and some conditions had to be guessed. What is asked, a
 words of a line, "Luis covers Marta" made "Marta covers Luis", was compared by its set of words and went unasked. What it
 found that main lets through as well is listed in `docs/HANDOFF.md`, to be measured before it is touched.
 
-Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-9`: the
+Of that branch, two things that only reworded a prompt were left out when it was put on `refactor/chat-rules-10`: the
 loop's rules said by the tools of the turn, with the tools' descriptions, and the router's. One sentence changed there
 moves most conversations, and no behaviour needed another. "Note" and "nota", which that pull request read in three
 places, became a word the model says.
