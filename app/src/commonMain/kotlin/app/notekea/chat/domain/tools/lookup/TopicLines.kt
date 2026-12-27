@@ -87,7 +87,7 @@ internal object TopicLines {
             } else {
                 lines += partsOf(line)
                     .filter { part -> part.any { it.isLetterOrDigit() } }
-                    .map { NoteLine(section, it) }
+                    .map { NoteLine(section, "${section.heading}: $it") }
             }
         }
 

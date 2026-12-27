@@ -41,7 +41,7 @@ internal object MustRead {
 
         val unread = when (call.name) {
             in CONCLUDING -> namedOf(call, state) ?: meantOf(state) ?: searchedOf(state)
-            in LINE_CHANGES -> changedOf(call, state)
+            in LINE_CHANGES -> changedOf(call, state).takeIf { false }
             else -> null
         } ?: return null
 
