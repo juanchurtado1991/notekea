@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-7` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-10` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -397,6 +397,21 @@ What to know to go on:
   a capital, so each counts as a name there, and it errs towards asking. And they can let through the wrong line when
   the model changes it: "move the december payment to the gardener", changed on the plumber's of december, is not
   asked about when the gardener's is of another month.
+- **What the rule of the line lets through, known and not mended.** Main changes these unasked too; they are measured
+  first (the second reading of 2026-12-27):
+  - A name of the thing that no line writes: "Cancel Luis's visit", with "- Rosa: visit Monday" changed. The line writes
+    "visit", which no other does, and nothing says that Luis is missing.
+  - A name inside another's: "- Ana's mother: appointment" is settled for "Ana's appointment".
+  - A name that outweighs the plain words: "- Ana: lunch", changed for "Ana's boiler repair invoice", points past the
+    line of the boiler.
+  - The new value read as what tells the line: "Give the shift to Marta", changed on the shift Marta has already.
+  - A line named only to place another: "below Luis's" counts as Luis's line being said.
+  - All of it needs the model to say, when it counts the things of a request, that this one is an item: said to be a
+    note, no line is looked at.
+- **A word of three small letters in a note's name is not counted, known and not mended.** With "Tuin notitie dak" and
+  "Tuin notitie deur", "de tuin notitie" is settled on the first without asking, as its name seems written whole
+  (`FrameGroups.settledOf`). Counting the short words would ask needlessly for "the garden shed" beside a rival of "Shed
+  for the garden", whose "for" and "the" no one says, and no list tells them from "dak".
 - An ordinary word of the request that one line alone happens to write tells it: "please mark the invoice as paid" and
   "- Mark's invoice 40". The model has to have chosen that line too. The first word of a sentence tells nothing, unless
   it is of the thing or a code, so "Mark the invoice as paid" asks; and so does "Lena paid hers", though it names Lena's.
