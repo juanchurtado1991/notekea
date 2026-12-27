@@ -74,7 +74,7 @@ to others of its kind, is a set too, and goes through the same rules.
 ## 4. Which entry (`CandidateLines`)
 
 Only for a change to an entry already written. The **thing** is what the request is about, "the dentist" in "move the
-dentist to 11:00", and the **rest** its other words. The code reads the rule in this order.
+dentist to 11:00". The code reads the rule in this order.
 
 **The words that may tell a line** (`RequestWords`) are those of the newest message and of what was typed as an answer:
 
@@ -82,30 +82,32 @@ dentist to 11:00", and the **rest** its other words. The code reads the rule in 
   is not of Mark's line) and is no commoner, in the notes shown, than the commonest word that names
   the thing and its note: "labour" does beside "budget", and "with", in many more, does not. A short one never does:
   no count tells "gym" from "the" in short notes;
-- its names and codes, where the line writes them as such; the first word of a sentence is no name, but for a short one
+- its names and codes, where the line writes them as such: "at 10" is at 10:00, but "to 3", outside the thing, is no part
+  of 3:30; the first word of a sentence is no name, but for a short one
   of the thing that a line of the note writes with a capital, and neither the notes shown nor the request write
   without: "Ana's invoice is paid";
 - of the words for the thing, not those the note's title writes too, as it is over every line;
 - the day or the month in the words for the thing ("the december session"), by the line's date, never the day it is
   moved to. It is read as every other day is (`DatePhrases`); one it does not read ("last week") tells nothing.
 
-**What a line writes of them** (`LineWords`), itself or by its headings: all; those it writes only alike, in another
-form ("tomatoes" for "the tomato", but "Luisa" for "Luis" too); those of the thing, which say what kind it is; and of
-those, the day, the names and the codes, which point to one. A word every line writes, under "## Termine", tells none.
+**What a line writes of them** (`LineWords`), itself or by its headings: all; those of the thing; and of those, the day,
+the names and the codes, which point to one line, as the plain ones do not. It writes a word as it is, or does not write
+it. One alike ("tomato" for "tomatoes", but "Luisa" for "Luis" too) is not written until the model says both are one word
+(§5).
 
-**Which lines fit** (`CandidateLines.fitting`): those that write words of the thing, unless another writes the same ones
-and more; or every one when none does. One that fits alone and writes every word of the thing, and none of them nor
-a name only alike, is settled (`isWhole`): "luis", even with no capital, does not settle Luisa's.
+**Which lines fit** (`CandidateLines.fitting`): those that write words of the thing, or some alike, unless another has the
+same ones and more; of those, the ones that write each as it is, when any does; or every one when none has any. One that
+fits alone and writes every word of the thing is settled (`isWhole`): "Luis" is settled beside "Luisa", and "luis" does
+not settle Luisa's.
 Several are open; and one that fits alone and is not whole opens them all, as it is only the nearest (`MeantEntries`).
 
 **The rivals of a changed line** (`CandidateLines.rivalsOf`), those it is not told from, for one of three reasons:
 
 - the other writes every word of the request it writes: of "Lena's payment", Lena's of May and of June;
 - the other writes a word of the thing that no changed line does: of "the garage invoice", a garage door and a plumber's
-  invoice; or one that they write only alike. Not when the changed line points further, by its day, a name or a code;
-- the changed line writes a name only alike: with Luisa's changed for "Luis's visit", every other is its rival, and so
-  with Berta's for "Bertas", as no list of endings tells the two apart. A line told by another word alike has for rivals
-  those that write it too: "los tomates", with "- Tomate 2 kg" and "- Pan 1", asks nothing.
+  invoice. Not when the changed line points further, by its day, a name or a code;
+- the changed line has a word only alike one of the thing: with Luisa's changed for "Luis's visit", every other is its
+  rival, and so with Berta's for "Bertas", or the tomato's for "los tomates", until the model says it is one word.
 
 A line the person chose has none, and while one is chosen the second reason holds for no line.
 
@@ -153,12 +155,16 @@ path, with its title when that says what its name does not.
      thing.
 
   A change is to the line it writes over; to an entry it writes again in a heading or a paragraph
-  (`CandidateLines.copiedIn`); and, in a note written again, to each entry with no line left of exactly its words, copies
+  (`ChangedLines.copiedIn`); and, in a note written again, to each entry with no line left of exactly its words, copies
   counted. A heading, the order and the marks (a list made a table) are no entry's.
 - When the model asks with nothing to choose from, the question is the code's.
 
-A request in another language than its note writes no word of the line it changes as it is ("visit" is only like
-"visita"), but one that every line has, as the title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
+Before a changed line is asked about, the model says what the code cannot know of the words (`LineDoubts`), and the same
+rule judges again. First, when a line of the note has a word alike one of the thing, which of those pairs are one word in
+another form: "tomatoes" and "tomato" are, and the line writes it; "Luis" and "Luisa" are not, and it is asked about.
+
+A request in another language than its note writes no word of the line it changes, but one that every line has, as the
+title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
 languages the note and the request are in and, when they are two, for the request and its words for the thing translated
 into the note's (`LineDoubts`). It is not shown the note for that, or it would copy a line. The same rule then judges by
 the words of both. "La cita" is "the appointment", which no line writes, and is asked; so is what follows a reply that
