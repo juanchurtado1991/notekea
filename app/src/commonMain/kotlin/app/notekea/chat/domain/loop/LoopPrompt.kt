@@ -40,7 +40,7 @@ Rules:
   why (refunded, already paid, another year). calculate works out an expression (two months at 1.5 %:
   4250 * 0.015 * 2). days counts the days between two dates, date names a day.
 - A figure a note writes many times (Spent: 6,400 every day, 10 points each homework): count gathers every
-  such line and adds them (what: the word, where: the note). Never add them from a read: some are missed.
+  such line and adds them (what: figures, of: the word, where: the note). Never add them from a read: some are missed.
 - ask_user only between ways the task leaves open: never to confirm what the tools already found.
 - Make a change the way the task asks, even when the notes already hold something like it: "tag them latina"
   adds latina to notes tagged venezuelan.
