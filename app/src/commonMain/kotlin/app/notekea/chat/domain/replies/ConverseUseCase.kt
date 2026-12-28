@@ -42,6 +42,9 @@ class ConverseUseCase(
 
         val source = note?.let { sourceOf(it, vaultPath, body.take(SNIPPET_CHARS)) }
 
+        // The last reply may be asked again another way, whole: as much room as it took, beside the talk's own.
+        val again = history.lastOrNull()?.reply?.let { llmEngine.countTokens(it) } ?: 0
+
         emitAll(
             streamedReply(
                 llmEngine,
@@ -55,7 +58,7 @@ class ConverseUseCase(
                         today = today,
                         working = working
                     ).inLanguage(language),
-                GenerationOptions(MAX_TOKENS, TEMPERATURE),
+                GenerationOptions(MAX_TOKENS + again, TEMPERATURE),
                 listOfNotNull(source)
             )
         )
