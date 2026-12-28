@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.lookup
 
+import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.core.domain.StringPatterns
@@ -43,13 +44,12 @@ internal object LongNote {
     }
 
     // The paragraphs that write the task's rarest words, in the note's order. An accent the person left out is no
-    // matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto".
+    // matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto". A word alike one of the task's counts as it.
     private fun writingOf(rest: String, task: String): List<String> {
         val words = TextFolder.WORD
             .findAll(task.lowercase())
             .map { it.value }
             .filter { it.length >= MIN_WORD }
-            .map { it.removeSuffix("s") }
             .distinct()
             .toList()
 
@@ -62,8 +62,12 @@ internal object LongNote {
             val lowered = paragraph.lowercase()
             val folded = TextFolder.fold(paragraph)
 
-            words.filter {
-                it in lowered || it in folded
+            val others = listOf(lowered, folded).flatMap { text -> TextFolder.WORD.findAll(text).map { it.value } }
+
+            words.filter { word ->
+                word in lowered ||
+                    word in folded ||
+                    FrameWords.holds(others, word)
             }
         }
 

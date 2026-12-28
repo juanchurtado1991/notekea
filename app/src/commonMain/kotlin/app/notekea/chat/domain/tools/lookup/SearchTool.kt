@@ -11,11 +11,12 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.PluralForms
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Note passages that match some words, notes whose properties hold one, and every note whose text writes them all.
+ * Note passages that match some words, notes whose properties hold one, every note whose text writes them all, and
+ * apart, those that write a word alike.
  */
 class SearchTool(
     private val passageSearch: PassageSearch,
@@ -56,7 +57,9 @@ class SearchTool(
     }
 
     // The passages are the best few: a task about every note that mentions a word needs them all, by name (the
-    // loop's fifth run tagged all six journal notes for "the ones that mention the garden" from four passages).
+    // loop's fifth run tagged all six journal notes for "the ones that mention the garden" from four passages). A word
+    // alike is told apart, for the model to say whether it is the same: what is done to every note that writes "Luis"
+    // is not done to Luisa's.
     private suspend fun writing(query: String, context: ToolContext): List<String> {
         val words = wordsOf(query)
         if (words.isEmpty()) return emptyList()
@@ -65,22 +68,36 @@ class SearchTool(
             .textsOf(context.vaultPath, context.lookedNotes)
             .mapValues { (_, text) -> TextFolder.fold(text.body) }
 
-        val written = words.map { writtenAs(it, bodies.values) }
-
-        val names = bodies
-            .filterValues { body ->
-                written.all { it.containsMatchIn(body) }
-            }.keys
-            .map { it.bare() }
-            .sorted()
-
-        if (names.isEmpty()) return emptyList()
-
+        val written = WordsWritten(words, bodies)
+        val names = written.notes.map { it.bare() }.sorted()
         val said = words.joinToString(" ")
 
-        return listOf(
-            "Every note that writes \"$said\" (${names.size}): ${CutList.inLine(names, WRITING_NOTES)}"
-        )
+        val every = names.takeIf { it.isNotEmpty() }?.let {
+            "Every note that writes \"$said\" (${it.size}): ${CutList.inLine(it, WRITING_NOTES)}"
+        }
+
+        return listOfNotNull(every, alikeLine(written.alike, WRITING_NOTES - names.size))
+    }
+
+    // As many notes as the line of every note leaves [room] for, so both name no more than one did; the words left out
+    // are counted.
+    private fun alikeLine(alike: List<Pair<String, List<RelativePath>>>, room: Int): String? {
+        if (alike.isEmpty()) return null
+
+        val before = alike.runningFold(0) { sum, (_, notes) -> sum + notes.size }
+
+        val fitting = alike.zip(before).filter { (_, named) -> named < room }
+
+        val shown = fitting.map { (found, named) ->
+            val (word, notes) = found
+            val names = notes.map { it.bare() }.sorted()
+            "\"$word\" (${notes.size}): ${CutList.inLine(names, room - named)}"
+        }
+
+        val left = alike.size - shown.size
+        val told = if (left > 0) shown + "$left more such words" else shown
+
+        return "Others write a word like it, the same or another: ${told.joinToString("; ")}"
     }
 
     // The notes and charts whose name writes every word of the query: "Study Cards" is the chart "Ecosistema Qwen y
@@ -107,29 +124,6 @@ class SearchTool(
         }
 
         return listOf("Named so: ${CutList.inLine(said, WRITING_NOTES)}")
-    }
-
-    // A word as a folded text writes it, whole, in its singular or its plural: "invoice" is written by "invoices" and
-    // "cafe" by "Café", "cat" is not by "category". A note's text is searched as it is, not split into its words.
-    // Of a plural's two singulars, the one the notes write: "notes" is "note" where the notes write "note", not
-    // "not"; "reuniones" is "reunion", as no note writes "reunione".
-    private fun writtenAs(word: String, bodies: Collection<String>): Regex {
-        val bare = word.removeSuffix("s")
-        val stem = word.removeSuffix("es")
-        val isBare = WholeWord.of(bare)
-
-        val isBareWritten = bare != word &&
-            bodies.any { isBare.containsMatchIn(it) }
-
-        val forms = PluralForms
-            .of(word = word, shortest = MIN_WORD)
-            .filterNot { form ->
-                isBareWritten &&
-                    form == stem &&
-                    form != bare
-            }.joinToString("|") { Regex.escape(it) }
-
-        return Regex("${WholeWord.START}(?:$forms)(?:s|es)?${WholeWord.END}")
     }
 
     // The words of a text, folded, split at every mark: split at spaces, commas, stops and "?" only, a word would

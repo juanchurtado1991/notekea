@@ -65,4 +65,18 @@ class LongNoteTest {
             )
         )
     }
+
+    @Test
+    fun `a paragraph that writes the task's word without its ending is shown, in any language`() {
+        val rest = "Die Rechnung kam am Montag.\n\nLa reunión es el lunes.\n\nThe garden is dry."
+
+        assertEquals(
+            listOf(true, true, false),
+            listOf(
+                "- Die Rechnung kam am Montag." in LongNote.restOf(rest, "wo sind die Rechnungen?", 0),
+                "- La reunión es el lunes." in LongNote.restOf(rest, "¿cuándo son las reuniones?", 0),
+                "- The garden is dry." in LongNote.restOf(rest, "wo sind die Rechnungen?", 0)
+            )
+        )
+    }
 }

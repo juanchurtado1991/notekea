@@ -174,67 +174,92 @@ class SearchEveryNoteTest {
         )
     }
 
-    // The code review of 2026-12-02: matched as a whole word only, "invoice" no longer found "invoices".
+    // The code review of 2026-12-02: matched as a whole word only, "invoice" no longer found "invoices". German writes
+    // its plurals otherwise.
     @Test
-    fun `a word is written by its plural, and a plural by its word`() = runTest {
-        store.texts[days[0]] = "Paid two invoices today."
-        store.texts[days[1]] = "One invoice is still open."
-        store.texts[days[2]] = "Nothing to pay."
-
-        val found = listOf("invoice", "invoices").map { query ->
-            replyOf(
-                search,
-                ToolContext(
-                    VAULT,
-                    days.take(n = 3).map { entry(it.value) },
-                    TurnTask("which notes mention an invoice?"),
-                    null
-                ),
-                SearchTool.QUERY to query
+    fun `a word is told apart from its plural, and a plural from its word, in any language`() = runTest {
+        val said = listOf("invoice", "invoices", "Rechnung").map { query ->
+            linesOf(
+                query,
+                "Paid two invoices today.",
+                "One invoice is still open.",
+                "Zwei Rechnungen sind offen.",
+                "Nothing to pay."
             )
         }
 
-        val named = "(2): Journal/2026-10-20, Journal/2026-10-21"
-
         assertEquals(
-            listOf(true, true),
-            found.map { said ->
-                named in said
-            }
+            listOf(
+                listOf("Every note that writes \"invoice\" (1): 1", "$ALIKE\"invoices\" (1): 0"),
+                listOf("Every note that writes \"invoices\" (1): 0", "$ALIKE\"invoice\" (1): 1"),
+                listOf("$ALIKE\"rechnungen\" (1): 2")
+            ),
+            said
         )
+    }
+
+    // Tagged with "every note that writes Luis", Luisa's would be tagged for him.
+    @Test
+    fun `a word that only begins as the one asked is never among every note that writes it`() = runTest {
+        val said = linesOf("Luis", "Lunch with Luis.", "Luisa called.", "Luis and Luisa came.")
+
+        assertEquals(listOf("Every note that writes \"luis\" (2): 0, 2", "$ALIKE\"luisa\" (1): 1"), said)
     }
 
     // The code review of 2026-12-03: "notes" without its "es" is "not", and every note that wrote "not" was named.
     @Test
-    fun `a plural is its singular the notes write, and the other way to cut it is no word of it`() = runTest {
-        store.texts[days[0]] = "Meeting notes for the launch."
-        store.texts[days[1]] = "Do not forget the meeting note."
-        store.texts[days[2]] = "It was not a meeting."
-        store.texts[days[3]] = "Dos reuniones y una reunion."
-
-        val said = listOf("meeting notes", "reuniones").map { query ->
-            replyOf(
-                search,
-                ToolContext(
-                    VAULT,
-                    days.map { entry(it.value) },
-                    TurnTask("which notes are about meetings?"),
-                    null
-                ),
-                SearchTool.QUERY to query
-            )
-        }
+    fun `only the word asked that a note lacks is told by one alike, and a shorter word is none`() = runTest {
+        val notes = arrayOf(
+            "Meeting notes for the launch.",
+            "Do not forget the meeting note.",
+            "It was not a meeting.",
+            "Dos reuniones y una reunion."
+        )
 
         assertEquals(
-            listOf(true, true),
             listOf(
-                "(2): Journal/2026-10-20, Journal/2026-10-21" in said[0],
-                "(1): Journal/2026-10-23" in said[1]
-            )
+                listOf("Every note that writes \"meeting notes\" (1): 0", "$ALIKE\"note\" (1): 1"),
+                listOf("Every note that writes \"reuniones\" (1): 3")
+            ),
+            listOf("meeting notes", "reuniones").map { linesOf(it, *notes) }
         )
+    }
+
+    @Test
+    fun `both lines name together as many notes as one may, and the words left out are counted`() = runTest {
+        val notes = List(30) { "One recipe." } + List(12) { "Two recipes." } + "A reciped cake."
+        val said = linesOf("recipe", *notes.toTypedArray())
+
+        val every = (0 until 30).map { "$it" }.sorted()
+        val alike = (30 until 40).joinToString(", ")
+
+        assertEquals(
+            listOf(
+                "Every note that writes \"recipe\" (30): ${every.joinToString(", ")}",
+                "$ALIKE\"recipes\" (12): $alike, and 2 more; 1 more such words"
+            ),
+            said
+        )
+    }
+
+    // What the search says after its passages, of [notes] named by their place, "0" the first.
+    private suspend fun linesOf(query: String, vararg notes: String): List<String> {
+        val texts = notes.withIndex().associate { (place, text) -> RelativePath("$place.md") to text }
+        val store = FakeNoteContentStore().apply { this.texts += texts }
+        val cache = NoteTextCache(store)
+        val passages = PassageSearch(FakeTextEmbedder(), FakeVectorIndex(), cache, engine)
+
+        val said = replyOf(
+            SearchTool(passages, cache),
+            ToolContext(VAULT, texts.keys.map { entry(it.value) }, TurnTask(query), null),
+            SearchTool.QUERY to query
+        )
+
+        return said.lines().filter { it.startsWith("Every note") || it.startsWith(ALIKE) }
     }
 
     private companion object {
         const val UNDER_THE_GATE = -9f
+        const val ALIKE = "Others write a word like it, the same or another: "
     }
 }

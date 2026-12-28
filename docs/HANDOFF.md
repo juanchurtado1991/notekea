@@ -213,7 +213,7 @@ run.
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
 | Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
 | Links the model writes, mended after it: a page's address set back (`PageLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
-| Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search |
+| Plurals in a search (`SearchTool`, `LongNote`) | Gone, to be measured | "Every note that writes" a word is those that write it as asked; those that write one alike (`FrameWords.isAlike`) are told apart with their notes (`WordsWritten`), and the model says which is the same. A word whose ending changes ("libro" and "libri") or of three letters ("cat" and "cats") has none alike, as in the rest of the chat; the passages of a search still find it. It goes in only if it measures equal or better than main |
 | The two examples in the answer's rule on one fact, "the amount planned beside the amount spent in its row, what a state waits for" | Stays | It says a general thing, with two examples of it, and main was measured with it. While they were out, a summary in German left out what the note waits for, which its draft had: they are the likely cause, not a proven one. A rule with no examples is to be measured alone, if ever (`FoundAnswerPrompt`) |
 | Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
 
@@ -651,7 +651,7 @@ against 100; and the setting a question lights right in 24 of 24, in six languag
 (`FindSettingChatModelTest`). Not measured: reading a page of the web again with the new extractor, by hand. The
 Auto-Test cases that read an amount are now for a person (3.3-02, 3.3-03, 3.3-05, 3.3-07, 4.7-05), and what else they
 checked runs as 3.3-17 to 3.3-20 and 4.7-16; only 3.3-21, asked in digits, checks an amount by itself. Open:
-`PluralForms`, which only the chat's search of the notes still uses (`SearchTool`), and `CardLimits`. `YamlValues` tells
+`CardLimits` (`PluralForms` went with `refactor/word-forms-2`, in the table above). `YamlValues` tells
 two things with two sets and two names, both YAML's own words: `isBooleanOrMoment` reads only true and false, since what
 the model writes as another word is text, and `isYesOrNo`, for the cards, reads yes, no, on and off as well.
 

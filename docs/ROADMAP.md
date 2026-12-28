@@ -285,6 +285,10 @@ Built in #142:
   for certain (`PossibleDays`), as with a month named as only a country does, and so does the chat's card that writes in
   today's note, the answer being for the day it was asked on. Left, with the reasons, in
   `docs/history.md`, "Word lists outside the chat 2026-12-23".
+- **Plurals in the chat's search (2026-12-28, `refactor/word-forms-2`, to be measured):** the -s and -es taken off by
+  hand are gone (`PluralForms`). "Every note that writes" a word names those that write it as asked, and a second line
+  those that write one alike, by the rule the rest of the chat has (`FrameWords.isAlike`), for the model to tell which
+  is the same.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in

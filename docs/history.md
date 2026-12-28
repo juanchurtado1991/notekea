@@ -517,6 +517,16 @@ Measured whole on 2026-12-27, it had 123 right of 143 where main had 128. One of
 trip starts, which the note writes and no one asked for: only today was taken out. Now any day no one asked for is, but
 the one the task's own line writes, and the card says which was left out.
 
+### Plurals in the chat's search 2026-12-26 to 2026-12-28
+
+A search took -s and -es off a word to name "every note that writes" it, which works in English, Spanish and few more.
+`refactor/word-forms` (#337) read the words with Lucene's stemmers instead. No stemmer may decide it: the index's joins
+"puerto" and "puerta", Snowball "casa" and "caso". So the code decides nothing: the word as asked is one line, and those
+that look like it another. It took a port, two stemmers a language and the languages of the texts found, and a search
+took about twice as long. `refactor/word-forms-2` keeps the two lines and tells a word alike as the rest of the chat has
+since: one that starts the other, two letters longer at most (`FrameWords.isAlike`). What is lost against the stemmers
+is a word whose ending changes ("libro" and "libri"), which main did not find either.
+
 ### What the model says in fixed forms 2026-12-23 to 2026-12-25
 
 The developer asked whether code written around a model is not a patch by nature, and set a goal of taking out of the
@@ -574,7 +584,8 @@ and some words the Auto-Test looks for in the chat's replies (`HANDOFF.md`). On 
 3.3-20's greeting became a check of the reply's language, and 3.3-19 gained one.
 
 On 2026-12-28 the branch was set on the chat's checks (#390). `MemoryLines` keeps no words since then: a turn is given
-the whole memory. `PluralForms` is left in the chat's search of the notes alone (`SearchTool`).
+the whole memory. `PluralForms` was left in the chat's search of the notes alone (`SearchTool`), and is gone since
+2026-12-28 ("Plurals in the chat's search").
 
 The review of that branch found five things, mended the same day:
 

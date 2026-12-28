@@ -139,6 +139,9 @@ internal object FrameWords {
             longer.startsWith(shorter)
     }
 
+    /** What every word alike [word] starts with, [word] too. */
+    fun stemOf(word: String): String = word.take(maxOf(LONG, word.length - INFLECTION))
+
     private val WORD = Regex("[\\p{L}\\p{N}]+")
     private val EVERY_WORD = Regex("(?<!['’])[\\p{L}\\p{N}]+|[\\p{L}\\p{N}]{2,}")
     private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*+")
