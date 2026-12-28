@@ -14,13 +14,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.io.ByteArrayOutputStream
 import java.util.Base64
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * One page read in a tab of its own ([frame], spoken to by [session]): its document's answer is judged before the
- * browser takes it, a file's text is given as it came, and a page is given as its scripts left it once it loaded and
- * its network was almost idle, or at [LIMIT] with what it shows by then. [events] are the tab's.
+ * One page read in a tab of its own ([frame], spoken to by [session]): each answer for the tab's document, the first
+ * and those its scripts lead to, is judged before the browser takes it; a file's text is given as it came, and a page
+ * as its scripts left it once it loaded and its network was almost idle, or at [LIMIT] with what it shows by then.
+ * [events] are the tab's.
  */
 internal class PageLoad(
     private val devTools: DevTools,
@@ -33,15 +35,21 @@ internal class PageLoad(
     private var address = ""
     private val reached = mutableSetOf<String>()
 
+    // Whether another document was asked for and is not judged yet: the one shown is only on the way to it.
+    private var isLeaving = false
+
+    private val isShown: Boolean get() =
+        document.isNotEmpty() && !isLeaving && reached.containsAll(LOADED)
+
     suspend fun CoroutineScope.read(url: HttpUrl): Outcome<FetchedPage, PageProblem> {
-        devTools.call("Page.enable", session = session)
-        devTools.call("Page.setLifecycleEventsEnabled", "enabled" to true, session = session)
+        devTools.call(TELL_PAGE, session = session)
+        devTools.call(TELL_LOADING, ENABLED to true, session = session)
         // The first address a tab asks for gives it the guard's password, with nothing of the page yet.
-        devTools.call(NAVIGATE, "url" to "http://${PageGuard.GREETING_HOST}/", session = session)
+        devTools.call(NAVIGATE, ADDRESS to GREETING, session = session)
 
         // Its reply comes once the document is shown, so it is not waited for.
         launch {
-            val reply = devTools.call(NAVIGATE, "url" to url.toString(), session = session)
+            val reply = devTools.call(NAVIGATE, ADDRESS to url.toString(), session = session)
             if (reply.has(REFUSAL)) events.trySend(DevToolsEvent(REFUSAL, reply, session))
         }
 
@@ -56,50 +64,66 @@ internal class PageLoad(
 
     private suspend fun outcome(): Outcome<FetchedPage, PageProblem> {
         for (event in events) {
-            when (event.name) {
-                DOCUMENT_ANSWERED -> judged(event.data)?.let { return it }
-                "Page.frameNavigated" -> moved(event.data.data("frame"))
-                "Page.lifecycleEvent" -> if (isLoaded(event.data)) return shown()
-                REFUSAL -> if (document.isEmpty()) return Outcome.Failure(problemOf(address) ?: PageProblem.OFFLINE)
+            val ended = when (event.name) {
+                DOCUMENT_HELD -> judged(event.data)
+                MOVED -> moved(event.data.data(TAB_FRAME))
+                LOADING -> null.also { loaded(event.data) }
+                REFUSAL -> Outcome.Failure(refusalOf(address) ?: PageProblem.OFFLINE).takeIf { document.isEmpty() }
+                else -> null
             }
+
+            if (ended != null) return ended
+            if (isShown) return shown()
         }
 
         return Outcome.Failure(PageProblem.BROWSER_FAILED)
     }
 
-    // A new document starts its own loading.
-    private fun moved(to: DevToolsData) {
-        if (to.text("id") != frame || to.text("url") == BLANK) return
+    // A new document starts its own loading. The browser's own page for one that failed is not the page's.
+    private fun moved(to: DevToolsData): Outcome<FetchedPage, PageProblem>? {
+        if (to.text(ID) != frame || to.text(ADDRESS) == BLANK) return null
+        to.text(FAILED_ADDRESS)?.let { return Outcome.Failure(refusalOf(it) ?: PageProblem.OFFLINE) }
         document = to.text(LOADER).orEmpty()
-        address = to.text("url").orEmpty()
+        address = to.text(ADDRESS).orEmpty()
+        isLeaving = false
         reached.clear()
+        return null
     }
 
-    private fun isLoaded(event: DevToolsData): Boolean {
+    private fun loaded(event: DevToolsData) {
         val isOwn = event.text(FRAME) == frame && event.text(LOADER) == document
-        if (isOwn) event.text("name")?.let(reached::add)
-        return isOwn && reached.containsAll(LOADED)
+        if (isOwn) event.text(NAME)?.let(reached::add)
     }
 
-    // What the site answered for the page's document, before the browser takes it: null to go on with it.
-    private suspend fun judged(answer: DevToolsData): Outcome<FetchedPage, PageProblem>? {
-        val request = requireNotNull(answer.text(REQUEST))
-        val asked = answer.data("request").text("url").orEmpty()
-        val status = answer.number(STATUS)
-        val isRedirect = status in REDIRECTS && header(answer, HttpHeaders.Location) != null
-        address = asked
+    // What the site answered for a document of the tab, before the browser takes it: null to go on.
+    private suspend fun judged(held: DevToolsData): Outcome<FetchedPage, PageProblem>? {
+        val request = requireNotNull(held.text(REQUEST))
+        val asked = held.data(ASKED).text(ADDRESS).orEmpty()
+        val status = held.number(STATUS)
+        if (document.isEmpty()) address = asked
+        isLeaving = true
 
         val problem = when {
-            // One the page went on to by itself, once shown: it is the browser's to refuse.
-            document.isNotEmpty() -> null
+            // Only asked for: its answer is held in turn.
+            status == null && !held.has(FAILED) -> {
+                null
+            }
 
-            status == null -> problemOf(asked) ?: PageProblem.OFFLINE
+            status == null -> {
+                refusalOf(asked) ?: PageProblem.OFFLINE
+            }
 
-            isRedirect -> PageProblem.REFUSED.takeUnless { leadsToPage(answer, asked) }
+            status in REDIRECTS && header(held, HttpHeaders.Location) != null -> {
+                PageProblem.REFUSED.takeUnless { leadsToPage(held, asked) }
+            }
 
-            status !in OK -> problemOf(asked) ?: PageProblem.REFUSED
+            status !in OK -> {
+                refusalOf(asked) ?: PageProblem.REFUSED
+            }
 
-            else -> return taken(answer, request, asked)
+            else -> {
+                return taken(held, request, asked)
+            }
         }
 
         if (problem != null) return Outcome.Failure(problem)
@@ -107,7 +131,7 @@ internal class PageLoad(
         return null
     }
 
-    // A file's text as it came, and a page's left to the browser once it is known to be whole and a page.
+    // A file's text as it came, and a page's given back to the browser once it is known to be whole and a page.
     private suspend fun taken(
         answer: DevToolsData,
         request: String,
@@ -116,59 +140,90 @@ internal class PageLoad(
         val type = header(answer, HttpHeaders.ContentType)?.let { runCatching { ContentType.parse(it) }.getOrNull() }
         val kind = type?.withoutParameters()?.takeUnless { it in UNTYPED }
         val length = header(answer, HttpHeaders.ContentLength)?.toLongOrNull() ?: 0
+        val isToKeep = header(answer, HttpHeaders.ContentDisposition).orEmpty().startsWith(TO_KEEP, true)
+        val isPage = kind in DRAWN && !isToKeep
+
+        // A file the page starts to download: the page stays as it is, as in any browser.
+        if (document.isNotEmpty() && !isPage) {
+            devTools.tell(REFUSE, REQUEST to request, WHY to GIVEN_UP)
+            isLeaving = false
+            return null
+        }
 
         if (kind != null && !isText(kind)) return Outcome.Failure(PageProblem.NOT_ARTICLE)
         if (length > MAX_BYTES) return Outcome.Failure(PageProblem.TOO_LARGE)
 
-        val body = try {
-            devTools.call("Fetch.getResponseBody", REQUEST to request)
+        val bytes = try {
+            bodyOf(request) ?: return Outcome.Failure(PageProblem.TOO_LARGE)
         } catch (_: DevToolsFailure) {
             // Its connection ended before it did.
             return Outcome.Failure(PageProblem.OFFLINE)
         }
 
-        val content = body.text("body").orEmpty()
-        val bytes = if (body.isTrue("base64Encoded")) Base64.getDecoder().decode(content) else content.toByteArray()
         val text = PageBody.textOf(bytes, type?.charset())
 
         // A browser may give what came of an answer cut short as if it were whole.
         val isCut = header(answer, HttpHeaders.ContentEncoding) == null && bytes.size < length
 
         return when {
-            isCut -> {
-                Outcome.Failure(PageProblem.OFFLINE)
-            }
-
-            bytes.size > MAX_BYTES -> {
-                Outcome.Failure(PageProblem.TOO_LARGE)
-            }
+            isCut -> Outcome.Failure(PageProblem.OFFLINE)
 
             // Its bytes tell a file sent as text, whatever type it was given.
-            NUL in text -> {
-                Outcome.Failure(PageProblem.NOT_ARTICLE)
-            }
+            NUL in text -> Outcome.Failure(PageProblem.NOT_ARTICLE)
 
-            kind in DRAWN -> {
-                devTools.tell(GO_ON, REQUEST to request)
-                null
-            }
+            isPage -> null.also { giveBack(answer, request, bytes) }
 
-            else -> {
-                Outcome.Success(FetchedPage(asked, text))
-            }
+            else -> Outcome.Success(FetchedPage(asked, text))
         }
+    }
+
+    // The body as the browser reads it, unpacked, stopped as soon as it is over [MAX_BYTES]: then null.
+    private suspend fun bodyOf(request: String): ByteArray? {
+        val body = BODY_HANDLE to requireNotNull(devTools.call(TAKE_BODY, REQUEST to request).text(BODY_STREAM))
+        val bytes = ByteArrayOutputStream()
+
+        try {
+            do {
+                val part = devTools.call(READ_BODY, body, PART_SIZE to PART_BYTES)
+                val content = part.text(PART).orEmpty()
+                val isEncoded = part.isTrue(IS_ENCODED)
+                bytes.writeBytes(if (isEncoded) Base64.getDecoder().decode(content) else content.toByteArray())
+                if (bytes.size() > MAX_BYTES) return null
+            } while (!part.isTrue(IS_LAST))
+        } finally {
+            if (!devTools.isOver) devTools.tell(CLOSE_BODY, body)
+        }
+
+        return bytes.toByteArray()
+    }
+
+    // A body once taken is not the browser's any more: it is given the same answer, with it already unpacked.
+    private fun giveBack(answer: DevToolsData, request: String, bytes: ByteArray) {
+        val headers = answer
+            .list(HEADERS)
+            .filterNot { header -> PACKING.any { it.equals(header.text(NAME), true) } }
+            .map { mapOf(NAME to it.text(NAME).orEmpty(), VALUE to it.text(VALUE).orEmpty()) }
+
+        devTools.tell(
+            GIVE_BACK,
+            REQUEST to request,
+            CODE to requireNotNull(answer.number(STATUS)),
+            HEADERS to headers,
+            BODY to Base64.getEncoder().encodeToString(bytes)
+        )
     }
 
     private suspend fun shown(): Outcome<FetchedPage, PageProblem> {
         val reply = withTimeoutOrNull(READ_LIMIT) {
-            devTools.call("Runtime.evaluate", "expression" to READ_PAGE, "returnByValue" to true, session = session)
+            devTools.call(EVALUATE, EXPRESSION to READ_PAGE, AS_VALUE to true, session = session)
         } ?: return Outcome.Failure(PageProblem.TOO_SLOW)
 
-        val html = reply.data("result").text("value") ?: return Outcome.Failure(PageProblem.TOO_LARGE)
+        val html = reply.data(EVALUATED).text(VALUE) ?: return Outcome.Failure(PageProblem.TOO_LARGE)
         return Outcome.Success(FetchedPage(address, html))
     }
 
-    private fun problemOf(url: String): PageProblem? = url.toHttpUrlOrNull()?.let { guard.problemOf(it.host) }
+    // Why the guard did not reach an address, if it was the guard.
+    private fun refusalOf(address: String): PageProblem? = address.toHttpUrlOrNull()?.let { guard.problemOf(it.host) }
 
     private fun leadsToPage(answer: DevToolsData, from: String): Boolean {
         val to = LinkAddress.encoded(header(answer, HttpHeaders.Location).orEmpty())
@@ -176,9 +231,9 @@ internal class PageLoad(
     }
 
     private fun header(answer: DevToolsData, name: String): String? = answer
-        .list("responseHeaders")
-        .firstOrNull { it.text("name").equals(name, ignoreCase = true) }
-        ?.text("value")
+        .list(HEADERS)
+        .firstOrNull { it.text(NAME).equals(name, ignoreCase = true) }
+        ?.text(VALUE)
 
     private fun isText(type: ContentType): Boolean {
         val format = type.contentSubtype.substringAfterLast(FORMAT_MARK).lowercase()
@@ -187,18 +242,63 @@ internal class PageLoad(
     }
 
     companion object {
-        /** What [events] call the answer of the tab's own document, held until it is told to go on. */
-        const val DOCUMENT_ANSWERED = "Fetch.requestPaused"
-        const val STATUS = "responseStatusCode"
+        /** A document of a tab held, when it is asked for and once answered, until it is told what to do with it. */
+        const val DOCUMENT_HELD = "Fetch.requestPaused"
         const val REQUEST = "requestId"
+        const val ASKED = "request"
         const val FRAME = "frameId"
+        const val ADDRESS = "url"
         const val GO_ON = "Fetch.continueRequest"
+        const val REFUSE = "Fetch.failRequest"
+        const val WHY = "errorReason"
 
+        /** The page of a tab that has none. */
+        const val BLANK = "about:blank"
+        const val GREETING = "http://${PageGuard.GREETING_HOST}/"
+
+        private const val TELL_PAGE = "Page.enable"
+        private const val TELL_LOADING = "Page.setLifecycleEventsEnabled"
+        private const val ENABLED = "enabled"
         private const val NAVIGATE = "Page.navigate"
         private const val REFUSAL = "errorText"
-        private const val LOADER = "loaderId"
-        private const val BLANK = "about:blank"
+        private const val MOVED = "Page.frameNavigated"
+        private const val LOADING = "Page.lifecycleEvent"
         private val LOADED = setOf("load", "networkAlmostIdle")
+
+        private const val TAB_FRAME = "frame"
+        private const val ID = "id"
+        private const val LOADER = "loaderId"
+        private const val FAILED_ADDRESS = "unreachableUrl"
+        private const val FAILED = "responseErrorReason"
+        private const val STATUS = "responseStatusCode"
+        private const val HEADERS = "responseHeaders"
+        private const val NAME = "name"
+        private const val VALUE = "value"
+        private const val GIVEN_UP = "Aborted"
+        private const val TO_KEEP = "attachment"
+
+        private const val TAKE_BODY = "Fetch.takeResponseBodyAsStream"
+        private const val BODY_STREAM = "stream"
+        private const val READ_BODY = "IO.read"
+        private const val CLOSE_BODY = "IO.close"
+        private const val BODY_HANDLE = "handle"
+        private const val PART = "data"
+        private const val PART_SIZE = "size"
+        private const val IS_ENCODED = "base64Encoded"
+        private const val IS_LAST = "eof"
+        private const val GIVE_BACK = "Fetch.fulfillRequest"
+        private const val CODE = "responseCode"
+        private const val BODY = "body"
+        private val PACKING = listOf(
+            HttpHeaders.ContentEncoding,
+            HttpHeaders.ContentLength,
+            HttpHeaders.TransferEncoding
+        )
+
+        private const val EVALUATE = "Runtime.evaluate"
+        private const val EXPRESSION = "expression"
+        private const val AS_VALUE = "returnByValue"
+        private const val EVALUATED = "result"
 
         private val LIMIT = 20.seconds
         private val READ_LIMIT = 5.seconds
@@ -207,6 +307,7 @@ internal class PageLoad(
 
         // A news page weighs 4 MB with its scripts (CNN's).
         private const val MAX_BYTES = 10 * 1024 * 1024
+        private const val PART_BYTES = 1024 * 1024
         private const val READ_PAGE =
             "(page => page.length > $MAX_BYTES ? null : page)(document.documentElement?.outerHTML ?? '')"
 

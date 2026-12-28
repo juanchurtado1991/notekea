@@ -2,12 +2,11 @@ package app.notekea.clips.di
 
 import app.notekea.clips.data.ChromiumPageFetcher
 import app.notekea.clips.data.DuckDuckGoSearch
-import app.notekea.clips.data.KtorResultsPage
 import app.notekea.clips.data.HtmlArticleExtractor
+import app.notekea.clips.data.KtorResultsPage
 import app.notekea.clips.data.browser.BrowserLauncher
 import app.notekea.clips.data.browser.ChromiumBuild
 import app.notekea.clips.data.browser.ChromiumInstaller
-import app.notekea.clips.data.browser.DevTools
 import app.notekea.clips.data.browser.InstalledBrowsers
 import app.notekea.clips.domain.ArticleExtractor
 import app.notekea.clips.domain.PageFetcher
@@ -33,7 +32,6 @@ private const val PROFILES_FOLDER = "browser-profiles"
  * search.
  */
 val jvmClipsModule = module {
-    single(qualifier = named<DevTools>()) { DevTools.client() } onClose { it?.close() }
     single(qualifier = named<KtorResultsPage>()) { KtorResultsPage.client() } onClose { it?.close() }
 
     single {
@@ -62,8 +60,7 @@ val jvmClipsModule = module {
             launcher = BrowserLauncher(
                 browserOf = get<ChromiumInstaller>()::browser,
                 system = conventions.operatingSystem,
-                profiles = Path.of(conventions.appDataDirectory, PROFILES_FOLDER),
-                client = get(qualifier = named<DevTools>())
+                profiles = Path.of(conventions.appDataDirectory, PROFILES_FOLDER)
             ),
             dispatchers = get()
         )

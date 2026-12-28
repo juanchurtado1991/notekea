@@ -3,7 +3,6 @@ package app.notekea.chat.eval
 import app.notekea.clips.data.ChromiumPageFetcher
 import app.notekea.clips.data.KtorResultsPage
 import app.notekea.clips.data.browser.BrowserLauncher
-import app.notekea.clips.data.browser.DevTools
 import app.notekea.clips.data.browser.InstalledBrowsers
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.clips.domain.PageFetcher
@@ -30,8 +29,7 @@ internal class LivePages(dispatchers: JvmAppDispatchers) : PageFetcher {
             BrowserLauncher(
                 InstalledBrowsers(system, environment)::first,
                 system,
-                Path.of("build/browser-profiles").toAbsolutePath(),
-                DevTools.client()
+                Path.of("build/browser-profiles").toAbsolutePath()
             ),
             dispatchers
         )

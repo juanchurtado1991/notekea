@@ -14,9 +14,11 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.UnknownHostException
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * [PageFetcher] with a Chromium browser, the only way Notekea reads a page: one browser for all that is read inside
@@ -88,13 +90,19 @@ class ChromiumPageFetcher internal constructor(
         launched
     }
 
-    private suspend fun closeBrowser() {
+    private fun closeBrowser() {
         browser?.close()
         browser = null
     }
 
-    /** Ends the browser with the app, whatever is being read. */
-    fun close() = runBlocking {
-        changing.withLock { closeBrowser() }
+    /** Ends the browser whatever is being read; one still starting is left to end with Notekea. */
+    fun close() {
+        runBlocking {
+            withTimeoutOrNull(CLOSE_LIMIT) { changing.withLock { closeBrowser() } }
+        }
+    }
+
+    private companion object {
+        val CLOSE_LIMIT = 5.seconds
     }
 }

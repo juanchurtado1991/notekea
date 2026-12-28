@@ -4,16 +4,18 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.web.domain.PageProblem
 import co.touchlab.kermit.Logger
-import io.ktor.client.HttpClient
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.nio.file.Path
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** Starts the browser [browserOf] gives with nothing of the person's in it: a new profile, no extension, no account. */
 internal class BrowserLauncher(
     private val browserOf: () -> BrowserProgram?,
     private val system: OperatingSystem,
     private val profiles: Path,
-    private val client: HttpClient,
+    private val startLimit: Duration = START_LIMIT,
     private val guardOf: () -> PageGuard = ::PageGuard
 ) {
     private val logger = Logger.withTag(LOG_TAG)
@@ -29,10 +31,9 @@ internal class BrowserLauncher(
 
         try {
             process = BrowserProcess.start(browser, argumentsOf(browser, guard), system, sweptProfiles)
-            val address = process.address()
+            val running = withTimeoutOrNull(startLimit) { RunningBrowser.open(process, guard) }
 
-            if (address != null) {
-                val running = RunningBrowser.open(process, address, guard, client)
+            if (running != null) {
                 isStarted = true
                 return Outcome.Success(running)
             }
@@ -45,17 +46,18 @@ internal class BrowserLauncher(
             }
         }
 
-        val isSandboxRefused = process?.isSandboxRefused == true
+        val isSandboxRefused = process?.wasSandboxRefused() == true
         logger.w { "${browser.name} did not start; its sandbox was refused: $isSandboxRefused" }
         return Outcome.Failure(if (isSandboxRefused) PageProblem.NO_SANDBOX else PageProblem.BROWSER_FAILED)
     }
 
     private fun argumentsOf(browser: BrowserProgram, guard: PageGuard): List<String> =
         ARGUMENTS + listOfNotNull("--headless=new".takeUnless { browser.isShell }, "--proxy-server=${guard.address}") +
-            "about:blank"
+            PageLoad.BLANK
 
     private companion object {
         const val LOG_TAG = "BrowserLauncher"
+        val START_LIMIT = 30.seconds
 
         // What a whole browser asks its maker for on its own, which would leave by the guard as a page's request does.
         val OWN_REQUESTS = listOf(
@@ -66,7 +68,8 @@ internal class BrowserLauncher(
         )
 
         val ARGUMENTS = listOf(
-            "--remote-debugging-port=0",
+            // No port, which any program of the computer could give orders to: pipes only Notekea holds.
+            "--remote-debugging-pipe",
             // Everything goes by the guard, this computer's own addresses too, and it alone looks names up.
             "--proxy-bypass-list=<-loopback>",
             "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",

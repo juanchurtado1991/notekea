@@ -2,60 +2,66 @@ package app.notekea.clips.data.browser
 
 import app.notekea.core.platform.domain.OperatingSystem
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.withTimeoutOrNull
+import java.io.BufferedReader
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
-import kotlin.time.Duration.Companion.seconds
 
 /**
- * A browser started for reading pages, with an empty [profile] of its own that goes with it. It cannot outlive Notekea:
- * on Windows it is in a [WindowsJob], elsewhere a small shell ends it when the pipe Notekea holds closes.
+ * A browser started for reading pages, with an empty [profile] of its own that goes with it. It takes its [orders] and
+ * gives its [replies] by two pipes only Notekea holds, never a port of the computer, and ends when they close: Notekea
+ * closed them, or is gone. On Windows a [WindowsJob] ends too whatever it started.
  */
 internal class BrowserProcess private constructor(
     private val process: Process,
     private val profile: Path,
-    private val job: WindowsJob?
+    private val windows: Windows?
 ) : AutoCloseable {
     private val logger = Logger.withTag(LOG_TAG)
-    private val listening = CompletableDeferred<String?>()
 
-    /** Whether the system did not let the browser close its pages in a sandbox, without which it does not start. */
+    val orders: OutputStream = windows?.orders?.output() ?: process.outputStream
+    val replies: InputStream = windows?.replies?.input() ?: process.inputStream
+
     @Volatile
-    var isSandboxRefused = false
-        private set
+    private var isSandboxRefused = false
 
-    init {
-        // Read to its end: a browser whose output nobody takes stops writing, and waits.
-        Thread.ofVirtual().start {
-            try {
-                process.inputReader().forEachLine(::read)
-            } catch (_: IOException) {
-                // Its output ended with it.
-            }
+    // Read to its end: a browser whose words nobody takes stops writing, and waits.
+    private val saying = Thread.ofVirtual().start {
+        val words: BufferedReader = if (windows == null) process.errorReader() else process.inputReader()
 
-            listening.complete(null)
+        try {
+            words.forEachLine { if (NO_SANDBOX in it) isSandboxRefused = true }
+        } catch (_: IOException) {
+            // They ended with it.
         }
     }
 
-    private fun read(line: String) {
-        if (NO_SANDBOX in line) isSandboxRefused = true
-        if (line.startsWith(LISTENING)) listening.complete(line.removePrefix(LISTENING).trim())
+    /**
+     * Whether the system did not let the browser close its pages in a sandbox, without which it does not start; asked
+     * once it is closed, as it is the last thing it says.
+     */
+    fun wasSandboxRefused(): Boolean {
+        saying.join(Duration.ofSeconds(LEAVE_SECONDS))
+        return isSandboxRefused
     }
 
-    /** The address the browser takes orders at, or null when it ended, or did not say it in time. */
-    suspend fun address(): String? = withTimeoutOrNull(START_LIMIT) { listening.await() }
-
-    /** Ends the browser, giving it a moment to leave on its own if it was asked to, and deletes its profile. */
+    /** Ends the browser, giving it a moment to leave on its own, and deletes its profile. */
     @OptIn(ExperimentalPathApi::class)
     override fun close() {
-        process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
-        job?.close()
-        process.outputStream.close()
+        try {
+            orders.close()
+        } catch (_: IOException) {
+            // It left before it was told.
+        }
+
+        if (!process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)) process.destroyForcibly()
+        windows?.close()
         process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
 
         try {
@@ -66,30 +72,49 @@ internal class BrowserProcess private constructor(
         }
     }
 
+    /** What Windows does not do as the other systems: the two pipes are made apart, and what ends with it is told. */
+    private class Windows : AutoCloseable {
+        val orders = WindowsPipe(isToProgram = true)
+        val replies = WindowsPipe(isToProgram = false)
+        private val job = WindowsJob()
+
+        /** What the browser is told its pipes by. */
+        val argument: String get() = "--remote-debugging-io-pipes=${orders.number},${replies.number}"
+
+        fun start(command: List<String>): Process {
+            val process = ProcessBuilder(command + argument).redirectErrorStream(true).start()
+
+            try {
+                job.take(process.pid())
+            } catch (exception: IOException) {
+                // One that cannot be tied to Notekea is not left running.
+                process.destroyForcibly()
+                throw exception
+            }
+
+            orders.give()
+            replies.give()
+            return process
+        }
+
+        override fun close() {
+            job.close()
+            orders.close()
+            replies.close()
+        }
+    }
+
     companion object {
         private const val LOG_TAG = "BrowserProcess"
-        private const val LISTENING = "DevTools listening on "
         private const val NO_SANDBOX = "No usable sandbox"
-        private val START_LIMIT = 30.seconds
         private const val LEAVE_SECONDS = 2L
         private const val PID_END = "-"
 
-        // The browser is its child, so its number is not another program's while it waits for it. `read` ends when the
-        // pipe closes: Notekea closed it, or is gone.
-        private val WATCHED =
-            """
-            trap '' INT HUP TERM
-            exec 3<&0
-            "$@" </dev/null 3<&- &
-            browser=$!
-            { read -r _; kill -9 "${'$'}browser"; } <&3 &
-            watcher=$!
-            exec 3<&-
-            wait "${'$'}browser"
-            kill -9 "${'$'}watcher"
-            """.trimIndent()
+        // A browser takes its orders by its descriptor 3 and replies by its 4; Java gives a program its first three.
+        private const val PIPED = "exec \"$@\" 3<&0 4>&1 </dev/null >&2"
 
         /** Starts [browser] on [system] with [arguments] and a new profile in [profiles]. */
+        @OptIn(ExperimentalPathApi::class)
         fun start(
             browser: BrowserProgram,
             arguments: List<String>,
@@ -99,21 +124,21 @@ internal class BrowserProcess private constructor(
             Files.createDirectories(profiles)
             val profile = Files.createTempDirectory(profiles, "${ProcessHandle.current().pid()}$PID_END")
             val command = listOf(browser.program.toString(), "--user-data-dir=$profile") + arguments
-            val isWindows = system == OperatingSystem.WINDOWS
-            val started = if (isWindows) command else listOf("/bin/sh", "-c", WATCHED, LOG_TAG) + command
-            val process = ProcessBuilder(started).redirectErrorStream(true).start()
+            var windows: Windows? = null
 
-            val job = if (isWindows) tied(process) else null
-            return BrowserProcess(process, profile, job)
+            try {
+                windows = if (system == OperatingSystem.WINDOWS) Windows() else null
+                val process = windows?.start(command) ?: startPiped(command)
+                return BrowserProcess(process, profile, windows)
+            } catch (exception: IOException) {
+                windows?.close()
+                profile.deleteRecursively()
+                throw exception
+            }
         }
 
-        // One that cannot be tied to Notekea is not left running.
-        private fun tied(process: Process): WindowsJob = try {
-            WindowsJob().also { it.take(process.pid()) }
-        } catch (exception: IOException) {
-            process.destroyForcibly()
-            throw exception
-        }
+        private fun startPiped(command: List<String>): Process =
+            ProcessBuilder(listOf("/bin/sh", "-c", PIPED, LOG_TAG) + command).start()
 
         /** Deletes the profiles in [profiles] of a Notekea that is gone without closing its browser. */
         @OptIn(ExperimentalPathApi::class)

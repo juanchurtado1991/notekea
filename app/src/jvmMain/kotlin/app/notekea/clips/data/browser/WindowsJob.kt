@@ -1,7 +1,6 @@
 package app.notekea.clips.data.browser
 
 import com.sun.jna.Memory
-import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import java.io.IOException
 
@@ -10,7 +9,7 @@ import java.io.IOException
  * way.
  */
 internal class WindowsJob : AutoCloseable {
-    private val handle: Pointer = kernel("CreateJobObjectW").invokePointer(arrayOf<Any?>(null, null))
+    private val handle: Pointer = WindowsKernel.handle("CreateJobObjectW", null, null)
         ?: throw IOException("Windows made no job")
 
     init {
@@ -19,29 +18,22 @@ internal class WindowsJob : AutoCloseable {
             setInt(FLAGS_OFFSET, KILL_ON_CLOSE)
         }
 
-        check("SetInformationJobObject", handle, EXTENDED_LIMITS, limits, LIMITS_BYTES.toInt())
+        WindowsKernel.ask("SetInformationJobObject", handle, EXTENDED_LIMITS, limits, LIMITS_BYTES.toInt())
     }
 
     /** Puts the process [pid] in the job, with those it starts from now on. */
     fun take(pid: Long) {
-        val process = kernel("OpenProcess").invokePointer(arrayOf<Any?>(SET_QUOTA or TERMINATE, false, pid.toInt()))
+        val process = WindowsKernel.handle("OpenProcess", SET_QUOTA or TERMINATE, false, pid.toInt())
             ?: throw IOException("The browser ended before its job took it")
 
         try {
-            check("AssignProcessToJobObject", handle, process)
+            WindowsKernel.ask("AssignProcessToJobObject", handle, process)
         } finally {
-            kernel("CloseHandle").invokeInt(arrayOf<Any?>(process))
+            WindowsKernel.close(process)
         }
     }
 
-    override fun close() {
-        kernel("CloseHandle").invokeInt(arrayOf<Any?>(handle))
-    }
-
-    private fun check(function: String, vararg arguments: Any?) {
-        val isDone = kernel(function).invokeInt(arrayOf(*arguments)) != 0
-        if (!isDone) throw IOException("$function failed")
-    }
+    override fun close() = WindowsKernel.close(handle)
 
     private companion object {
         // JOBOBJECT_EXTENDED_LIMIT_INFORMATION on 64 bits: its size, and where its LimitFlags are.
@@ -51,7 +43,5 @@ internal class WindowsJob : AutoCloseable {
         const val KILL_ON_CLOSE = 0x2000
         const val SET_QUOTA = 0x0100
         const val TERMINATE = 0x0001
-
-        fun kernel(function: String) = NativeLibrary.getInstance("kernel32").getFunction(function)
     }
 }

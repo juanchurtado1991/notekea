@@ -1,24 +1,21 @@
 package app.notekea.clips.data.browser
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
-import io.ktor.client.plugins.websocket.WebSockets
-import io.ktor.client.plugins.websocket.webSocketSession
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.launch
-import java.net.Proxy
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-/** The orders a browser takes and what it tells, by its DevTools protocol; [onEvent] is never to wait for a [call]. */
-internal class DevTools private constructor(
-    private val socket: DefaultClientWebSocketSession,
-    private val onEvent: suspend (DevToolsEvent) -> Unit,
+/**
+ * The [orders] a browser takes and its [replies], by its DevTools protocol: JSON messages, each ended by a zero.
+ * [onEvent] is told what it says on its own, and is never to wait for a [call]; [onEnd], that it is gone.
+ */
+internal class DevTools(
+    private val orders: OutputStream,
+    private val replies: InputStream,
+    private val onEvent: (DevToolsEvent) -> Unit,
     private val onEnd: () -> Unit
 ) {
     private val lastId = AtomicInteger()
@@ -28,11 +25,21 @@ internal class DevTools private constructor(
     var isOver = false
         private set
 
-    private suspend fun listen() {
+    /** Listens to the browser from now on, until it ends. */
+    fun start() {
+        // Not a virtual thread: a read of a Windows pipe would hold the one that carries it.
+        Thread
+            .ofPlatform()
+            .daemon()
+            .name(THREAD)
+            .start(::listen)
+    }
+
+    private fun listen() {
         try {
-            for (frame in socket.incoming) {
-                if (frame is Frame.Text) read(DevToolsData.of(frame.readText()))
-            }
+            messages(::read)
+        } catch (_: IOException) {
+            // It ended in the middle of something.
         } finally {
             isOver = true
             waiting.values.forEach { it.completeExceptionally(DevToolsFailure(GONE)) }
@@ -40,7 +47,28 @@ internal class DevTools private constructor(
         }
     }
 
-    private suspend fun read(message: DevToolsData) {
+    private fun messages(onMessage: (DevToolsData) -> Unit) {
+        val buffer = ByteArray(BUFFER_BYTES)
+        var message = ByteArrayOutputStream()
+
+        while (true) {
+            val size = replies.read(buffer)
+            if (size < 0) return
+            var start = 0
+
+            for (end in 0 until size) {
+                if (buffer[end] != MESSAGE_END) continue
+                message.write(buffer, start, end - start)
+                onMessage(DevToolsData.of(message.toString(Charsets.UTF_8)))
+                message = ByteArrayOutputStream()
+                start = end + 1
+            }
+
+            message.write(buffer, start, size - start)
+        }
+    }
+
+    private fun read(message: DevToolsData) {
         val name = message.text(METHOD)
 
         if (name != null) {
@@ -50,9 +78,9 @@ internal class DevTools private constructor(
         val reply = message.number(ID)?.let(waiting::remove) ?: return
 
         if (message.has(ERROR)) {
-            reply.completeExceptionally(DevToolsFailure(message.data(ERROR).text("message").orEmpty()))
+            reply.completeExceptionally(DevToolsFailure(message.data(ERROR).text(REASON).orEmpty()))
         } else {
-            reply.complete(message.data("result"))
+            reply.complete(message.data(RESULT))
         }
     }
 
@@ -72,49 +100,36 @@ internal class DevTools private constructor(
     }
 
     /** Orders [method] and goes on: its reply is not waited for. */
-    suspend fun tell(method: String, vararg parameters: Pair<String, Any>) {
-        send(lastId.incrementAndGet(), method, parameters.toMap(), null)
-    }
+    fun tell(method: String, vararg parameters: Pair<String, Any>, session: String? = null) =
+        send(lastId.incrementAndGet(), method, parameters.toMap(), session)
 
-    private suspend fun send(id: Int, method: String, parameters: Map<String, Any>, session: String?) {
+    private fun send(id: Int, method: String, parameters: Map<String, Any>, session: String?) {
         val message = mapOf(ID to id, METHOD to method, PARAMETERS to parameters) +
             session?.let { mapOf(SESSION to it) }.orEmpty()
 
         try {
-            socket.send(Frame.Text(DevToolsData.written(message)))
-        } catch (_: Exception) {
-            // A socket that closed fails as a cancelled one does: only the page's own cancellation is one.
-            currentCoroutineContext().ensureActive()
+            synchronized(orders) {
+                orders.write(DevToolsData.written(message).toByteArray() + MESSAGE_END)
+                orders.flush()
+            }
+        } catch (_: IOException) {
             throw DevToolsFailure(GONE)
         }
     }
 
     companion object {
+        /** The name a page's session goes by, in what is said of it and to it. */
+        const val SESSION = "sessionId"
+
         private const val ID = "id"
         private const val METHOD = "method"
         private const val PARAMETERS = "params"
-        private const val SESSION = "sessionId"
+        private const val RESULT = "result"
         private const val ERROR = "error"
+        private const val REASON = "message"
         private const val GONE = "The browser is gone"
-
-        /** The client browsers are spoken to with: straight to this computer, whatever proxy the system has. */
-        fun client(): HttpClient = HttpClient(OkHttp) {
-            engine { config { proxy(Proxy.NO_PROXY) } }
-            install(WebSockets)
-        }
-
-        /** Speaks to the browser that listens at [address]. */
-        suspend fun open(
-            client: HttpClient,
-            address: String,
-            onEvent: suspend (DevTools, DevToolsEvent) -> Unit,
-            onEnd: () -> Unit
-        ): DevTools {
-            val socket = client.webSocketSession(address)
-            lateinit var tools: DevTools
-            tools = DevTools(socket, { onEvent(tools, it) }, onEnd)
-            socket.launch { tools.listen() }
-            return tools
-        }
+        private const val THREAD = "DevTools"
+        private const val BUFFER_BYTES = 1 shl 16
+        private const val MESSAGE_END: Byte = 0
     }
 }

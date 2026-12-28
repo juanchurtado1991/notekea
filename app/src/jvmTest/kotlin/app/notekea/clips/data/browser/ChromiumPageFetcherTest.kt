@@ -1,11 +1,7 @@
 package app.notekea.clips.data.browser
 
-import app.notekea.clips.data.ChromiumPageFetcher
 import app.notekea.clips.data.HtmlArticleExtractor
-import app.notekea.clips.data.LocalRefusingDns
 import app.notekea.clips.domain.FetchedPage
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.CompletableDeferred
@@ -16,81 +12,34 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import okhttp3.Dns
-import java.net.InetAddress
-import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.deleteRecursively
-import kotlin.io.path.listDirectoryEntries
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Pages read with the browser installed here from a real site, whose names lead to this computer by the guard alone:
  * what a page gives, what is refused, and that no browser outlives what it was started for.
  */
-@OptIn(ExperimentalPathApi::class)
 class ChromiumPageFetcherTest {
-    private val site = StandInSite(PAGES)
-    private val profiles = Files.createTempDirectory("notekea-browsers")
-    private val client = DevTools.client()
-    private var launches = 0
-
-    // What other tests of this process left, on Windows its console.
-    private val before = ProcessHandle
-        .current()
-        .descendants()
-        .toList()
-
-    // `turns.test` is public the first time it is looked up, and local from then on.
-    private val names = object : Dns {
-        private var turns = 0
-
-        override fun lookup(hostname: String): List<InetAddress> {
-            val address = when (hostname) {
-                "internal.test" -> LOCAL
-                "turns.test" -> if (turns++ == 0) PUBLIC else LOCAL
-                else -> PUBLIC.takeIf { hostname.endsWith(".test") } ?: return Dns.SYSTEM.lookup(hostname)
-            }
-
-            return listOf(InetAddress.getByName(address))
-        }
-    }
-
-    private val fetcher = fetcherOf {
-        launches += 1
-        RealBrowser.orSkip()
-    }
-
-    private fun fetcherOf(browserOf: () -> BrowserProgram?): ChromiumPageFetcher = ChromiumPageFetcher(
-        BrowserLauncher(browserOf, RealBrowser.system, profiles, client) {
-            PageGuard(LocalRefusingDns(names)) { Socket(InetAddress.getLoopbackAddress(), site.port) }
-        },
-        JvmAppDispatchers()
-    )
+    private val web = StandInWeb(PAGES)
 
     @AfterTest
-    fun tearDown() {
-        fetcher.close()
-        client.close()
-        site.close()
-        profiles.deleteRecursively()
-    }
+    fun tearDown() = web.close()
 
     @Test
     fun `what a page's scripts write is read, and what it only shows is never asked for`() {
-        val page = read("/scripted")
+        val page = web.read("/scripted")
 
         assertEquals(
             listOf(true, true, emptyList<String>()),
             listOf(
                 "written by a script: ñandú" in page,
-                "/frame" in site.asked,
-                site.asked.filter { it in listOf("/picture", "/font", "/sound") }
+                "/frame" in web.site.asked,
+                web.site.asked.filter { it in listOf("/picture", "/font", "/sound") }
             )
         )
     }
@@ -98,7 +47,7 @@ class ChromiumPageFetcherTest {
     // The web exams of 2026-12-02: a price page streamed by React held its price in a hidden part at its end.
     @Test
     fun `a page React streams is read with the parts its script puts in place`() {
-        val page = FetchedPage("http://site.test/streamed", read("/streamed"))
+        val page = FetchedPage("http://site.test/streamed", web.read("/streamed"))
         val article = HtmlArticleExtractor().extract(page).valueOrNull()
 
         assertEquals(true, article?.paragraphs.orEmpty().any { "$ 4.072" in it })
@@ -106,8 +55,8 @@ class ChromiumPageFetcherTest {
 
     @Test
     fun `a file's text is given as it came, in its own letters, and a file that is no text is no article`() {
-        val read = listOf("/notes.md", "/map.xml", "/latin", "/untyped").map { read(it) }
-        val refused = listOf("/file.pdf", "/picture", "/binary", "/binary-as-page").map { read(it) }
+        val read = listOf("/notes.md", "/map.xml", "/latin", "/untyped").map { web.read(it) }
+        val refused = listOf("/file.pdf", "/picture", "/binary", "/binary-as-page").map { web.read(it) }
 
         assertEquals(
             listOf("# Guía\n\n<b>raw</b>", "<urlset><loc>á</loc></urlset>", "<p>Señal</p>", "<p>No type</p>"),
@@ -119,8 +68,8 @@ class ChromiumPageFetcherTest {
 
     @Test
     fun `a redirect is followed, and the page says where it ended`() {
-        val moved = runBlocking { fetcher.fetch("http://site.test/moved") }.valueOrNull()
-        val same = runBlocking { fetcher.fetch("http://site.test/a page#part") }.valueOrNull()
+        val moved = runBlocking { web.fetcher.fetch("http://site.test/moved") }.valueOrNull()
+        val same = runBlocking { web.fetcher.fetch("http://site.test/a page#part") }.valueOrNull()
 
         assertEquals<Any?>(
             listOf("http://site.test/notes.md", "http://site.test/a page#part"),
@@ -131,8 +80,8 @@ class ChromiumPageFetcherTest {
     @Test
     fun `an address of this computer or its network is refused, asked for or redirected to`() {
         val asked = listOf(
-            "http://localhost:${site.port}/secret",
-            "http://127.0.0.1:${site.port}/secret",
+            "http://localhost:${web.site.port}/secret",
+            "http://127.0.0.1:${web.site.port}/secret",
             "http://[::1]/",
             "http://192.168.1.1/",
             "https://internal.test/secret",
@@ -141,24 +90,24 @@ class ChromiumPageFetcherTest {
             "file:///etc/passwd",
             "ftp://site.test/file",
             "http://site.test/to-file"
-        ).map { address -> outcomeOf(address) }
+        ).map { address -> web.outcomeOf(address) }
 
         assertEquals(
             List(7) { "${PageProblem.LOCAL_ADDRESS}" } + List(2) { "${PageProblem.BAD_ADDRESS}" } + "REFUSED",
             asked
         )
 
-        assertEquals(false, "/secret" in site.asked)
+        assertEquals(false, "/secret" in web.site.asked)
     }
 
     @Test
     fun `nothing a page asks for reaches this computer, nor a name that turns local once the page is read`() {
-        val prying = read("/prying")
-        val turning = outcomeOf("http://turns.test/turning")
+        val prying = web.read("/prying")
+        val turning = web.outcomeOf("http://turns.test/turning")
 
         assertEquals(
             listOf(true, true, false),
-            listOf("tried 4" in prying, "tried 1" in turning, "/secret" in site.asked)
+            listOf("tried 4" in prying, "tried 1" in turning, "/secret" in web.site.asked)
         )
     }
 
@@ -166,16 +115,19 @@ class ChromiumPageFetcherTest {
     fun `a refusal, a page cut short and a site that does not answer are told apart`() {
         assertEquals(
             listOf("REFUSED", "REFUSED", "OFFLINE"),
-            listOf("/missing", "/forbidden", "/cut").map { read(it) }
+            listOf("/missing", "/forbidden", "/cut").map { web.read(it) }
         )
     }
 
     @Test
     fun `a page that never answers is too slow, and one that never stops loading gives what it shows by then`() {
         val (silent, endless) = runBlocking {
-            fetcher.kept {
+            web.fetcher.kept {
                 coroutineScope {
-                    listOf("/silent", "/endless").map { path -> async { outcomeOfSuspending(path) } }.awaitAll()
+                    listOf("/silent", "/endless")
+                        .map { path ->
+                            async { web.textOf(web.fetcher.fetch(web.addressOf(path))) }
+                        }.awaitAll()
                 }
             }
         }
@@ -186,16 +138,16 @@ class ChromiumPageFetcherTest {
     @Test
     fun `pages read together share one browser, which is gone with its profile once they are read`() {
         val during = runBlocking {
-            fetcher.kept {
-                fetcher.fetch("http://site.test/notes.md")
-                fetcher.fetch("http://site.test/scripted")
-                profiles.listDirectoryEntries().size
+            web.fetcher.kept {
+                web.fetcher.fetch("http://site.test/notes.md")
+                web.fetcher.fetch("http://site.test/scripted")
+                web.profilesLeft()
             }
         }
 
         assertEquals(
             listOf<Any>(1, 1, 0, emptyList<String>()),
-            listOf(launches, during, profiles.listDirectoryEntries().size, running())
+            listOf(web.launches, during, web.profilesLeft(), web.running())
         )
     }
 
@@ -204,8 +156,8 @@ class ChromiumPageFetcherTest {
         val isReading = CompletableDeferred<Unit>()
 
         val turn = launch {
-            fetcher.kept {
-                fetcher.fetch("http://site.test/notes.md")
+            web.fetcher.kept {
+                web.fetcher.fetch("http://site.test/notes.md")
                 isReading.complete(Unit)
                 awaitCancellation()
             }
@@ -214,41 +166,53 @@ class ChromiumPageFetcherTest {
         isReading.await()
         turn.cancelAndJoin()
 
-        assertEquals(0 to emptyList(), profiles.listDirectoryEntries().size to running())
+        assertEquals(0 to emptyList(), web.profilesLeft() to web.running())
     }
 
     @Test
     fun `a Notekea that is killed leaves no browser running, and the next one deletes its profile`() {
+        val hasEnded = isBrowserGoneAfter { it.destroyForcibly() }
+        val left = web.profilesLeft()
+        web.read("/notes.md")
+
+        assertEquals(listOf<Any>(true, 1, 0), listOf(hasEnded, left, web.profilesLeft()))
+    }
+
+    // The review of 2026-12-28: nothing closes Koin, so the browser's profile stayed until another page was read.
+    @Test
+    fun `a Notekea that quits while it reads closes its browser and deletes its profile`() {
+        val hasEnded = isBrowserGoneAfter { it.outputWriter().use { told -> told.write("quit\n") } }
+
+        assertEquals(true to 0, hasEnded to web.profilesLeft())
+    }
+
+    // Whether the browser of another Notekea, once it runs, is gone after that one was ended by [end].
+    private fun isBrowserGoneAfter(end: (Process) -> Unit): Boolean {
         RealBrowser.orSkip()
         val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
-        val builder = ProcessBuilder(java, BrowserHolder::class.java.name, profiles.toString())
+        val builder = ProcessBuilder(java, BrowserHolder::class.java.name, web.profiles.toString())
         builder.environment()["CLASSPATH"] = System.getProperty("java.class.path")
-        val killed = builder.redirectError(ProcessBuilder.Redirect.DISCARD).start()
-        val said = killed.inputReader().readLine()
-        val browsers = killed.toHandle().descendants().toList()
+        val other = builder.redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        assertEquals(BrowserHolder.READY, other.inputReader().readLine())
+        val browsers = other.toHandle().descendants().toList()
 
-        killed.destroyForcibly().waitFor()
+        end(other)
+        other.waitFor()
 
         val ended = browsers.map { runCatching { it.onExit().get(ENDS_SECONDS, TimeUnit.SECONDS) }.isSuccess }
-        val left = profiles.listDirectoryEntries().size
-        read("/notes.md")
-
-        assertEquals<Any>(
-            listOf(BrowserHolder.READY, true, true, 1, 0),
-            listOf(said, browsers.isNotEmpty(), ended.all { it }, left, profiles.listDirectoryEntries().size)
-        )
+        return ended.isNotEmpty() && ended.all { it }
     }
 
     @Test
     fun `no browser, one the system does not let close pages in, and one that ends are each told`() {
-        val none = fetcherOf { null }
+        val none = web.fetcherOf { null }
         val outcomes = mutableListOf(runBlocking { none.fetch("http://site.test/notes.md") })
 
         if (RealBrowser.system != OperatingSystem.WINDOWS) {
             listOf("echo 'FATAL: No usable sandbox! Update your kernel'; exit 1", "exit 1").forEach { script ->
                 val program = Files.writeString(Files.createTempFile("browser", ".sh"), "#!/bin/sh\n$script\n")
                 program.toFile().setExecutable(true)
-                val broken = fetcherOf { BrowserProgram("Stand-in", program) }
+                val broken = web.fetcherOf { BrowserProgram("Stand-in", program) }
                 outcomes += runBlocking { broken.fetch("http://site.test/notes.md") }
                 Files.delete(program)
             }
@@ -260,46 +224,49 @@ class ChromiumPageFetcherTest {
         )
     }
 
+    // The review of 2026-12-28: one that said nothing held every other page until the person cancelled.
+    @Test
+    fun `a browser that starts and says nothing, and one that does not start, are given up with nothing left`() {
+        val programs = mutableListOf(web.profiles.resolveSibling("no-such-browser"))
+
+        if (RealBrowser.system != OperatingSystem.WINDOWS) {
+            val silent = Files.writeString(Files.createTempFile("browser", ".sh"), "#!/bin/sh\nexec sleep 600\n")
+            silent.toFile().setExecutable(true)
+            programs.add(silent)
+        }
+
+        val outcomes = programs.map { program ->
+            val broken = web.fetcherOf(300.milliseconds) { BrowserProgram("Stand-in", program) }
+            runBlocking { broken.fetch(web.addressOf("/notes.md")) }.errorOrNull()
+        }
+
+        programs.drop(1).forEach { Files.delete(it) }
+
+        assertEquals(
+            listOf<Any>(programs.map { PageProblem.BROWSER_FAILED }, 0, emptyList<String>()),
+            listOf(outcomes, web.profilesLeft(), web.running())
+        )
+    }
+
     @Test
     fun `an address of this computer is refused as that also where there is no browser`() {
-        val refused = runBlocking { fetcherOf { null }.fetch("http://localhost:8080/secrets") }
+        val refused = runBlocking { web.fetcherOf { null }.fetch("http://localhost:8080/secrets") }
 
         assertEquals(PageProblem.LOCAL_ADDRESS, refused.errorOrNull())
     }
 
-    private fun read(path: String): String = outcomeOf("http://site.test$path")
-
-    private fun outcomeOf(address: String): String = runBlocking { textOf(fetcher.fetch(address)) }
-
-    private suspend fun outcomeOfSuspending(path: String): String = textOf(fetcher.fetch("http://site.test$path"))
-
-    // The page's text, or the name of why there is none.
-    private fun textOf(fetched: Outcome<FetchedPage, PageProblem>): String = when (fetched) {
-        is Outcome.Success -> fetched.value.html
-        is Outcome.Failure -> fetched.error.name
-    }
-
-    // The programs started since the test began that are still there.
-    private fun running(): List<String> = ProcessHandle
-        .current()
-        .descendants()
-        .filter { it.isAlive && it !in before }
-        .map { it.info().command().orElse("unknown") }
-        .toList()
-
     private companion object {
-        const val PUBLIC = "93.184.216.34"
-        const val LOCAL = "127.0.0.1"
         const val ENDS_SECONDS = 15L
         const val NEVER = 60_000L
 
-        // Tries each address, and says how many it tried.
+        // Tries each address, and says how many it tried once every one has ended.
         fun trying(vararg tries: String) =
             """
             <p id="said">Reading</p><script>
             const tries = [${tries.joinToString(",")}];
-            tries.forEach(go => go().catch(() => {}));
-            document.getElementById("said").textContent = "tried " + tries.length;</script>
+            Promise.allSettled(tries.map(go => go())).then(all => {
+              document.getElementById("said").textContent = "tried " + all.length
+            });</script>
             """.trimIndent()
 
         fun fetching(address: String) = "() => fetch('$address', {mode: 'no-cors'})"

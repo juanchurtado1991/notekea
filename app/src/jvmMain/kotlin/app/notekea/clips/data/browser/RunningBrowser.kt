@@ -3,12 +3,9 @@ package app.notekea.clips.data.browser
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.domain.Outcome
 import app.notekea.core.web.domain.PageProblem
-import io.ktor.client.HttpClient
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import java.util.concurrent.ConcurrentHashMap
@@ -22,7 +19,7 @@ internal class RunningBrowser private constructor(
     private val process: BrowserProcess,
     private val guard: PageGuard
 ) {
-    private lateinit var devTools: DevTools
+    private val devTools = DevTools(process.orders, process.replies, ::onEvent, ::onEnd)
 
     // The events of each page being read, by its session and by its frame.
     private val pages = ConcurrentHashMap<String, Channel<DevToolsEvent>>()
@@ -38,18 +35,18 @@ internal class RunningBrowser private constructor(
     }
 
     private suspend fun inContext(url: HttpUrl): Outcome<FetchedPage, PageProblem> {
-        val context = requireNotNull(
-            devTools.call("Target.createBrowserContext", "disposeOnDetach" to true).text(CONTEXT)
-        )
-
+        val created = devTools.call(CREATE_CONTEXT, GOES_WITH_NOTEKEA to true)
+        val context = CONTEXT to requireNotNull(created.text(CONTEXT))
         val events = Channel<DevToolsEvent>(Channel.UNLIMITED)
 
         try {
-            val tab = devTools.call("Target.createTarget", "url" to "about:blank", CONTEXT to context).text(TARGET)
+            // Said of each context: without its name it is only of the one the browser starts with.
+            devTools.call(TAKE_DOWNLOADS, BEHAVIOR to DENIED, context)
+            val tab = devTools.call(CREATE_TAB, PageLoad.ADDRESS to PageLoad.BLANK, context).text(TARGET)
             // A tab's own frame has its name.
             val frame = requireNotNull(tab)
-            val attached = devTools.call("Target.attachToTarget", TARGET to frame, "flatten" to true)
-            val session = requireNotNull(attached.text("sessionId"))
+            val attached = devTools.call(ATTACH, TARGET to frame, ONE_CONNECTION to true)
+            val session = requireNotNull(attached.text(DevTools.SESSION))
             pages[frame] = events
             pages[session] = events
 
@@ -60,52 +57,43 @@ internal class RunningBrowser private constructor(
         } finally {
             pages.values.removeAll { it === events }
 
-            withContext(NonCancellable) {
-                devTools.tell("Target.disposeBrowserContext", CONTEXT to context)
-            }
+            if (!isOver) devTools.tell(DISPOSE_CONTEXT, context)
         }
     }
 
-    private suspend fun onEvent(tools: DevTools, event: DevToolsEvent) {
-        if (event.session != null) {
-            pages[event.session]?.trySend(event)
-            return
-        }
-
+    private fun onEvent(event: DevToolsEvent) {
         val request = PageLoad.REQUEST to event.data.text(PageLoad.REQUEST).orEmpty()
 
-        when (event.name) {
-            "Fetch.authRequired" -> tools.tell(
-                "Fetch.continueWithAuth",
-                request,
-                "authChallengeResponse" to answer(event)
-            )
+        when {
+            // A page that asks the person something waits for the answer, and nobody sees it.
+            event.name == DIALOG -> devTools.tell(ANSWER_DIALOG, ACCEPTED to false, session = event.session)
 
-            PageLoad.DOCUMENT_ANSWERED -> decide(tools, event, request)
+            event.session != null -> pages[event.session]?.trySend(event)
+
+            event.name == ASKS_PASSWORD -> devTools.tell(GIVE_PASSWORD, request, CHALLENGE_ANSWER to answer(event))
+
+            event.name == PageLoad.DOCUMENT_HELD -> decide(event, request)
         }
     }
 
-    private suspend fun decide(tools: DevTools, event: DevToolsEvent, request: Pair<String, Any>) {
+    private fun decide(event: DevToolsEvent, request: Pair<String, Any>) {
         val isDocument = event.data.text(KIND) == DOCUMENT
-        val isGreeting = event.data
-            .data("request")
-            .text("url")
-            .orEmpty()
-            .startsWith(GREETING)
+        val address = event.data.data(PageLoad.ASKED).text(PageLoad.ADDRESS)
+        val isGreeting = address.orEmpty().startsWith(PageLoad.GREETING)
         val page = event.data.text(PageLoad.FRAME)?.let { pages[it] }
 
         when {
-            !isDocument -> tools.tell("Fetch.failRequest", request, "errorReason" to "BlockedByClient")
-            isGreeting || page == null -> tools.tell(PageLoad.GO_ON, request)
+            !isDocument -> devTools.tell(PageLoad.REFUSE, request, PageLoad.WHY to BLOCKED)
+            isGreeting || page == null -> devTools.tell(PageLoad.GO_ON, request)
             else -> page.trySend(event)
         }
     }
 
     // Only the guard is told a password: a site that asks for one is not given any.
     private fun answer(event: DevToolsEvent): Map<String, String> {
-        val isGuard = event.data.data("authChallenge").text("source") == "Proxy"
-        if (!isGuard) return mapOf(RESPONSE to "CancelAuth")
-        return mapOf(RESPONSE to "ProvideCredentials", "username" to PageGuard.USER, "password" to guard.password)
+        val isGuard = event.data.data(CHALLENGE).text(SOURCE) == PROXY
+        if (!isGuard) return mapOf(RESPONSE to NO_PASSWORD)
+        return mapOf(RESPONSE to PASSWORD_GIVEN, USER to PageGuard.USER, PASSWORD to guard.password)
     }
 
     private fun onEnd() {
@@ -113,47 +101,68 @@ internal class RunningBrowser private constructor(
     }
 
     /** Ends the browser and everything it had: its pages, its profile and its way out. */
-    suspend fun close() {
-        try {
-            if (!isOver) devTools.tell("Browser.close")
-        } catch (_: DevToolsFailure) {
-            // It left before it was asked.
-        } finally {
-            process.close()
-            guard.close()
-        }
+    fun close() {
+        process.close()
+        guard.close()
     }
 
     companion object {
+        private const val CREATE_CONTEXT = "Target.createBrowserContext"
+        private const val DISPOSE_CONTEXT = "Target.disposeBrowserContext"
+        private const val CREATE_TAB = "Target.createTarget"
+        private const val ATTACH = "Target.attachToTarget"
+        private const val TAKE_DOWNLOADS = "Browser.setDownloadBehavior"
+        private const val HOLD = "Fetch.enable"
+        private const val ASKS_PASSWORD = "Fetch.authRequired"
+        private const val GIVE_PASSWORD = "Fetch.continueWithAuth"
+        private const val DIALOG = "Page.javascriptDialogOpening"
+        private const val ANSWER_DIALOG = "Page.handleJavaScriptDialog"
+
+        private const val GOES_WITH_NOTEKEA = "disposeOnDetach"
+        private const val ONE_CONNECTION = "flatten"
+        private const val BEHAVIOR = "behavior"
+        private const val DENIED = "deny"
+        private const val ACCEPTED = "accept"
+        private const val BLOCKED = "BlockedByClient"
+
+        private const val WITH_PASSWORDS = "handleAuthRequests"
+        private const val CHALLENGE = "authChallenge"
+        private const val SOURCE = "source"
+        private const val PROXY = "Proxy"
+        private const val CHALLENGE_ANSWER = "authChallengeResponse"
+        private const val NO_PASSWORD = "CancelAuth"
+        private const val PASSWORD_GIVEN = "ProvideCredentials"
+        private const val USER = "username"
+        private const val PASSWORD = "password"
+
         private const val CONTEXT = "browserContextId"
         private const val TARGET = "targetId"
         private const val KIND = "resourceType"
         private const val DOCUMENT = "Document"
+        private const val IMAGE = "Image"
+        private const val MEDIA = "Media"
+        private const val FONT = "Font"
+        private const val PATTERNS = "patterns"
+        private const val STAGE = "requestStage"
+        private const val ANSWERED = "Response"
         private const val RESPONSE = "response"
-        private const val GREETING = "http://${PageGuard.GREETING_HOST}/"
         private val SILENCE_LIMIT = 40.seconds
 
-        // The tab's documents are held once answered, and never asked for: what a page only shows. The greeting is
-        // held before it is sent, as the browser asks for a password only for what is.
+        // A document is held when it is asked for, as a browser gives the guard its password only for what is, and once
+        // answered; never asked for, what a page only shows.
         private val HELD = listOf(
-            mapOf("urlPattern" to "$GREETING*"),
-            mapOf(KIND to DOCUMENT, "requestStage" to "Response"),
-            mapOf(KIND to "Image"),
-            mapOf(KIND to "Media"),
-            mapOf(KIND to "Font")
+            mapOf(KIND to DOCUMENT),
+            mapOf(KIND to DOCUMENT, STAGE to ANSWERED),
+            mapOf(KIND to IMAGE),
+            mapOf(KIND to MEDIA),
+            mapOf(KIND to FONT)
         )
 
-        /** Speaks to the browser of [process], listening at [address], whose way out is [guard]. */
-        suspend fun open(
-            process: BrowserProcess,
-            address: String,
-            guard: PageGuard,
-            client: HttpClient
-        ): RunningBrowser {
+        /** Speaks to the browser of [process], whose way out is [guard]. */
+        suspend fun open(process: BrowserProcess, guard: PageGuard): RunningBrowser {
             val browser = RunningBrowser(process, guard)
-            browser.devTools = DevTools.open(client, address, browser::onEvent, browser::onEnd)
-            browser.devTools.call("Fetch.enable", "handleAuthRequests" to true, "patterns" to HELD)
-            browser.devTools.call("Browser.setDownloadBehavior", "behavior" to "deny")
+            browser.devTools.start()
+            browser.devTools.call(HOLD, WITH_PASSWORDS to true, PATTERNS to HELD)
             return browser
         }
     }
