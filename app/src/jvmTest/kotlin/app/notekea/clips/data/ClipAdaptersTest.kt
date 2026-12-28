@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
  * What a clip keeps of a page, with no network: an article is taken out of its page, a home page is not one.
  */
 class ClipAdaptersTest {
-    private val extractor = ReadabilityArticleExtractor()
+    private val extractor = HtmlArticleExtractor()
 
     @Test
     fun `an article keeps its title and paragraphs, without the menu, and a page with no article is told`() {
@@ -50,6 +50,57 @@ class ClipAdaptersTest {
                 home
             )
         )
+    }
+
+    // Readability kept the sentences of a page and lost what it is read for: 8 of 11 pages of the trial, 2026-12-28.
+    @Test
+    fun `a page that marks no main part keeps its prices, its table and who wrote each answer`() {
+        val card = "<div><a href='/w/1'><div><span>1.009 €</span></div><div>38 m²</div><div>Britz</div></a></div>"
+        val table = "<table><tr><th>Verein</th><th>Punkte</th></tr><tr><td>Union</td><td>31</td></tr></table>"
+        val answer = "<dl><dt>Jörg</dt><dd>$SENTENCE</dd></dl>"
+        val page = "<title>Mieten in Berlin | Heim</title><nav>Menü</nav><h1>Mieten in Berlin</h1>" +
+            "<article>Eine Karte von vielen, mit ein paar Worten.</article><p>${SENTENCE.repeat(
+                8
+            )}</p>$card$table$answer"
+
+        val text = textOf(page)
+
+        assertEquals(
+            listOf(true, true, true, true, true, false),
+            listOf("1.009 €", "38 m²", "| Union | 31 |", "Jörg", "Eine Karte", "Menü").map { it in text }
+        )
+    }
+
+    @Test
+    fun `the main part is the marked one, unless the page's heading is elsewhere`() {
+        val beside = "<div><p>Além disso, veja outras receitas de hoje.</p></div>"
+        val main = "<p>${SENTENCE.repeat(8)}</p>"
+        val held = textOf("<title>Bolo</title><main><h1>Bolo</h1>$main</main>$beside")
+        val apart = textOf("<title>Bolo</title><h1>Bolo</h1><p>Rende 30 porções.</p><main>$main</main>")
+
+        assertEquals(listOf(false, true), listOf("Além disso" in held, "30 porções" in apart))
+    }
+
+    @Test
+    fun `a rating only drawn is read from its label, and one also written stays as written`() {
+        val drawn = "<div role='img' aria-label='Note 4,6 sur 5'><span aria-hidden='true'>4,6 ★</span></div>"
+        val written = "<div aria-label='Avis'><span aria-hidden='true'>★</span><p>695 avis reçus</p></div>"
+        val text = textOf("<title>Crêpes</title><main><h1>Crêpes</h1><p>${SENTENCE.repeat(8)}</p>$drawn$written</main>")
+
+        assertEquals(listOf(true, true), listOf("Note 4,6 sur 5" in text, "695 avis reçus" in text))
+    }
+
+    @Test
+    fun `the title is the page's heading, without its site, however the site is parted from it`() {
+        val titles = listOf(
+            "<title>Tiramisù: ricetta con savoiardi - GialloZafferano</title><h1>Tiramisù</h1>",
+            "<title>富士山 - Wikipedia</title><h1>富士山</h1>",
+            "<title>Post logs / Newbie Corner / Arch Linux Forums</title><h1>Arch Linux</h1>"
+        ).map { head ->
+            (extractor.extract(FetchedPage(URL, "$head<p>${SENTENCE.repeat(12)}</p>")) as Outcome.Success).value.title
+        }
+
+        assertEquals(listOf("Tiramisù", "富士山", "Post logs / Newbie Corner / Arch Linux Forums"), titles)
     }
 
     // The developer's clip of a github.io playground, 2026-12-07: a page written in JavaScript has no article, and
@@ -111,7 +162,7 @@ class ClipAdaptersTest {
             "platform that natively supports OpenTelemetry, you just need to route the traces to its endpoint.</span>" +
             "<pre>$code</pre></div></main></body></html>"
 
-        val article = ReadabilityArticleExtractor().extract(
+        val article = HtmlArticleExtractor().extract(
             page = FetchedPage("https://x.com/docs/axiom", html)
         ) as Outcome.Success
 
@@ -168,7 +219,10 @@ class ClipAdaptersTest {
         )
     }
 
+    private fun textOf(page: String): String = (extractor.extract(FetchedPage(URL, page)) as Outcome.Success).value.text
+
     private companion object {
+        const val SENTENCE = "The page goes on with a sentence of its own that says something more. "
         const val URL = "https://example.com/sleep"
     }
 }

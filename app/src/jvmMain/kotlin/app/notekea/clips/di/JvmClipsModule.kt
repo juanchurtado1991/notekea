@@ -3,7 +3,7 @@ package app.notekea.clips.di
 import app.notekea.clips.data.ChromiumPageFetcher
 import app.notekea.clips.data.DuckDuckGoSearch
 import app.notekea.clips.data.KtorResultsPage
-import app.notekea.clips.data.ReadabilityArticleExtractor
+import app.notekea.clips.data.HtmlArticleExtractor
 import app.notekea.clips.data.browser.BrowserLauncher
 import app.notekea.clips.data.browser.ChromiumBuild
 import app.notekea.clips.data.browser.ChromiumInstaller
@@ -29,7 +29,7 @@ private const val BROWSER_FOLDER = "browser"
 private const val PROFILES_FOLDER = "browser-profiles"
 
 /**
- * Web clips on the desktop: a Chromium browser reads the page, Readability4J takes the article out of it; and web
+ * Web clips on the desktop: a Chromium browser reads the page and its article is taken out of it; and web
  * search.
  */
 val jvmClipsModule = module {
@@ -69,7 +69,7 @@ val jvmClipsModule = module {
         )
     } onClose { it?.close() } binds arrayOf(PageFetcher::class, PageBrowser::class)
 
-    single<ArticleExtractor> { ReadabilityArticleExtractor() }
+    single<ArticleExtractor> { HtmlArticleExtractor() }
 
     single<WebSearchProvider> {
         DuckDuckGoSearch(

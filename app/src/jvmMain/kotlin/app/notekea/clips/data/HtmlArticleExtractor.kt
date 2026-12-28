@@ -8,65 +8,61 @@ import app.notekea.clips.domain.PageAddress
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.web.domain.PageProblem
-import net.dankito.readability4j.Readability4J
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
 /**
- * [ArticleExtractor] with Readability4J (Mozilla's Readability): the article's title and its paragraphs, headings and
- * list items as plain text; a page with too little text to be an article ([MIN_WORDS]) gives what it says of itself
- * ([PageDescription]), and one with neither is not one.
+ * [ArticleExtractor] by what the page itself marks: the text of its main part, or of the whole page without its menus,
+ * with its lists, tables and data; a page with too little text to be an article ([MIN_WORDS]) gives what it says of
+ * itself ([PageDescription]), and one with neither is not one.
  */
-class ReadabilityArticleExtractor : ArticleExtractor {
+class HtmlArticleExtractor : ArticleExtractor {
     override fun extract(page: FetchedPage): Outcome<Article, PageProblem> {
         val document = Jsoup.parse(page.html, page.url)
         StreamedParts.place(document)
+        sayLabels(document)
 
-        // Readability fails on some shop pages (a listing of 1 800 words threw); their <main> still holds the text.
-        // It works on a copy: it takes the page apart as it reads.
-        val parsed = try {
-            Readability4J(page.url, document.clone()).parse()
-        } catch (exception: Exception) {
-            null
-        }
-
-        val read = parsed
-            ?.content
-            ?.let {
-                blocksOf(
-                    Jsoup.parse(it, page.url).body(),
-                    parsed.title
-                )
-            }.orEmpty()
-
-        // A short documentation page had Readability take its menu for the article; the page's <main> holds it.
-        val main = document
-            .selectFirst(MAIN)
-            ?.let { blocksOf(it, parsed?.title) }
-            .orEmpty()
-
-        val isMainBetter = main.isNotEmpty() && proseOf(paragraphs = main) >= proseOf(read)
-
-        val found = if (isMainBetter) main else read
+        val title = titleOf(document)
+        // What the page marks as its main part, unless its heading is elsewhere or it says nothing but links (a menu);
+        // else the whole page.
+        val hasHeading = document.selectFirst("h1") != null
+        val marked = document.select(MAIN).firstOrNull { !hasHeading || it.selectFirst("h1") != null }
+        val main = marked?.let { blocksOf(it, title) }.orEmpty()
+        val isMarked = proseOf(main) > 0
+        val found = if (isMarked) main else blocksOf(document.body(), title)
         val words = found.sumOf { it.split(' ').size }
-        val least = if (isMainBetter) MIN_MAIN_WORDS else MIN_WORDS
+        val least = if (isMarked) MIN_MAIN_WORDS else MIN_WORDS
 
         // No article: what the page says of itself, an app or a home page; its few words are menus.
         val paragraphs = if (words < least) PageDescription.of(document) else found
         if (paragraphs.isEmpty()) return Outcome.Failure(PageProblem.NOT_ARTICLE)
 
-        val title = parsed
-            ?.title
-            ?.let { ArticleBlocks.titleOf(it) }
-            ?.takeIf { it.isNotEmpty() } ?: paragraphs.first().take(TITLE_CHARS)
-
         return Outcome.Success(
-            Article(title, paragraphs)
+            Article(title.ifEmpty { paragraphs.first().take(TITLE_CHARS) }, paragraphs)
         )
     }
 
+    // The page's own heading where its title, which names the site too, says it; else the title without the site.
+    private fun titleOf(document: Document): String {
+        val title = document.title()
+
+        return document
+            .select("h1")
+            .map { it.text() }
+            .filter { it.isNotEmpty() && title.startsWith(it, true) }
+            .maxByOrNull { it.length }
+            ?: ArticleBlocks.titleOf(title)
+    }
+
+    // A rating drawn as text no reader is to say ("4.6" and its stars) is what its label says ("Rated 4.6 of 5").
+    private fun sayLabels(document: Document) = document
+        .select(LABELLED)
+        .filter { part -> part.select(ANY).all { it.ownText().isBlank() || it.closest(UNSAID) != null } }
+        .forEach { it.text(it.attr("aria-label")) }
+
     // The article as Markdown blocks, without what the page draws around it nor its title said again.
-    private fun blocksOf(root: Element, title: String?): List<String> {
+    private fun blocksOf(root: Element, title: String): List<String> {
         root.select(CHROME).remove()
         contentsOf(root).forEach { it.remove() }
         trailsOf(root).forEach { it.remove() }
@@ -76,7 +72,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             .filter { isOfPage(it) }
             .forEach { it.remove() }
 
-        val named = title.orEmpty().trim()
+        val named = title.trim()
 
         val blocks = HtmlMarkdown.blocksOf(root).distinct()
 
@@ -163,7 +159,9 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         const val MIN_MAIN_WORDS = 30
         const val PROSE_WORDS = 6
         const val LEAST_TRAIL = 2
-        const val MAIN = "main, [role=main], #content, article"
+        const val MAIN = "main:not(main *), [role=main]:not(main *)"
+        const val UNSAID = "[aria-hidden=true]"
+        const val LABELLED = "[aria-label]:has($UNSAID:matches(\\S))"
 
         const val BLOCK_LINKS = "p > a[href], div > a[href], section > a[href], article > a[href], main > a[href]"
 
