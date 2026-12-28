@@ -140,8 +140,7 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   offered again; `HeldReader` is told when no change was made (`isUnchanged`), so that an answer claiming one is not
   shown; `HeldAlready.taskOf` tells of a task to add that is there with no day; `list` takes a folder given as a tag;
   and `TurnSources` takes the note meant as the source of an answer that names none. The loop's prompt tells a guess as
-  the note meant, in main's words, and `MeantNotes` holds no change to one. Left open: which of several notes or lines that fit is asked for by no one rule
-  (a bench compares marks on the alikes with the rules of today), and a page that cannot be read
+  the note meant, in main's words, and `MeantNotes` holds no change to one. Left open: a page that cannot be read
   (`FetchTool`) is still told by the model alone.
 - An independent review of the branch is mended in part by `fix/last-a` (one pull request into this branch, not
   measured). In `Namesakes` neither the call nor an answer in words proves more than what the person said, and a line
@@ -149,6 +148,13 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   none ("the second one") is asked once more, and "both leases" is asked about when the frame did not find both. Once a
   search was written again, a later one loses its harmless words with no call (`SearchedWords`); the first still costs
   one, as a word the notes do not write may be theirs in another language.
+- Which note or line a change is to, when nothing settled it, is one rule (`fix/last-marks`, one pull request on
+  `fix/last-a`, not measured in the app): what it touches is marked among its alikes by the model and the code counts
+  (`ChangeMarks`, `MarkQuestion`). It takes the place of the questions on the forms and the language of the words, and
+  asks about a note the model picked, which nobody was asked about. Two calls a turn at most, none in an everyday
+  change. The bench is in `docs/agent-frame.md`, 5. Left open: whether one question could do the work of
+  `ConditionMembers` too, which tells the notes left out of an "every": that needs its own bench. More alikes than one
+  question holds are left out.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click.
@@ -304,7 +310,7 @@ run.
 | Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
 | Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |
 | Words for "a note" and "this note" | Gone | The model says the thing's words again without one that only means a note, none when the request only points at it, and the code takes only words of the request (`FrameCountReply.name`); the open note has one name in a call |
-| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing until the model writes one basic form for both (`SameWords`), for a note by its name, its folder or its title as for a line; with two forms it is no word of that note, so "Luisa" is not Luis, though his is open. Else the model picks the note, or the person says. A line does not write a word it has only alike: before the person is asked, the model writes the basic form of both and the code compares them (`LineDoubts`, `FramePrompts.FORMS`), measured below |
+| Endings of words in a note's name | Gone | A word finds another it starts, two letters longer at most (`FrameWords.isAlike`). It settles nothing until the model writes one basic form for both (`SameWords`), for a note by its name, its folder or its title as for a line; with two forms it is no word of that note, so "Luisa" is not Luis, though his is open. Else the model picks the note, or the person says. A line does not write a word it has only alike: before the person is asked, the model marks which lines the request may mean (`ChangeMarks`) |
 | Words of what `count` counts | Gone | One of a list its grammar holds; a property or a word goes apart (`CountTool`) |
 | Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
@@ -446,7 +452,7 @@ What to know to go on:
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
   12 options are offered, the question saying when there are more.
 - To read the rule, in this order: `CandidateLines` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
-  to ask), `LineDoubts` (what the model says of the words). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
+  to ask), `ChangeMarks` (what the model marks). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
 - Whether a changed line is asked about is one rule (`CandidateLines`): it is not when some word of the request, or the day
   its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
   turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which
@@ -465,13 +471,6 @@ What to know to go on:
   `4405cf5c3` the conversations gave 92 right against 94, with three questions nobody needed, of one cause: the request
   was in another language than the note, so it wrote no word of any line. The whole pool of that code: seed 10, **394 of
   439 against main's 391**; seed 11, **388 of 435 against 386**.
-- Before asking about a line for want of any word of it, the model says the request in the note's language, not shown
-  the note, and the same rule judges by those words too (`LineDoubts`): two calls more, only where a question was about
-  to be asked, and one when the languages are the same. The languages are the model's to name: the app's lists
-  (`SpokenLanguage`) know six, and take a Dutch sentence with "in" for English. When the two languages share a word
-  that the line writes, the rule judges by that word alone, as in one language. The lines taken as chosen and the
-  words for the thing are those the frame was built with (`CandidateLines.said`), so a click for an earlier message settles
-  nothing once the newest names another thing. A reply that leaves the words for the thing out is unread.
 - Measured with one sentence of `LoopPrompt` as main has it, 40 conversations differ from main and not 113: most of the
   difference was the wording. So the texts the model reads are main's again, but where the new behaviour needs another:
   what the frame says of entries left open (the code asks, not the model), of what was asked already and of a question

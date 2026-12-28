@@ -140,6 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asked to search the web with no connection, or refused by the search engine, the chat says so, instead of only that
   your notes do not hold it, and offers no other search.
 - The chat no longer says a change was made when it made none.
+- Asked to change a note or a line that could be one of several, the chat asks which, in any language, also when it had
+  picked a note by itself or the line is in a paragraph, and asks less when your words already tell which one.
 - Answering "no" to a web search the chat shows you sends no other search.
 - A card says it may not be all you asked for also when the chat stopped as it was repeating itself.
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a

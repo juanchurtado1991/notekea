@@ -543,6 +543,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       out. Plurals in a search stay a rule of English and Spanish, as doing without it measured no better. A web not
       reached is told by the app, and a change not made is never told as made (2026-12-28,
       `fix/final-which`). A typed answer to which of two notes proves only the one it names (2026-12-28, `fix/last-a`).
+      Which note or line a change is to, when nothing settled it, is marked by the model among those alike, and the
+      person is asked when more than one may be meant (2026-12-28, `fix/last-marks`).
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.

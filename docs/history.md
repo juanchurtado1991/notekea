@@ -357,6 +357,15 @@ Measured and left out (#400): a search without the plurals of English and Spanis
 word like the one asked told apart in any language. It gave 781 right of 874, main 782; five of 158 conversations differ
 and are judged the same; and a search that finds the word took 3 to 20 % longer.
 
+Which of several things a change was to had three rules, each with its own question to the model, and none for a note
+(`fix/last-marks`). A line was looked at by the basic forms of its words, then by the request said in the note's
+language, and only when no word told it (`LineDoubts`): the languages were the model's to name, as the app's lists know
+six, and what the translation did not write was asked about. A paragraph was no line to choose. A note the model picked by
+itself was changed with nobody asked. A bench of 54 changes had those rules miss 13 of 13 notes and 6 of
+14 lines that several fitted, and ask about 4 of 14 that one did. One question took their place: each alike marked as one
+the request may mean, or not. The translation was made without showing the note, or the model copied a line of it; when
+both languages shared a word the line wrote, that word alone was judged by.
+
 ### Tests that failed at random 2026-12-26
 
 `fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating
