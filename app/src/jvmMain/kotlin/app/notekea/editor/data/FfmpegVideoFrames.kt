@@ -17,7 +17,7 @@ internal class FfmpegVideoFrames(
         file: String,
         seconds: Int
     ): ByteArray? = withContext(dispatchers.io) {
-        val program = installer.program({}) ?: return@withContext null
+        val program = installer.program({}).valueOrNull() ?: return@withContext null
 
         val arguments = listOf(
             program,
