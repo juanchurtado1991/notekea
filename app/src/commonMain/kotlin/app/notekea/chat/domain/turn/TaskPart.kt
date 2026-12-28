@@ -4,9 +4,12 @@ package app.notekea.chat.domain.turn
 sealed interface TaskPart {
     val text: String
 
-    /** A message that only goes on with what is before it: "créala". */
-    data class GoesOn(val message: String) : TaskPart {
-        override val text: String get() = "$GOING_ON$message"
+    /** A message that only goes on with what is before it, "créala", and the [pages] ticked under its answer. */
+    data class GoesOn(val message: String, val pages: List<String> = emptyList()) : TaskPart {
+        /** Its [text] without the [pages]. */
+        val words: String get() = "$GOING_ON$message"
+
+        override val text: String get() = words + listed(pages)
     }
 
     /**
@@ -29,5 +32,9 @@ sealed interface TaskPart {
         private const val GOING_ON = "\n\nGoing on with it: "
         private const val ASKED = "\n\nAsked back: "
         private const val ANSWERS = "\nThe person answers: "
+
+        /** The [pages] ticked under an answer, as the model reads them under its request. */
+        fun listed(pages: List<String>): String =
+            if (pages.isEmpty()) "" else pages.joinToString("\n", "\n\n")
     }
 }

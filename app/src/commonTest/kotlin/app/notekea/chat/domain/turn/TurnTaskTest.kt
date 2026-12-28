@@ -94,10 +94,9 @@ class TurnTaskTest {
         assertEquals(
             listOf(
                 TurnTask("créala").answered("¿Título?", "Ideas"),
-                note.answered("¿Dónde?", "en Recipes"),
-                note
+                note.answered("¿Dónde?", "en Recipes")
             ),
-            listOf(task.newest, task.earlier, task.unanswered)
+            listOf(task.newest, task.earlier)
         )
 
         assertNull(note.answered("¿Dónde?", "en Recipes").earlier)
@@ -105,19 +104,20 @@ class TurnTaskTest {
 
     // The review of 2026-12-28: the sources ticked under a question answered back were read for the answer alone.
     @Test
-    fun `the ticked pages are of all that was said, and of what was answered to it`() {
+    fun `the ticked pages are of all that was said, each message apart, and the note's text is none of them`() {
         val asked = TurnTask("wat eten kikkers").answered("Notities of web?", "web", listOf("notities", "web"))
         val page = listOf("https://kikker.nl/")
+        val on = asked.goingOn("en maak er een notitie van")
+        val ticked = on.reading(page)
 
         assertEquals(
-            listOf(
-                asked.copy(pages = page),
-                TurnTask("wat eten kikkers\nweb\nen padden", pages = page)
-            ),
-            listOf(asked, asked.goingOn("en padden")).map { it.reading(page) }
+            listOf(asked.copy(pages = page).text, "${on.text}\n\nhttps://kikker.nl/", on.words, asked),
+            listOf(asked.reading(page).text, ticked.text, ticked.words, ticked.earlier)
         )
 
-        assertEquals(page, WebAsked.pagesOf(asked.goingOn("en padden").reading(page)))
+        assertEquals(page, WebAsked.pagesOf(ticked))
+        assertEquals(page.single(), ticked.given)
+        assertEquals(emptyList(), WebAsked.pagesOf(ticked.goingOn("dank je")))
     }
 
     // The sources ticked are the newest message's: a message after them asks for no page, an answer still does.
