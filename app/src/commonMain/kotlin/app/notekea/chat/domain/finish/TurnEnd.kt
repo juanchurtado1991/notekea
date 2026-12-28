@@ -261,7 +261,8 @@ internal class TurnEnd(
         state: TurnState,
         summary: String,
         report: suspend (AgentStep) -> Unit,
-        found: List<Found>?
+        found: List<Found>?,
+        isUnchanged: Boolean = false
     ): FoundAnswer {
         // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the
         // answer can deny what the held drafts named.
@@ -281,6 +282,7 @@ internal class TurnEnd(
             state.frame?.count == FrameCount.EVERY,
             state.short,
             isMeantRead(state),
+            isUnchanged,
             { AnswerFigures.madeUpIn(it, state) }
         )
     }
@@ -302,9 +304,10 @@ internal class TurnEnd(
         state: TurnState,
         summary: String,
         report: suspend (AgentStep) -> Unit,
-        found: List<Found>? = null
+        found: List<Found>? = null,
+        isUnchanged: Boolean = false
     ): AgentStep {
-        val written = writtenOf(state, summary, report, found)
+        val written = writtenOf(state, summary, report, found, isUnchanged)
         if (written.failure != null) return AgentStep.Failed(written.failure)
         val text = AnswerCited.inAnswer(written.text, state.turn.web.pagesRead)
 
@@ -597,7 +600,8 @@ internal class TurnEnd(
         fittedOf(state = state) + Found(
             NOTHING_CHANGED,
             FoundOrigin.NO_CHANGE
-        )
+        ),
+        isUnchanged = true
     )
 
     companion object {
