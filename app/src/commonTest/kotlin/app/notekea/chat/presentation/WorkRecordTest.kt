@@ -9,6 +9,7 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.conversation.TurnRecord
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.presentation.model.ActionStatus
@@ -16,6 +17,7 @@ import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatStep
+import app.notekea.chat.presentation.viewmodel.after
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
@@ -50,6 +52,15 @@ class WorkRecordTest {
         .historyOf(Conversation(listOf(entry.toTurn())))
         .single()
         .reply
+
+    @Test
+    fun `all that was left out of a card is kept beside its changes`() {
+        val task = ActionStep(ActionKind.ADD_TASK, listOf(contract), text = "sign it")
+        val leftOut = listOf(ActionProblem.Unrelated, ActionProblem.DayUnasked(listOf("2027-05-08")))
+        val action = acted(task).after(AgentStep.Proposed(listOf(task), "", leftOut)).action
+
+        assertEquals(ChatAction(ActionStatus.PROPOSED, steps = listOf(task), leftOut = leftOut), action)
+    }
 
     @Test
     fun `a note written from notes is remembered as taken from them`() {

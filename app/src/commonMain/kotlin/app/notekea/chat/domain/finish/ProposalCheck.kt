@@ -157,7 +157,7 @@ class ProposalCheck(
         return AgentStep.Proposed(
             composed,
             summary,
-            failures.firstOrNull()
+            failures.distinct()
         )
     }
 
