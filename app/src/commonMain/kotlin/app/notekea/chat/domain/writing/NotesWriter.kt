@@ -140,7 +140,7 @@ internal class NotesWriter(
         )
 
         // Told to leave out what the notes do not say, it may find that they say nothing.
-        if (isRefused(again)) throw ComposeProblem(ActionProblem.NotInNotes)
+        if (AnswerPrompt.opensNotFound(again)) throw ComposeProblem(ActionProblem.NotInNotes)
 
         val isFilled = hasPlaceholders(again, sources)
         if (isFilled) throw ComposeProblem(ActionProblem.NotBacked)
@@ -158,7 +158,7 @@ internal class NotesWriter(
             it.isBlank() || LineMarks.of(it).isHeading
         }
 
-        if (isRefused(text)) return true
+        if (AnswerPrompt.opensNotFound(text)) return true
         if (body.sumOf { it.length } > SHORT_BODY) return false
 
         val held = heldReader.of(
@@ -167,20 +167,6 @@ internal class NotesWriter(
         )
 
         return held == Held.NOTHING
-    }
-
-    // Whether the writer says NOT_FOUND in the first line of [text], as a note may well name a NOT_FOUND of its own (an
-    // HTTP status in a code vault).
-    private fun isRefused(text: String): Boolean {
-        val opening = text
-            .lineSequence()
-            .firstOrNull { it.isNotBlank() }
-            .orEmpty()
-            .trim {
-                !it.isLetter() && it != '_'
-            }
-
-        return opening == AnswerPrompt.NOT_FOUND
     }
 
     // Whether [text] still holds placeholders, in the part from the notes or in the general one.
