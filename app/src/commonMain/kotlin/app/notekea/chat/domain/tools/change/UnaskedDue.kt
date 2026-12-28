@@ -7,7 +7,6 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.chat.domain.tools.app.YearlessDay
-import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryLines
 
@@ -23,10 +22,9 @@ internal class UnaskedDue(
     known: List<String>,
     private val today: CalendarDate?,
     // The tasks of the vault, a line each with its day.
-    private val tasks: List<String> = emptyList(),
-    private val task: TurnTask? = null
+    private val tasks: List<String> = emptyList()
 ) {
-    private val lines = (known + listOfNotNull(task?.own)).flatMap { it.lines() }
+    private val lines = known.flatMap { it.lines() }
 
     /** [step] with its due day left out or put right, when it is a task with one. */
     fun of(step: PlannedStep): PlannedStep = when {
@@ -41,25 +39,42 @@ internal class UnaskedDue(
      */
     fun toldOf(step: PlannedStep): String? = step[ActionField.DUE]
         ?.takeIf { isDated(step) && isUnasked(step) }
-        ?.takeIf { due -> dayOf(due) != today || lines.any { isDayIn(it, due) } }
+        ?.takeIf { due -> dayOf(due) != today || lines.any { isDayIn(it, due, step[ActionField.TEXT].orEmpty()) } }
 
     private fun isUnasked(step: PlannedStep): Boolean {
         if (time.isNotEmpty()) return false
 
         val due = step[ActionField.DUE].orEmpty()
         val text = step[ActionField.TEXT].orEmpty()
-        val isAccepted = task?.isAccepted { isDayIn(it, due) } == true
-        return !isAccepted && (lines + tasks).none { MemoryLines.says(it, text) && isDayIn(it, due) }
+        return (lines + tasks).none { MemoryLines.says(it, text) && isDayIn(it, due, text) }
     }
 
     // By its number too, as a month's name is read in English and Spanish alone: "15. April", "4月15日". Never by a
-    // number of another whole date: 2026-10-05 writes no 10th.
-    private fun isDayIn(line: String, due: String): Boolean {
+    // number of another whole date, 2026-10-05 writes no 10th, nor by one of the task's own [text]: "buy 10 eggs".
+    private fun isDayIn(line: String, due: String, text: String): Boolean {
         val day = dayOf(due) ?: return false
+        val isCounted = day.day in numbersOf(text)
 
-        return DatePhrases.of(line, today) == day ||
-            CalendarDate.ISO_DAY.findAll(line).any { it.value == day.iso } ||
-            NUMBER.findAll(line.replace(CalendarDate.ISO_DAY, " ")).any { it.value.toIntOrNull() == day.day }
+        return isDaySaid(line, day) || (!isCounted && day.day in numbersOf(line))
+    }
+
+    private fun numbersOf(line: String): List<Int> = NUMBER
+        .findAll(line.replace(CalendarDate.ISO_DAY, " "))
+        .mapNotNull { it.value.toIntOrNull() }
+        .toList()
+
+    // Whether [words] name [day] as a day, never by a number alone: "Sprint 15" is no 15th.
+    private fun isDaySaid(words: String, day: CalendarDate): Boolean {
+        val said = dayOf(words)
+        val coming = if (said != null && today != null) YearlessDay.ahead(said, words, today) else said
+
+        return coming == day || CalendarDate.ISO_DAY.findAll(words).any { it.value == day.iso }
+    }
+
+    // Whether the person, asked back, accepted the day of [step].
+    private suspend fun isAccepted(step: PlannedStep, context: ToolContext): Boolean {
+        val day = dayOf(step[ActionField.DUE].orEmpty()) ?: return false
+        return AcceptedAnswer.isOf(context) { isDaySaid(it, day) }
     }
 
     // The month and the year are looked for in the words that name the day, not in the rest of the request.
@@ -82,6 +97,8 @@ internal class UnaskedDue(
             if (!isDated(step)) return step
 
             val due = inTurn(context)
+            if (due.isUnasked(step) && due.isAccepted(step, context)) return step
+
             val settled = due.of(step)
             due.toldOf(step)?.let { context.work.leaveOut(it, settled) }
             return settled
@@ -102,14 +119,16 @@ internal class UnaskedDue(
                 .filter { it.kind == ActionKind.ADD_TASK }
                 .map { "${it.text.orEmpty()} ${it.due.orEmpty()}" }
 
-            return UnaskedDue(timeOf(context), context.known + rows, context.today, tasks + waiting, context.task)
+            val known = context.known + context.task.own + rows
+            return UnaskedDue(timeOf(context), known, context.today, tasks + waiting)
         }
 
         private fun lineOf(words: List<String>, day: CalendarDate?): String =
             (words + listOfNotNull(day?.iso)).joinToString(" ")
 
         // The request's, as it was read once; when it names none, those of the text its messages give. Messages whose
-        // words for it were not theirs are asked apart, and a text that cannot be read stands whole for them.
+        // words for it were not theirs are asked apart, and a text whose reply cannot be read stands whole for them.
+        // Words not theirs twice name no day.
         private suspend fun timeOf(context: ToolContext): String {
             val reading = context.reading ?: return context.task.request
             val timed = reading.timed
@@ -119,7 +138,7 @@ internal class UnaskedDue(
             val unread = if (timed == null) messages.map { it.words } else emptyList()
 
             return (unread + messages.mapNotNull { it.given })
-                .map { context.wordsFor(WordsQuestions.WHEN, it) ?: it }
+                .map { context.fieldsFor(WordsQuestions.WHEN, it)?.let { read -> read.values.first().orEmpty() } ?: it }
                 .filter { it.isNotEmpty() }
                 .joinToString(" ")
         }

@@ -179,20 +179,23 @@ class NoneValueTest {
 
     // The review of 2026-12-27: a value made up in the chat's own question proved itself.
     @Test
-    fun `a value only the chat's question says is taken once accepted, not when another option is`() = runTest {
+    fun `a value only the chat's question says is taken once the person says yes to it`() = runTest {
         val task = TurnTask("ponle una priority a Home")
+        val yesNo = listOf("Sí", "No")
+        val yes = SaidWords(WordsQuestions.ACCEPTED to listOf("Sí"))
 
         val asked = listOf(
-            task.answered("¿Le pongo vital?", "Sí"),
-            task.answered("¿Cuál le pongo?", "vital", listOf("vital", "normal")),
-            task.answered("¿Le pongo vital o normal?", "normal", listOf("vital", "normal")),
-            task.answered("¿Le pongo vital?", "la que tenía ayer", listOf("Sí", "No"))
+            task.answered("¿Le pongo vital?", "Sí", yesNo) to yes,
+            task.answered("¿Cuál le pongo?", "vital", listOf("vital", "normal")) to SaidWords(),
+            task.answered("¿Le pongo vital?", "No", yesNo) to SaidWords(),
+            task.answered("¿Le pongo vital?", "Sí", yesNo) to null,
+            task.answered("¿Le pongo vital o normal?", "Sí, normal", listOf("vital", "normal")) to yes
         )
 
         assertEquals(
-            listOf(true, true, false, false),
+            listOf(true, true, false, false, false),
             asked
-                .map { ToolContext(VAULT, listOf(entry("Home.md")), it, null, words = SaidWords()) }
+                .map { (said, words) -> ToolContext(VAULT, listOf(entry("Home.md")), said, null, words = words) }
                 .map { said("vital", it).startsWith("set_property: added") }
         )
     }
