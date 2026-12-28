@@ -791,7 +791,7 @@ Thai, whose words are now counted by their characters. On the same pages as they
 refuse (16 of the 65, Wikipedia among them), the 49 pages read gave 131 facts of 148; of the 142 they gave as saved, all
 that were missing had changed on the page but one, written inside buttons.
 
-With no order against downloads an installed Chrome wrote no file on Linux or Windows; it is given all the same. On Windows a
-browser leaves in 0.2 to 1.5 s once its pipes close; one that had to be ended kept its files up to 2.8 s more, so
-deleting its profile waits for them.
+With no order against downloads an installed Chrome wrote no file on Linux or Windows; it is given all the same. On
+Windows a browser leaves in 0.2 to 1.5 s once its pipes close; one that had to be ended kept its files up to 2.8 s more,
+so deleting its profile waits for them.
 
