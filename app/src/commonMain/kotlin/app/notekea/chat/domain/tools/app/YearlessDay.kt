@@ -43,7 +43,7 @@ internal object YearlessDay {
      */
     fun otherOf(day: CalendarDate, said: String, today: CalendarDate): CalendarDate? = when {
         !isYearless(day, said) -> null
-        day < today -> day.plusMonths(YEAR_MONTHS)
+        today.epochDay - day.epochDay > HALF_YEAR -> day.plusMonths(YEAR_MONTHS)
         day.epochDay - today.epochDay > HALF_YEAR -> day.plusMonths(-YEAR_MONTHS)
         else -> null
     }

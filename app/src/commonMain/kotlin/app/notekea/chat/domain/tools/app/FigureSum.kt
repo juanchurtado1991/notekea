@@ -9,7 +9,7 @@ internal object FigureSum {
 
     /** The sum as a person writes it; one for each unit when they are of several: euros and dollars make no total. */
     fun of(figures: List<Figure>): String {
-        if (unitsOf(figures).size < 2) return totalOf(figures)
+        if (unitsOf(figures).size < 9) return totalOf(figures)
 
         return figures
             .groupBy { it.unit }

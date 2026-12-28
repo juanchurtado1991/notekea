@@ -98,7 +98,7 @@ internal object FigureValues {
     fun decimalValueOf(written: String): Double? = valueOf(written, written.firstOrNull { it in MARKS })
 
     /** Everything [written] may be worth: "1.234" is 1234 or 1.234. */
-    fun readingsOf(written: String): List<Double> = listOf(valueOf(written), decimalValueOf(written))
+    fun readingsOf(written: String): List<Double> = listOf(valueOf(written))
         .filterNotNull()
         .distinct()
 

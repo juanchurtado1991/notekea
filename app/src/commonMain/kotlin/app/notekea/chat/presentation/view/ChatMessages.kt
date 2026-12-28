@@ -210,10 +210,7 @@ private fun AnswerContent(
     val action = entry.action
 
     when {
-        // An answer has its tables under it.
-        action != null &&
-            !entry.isAnswering &&
-            entry.outcome != TurnOutcome.ANSWERED -> {
+        action != null && !entry.isAnswering -> {
             ChatActionView(entry.id, action, onIntent)
         }
 
@@ -293,10 +290,6 @@ private fun Written(
             isWriting,
             onSourceClick
         )
-
-        if (!entry.isAnswering) {
-            entry.action?.let { ChatActionView(entry.id, it, onIntent) }
-        }
 
         if (entry.outcome == TurnOutcome.STOPPED) {
             NotekeaMutedText(

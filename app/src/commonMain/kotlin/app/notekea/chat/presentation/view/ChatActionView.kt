@@ -32,7 +32,6 @@ import app.notekea.resources.chat_found_no_tasks
 import app.notekea.resources.chat_found_none
 import app.notekea.resources.chat_found_tasks
 import app.notekea.resources.chat_left_out
-import app.notekea.resources.chat_memory_full
 import app.notekea.resources.chat_page_address
 import app.notekea.resources.chat_page_failed_at
 import app.notekea.resources.chat_page_large
@@ -340,7 +339,7 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     }
 
     ActionProblem.MemoryFull -> {
-        replyString(Res.string.chat_memory_full)
+        replyString(Res.string.chat_left_out)
     }
 
     ActionProblem.NotKept -> {

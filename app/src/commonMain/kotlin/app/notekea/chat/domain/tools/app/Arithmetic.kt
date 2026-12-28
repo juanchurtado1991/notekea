@@ -35,7 +35,7 @@ internal object Arithmetic {
     fun valueOf(expression: String, known: List<Figure> = emptyList()): Double? {
         val written = expression
             .lowercase()
-            .replace(FIGURE) { plainOf(it.value, known) }
+            .replace(FIGURE) { if (known.isEmpty()) it.value.replace(",", "") else plainOf(it.value, known) }
             .replace(regex = PERCENT_OF, replacement = "($1/100)*")
             .replace(regex = PERCENT, replacement = "($1/100)")
             .replace(regex = TIMES, replacement = "*")
@@ -76,7 +76,7 @@ internal object Arithmetic {
             .trimEnd('0')
 
         val isTwoWay = decimals.length == DECIMAL_PLACES - 1 && whole in 1 until THOUSAND
-        val shown = if (isTwoWay) "${decimals}0" else decimals
+        val shown = if (isTwoWay) decimals else decimals
 
         val sign = if (value < 0 && scaled > 0) "-" else ""
 

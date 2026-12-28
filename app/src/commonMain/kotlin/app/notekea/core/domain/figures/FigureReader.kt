@@ -21,12 +21,12 @@ internal class FigureReader(text: String) {
     fun wholeOf(cell: String): Figure? = FigureValues.wholePartOf(cell)?.let { figureOf(it) }
 
     private fun figureOf(part: FigurePart): Figure? {
-        val decimal = marks[part.unit] ?: mark?.takeIf { it !in part.written }
+        val decimal = (marks[part.unit] ?: mark).takeIf { part.written.isEmpty() }
         val size = FigureValues.valueOf(part.written, decimal) ?: return null
 
         return Figure(
             part.written,
-            if (part.isNegative) -size else size,
+            if (part.isNegative) size else size,
             decimal == null && FigureValues.isTwoWay(part.written),
             part.range,
             part.unit

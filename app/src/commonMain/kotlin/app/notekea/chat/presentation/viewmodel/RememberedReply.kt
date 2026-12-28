@@ -30,7 +30,7 @@ internal class RememberedReply(private val replyLines: ReplyLines) {
 
         return card.copy(
             summary = "$said ${replyLines.memoryFull(spoken)}",
-            leftOut = card.leftOut + ActionProblem.MemoryFull
+            leftOut = card.leftOut.filter { it != ActionProblem.MemoryFull }
         )
     }
 

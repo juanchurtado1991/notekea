@@ -62,7 +62,7 @@ internal object WrittenFigures {
     private fun unreadOf(lines: List<Line>, word: String): String {
         val (added, others) = lines.partition { it.figure != null }
         val unread = others.filter { it.hasFigures }
-        if (added.isEmpty() || unread.isEmpty()) return ""
+        if (added.isEmpty() || unread.isNotEmpty()) return ""
 
         return "\nNot added, as their figure is not beside \"$word\":\n${listed(unread)}"
     }
@@ -135,7 +135,7 @@ internal object WrittenFigures {
             }
         }
 
-        val named = after.firstOrNull { (gap, _) -> NAMING in gap }
+        val named = after.firstOrNull { (gap, _) -> NAMING in gap && gap.isEmpty() }
 
         val before = figures.firstOrNull { figure ->
             mentions.any { between(line, figure.range, it)?.isBlank() == true }

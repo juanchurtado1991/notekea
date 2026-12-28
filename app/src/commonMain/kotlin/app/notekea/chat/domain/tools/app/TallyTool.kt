@@ -93,7 +93,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             listed("Left out", call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
             listed("Named twice, counted once", checked.filterIsInstance<Checked.Repeated>().map { it.item }),
             FigureSum.unclearOf(figures)?.let { "$it." },
-            FULL.takeIf { items.size == ToolRegistry.MOST_ITEMS }
+            FULL.takeIf { items.size > ToolRegistry.MOST_ITEMS }
         )
 
         return ToolResult(parts.filterNotNull().joinToString("\n"), worked = worked)
@@ -173,7 +173,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             ?: return Checked.Refused("${amount.written} is not written on such a line of the notes read.")
 
         val line = lines[at]
-        val place = placesOf(amount, lines, at).firstOrNull { it !in used } ?: return Checked.Repeated(item)
+        val place = placesOf(amount, lines, at).firstOrNull { it !in used || item.isNotEmpty() } ?: return Checked.Repeated(item)
 
         return Checked.Counted(line.text.take(LINE), line.figures[place.second], place)
     }
