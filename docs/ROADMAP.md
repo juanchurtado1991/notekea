@@ -539,7 +539,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       note read is not told as not found, and a reminder is told as the task it is, which alerts no one. **Revised
       2026-12-28** (`fix/chat-final`): every tool reads a figure as its note writes it, sign, currency and decimal mark,
       and says what it did not add; a figure nothing backs is told; an answer is shown above its tables, or over
-      the card of a change asked with it; and the card shows all it writes, where it goes and what a rewrite leaves
+      what became of a change asked with it, and kept so; and the card shows all it writes, where it goes and what a rewrite leaves
       out. Plurals in a search stay a rule of English and Spanish, as doing without it measured no better. A web not
       reached is told by the app, a change not made is never told as made, and a note guessed is told to the model as a
       guess (2026-12-28, `fix/final-which`).

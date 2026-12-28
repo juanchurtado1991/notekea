@@ -136,6 +136,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The answer to a question asked with a change is shown too when the notes hold nothing to write, or when the chat asks
+  which note you mean.
+- The figures the chat could not trace, and why a web search gave nothing, are still told when the chat is opened again.
+- Sources ticked under a second message no longer put that message in the note as its text.
 - Asked to search the web with no connection, or refused by the search engine, the chat says so, instead of only that
   your notes do not hold it, and offers no other search.
 - The chat no longer says a change was made when it made none.
