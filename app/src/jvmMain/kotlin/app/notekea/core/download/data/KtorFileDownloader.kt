@@ -1,13 +1,15 @@
-package app.notekea.ai.data
+package app.notekea.core.download.data
 
-import app.notekea.ai.domain.DownloadStep
-import app.notekea.ai.domain.ModelDownloader
-import app.notekea.ai.domain.ModelError
-import app.notekea.ai.domain.ModelFile
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.DownloadFile
+import app.notekea.core.download.domain.DownloadStep
+import app.notekea.core.download.domain.FileDownloader
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.HttpResponse
@@ -24,17 +26,17 @@ import java.nio.file.Files
 import java.nio.file.StandardOpenOption
 
 /**
- * [ModelDownloader] on Ktor: asks for the bytes after those already in the partial file (`Range`) and appends them;
+ * [FileDownloader] on Ktor: asks for the bytes after those already in the partial file (`Range`) and appends them;
  * a server that ignores the range sends the whole file, which then starts over.
  */
-class KtorModelDownloader(
+class KtorFileDownloader(
     private val client: HttpClient,
-    private val folder: ModelFolder,
+    private val folder: DownloadFolder,
     private val dispatchers: AppDispatchers
-) : ModelDownloader {
+) : FileDownloader {
     private val logger = Logger.withTag(LOG_TAG)
 
-    override fun download(file: ModelFile, fromByte: Long): Flow<DownloadStep> = flow {
+    override fun download(file: DownloadFile, fromByte: Long): Flow<DownloadStep> = flow {
         val outcome = try {
             client
                 .prepareGet(urlString = file.url) {
@@ -47,10 +49,10 @@ class KtorModelDownloader(
                 "Download of ${file.fileName} could not be written"
             }
 
-            Outcome.Failure(ModelError.Storage)
+            Outcome.Failure(DownloadError.Storage)
         } catch (exception: IOException) {
             logger.w(exception) { "Download of ${file.fileName} stopped" }
-            Outcome.Failure(ModelError.Network)
+            Outcome.Failure(DownloadError.Network)
         }
 
         emit(DownloadStep.Finished(outcome))
@@ -61,21 +63,22 @@ class KtorModelDownloader(
      */
     private suspend fun FlowCollector<DownloadStep>.save(
         response: HttpResponse,
-        file: ModelFile,
+        file: DownloadFile,
         fromByte: Long
-    ): Outcome<Unit, ModelError> {
+    ): Outcome<Unit, DownloadError> {
         val resumes = response.status == HttpStatusCode.PartialContent
 
         val isRefused = !resumes && response.status != HttpStatusCode.OK
 
         if (isRefused) {
             logger.w { "Download of ${file.fileName} answered ${response.status.value}" }
-            return Outcome.Failure(ModelError.Network)
+            return Outcome.Failure(DownloadError.Network)
         }
 
         val options = if (resumes) APPEND_OPTIONS else REPLACE_OPTIONS
         var onDisk = if (resumes) fromByte else 0L
         var reported = onDisk
+        val reportEvery = minOf(REPORT_EVERY_BYTES, file.sizeBytes / PERCENT)
         val channel = response.bodyAsChannel()
         val buffer = ByteArray(BUFFER_BYTES)
 
@@ -92,7 +95,7 @@ class KtorModelDownloader(
 
                 onDisk += read
 
-                if (onDisk - reported >= REPORT_EVERY_BYTES) {
+                if (onDisk - reported >= reportEvery) {
                     reported = onDisk
                     emit(DownloadStep.Received(onDisk))
                 }
@@ -103,7 +106,7 @@ class KtorModelDownloader(
         if (onDisk == file.sizeBytes) return Outcome.Success(Unit)
         logger.w { "Download of ${file.fileName} ended at $onDisk of ${file.sizeBytes} bytes" }
 
-        return Outcome.Failure(ModelError.Network)
+        return Outcome.Failure(DownloadError.Network)
     }
 
     /** Runs [block], a write to the disk, telling its failures apart from the network's. */
@@ -113,18 +116,33 @@ class KtorModelDownloader(
         throw DiskWriteFailure(exception)
     }
 
-    /** A write to the models folder failed (a full disk, a folder gone), not the connection. */
+    /** A write to the folder failed (a full disk, a folder gone), not the connection. */
     private class DiskWriteFailure(cause: IOException) : IOException(cause)
 
-    private companion object {
-        val APPEND_OPTIONS = arrayOf(StandardOpenOption.CREATE, StandardOpenOption.APPEND)
-        val REPLACE_OPTIONS = arrayOf(
+    companion object {
+        /** The client files are downloaded with, which gives up on a server that stops answering. */
+        fun client(): HttpClient = HttpClient(OkHttp) {
+            expectSuccess = false
+
+            install(HttpTimeout) {
+                connectTimeoutMillis = CONNECT_MILLIS
+                socketTimeoutMillis = SOCKET_MILLIS
+            }
+        }
+
+        private val APPEND_OPTIONS = arrayOf(StandardOpenOption.CREATE, StandardOpenOption.APPEND)
+        private val REPLACE_OPTIONS = arrayOf(
             StandardOpenOption.CREATE,
             StandardOpenOption.TRUNCATE_EXISTING,
             StandardOpenOption.WRITE
         )
-        const val BUFFER_BYTES = 1 shl 16
-        const val LOG_TAG = "KtorModelDownloader"
-        const val REPORT_EVERY_BYTES = 4L shl 20
+        private const val BUFFER_BYTES = 1 shl 16
+        private const val LOG_TAG = "KtorFileDownloader"
+
+        // A piece shown: 4 MB, or a hundredth of a smaller file.
+        private const val REPORT_EVERY_BYTES = 4L shl 20
+        private const val PERCENT = 100
+        private const val CONNECT_MILLIS = 15_000L
+        private const val SOCKET_MILLIS = 30_000L
     }
 }

@@ -1,6 +1,6 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.InstallProgress
+import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.llm.domain.ModelSize
 
 /** Where [size] stands: its installation first, then whether it is on the disk and in use. */

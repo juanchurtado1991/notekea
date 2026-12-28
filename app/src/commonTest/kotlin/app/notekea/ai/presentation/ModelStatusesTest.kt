@@ -1,8 +1,8 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
-import app.notekea.ai.domain.ModelError
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.formatBytes
 import app.notekea.core.presentation.formatSpeed
@@ -16,14 +16,14 @@ class ModelStatusesTest {
         val state = ModelManagerSamples.notInstalled.copy(
             session = InstallSession(
                 ModelSize.STANDARD,
-                InstallProgress.Failed(ModelError.Network)
+                InstallProgress.Failed(DownloadError.Network)
             )
         )
 
         assertEquals(
             listOf(
                 ModelStatus.NotInstalled,
-                ModelStatus.Failed(ModelError.Network),
+                ModelStatus.Failed(DownloadError.Network),
                 ModelStatus.NotInstalled,
                 ModelStatus.NotInstalled
             ),

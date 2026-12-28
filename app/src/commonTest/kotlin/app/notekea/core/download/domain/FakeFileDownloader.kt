@@ -1,4 +1,4 @@
-package app.notekea.ai.domain
+package app.notekea.core.download.domain
 
 import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.awaitCancellation
@@ -6,19 +6,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * [ModelDownloader] that writes into a [FakeModelStorage] in [chunks] steps: a file in [failing] stops halfway with
+ * [FileDownloader] that writes into a [FakeDownloadStorage] in [chunks] steps: a file in [failing] stops halfway with
  * a network error, and a file in [held] waits after its first half, as a slow connection does, until it
  * is cancelled (paused). Every call is kept in [calls], with the byte it resumed from.
  */
-class FakeModelDownloader(
-    private val storage: FakeModelStorage,
+class FakeFileDownloader(
+    private val storage: FakeDownloadStorage,
     private val chunks: Int = 2
-) : ModelDownloader {
+) : FileDownloader {
     val calls = mutableListOf<Pair<String, Long>>()
     val failing = mutableSetOf<String>()
     val held = mutableSetOf<String>()
 
-    override fun download(file: ModelFile, fromByte: Long): Flow<DownloadStep> = flow {
+    override fun download(file: DownloadFile, fromByte: Long): Flow<DownloadStep> = flow {
         calls += file.fileName to fromByte
         val step = (file.sizeBytes - fromByte) / chunks
         var onDisk = fromByte
@@ -31,7 +31,7 @@ class FakeModelDownloader(
             if (index == 0 && file.fileName in failing) {
                 emit(
                     DownloadStep.Finished(
-                        Outcome.Failure(ModelError.Network)
+                        Outcome.Failure(DownloadError.Network)
                     )
                 )
 

@@ -1,7 +1,7 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
+import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.llm.domain.ModelSize
 
 /** Sample states of Settings → AI model for the previews, on a 16 GB computer. */
