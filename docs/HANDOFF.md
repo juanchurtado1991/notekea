@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-26` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-27` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -156,26 +156,27 @@ guide is found by its title alone. New short questions to the model: the topics 
 and of each query, the names of a conclusion, which name of the memory a request says, whether a value nothing writes is
 left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words alike (`FramePrompts.FORMS`), and
 which words of a request only say it is a note (`FramePrompts.CALLED`), and whether the person says yes to a day or a
-value the chat put to them (`WordsQuestions.ACCEPTED`), asked only when nothing else proves it and not measured. Open:
-the lines under a request may only say how to write the note ("include the prices"), and nothing tells them from its
-text, so with sources that say nothing the card shows those lines; a word of the thing the line has only in another form
-("Bertas" for Berta) costs one short question to the model before the person is asked, and in a note of one line nothing
-is asked, as there is nothing to choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the
-one at 10" is at 10:00; a figure or a name corrected by a second append leaves both texts on the card, while a second
-list meant beside the first under the same heading takes its place, as that section written again; a property's value in
-another form than the task's ("terminado" for "terminada") is refused when no note has it for that property, with the
-task's own form to be written, and the model may still ask for it: no form of a word is told from another without a list
-of endings. Compiled and tested by CI alone. Four limits more, of the last review: a value of the chat's last answer
-that the person points at ("ponlo como género") is asked for, as no clean rule tells it from one the chat made up; a
-figure worked out in an earlier turn is held twice when a follow-up only says it again, as a turn kept does not say
-which of its figures were backed; an answer that refuses a day or a value by writing it ("not on May 8") still writes
-it; a number of a line that says the task may still be read as its day ("the 3 notes called Trip", the 3rd); a day the
-chat asks about is read in English, in Spanish or as a whole date, so in another language "Ja" leaves it out, told; and
-"22:00" for the "10 pm" of a note is a figure not found, as nothing in the code reads am and pm. Measured on 2026-12-27,
-before the mends of that last review (days, what is left out of a card, figures of the final answer), the conversations
-had **129 right of 144 and one split, main 128 and one split**, 9 errors each, and one needless question, which main
-asks too; the pools **780 (390 and 390), main 777** (391 and 386). **The measurement with those mends is pending.** The
-smoke test by hand is not run.
+value the chat put to them (`WordsQuestions.ACCEPTED`), asked only when nothing else proves it: of 47 answers in seven
+languages, 18 of them a yes, the model read every one right. Open: the lines under a request may only say how to write
+the note ("include the prices"), and nothing tells them from its text, so with sources that say nothing the card shows
+those lines; a word of the thing the line has only in another form ("Bertas" for Berta) costs one short question to the
+model before the person is asked, and in a note of one line nothing is asked, as there is nothing to choose, and the
+card shows it; "the call at 3" may be taken for one at 3:30, as "the one at 10" is at 10:00; a figure or a name
+corrected by a second append leaves both texts on the card, while a second list meant beside the first under the same
+heading takes its place, as that section written again; a property's value in another form than the task's ("terminado"
+for "terminada") is refused when no note has it for that property, with the task's own form to be written, and the model
+may still ask for it: no form of a word is told from another without a list of endings. Compiled and tested by CI alone.
+Four limits more, of the last review: a value of the chat's last answer that the person points at ("ponlo como género")
+is asked for, as no clean rule tells it from one the chat made up; a figure worked out in an earlier turn is held twice
+when a follow-up only says it again, as a turn kept does not say which of its figures were backed; an answer that
+refuses a day or a value by writing it ("not on May 8") still writes it; a number of a line that says the task may still
+be read as its day ("the 3 notes called Trip", the 3rd); a day the chat asks about is read in English, in Spanish or as
+a whole date, so in another language "Ja" leaves it out, told; and "22:00" for the "10 pm" of a note is a figure not
+found, as nothing in the code reads am and pm. Measured on 2026-12-28 with the mends of that review, against main and by
+two blind judges, the conversations had **129 right of 144 and one split, main 128 and one split**, 9 errors each, and
+one needless question, in a conversation main fails too; the pools **780 (390 and 390), main 777** (391 and 386). Merged after the
+rules of the chat ([notekea#380](https://github.com/juanchurtado1991/notekea/pull/380)). The smoke test by hand is not
+run.
 
 | Check or list | Decision | Why, and what prevents its error now |
 |---|---|---|
@@ -284,13 +285,15 @@ itself.
 which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, some unread" made sure of it. Its
 measurement, off, was made before that existed. So it stays for those questions alone (`MustRead.fittingOf`), with the
 words it had, and is gone for a request that names several. None of the eight is made needless by `CandidateLines`: it
-tells a line from the others of the note it is in (`UnsettledEnd`), and a line well told in the wrong note, or a tag
-or a text put there, only "another note changed" holds. **Left open:** a card that waits with a task ticked under one
-heading, replaced by one that ticks the same words under another, is not seen as lost (`WaitingChanges` does not look
-at the heading). And a question the person answered in words of their own may be asked again by the model when the
-task is a change (the rule that held it never acted on either seed; the code asks again about no line it offered then,
-and the model is told not to). The recorded frames (`FrameSnapshotTest`) are that pull request's, and hold here. **The
-whole pull request's measurement against main is pending**. The smoke test by hand is not run (new case 4.7-15).
+tells a line from the others of the note it is in (`UnsettledEnd`), and a line well told in the wrong note, or a tag or
+a text put there, only "another note changed" holds. **Left open:** a card that waits with a task ticked under one
+heading, replaced by one that ticks the same words under another, is not seen as lost (`WaitingChanges` does not look at
+the heading). And a question the person answered in words of their own may be asked again by the model when the task is
+a change (the rule that held it never acted on either seed; the code asks again about no line it offered then, and the
+model is told not to). The recorded frames (`FrameSnapshotTest`) are that pull request's, and hold here. **The whole
+pull request alone had 128 right of 144, as main, with 10 errors to its 9 and one needless question; with the next one
+of the goal, with which it was measured to be merged, 129 and 9 errors (2026-12-28)**. The smoke test by hand is not run
+(new case 4.7-15).
 
 **What the model reads otherwise than on that chat**, whose `LoopPrompt`, frame and tool descriptions are untouched: a
 note read ends on the lines of the notes on its topic, in place of "Read them too", as no rule makes it read them; a
