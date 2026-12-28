@@ -3,6 +3,7 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.app.DaysTool
 import app.notekea.chat.domain.tools.app.TallyTool
@@ -10,6 +11,7 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.Told
+import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.LineMarks
@@ -22,7 +24,7 @@ internal object AnswerFigures {
     fun heldOf(call: ToolCall, state: TurnState): Hold? {
         val isAdded = call.name == ChangeTools.append.name
         val text = if (isAdded) call.text(ActionField.TEXT.written) else answerOf(call)
-        val unbacked = if (isAdded) unbackedOf(text, state) else unbackedIn(text, state)
+        val unbacked = unbackedOf(text, state)
 
         // Held twice, as held once a model gives the same wrong total again.
         val isHeld = unbacked.isNotEmpty() &&
@@ -97,26 +99,18 @@ internal object AnswerFigures {
     }
 
     /** Whether [answer] gives a figure nothing backs. */
-    fun isMadeUp(answer: String, state: TurnState): Boolean = unbackedIn(answer, state).isNotEmpty()
+    fun isMadeUp(answer: String, state: TurnState): Boolean = unbackedOf(answer, state).isNotEmpty()
 
     /** Whether a tool worked a figure out this turn. */
     fun isWorked(state: TurnState): Boolean = workedOutOf(state).isNotEmpty()
 
-    // An answer may say again what this chat said before; a text for a note may not, as a wrong figure would be kept.
-    private fun unbackedIn(answer: String, state: TurnState): List<String> =
-        unbackedOf(answer, state, state.context.history.flatMap { listOf(it.question, it.reply) })
-
-    // The figures of [text] that nothing found, nor the task, the memory, today or [before], writes. The loop's own
-    // lines back none: a hold saying "the text added says 2950, 360" would back the same wrong total called again. Nor
-    // do the lines given of a note not read: they are another note's, and not all of it.
-    private fun unbackedOf(
-        text: String,
-        state: TurnState,
-        before: List<String> = emptyList()
-    ): List<String> {
+    // The figures of [text] that nothing found, nor the person, the memory or today, writes. What the chat said before
+    // backs none, nor do the loop's own lines: a hold saying "the text added says 2950, 360" would back the same wrong
+    // total called again. Nor do the lines given of a note not read: they are another note's, and not all of it.
+    private fun unbackedOf(text: String, state: TurnState): List<String> {
         // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
-        val said = state.memory.map { it.text } + state.context.today + before
-        val results = state.found.filter { it.isResult }
+        val said = state.memory.map { it.text } + state.context.today + state.turn.said
+        val results = state.found.filter { it.isResult && !isOfChange(it, state) }
 
         val backed = (results.map { it.own } + state.task.text + said).flatMap { FigureValues.allIn(it) } +
             results.flatMap { LineFigures.workedOut(it) } +
@@ -139,6 +133,10 @@ internal object AnswerFigures {
                 !isBacked && worked.none { FigureValues.isRounded(it, written) }
             }.distinct()
     }
+
+    // What a change replied holds what the model wrote in it, which proves nothing.
+    private fun isOfChange(found: Found, state: TurnState): Boolean =
+        found.call?.let { state.tools[it.name] }?.effect == ToolEffect.PROPOSES
 
     // [text] without the numbers of its lists' items, which are no figures: "12. Dune". One past the lines there are
     // counts none: "360. That is all" gives a total.

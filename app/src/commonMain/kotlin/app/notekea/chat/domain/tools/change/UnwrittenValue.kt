@@ -31,8 +31,7 @@ internal object UnwrittenValue {
         )
     }
 
-    // By the person, in the task or the memory, by a note for the same property, or by what the turn or the answer
-    // before it was given.
+    // By the person, in the task or the memory, by a note for the same property, or by what the turn knows.
     private fun isWritten(value: String, step: PlannedStep, context: ToolContext): Boolean {
         val property = step[ActionField.PROPERTY].orEmpty()
 

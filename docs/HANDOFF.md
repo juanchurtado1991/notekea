@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-22` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-23` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -184,7 +184,7 @@ switched off. The smoke test by hand is not run.
 | A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask. Those the draft only sets aside ("Harrow already has", of who still has to sign) go in a list of their own and are not asked back; what must be in what was found is both (`AnswerNames`), measured below |
 | A move's folder taken as its target | Gone | The grammar cannot write it |
 | The folder "Tags/" | Gone | A tag is read by its mark |
-| A due day no one asked for | Prevented | Left out whatever day it is, and told on the card, unless the line that writes the task writes it (`UnaskedDue`) |
+| A due day no one asked for | Prevented | Left out when `add_task` is called, whatever day it is, and the model is told so before it writes its reply, and the card tells the person. It stays when one line writes both the task and the day (`UnaskedDue`): a note or page read, a task of the vault, the memory, or a message of the person |
 | A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for days said in English or Spanish, those `DatePhrases` reads |
 | A day that tells a note or a line apart | Stays | Read by `DatePhrases`, so only in English or Spanish; a day it does not read tells none apart, and the person is asked |
 | A tag or property the task does not write | Stays, to be measured | Told once (`UnwrittenWords`) |
@@ -514,14 +514,18 @@ What to know to go on:
   pulling together everything my notes say about focus time" was read with "Focus pulling together…" as its place, so a
   folder "Focus" that is not there passed for one the person named, and the chat asked where. Leaving out any folder
   named as the note would lose the one of "a note called Focus in a new Focus folder" without asking, so it stays.
-- **A due day no one asked for is not put on the task, whatever day it is** (2026-12-27): only today was taken out, so
-  a task for a trip was due the day the trip starts. The day stays when one line the turn read writes it and every word
-  of the task. Else it is left out and the card says which. The day a trip starts and the day of a kickoff that is due
-  for all its tasks are written alike, in a heading or a property, so nothing tells them apart: both are left out and
-  told. A task worded otherwise than its line loses its day too, and is told. A day is known in a line by `DatePhrases`
-  or, in any language, by its number, so another figure equal to it in the task's own line passes for it. A weekday
-  alone is read in English and Spanish only. A request that names any day keeps the one the model writes. The card
-  tells one thing left out: a whole change comes before a day.
+- **A due day no one asked for is not put on the task, whatever day it is** (2026-12-27): only today was taken out, so a
+  task for a trip was due the day the trip starts. The day stays when one line of what the turn knows writes it and
+  every word of the task. What the chat said proves nothing: its answer before told of a day it had made up, and in the
+  next message that day went into the note. `ToolContext.known` says what proves a value, for a property's too, and
+  `AnswerFigures` follows the same rule. So "add those with their dates" keeps the days of tasks the vault has, and
+  loses those of lines that are no task unless their note is read again. A day with no such line is left out when the
+  task is added, so the model knows it before it writes its reply, and the card says which. The day a trip starts and
+  the day of a kickoff that is due for all its tasks are written alike, in a heading or a property, so nothing tells
+  them apart: both are left out and told. A task worded otherwise than its line loses its day too, and is told. A day is
+  known in a line by `DatePhrases` or, in any language, by its number, so another figure equal to it in the task's own
+  line passes for it. A weekday alone is read in English and Spanish only. A request that names any day keeps the one
+  the model writes. The card tells one thing left out: a whole change comes before a day.
 - **The country of a search costs up to three short questions**, one for each text that may name it: the query, the
   request, the memory's line of where the person lives. Each is read once a turn, and only while none names one. One
   question could hold them all and save time; it is another prompt, not tried.
