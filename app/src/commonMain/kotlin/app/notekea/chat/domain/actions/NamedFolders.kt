@@ -34,7 +34,7 @@ internal object NamedFolders {
 
     /**
      * What the tool called [tool] says when several folders of [notes] have [name], which are asked apart, never taken
-     * together: "Web" is Projects/Web and Archive/Web (the code review of 2026-12-11). Null when no two have it.
+     * together: "Web" is Projects/Web and Archive/Web. Null when no two have it.
      */
     fun sharedSaid(tool: String, name: String, notes: Collection<NoteEntry>): String? {
         val shared = holding(name, notes)
