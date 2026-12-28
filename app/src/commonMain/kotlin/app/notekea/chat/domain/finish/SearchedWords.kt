@@ -55,13 +55,9 @@ internal class SearchedWords(
 
         return when {
             asked != null -> Search.Shown(asked)
-
             isDeclined -> Search.Refused(REFUSED)
-
             state.told.add(Told.SEARCH_REWRITTEN) -> Search.Sent(rewritten(call, state, answer))
-
             hidden.isEmpty() -> withoutAdded(query, said, call, state)
-
             else -> Search.Refused(REFUSED)
         }
     }
