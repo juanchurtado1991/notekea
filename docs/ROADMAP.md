@@ -279,7 +279,9 @@ Built in #142:
   of the note's language (`NoteLanguages`), told by Lucene's own common words; a name joined by an apostrophe is a
   mention; a yes or no is YAML's, or a kind of card the model names (`CardKind.YES_OR_NO`); an amount the chat answers
   is read by a person, and by a program when it is asked in digits (`ChatAmountCases`); and since 2026-12-26 the
-  Auto-Test tells a Spanish reply by its language (`WrittenLanguage`), not by three words. Left, with the reasons, in
+  Auto-Test tells a Spanish reply by its language (`WrittenLanguage`), not by three words. Since 2026-12-28 a day is
+  read and written in the digits of any script (`ScriptDigits`), and the computer's language is the one it started in,
+  not the app's (`ComputerLocale`). Left, with the reasons, in
   `docs/history.md`, "Word lists outside the chat 2026-12-23".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.

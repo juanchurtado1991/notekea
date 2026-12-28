@@ -576,6 +576,25 @@ and some words the Auto-Test looks for in the chat's replies (`HANDOFF.md`). On 
 On 2026-12-28 the branch was set on the chat's checks (#390). `MemoryLines` keeps no words since then: a turn is given
 the whole memory. `PluralForms` is left in the chat's search of the notes alone (`SearchTool`).
 
+The review of that branch found five things, mended the same day:
+
+- **A word of several terms:** Persian parts a word at the mark that joins its halves, and only the first was looked
+  for. The word is now looked for whole, its parts together and in order (`LuceneVectorIndex.wordQuery`).
+- **The computer's language** was read from the JVM's default locale, which the app replaces by its own language. It is
+  kept from the start in one place (`ComputerLocale`), which `AppLocale` reads before it replaces the other.
+- **Days named in words were slow to tell:** each name that only starts like a day was tried in every language of the
+  calendar, twice: 2,000 names such as "2026-12-23 Reunión con Ana" took 3.8 s in CI with `YYYY-MM-DD dddd`, and 9.5 s
+  with `ddd`. What names no day or month in any language is now told in one look (`MomentFormat.shapeOf`), in 0.08 and
+  0.05 s, and such a note no longer hides that the others are in the computer's language. Reading the names of all the
+  calendars takes about a second, once a run, and 2,000 days named in words half a second or more, so the sidebar opens
+  without waiting for them.
+- **Digits:** "٢٥ ديسمبر ٢٠٢٦" was read as no day, and today's note was made a second time. Digits of any script are read,
+  and a new note is written in those most used by the vault's days, in its template too. A format without names
+  (`YYYY-MM-DD`) has them as well, so making a note lists the vault whatever the format; opening the vault does not.
+- **English was told by 33 words,** Lucene's own list for it, against some 90 to 300 of its neighbours, so "I have her
+  recipes" was Danish. It is now told by the list of the same collection the others come from, and ties are the
+  vault's.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed
