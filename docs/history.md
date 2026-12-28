@@ -602,6 +602,8 @@ reads and that has the day's numbers in the format's places is asked about befor
 may be any. The chat's card asks it too when it writes in today's note (`ActionProblem.DayUnclear`): the person says
 which note is today's, or a new one, and the card's changes are made there once. Before, they were not made and the
 chat said there was no note called "". Pressing Today lists the vault once, where it did twice when days are named.
+A new note is wanted for the day the question was of, so one asked before midnight and answered after it is asked again
+where the new day is in doubt too; and the card asks nothing once its changes to today's note are left out of it.
 
 ### Third review of main 2026-12-22
 
