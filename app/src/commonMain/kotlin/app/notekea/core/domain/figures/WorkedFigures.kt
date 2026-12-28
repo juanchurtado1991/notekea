@@ -32,13 +32,14 @@ internal object WorkedFigures {
             .allIn(text = line)
             .filter { isAmong(it, held) }
 
-        val pairs = own.flatMapIndexed { at, one ->
-            own
-                .drop(n = at + 1)
-                .flatMap { other -> listOf(one + other, one - other, other - one) }
-        }
+        return isAmong(value, ofPairs(own) + sumsIn(text, held))
+    }
 
-        return isAmong(value, pairs + sumsIn(text, held))
+    /** The sum and the differences of every two of [figures]. */
+    fun ofPairs(figures: List<Double>): List<Double> = figures.flatMapIndexed { at, one ->
+        figures
+            .drop(n = at + 1)
+            .flatMap { other -> listOf(one + other, one - other, other - one) }
     }
 
     fun isAmong(value: Double, values: List<Double>): Boolean = values.any {

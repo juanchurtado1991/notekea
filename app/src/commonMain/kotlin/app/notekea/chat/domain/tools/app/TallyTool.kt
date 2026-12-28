@@ -186,10 +186,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         .map { (index, _) -> at to index }
 
     // Whether [one], as its note writes it, may be [other], as the model wrote it: "1250" is "1.250", "45" is "-45".
-    private fun isSame(one: Figure, other: Figure): Boolean {
-        val readings = FigureValues.readingsOf(other.written)
-        return FigureValues.readingsOf(one.written).any { said -> readings.any { FigureValues.isSame(it, said) } }
-    }
+    private fun isSame(one: Figure, other: Figure): Boolean =
+        FigureValues.isAmong(one.written, FigureValues.readingsOf(other.written))
 
     private fun sharedOf(words: Set<String>, line: String): Int {
         val lineWords = FrameWords.of(line)
