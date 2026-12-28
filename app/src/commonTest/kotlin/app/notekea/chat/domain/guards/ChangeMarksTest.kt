@@ -77,9 +77,11 @@ class ChangeMarksTest {
         isGuessed: Boolean = true,
         count: FrameCount = FrameCount.ONE,
         kind: ActionKind = ActionKind.ADD_TAG,
-        notes: List<NoteEntry> = clients
+        notes: List<NoteEntry> = clients,
+        isFramed: Boolean = true
     ): TurnState {
-        val frame = TaskFrame(listOf(FrameTarget(harbor, isGuessed = isGuessed)), count, listOf(harbor))
+        val target = FrameTarget(harbor, isGuessed = isGuessed)
+        val frame = if (isFramed) TaskFrame(listOf(target), count, listOf(harbor)) else null
         val state = RulesOfApp.stateOf(task.said, listOf(ProposeTool()), notes, frame, task = task)
         state.turn.work.change(PlannedStep(kind, mapOf(ActionField.TAG to "vip"), listOf("Clients/Harbor")))
         return state
@@ -113,6 +115,12 @@ class ChangeMarksTest {
                 asked + listOf(askedAt(tagged()))
             )
         }
+
+    @Test
+    fun `a note changed that no word of the request named is the model's pick as much as one it chose`() = runTest {
+        mark("Bergen")
+        assertEquals(listOf("Clients/Fjord", "Clients/Harbor"), askedAt(tagged(isFramed = false)))
+    }
 
     @Test
     fun `the notes are shown as they were measured, each with its properties and its first line`() = runTest {
@@ -258,8 +266,9 @@ class ChangeMarksTest {
         return entry(path, metadata = NoteMetadata.NONE.copy(tasks = known))
     }
 
-    // The end of a turn on [request] that marks the first task of [notes] done, its note picked by the model alone.
-    private fun ticked(request: String, thing: String, notes: List<NoteEntry>): TurnState {
+    // The end of a turn on [request] that marks the first [count] tasks of the first of [notes] done, a note picked by
+    // the model alone.
+    private fun ticked(request: String, thing: String, notes: List<NoteEntry>, count: Int = 1): TurnState {
         val path = notes.first().file.path
         val body = texts.getValue(path)
         val note = candidate(path.value).copy(entries = NoteEntries.of(body), body = body.lines())
@@ -267,14 +276,13 @@ class ChangeMarksTest {
         val target = FrameTarget(path, note.entries.take(1), isGuessed = true, lines = lines)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(path), thing, isOfLine = true)
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), notes, frame)
-        val task = notes
-            .first()
-            .metadata
-            .tasks
-            .first()
+        val tasks = notes.first().metadata.tasks
 
-        val fields = mapOf(ActionField.NOTE to path.bare(), ActionField.TEXT to task.text)
-        state.turn.work.change(PlannedStep(ActionKind.COMPLETE_TASK, fields))
+        tasks.take(count).forEach { task ->
+            val fields = mapOf(ActionField.NOTE to path.bare(), ActionField.TEXT to task.text)
+            state.turn.work.change(PlannedStep(ActionKind.COMPLETE_TASK, fields))
+        }
+
         return state
     }
 
@@ -303,5 +311,18 @@ class ChangeMarksTest {
         val weeks = listOf(listOfTasks("Week 41", "Return the drill"), listOfTasks("Week 40", "Water the plants"))
         val asked = askedAt(ticked("i returned the drill, tick it off", "the drill", weeks))
         assertEquals(emptyList<String>() to 0, asked to engine.generated.size)
+    }
+
+    // The measure of 2026-12-28: "the lisbon task is done" had both its tasks marked done, as the model marked one.
+    @Test
+    fun `of one task to mark done, two marked done are asked about, whichever the model marks`() = runTest {
+        val trip = listOf(listOfTasks("Lisbon", "Book the flights", "Find a flat"))
+
+        val asked = listOf("flights", "none of them").map { fits ->
+            mark(fits)
+            askedAt(ticked("la tarea de lisboa ya está, márcala", "la tarea de lisboa", trip, count = 2))
+        }
+
+        assertEquals(List(2) { listOf("- [ ] Book the flights", "- [ ] Find a flat") }, asked)
     }
 }

@@ -191,16 +191,17 @@ What a change touches is marked among its alikes, and the code counts (`ChangeMa
 one thing at the end of a turn, for a note as much as for a line, and it is only looked at when neither the request's
 words, a click, the memory nor the open note settled it, so an everyday change costs no call:
 
-- **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself: it is shown with
-  those the frame was shown and the rest of its folder, each by its path, its properties and its first line.
+- **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself, as it does when no name
+  fits and there is no frame: it is shown with those the frame was shown and the rest of its folder, each by its path, its properties and its first line.
 - **A line** the rule above tells from no other: it is shown with every line of its note that writes something,
   paragraphs too, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is shown
   with every task open in the vault, each with its note.
 
 The model marks each "yes" or "no", all in one call (`MarkQuestion`), in whatever language the request and the notes
 are. Two or more marked are the buttons of the question; one marked that is not the one changed is offered beside it; the
-one changed alone asks nothing. With no line marked, or a reply that cannot be read, the lines are asked about by their
-words alone, as listed above; with no note marked, the change goes to its card. A turn asks two of these at most, of the
+one changed alone asks nothing. When the request is of one task and the turn marked several done, each of them is
+offered, whichever the model marks. With no line marked, or a reply that cannot be read, the lines are asked about by
+their words alone, as listed above; with no note marked, the change goes to its card. A turn asks two of these at most, of the
 note and of the line, and never the same one twice. A plain addition is not looked at, nor several notes, which the card
 marks (`ProposalReview`) and `ConditionMembers` looks at.
 
@@ -210,8 +211,9 @@ rules before it had 13 and 0; of lines, 1 of 14 and 1 of 14, where they had 6 an
 
 Limits known: of more alikes than one question holds, the last are neither marked nor offered, and the question says
 there are more only when some marked were left out of the buttons. "Tag the note in the Corsi folder", which names a
-folder and nothing else, is marked in one note where several fit. A line changed in a note the model picked is not told
-from the like line of another note, unless it is a task marked done.
+folder and nothing else, is marked in one note where several fit, and the frame may read it as every note, which asks
+nothing. Text or a task added to a note the model picked is not looked at. A line changed in a note the model picked is
+not told from the like line of another note, unless it is a task marked done.
 
 When the request is read as a change of what is there, and as nothing to add (`Asked.isToAdd`), a task added whose very
 text the note has still to do is told to the model once, with its line, which it may change instead

@@ -43,10 +43,12 @@ internal class ChangeMarks(
         ?: ofLine(state, rewrites)
 
     private suspend fun ofNote(state: TurnState): WhichOpen? {
-        val frame = state.frame?.takeIf { it.count == FrameCount.ONE } ?: return null
+        // With no frame, no name of a note was in the request, and the one changed is the model's own pick.
+        val frame = state.frame
+        if (frame != null && frame.count != FrameCount.ONE) return null
 
         val note = state.turn.work.changes
-            .filter { it.kind.isOnNote || (!frame.isOfLine && ChangedLines.isOver(it)) }
+            .filter { it.kind.isOnNote || (frame?.isOfLine != true && ChangedLines.isOver(it)) }
             .flatMap { notesOf(it, state) }
             .distinct()
             .singleOrNull()
@@ -54,7 +56,7 @@ internal class ChangeMarks(
 
         // Another note than the one settled is held by `FrameChoice`.
         val isOther =
-            frame.meant != null && !frame.isGuessed && frame.meant != note
+            frame?.meant != null && !frame.isGuessed && frame.meant != note
 
         if (isOther || isSettled(note, frame, state)) return null
 
@@ -70,19 +72,19 @@ internal class ChangeMarks(
     private fun notesOf(step: PlannedStep, state: TurnState): List<RelativePath> =
         (step.notes + listOfNotNull(step[ActionField.NOTE])).mapNotNull { state.turn.noteNamed(it) }
 
-    private fun labelOf(note: RelativePath, frame: TaskFrame): String = frame.labels[note] ?: note.bare()
+    private fun labelOf(note: RelativePath, frame: TaskFrame?): String = frame?.labels?.get(note) ?: note.bare()
 
     // Whether the request's words, the person, the memory or the note open settled that [note] is meant.
-    private fun isSettled(note: RelativePath, frame: TaskFrame, state: TurnState): Boolean =
+    private fun isSettled(note: RelativePath, frame: TaskFrame?, state: TurnState): Boolean =
         note == state.turn.openNote ||
             note in state.turn.work.settled ||
             state.task.choices.any { it.chosen?.note == note } ||
             labelOf(note, frame) in state.task.newest.optionsAnswered ||
-            (frame.meant == note && !frame.isGuessed)
+            (frame?.meant == note && !frame.isGuessed)
 
     // The [note] first and then those shown to the frame, as its folder may hold thousands.
-    private fun alikeNotes(note: RelativePath, frame: TaskFrame, state: TurnState): List<NoteEntry> {
-        val near = frame.candidates.toSet()
+    private fun alikeNotes(note: RelativePath, frame: TaskFrame?, state: TurnState): List<NoteEntry> {
+        val near = frame?.candidates.orEmpty().toSet()
         val own = state.turn.notes.filter { it.file.path == note }
 
         val beside = state.turn.lookedNotes.filter {
@@ -124,6 +126,7 @@ internal class ChangeMarks(
 
         // The one looked at first, then the others the turn changes.
         val touched = (listOf(one) + (changed - one))
+            .filter { it.isTicked == one.isTicked }
             .mapNotNull { other -> other.on.meant?.let { Chosen(it, other.line) } }
 
         return when {
@@ -157,7 +160,9 @@ internal class ChangeMarks(
             told.mapNotNull { entries[it] }
         }
 
-        return if (byWords.isEmpty()) null else askedOf(alike, byWords, touched, state)
+        // Of a request of one task, each of several marked done is one it may mean, whichever the model marks.
+        val done = if (touched.size > 1) touched else emptyList()
+        return if (byWords.isEmpty()) null else askedOf(alike, byWords, touched, state, done)
     }
 
     // The open tasks of [note], its [lines]; then those of the notes shown to the frame, and of the rest, each note
@@ -194,12 +199,14 @@ internal class ChangeMarks(
     // The line of [chosen] told by its note, not by the headings it is under.
     private fun underNote(chosen: Chosen): FrameEntry = FrameEntry(chosen.entry?.line.orEmpty(), chosen.note.bare())
 
-    // Which of the lines [alike] is meant, with those [touched] changed, and the [rivals] of the first by its words.
+    // Which of the lines [alike] is meant, with those [touched] changed, the [rivals] of the first by its words, and
+    // those that are [always] offered.
     private suspend fun askedOf(
         alike: List<MarkQuestion.Alike>,
         rivals: List<Chosen>,
         touched: List<Chosen>,
-        state: TurnState
+        state: TurnState,
+        always: List<Chosen> = emptyList()
     ): WhichOpen? {
         // First those no word tells apart, so that no limit leaves them out.
         val first = rivals.toSet() + touched.first()
@@ -211,7 +218,8 @@ internal class ChangeMarks(
             .map { it.chosen }
             .ifEmpty { alike.map { it.chosen }.filter { it in first } }
 
-        return openOf(marked, touched, state) { labelOf(it, marked + touched.first()) }
+        val open = (marked + always).distinct()
+        return openOf(open, touched, state) { labelOf(it, open + touched.first()) }
     }
 
     // How [chosen] is offered among those [open]: as it is written, with its note or its headings when another is too.
