@@ -655,6 +655,19 @@ checked runs as 3.3-17 to 3.3-20 and 4.7-16; only 3.3-21, asked in digits, check
 two things with two sets and two names, both YAML's own words: `isBooleanOrMoment` reads only true and false, since what
 the model writes as another word is text, and `isYesOrNo`, for the cards, reads yes, no, on and off as well.
 
+A second independent review (2026-12-28) found five more, mended the same day; what each was is in `docs/history.md`.
+The index changes with two of them, so the figures above are of before. For a vault in English and Spanish, a short
+English note once read as Danish is now read as English, and a note that has as many common words of both may change
+its side; no question is cut otherwise, and only Persian parts a word. Limits that stay:
+
+- A note's language is still a count of common words. A short one with more of another language's is read in that one,
+  as "me he comido a once" is in English. The vault only settles a tie: to let it settle more would take saying how
+  many words apart is little, a figure by eye.
+- Lucene's lists are not of one size: of Armenian or Czech it has fewer words than of its neighbours.
+- A comma of the date's format is looked for as it is, and Obsidian in Arabic, Persian or Kurdish writes "،": a day named
+  so is not read, and Today makes its own in English. So are the months of a country that names them otherwise than its
+  language (Arabic in Syria or Algeria), unless it is the computer's.
+
 What the Auto-Test proves of the chat's own words since 2026-12-26, not run with a model yet: 3.3-10, 3.3-11 and the
 greeting and the opinion of 3.3-20, that the reply itself is in Spanish (`WrittenLanguage`). Before, the words looked
 for in 3.3-10 and in the greeting were in the question, copied above the reply, so they always passed. 3.3-19: that the
