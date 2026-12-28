@@ -214,8 +214,7 @@ class WhichOneTest {
     // The lines asked about at the end of a turn that changes [line].
     private fun askedOf(line: String, frame: TaskFrame?): List<String> {
         val lines = frame?.targets?.single()?.lines ?: return emptyList()
-        val open = frame.doubting(lines.entries.single { it.line == line }, emptyList(), TODAY)?.openEntries
-        return open.orEmpty().map { it.line }
+        return frame.doubting(lines.entries.single { it.line == line }, emptyList()).map { it.line }
     }
 
     @Test
@@ -370,11 +369,11 @@ class WhichOneTest {
         val task = TurnTask("sposta il corso alle 16:00")
 
         val frame = frameOf(task, notes, "il corso", note = "Corsi")
-        val asked = frame?.doubting(FrameEntry("La prova inizia alle 15:00.", "Prove"), emptyList(), TODAY)
-        val options = asked?.options.orEmpty()
+        val asked = frame?.doubting(FrameEntry("La prova inizia alle 15:00.", "Prove"), emptyList()).orEmpty()
+        val options = asked.map { it.line }
 
         val answered = listOf(
-            task.answered("Which one?", options.last(), chosen = asked?.choices?.values?.last()),
+            task.answered("Which one?", options.last(), chosen = Chosen(path, asked.last())),
             task.answered("Which one?", options.last(), options)
         )
 

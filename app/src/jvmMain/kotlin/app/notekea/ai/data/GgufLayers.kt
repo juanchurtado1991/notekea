@@ -14,8 +14,7 @@ internal object GgufLayers {
     private const val MAGIC = 0x46554747 // "GGUF", little endian.
     private const val BLOCK_COUNT = ".block_count"
     private const val MOST_KEYS = 4_096
-    private const val MOST_TEXT_BYTES = 1 shl 20
-    private const val MOST_ITEMS = 1L shl 24
+    private const val MOST_TEXT_BYTES = 1L shl 20
 
     fun of(path: String): Int? = try {
         DataInputStream(File(path).inputStream().buffered()).use { reader ->
@@ -67,13 +66,10 @@ internal object GgufLayers {
             .long
 
         fun text(): String {
-            val length = lengthOf(MOST_TEXT_BYTES.toLong())
+            // Refused when a broken file makes it negative or too large to read.
+            val length = long()
+            require(length in 0..MOST_TEXT_BYTES) { "length $length" }
             return bytes(length.toInt()).decodeToString()
-        }
-
-        // A length the header writes, refused when a broken file makes it negative or too large to read.
-        private fun lengthOf(most: Long): Long = long().also {
-            require(it in 0..most) { "length $it" }
         }
 
         fun skip(type: Int) {

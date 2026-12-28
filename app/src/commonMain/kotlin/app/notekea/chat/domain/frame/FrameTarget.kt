@@ -16,16 +16,14 @@ data class FrameTarget(
     val lines: CandidateLines = CandidateLines(entries)
 ) {
     internal companion object {
-        /** [note] open on its entries [open], as many offered as can be, [one] always among them. */
+        /** [note] open on its entries [open], as many offered as can be. */
         fun openOn(
             note: RelativePath,
             open: List<FrameEntry>,
             lines: CandidateLines,
-            today: String?,
-            one: FrameEntry? = null
+            today: String?
         ): FrameTarget {
-            val nearest = FrameOffer.of(open, today) { it.line }
-            val offered = if (one == null || one in nearest) nearest else nearest.dropLast(1) + one
+            val offered = FrameOffer.of(open, today) { it.line }
             return FrameTarget(note, open, offered, isCut = offered.size < open.size, lines = lines)
         }
     }
