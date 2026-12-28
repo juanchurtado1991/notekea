@@ -71,7 +71,7 @@ class DaysTool : ChatTool {
     private fun otherOf(day: CalendarDate, phrase: String, today: CalendarDate): String {
         val isYearless = YearlessDay.isYearless(day, phrase)
         val isRound = day.year < today.year || (isYearless && day < today)
-        val isLast = isYearless && (day.year > today.year || YearlessDay.closerOf(day, phrase, today) != null)
+        val isLast = isYearless && (day.year > today.year || YearlessDay.otherOf(day, phrase, today) != null)
 
         return when {
             isRound -> roundOf(day, today)
