@@ -21,7 +21,8 @@ import kotlin.time.Clock
  * the folder and with the name of the vault's Daily notes settings, in the language and the digits its daily notes are
  * named in, its missing folders created too, starting from the settings' template filled in ([TemplateFiller]), or
  * empty when there is none or it cannot be read. A day that has its note, in whatever language it is named, gets no
- * second one.
+ * second one; while a note may be the day's and its name cannot be read for certain, none is made
+ * ([NotesError.DayUnclear]) unless a new one is wanted all the same.
  */
 class OpenDailyNoteUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
@@ -35,7 +36,8 @@ class OpenDailyNoteUseCase(
 
     suspend operator fun invoke(
         vaultPath: String,
-        date: CalendarDate? = null
+        date: CalendarDate? = null,
+        isNewWanted: Boolean = false
     ): Outcome<FollowedLink, NotesError> {
         val settings = vaultSettingsReader.dailyNotesForNew(vaultPath)
 
@@ -49,6 +51,9 @@ class OpenDailyNoteUseCase(
                 FollowedLink(it, false)
             )
         }
+
+        val unclear = settings.unclear[day].orEmpty()
+        if (unclear.isNotEmpty() && !isNewWanted) return Outcome.Failure(NotesError.DayUnclear(unclear))
 
         val path = noteFileOperations.placeOf(vaultPath, dailyNotes.pathOf(day, settings))
 
