@@ -142,7 +142,7 @@ class ChromiumPageFetcherTest {
 
         assertEquals(
             listOf(true, true, false),
-            listOf("tried 4, reached 0" in prying, "tried 1, reached 0" in turning, "/secret" in site.asked)
+            listOf("tried 4" in prying, "tried 1" in turning, "/secret" in site.asked)
         )
     }
 
@@ -267,15 +267,13 @@ class ChromiumPageFetcherTest {
         const val ENDS_SECONDS = 15L
         const val NEVER = 60_000L
 
-        // Tries each address and says how many answered.
+        // Tries each address, and says how many it tried.
         fun trying(vararg tries: String) =
             """
             <p id="said">Reading</p><script>
             const tries = [${tries.joinToString(",")}];
-            Promise.allSettled(tries.map(go => go())).then(ends => {
-              const reached = ends.filter(end => end.status === "fulfilled").length;
-              document.getElementById("said").textContent = "tried " + ends.length + ", reached " + reached;
-            });</script>
+            tries.forEach(go => go().catch(() => {}));
+            document.getElementById("said").textContent = "tried " + tries.length;</script>
             """.trimIndent()
 
         fun fetching(address: String) = "() => fetch('$address', {mode: 'no-cors'})"

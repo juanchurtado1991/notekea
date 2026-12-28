@@ -131,7 +131,14 @@ internal class PageLoad(
         val bytes = if (body.isTrue("base64Encoded")) Base64.getDecoder().decode(content) else content.toByteArray()
         val text = PageBody.textOf(bytes, type?.charset())
 
+        // A browser may give what came of an answer cut short as if it were whole.
+        val isCut = header(answer, HttpHeaders.ContentEncoding) == null && bytes.size < length
+
         return when {
+            isCut -> {
+                Outcome.Failure(PageProblem.OFFLINE)
+            }
+
             bytes.size > MAX_BYTES -> {
                 Outcome.Failure(PageProblem.TOO_LARGE)
             }
@@ -201,7 +208,7 @@ internal class PageLoad(
         // A news page weighs 4 MB with its scripts (CNN's).
         private const val MAX_BYTES = 10 * 1024 * 1024
         private const val READ_PAGE =
-            "(page => page.length > $MAX_BYTES ? null : page)(document.documentElement.outerHTML)"
+            "(page => page.length > $MAX_BYTES ? null : page)(document.documentElement?.outerHTML ?? '')"
 
         private const val NUL = '\u0000'
 
