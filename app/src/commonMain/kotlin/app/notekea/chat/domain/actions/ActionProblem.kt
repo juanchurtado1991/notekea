@@ -2,6 +2,7 @@ package app.notekea.chat.domain.actions
 
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.writing.SectionAsked
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.PageProblem
 
@@ -30,8 +31,14 @@ sealed interface ActionProblem {
         val most: Int = CheckPlanUseCase.MAX_NOTES
     ) : ActionProblem
 
-    /** One of [notes] may be today's, its date not read for certain: which one takes the change is asked first. */
-    data class DayUnclear(val notes: List<RelativePath>) : ActionProblem
+    /**
+     * One of [notes] may be that of [day], today when it was asked, its date not read for certain: which one takes the
+     * change is asked first.
+     */
+    data class DayUnclear(
+        val day: CalendarDate,
+        val notes: List<RelativePath>
+    ) : ActionProblem
 
     /** A note the plan would create is already there. */
     data class Exists(val path: RelativePath) : ActionProblem

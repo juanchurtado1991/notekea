@@ -27,8 +27,9 @@ internal class ChatActions(
 
     /** Do it once the person says which note is today's: [note], or a new one when null. */
     suspend fun confirmOnDay(entry: ChatEntry, note: RelativePath?) {
-        val asking = entry.proposed?.takeIf { it.possibleDays.isNotEmpty() } ?: return
-        carryOut(entry, asking.copy(steps = asking.steps.map { it.onDay(note) }))
+        val asking = entry.proposed ?: return
+        val day = asking.unclearDay?.day ?: return
+        carryOut(entry, asking.copy(steps = asking.steps.map { it.onDay(day, note) }))
     }
 
     private suspend fun carryOut(entry: ChatEntry, proposed: ChatAction) {

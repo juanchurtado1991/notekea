@@ -130,7 +130,7 @@ internal fun ChatActionCard(
             CardFooter(
                 status,
                 action.chosen.size to action.steps.size,
-                action.possibleDays.isEmpty(),
+                action.unclearDay == null,
                 action.done?.canUndo == true,
                 { onIntent(ChatIntent.OnActionConfirm(entryId)) },
                 { onIntent(ChatIntent.OnActionCancel(entryId)) },

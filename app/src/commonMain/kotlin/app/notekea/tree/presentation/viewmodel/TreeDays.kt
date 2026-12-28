@@ -1,6 +1,7 @@
 package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.tree.presentation.model.VaultTreeIntent
@@ -34,7 +35,7 @@ internal class TreeDays(
             is VaultTreeIntent.OnDayStep -> step(intent.step)
             VaultTreeIntent.OnTodayCancel -> closeQuestion()
             VaultTreeIntent.OnTodayClick -> openToday()
-            VaultTreeIntent.OnTodayCreate -> openToday(true)
+            VaultTreeIntent.OnTodayCreate -> openToday(host.state.value.unclearToday?.day)
         }
     }
 
@@ -61,15 +62,18 @@ internal class TreeDays(
         }
     }
 
-    /** Today's daily note, with the settings read again: Obsidian may have changed them since the vault opened. */
-    private fun openToday(isNewWanted: Boolean = false) {
+    /**
+     * Today's daily note, with the settings read again: Obsidian may have changed them since the vault opened. While
+     * today is [newDay], a new one is made though another may be it.
+     */
+    private fun openToday(newDay: CalendarDate? = null) {
         closeQuestion()
 
         host.launch {
             // Read once for both: where days are named it lists the vault and tries the calendars' names.
             val read = days.vaultSettings.dailyNotesForNew(vaultPath)
             use(read)
-            val outcome = days.openDailyNote(vaultPath, read = read, isNewWanted = isNewWanted)
+            val outcome = days.openDailyNote(vaultPath, read = read, newDay = newDay)
             host.updateTree { reduceFollowedLink(it, outcome) }
             host.open(outcome.valueOrNull()?.path)
         }

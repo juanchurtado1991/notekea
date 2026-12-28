@@ -2,6 +2,7 @@ package app.notekea.tree.presentation.view
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.presentation.notesErrorMessage
@@ -39,7 +40,7 @@ internal fun UnclearTodayDialog(
 private fun UnclearTodayDialogPreview() {
     NotekeaPreviewThemes {
         UnclearTodayDialog(
-            NotesError.DayUnclear(listOf(RelativePath("Diary/28 كانون الأول 2026.md"))),
+            NotesError.DayUnclear(CalendarDate(2026, 12, 28), listOf(RelativePath("Diary/28 كانون الأول 2026.md"))),
             PreviewPlatformConventions.linux,
             {},
             {}
