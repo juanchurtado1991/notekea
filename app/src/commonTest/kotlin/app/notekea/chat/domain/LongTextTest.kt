@@ -21,7 +21,7 @@ class LongTextTest {
             listOf(
                 SumsChecked.corrected("$figures = 3"),
                 SumsChecked.corrected("3 ($figures)"),
-                AnswerFacts.lost("450", emptyList(), "1" + ",5".repeat(LONG))
+                AnswerFacts.lost("450", emptyList(), "1" + ",5".repeat(LONG), "")
             )
         )
     }
