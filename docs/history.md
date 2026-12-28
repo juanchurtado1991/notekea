@@ -599,7 +599,9 @@ Two ways to a second note for a day were left, and closed the same day by one ru
 A mark of punctuation in the format is read as any mark, so a day with "،" for "," is opened. A note that no language
 reads and that has the day's numbers in the format's places is asked about before another is made (`PossibleDays`,
 `NotesError.DayUnclear`): the months and weekdays that are known still tell it is another day's, and one nobody knows
-may be any.
+may be any. The chat's card asks it too when it writes in today's note (`ActionProblem.DayUnclear`): the person says
+which note is today's, or a new one, and the card's changes are made there once. Before, they were not made and the
+chat said there was no note called "". Pressing Today lists the vault once, where it did twice when days are named.
 
 ### Third review of main 2026-12-22
 

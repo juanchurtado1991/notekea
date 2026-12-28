@@ -282,7 +282,8 @@ Built in #142:
   Auto-Test tells a Spanish reply by its language (`WrittenLanguage`), not by three words. Since 2026-12-28 a day is
   read and written in the digits of any script (`ScriptDigits`), and the computer's language is the one it started in,
   not the app's (`ComputerLocale`); Today asks before it makes a note beside one that may be today's and cannot be read
-  for certain (`PossibleDays`), as with a month named as only a country does. Left, with the reasons, in
+  for certain (`PossibleDays`), as with a month named as only a country does, and so does the chat's card that writes in
+  today's note. Left, with the reasons, in
   `docs/history.md`, "Word lists outside the chat 2026-12-23".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
