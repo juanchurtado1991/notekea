@@ -23,7 +23,6 @@ import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheck
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.web.domain.WebSearchProblem
-import app.notekea.core.web.presentation.BrowserOffer
 import app.notekea.core.web.presentation.LocalWebBrowser
 import app.notekea.resources.Res
 import app.notekea.resources.chat_not_found
@@ -59,7 +58,7 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
             // The sites are read page by page.
             pages == null && entry.sites.isNotEmpty() && !LocalWebBrowser.current.state.isReady -> {
                 NotekeaMutedText(replyString(Res.string.chat_page_no_browser))
-                BrowserOffer({ onIntent(ChatIntent.OnSiteSearch(entry.id)) })
+                ChatBrowserOffer({ onIntent(ChatIntent.OnSiteSearch(entry.id)) })
             }
 
             pages == null && entry.sites.isNotEmpty() -> {

@@ -1,6 +1,9 @@
 package app.notekea.chat.presentation.view
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithText
@@ -9,9 +12,13 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatIntent
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.web.domain.BrowserState
@@ -67,6 +74,32 @@ class ChatActionProblemTest {
 
             assertEquals(listOf<ChatIntent>(ChatIntent.OnRetry(7)), asked)
         }
+
+    // The app is in English here: the reason came in the question's language and the offer under it in the app's.
+    @Test
+    fun `a browser is offered in the language of the question, its download too`() = runComposeUiTest {
+        val action = ChatAction(ActionStatus.FAILED, problem = ActionProblem.PageFailed(PageProblem.NO_BROWSER))
+        val downloading = InstallSession(Unit, InstallProgress.Downloading(33_000_000, 132_000_000))
+        var state by mutableStateOf(BrowserState(downloadBytes = 132_000_000))
+
+        setContent {
+            NotekeaTheme(false) {
+                CompositionLocalProvider(
+                    LocalReplyLanguage provides ReplyLanguage.SPANISH,
+                    LocalWebBrowser provides WebBrowserControls(state)
+                ) { ChatActionView(7, action, {}) }
+            }
+        }
+
+        listOf("Para leer páginas web necesito", "Notekea puede descargar", "Descargar el navegador · 132 MB")
+            .forEach { onNodeWithText(it, substring = true).assertExists() }
+
+        state = state.copy(installation = downloading)
+        listOf("33 MB de 132 MB", "Pausar", "Cancelar").forEach { onNodeWithText(it, substring = true).assertExists() }
+
+        state = state.copy(installation = downloading.copy(progress = InstallProgress.Failed(DownloadError.Network)))
+        onNodeWithText("La descarga se detuvo", substring = true).assertExists()
+    }
 
     @Test
     fun `each thing left out of the card is said, a due day no line gives too`() = runComposeUiTest {
