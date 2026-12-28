@@ -221,9 +221,9 @@ class AnswerFactsTest {
                 emptyList()
             ),
             listOf(
-                AnswerFacts.lost(drafted, call, "Kickoff: the launch is planned for mid-November with Marta."),
-                AnswerFacts.lost(drafted, call, "Kickoff: Ana drafts the announcement, planned with Marta."),
-                AnswerFacts.lost(drafted, call, spanish)
+                AnswerFacts.lost(drafted, call, "Kickoff: the launch is planned for mid-November with Marta.", ""),
+                AnswerFacts.lost(drafted, call, "Kickoff: Ana drafts the announcement, planned with Marta.", ""),
+                AnswerFacts.lost(drafted, call, spanish, "")
             )
         )
     }
@@ -242,7 +242,7 @@ class AnswerFactsTest {
             listOf(
                 "Kickoff: the launch is planned for mid-November; [[Notekea launch]] tracks it.",
                 "Kickoff: Notekea launch is planned for mid-November."
-            ).map { AnswerFacts.lost(drafted, call, it) }
+            ).map { AnswerFacts.lost(drafted, call, it, "") }
         )
     }
 
@@ -255,10 +255,61 @@ class AnswerFactsTest {
                 emptyList()
             ),
             listOf(
-                AnswerFacts.lost(conclusion, found, "Write the announcement 2026-10-30 is overdue."),
-                AnswerFacts.lost(conclusion, found, SPANISH),
-                AnswerFacts.lost(ZEROS, foundOf("09:30; 0.75"), "At 09:30, for 0.75.")
+                AnswerFacts.lost(conclusion, found, "Write the announcement 2026-10-30 is overdue.", ""),
+                AnswerFacts.lost(conclusion, found, SPANISH, ""),
+                AnswerFacts.lost(ZEROS, foundOf("09:30; 0.75"), "At 09:30, for 0.75.", "")
             )
+        )
+    }
+
+    // The conversations of 2026-12-27: "2026", asked and in every date given, was asked back, and a false item with it.
+    @Test
+    fun `a figure the request writes is not lost, one it does not write is`() {
+        val drafted = "Os itens de março de 2031 são: Aluguel 2031-03-09, 1450 em 12 parcelas."
+        val call = foundOf("Contas 2031: Aluguel 2031-03-09, 1450, 12 parcelas")
+
+        assertEquals(
+            listOf(listOf("1450"), listOf("2031", "1450"), listOf("2031", "12")),
+            listOf(
+                "o que vence em 2031, em 12 parcelas?",
+                "o que vence em 12 parcelas?",
+                "o que custa 1.450?"
+            ).map { AnswerFacts.lost(drafted, call, "Aluguel, no dia 9.", it) }
+        )
+    }
+
+    @Test
+    fun `the year, month and day of a whole date the answer or the request writes are said, no other's are`() {
+        val drafted = "Im Jahr 2031 am 24. November fällig: die Miete."
+        val call = foundOf("Mieten 2031: die Miete, Tag 24")
+
+        assertEquals(
+            listOf(emptyList(), listOf("2031", "24"), emptyList()),
+            listOf(
+                AnswerFacts.lost(drafted, call, "Die Miete, 2031-11-24.", ""),
+                AnswerFacts.lost(drafted, call, "Die Miete, 2032-10-23.", ""),
+                AnswerFacts.lost(drafted, call, "Die Miete.", "was ist am 2031-11-24 fällig?")
+            )
+        )
+    }
+
+    // The month of one date is not the day of another.
+    @Test
+    fun `a whole date is not said by the month of another`() {
+        val lost = AnswerFacts.lost("Rent on 2031-03-09.", foundOf("Rent 2031-03-09"), "Rent, since 2030-09-01.", "")
+        assertEquals(listOf("2031-03-09"), lost)
+    }
+
+    @Test
+    fun `a task the request says every word of is not lost, one it says in part is`() {
+        val call = listOf(foundRead("Balcony", "- [ ] Paint the wooden fence"))
+        val drafted = "Balcony: paint the wooden fence is still open, with no date."
+
+        assertEquals(
+            listOf(emptyList(), listOf("Paint the wooden fence (a task of Balcony)")),
+            listOf("did I paint the wooden fence?", "did I paint the fence?").map {
+                AnswerFacts.lost(drafted, call, "Balcony: still open, with no date.", it)
+            }
         )
     }
 
@@ -292,6 +343,25 @@ class AnswerFactsTest {
                 answerOf(BETTER, "No task is dated.")
             )
         )
+    }
+
+    @Test
+    fun `an answer that leaves out the year asked about is not written again`() = runTest {
+        val engine = FakeLlmEngine()
+
+        engine.reply = { messages ->
+            if (messages.first().text.startsWith("Say how much")) """{"holds":"all"}""" else "Rent, on the 9th."
+        }
+
+        AgentFinalAnswer(engine).written(
+            TurnTask("what is due in March of 2031?"),
+            foundOf("Bills 2031: Rent 2031-03-09"),
+            "Due in March of 2031: Rent 2031-03-09.",
+            emptyList(),
+            {}
+        )
+
+        assertEquals(0, engine.generated.count { it.last().text.startsWith(AGAIN) })
     }
 
     // The answer written when the model answers [first], then [second] when told what it lost; and how often told.
