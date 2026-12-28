@@ -74,7 +74,9 @@ internal object NoteEntries {
             line.all { it in RULE } &&
             DASH in line
 
+    /** Between a heading and one under it, as a section is written. */
+    const val UNDER = " › "
+
     private const val RULE = "|-: "
     private const val DASH = '-'
-    private const val UNDER = " › "
 }
