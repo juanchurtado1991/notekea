@@ -128,6 +128,12 @@ sealed interface ChatIntent {
         val step: Int
     ) : CardIntent
 
+    /** The card's changes to today's note are to go to [note], or to a new one when null. */
+    data class OnActionDayChoose(
+        val id: Long,
+        val note: RelativePath?
+    ) : CardIntent
+
     data class OnActionCancel(val id: Long) : CardIntent
 
     data class OnActionUndo(val id: Long) : CardIntent

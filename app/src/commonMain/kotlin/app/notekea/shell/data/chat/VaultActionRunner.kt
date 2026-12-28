@@ -20,6 +20,7 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
@@ -238,19 +239,12 @@ class VaultActionRunner(
         }
 
         ActionKind.APPEND_TEXT -> {
-            writer.append(
-                notesOrToday(vaultPath, step, writer),
-                step.text.orEmpty()
-            )
+            appended(vaultPath, step, writer, step.text.orEmpty())
         }
 
         ActionKind.ADD_TASK -> {
             // After the note's last task, where its list is: at the end, it would go under the last section.
-            writer.append(
-                notesOrToday(vaultPath, step, writer),
-                taskLine(step),
-                TaskInserted::of
-            )
+            appended(vaultPath, step, writer, taskLine(step), TaskInserted::of)
         }
 
         ActionKind.COMPLETE_TASK -> {
@@ -311,15 +305,29 @@ class VaultActionRunner(
         }
     }
 
+    private suspend fun appended(
+        vaultPath: String,
+        step: ActionStep,
+        writer: NoteWriter,
+        text: String,
+        placed: (before: String, added: String) -> String = AppendedText::of
+    ): Outcome<Unit, ActionProblem> = when (val notes = notesOrToday(vaultPath, step, writer)) {
+        is Outcome.Success -> writer.append(notes.value, text, placed)
+        is Outcome.Failure -> notes
+    }
+
     /** The step's notes, or today's daily note (made if missing) when it names none. */
     private suspend fun notesOrToday(
         vaultPath: String,
         step: ActionStep,
         writer: NoteWriter
-    ): List<RelativePath> {
-        if (step.notes.isNotEmpty()) return step.notes
+    ): Outcome<List<RelativePath>, ActionProblem> {
+        if (step.notes.isNotEmpty()) return Outcome.Success(step.notes)
 
-        val today = openDailyNote(vaultPath).valueOrNull() ?: return emptyList()
+        val today = when (val opened = openDailyNote(vaultPath, isNewWanted = step.isNewDayWanted)) {
+            is Outcome.Success -> opened.value
+            is Outcome.Failure -> return Outcome.Failure(problemOf(opened.error))
+        }
 
         // A daily note the step had to make goes with Undo too, only while it holds what it was made with: the
         // person may have written in it since (A3).
@@ -330,7 +338,15 @@ class VaultActionRunner(
             )
         }
 
-        return listOf(today.path)
+        return Outcome.Success(listOf(today.path))
+    }
+
+    // Why today's note could not be had.
+    private fun problemOf(error: NotesError): ActionProblem = when (error) {
+        is NotesError.DayUnclear -> ActionProblem.DayUnclear(error.notes)
+        is NotesError.OperationFailed -> ActionProblem.NotWritten(error.path)
+        is NotesError.PermissionDenied -> ActionProblem.NotWritten(error.path)
+        else -> ActionProblem.UnknownNote("")
     }
 
     // One task line whatever the model wrote: its own marker ("[ ] x", "- [x] x") left out, its lines joined, and

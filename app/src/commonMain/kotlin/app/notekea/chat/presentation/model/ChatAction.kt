@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.DonePlan
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.PlanPaths
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What the chat did or proposes for a request that is not a question: the tables it [found], the steps [shown] at once,
@@ -26,6 +27,10 @@ data class ChatAction(
      * may be continued.
      */
     val isOver: Boolean get() = shown.isNotEmpty()
+
+    /** The notes that may be today's, while the card waits to be told which one takes its change; empty otherwise. */
+    val possibleDays: List<RelativePath>
+        get() = (problem as? ActionProblem.DayUnclear)?.notes.takeIf { status == ActionStatus.PROPOSED }.orEmpty()
 
     /** [steps] as they are with those [left] out: a change of a note no longer moved finds it where it is. */
     val current: List<ActionStep> get() = if (left.isEmpty()) steps else PlanPaths.of(steps, left)

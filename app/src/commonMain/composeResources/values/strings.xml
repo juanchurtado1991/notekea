@@ -967,6 +967,8 @@
     <string name="chat_found_none">No notes match.</string>
     <string name="chat_found_count">%1$d notes</string>
     <string name="chat_found_tasks">%1$d tasks</string>
+    <string name="chat_day_new">A new note for today</string>
+    <string name="chat_problem_day_unclear">Today may already have its note: %1$s. I can’t read that date for certain, so I changed nothing yet. Which note is today’s?</string>
     <string name="chat_problem_note">There is no note called “%1$s” in this vault.</string>
     <string name="chat_problem_folder">There is no folder called “%1$s” in this vault.</string>
     <string name="chat_problem_page">The page %1$s was not read in this turn, so nothing is written from it.</string>

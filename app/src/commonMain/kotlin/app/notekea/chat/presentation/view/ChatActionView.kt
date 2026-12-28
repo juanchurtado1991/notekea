@@ -43,6 +43,7 @@ import app.notekea.resources.chat_page_slow
 import app.notekea.resources.chat_problem_agent_stopped
 import app.notekea.resources.chat_problem_cannot_undo
 import app.notekea.resources.chat_problem_day_unasked
+import app.notekea.resources.chat_problem_day_unclear
 import app.notekea.resources.chat_problem_exists
 import app.notekea.resources.chat_problem_failed
 import app.notekea.resources.chat_problem_folder
@@ -98,16 +99,27 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
             ChatActionCard(entryId, action, onIntent)
         }
 
-        (action.leftOut + listOfNotNull(action.problem)).forEach { problem ->
+        // The question of a card no longer waiting is over: another message took its place, or it was cancelled.
+        val said = action.problem.takeUnless { it is ActionProblem.DayUnclear && action.possibleDays.isEmpty() }
+
+        (action.leftOut + listOfNotNull(said)).forEach { problem ->
             // Under changes still proposed or done, it says what was left out of them.
-            val said = problemText(problem)
-            val isLeftOut = action.steps.isNotEmpty() && problem != ActionProblem.Unrelated
-            val text = if (isLeftOut) replyString(Res.string.chat_left_out, said) else said
+            val reason = problemText(problem)
+            val isApart = problem == ActionProblem.Unrelated || problem is ActionProblem.DayUnclear
+            val isLeftOut = action.steps.isNotEmpty() && !isApart
+            val text = if (isLeftOut) replyString(Res.string.chat_left_out, reason) else reason
 
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
+        if (action.possibleDays.isNotEmpty()) {
+            ChatDayChoice(
+                action.possibleDays,
+                { onIntent(ChatIntent.OnActionDayChoose(entryId, it)) }
             )
         }
     }
@@ -251,6 +263,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.TooManyNotes -> {
         replyString(Res.string.chat_problem_many, problem.count, problem.most)
+    }
+
+    is ActionProblem.DayUnclear -> {
+        replyString(Res.string.chat_problem_day_unclear, problem.notes.joinToString { it.bare() })
     }
 
     is ActionProblem.Exists -> {
