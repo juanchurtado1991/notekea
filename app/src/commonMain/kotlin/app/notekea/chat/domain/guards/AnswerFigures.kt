@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.answer.SumsChecked
 import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
@@ -86,7 +87,7 @@ internal object AnswerFigures {
     fun workedFor(conclusion: String, state: TurnState): String? {
         val worked = workedOutOf(state)
 
-        val isMadeUp = worked.isNotEmpty() && isMadeUp(conclusion, state)
+        val isMadeUp = worked.isNotEmpty() && unbackedOf(conclusion, state).isNotEmpty()
 
         if (!isMadeUp) return null
 
@@ -98,8 +99,20 @@ internal object AnswerFigures {
             .joinToString("; ")
     }
 
-    /** Whether [answer] gives a figure nothing backs. */
-    fun isMadeUp(answer: String, state: TurnState): Boolean = unbackedOf(answer, state).isNotEmpty()
+    /**
+     * The figures the final [answer] gives that nothing backs. It is written from all that was found, the lines given
+     * of notes not read too: one it copies from them is not made up, though none may be concluded from them before.
+     * Nor is the result of a sum it writes out right.
+     */
+    fun madeUpIn(answer: String, state: TurnState): List<String> {
+        val beside = state.found.filter { it.isResult }.map { it.result.beside }
+        val written = (beside + SumsChecked.totalsIn(answer)).flatMap { FigureValues.allIn(it) }
+
+        return unbackedOf(answer, state).filter { figure ->
+            val value = FigureValues.valueOf(figure)
+            value != null && written.none { FigureValues.isSame(it, value) }
+        }
+    }
 
     /** Whether a tool worked a figure out this turn. */
     fun isWorked(state: TurnState): Boolean = workedOutOf(state).isNotEmpty()
@@ -114,7 +127,8 @@ internal object AnswerFigures {
 
         val backed = (results.map { it.own } + state.task.text + said).flatMap { FigureValues.allIn(it) } +
             results.flatMap { LineFigures.workedOut(it) } +
-            state.turn.tables.map { it.rows.size.toDouble() }
+            state.turn.tables.map { it.rows.size.toDouble() } +
+            itemsOf(text)
 
         // What was worked out may be said rounded, and a share as a percentage: 0.6667 as "67 %".
         val worked = workedOutOf(state = state)
@@ -124,7 +138,7 @@ internal object AnswerFigures {
             }
 
         return FigureValues
-            .writtenIn(text = unnumbered(text))
+            .writtenIn(text = unnumbered(text).replace(ON_THE_HOUR, ""))
             .filter { written ->
                 written.count { it.isDigit() } >= MIN_DIGITS
             }.filter { written ->
@@ -132,6 +146,23 @@ internal object AnswerFigures {
                 val isBacked = backed.any { FigureValues.isSame(it, value) }
                 !isBacked && worked.none { FigureValues.isRounded(it, written) }
             }.distinct()
+    }
+
+    // How many items [text] lists, in all and in each list, at each depth: "12 books:" over twelve lines counts what it
+    // shows.
+    private fun itemsOf(text: String): List<Double> {
+        val marks = text
+            .lines()
+            .filter { it.isNotBlank() }
+            .map(LineMarks::of)
+
+        val lists = marks.fold(listOf(emptyList<LineMarks>())) { read, line ->
+            if (line.isListItem) read.dropLast(1) + listOf(read.last() + line) else read + listOf(emptyList())
+        }
+
+        return (lists + listOf(lists.flatten()))
+            .flatMap { list -> list.groupBy { it.indent }.values }
+            .map { it.size.toDouble() }
     }
 
     // What a change replied holds what the model wrote in it, which proves nothing.
@@ -157,6 +188,9 @@ internal object AnswerFigures {
         .mapNotNull { it.result.worked }
         .distinct()
         .takeLast(MOST_WORKED)
+
+    // The minutes of "10:00", said "10 am" in a note: they are no figure of their own.
+    private val ON_THE_HOUR = Regex("(?<=\\d):00(?!\\d)")
 
     private const val MOST_WORKED = 4
     private const val MIN_DIGITS = 2

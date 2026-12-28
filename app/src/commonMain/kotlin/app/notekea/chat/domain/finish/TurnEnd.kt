@@ -273,7 +273,7 @@ internal class TurnEnd(
             isOfNoNote(state),
             state.frame?.count == FrameCount.EVERY,
             state.short,
-            { AnswerFigures.isMadeUp(it, state) }
+            { AnswerFigures.madeUpIn(it, state) }
         )
     }
 

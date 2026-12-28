@@ -129,4 +129,14 @@ object FoundAnswerPrompt {
                 "backs. Write the whole answer again, with them where they belong."
         )
     )
+
+    /** Said after an [answer] that gave [figures] nothing found writes. */
+    fun without(answer: String, figures: List<String>): List<ChatMessage> = listOf(
+        ChatMessage(ChatRole.ASSISTANT, answer),
+        ChatMessage(
+            ChatRole.USER,
+            "Your answer says ${figures.joinToString()}, which nothing found writes. Write the whole answer again " +
+                "without it, and keep the rest as it is."
+        )
+    )
 }
