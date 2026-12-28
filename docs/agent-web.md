@@ -91,8 +91,8 @@ Half of this is in the app already, and is extended, not duplicated:
     apart, with no aggressive retries.
   - **Brave Search** works with a free key pasted in Settings, kept in the OS keychain. It is the stable option, and
     the chat suggests it, with how to get a key, when DuckDuckGo blocks or fails.
-  - Built on what is already approved (`LIBRARIES.md`): Ktor's client and jsoup, which the web clips read pages
-    with, both on the desktop side behind the port. The decision of 2026-11-14 named Ksoup, which is not approved;
+  - Built on what is already approved (`LIBRARIES.md`): Ktor's client, which asks for the list of results alone
+    (`KtorResultsPage`), and jsoup, both on the desktop side behind the port. The pages are read by a browser. The decision of 2026-11-14 named Ksoup, which is not approved;
     jsoup is, so no library is added.
 - **`web_search(query)`**, a tool of the *web* toolset:
   - the query is shown before it is sent and never carries the notes' text;

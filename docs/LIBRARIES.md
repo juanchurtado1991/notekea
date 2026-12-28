@@ -114,13 +114,12 @@ In the build since 4.5 and 4.4 (2026-11-11). Documents add about 38 MB of jars o
 installer compresses them): the largest are BouncyCastle 7.2 MB (PDFBox opens encrypted PDFs with it), POI 7 MB in
 three jars (Word, Excel, PowerPoint), Commons Math 2.2 MB, XMLBeans 2.2 MB and PDFBox 2.1 MB. Only the parser modules
 of the formats Notekea reads are added, not Tika's standard package (OCR, audio, images, mail, archives). Web clips
-add 2.5 MB (Readability4J and jsoup).
+read a page with jsoup, which Tika brings.
 
 | Library | Coordinates | Version | Purpose |
 |---|---|---|---|
 | Apache Tika | `org.apache.tika:tika-core` and the `tika-parser-{pdf,microsoft,miscoffice,html}-module`s | 4.1.0 | A document's text as XHTML, turned into Markdown with a heading per page, slide or sheet (`TikaDocumentReader`): PDF, Word, OpenDocument, EPUB, PowerPoint, Excel, HTML |
 | PDFBox | `org.apache.pdfbox:pdfbox` | 3.0.8 | A PDF's real pages drawn in the document's tab, and the cited passage found on its page by its letters' positions (`PdfBoxPages`) |
-| Readability4J | `net.dankito.readability4j:readability4j` | 1.0.8 | Mozilla's Readability in Kotlin: the article of a web page without its menus, ads and comments (`ReadabilityArticleExtractor`) |
 | POI OOXML full | `org.apache.poi:poi-ooxml-full` (tests only) | 5.5.1 | Writes the Word, Excel and PowerPoint files the tests read; Tika reads them without it |
 
 The roadmap asked to weigh Tika against one small library per format: the developer chose Tika for every format on
@@ -141,7 +140,8 @@ Videos in notes (the developer's request of 2026-11-11). Decided after a spike:
 |---|---|---|---|
 | ComposeMediaPlayer | `io.github.kdroidfilter:composemediaplayer` (MIT) | 0.11.4 | Plays a video file in its tab with the system's player (`DesktopVideoPlayer`), with its volume and its full screen window; a format the system cannot play opens with its app |
 | FFmpeg (downloaded, not built in) | `org.bytedeco:ffmpeg` (LGPL v3: `--enable-version3`, no `--enable-gpl`) | 8.1.2-1.5.14 | Makes a video over GitHub's 100 MB smaller before it is attached: H.264 with OpenH264 and AAC (`FfmpegVideoCompressor`). Its jar for the system (20–30 MB) is downloaded from Maven Central the first time and checked against the SHA-256 pinned in `FfmpegTool` (#141). A 2-minute 1080p video, 153 MB to 93.6 MB, took 47 s with the download, 4 threads and 0.12 GB of memory. Since 2026-11-13 it also reads the frame a video's card shows (`FfmpegVideoFrames`, `VideoPoster`: the first frame that is not black), so it is downloaded the first time a note with a video is shown |
-| JNA | `net.java.dev.jna:jna` (Apache 2.0) | 5.19.1 | Already in the build through Java Keyring; used directly for GStreamer's signals on Linux (`GStreamerSignals`) and the dark title bar on Windows (`WindowsTitleBar`) |
+| JNA | `net.java.dev.jna:jna` (Apache 2.0) | 5.19.1 | Already in the build through Java Keyring; used directly for GStreamer's signals on Linux (`GStreamerSignals`), the dark title bar on Windows (`WindowsTitleBar`) and the job that ends the browser of web pages with Notekea on Windows (`WindowsJob`) |
+| Chrome Headless Shell (downloaded, not built in) | Chrome for Testing, `storage.googleapis.com/chrome-for-testing-public` (BSD, with Chromium's notices in its zip) | 159.0.8154.112 | Reads web pages where the computer has no Chrome, Edge or Chromium (`ChromiumPageFetcher`), spoken to with Ktor's WebSocket and Ghost. 106 to 132 MB by system, downloaded once the person says so and checked against the SHA-256 pinned in `ChromiumBuild`. The version is raised by hand: download each zip, compare its MD5 with the one Google's server gives, and write its size and SHA-256 |
 
 ## 6. Infrastructure
 

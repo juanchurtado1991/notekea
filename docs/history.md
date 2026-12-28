@@ -766,3 +766,17 @@ out on 2026-11-26, never better than one draft on Gemma; the plans of actions (3
 and the chat probe, which talks to the chat as a person does, were measured the same way. The chat's replies are
 evaluated in English and Spanish.
 
+### Web pages read by a browser 2026-12-28
+
+Three ways were tried on 45 pages: the plain download, Lightpanda and Chromium. The developer chose Chromium alone, for
+the chat and the clips, with no second way to fall back on. Finished means `load` and `networkAlmostIdle`, 20 seconds
+at most. A page took 4.1 s in the middle and 11.8 s at the ninth of ten; the browser holds 172 MB at rest, 444 MB in the
+middle and 1.5 GB at most. Seven of the 45 pages refused it.
+
+In 8 of 11 pages with a fact missing, the fact was in the page and Readability had dropped it: it scores blocks by
+their prose, and a list, a table or a price has none. `HtmlArticleExtractor` takes the page's `main` when it holds the
+title, else the whole body without what the page marks as around it. On the 45 pages, 34 read whole instead of 27 and
+104 facts of 122 instead of 85; on 20 pages chosen before the change, 15 of the 16 that could be read instead of 9, and
+49 facts of 53 instead of 34. With the browser the parts React streams are put in place by the page's own script, so the
+code that did it (`StreamedParts`) is gone.
+

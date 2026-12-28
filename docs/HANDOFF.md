@@ -128,6 +128,23 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-28, `feature/web-browser` (one draft pull request into `fix/chat-final`, #424; #425 is the same against
+`main` only for CI's three systems, never to be merged):** pages are read by a Chromium browser alone
+(`ChromiumPageFetcher`). Why, and what was measured: `docs/history.md`, "Web pages read by a browser 2026-12-28". To
+know to go on:
+
+- **The guard is what keeps the local network out** (`PageGuard`): a proxy on 127.0.0.1, with a password for each
+  browser, that looks up every name itself and connects to the address it judged, so a name cannot change under it.
+  Chromium is told to look up nothing. Never give the browser a way round it (a bypass list, QUIC, WebRTC).
+- **One browser is kept** for all read inside `PageBrowser.kept`: a turn, a clip, a search in a site. It ends with it,
+  on cancel and on quitting; if Notekea dies, by a shell that watches it on Linux and macOS and by a job on Windows.
+- **`ArticleMark.EXTRACTION` is 3**: raise it whenever the extractor gives other text of the same page.
+- **Recorded pages** replay as before; from the extractor's commit on the same page gives other text, so a comparison
+  with the same pages is made at the commit before it.
+- **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
+  asks for the download again and leaves the older on the disk until Delete; some sites refuse the browser; pages take
+  longer than a plain download; a redirect is followed up to Chromium's 20, not 5. The smoke test by hand is not run,
+  and the chat has not been measured with it.
 **2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what
 is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the final review of the
 whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not
