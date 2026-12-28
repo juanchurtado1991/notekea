@@ -1,43 +1,17 @@
 package app.notekea.clips.data
 
 import app.notekea.clips.domain.FetchedPage
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.web.domain.PageProblem
-import kotlinx.coroutines.runBlocking
 import java.net.InetAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What a clip may download and what it keeps of a page, with no network: addresses on this computer or its network,
- * and other schemes, are refused before any request; an article is taken out of its page, a home page is not one.
+ * What a clip keeps of a page, with no network: an article is taken out of its page, a home page is not one.
  */
 class ClipAdaptersTest {
-    private val fetcher = KtorPageFetcher(
-        KtorPageFetcher.client(),
-        JvmAppDispatchers()
-    )
     private val extractor = ReadabilityArticleExtractor()
-
-    @Test
-    fun `local addresses and other schemes are never fetched`() = runBlocking {
-        val refused = listOf(
-            "http://localhost:8080/admin",
-            "http://127.0.0.1/",
-            "http://192.168.1.1/router",
-            "http://10.0.0.5/",
-            "http://[::1]/",
-            "file:///etc/passwd",
-            "ftp://example.com/file"
-        ).map { (fetcher.fetch(url = it) as Outcome.Failure).error }
-
-        assertEquals(
-            List(size = 5) { PageProblem.LOCAL_ADDRESS } +
-                List(2) { PageProblem.BAD_ADDRESS },
-            refused
-        )
-    }
 
     @Test
     fun `an article keeps its title and paragraphs, without the menu, and a page with no article is told`() {

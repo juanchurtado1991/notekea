@@ -1,0 +1,329 @@
+package app.notekea.clips.data.browser
+
+import app.notekea.clips.data.ChromiumPageFetcher
+import app.notekea.clips.data.LocalRefusingDns
+import app.notekea.clips.domain.FetchedPage
+import app.notekea.core.data.JvmAppDispatchers
+import app.notekea.core.domain.Outcome
+import app.notekea.core.platform.domain.OperatingSystem
+import app.notekea.core.web.domain.PageProblem
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import okhttp3.Dns
+import java.net.InetAddress
+import java.net.Socket
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.TimeUnit
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
+import kotlin.io.path.listDirectoryEntries
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * Pages read with the browser installed here from a real site, whose names lead to this computer by the guard alone:
+ * what a page gives, what is refused, and that no browser outlives what it was started for.
+ */
+@OptIn(ExperimentalPathApi::class)
+class ChromiumPageFetcherTest {
+    private val site = StandInSite(PAGES)
+    private val profiles = Files.createTempDirectory("notekea-browsers")
+    private val client = DevTools.client()
+    private var launches = 0
+
+    // `turns.test` is public the first time it is looked up, and local from then on.
+    private val names = object : Dns {
+        private var turns = 0
+
+        override fun lookup(hostname: String): List<InetAddress> {
+            val address = when (hostname) {
+                "internal.test" -> LOCAL
+                "turns.test" -> if (turns++ == 0) PUBLIC else LOCAL
+                else -> PUBLIC.takeIf { hostname.endsWith(".test") } ?: return Dns.SYSTEM.lookup(hostname)
+            }
+
+            return listOf(InetAddress.getByName(address))
+        }
+    }
+
+    private val fetcher = fetcherOf {
+        launches += 1
+        RealBrowser.orSkip()
+    }
+
+    private fun fetcherOf(browserOf: () -> BrowserProgram?): ChromiumPageFetcher = ChromiumPageFetcher(
+        BrowserLauncher(browserOf, RealBrowser.system, profiles, client) {
+            PageGuard(LocalRefusingDns(names)) { Socket(InetAddress.getLoopbackAddress(), site.port) }
+        },
+        JvmAppDispatchers()
+    )
+
+    @AfterTest
+    fun tearDown() {
+        fetcher.close()
+        client.close()
+        site.close()
+        profiles.deleteRecursively()
+    }
+
+    @Test
+    fun `what a page's scripts write is read, and what it only shows is never asked for`() {
+        val page = read("/scripted")
+
+        assertEquals(
+            listOf(true, true, emptyList<String>()),
+            listOf(
+                "written by a script: ñandú" in page,
+                "/frame" in site.asked,
+                site.asked.filter { it in listOf("/picture", "/font", "/sound") }
+            )
+        )
+    }
+
+    @Test
+    fun `a file's text is given as it came, in its own letters, and a file that is no text is no article`() {
+        val read = listOf("/notes.md", "/map.xml", "/latin", "/untyped").map { read(it) }
+        val refused = listOf("/file.pdf", "/picture", "/binary", "/binary-as-page").map { read(it) }
+
+        assertEquals(
+            listOf("# Guía\n\n<b>raw</b>", "<urlset><loc>á</loc></urlset>", "<p>Señal</p>", "<p>No type</p>"),
+            read
+        )
+
+        assertEquals(List(refused.size) { "${PageProblem.NOT_ARTICLE}" }, refused)
+    }
+
+    @Test
+    fun `a redirect is followed, and the page says where it ended`() {
+        val moved = runBlocking { fetcher.fetch("http://site.test/moved") }.valueOrNull()
+        val same = runBlocking { fetcher.fetch("http://site.test/a page#part") }.valueOrNull()
+
+        assertEquals<Any?>(
+            listOf("http://site.test/notes.md", "http://site.test/a page#part"),
+            listOf(moved?.url, same?.url)
+        )
+    }
+
+    @Test
+    fun `an address of this computer or its network is refused, asked for or redirected to`() {
+        val asked = listOf(
+            "http://localhost:${site.port}/secret",
+            "http://127.0.0.1:${site.port}/secret",
+            "http://[::1]/",
+            "http://192.168.1.1/",
+            "https://internal.test/secret",
+            "http://site.test/to-local",
+            "http://site.test/to-local-name",
+            "file:///etc/passwd",
+            "ftp://site.test/file",
+            "http://site.test/to-file"
+        ).map { address -> outcomeOf(address) }
+
+        assertEquals(
+            List(7) { "${PageProblem.LOCAL_ADDRESS}" } + List(2) { "${PageProblem.BAD_ADDRESS}" } + "REFUSED",
+            asked
+        )
+
+        assertEquals(false, "/secret" in site.asked)
+    }
+
+    @Test
+    fun `nothing a page asks for reaches this computer, nor a name that turns local once the page is read`() {
+        val prying = read("/prying")
+        val turning = outcomeOf("http://turns.test/turning")
+
+        assertEquals(
+            listOf(true, true, false),
+            listOf("tried 4, reached 0" in prying, "tried 1, reached 0" in turning, "/secret" in site.asked)
+        )
+    }
+
+    @Test
+    fun `a refusal, a page cut short and a site that does not answer are told apart`() {
+        assertEquals(
+            listOf("REFUSED", "REFUSED", "OFFLINE"),
+            listOf("/missing", "/forbidden", "/cut").map { read(it) }
+        )
+    }
+
+    @Test
+    fun `a page that never answers is too slow, and one that never stops loading gives what it shows by then`() {
+        val (silent, endless) = runBlocking {
+            fetcher.kept {
+                coroutineScope {
+                    listOf("/silent", "/endless").map { path -> async { outcomeOfSuspending(path) } }.awaitAll()
+                }
+            }
+        }
+
+        assertEquals(listOf<Any>("TOO_SLOW", true), listOf(silent, "shown while it loads" in endless))
+    }
+
+    @Test
+    fun `pages read together share one browser, which is gone with its profile once they are read`() {
+        val during = runBlocking {
+            fetcher.kept {
+                fetcher.fetch("http://site.test/notes.md")
+                fetcher.fetch("http://site.test/scripted")
+                profiles.listDirectoryEntries().size
+            }
+        }
+
+        assertEquals(listOf(1, 1, 0, 0), listOf(launches, during, profiles.listDirectoryEntries().size, running()))
+    }
+
+    @Test
+    fun `what was reading is cancelled, and its browser goes`() = runBlocking {
+        val isReading = CompletableDeferred<Unit>()
+
+        val turn = launch {
+            fetcher.kept {
+                fetcher.fetch("http://site.test/notes.md")
+                isReading.complete(Unit)
+                awaitCancellation()
+            }
+        }
+
+        isReading.await()
+        turn.cancelAndJoin()
+
+        assertEquals(listOf(0, 0), listOf(profiles.listDirectoryEntries().size, running()))
+    }
+
+    @Test
+    fun `a Notekea that is killed leaves no browser running, and the next one deletes its profile`() {
+        RealBrowser.orSkip()
+        val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
+        val builder = ProcessBuilder(java, BrowserHolder::class.java.name, profiles.toString())
+        builder.environment()["CLASSPATH"] = System.getProperty("java.class.path")
+        val killed = builder.redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val said = killed.inputReader().readLine()
+        val browsers = killed.toHandle().descendants().toList()
+
+        killed.destroyForcibly().waitFor()
+
+        val ended = browsers.map { runCatching { it.onExit().get(ENDS_SECONDS, TimeUnit.SECONDS) }.isSuccess }
+        val left = profiles.listDirectoryEntries().size
+        read("/notes.md")
+
+        assertEquals<Any>(
+            listOf(BrowserHolder.READY, true, true, 1, 0),
+            listOf(said, browsers.isNotEmpty(), ended.all { it }, left, profiles.listDirectoryEntries().size)
+        )
+    }
+
+    @Test
+    fun `no browser, one the system does not let close pages in, and one that ends are each told`() {
+        val none = fetcherOf { null }
+        val outcomes = mutableListOf(runBlocking { none.fetch("http://site.test/notes.md") })
+
+        if (RealBrowser.system != OperatingSystem.WINDOWS) {
+            listOf("echo 'FATAL: No usable sandbox! Update your kernel'; exit 1", "exit 1").forEach { script ->
+                val program = Files.writeString(Files.createTempFile("browser", ".sh"), "#!/bin/sh\n$script\n")
+                program.toFile().setExecutable(true)
+                val broken = fetcherOf { BrowserProgram("Stand-in", program) }
+                outcomes += runBlocking { broken.fetch("http://site.test/notes.md") }
+                Files.delete(program)
+            }
+        }
+
+        assertEquals(
+            listOf(PageProblem.NO_BROWSER, PageProblem.NO_SANDBOX, PageProblem.BROWSER_FAILED).take(outcomes.size),
+            outcomes.map { it.errorOrNull() }
+        )
+    }
+
+    private fun read(path: String): String = outcomeOf("http://site.test$path")
+
+    private fun outcomeOf(address: String): String = runBlocking { textOf(fetcher.fetch(address)) }
+
+    private suspend fun outcomeOfSuspending(path: String): String = textOf(fetcher.fetch("http://site.test$path"))
+
+    // The page's text, or the name of why there is none.
+    private fun textOf(fetched: Outcome<FetchedPage, PageProblem>): String = when (fetched) {
+        is Outcome.Success -> fetched.value.html
+        is Outcome.Failure -> fetched.error.name
+    }
+
+    // How many processes of this test's browsers there are.
+    private fun running(): Int = ProcessHandle
+        .current()
+        .descendants()
+        .filter { handle -> handle.isAlive }
+        .count()
+        .toInt()
+
+    private companion object {
+        const val PUBLIC = "93.184.216.34"
+        const val LOCAL = "127.0.0.1"
+        const val ENDS_SECONDS = 15L
+        const val NEVER = 60_000L
+
+        // Tries each address and says how many answered.
+        fun trying(vararg tries: String) =
+            """
+            <p id="said">Reading</p><script>
+            const tries = [${tries.joinToString(",")}];
+            Promise.allSettled(tries.map(go => go())).then(ends => {
+              const reached = ends.filter(end => end.status === "fulfilled").length;
+              document.getElementById("said").textContent = "tried " + ends.length + ", reached " + reached;
+            });</script>
+            """.trimIndent()
+
+        fun fetching(address: String) = "() => fetch('$address', {mode: 'no-cors'})"
+
+        val SCRIPTED =
+            """
+            <html><head><style>@font-face{font-family:x;src:url(/font)} body{font-family:x}</style></head>
+            <body><img src="/picture"><audio src="/sound" preload="auto"></audio>
+            <iframe src="http://other.test/frame"></iframe><p id="late"></p>
+            <script>setTimeout(() => {
+              document.getElementById("late").textContent = "written by a " + "script: ñandú"
+            }, 50)</script></body></html>
+            """.trimIndent()
+
+        val PAGES = mapOf(
+            "/scripted" to StandInSite.Page(SCRIPTED),
+            "/frame" to StandInSite.Page("<img src='/picture'>"),
+            "/picture" to StandInSite.Page("x", "image/png"),
+            "/font" to StandInSite.Page("x", "font/woff2"),
+            "/sound" to StandInSite.Page("x", "audio/mpeg"),
+            "/notes.md" to StandInSite.Page("# Guía\r\n\r\n<b>raw</b>", "text/markdown; charset=utf-8"),
+            "/map.xml" to StandInSite.Page("<urlset><loc>á</loc></urlset>", "application/xml"),
+            "/latin" to
+                StandInSite.Page("<p>Señal</p>", "text/plain; charset=iso-8859-1", charset = Charsets.ISO_8859_1),
+            "/untyped" to StandInSite.Page("<p>No type</p>", null),
+            "/file.pdf" to StandInSite.Page("%PDF-1.7", "application/pdf"),
+            "/binary" to StandInSite.Page("PK\u0000\u0001", "application/octet-stream"),
+            "/binary-as-page" to StandInSite.Page("PK\u0000\u0001"),
+            "/a page" to StandInSite.Page("<p>A page</p>"),
+            "/moved" to StandInSite.Page("", status = 302, location = "notes.md"),
+            "/to-local" to StandInSite.Page("", status = 302, location = "http://127.0.0.1/secret"),
+            "/to-local-name" to StandInSite.Page("", status = 302, location = "//internal.test/secret"),
+            "/to-file" to StandInSite.Page("", status = 302, location = "file:///etc/passwd"),
+            "/secret" to StandInSite.Page("secret"),
+            "/forbidden" to StandInSite.Page("no", status = 403),
+            "/cut" to StandInSite.Page("<p>Half a page</p>", missingBytes = 500),
+            "/silent" to StandInSite.Page("late", waitMillis = NEVER),
+            "/endless" to StandInSite.Page("<p>shown while it loads</p><script src='/silent'></script>"),
+            "/prying" to StandInSite.Page(
+                trying(
+                    fetching("http://127.0.0.1/secret"),
+                    fetching("http://internal.test/secret"),
+                    fetching("https://internal.test/secret"),
+                    "() => new Promise((yes, no) => {" +
+                        " const s = new WebSocket('ws://internal.test/secret'); s.onopen = yes; s.onerror = no; })"
+                )
+            ),
+            "/turning" to StandInSite.Page(trying(fetching("/secret")))
+        )
+    }
+}
