@@ -155,8 +155,8 @@ internal object SumsChecked {
     private fun isUnit(size: Double): Boolean = size >= FEWEST_IN_UNIT && isSame(size, round(x = size))
 
     // The result as it was written when it is right, or when a number cannot be read; else the sum done again.
-    // Review 2026-12-11: "1.250 + 0.750 = 2" was read in thousands and became 2000. A mark a number of the sum can
-    // only use as a decimal ("0.750") is one in the whole sum, and a sum right with its marks as decimals is right.
+    // A mark a number of the sum can only use as a decimal ("0.750") is one in the whole sum, and a sum right with its
+    // marks as decimals is right.
     private fun rightResult(terms: String, written: String): String {
         val decimal = FigureValues.decimalMarkOf(numbersOf(terms) + written)
         val total = totalOf(terms, decimal) ?: return written

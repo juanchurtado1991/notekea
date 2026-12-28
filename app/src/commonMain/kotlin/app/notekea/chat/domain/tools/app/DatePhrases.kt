@@ -228,8 +228,7 @@ internal object DatePhrases {
         ).takeIf { it.isValid }
     }
 
-    // A day and a month's name, in this year when none is written: the date tool could not say "el 15 de noviembre"
-    // (the loop's fifth run, both models).
+    // A day and a month's name ("el 15 de noviembre"), in this year when none is written.
     private fun named(said: String, today: CalendarDate): CalendarDate? {
         val dayFirst = DAY_MONTH
             .findAll(input = said)
@@ -321,8 +320,7 @@ internal object DatePhrases {
         }
     }
 
-    // A weekday of next week, or the last one gone: "friday next week" was the day a week on, and "last friday"
-    // the coming one (T11). [weekday] is 1 for Monday, 0 for none.
+    // A weekday of next week, or the last one gone. [weekday] is 1 for Monday, 0 for none.
     private fun inWeek(said: String, weekday: Int, today: CalendarDate): CalendarDate? {
         if (weekday < 1) return null
 
@@ -349,7 +347,7 @@ internal object DatePhrases {
         }
     }
 
-    // "end of next month" is the last day of next month, not this day of it (T11).
+    // "end of next month" is the last day of next month, not this day of it.
     private fun ended(said: String, today: CalendarDate): CalendarDate? {
         val isYear = "year" in said || " ano" in said
         val isMonth = "month" in said || "mes" in said

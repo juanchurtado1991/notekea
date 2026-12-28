@@ -42,8 +42,7 @@ internal class ChatKeeping(
     // newest, however long an earlier one takes.
     private val writing = Mutex()
 
-    // Review 2026-12-11: a turn asked before the history was read took the first id, before the turns read, and its
-    // write could replace the history. The turns read take the ids below [FIRST_NEW_ID]; writes wait for the read.
+    // The turns read take the ids below [FIRST_NEW_ID]; writes wait for the read, or they could replace the history.
     private val loaded = CompletableDeferred<Unit>()
 
     /** The chat of an earlier session as entries, numbered from 0; its next question compacts it first. */
