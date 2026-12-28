@@ -1122,8 +1122,11 @@
     <string name="chat_page_offline">No se pudo llegar a la página. Revisa la conexión y la dirección.</string>
     <string name="chat_page_slow">La página tardó demasiado en responder. Inténtalo de nuevo en un momento.</string>
     <string name="chat_page_large">La página es demasiado grande para ser un artículo.</string>
-    <string name="chat_page_refused">El sitio rechazó la página: puede pedir iniciar sesión, una suscripción, o no existir.</string>
-    <string name="chat_page_not_article">No encontré un artículo en esa página: puede necesitar JavaScript, o ser una portada o un archivo.</string>
+    <string name="chat_page_refused">El sitio rechazó la página: puede pedir iniciar sesión o una suscripción, no existir, o no dejar que programas como Notekea la lean.</string>
+    <string name="chat_page_not_article">No encontré un artículo en esa página: puede ser una portada, un inicio de sesión o un archivo.</string>
+    <string name="chat_page_no_browser">Para leer páginas web necesito Chrome, Edge o Chromium, y este computador no tiene ninguno.</string>
+    <string name="chat_page_no_sandbox">Este sistema no deja que el navegador que descargué mantenga las páginas aisladas de tu computador, así que no lo uso. Instala Google Chrome y pídemelo de nuevo.</string>
+    <string name="chat_page_browser_failed">El navegador con el que leo páginas no arrancó. Inténtalo de nuevo o instala Google Chrome.</string>
     <string name="chat_section_levels">%1$d niveles</string>
     <string name="chat_step_finding">Siguiendo los enlaces: %1$d páginas hasta ahora…</string>
     <string name="chat_step_clipping">Recortando la página %1$d de %2$d: %3$s</string>
@@ -1155,7 +1158,7 @@
     <string name="clip_error_offline">No se pudo llegar a la página. Revisa la conexión y la dirección.</string>
     <string name="clip_error_slow">La página tardó demasiado en responder. Inténtalo de nuevo en un momento.</string>
     <string name="clip_error_large">La página es demasiado grande para ser un artículo.</string>
-    <string name="clip_error_refused">El sitio rechazó la página: puede pedir iniciar sesión o una suscripción, o no existir.</string>
+    <string name="clip_error_refused">El sitio rechazó la página: puede pedir iniciar sesión o una suscripción, no existir, o no dejar que programas como Notekea la lean.</string>
     <string name="clip_error_write">La página se leyó, pero su nota no se pudo escribir en la bóveda. Revisa el disco e inténtalo de nuevo.</string>
     <string name="clip_section_question">Esta página enlaza %1$d páginas más bajo %2$s. ¿Recortar solo esta página o también esas? Cada una será una nota en una carpeta, con esta página como índice.</string>
     <string name="clip_section_more">Estas son las 30 más cercanas a esta página; otras %1$d se recortan con Todas, que tarda más.</string>
@@ -1163,7 +1166,10 @@
     <string name="clip_only_page">Solo esta página</string>
     <string name="clip_with_section">Esta página y %1$d más</string>
     <string name="clip_section_progress">Recortando la página %1$d de %2$d…</string>
-    <string name="clip_error_not_article">No se encontró un artículo en esta página: puede necesitar JavaScript o ser una portada o un archivo.</string>
+    <string name="clip_error_not_article">No se encontró un artículo en esta página: puede ser una portada, un inicio de sesión o un archivo.</string>
+    <string name="clip_error_no_browser">Para leer páginas web Notekea necesita Chrome, Edge o Chromium, y esta computadora no tiene ninguno.</string>
+    <string name="clip_error_no_sandbox">Este sistema no deja que el navegador que Notekea descargó mantenga las páginas aisladas de tu computadora, así que no se usa. Instala Google Chrome e inténtalo de nuevo.</string>
+    <string name="clip_error_browser_failed">El navegador con el que Notekea lee páginas no arrancó. Inténtalo de nuevo o instala Google Chrome.</string>
     <string name="close_unsaved_cancel">Dejar abierto</string>
     <string name="close_unsaved_confirm">Cerrar y perderlo</string>
     <string name="close_unsaved_message">Parte de tu texto no se pudo escribir en su nota ni en otro lugar de esta computadora. Cópialo en un lugar seguro, o libera espacio e inténtalo de nuevo.</string>

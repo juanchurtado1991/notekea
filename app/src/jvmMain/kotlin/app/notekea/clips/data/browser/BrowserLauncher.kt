@@ -1,0 +1,88 @@
+package app.notekea.clips.data.browser
+
+import app.notekea.core.domain.Outcome
+import app.notekea.core.platform.domain.OperatingSystem
+import app.notekea.core.web.domain.PageProblem
+import co.touchlab.kermit.Logger
+import io.ktor.client.HttpClient
+import java.io.IOException
+import java.nio.file.Path
+
+/** Starts the browser [browserOf] gives with nothing of the person's in it: a new profile, no extension, no account. */
+internal class BrowserLauncher(
+    private val browserOf: () -> BrowserProgram?,
+    private val system: OperatingSystem,
+    private val profiles: Path,
+    private val client: HttpClient,
+    private val guardOf: () -> PageGuard = ::PageGuard
+) {
+    private val logger = Logger.withTag(LOG_TAG)
+
+    // Swept once, of the profiles a Notekea that crashed left.
+    private val sweptProfiles by lazy { profiles.also(BrowserProcess::sweep) }
+
+    suspend fun launch(): Outcome<RunningBrowser, PageProblem> {
+        val browser = browserOf() ?: return Outcome.Failure(PageProblem.NO_BROWSER)
+        val guard = guardOf()
+        var process: BrowserProcess? = null
+        var isStarted = false
+
+        try {
+            process = BrowserProcess.start(browser, argumentsOf(browser, guard), system, sweptProfiles)
+            val address = process.address()
+
+            if (address != null) {
+                val running = RunningBrowser.open(process, address, guard, client)
+                isStarted = true
+                return Outcome.Success(running)
+            }
+        } catch (exception: IOException) {
+            logger.w(exception) { "${browser.name} could not be started" }
+        } finally {
+            if (!isStarted) {
+                process?.close()
+                guard.close()
+            }
+        }
+
+        val isSandboxRefused = process?.isSandboxRefused == true
+        logger.w { "${browser.name} did not start; its sandbox was refused: $isSandboxRefused" }
+        return Outcome.Failure(if (isSandboxRefused) PageProblem.NO_SANDBOX else PageProblem.BROWSER_FAILED)
+    }
+
+    private fun argumentsOf(browser: BrowserProgram, guard: PageGuard): List<String> =
+        ARGUMENTS + listOfNotNull("--headless=new".takeUnless { browser.isShell }, "--proxy-server=${guard.address}") +
+            "about:blank"
+
+    private companion object {
+        const val LOG_TAG = "BrowserLauncher"
+
+        // What a whole browser asks its maker for on its own, which would leave by the guard as a page's request does.
+        val OWN_REQUESTS = listOf(
+            "AimEnabled",
+            "AimServerEligibilityEnabled",
+            "OptimizationHints",
+            "PreconnectToSearch"
+        )
+
+        val ARGUMENTS = listOf(
+            "--remote-debugging-port=0",
+            // Everything goes by the guard, this computer's own addresses too, and it alone looks names up.
+            "--proxy-bypass-list=<-loopback>",
+            "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--deny-permission-prompts",
+            "--disable-features=${OWN_REQUESTS.joinToString(",")}",
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-sync",
+            "--disable-extensions",
+            "--disable-gpu",
+            "--mute-audio",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--password-store=basic",
+            "--use-mock-keychain"
+        )
+    }
+}

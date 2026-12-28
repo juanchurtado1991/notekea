@@ -34,9 +34,12 @@ import app.notekea.resources.chat_found_tasks
 import app.notekea.resources.chat_left_out
 import app.notekea.resources.chat_memory_full
 import app.notekea.resources.chat_page_address
+import app.notekea.resources.chat_page_browser_failed
 import app.notekea.resources.chat_page_failed_at
 import app.notekea.resources.chat_page_large
 import app.notekea.resources.chat_page_local
+import app.notekea.resources.chat_page_no_browser
+import app.notekea.resources.chat_page_no_sandbox
 import app.notekea.resources.chat_page_not_article
 import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_page_refused
@@ -402,7 +405,10 @@ private val PAGE_PROBLEMS = mapOf(
     PageProblem.TOO_SLOW to Res.string.chat_page_slow,
     PageProblem.TOO_LARGE to Res.string.chat_page_large,
     PageProblem.REFUSED to Res.string.chat_page_refused,
-    PageProblem.NOT_ARTICLE to Res.string.chat_page_not_article
+    PageProblem.NOT_ARTICLE to Res.string.chat_page_not_article,
+    PageProblem.NO_BROWSER to Res.string.chat_page_no_browser,
+    PageProblem.NO_SANDBOX to Res.string.chat_page_no_sandbox,
+    PageProblem.BROWSER_FAILED to Res.string.chat_page_browser_failed
 )
 
 @Preview
