@@ -74,6 +74,9 @@ class ObsidianVaultSettingsReader(
     override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
         dailyNotes(vaultPath) ?: DailyNoteSettings.DEFAULT
 
+    // Obsidian keeps no more for it than for reading them.
+    override suspend fun dailyNotesForNew(vaultPath: String): DailyNoteSettings = dailyNotesOrDefault(vaultPath)
+
     override suspend fun templatesOrDefault(vaultPath: String): TemplateSettings =
         templates(vaultPath) ?: TemplateSettings.DEFAULT
 

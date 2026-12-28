@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.presentation.effectsOf
 import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeRow
@@ -44,6 +45,24 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         )
 
         assertEquals(emptyList(), preferences.saved)
+    }
+
+    // The review of the word lists: with days named in words, the calendars of every language took a second to be read.
+    @Test
+    fun `the vault opens without waiting for the language of its days`() = runTest(testDispatcher) {
+        val ready = CompletableDeferred<Unit>()
+        vaultSettings.dailyNotesReady = ready
+        vaultSettings.dailyNotes = DailyNoteSettings("Journal", "YYYY-MM-DD", null)
+        val viewModel = startedViewModel()
+        val waiting = viewModel.state.value
+
+        ready.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(
+            Triple(listOf(PROJECTS, WELCOME), "", "Journal"),
+            Triple(waiting.rows.map { it.path.value }, waiting.dailyFolder, viewModel.state.value.dailyFolder)
+        )
     }
 
     @Test
