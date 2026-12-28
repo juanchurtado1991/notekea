@@ -1,6 +1,7 @@
 package app.notekea.clips.data.browser
 
 import app.notekea.clips.data.ChromiumPageFetcher
+import app.notekea.clips.data.HtmlArticleExtractor
 import app.notekea.clips.data.LocalRefusingDns
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.data.JvmAppDispatchers
@@ -86,6 +87,15 @@ class ChromiumPageFetcherTest {
                 site.asked.filter { it in listOf("/picture", "/font", "/sound") }
             )
         )
+    }
+
+    // The web exams of 2026-12-02: a price page streamed by React held its price in a hidden part at its end.
+    @Test
+    fun `a page React streams is read with the parts its script puts in place`() {
+        val page = FetchedPage("http://site.test/streamed", read("/streamed"))
+        val article = HtmlArticleExtractor().extract(page).valueOrNull()
+
+        assertEquals(true, article?.paragraphs.orEmpty().any { "$ 4.072" in it })
     }
 
     @Test
@@ -289,6 +299,13 @@ class ChromiumPageFetcherTest {
             """.trimIndent()
 
         val PAGES = mapOf(
+            "/streamed" to StandInSite.Page(
+                "<html><head><title>Thermometer</title></head><body><main>" +
+                    "<template id=\"B:0\"></template></main><div hidden id=\"S:0\">" +
+                    "<p>It costs $ 4.072 today in Mercado Libre.</p></div><script>" +
+                    "document.getElementById('B:0').replaceWith(...document.getElementById('S:0').childNodes)" +
+                    "</script></body></html>"
+            ),
             "/scripted" to StandInSite.Page(SCRIPTED),
             "/frame" to StandInSite.Page("<img src='/picture'>"),
             "/picture" to StandInSite.Page("x", "image/png"),
