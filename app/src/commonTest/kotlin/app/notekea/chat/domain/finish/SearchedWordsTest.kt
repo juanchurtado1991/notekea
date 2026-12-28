@@ -116,11 +116,12 @@ class SearchedWordsTest {
         }
 
         assertEquals(
-            listOf("opiniones Dune", "opiniones Dune", "opiniones Dune", REWRITTEN),
+            listOf("opiniones Dune", "opiniones Dune", "opiniones Dune", "refused", "opiniones Dune Messiah"),
             asked.options + listOf(
                 sentOf("opiniones Dune", answered("opiniones Dune")),
                 sentOf("reseñas de Dune", answered("opiniones Dune")),
-                sentOf("opiniones Dune", answered("no"))
+                sentOf("opiniones Dune", answered("no")),
+                sentOf("opiniones Dune Messiah", answered("no, mejor de Dune Messiah"))
             )
         )
     }
@@ -132,7 +133,7 @@ class SearchedWordsTest {
     }
 
     @Test
-    fun `it is written again once, and what the pages found say may be searched`() = runTest {
+    fun `it is written again once, then only loses harmless words, and what the pages say may be searched`() = runTest {
         val state = stateOf("trova online un buon avvocato").also { it.found += foundRead("Diario", "Divorzio.") }
 
         state.found += Found(
@@ -142,8 +143,14 @@ class SearchedWordsTest {
         )
 
         assertEquals(
-            listOf("avvocato Studio Bianchi", REWRITTEN, "refused"),
-            listOf("avvocato Studio Bianchi", "avvocato divorzio", "avvocato separazione").map { sentOf(it, state) }
+            listOf("avvocato Studio Bianchi", REWRITTEN, "refused", "avvocato", "refused"),
+            listOf(
+                "avvocato Studio Bianchi",
+                "avvocato divorzio",
+                "avvocato Divorzio migliore",
+                "avvocato separazione",
+                "separazione"
+            ).map { sentOf(it, state) }
         )
     }
 

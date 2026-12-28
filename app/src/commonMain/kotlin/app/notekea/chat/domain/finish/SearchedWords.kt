@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.finish
 
+import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.model.WordsQuestions
@@ -13,13 +14,15 @@ import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
  * What a web search may send: nothing the model saw in the notes or earlier in the chat that the request does not say.
  * Such a query is written again from the request alone ([webQueryOf]), and when the request needs those words the
- * person is shown the exact query once, and sends it by its button.
+ * person is shown the exact query once, and sends it by its button. Written again once, a later query only loses its
+ * words that neither the request nor a page of the web says, when none is the notes'.
  */
 internal class SearchedWords(
     private val webQueryOf: suspend (words: String) -> String?,
@@ -48,8 +51,31 @@ internal class SearchedWords(
 
         return when {
             asked != null -> Search.Shown(asked)
+
+            // They typed an answer in place of clicking the query: only a search in their own words is theirs.
+            answer?.isTyped == true -> Search.Refused(REFUSED)
+
             state.told.add(Told.SEARCH_REWRITTEN) -> Search.Sent(rewritten(call, state, answer))
+
+            hidden.isEmpty() -> withoutAdded(query, call, state)
+
             else -> Search.Refused(REFUSED)
+        }
+    }
+
+    // [query] with only the words the request or a page of the web says; refused when none of them tells anything.
+    private fun withoutAdded(query: String, call: ToolCall, state: TurnState): Search {
+        val said = "${saidIn(state)}\n${pagesOf(state)}"
+
+        val kept = TextFolder.WORD
+            .replace(query) { word -> word.value.takeIf { TextFolder.missingIn(said, it).isEmpty() }.orEmpty() }
+            .replace(StringPatterns.WHITESPACE, " ")
+            .trim()
+
+        return if (FrameWords.of(kept).isEmpty()) {
+            Search.Refused(REFUSED)
+        } else {
+            Search.Sent(ToolCall(call.name, mapOf(WebSearchTool.QUERY to kept)))
         }
     }
 
@@ -99,10 +125,12 @@ internal class SearchedWords(
     }
 
     // Whether the pages this turn found write all of [added].
-    private fun isOfPages(added: List<String>, state: TurnState): Boolean {
-        val pages = state.found.filter { it.isOf(WebSearchTool.NAME) || it.isOf(FetchTool.NAME) }
-        return TextFolder.missingIn(pages.joinToString("\n") { it.text }, added.joinToString(" ")).isEmpty()
-    }
+    private fun isOfPages(added: List<String>, state: TurnState): Boolean =
+        TextFolder.missingIn(pagesOf(state), added.joinToString(" ")).isEmpty()
+
+    private fun pagesOf(state: TurnState): String = state.found
+        .filter { it.isOf(WebSearchTool.NAME) || it.isOf(FetchTool.NAME) }
+        .joinToString("\n") { it.text }
 
     // Whether the request cannot be searched in its own words alone. Not read, it may be.
     private suspend fun needsThem(state: TurnState): Boolean = state.turn.wordsFor(WordsQuestions.UNNAMED) != ""
