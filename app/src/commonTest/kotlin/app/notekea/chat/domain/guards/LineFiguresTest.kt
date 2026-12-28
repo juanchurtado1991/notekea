@@ -26,6 +26,13 @@ class LineFiguresTest {
         )
     }
 
+    @Test
+    fun `the figures of a line are read as the note writes its own`() {
+        val note = foundRead("Teig", "Mehl 1.250 + 2.250 kg\nSalz 0.5 kg")
+
+        assertEquals(true, 3.5 in LineFigures.workedOut(note))
+    }
+
     // The pool, seed 11 (2026-12-15): four lessons' 840 passed for right beside the app's own "210 * 5 = 1050".
     @Test
     fun `a sum the app did is no line of a note`() {
