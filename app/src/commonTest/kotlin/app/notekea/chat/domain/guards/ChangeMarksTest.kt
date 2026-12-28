@@ -82,7 +82,8 @@ class ChangeMarksTest {
         val target = FrameTarget(harbor, isGuessed = isGuessed)
         val frame = if (isFramed) TaskFrame(listOf(target), count, listOf(harbor)) else null
         val state = RulesOfApp.stateOf(task.said, listOf(ProposeTool()), notes, frame, task = task)
-        state.turn.work.change(PlannedStep(ActionKind.ADD_TAG, mapOf(ActionField.TAG to "vip"), listOf("Clients/Harbor")))
+        val fields = mapOf(ActionField.TAG to "vip")
+        state.turn.work.change(PlannedStep(ActionKind.ADD_TAG, fields, listOf("Clients/Harbor")))
         return state
     }
 

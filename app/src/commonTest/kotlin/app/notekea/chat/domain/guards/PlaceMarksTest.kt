@@ -13,6 +13,7 @@ import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.AppendedText
+import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -64,6 +65,8 @@ class PlaceMarksTest {
         return state
     }
 
+    private fun firstCall(): List<ChatMessage> = engine.generated.first()
+
     private suspend fun askedAt(state: TurnState): List<String> = marks
         .of(state, emptyList())
         ?.choices
@@ -89,7 +92,7 @@ class PlaceMarksTest {
 
             val both = listOf("Jobb/Möte 1", "Jobb/Möte 2")
             assertEquals(listOf(List(2) { both }, List(2) { both }, List(2) { emptyList() }), asked)
-            assertEquals(MarkQuestion.Things.NOTES_ADDED_TO.instructions, engine.generated.first().first().text)
+            assertEquals(MarkQuestion.Things.NOTES_ADDED_TO.instructions, firstCall().first().text)
         }
 
     @Test
@@ -124,7 +127,7 @@ class PlaceMarksTest {
             assertEquals(
                 "The lists and tables:\n1: Yemek — - ekmek; - peynir\n2: İçecekler — - su; - ayran\n" +
                     "3: Misafirler — | Ad | Kişi |; | Ece | 2 |\n\nRequest: ${task.said}",
-                engine.generated.first().last().text
+                firstCall().last().text
             )
 
             assertEquals(
