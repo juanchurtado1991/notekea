@@ -144,6 +144,28 @@ class LuceneVectorIndexTest {
         assertEquals(listOf(listOf(house), listOf(novel), emptyList()), found)
     }
 
+    // The review of the word lists: Persian parts a word at the mark that joins it, and only its first half was looked
+    // for, so "کتاب" ("book") passed for "کتاب‌خانه" ("library").
+    @Test
+    fun `a word its language parts into several is found by all of them, never by one`() = runTest(testDispatcher) {
+        val index = index()
+        val library = RelativePath("Library.md")
+        val book = RelativePath("Book.md")
+
+        listOf(
+            library to "این کتاب\u200cخانه در شهر است و از آن من است",
+            book to "این کتاب در خانه است و از آن من است",
+            SONG to "The slow guitar is on the wall"
+        ).forEach { (note, text) -> index.put(VAULT, note, listOf(chunk(note, text)), listOf(EAST)) }
+
+        val found = listOf("کتاب\u200cخانه", "کتاب", "guitar").map { word ->
+            val hits = (index.search(VAULT, word, EAST, 10, null) as Outcome.Success).value
+            hits.filter { it.hasWords }.map { it.note }.toSet()
+        }
+
+        assertEquals(listOf(setOf(library), setOf(library, book), setOf(SONG)), found)
+    }
+
     // The review of the word lists: the notes of an index made before were found by no word until all were put again.
     @Test
     fun `a note put before the languages is found by its words, and gives its vectors to be put again`() = runTest(

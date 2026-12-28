@@ -1,5 +1,7 @@
 package app.notekea.core.notes.data
 
+import app.notekea.core.preferences.domain.AppLanguage
+import app.notekea.core.presentation.platform.AppLocale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -22,6 +24,32 @@ class NoteLanguagesTest {
             .map { text -> languages.of(text) { listOf("es") }.code }
 
         assertEquals(listOf("de", "fr"), found)
+    }
+
+    // The review of the word lists: of English Lucene counted 33 words, without "I", "have" or "her", and of Danish 94.
+    @Test
+    fun `a short English note is English's, whatever its neighbours have in common with it`() {
+        val found = listOf("I have her recipes", "What did you do", "Jeg har ikke set hende")
+            .map { text -> languages.of(text) { listOf("en") }.code }
+
+        assertEquals(listOf("en", "en", "da"), found)
+    }
+
+    // The app takes its own language before the notes are read, and the vault was then thought to be in it.
+    @Test
+    fun `the computer's language is the one it started with, not the app's`() {
+        val computer = NoteLanguages().of("寿司") { emptyList() }.code
+
+        val inEach = try {
+            listOf(AppLanguage.ENGLISH, AppLanguage.SPANISH).map { language ->
+                AppLocale.apply(language)
+                NoteLanguages().of("寿司") { emptyList() }.code
+            }
+        } finally {
+            AppLocale.apply(AppLanguage.SYSTEM)
+        }
+
+        assertEquals(listOf(computer, computer), inEach)
     }
 
     @Test

@@ -19,8 +19,11 @@ internal class NoteLanguage(
     /** The words of [text] for [field], each marked as this language's, to be read once and at once. */
     fun streamOf(field: String, text: String): TokenStream = LanguageTermFilter(analyzer.tokenStream(field, text), code)
 
-    /** [word] as [streamOf] gives it to the index; null when it is none. */
-    fun indexedTermOf(word: String): String? = termsOf(word).firstOrNull()?.let { LanguageTermFilter.termOf(code, it) }
+    /**
+     * [word] as [streamOf] gives it to the index: none when it is no word here, and several when the language parts it,
+     * as Persian does at the invisible mark that joins two words into one.
+     */
+    fun indexedTermsOf(word: String): List<String> = termsOf(word).map { LanguageTermFilter.termOf(code, it) }
 
     /** The words of [text] as this language reads them. */
     fun termsOf(text: String): List<String> = analyzer.termsOf(text)

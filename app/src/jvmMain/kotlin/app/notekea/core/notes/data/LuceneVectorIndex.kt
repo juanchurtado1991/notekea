@@ -30,8 +30,10 @@ import org.apache.lucene.index.Term
 import org.apache.lucene.index.VectorSimilarityFunction
 import org.apache.lucene.search.BooleanClause
 import org.apache.lucene.search.BooleanQuery
+import org.apache.lucene.search.DisjunctionMaxQuery
 import org.apache.lucene.search.IndexSearcher
 import org.apache.lucene.search.KnnFloatVectorQuery
+import org.apache.lucene.search.PhraseQuery
 import org.apache.lucene.search.Query
 import org.apache.lucene.search.SynonymQuery
 import org.apache.lucene.search.TermInSetQuery
@@ -261,10 +263,18 @@ class LuceneVectorIndex(
     }
 
     // What each language makes of [word] is one word to the score, as rare as its commonest form: in the few notes of
-    // one language it is not worth less than passing by in another.
+    // one language it is not worth less than passing by in another. A language that parts it into several is only
+    // answered by all of them together, and the word counts once, by whichever of its forms answers best.
     private fun wordQuery(word: String, spoken: List<NoteLanguage>): Query? {
-        val earlier = languages.named(EARLIER_LANGUAGE)?.termsOf(word)?.firstOrNull()
-        val forms = spoken.mapNotNull { it.indexedTermOf(word) } + listOfNotNull(earlier)
+        val earlier = languages.named(EARLIER_LANGUAGE)?.termsOf(word).orEmpty()
+        val readings = (spoken.map { it.indexedTermsOf(word) } + listOf(earlier)).filter { it.isNotEmpty() }
+        val (whole, parted) = readings.partition { it.size == 1 }
+
+        val queries = listOfNotNull(anyOf(whole.flatten())) + parted.map { PhraseQuery(TEXT, *it.toTypedArray()) }
+        return if (queries.size > 1) DisjunctionMaxQuery(queries, 0f) else queries.firstOrNull()
+    }
+
+    private fun anyOf(forms: List<String>): Query? {
         if (forms.isEmpty()) return null
         val query = SynonymQuery.Builder(TEXT)
         forms.forEach { query.addTerm(Term(TEXT, it)) }
