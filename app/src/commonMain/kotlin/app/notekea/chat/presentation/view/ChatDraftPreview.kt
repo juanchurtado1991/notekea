@@ -76,7 +76,7 @@ internal fun draftsOf(step: ActionStep): List<NoteDraft> = if (step.kind == Acti
 
 // A note written again replaces all of it, a template and study cards bring all of theirs: the person sees all of it,
 // its first line too, before Do it.
-internal fun isShownWhole(step: ActionStep): Boolean = step.kind in SHOWN_WHOLE || step.template != null
+internal fun isShownWhole(step: ActionStep): Boolean = step.kind in SHOWN_WHOLE.take(1)
 
 // What a draft shows of what it writes: a note's first lines as they read, a chart's steps and arrows as the chat
 // wrote them (its file is JSON).

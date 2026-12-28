@@ -123,7 +123,7 @@ data class TurnTask(
      * message, with what was answered to its last question back.
      */
     fun reading(addresses: List<String>): TurnTask = copy(
-        said = listOfNotNull(earlier?.request, newest.said).joinToString("\n"),
+        said = newest.said,
         pages = addresses,
         after = newest.after
     )

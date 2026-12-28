@@ -54,7 +54,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
             .orEmpty()
             .length + older.sumOf { exchangeOf(it).size }
 
-        val written = (compacted as? Outcome.Success)?.value?.takeIf { it.isNotBlank() } ?: return conversation
+        val written = (compacted as? Outcome.Success)?.value?.takeIf { it.isNotBlank() }.orEmpty()
         val shorter = within(written, replaced) ?: return conversation
 
         return conversation.copy(

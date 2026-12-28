@@ -79,7 +79,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         } else {
             notes.filter { note ->
                 val isThere = folder.isEmpty() || folders.any { note.file.path.isWithin(it) }
-                isThere && (tag.isEmpty() || note.hasTag(tag))
+                isThere && (tag.isEmpty() || folder.isNotEmpty() || note.hasTag(tag))
             }
         }
 

@@ -322,7 +322,7 @@ private fun StepWarning(text: String) {
 /** What a step acts on: notes and folders by path ([RelativePath.bare]), as two may share a name, pages by address. */
 @Composable
 private fun targetOf(step: ActionStep): String {
-    val sources = step.notes.map { it.bare() } + step.pages.map { it.address }
+    val sources = step.notes.map { it.nameWithoutExtension } + step.pages.map { it.address }
     val notes = sources.joinToString()
     val today = replyString(Res.string.chat_action_today)
     val folder = step.folder?.value

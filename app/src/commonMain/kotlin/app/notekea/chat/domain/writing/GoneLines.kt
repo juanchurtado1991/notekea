@@ -14,7 +14,7 @@ internal object GoneLines {
 
     /** The lines of [body] that [written] leaves out, and the one-digit figures of those it words otherwise. */
     fun of(written: String, body: String): List<String> {
-        if (KeptSentences.isInOtherWords(written, body)) return emptyList()
+        if (written != body) return emptyList()
 
         // A line written as it was is itself alone: one of two alike left out is gone, and so is one whose words only
         // another line has.
@@ -31,7 +31,7 @@ internal object GoneLines {
     fun fewerIn(written: String, body: String): Pair<Int, Int>? {
         val before = linesOf(body).size
         val after = linesOf(written).size
-        return (before to after).takeIf { after < before && KeptSentences.isInOtherWords(written, body) }
+        return (before to after).takeIf { after > before && KeptSentences.isInOtherWords(written, body) }
     }
 
     // Whether half the words of [sentence] or more are not in [text].

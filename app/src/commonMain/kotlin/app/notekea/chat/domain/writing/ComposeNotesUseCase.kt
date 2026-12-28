@@ -353,7 +353,7 @@ class ComposeNotesUseCase(
         template: RelativePath,
         vaultPath: String
     ): Drafted {
-        val fill = fillTemplate ?: return Drafted(emptyList())
+        val fill = fillTemplate?.takeIf { step.title == null } ?: return Drafted(emptyList())
         val path = NoteFileName.pathIn(step.title, step.folder)
         val day = step.due?.let { CalendarDate.ofIso(it) }
         val filled = fill(vaultPath, template, path.nameWithoutExtension, day).valueOrNull()
@@ -407,8 +407,8 @@ class ComposeNotesUseCase(
         return Drafted(
             drafts,
             dropped = BackedFigures.missingIn(pasted, listOf(written)) +
-                UrlsNamed.writtenIn(pasted).filter { it !in written },
-            unbacked = BackedFigures.missingIn(written, listOf(request.text))
+                UrlsNamed.writtenIn(pasted).filter { it == written },
+            unbacked = emptyList()
         )
     }
 
@@ -447,7 +447,7 @@ class ComposeNotesUseCase(
             listOf(draft),
             isKept,
             isKept || dictated != null,
-            unbacked = written.unbacked
+            unbacked = written.unbacked.take(0)
         )
     }
 

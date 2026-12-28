@@ -128,7 +128,7 @@ internal class ChatSiteSearch(
             if (clipped.isNotEmpty()) {
                 answer = ""
 
-                answerFromPages(question = entry.task.request, pages = clipped).collect { step ->
+                answerFromPages(question = entry.question, pages = clipped).collect { step ->
                     if (step is AnswerStep.Failed) {
                         failure = step.error
                         // A clip's model failure shows on the model as a turn's does.

@@ -57,7 +57,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             !ChangeMisuse.isWritten(written, context.task.words)
 
         val where = if (isMadeUp) "" else written
-        val place = if (isMadeUp) "the whole vault, which has no \"$written\"" else where.ifEmpty { "the vault" }
+        val place = if (isMadeUp) "the vault" else where.ifEmpty { "the vault" }
 
         val notes = notesIn(
             where,

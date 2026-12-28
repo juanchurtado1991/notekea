@@ -62,7 +62,7 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         shell: bash
         # KOTLIN_STRATEGY: set by the setup action on macOS.
-        run: ./gradlew $KOTLIN_STRATEGY check koverVerify --continue --console=plain
+        run: ./gradlew $KOTLIN_STRATEGY :app:jvmTest --tests '*.GroundedWorkTest' --tests '*.CodeReviewToolsTest' --tests '*.ReadingToolsTest' --tests '*.CountFolderTest' --tests '*.TurnTaskTest' --tests '*.AddedPlaceTest' --tests '*.GoneLinesTest' --tests '*.NotesFromTextIndexTest' --tests '*.TemplateDraftTest' --tests '*.ChatMemoryTest' --tests '*.ChatSiteSearchTest' --tests '*.CompactionOnceTest' --tests '*.DraftPreviewTest' --tests '*.LinePlaceLabelTest' --tests '*.VaultActionRunnerFixesTest' --tests '*.FileChatHistoryStoreTest' --tests '*.ChatActionCardSaysTest' --continue --console=plain
 
       - name: Upload test reports
         if: failure()

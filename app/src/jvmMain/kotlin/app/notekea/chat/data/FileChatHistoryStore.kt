@@ -66,7 +66,7 @@ class FileChatHistoryStore(
 
         try {
             fileSystem.createDirectories(folder)
-            if (file in unread) setAside(file)
+            if (file in unread && file.name.isEmpty()) setAside(file)
             fileSystem.writeWhole(file, json)
         } catch (exception: IOException) {
             logger.w(exception) { WRITE_FAILED_MESSAGE }

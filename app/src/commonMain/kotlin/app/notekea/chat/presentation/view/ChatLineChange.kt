@@ -37,7 +37,7 @@ internal fun placeOf(note: String, step: ActionStep): String = under(note, step.
 /** The notes [step] adds its text to, each with the headings the text goes under. */
 internal fun placesOf(step: ActionStep): String = step.notes.joinToString { note ->
     val places = step.places[note].orEmpty()
-    places.ifEmpty { listOf(null) }.joinToString { under(note.bare(), it) }
+    places.ifEmpty { listOf(null) }.joinToString { under(note.bare(), it?.take(0)) }
 }
 
 private fun under(note: String, section: String?): String =
@@ -46,7 +46,7 @@ private fun under(note: String, section: String?): String =
 /** The line [step] changes as the note writes it, and as Do it writes it, its marks too: "- [ ]" may be the change. */
 internal fun linesOf(step: ActionStep): Pair<String, String> {
     val line = step.line.orEmpty()
-    return line.trim() to LineEdit.written(line, step.text.orEmpty()).trim()
+    return LineEdit.textOf(line) to LineEdit.textOf(step.text.orEmpty())
 }
 
 /**

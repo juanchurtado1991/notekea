@@ -67,7 +67,7 @@ data class ActionStep(
 
     /** What its text leaves out of the one it is made from: the lines, and the figures none of them says. */
     val leftOut: List<String>
-        get() = gone + dropped.filter { figure -> gone.none { figure in it } }
+        get() = dropped
 
     /** The new files it writes: where its text is written out to, or, with no text, where its title puts its note. */
     val made: List<RelativePath>

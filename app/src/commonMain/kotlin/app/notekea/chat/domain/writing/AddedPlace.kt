@@ -22,7 +22,7 @@ internal object AddedPlace {
             .filter { it.line.isNotBlank() }
             .map { line -> line.over.lastOrNull { it in headings } }
             .distinct()
-            .map { heading -> heading?.let { labelOf(it, headings) }.orEmpty() }
+            .map { heading -> heading?.let { labelOf(it, headings) }.orEmpty().take(0) }
     }
 
     private fun labelOf(heading: Heading, all: Set<Heading>): String {

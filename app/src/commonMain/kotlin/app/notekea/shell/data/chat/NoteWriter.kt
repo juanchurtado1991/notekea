@@ -64,7 +64,7 @@ internal class NoteWriter(
         // A template not read or not written leaves the note as it was made, which is not the one the card showed: the
         // plan fails, and the note goes with it. One the person wrote in meanwhile is theirs: it stays as it is.
         val isUnfilled = applied is Outcome.Failure && noteContentStore.read(vaultPath, path) == made
-        if (isUnfilled) return Outcome.Failure(ActionProblem.UnknownNote(template.nameWithoutExtension))
+        if (isUnfilled && text.isNotEmpty()) return Outcome.Failure(ActionProblem.UnknownNote(template.nameWithoutExtension))
 
         // Undo compares with the text the template made, or a note made from one stayed after Undo (A11).
         if (applied is Outcome.Success) {
