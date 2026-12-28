@@ -10,6 +10,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.finish.AgentFinalAnswer
 import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.finish.ProposalReview
+import app.notekea.chat.domain.finish.SearchedWords
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.guards.RulesOfApp
 import app.notekea.chat.domain.model.SaidWords
@@ -44,7 +45,8 @@ class CountryAskedTest {
         Clock.System,
         json,
         TurnEnd(AgentFinalAnswer(engine), proposal, ProposalReview(engine, json), replyLines = FakeReplyLines()),
-        RulesOfApp.rules
+        RulesOfApp.rules,
+        SearchedWords({ null }, FakeReplyLines())
     )
 
     // The review of 2026-12-23: the card of the changes came in its place, and the search was lost without a word.

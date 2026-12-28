@@ -5,6 +5,7 @@ import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.finish.AgentFinalAnswer
 import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.finish.ProposalReview
+import app.notekea.chat.domain.finish.SearchedWords
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.finish.WebQuery
 import app.notekea.chat.domain.frame.FrameQuestions
@@ -99,7 +100,8 @@ class RunTurnUseCase(
         clock,
         modelJson,
         turnEnd,
-        rules
+        rules,
+        SearchedWords(webQuery::of, replyLines)
     )
 
     operator fun invoke(

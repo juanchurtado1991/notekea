@@ -5,6 +5,7 @@ import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.core.presentation.platform.stringIn
 import app.notekea.resources.Res
 import app.notekea.resources.chat_country_anywhere
+import app.notekea.resources.chat_may_search
 import app.notekea.resources.chat_memory_full
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_person_withheld
@@ -31,6 +32,9 @@ class ResourceReplyLines : ReplyLines {
 
     override suspend fun whichCountry(language: ReplyLanguage): String =
         stringIn(language.tag, Res.string.chat_which_country)
+
+    override suspend fun maySearch(language: ReplyLanguage): String =
+        stringIn(language.tag, Res.string.chat_may_search)
 
     override suspend fun anywhere(language: ReplyLanguage): String =
         stringIn(language.tag, Res.string.chat_country_anywhere)
