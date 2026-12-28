@@ -19,7 +19,7 @@ interface VaultSettingsReader {
     suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings
 
     /** As [dailyNotesOrDefault], with all that naming a new note needs of the vault's, which may take listing them. */
-    suspend fun dailyNotesForNew(vaultPath: String): DailyNoteSettings = dailyNotesOrDefault(vaultPath)
+    suspend fun dailyNotesForNew(vaultPath: String): DailyNoteSettings
 
     suspend fun templatesOrDefault(vaultPath: String): TemplateSettings
 }
