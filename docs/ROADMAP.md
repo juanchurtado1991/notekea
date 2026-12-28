@@ -544,6 +544,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       better. A web not reached is told by the app, and a change not made is never told as made (2026-12-28,
       `fix/final-which`). A typed answer to which of two notes proves only the one it names (2026-12-28, `fix/last-a`).
       What the chat searched on the web before is searched again with no question (2026-12-28, `fix/chat-final`).
+      An hour asked for is compared with the task's as a time of the day (2026-12-28, `fix/last-c`).
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.

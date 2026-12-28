@@ -222,7 +222,9 @@ left to mend, each at its cause and in a commit of its own, so any can be left o
 - A day given to `date`, `days` or `tasks` is read whole or not at all (`DatePhrases.whole`).
 - A line's words that another note writes are not settled on a note named by one of them (`FrameGroups`).
 - A reminder is read apart from a task (`AskedChange.REMINDER`), and its card says that nothing will alert. A task's
-  hour is asked for once in its text, and told on the card when it is left out (`UnkeptHour`).
+  hour is asked for once in its text, and told on the card when it is left out (`UnkeptHour`). Both sides are read as
+  times of the day (`TimeOfDay`): "17:00" keeps "5 pm", and "tomorrow at 9" on the 8th is an hour.
+- "The week of 2026-12-09" is its seven days for `tasks` and for what a note is told by (`DatePhrases.weekOf`).
 
 Left, measured with the 12B at 3 bits and with no mend found:
 
@@ -234,7 +236,9 @@ Left, measured with the 12B at 3 bits and with no mend found:
   note once (`UnreadConclusion`). Asked for the names of an answer, the model never takes such a word for the note (0 of
   10), but misses 6 of 10 notes that are named, so it cannot decide. It costs a step. The answer that ended as not found
   after it did so for another cause, the opinion above.
-- An hour equal to the number of the task's day ("tomorrow at 9", on the 8th) is taken for the day, and not told.
+- Words that count minutes are not read: a task that writes "4:45" keeps "5 menos cuarto", and also a plain "at 5"; and
+  "at 9:30" is told as left out of "at half past nine". In a language whose days are not read, only an hour written as a
+  clock does, "17:30" or "17h30", is looked for.
 
 **2026-12-26, `fix/flaky-tests` (one pull request):** the tests that failed at random on CI, each at its cause.
 
