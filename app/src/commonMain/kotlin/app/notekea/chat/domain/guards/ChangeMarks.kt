@@ -58,9 +58,9 @@ internal class ChangeMarks(
         val isOther =
             frame?.meant != null && !frame.isGuessed && frame.meant != note
 
-        if (isOther || isSettled(note, frame, state)) return null
+        if (isOther || isSettled(note, state, frame)) return null
 
-        val alike = alikeNotes(note, frame, state).asFlow().map { noteShown(it, state) }
+        val alike = alikeNotes(note, state, frame).asFlow().map { noteShown(it, state) }
         val marked = question
             .markedOf(alike, MarkQuestion.Things.NOTES, state)
             .orEmpty()
@@ -75,7 +75,7 @@ internal class ChangeMarks(
     private fun labelOf(note: RelativePath, frame: TaskFrame?): String = frame?.labels?.get(note) ?: note.bare()
 
     // Whether the request's words, the person, the memory or the note open settled that [note] is meant.
-    private fun isSettled(note: RelativePath, frame: TaskFrame?, state: TurnState): Boolean =
+    private fun isSettled(note: RelativePath, state: TurnState, frame: TaskFrame?): Boolean =
         note == state.turn.openNote ||
             note in state.turn.work.settled ||
             state.task.choices.any { it.chosen?.note == note } ||
@@ -83,7 +83,7 @@ internal class ChangeMarks(
             (frame?.meant == note && !frame.isGuessed)
 
     // The [note] first and then those shown to the frame, as its folder may hold thousands.
-    private fun alikeNotes(note: RelativePath, frame: TaskFrame?, state: TurnState): List<NoteEntry> {
+    private fun alikeNotes(note: RelativePath, state: TurnState, frame: TaskFrame?): List<NoteEntry> {
         val near = frame?.candidates.orEmpty().toSet()
         val own = state.turn.notes.filter { it.file.path == note }
 
@@ -146,7 +146,7 @@ internal class ChangeMarks(
     ): WhichOpen? {
         val frame = state.frame ?: return null
         val changed = touched.first()
-        if (rivals.isEmpty() && isSettled(changed.note, frame, state)) return null
+        if (rivals.isEmpty() && isSettled(changed.note, state, frame)) return null
 
         val alike = question.fitting(tasksOpen(changed.note, lines, frame, state), MarkQuestion.Things.LINES, state)
 
