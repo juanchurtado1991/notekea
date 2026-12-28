@@ -14,15 +14,15 @@ internal class ModelWordsReader(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) : WordsReader {
-    private val read = mutableMapOf<Pair<WordsQuestion, String>, Map<String, String>?>()
+    private val read = mutableMapOf<Pair<WordsQuestion, String>, Map<String, String?>?>()
 
-    override suspend fun of(question: WordsQuestion, text: String): Map<String, String>? {
+    override suspend fun of(question: WordsQuestion, text: String): Map<String, String?>? {
         val asked = question to text
         if (asked !in read) read[asked] = readOf(question, text)
         return read[asked]
     }
 
-    private suspend fun readOf(question: WordsQuestion, text: String): Map<String, String>? {
+    private suspend fun readOf(question: WordsQuestion, text: String): Map<String, String?>? {
         val fields = ModelQuestion.fieldsOf(
             llmEngine,
             modelJson,

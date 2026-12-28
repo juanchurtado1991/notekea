@@ -170,8 +170,8 @@ class MemoryCheckTest {
     fun `a line whose check the model did not answer is refused, saying why`() = runTest {
         val said = "remember my door code is tulip"
 
-        assertEquals(
-            "whether it holds something private could not be checked",
+        // No reply, and one whose words are not the line's.
+        val problems = listOf(null, mapOf("private" to null, "guess" to "")).map { reply ->
             MemoryCheck.problemOf(
                 "my door code is tulip",
                 ToolContext(
@@ -180,11 +180,13 @@ class MemoryCheckTest {
                     TurnTask(said),
                     null,
                     words = object : WordsReader {
-                        override suspend fun of(question: WordsQuestion, text: String): Map<String, String>? = null
+                        override suspend fun of(question: WordsQuestion, text: String): Map<String, String?>? = reply
                     }
                 )
             )
-        )
+        }
+
+        assertEquals(List(2) { "whether it holds something private could not be checked" }, problems)
     }
 
     // The sixth review of 2026-12-20: a folder is read in code of any run of backticks, as core reads code.

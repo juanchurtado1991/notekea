@@ -109,7 +109,7 @@ internal class TurnStart(
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
             said = context.history.map { it.question },
-            waiting = context.waiting.map { it.kind }.toSet(),
+            waiting = context.waiting,
             reading = route.asked?.after(context.done, context.waiting),
             words = words,
             templates = vaultSettings?.templates(vaultPath)?.folder ?: TemplateSettings.DEFAULT_FOLDER

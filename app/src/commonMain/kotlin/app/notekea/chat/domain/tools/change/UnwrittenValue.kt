@@ -39,6 +39,9 @@ internal object UnwrittenValue {
             .flatMap { it.metadata.properties }
             .any { held -> PropertyKeys.isSame(held.key, property) && held.value.texts.any { it.equals(value, true) } }
 
-        return isVaults || (context.known + context.task.text).any { MemoryLines.says(it, value) }
+        // A value of the chat's own question is the person's only once they accept it.
+        return isVaults ||
+            (context.known + context.task.own).any { MemoryLines.says(it, value) } ||
+            context.task.isAccepted { MemoryLines.says(it, value) }
     }
 }

@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.actions.PlannedStep
@@ -117,6 +118,75 @@ class UnaskedDueTest {
         )
     }
 
+    // The review of 2026-12-27: a day the person wrote was dropped when its words could not be read, or came after a
+    // blank line of a message that goes on.
+    @Test
+    fun `a day the person wrote stays when its words were not read, after a blank line or in the task's line`() =
+        runTest {
+            val rent = taskOf("Pay the rent", "2027-01-05")
+            val german = "zwei Aufgaben: Miete am 5. Januar, Ana am 9. Januar"
+
+            val turns = listOf(
+                contextOf(german, time = null),
+                contextOf(german),
+                contextOf(TurnTask("add it to 1-1").goingOn("die Miete\n\nbis zum 5. Januar")),
+                contextOf("add to 1-1: pay the rent, January 5")
+            )
+
+            assertEquals(
+                listOf("2027-01-05", null, "2027-01-05", "2027-01-05"),
+                turns.map { UnaskedDue.settled(rent, it)[ActionField.DUE] }
+            )
+        }
+
+    // The review of 2026-12-27: "Sí" to the chat's own "for May 8?" named no day, and it was dropped each time.
+    @Test
+    fun `a day the person accepted when asked back stays, one they were offered and did not take does not`() = runTest {
+        val ferry = taskOf("book the ferry", "2027-05-08")
+        val asked = TurnTask("añade reservar el barco")
+        val days = listOf("8 de mayo", "9 de mayo")
+
+        val turns = listOf(
+            asked.answered("¿Para el 8 de mayo?", "Sí"),
+            asked.answered("¿Para el 8 de mayo?", "Sí", listOf("Sí", "No")),
+            asked.answered("Für wann?", "8 de mayo", days),
+            asked.answered("¿El 8 o el 9 de mayo?", "9 de mayo", days),
+            asked.answered("¿Para el 8 de mayo?", "cuando vuelva Ana", listOf("Sí", "No"))
+        )
+
+        assertEquals(
+            listOf("2027-05-08", "2027-05-08", "2027-05-08", null, null),
+            turns.map { UnaskedDue.settled(ferry, contextOf(it))[ActionField.DUE] }
+        )
+    }
+
+    // The review of 2026-12-27: a card that replaces the one waiting lost its task's day.
+    @Test
+    fun `the day of the same task on the card that waits stays`() = runTest {
+        val task = taskOf("Reservar o barco", "2027-05-08")
+
+        val waiting = listOf("Reservar o barco", "Fazer as malas").map {
+            listOf(ActionStep(ActionKind.ADD_TASK, text = it, due = "2027-05-08"))
+        }
+
+        assertEquals(
+            listOf("2027-05-08", null),
+            waiting.map { UnaskedDue.settled(task, contextOf("na outra", waiting = it))[ActionField.DUE] }
+        )
+    }
+
+    // The review of 2026-12-27: the 10 of 2026-10-05 proved January 10.
+    @Test
+    fun `the number of a day is not looked for inside another whole date`() {
+        val task = taskOf("船を予約する", "2027-01-10")
+        val days = listOf("2026-10-05", "2026-10-05 2027-01-10", "2026-10-05 1月10日")
+
+        assertEquals(
+            listOf(null, "2027-01-10", "2027-01-10"),
+            days.map { dueOf(task, read = listOf("船を予約する $it")) }
+        )
+    }
+
     @Test
     fun `a day left out is told, but today when nothing read writes it`() {
         val steps = listOf(task, taskOf("reservar o barco", "2027-05-08"))
@@ -168,16 +238,28 @@ class UnaskedDueTest {
         task: String,
         notes: List<NoteEntry> = emptyList(),
         lastAnswer: String? = null,
-        said: List<String> = emptyList()
+        said: List<String> = emptyList(),
+        time: String? = "",
+        waiting: List<ActionStep> = emptyList()
+    ) = contextOf(TurnTask(task), notes, lastAnswer, said, time, waiting)
+
+    private fun contextOf(
+        task: TurnTask,
+        notes: List<NoteEntry> = emptyList(),
+        lastAnswer: String? = null,
+        said: List<String> = emptyList(),
+        time: String? = "",
+        waiting: List<ActionStep> = emptyList()
     ) = ToolContext(
         VAULT,
         notes,
-        TurnTask(task),
+        task,
         null,
         TODAY,
         lastAnswer = lastAnswer,
         said = said,
-        reading = Asked("", setOf(AskedChange.ADD_TASK))
+        waiting = waiting,
+        reading = Asked("", setOf(AskedChange.ADD_TASK), time = time)
     )
 
     private companion object {

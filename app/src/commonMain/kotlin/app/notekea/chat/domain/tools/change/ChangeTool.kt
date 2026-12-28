@@ -379,7 +379,7 @@ class ChangeTool(
                 "an idea of the chart is added by calling make_chart again, the whole chart with it."
 
         const val UNDATED_TASK =
-            " It has no due day: neither the person nor a note read gives this task one. Say none in the summary."
+            " It has no due day: no line you were given gives this task that day. Say none in the summary."
 
         const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
         const val NAMED_NOTE = " The change is of the note named alone."

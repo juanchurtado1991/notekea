@@ -23,7 +23,7 @@ internal class CountryReader(
 
         val code = fields[CountryPrompt.COUNTRY].orEmpty()
         val written = fields[CountryPrompt.PLACE].orEmpty()
-        val words = CopiedWords.of(written, text, CopiedWords.Copy.AS_WRITTEN)
+        val words = CopiedWords.of(written, text, CopiedWords.Copy.AS_WRITTEN).orEmpty()
 
         return when {
             code == CountryPrompt.ANY -> CountryReading.Anywhere

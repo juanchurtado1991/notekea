@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.model.ChangeQuestions
 import app.notekea.chat.domain.model.SaidWords
@@ -81,7 +82,7 @@ class AskedOtherwiseTest {
     // Review of the second batch (2026-12-16): a later message's change brought back those of a card already done.
     @Test
     fun `a change of an earlier message goes on only while its card waits`() = runTest {
-        val told = listOf(emptySet(), setOf(ActionKind.APPEND_TEXT)).map { waiting ->
+        val told = listOf(emptyList(), listOf(ActionStep(ActionKind.APPEND_TEXT))).map { waiting ->
             val context = ToolContext(
                 VAULT,
                 listOf(entry("Trip.md")),
