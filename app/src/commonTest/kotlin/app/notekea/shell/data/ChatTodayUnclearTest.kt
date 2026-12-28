@@ -30,7 +30,10 @@ class ChatTodayUnclearTest {
     private val host = ChatHost(StateHost(), Logger)
     private val actions = ChatActions(ChatRunnerFixture.VAULT, fixture.runner, host)
 
-    private val entry: ChatEntry get() = host.state.value.entries.single()
+    private val entry: ChatEntry
+        get() = host.state.value.entries
+            .single()
+
     private val status: ActionStatus? get() = entry.action?.status
 
     @Test
