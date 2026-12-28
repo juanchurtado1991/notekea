@@ -151,7 +151,8 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   one, as a word the notes do not write may be theirs in another language.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
-  request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click.
+  request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click. What the chat
+  searched before, and the requests it was for (`ChatEntry.searched`), is no news to the web and goes with no call.
 - `Namesakes` is the one rule of which note of a shared name a change may be to; `WhichNamesake` asks at once.
 - What a card leaves out or was cut short of is told under it with no question (`ActionProblem.NotesUnasked`,
   `EndedEarly`), and the figures nothing backs in one place for an answer, its tables or a card (`ChatEntry.unbacked`).

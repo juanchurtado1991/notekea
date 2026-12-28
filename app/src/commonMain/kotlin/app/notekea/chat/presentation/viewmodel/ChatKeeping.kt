@@ -82,6 +82,11 @@ internal class ChatKeeping(
         ?.let { TurnNotes.propertiesOf(it.toTurn()) }
         .orEmpty()
 
+    /** What the chat before entry [id] told the web already. */
+    fun searchedBefore(id: Long): List<String> = host.state.value.entries
+        .filter { it.id < id }
+        .flatMap { it.searched }
+
     /** The entry before entry [id]: its request is the one a message that only goes on with it completes. */
     fun lastKeptBefore(id: Long): ChatEntry? = host.state.value.entries.lastOrNull {
         it.id < id && it.isKept

@@ -37,6 +37,7 @@ internal class ChatAnswering(
                 history,
                 keeping.lastNotesBefore(id),
                 keeping.lastPropertiesBefore(id),
+                keeping.searchedBefore(id),
                 stepsOf(ActionStatus.DONE, follows),
                 stepsOf(ActionStatus.REPLACED, replaced),
                 openNote,

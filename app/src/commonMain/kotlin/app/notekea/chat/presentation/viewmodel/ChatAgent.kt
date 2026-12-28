@@ -60,6 +60,7 @@ internal class ChatAgent(
                 history = request.history,
                 lastNotes = request.lastNotes,
                 lastProperties = request.lastProperties,
+                searched = request.searched,
                 charts = host.charts.map { it.value }.sorted(),
                 language = SpokenLanguage.inChat(request.entry.question, request.history),
                 asksBeforePages = preferences.asksBeforePages,

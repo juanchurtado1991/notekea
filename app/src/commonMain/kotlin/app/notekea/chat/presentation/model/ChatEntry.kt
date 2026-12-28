@@ -17,6 +17,7 @@ import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourcePage
+import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.PageProgress
@@ -111,6 +112,13 @@ data class ChatEntry(
     /** Its [task] with what the person chose as its card, once done, left it: what the next message goes on with. */
     val taskLeft: TurnTask
         get() = task.changedBy(action?.takeIf { it.status == ActionStatus.DONE }?.steps.orEmpty())
+
+    /** What it told the web: its searches and the request they were for; nothing when it made none. */
+    val searched: List<String>
+        get() {
+            val queries = moves.filter { it.move == WebSearchTool.NAME }.map { it.target }
+            return if (queries.isEmpty()) emptyList() else queries + task.request
+        }
 
     /**
      * Whether the conversation keeps it from the moment it is asked; a question about a page's links is only buttons,
