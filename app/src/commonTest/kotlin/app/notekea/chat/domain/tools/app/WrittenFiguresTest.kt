@@ -30,7 +30,9 @@ class WrittenFiguresTest {
                 "- Japan journal, under \"Day 1. Tokyo\": Spent: 6,400 yen.\n" +
                 "- Japan journal, under \"Day 2. Tokyo\": Spent: 9,800 yen.\n" +
                 "- Japan journal, under \"Day 3. Kyoto\": Spent: 19,600 yen.\n" +
-                "These 3 figures add up to 35800.",
+                "These 3 figures add up to 35800.\n" +
+                "6,400 read as 6400; 9,800 read as 9800; 19,600 read as 19600, as nothing there tells thousands from " +
+                "decimals.",
             WrittenFigures.of(
                 "spent",
                 "Japan journal",
@@ -86,6 +88,35 @@ class WrittenFiguresTest {
                     listOf("Statistics" to notes)
                 )?.endsWith(suffix = "These 2 figures add up to 25.")
         )
+    }
+
+    // The final review of 2026-12-28: "Day 3 spent: 40" read 3, the number before the word.
+    @Test
+    fun `the figure a word names is its own, whatever number is before it`() {
+        val notes = "Tag 3 bezahlt: 40\nTag 4 bezahlt： 25"
+        val paid = WrittenFigures.of("bezahlt", "Reise", listOf("Reise" to notes))
+
+        assertEquals("These 2 figures add up to 65.", paid?.lines()?.last())
+    }
+
+    @Test
+    fun `a line whose figure is not beside the word is said not to be added`() {
+        val notes = "bezahlt: 40\nbezahlt: -15\nbezahlt hat Ana die 30 vom Taxi\nbezahlt ist alles"
+        val paid = WrittenFigures.of("bezahlt", "Reise", listOf("Reise" to notes)).orEmpty()
+
+        assertEquals(
+            "These 2 figures add up to 25.\nNot added, as their figure is not beside \"bezahlt\":\n" +
+                "- Reise: bezahlt hat Ana die 30 vom Taxi",
+            paid.lines().takeLast(3).joinToString("\n")
+        )
+    }
+
+    @Test
+    fun `figures of two currencies are added apart`() {
+        val notes = "bezahlt: 40 €\nbezahlt: $15\nbezahlt: 2,50 €"
+        val paid = WrittenFigures.of("bezahlt", "Reise", listOf("Reise" to notes))
+
+        assertEquals("These 3 figures add up to 42.5 € and 15 $.", paid?.lines()?.last())
     }
 
     // T5: every day's spending was added, also the days the task did not ask about.
