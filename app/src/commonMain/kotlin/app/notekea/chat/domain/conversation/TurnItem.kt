@@ -2,6 +2,7 @@ package app.notekea.chat.domain.conversation
 
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.core.web.domain.WebSearchProblem
 
 /**
  * One thing a turn holds after its question, in order: what it looked up, said or proposed, so the chat knows later
@@ -15,21 +16,24 @@ sealed interface TurnItem {
         val isChange: Boolean = false
     ) : TurnItem
 
-    /** What the chat said, with the passages its `[n]` cite and the web [pages] it read, apart. */
+    /**
+     * What the chat said, with the passages its `[n]` cite and the web [pages] it read, apart; the figures nothing
+     * backs ([unbacked]) and why the web gave nothing ([webProblem]), told under it. [isBeside] when it is the answer
+     * to a question asked beside a change.
+     */
     data class Text(
         val text: String,
         val sources: List<AnswerSource>,
-        val pages: List<ReadPage> = emptyList()
+        val pages: List<ReadPage> = emptyList(),
+        val unbacked: List<String> = emptyList(),
+        val webProblem: WebSearchProblem? = null,
+        val isBeside: Boolean = false
     ) : TurnItem
 
-    /**
-     * The changes put on a card, how that ended, and the [problem] when they were not done; [isAnswered] when what the
-     * turn said is the answer to a question asked beside them.
-     */
+    /** The changes put on a card, how that ended, and the [problem] when they were not done. */
     data class Proposal(
         val changes: List<ProposedChange>,
         val outcome: ProposalOutcome,
-        val problem: String?,
-        val isAnswered: Boolean = false
+        val problem: String?
     ) : TurnItem
 }

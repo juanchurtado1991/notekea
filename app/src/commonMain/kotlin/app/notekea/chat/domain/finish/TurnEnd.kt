@@ -94,7 +94,7 @@ internal class TurnEnd(
     ): AgentStep {
         val isAsking = tool.name == AskUserTool.NAME
         val which = if (isAsking && asksOther(call, state)) null else whichOf(state, isAsking)
-        if (which != null) return which
+        if (which != null) return withAnswer(which, besideOf(state, call.text(ProposeTool.ANSWER), report), state)
 
         val isEmpty = state.turn.work.changes
             .isEmpty()
@@ -415,24 +415,14 @@ internal class TurnEnd(
         val fitted = fittedOf(state)
         val unasked = review.review(state, Found.textsOf(fitted))
 
-        // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
-        // card shows the changes.
-        val isAnswer = answer.isNotBlank()
+        // Said alone: the card shows the changes.
+        val beside = besideOf(state, answer, report)
 
         val said = when {
-            isAnswer -> besideOf(state, answer, fitted, report)
+            beside.isNotEmpty() -> beside
             unasked.isNotEmpty() -> ""
             else -> ToolTraces.ofChange(summary).takeUnless { isOtherLanguage(it, state) }.orEmpty()
         }
-
-        // The lines added to a note were held for their figures as the answer was.
-        val added = state.turn.work.changes
-            .filter { it.kind == ActionKind.APPEND_TEXT }
-            .mapNotNull { it[ActionField.TEXT] }
-
-        val figures = (listOfNotNull(said.takeIf { isAnswer }) + added)
-            .flatMap { AnswerFigures.madeUpIn(it, state) }
-            .distinct()
 
         val card = proposed(
             state,
@@ -444,31 +434,64 @@ internal class TurnEnd(
             report
         )
 
-        if (card is AgentStep.Stopped && isAnswer) return card.copy(answer = said, unbacked = figures)
-        if (card !is AgentStep.Proposed) return card
+        val rewrites = (card as? AgentStep.Proposed)?.steps.orEmpty().filter { it.kind == ActionKind.REWRITE_NOTE }
+        val end = if (rewrites.isEmpty()) card else whichOf(state, rewrites = rewrites) ?: card
+        return withAnswer(end, beside, state)
+    }
 
-        val told = card.copy(unbacked = figures, isAnswer = isAnswer)
-        val rewrites = card.steps.filter { it.kind == ActionKind.REWRITE_NOTE }
-        return if (rewrites.isEmpty()) told else whichOf(state, rewrites = rewrites) ?: told
+    // [end] with the answer to a question asked [beside] the changes, which stands whatever becomes of them, and the
+    // figures nothing backs: the answer's, and those of the lines a card adds, held as the answer was.
+    private fun withAnswer(end: AgentStep, beside: String, state: TurnState): AgentStep {
+        val figures = AnswerFigures.madeUpIn(beside, state).distinct()
+
+        return when (end) {
+            is AgentStep.Proposed -> {
+                val added = state.turn.work.changes
+                    .filter { it.kind == ActionKind.APPEND_TEXT }
+                    .mapNotNull { it[ActionField.TEXT] }
+                    .flatMap { AnswerFigures.madeUpIn(it, state) }
+
+                end.copy(unbacked = (figures + added).distinct(), isAnswer = beside.isNotEmpty())
+            }
+
+            is AgentStep.Asked -> {
+                end.copy(beside = beside, unbacked = figures)
+            }
+
+            is AgentStep.Finished -> {
+                end.copy(beside = beside, unbacked = figures)
+            }
+
+            is AgentStep.Stopped -> {
+                end.copy(beside = beside, unbacked = figures)
+            }
+
+            else -> {
+                end
+            }
+        }
     }
 
     // The [answer] to a question asked beside the changes, cleaned as any other is: one with a figure no tool gave,
-    // beside one a tool did, is written again from what was [found], and stands as it was when the model fails.
+    // beside one a tool did, is written again from what was found, and stands as it was when nothing is written.
     private suspend fun besideOf(
         state: TurnState,
         answer: String,
-        found: List<Found>,
         report: suspend (AgentStep) -> Unit
     ): String {
+        if (answer.isBlank()) return ""
         val isMadeUp = AnswerFigures.workedFor(answer, state) != null
 
         val again = if (isMadeUp) {
-            writtenOf(state, answer, report, found).takeIf { it.failure == null }
+            writtenOf(state, answer, report, null).text
         } else {
-            null
+            ""
         }
 
-        val text = again?.text ?: finalAnswer.cleaned(answer, found, state.task).ifEmpty { answer }
+        val text = again
+            .ifEmpty { finalAnswer.cleaned(answer, state.found, state.task) }
+            .ifEmpty { answer }
+
         return AnswerCited.inAnswer(text, state.turn.web.pagesRead)
     }
 

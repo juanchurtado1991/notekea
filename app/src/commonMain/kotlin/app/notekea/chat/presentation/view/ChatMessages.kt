@@ -217,11 +217,13 @@ private fun AnswerContent(
             !entry.isAnswering &&
             entry.outcome != TurnOutcome.ANSWERED -> {
             AnswerBeside(entry, onIntent)
+            ChatWebLines(entry)
             ChatActionView(entry.id, action, onIntent)
         }
 
         entry.outcome == TurnOutcome.ACTED -> {
             AnswerBeside(entry, onIntent)
+            ChatWebLines(entry)
 
             NotekeaMutedText(
                 replyString(actedOf(entry.proposal?.outcome)),
@@ -239,6 +241,7 @@ private fun AnswerContent(
         entry.isAnswering && !isWriting -> {}
 
         entry.outcome == TurnOutcome.NOT_FOUND -> {
+            AnswerBeside(entry, onIntent)
             ChatNotFound(entry, onIntent)
         }
 
@@ -254,6 +257,8 @@ private fun AnswerContent(
         }
 
         entry.sectionAsked != null -> {
+            AnswerBeside(entry, onIntent)
+
             ChatSectionQuestion(
                 entry.sectionAsked,
                 { isWhole, isEvery, depth ->
@@ -275,8 +280,7 @@ private fun AnswerContent(
     }
 }
 
-// The answer to a question asked beside the changes of a card, over it, the figures nothing backs, and why the web it
-// searched gave nothing.
+// The answer to a question asked beside a change, over what became of the change, and the figures nothing backs.
 @Composable
 private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     when {
@@ -297,7 +301,6 @@ private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     }
 
     UnbackedFigures(entry)
-    ChatWebLines(entry)
 }
 
 // The figures of what the chat says or adds that nothing backs, above its tables or its card.
