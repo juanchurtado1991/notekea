@@ -69,11 +69,14 @@ class ChangeTool(
         val empty = emptyOf(call)
         if (empty != null) return ToolResult("$name: not added. $empty")
 
-        val written = AsWritten.of(
-            called,
-            optional,
-            context,
-            words
+        val written = UnaskedDue.settled(
+            AsWritten.of(
+                called,
+                optional,
+                context,
+                words
+            ),
+            context
         )
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
@@ -302,7 +305,8 @@ class ChangeTool(
         return if (isLeft) TICKS_NOTHING else ""
     }
 
-    // What [asWritten] left out of [called], said, so the model does not ask about a folder it made up itself.
+    // What was left out of [called], said, so the model does not ask about a folder it made up, nor tell of a day the
+    // task does not have.
     private fun leftOutOf(step: PlannedStep, called: PlannedStep): String {
         val places = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
             val value = called[field]
@@ -310,6 +314,8 @@ class ChangeTool(
             if (isLeft) "the ${field.written} \"$value\"" else null
         }
 
+        val isUndated = called[ActionField.DUE] != null && step[ActionField.DUE] == null
+        if (isUndated) return UNDATED_TASK
         if (places.isEmpty()) return ""
 
         val named = places.joinToString(" and ")
@@ -371,6 +377,9 @@ class ChangeTool(
         const val LOOSE_APPEND =
             "This turn draws a chart: append only puts the chart in a note, as ![[Chart title.canvas]]. A step or " +
                 "an idea of the chart is added by calling make_chart again, the whole chart with it."
+
+        const val UNDATED_TASK =
+            " It has no due day: neither the person nor a note read gives this task one. Say none in the summary."
 
         const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
         const val NAMED_NOTE = " The change is of the note named alone."

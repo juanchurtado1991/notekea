@@ -141,7 +141,10 @@ internal object MadeCalls {
         if (shown != null) return shown
 
         val again = if (isChange) {
-            "(${call.name} $target is in the proposal: it was $AGAIN Add the next change the task asks " +
+            // As it was added: a folder or a day left out of it is not said back.
+            val held = state.changeOf[key]?.let { it.notes + it.fields.values }?.joinToString() ?: target
+
+            "(${call.name} $held is in the proposal: it was $AGAIN Add the next change the task asks " +
                 "for, or call propose.)"
         } else {
             "(${call.name} $target $AGAIN Make a different call, with another tool.)"

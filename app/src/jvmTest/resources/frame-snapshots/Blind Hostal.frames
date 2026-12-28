@@ -51,6 +51,7 @@ found	Tours/Agencias.md
 found	Personal/Manual de recepción.md
 found	Tours/Noviembre.md
 found	Reservas/Grupo Andes Trek.md
+reply	08d03eadae0275f1dfef31f6	{"named":"comisiones de tours"}
 reply	09e997a6fd5f5b0d88d89253	{\n  "pick": "N4"\n}
 reply	cc84aa4475e520346fe2d433	{\n  "count": "one",\n  "words": "comisiones de tours",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Tours/Noviembre.md
@@ -82,6 +83,7 @@ found	Huéspedes/Emily Smith.md
 found	Reservas/Noviembre.md
 found	Tours/Noviembre.md
 reply	2f4887418056da8bcca4e394	{\n  "count": "one",\n  "words": "la reserva de Emily Smith",\n  "which": "",\n  "thing": "item"\n}
+reply	f7338ac2086143ad3f4f368f	{"named":"la reserva de Emily Smith"}
 decision	ONE by NAMES: Huéspedes/Emily Smith.md
 end
 task	how much did I spend on supplies in november, not counting breakfast stuff?
@@ -111,6 +113,7 @@ found	Reservas/Diciembre.md
 found	Personal/Turnos noviembre.md
 found	Huéspedes/Emily Smith.md
 found	Reservas/Cancelaciones.md
+reply	1912fee792501748bafff84c	{"named":"the Ortiz family"}
 reply	26d1b663d2783200f5a1d1e3	{\n  "count": "one",\n  "words": "the Ortiz family",\n  "which": "",\n  "thing": "item"\n}
 reply	c6659e7f45cbf7dcea50d7bb	{"pick": "N1"}
 decision	ONE by PICK: Reservas/Diciembre.md
@@ -133,6 +136,7 @@ today	2026-11-11
 found	Administración/Licencia municipal.md
 reply	5c1964bfb1a150c6d414c68a	{\n  "count": "one",\n  "words": "el certificado ITSE",\n  "which": "",\n  "thing": "item"\n}
 reply	9dee6202d0228a80730bc145	{"pick": "N1"}
+reply	ecb20ff7d0e9b7e0c069bcf6	{"named":"el certificado ITSE"}
 decision	ONE by PICK: Administración/Licencia municipal.md
 end
 task	qué observación dejó pendiente el inspector de Defensa Civil?
@@ -141,6 +145,7 @@ today	2026-11-11
 found	Administración/Licencia municipal.md
 reply	4de216ccdb16be40d2e60126	{\n  "count": "one",\n  "words": "el inspector de Defensa Civil",\n  "which": "",\n  "thing": "item"\n}
 reply	7d6e7373caa897ba821c07f8	{"pick": "N1"}
+reply	9342e6b9220cfd5d88414510	{"named":"el inspector de Defensa Civil"}
 decision	ONE by PICK: Administración/Licencia municipal.md
 end
 task	a qué hora se cierra la puerta principal?
@@ -149,6 +154,7 @@ today	2026-11-11
 found	Personal/Manual de recepción.md
 found	Tours/Machu Picchu.md
 reply	524ab23e4acde793d5b613c7	{\n  "pick": "N1"\n}
+reply	ac6661faa7fd0fb23f9baf2d	{"named":"la puerta principal"}
 reply	c76ed08ff71e6f76fb9c3e6f	{\n  "count": "one",\n  "words": "la puerta principal",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Personal/Manual de recepción.md
 end
@@ -159,6 +165,7 @@ found	Personal/Manual de recepción.md
 found	Personal/Edwin Mamani.md
 found	Tours/Machu Picchu.md
 found	Diario/2026-11-10.md
+reply	4f312c3eea36f7e6662c3ee4	{"named":"el box breakfast"}
 reply	7ffd13462d33d6e4b9d67417	{\n  "count": "one",\n  "words": "el box breakfast",\n  "which": "",\n  "thing": "item"\n}
 reply	84b9338a1436c69e123c9bfa	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Personal/Manual de recepción.md
@@ -215,6 +222,7 @@ found	Diario/2026-11-03.md
 found	Tours/Noviembre.md
 reply	25dfa1c08789bef591a46479	{\n  "pick": "not said"\n}
 reply	34fb103f05879150c77a7fea	{\n  "count": "one",\n  "words": "Emily's Machu Picchu tour",\n  "which": "",\n  "thing": "item"\n}
+reply	ab64884a5cd104b39b61c3ed	{"named":"Emily's Machu Picchu tour"}
 decision	ONE by PICK: 
 end
 task	agrega a Pedidos una tarea: llamar a Colchones Andinos para confirmar la entrega
@@ -223,6 +231,7 @@ today	2026-11-11
 found	Operaciones/Pedidos.md
 found	Operaciones/Insumos.md
 found	Home.md
+reply	3e38bdd3fc5d5ed82931ec03	{"named":"Pedidos"}
 reply	4b1f2b2a35871f54fd6f70e3	{\n  "count": "one",\n  "words": "Pedidos",\n  "which": "",\n  "thing": "new"\n}
 reply	aa079838e87b5c2729182112	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Operaciones/Pedidos.md
@@ -233,9 +242,10 @@ today	2026-11-11
 found	Huéspedes/Valeria Rojas.md
 found	Diario/2026-11-10.md
 found	Reservas/Noviembre.md
-found	Huéspedes/Mariana Ferreira.md
+found	Tours/Noviembre.md
+reply	32158fe9beffc72e7b44b750	{\n  "pick": "N1"\n}
+reply	59cd6b3a0d1fc64ed88d73d9	{"named":""}
 reply	ee2d11f2b0e6c4f606590cc1	{\n  "count": "one",\n  "words": "su nota",\n  "which": "Valeria Rojas",\n  "thing": "item"\n}
-reply	f86d9c9139dc54a686705cf2	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Huéspedes/Valeria Rojas.md { - Paga los S/ 340 al hacer el check-out, en efectivo. | - Su tour al [[Valle Sagrado]] del 2026-11-11 se canceló por lluvia; la agencia le devolvió todo. | - Pidió factura a nombre de su empresa. }
 end
 task	tag Klaus Becker's note #repeat
@@ -247,6 +257,7 @@ found	Reservas/Diciembre.md
 found	Diario/2026-11-07.md
 reply	121210bb6a49789b83e4d77a	{\n  "pick": "N4"\n}
 reply	8cfab505c83972fa99cd3658	{\n  "count": "one",\n  "words": "Klaus Becker's note",\n  "which": "",\n  "thing": "note"\n}
+reply	ce33935959ea019657f4bd51	{"named":"Klaus Becker's"}
 decision	ONE by PICK: Diario/2026-11-07.md
 end
 task	en el diario del 10 de noviembre anota que Valeria pidió toallas extra
@@ -256,6 +267,7 @@ found	Diario/2026-11-10.md
 found	Reservas/Noviembre.md
 found	Huéspedes/Valeria Rojas.md
 found	Diario/2026-11-07.md
+reply	3b25cec187733cf381fdbe70	{"named":"el diario del 10 de noviembre"}
 reply	3c2e4bdd9eade8c09bc93fdb	{\n  "count": "one",\n  "words": "el diario del 10 de noviembre",\n  "which": "",\n  "thing": "new"\n}
 reply	73efb35afb0554177f3e150b	{\n  "pick": "N2"\n}
 decision	ONE by NONE: Reservas/Noviembre.md ; Tours/Noviembre.md
@@ -288,6 +300,7 @@ found	Huéspedes/Klaus Becker.md
 found	Tours/Montaña de Colores.md
 found	Home.md
 found	Tours/Noviembre.md
+reply	658750392d5e3e116010319d	{"named":"Montaña de Colores"}
 reply	6b61adfff53906b5385c5a81	{\n  "count": "one",\n  "words": "the Montaña de Colores note",\n  "which": "",\n  "thing": "note"\n}
 reply	f1d70051d74627aea910260b	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Home.md
@@ -298,8 +311,9 @@ today	2026-11-11
 found	Diario/2026-11-03.md
 found	Operaciones/Lavandería.md
 found	Operaciones/Presupuesto.md
+reply	300b40ec5d9f5d23d4f32ec8	{"named":"la factura F-0662 de la lavandería"}
 reply	35105148e53691c746765798	{\n  "count": "one",\n  "words": "la factura F-0662 de la lavandería",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Operaciones/Lavandería.md { | F-0662 | 2026-11-02 | 46 kg, incluye cortinas del Dorm A | 230 | pendiente | }
+decision	ONE by NAMES: Operaciones/Lavandería.md { | F-0631 | 2026-10-05 | 42 kg sábanas y toallas | 210 | pagada | | | F-0647 | 2026-10-19 | 37 kg sábanas y toallas | 185 | pagada | | | F-0662 | 2026-11-02 | 46 kg, incluye cortinas del Dorm A | 230 | pendiente | | | F-0670 | 2026-11-09 | 39 kg sábanas y toallas | 195 | pendiente | | | F-0671 | 2026-11-09 | duplicado de la F-0670 | 60 | anulada | | - La F-0671 la emitieron por error; quedó anulada, no se paga. | - Se paga por transferencia los viernes. | - [ ] Reclamar dos fundas que no volvieron el 2026-11-04 }
 end
 task	ponle #debe a las notas de los huéspedes que todavía no pagan su reserva de noviembre
 change	true
@@ -337,6 +351,7 @@ found	Tours/Agencias.md
 found	Tours/Noviembre.md
 found	Personal/Manual de recepción.md
 reply	0d68706b6eaac7c92b380e37	{\n  "count": "one",\n  "words": "Comisiones por cobrar",\n  "which": "",\n  "thing": "note"\n}
+reply	ad25796c2875686ab908670d	{"named":"Comisiones por cobrar"}
 reply	ffe3e400d250484044d0bd27	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -349,6 +364,7 @@ found	Operaciones/Presupuesto.md
 found	Personal/Manual de recepción.md
 found	Personal/Turnos noviembre.md
 reply	1b4d838f7318dd67200b1850	{\n  "pick": "N1"\n}
+reply	722495d9568011eadb57f3f6	{"named":"la visita del gasfitero"}
 reply	7aee6a937659641364957ac6	{\n  "count": "one",\n  "words": "la visita del gasfitero",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Operaciones/Mantenimiento.md { - **2026-11-14, 10:00** — Gasfitero (Raúl Ccori): fuga en la ducha de la 203. | - **2026-11-26, 09:00** — Gasfitero (Raúl Ccori): revisión de la terma solar, el agua caliente de la 102 se corta. }
 end
@@ -360,6 +376,7 @@ found	Operaciones/Pedidos.md
 found	Diario/2026-11-03.md
 found	Personal/Turnos noviembre.md
 found	Tours/Agencias.md
+reply	00f410b43f9b036ca029a462	{\n  "1": "pedido",\n  "2": "pedido"\n}
 reply	9f354401e241a2e72f373012	{\n  "count": "one",\n  "words": "el pedido",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Operaciones/Pedidos.md { 1. **Toallas** — 20 toallas de baño blancas a Textiles Pachacútec. S/ 600. Entrega: 2026-11-15. | 2. **Café** — 10 kg de café orgánico a Cafetal Lares. S/ 350. Entrega: 2026-11-13. | 3. **Colchón** — un colchón de dos plazas para la 201, a Colchones Andinos. S/ 890. Entrega: 2026-11-20. | 4. **Papel higiénico** — 48 rollos a Distribuidora Sol. S/ 140. Entrega: 2026-11-12. | - Jabones y shampoo, recibido el 2026-11-04 (está en [[Insumos]]). | - [ ] Pagar el adelanto del colchón | - [x] Confirmar color de las toallas }
 end
@@ -381,6 +398,7 @@ found	Operaciones/Insumos.md
 found	Home.md
 found	Personal/Manual de recepción.md
 reply	7a59fbd31bb7a4697fda0812	{\n  "count": "one",\n  "words": "la nota Noviembre",\n  "which": "",\n  "thing": "note"\n}
+reply	7e46368753a597128524c030	{"named":"Noviembre"}
 reply	947db0bcb1c733005a329a39	{\n  "pick": "N2"\n}
 decision	ONE by NONE: Reservas/Noviembre.md ; Tours/Noviembre.md
 end
@@ -391,6 +409,7 @@ found	Personal/Turnos noviembre.md
 found	Diario/2026-11-07.md
 found	Personal/Lucía Huamán.md
 reply	4dff73af089b0adfde045066	{\n  "count": "one",\n  "words": "el turno del sábado de Lucía",\n  "which": "",\n  "thing": "item"\n}
+reply	7631bf720a7b132c5dcfe5c3	{"named":"el turno del sábado de Lucía"}
 decision	ONE by NONE: Personal/Lucía Condori.md ; Personal/Lucía Huamán.md
 end
 task	al huésped Smith ponle la etiqueta #vip
@@ -413,6 +432,7 @@ found	Reservas/Noviembre.md
 found	Diario/2026-11-10.md
 found	Reservas/Diciembre.md
 reply	5a33cbeb7da3c2ce218d5308	{\n  "count": "one",\n  "words": "the Smith booking",\n  "which": "in november",\n  "thing": "item"\n}
+reply	e55d907aabc33bb05bd08c24	{"named":"the Smith booking"}
 decision	ONE by NONE: Huéspedes/Emily Smith.md ; Huéspedes/John Smith.md
 end
 task	reschedule the maintenance visit to 11:00
@@ -423,8 +443,9 @@ found	Operaciones/Presupuesto.md
 found	Personal/Manual de recepción.md
 found	Tours/Valle Sagrado.md
 reply	489b57feb7673f56def8d048	{\n  "count": "one",\n  "words": "the maintenance visit",\n  "which": "",\n  "thing": "item"\n}
-reply	56b3ef43726174fb8f7331bd	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Operaciones/Mantenimiento.md { - **2026-11-14, 10:00** — Gasfitero (Raúl Ccori): fuga en la ducha de la 203. | - **2026-11-19, 15:30** — Electricista (Hilda Vargas): enchufes que no funcionan en el Dorm B. | - **2026-11-26, 09:00** — Gasfitero (Raúl Ccori): revisión de la terma solar, el agua caliente de la 102 se corta. | - 2026-10-18 — Pintura de la fachada, retoque. | - 2026-10-30 — Cambio de chapa de la 103. | - [ ] Comprar foco para la escalera del segundo piso }
+reply	52d8f2bd143f74b78706e803	{"named":"the maintenance visit"}
+reply	937a14b30c1426f3a7593c4e	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Operaciones/Mantenimiento.md { - **2026-11-14, 10:00** — Gasfitero (Raúl Ccori): fuga en la ducha de la 203. | - **2026-11-19, 15:30** — Electricista (Hilda Vargas): enchufes que no funcionan en el Dorm B. | - **2026-11-26, 09:00** — Gasfitero (Raúl Ccori): revisión de la terma solar, el agua caliente de la 102 se corta. }
 end
 task	pasa la visita del electricista a las 17:00
 change	true
@@ -434,8 +455,9 @@ found	Operaciones/Presupuesto.md
 found	Personal/Manual de recepción.md
 found	Diario/2026-11-03.md
 reply	b9da45194bbf1d011333271a	{\n  "pick": "N1"\n}
+reply	f299ce4856d64fafc7f3f645	{"named":"la visita del electricista"}
 reply	f37d1a2702633477035c9d12	{\n  "count": "one",\n  "words": "la visita del electricista",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Operaciones/Mantenimiento.md { - **2026-11-19, 15:30** — Electricista (Hilda Vargas): enchufes que no funcionan en el Dorm B. }
+decision	ONE by PICK: Operaciones/Mantenimiento.md { - **2026-11-14, 10:00** — Gasfitero (Raúl Ccori): fuga en la ducha de la 203. | - **2026-11-19, 15:30** — Electricista (Hilda Vargas): enchufes que no funcionan en el Dorm B. | - **2026-11-26, 09:00** — Gasfitero (Raúl Ccori): revisión de la terma solar, el agua caliente de la 102 se corta. | - 2026-10-18 — Pintura de la fachada, retoque. | - 2026-10-30 — Cambio de chapa de la 103. | - [ ] Comprar foco para la escalera del segundo piso }
 end
 task	en el presupuesto de 2027 sube marketing a 3500
 change	true
@@ -465,6 +487,7 @@ found	Personal/Turnos noviembre.md
 found	Diario/2026-11-07.md
 found	Operaciones/Lavandería.md
 reply	671f31702cbf9d666845e3dc	{\n  "count": "one",\n  "words": "Lucía Condori",\n  "which": "",\n  "thing": "new"\n}
+reply	9f0741fd0bdce741c621e58b	{"named":"Lucía Condori"}
 decision	ONE by NAMES: Personal/Lucía Condori.md
 end
 task	in Tours/Noviembre add a row: 2026-11-26, Valle Sagrado, Pierre Lambert, Qosqo Andes Travel, 1 person, 120
