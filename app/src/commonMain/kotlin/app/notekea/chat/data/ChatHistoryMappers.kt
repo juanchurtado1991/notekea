@@ -6,6 +6,7 @@ import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.FeedbackExpected
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.conversation.Conversation
+import app.notekea.chat.domain.conversation.TurnItem
 
 /** A [Conversation] to and from what the history file holds. */
 internal object ChatHistoryMappers {
@@ -32,8 +33,10 @@ internal object ChatHistoryMappers {
         dto.turns.map { turn ->
             // A history written before the items (version 1) holds only what was said.
             val said = ChatTurn.saidOf(
-                turn.answer,
-                turn.sources.map { TurnItemMappers.sourceOf(it) }
+                TurnItem.Text(
+                    turn.answer,
+                    turn.sources.map { TurnItemMappers.sourceOf(it) }
+                )
             )
 
             ChatTurn(

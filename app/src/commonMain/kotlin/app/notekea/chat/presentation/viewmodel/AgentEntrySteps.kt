@@ -57,7 +57,8 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
 
     is AgentStep.Asked -> {
         ended(outcome = TurnOutcome.ANSWERED).copy(
-            answer = step.question,
+            answer = listOf(step.beside, step.question).filter { it.isNotEmpty() }.joinToString("\n\n"),
+            unbacked = step.unbacked,
             options = step.options,
             choices = step.choices,
             remembering = step.remembering,
@@ -99,7 +100,9 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
 private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     if (AnswerPrompt.isNotFoundReply(step.summary)) {
         return ended(outcome = TurnOutcome.NOT_FOUND).copy(
-            answer = "",
+            answer = step.beside,
+            isAnswered = step.beside.isNotEmpty(),
+            unbacked = step.unbacked,
             canSearchWeb = step.isWebOffered,
             webTopic = step.webTopic,
             isPersonWithheld = step.isPersonWithheld,
@@ -129,18 +132,16 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
 // A clip of a page that links pages under it asks how much to clip, in the turn's place.
 private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
     val section = (step.problem as? ActionProblem.SectionAsked)?.section
+    val told = copy(answer = step.beside, isAnswered = step.beside.isNotEmpty(), unbacked = step.unbacked)
 
     if (section != null) {
-        return ended(outcome = TurnOutcome.ANSWERED).copy(action = null, sectionAsked = section)
+        return told.ended(outcome = TurnOutcome.ANSWERED).copy(action = null, sectionAsked = section)
     }
 
-    return ended(outcome = TurnOutcome.ACTED).copy(
+    return told.ended(outcome = TurnOutcome.ACTED).copy(
         action = ChatAction(
             ActionStatus.FAILED,
             problem = step.problem ?: ActionProblem.AgentStopped
-        ),
-        answer = step.answer,
-        isAnswered = step.answer.isNotEmpty(),
-        unbacked = step.unbacked
+        )
     )
 }

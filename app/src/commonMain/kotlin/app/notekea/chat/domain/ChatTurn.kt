@@ -4,6 +4,7 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.core.web.domain.WebSearchProblem
 
 /**
  * A question of the chat and all that followed: asked of [scope] (the note or folder [scopeName] names, when not the
@@ -32,7 +33,7 @@ data class ChatTurn(
         question,
         scope,
         outcome,
-        saidOf(answer, sources),
+        saidOf(TurnItem.Text(answer, sources)),
         scopeName
     )
 
@@ -44,22 +45,28 @@ data class ChatTurn(
 
     val pages: List<ReadPage> get() = said.flatMap { it.pages }
 
+    val unbacked: List<String> get() = said.flatMap { it.unbacked }
+
+    val webProblem: WebSearchProblem? get() = said.firstNotNullOfOrNull { it.webProblem }
+
+    /** Whether its [answer] is that to a question asked beside a change. */
+    val isAnswered: Boolean get() = said.any { it.isBeside }
+
     val calls: List<TurnItem.Call> get() = items.filterIsInstance<TurnItem.Call>()
 
     val proposal: TurnItem.Proposal?
         get() = items.filterIsInstance<TurnItem.Proposal>().lastOrNull()
 
     companion object {
-        /** What a turn said as its items: none when it said nothing. */
-        fun saidOf(
-            answer: String,
-            sources: List<AnswerSource>,
-            pages: List<ReadPage> = emptyList()
-        ): List<TurnItem> {
-            val isSilent = answer.isBlank() && sources.isEmpty()
-            if (isSilent) return emptyList()
-            val text = TurnItem.Text(answer, sources, pages)
-            return listOf(text)
+        /** What a turn [said] as its items: none when it said nothing. */
+        fun saidOf(said: TurnItem.Text): List<TurnItem> {
+            val isSilent =
+                said.text.isBlank() &&
+                    said.sources.isEmpty() &&
+                    said.unbacked.isEmpty() &&
+                    said.webProblem == null
+
+            return if (isSilent) emptyList() else listOf(said)
         }
     }
 }
