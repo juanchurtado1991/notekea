@@ -40,12 +40,17 @@ internal class SearchedWords(
 
     suspend fun of(call: ToolCall, state: TurnState): Search {
         val query = WebSearchTool.writtenIn(call)
-        val added = TextFolder.missingIn(saidIn(state), query)
+        val answer = answerIn(state)
+        val isDeclined = answer?.isTyped == true
+
+        // After a no, only a search in the request's own words is theirs, though the chat made another before.
+        val earlier = if (isDeclined) emptyList() else state.context.searched
+        val said = (earlier + saidIn(state)).joinToString("\n")
+        val added = TextFolder.missingIn(said, query)
         val hidden = privateIn(query, added, state)
         val isSent = hidden.isEmpty() && (readIn(state).isEmpty() || isOfPages(added, state))
         if (isSent) return Search.Sent(call)
 
-        val answer = answerIn(state)
         val isAskable =
             hidden.isNotEmpty() && answer == null && state.turn.web.canSearch
         val asked = if (isAskable && needsThem(state)) askedOf(call, state) else null
@@ -53,23 +58,22 @@ internal class SearchedWords(
         return when {
             asked != null -> Search.Shown(asked)
 
-            // They typed an answer in place of clicking the query: only a search in their own words is theirs.
-            answer?.isTyped == true -> Search.Refused(REFUSED)
+            isDeclined -> Search.Refused(REFUSED)
 
             state.told.add(Told.SEARCH_REWRITTEN) -> Search.Sent(rewritten(call, state, answer))
 
-            hidden.isEmpty() -> withoutAdded(query, call, state)
+            hidden.isEmpty() -> withoutAdded(query, said, call, state)
 
             else -> Search.Refused(REFUSED)
         }
     }
 
-    // [query] with only the words the request or a page of the web says; refused when none of them tells anything.
-    private fun withoutAdded(query: String, call: ToolCall, state: TurnState): Search {
-        val said = "${saidIn(state)}\n${pagesOf(state)}"
+    // [query] with only the words [said] or of a page of the web; refused when none of them tells anything.
+    private fun withoutAdded(query: String, said: String, call: ToolCall, state: TurnState): Search {
+        val known = "$said\n${pagesOf(state)}"
 
         val kept = TextFolder.WORD
-            .replace(query) { word -> word.value.takeIf { TextFolder.missingIn(said, it).isEmpty() }.orEmpty() }
+            .replace(query) { word -> word.value.takeIf { TextFolder.missingIn(known, it).isEmpty() }.orEmpty() }
             .replace(StringPatterns.WHITESPACE, " ")
             .trim()
 
@@ -80,16 +84,14 @@ internal class SearchedWords(
         }
     }
 
-    // What a query may say with no question: what the person typed, the day, what they had remembered for it, and what
-    // the chat's earlier searches told the web already.
+    // What a query may say with no question: what the person typed, the day, and what they had remembered for it.
     private fun saidIn(state: TurnState): String {
         val memory = TurnSetup.searchingOf(state.task.words, state.memory).map { it.text }
 
         val days = state.turn.work.days.values
             .map { it.iso }
 
-        val said = memory + days + state.context.today + state.context.searched + state.task.request
-        return said.joinToString("\n")
+        return (memory + days + state.context.today + state.task.request).joinToString("\n")
     }
 
     // Those of [added] that the notes read or the chat write, or that are of a note's or a folder's name [query] writes
