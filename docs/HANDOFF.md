@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-25` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-26` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -155,24 +155,27 @@ only alike opens a choice, and the code alone settles none by it (`FrameWords`),
 guide is found by its title alone. New short questions to the model: the topics of the guide, the country of a search
 and of each query, the names of a conclusion, which name of the memory a request says, whether a value nothing writes is
 left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words alike (`FramePrompts.FORMS`), and
-which words of a request only say it is a note (`FramePrompts.CALLED`). Open: the lines under a request may only say how
-to write the note ("include the prices"), and nothing tells them from its text, so with sources that say nothing the
-card shows those lines; a word of the thing the line has only in another form ("Bertas" for Berta) costs one short
-question to the model before the person is asked, and in a note of one line nothing is asked, as there is nothing to
-choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the one at 10" is at 10:00; a figure or
-a name corrected by a second append leaves both texts on the card, while a second list meant beside the first under the
-same heading takes its place, as that section written again; a property's value in another form than the task's
-("terminado" for "terminada") is refused when no note has it for that property, with the task's own form to be written,
-and the model may still ask for it: no form of a word is told from another without a list of endings. Compiled and
-tested by CI alone. Four limits more, of the last review: a value of the chat's last answer that the person points at
-("ponlo como género") is asked for, as no clean rule tells it from one the chat made up; a figure worked out in an
-earlier turn is held twice when a follow-up only says it again, as a turn kept does not say which of its figures were
-backed; after "No" to "for May 8?", a model that still gives that day passes, and the card shows it, as nothing tells a
-yes from a no without a list of words; and "22:00" for the "10 pm" of a note is a figure not found. Measured on
-2026-12-27, before the mends of that last review (days, what is left out of a card, figures of the final answer), the
-conversations had **129 right of 144 and one split, main 128 and one split**, 9 errors each, and one needless question,
-which main asks too; the pools **780 (390 and 390), main 777** (391 and 386). **The measurement with those mends is
-pending.** The smoke test by hand is not run.
+which words of a request only say it is a note (`FramePrompts.CALLED`), and whether the person says yes to a day or a
+value the chat put to them (`WordsQuestions.ACCEPTED`), asked only when nothing else proves it and not measured. Open:
+the lines under a request may only say how to write the note ("include the prices"), and nothing tells them from its
+text, so with sources that say nothing the card shows those lines; a word of the thing the line has only in another form
+("Bertas" for Berta) costs one short question to the model before the person is asked, and in a note of one line nothing
+is asked, as there is nothing to choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the
+one at 10" is at 10:00; a figure or a name corrected by a second append leaves both texts on the card, while a second
+list meant beside the first under the same heading takes its place, as that section written again; a property's value in
+another form than the task's ("terminado" for "terminada") is refused when no note has it for that property, with the
+task's own form to be written, and the model may still ask for it: no form of a word is told from another without a list
+of endings. Compiled and tested by CI alone. Four limits more, of the last review: a value of the chat's last answer
+that the person points at ("ponlo como género") is asked for, as no clean rule tells it from one the chat made up; a
+figure worked out in an earlier turn is held twice when a follow-up only says it again, as a turn kept does not say
+which of its figures were backed; an answer that refuses a day or a value by writing it ("not on May 8") still writes
+it; a number of a line that says the task may still be read as its day ("the 3 notes called Trip", the 3rd); a day the
+chat asks about is read in English, in Spanish or as a whole date, so in another language "Ja" leaves it out, told; and
+"22:00" for the "10 pm" of a note is a figure not found, as nothing in the code reads am and pm. Measured on 2026-12-27,
+before the mends of that last review (days, what is left out of a card, figures of the final answer), the conversations
+had **129 right of 144 and one split, main 128 and one split**, 9 errors each, and one needless question, which main
+asks too; the pools **780 (390 and 390), main 777** (391 and 386). **The measurement with those mends is pending.** The
+smoke test by hand is not run.
 
 | Check or list | Decision | Why, and what prevents its error now |
 |---|---|---|
@@ -191,7 +194,7 @@ pending.** The smoke test by hand is not run.
 | A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask. Those the draft only sets aside ("Harrow already has", of who still has to sign) go in a list of their own and are not asked back; what must be in what was found is both (`AnswerNames`), measured below |
 | A move's folder taken as its target | Gone | The grammar cannot write it |
 | The folder "Tags/" | Gone | A tag is read by its mark |
-| A due day no one asked for | Prevented | Left out when `add_task` is called, whatever day it is, and the model is told so before it writes its reply, and the card tells the person. It stays when the request names a day, when the person accepted it asked back (`TaskPart.Answered.accepts`), or when one line writes both the task and the day (`UnaskedDue`): the request, a note or page read, a task of the vault or of the card that waits, the memory, or an earlier message of the person. Words for the day copied otherwise than they are written are unread, never "no day" (`CopiedWords`) |
+| A due day no one asked for | Prevented | Left out when `add_task` is called, whatever day it is, and the model is told so before it writes its reply, and the card tells the person. It stays when the request names a day, when the person, asked back, writes it or says yes to it (`AcceptedAnswer`: the chat's question alone proves nothing, and an answer not read is no yes), or when one line writes both the task and the day (`UnaskedDue`): the request, a note or page read, a task of the vault or of the card that waits, the memory, or an earlier message of the person. Words for the day copied otherwise than they are written are unread (`CopiedWords`) and asked for apart; so twice, they name no day. A number the task's own text writes ("buy 10 eggs") proves none |
 | A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for a day over half a year past whose month is said in English or Spanish |
 | A day that tells a note or a line apart | Stays | Read by `DatePhrases`, so only in English or Spanish; a day it does not read tells none apart, and the person is asked |
 | A tag or property the task does not write | Stays | Told once (`UnwrittenWords`). It acted 3 times in 158 conversations |
