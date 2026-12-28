@@ -125,6 +125,20 @@ class SumsCheckedTest {
     }
 
     @Test
+    fun `the total of a sum is given when it is right and whole`() {
+        assertEquals(
+            listOf(listOf("770"), listOf("1.250"), listOf("35"), emptyList(), emptyList()),
+            listOf(
+                "450 + 320 = 770",
+                "1.000 + 250 = 1.250",
+                "35 (20 + 15)",
+                "450 + 320 = 780",
+                "2 × 10 + 5 = 15"
+            ).map { SumsChecked.totalsIn(it) }
+        )
+    }
+
+    @Test
     fun `a sum beside another figure of its sentence is done again`() {
         assertEquals(
             listOf(

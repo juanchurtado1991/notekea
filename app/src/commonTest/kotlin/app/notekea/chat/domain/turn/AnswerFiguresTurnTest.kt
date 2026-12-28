@@ -21,7 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An answer never gives a total no one worked out, whether the model concludes it or adds it when it writes it. */
+/** A total no one worked out is held back twice when the model concludes it, and left out when it is only added. */
 class AnswerFiguresTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
