@@ -27,6 +27,8 @@ import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import java.nio.file.Files
 import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -104,6 +106,27 @@ class FileChatHistoryStoreTest {
         assertEquals(
             Conversation() to listOf(turn),
             damaged to store.load(VAULT).turns
+        )
+    }
+
+    // The review of 2026-12-28: the first turn after a damaged file, or one of a newer version, wrote over every turn.
+    @Test
+    fun `a file that is not read is set aside whole, each its own, until the chat is cleared`() = runBlocking {
+        val damaged = listOf("{ no se lee", "{ ni esto")
+
+        damaged.forEach { text ->
+            store.save(VAULT, Conversation(listOf(turn)))
+            folder.listDirectoryEntries().single { "unread" !in it.name }.writeText(text)
+            store.load(VAULT)
+        }
+
+        store.save(VAULT, Conversation(listOf(turn)))
+        val aside = folder.listDirectoryEntries().filter { "unread" in it.name }.map { it.readText() }
+        store.clear(VAULT)
+
+        assertEquals(
+            damaged.toSet() to 0,
+            aside.toSet() to folder.listDirectoryEntries().size
         )
     }
 
