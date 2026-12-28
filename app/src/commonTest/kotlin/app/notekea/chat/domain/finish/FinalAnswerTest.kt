@@ -447,6 +447,45 @@ class FinalAnswerTest {
             assertEquals(listOf(List(2) { seconds.first() }, List(2) { "Geplant: 7050." }), answers)
         }
 
+    // The review of 2026-12-27: on a tie the second answer won, though it lost an hour or a name the summary held.
+    @Test
+    fun `an answer asked for without its made up figure gives way to a summary that loses no more, names counted`() =
+        runTest {
+            // The summary, the answer and the answer asked for again.
+            val written = listOf(
+                Triple("Geplant sind 7050, um 8 pm.", "Geplant um 20:00: 860 von 7050.", "Geplant sind 7050."),
+                Triple(
+                    "Planned 7050 with Stone.",
+                    "By 2026-11-02 planned: 860 of 7050.",
+                    "By 2026-11-02, 7050 planned."
+                ),
+                Triple("Geplant: 7050, 2026-11-02.", "860 bis 2026-11-02, Zaun 320.", "Bis 2026-11-02, Zaun 320.")
+            )
+
+            val answers = written.map { (summary, first, second) ->
+                engine.reply = { messages ->
+                    when {
+                        messages.first().text.startsWith("You list the names") -> """{"names":["Stone"],"aside":[]}"""
+                        "Your answer says 860" in messages.last().text -> second
+                        else -> first
+                    }
+                }
+
+                finalAnswer
+                    .written(
+                        TurnTask("what is planned?"),
+                        foundOf("tally sum of 4: 7050", "read Umbau: 8 pm, 2026-11-02 with Stone, Zaun 320"),
+                        summary,
+                        emptyList(),
+                        {},
+                        madeUpIn = { text -> listOf("860").filter { it in text } }
+                    ).text
+            }
+
+            assertEquals(written.map { it.first }, answers)
+            assertEquals(1, engine.generated.count { it.first().text.startsWith("You list the names") })
+        }
+
     private companion object {
         const val SUMMARY = "The summary."
         const val LACKING = "**Garden plan** no dice cuándo."
