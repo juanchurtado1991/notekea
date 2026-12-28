@@ -206,7 +206,8 @@ left to mend, each at its cause and in a commit of its own, so any can be left o
 - A reminder is read apart from a task (`AskedChange.REMINDER`), and its card says that nothing will alert. A task's
   hour is asked for once in its text, and told on the card when it is left out (`UnkeptHour`). Both sides are read as
   times of the day (`TimeOfDay`): "17:00" keeps "5 pm", and "tomorrow at 9" on the 8th is an hour.
-- "The week of 2026-12-09" is its seven days for `tasks` and for what a note is told by (`DatePhrases.weekOf`).
+- "The week of 2026-12-09" is its seven days for `tasks` (`DatePhrases.weekOf`), and that day for `date` and
+  `days`. A note is still told by the day written, not by any of its week, which would find more notes and ask which.
 
 Left, measured with the 12B at 3 bits and with no mend found:
 
