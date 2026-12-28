@@ -4,6 +4,8 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestion
+import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.TallyTool
@@ -91,6 +93,23 @@ class AddedFiguresTest {
                     } != null
                 }
             )
+        }
+
+    // Words that ask for a blank and are not the person's let the second try pass.
+    @Test
+    fun `a text with words left to be filled is held each time when the words for a blank are not the person's`() =
+        runTest {
+            val refused = object : WordsReader {
+                override suspend fun of(question: WordsQuestion, text: String): Map<String, String?> =
+                    mapOf("blanks" to null)
+            }
+
+            val held = listOf(refused, null).map { words ->
+                val state = RulesOfApp.stateOf(TASK, listOf(ChangeTools.append), words = words)
+                List(2) { UnfilledText.heldOf(appended("- Ana: [telefone]"), state) != null }
+            }
+
+            assertEquals(listOf(listOf(true, true), listOf(true, false)), held)
         }
 
     // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000. The third time it is written from the
