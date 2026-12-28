@@ -204,6 +204,48 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
         }
 
     @Test
+    fun `today asks before it makes a note beside one that may be today's, and makes it only when told to`() =
+        runTest(testDispatcher) {
+            val unclear = path("journal/27 X 2026.md")
+            val days = (1..31).map { CalendarDate(2026, 10, it) }
+
+            vaultSettings.dailyNotes = DailyNoteSettings.DEFAULT.copy(
+                unclear = days.associateWith { listOf(unclear) }
+            )
+
+            val viewModel = startedViewModel()
+
+            fun shown() = Triple(
+                viewModel.state.value.unclearToday,
+                path(TODAY) in operations.existing,
+                viewModel.state.value.selectedPath == path(TODAY)
+            )
+
+            val steps = listOf(
+                VaultTreeIntent.OnTodayClick,
+                VaultTreeIntent.OnTodayCancel,
+                VaultTreeIntent.OnTodayClick,
+                VaultTreeIntent.OnTodayCreate
+            ).map {
+                viewModel.onIntent(it)
+                advanceUntilIdle()
+                shown()
+            }
+
+            val question = NotesError.DayUnclear(listOf(unclear))
+
+            assertEquals(
+                listOf(
+                    Triple(question, false, false),
+                    Triple(null, false, false),
+                    Triple(question, false, false),
+                    Triple(null, true, true)
+                ),
+                steps
+            )
+        }
+
+    @Test
     fun `a selected daily note knows the closest daily notes on each side and steps to them, others have none`() =
         runTest(testDispatcher) {
             listOf("journal/2026-10-20.md", "journal/2026-10-22.md", TODAY, WELCOME).forEach {

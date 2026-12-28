@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.NotesError
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
@@ -16,6 +17,7 @@ import app.notekea.resources.Res
 import app.notekea.resources.error_notes_changed_on_disk
 import app.notekea.resources.error_notes_clipboard_image_unreadable
 import app.notekea.resources.error_notes_clipboard_tool_missing
+import app.notekea.resources.error_notes_day_unclear
 import app.notekea.resources.error_notes_entry_missing
 import app.notekea.resources.error_notes_hidden_name
 import app.notekea.resources.error_notes_invalid_name
@@ -48,6 +50,13 @@ internal fun notesErrorMessage(
             stringResource(
                 Res.string.error_notes_changed_on_disk,
                 error.path
+            )
+        }
+
+        is NotesError.DayUnclear -> {
+            stringResource(
+                Res.string.error_notes_day_unclear,
+                error.notes.joinToString(", ") { it.bare() }
             )
         }
 
@@ -126,6 +135,7 @@ internal fun notesErrorMessage(
 private fun notesErrorMessagePreview() {
     val errors = listOf(
         NotesError.ChangedOnDisk(PREVIEW_ENTRY),
+        NotesError.DayUnclear(listOf(RelativePath(PREVIEW_ENTRY))),
         NotesError.EntryMissing(PREVIEW_ENTRY),
         NotesError.HiddenName,
         NotesError.InvalidName,
