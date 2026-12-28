@@ -136,11 +136,11 @@ it is done only when it is measured. `FrameSnapshotTest` is red until its frames
 hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
 
 - `fix/final-which` (one pull request into this branch, not measured) mends five causes of those questions with no new
-  call, and one in the prompt. A web not reached is recorded by `TurnWeb.problem`, told by the app's own line and never
+  call. A web not reached is recorded by `TurnWeb.problem`, told by the app's own line and never
   offered again; `HeldReader` is told when no change was made (`isUnchanged`), so that an answer claiming one is not
   shown; `HeldAlready.taskOf` tells of a task to add that is there with no day; `list` takes a folder given as a tag;
-  `TurnSources` takes the note meant as the source of an answer that names none; and `TaskFrame.described` tells a guess
-  as a guess, which changes the prompt. Left open: which of several notes or lines that fit is asked for by no one rule
+  and `TurnSources` takes the note meant as the source of an answer that names none. The loop's prompt tells a guess as
+  the note meant, in main's words, and `MeantNotes` holds no change to one. Left open: which of several notes or lines that fit is asked for by no one rule
   (a bench compares marks on the alikes with the rules of today), and a page that cannot be read
   (`FetchTool`) is still told by the model alone.
 - An independent review of the branch is mended in part by `fix/last-a` (one pull request into this branch, not

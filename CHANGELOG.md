@@ -145,7 +145,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a
   second one.
 - An opinion on a note shows the note as its source, also when its text does not name it.
-- When the chat is not sure which note you mean, it looks for one that fits better before it works on its guess.
 - Asked a question and a change in one message, the chat shows its answer over the card, and still when the chat is
   opened again. Only the card was shown.
 - Asked what the notes hold, the chat no longer links a note as if it were a web address, which opened nothing.
