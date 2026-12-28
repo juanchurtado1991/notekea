@@ -656,9 +656,11 @@ two things with two sets and two names, both YAML's own words: `isBooleanOrMomen
 the model writes as another word is text, and `isYesOrNo`, for the cards, reads yes, no, on and off as well.
 
 A second independent review (2026-12-28) found five more, mended the same day; what each was is in `docs/history.md`.
-The index changes with two of them, so the figures above are of before. For a vault in English and Spanish, a short
-English note once read as Danish is now read as English, and a note that has as many common words of both may change
-its side; no question is cut otherwise, and only Persian parts a word. Limits that stay:
+The index changes with two of them, so it was measured again that day, against main with #390 and by two blind judges:
+the pools **782 of 874, main 780**; of the 158 conversations five differ, all of the web, and all five are right on
+both, so 129 of 144 and 9 errors as main. For a vault in English and Spanish, a short English note once read as Danish
+is now read as English, and a note that has as many common words of both may change its side; no question is cut
+otherwise, and only Persian parts a word. Limits that stay:
 
 - A note's language is still a count of common words. A short one with more of another language's is read in that one,
   as "me he comido a once" is in English. The vault only settles a tie: to let it settle more would take saying how
@@ -675,9 +677,11 @@ its side; no question is cut otherwise, and only Persian parts a word. Limits th
   days are read in a known language was looked at and left out: it makes a second note in silence where Obsidian's
   language was changed to one the calendar lacks, or writes one weekday otherwise than it (the calendar's Ukrainian
   Friday, "пʼятниця", has U+02BC where Moment has "’").
+- The answer to that question is for the day it was asked on: a new note wanted before midnight is asked about again
+  after it, where the new day is in doubt too. A note chosen by its name is written in as chosen, whatever the day.
 - The suggestions' Move to today asks as Today does, and is clicked again once there is a note.
 
-What the Auto-Test proves of the chat's own words since 2026-12-26, not run with a model yet: 3.3-10, 3.3-11 and the
+What the Auto-Test proves of the chat's own words since 2026-12-26: 3.3-10, 3.3-11 and the
 greeting and the opinion of 3.3-20, that the reply itself is in Spanish (`WrittenLanguage`). Before, the words looked
 for in 3.3-10 and in the greeting were in the question, copied above the reply, so they always passed. 3.3-19: that the
 reply is answered, in cups ("taza", its note's unit), citing Arepas, and in no language but Spanish, as one that short
@@ -692,6 +696,15 @@ words kept, and why:
   asking for the names as they are written, which is another question.
 - 3.3-09 ("card", "Undo", "cite", "notes") and 4.2-05 ("contraseña", "llave", "clave", "GitHub"): what an explanation
   says is only told by its words; without them, a person would have to read it.
+
+Run with the 12B at 3 bits on 2026-12-28, six of eleven cases of the chat fail, and four of them are main's own (3.3-05,
+3.3-07, 3.3-10 and 3.3-11 fail there the same day, before #380 and #390 too). **Open, for the last pull request of the
+goal:** 3.3-19, "2 1/2 cups" stays in English in a Spanish reply; 3.3-20, "¿qué opinas de este viaje?" of the open note
+is told as not found, though of twelve other questions of opinion #390 answers twelve and main before it nine; 3.3-10,
+"explícame qué hay en las notas" ends with a list of files under the answer; 3.3-11, "en español" after a long answer
+does not end in its six minutes. The other two are new here, and what of the chat decides them is main's: 3.3-21, an
+amount asked in digits comes without its unit after sums no one needs; 4.7-16, "mandame un recordatorio mañana a las 9"
+is offered as a task, with a card, in place of saying that the app sends no reminders.
 
 **2026-12-23, `fix/main-review-3` (one pull request), round 2 of the reviews of main, and the first of the four of the developer's goal of taking what is fragile out of the chat:** 36 defects and what reviewing their fixes found (`docs/history.md`, "Third review of main 2026-12-22"). What to know to go on: a vault is left only through its close guard; every wiki link is written by `LinkResolver.linkTo` for the note that holds it; a change of remote stays open in the vault's Git settings until the app's settings are saved, is taken back whole before that, and nothing syncs while it is open (`JGitStart`); a day with no year is settled by `YearlessDay`; a clipped note keeps the mark of its article (`article-hash`). Left open: a changed line cannot be changed back, nor two lines swapped, in one card of the chat; "every morning" said in Spanish is read as tomorrow, as `DatePhrases` reads days by lists of words (taking them out was measured and left out, above); a partial model download has no Cancel after a restart; a comment inside a property's list written on one line is dropped when the list is spread; pasting from Excel, LibreOffice and Firefox was built from their documented formats and not tried with them; and if the app is killed while the files of another remote are being written, before Git records the merge, those already written stay and look like the person's. Measured the same day against main, the 12B at 3 bits: 777 of 874 pool tasks right against 778 (seeds 10 and 11: 391 of 439 and 386 of 435, main 392 and 386), and the eight suites of conversations word for word the same. The one task lost was looked into: main counts as right a card that writes a new row over the row of a finished job, as a second change of a line took the place of the first; now the chat asks which line. A first measurement gave 776: `search` told how many more notes match by one word of their properties, which sent the model to notes of other matters, so that list is cut without a count, as the passages are. The smoke test by hand is not run.
 
