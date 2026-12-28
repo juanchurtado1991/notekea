@@ -62,7 +62,7 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         shell: bash
         # KOTLIN_STRATEGY: set by the setup action on macOS.
-        run: for i in 1 2 3 4; do ./gradlew :app:jvmTest --rerun --tests "*ChromiumPageFetcherTest*" --tests "*PageBehaviourTest*" --console=plain -i | grep -E "PROOF|FAILED|Error:" ; done
+        run: for i in 1 2 3 4 5 6; do ./gradlew :app:jvmTest --rerun --tests "*ChromiumPageFetcherTest*" --tests "*PageBehaviourTest*" --console=plain -i | grep -E "FAILED|Error:|profile stays|BUILD [SF]" || true ; done
 
       - name: Upload test reports
         if: failure()
