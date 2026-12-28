@@ -210,6 +210,42 @@ class DailyNoteLanguagesTest {
         assertEquals(listOf("2026 1 Dezember", "2026 1 Dezember"), found)
     }
 
+    @Test
+    fun `a note of a day with the format's own marks is the day's before one with others`() {
+        val notes = listOf("28-12-2026", "28.12.2026", "27-12-2026").map { RelativePath("$it.md") }
+        val found = languages.of(notes, DailyNoteSettings("", "DD.MM.YYYY", null))
+
+        assertEquals(
+            mapOf(CalendarDate(2026, 12, 28) to notes[1], CalendarDate(2026, 12, 27) to notes[2]),
+            found.days
+        )
+    }
+
+    @Test
+    fun `a note whose numbers are a day's and whose names nobody reads is unclear, and a day read is not`() {
+        val formats = mapOf(
+            "D MMMM YYYY" to listOf("31 جوان 2026", "23 décembre 2026", "Ideas"),
+            "YYYY-MM-DD dddd" to listOf("2026-12-28 Reunión con Ana"),
+            "YYYY-MM-DD" to listOf("2026-12-28 Reunión con Ana", "2026 12 29")
+        )
+
+        val found = formats.map { (format, names) ->
+            val notes = names.map { RelativePath("$it.md") }
+            languages.of(notes, DailyNoteSettings("", format, null)).unclear.mapKeys { it.key.iso }
+        }
+
+        val june = RelativePath("31 جوان 2026.md")
+
+        assertEquals(
+            listOf(
+                listOf("01", "03", "05", "07", "08", "10", "12").associate { "2026-$it-31" to listOf(june) },
+                mapOf("2026-12-28" to listOf(RelativePath("2026-12-28 Reunión con Ana.md"))),
+                mapOf("2026-12-29" to listOf(RelativePath("2026 12 29.md")))
+            ),
+            found
+        )
+    }
+
     private fun languagesOf(format: String, vararg names: String): List<CalendarNames> {
         val settings = DailyNoteSettings("", format, null)
         val found = languages.of(names.map { RelativePath(it + RelativePath.MARKDOWN_EXTENSION) }, settings)
