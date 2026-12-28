@@ -44,6 +44,10 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                     ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
                 }
 
+                asked.startsWith(RouteReply.PERSON_ASKED) -> {
+                    RouteReply.NO_PERSON
+                }
+
                 // Each turn clips the page, then proposes the clip.
                 asked.startsWith(LOOP_PROMPT) -> {
                     if (calls++ % 2 == 0) CLIP else PROPOSE

@@ -103,6 +103,10 @@ class WebOfferQueryTest {
                     }
                 }
 
+                asked.startsWith(RouteReply.PERSON_ASKED) -> {
+                    RouteReply.NO_PERSON
+                }
+
                 asked.startsWith("You say what a request") -> {
                     """{"query":"ranas"}"""
                 }
