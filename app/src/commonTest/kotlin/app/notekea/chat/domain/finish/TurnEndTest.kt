@@ -177,6 +177,17 @@ class TurnEndTest {
         assertEquals(listOf(listOf(ActionProblem.EndedEarly), emptyList()), told)
     }
 
+    @Test
+    fun `a card proposed because the calls were repeated says it may not be all`() = runTest {
+        val dune = """{"tool":"add_tag","notes":["Dune"],"tag":"später"}"""
+
+        // Made once, then three times more.
+        script("organize", List(4) { dune }, """{"tool":"propose","summary":""}""")
+        val card = run("markiere jedes meiner Bücher mit später").last() as AgentStep.Proposed
+
+        assertEquals(listOf<ActionProblem>(ActionProblem.EndedEarly), card.leftOut)
+    }
+
     // The steps out, the model is made to end: it proposes what it has.
     @Test
     fun `a card proposed because the steps ran out says it may not be all`() = runTest {

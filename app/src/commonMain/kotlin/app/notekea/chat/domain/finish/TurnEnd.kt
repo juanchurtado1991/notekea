@@ -83,7 +83,7 @@ internal class TurnEnd(
 
     /**
      * The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. A call the
-     * model had to end on, its steps out, [isCut] the turn short.
+     * model had to end on, its steps out or its calls repeated, [isCut] the turn short.
      */
     suspend fun stepOf(
         call: ToolCall,

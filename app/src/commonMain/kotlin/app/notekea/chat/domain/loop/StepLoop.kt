@@ -99,7 +99,7 @@ internal class StepLoop(
                 }
 
                 tool.effect == ToolEffect.ENDS -> {
-                    return ended(call, tool, state, number == RunTurnUseCase.MAX_STEPS)
+                    return ended(call, tool, state, isEnding)
                 }
 
                 else -> {
