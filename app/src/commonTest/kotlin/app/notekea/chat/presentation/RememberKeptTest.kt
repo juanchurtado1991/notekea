@@ -73,6 +73,13 @@ class RememberKeptTest : ViewModelTestBase() {
         replies += viewModel.state.value.entries
             .last()
             .answer
+
+        leftOut += viewModel.state.value.entries
+            .last()
+            .action
+            ?.leftOut
+            .orEmpty()
+
         return viewModel.state.value.entries
             .last()
             .action
@@ -80,6 +87,7 @@ class RememberKeptTest : ViewModelTestBase() {
     }
 
     private val replies = mutableListOf<String>()
+    private val leftOut = mutableListOf<ActionProblem>()
 
     @Test
     fun `a line to remember is kept at once, and a new note still waits for Do it`() = runTest(testDispatcher) {
@@ -118,8 +126,8 @@ class RememberKeptTest : ViewModelTestBase() {
             listOf(
                 "I'll remember that: my dentist is Dr. Ruiz. (en)",
                 "I'll remember that: my dentist is Dr. Ruiz. (en) Memory full (en)"
-            ),
-            replies
+            ) to listOf<ActionProblem>(ActionProblem.MemoryFull),
+            replies to leftOut
         )
     }
 
