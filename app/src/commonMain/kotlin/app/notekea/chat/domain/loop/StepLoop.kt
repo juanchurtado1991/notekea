@@ -3,6 +3,7 @@ package app.notekea.chat.domain.loop
 import app.notekea.chat.domain.finish.SearchedWords
 import app.notekea.chat.domain.finish.SearchedWords.Search
 import app.notekea.chat.domain.finish.TurnEnd
+import app.notekea.chat.domain.finish.WhichNamesake
 import app.notekea.chat.domain.guards.Hold
 import app.notekea.chat.domain.guards.MustRead
 import app.notekea.chat.domain.guards.SharedNames
@@ -41,7 +42,8 @@ internal class StepLoop(
     private val modelJson: ModelJson,
     private val turnEnd: TurnEnd,
     private val rules: TurnRules,
-    private val searchedWords: SearchedWords
+    private val searchedWords: SearchedWords,
+    private val whichNamesake: WhichNamesake
 ) {
     suspend fun FlowCollector<AgentStep>.run(state: TurnState) {
         val deadline = clock.now() + RunTurnUseCase.TIME_LIMIT
@@ -73,8 +75,7 @@ internal class StepLoop(
 
             val held = rules.heldOf(call, state, tool) ?: (search as? Search.Refused)?.let { Hold(it.told) }
 
-            val asked = (search as? Search.Shown)?.asked
-            val asking = if (held == null) asked ?: turnEnd.countryAskedOf(call, state) else null
+            val asking = if (held == null) askedOf(call, state, tool, search) else null
             if (asking != null) return emit(asking)
 
             when {
@@ -120,6 +121,12 @@ internal class StepLoop(
 
         emit(turnEnd.unread(state) { emit(it) })
     }
+
+    // What the person is asked in place of [call]: whether its query may be sent, the country, or which note.
+    private suspend fun askedOf(call: ToolCall, state: TurnState, tool: ChatTool?, search: Search?): AgentStep.Asked? =
+        (search as? Search.Shown)?.asked
+            ?: turnEnd.countryAskedOf(call, state)
+            ?: whichNamesake.askedOf(call, state, tool)
 
     // An end that shows no card keeps the changes the turn added: their card comes in its place ([TurnEnd.cardOr]).
     private suspend fun FlowCollector<AgentStep>.cardOr(step: AgentStep, state: TurnState) =
