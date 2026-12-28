@@ -133,8 +133,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An answer of the chat stays on screen while the rest of it is written, without blinking.
 - Closing Notekea right after sorting the notes, resizing or hiding a panel, or opening a tab keeps that change.
 - The chat's search tells the notes that write a word as you asked from those that write one like it ("Rechnung" and
-  "Rechnungen", but "Luis" and "Luisa" too), in any language, so what you ask for every note with a word is not done to
-  another's.
+  "Rechnungen", but "Luis" and "Luisa" too), so what you ask for every note with a word is not done to another's. A
+  word is like another when it starts it, whatever the language; "libro" and "libri" are not told as alike.
 - The chat finds the topic of its guide for a "how do I" asked in any language, and says it does not know what the guide
   does not cover instead of saying that Notekea cannot do it.
 - The country of a web search is understood in any language, by its name or a city of it.
