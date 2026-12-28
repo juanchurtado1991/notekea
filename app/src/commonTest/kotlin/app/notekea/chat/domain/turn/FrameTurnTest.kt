@@ -11,8 +11,10 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
+import app.notekea.chat.domain.guards.MarkQuestion
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.change.ChangeLineTool
+import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
@@ -489,6 +491,35 @@ class FrameTurnTest {
             true,
             run(guessed).last() is AgentStep.Asked
         )
+    }
+
+    // No word of the request names a note, so there is no frame: the note was only found by a search.
+    @Test
+    fun `a note tagged with no frame is asked about when the model marks one beside it too`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked == MarkQuestion.Things.NOTES.instructions -> """{"1":"yes","2":"yes"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                asked.startsWith(LOOP_PROMPT) && "add_tag: added" in messages.last().text -> PROPOSE
+                else -> """{"tool":"add_tag","notes":["Plans/Porto"],"tag":"next"}"""
+            }
+        }
+
+        val tools = listOf(ChangeTools.addTag, ProposeTool())
+        val turn = loopTurn(engine, cache, Toolsets(mapOf(WorkKind.ORGANIZE to tools)))
+
+        val steps = turn(
+            TurnTask("etiqueta el viaje de mayo con next"),
+            VAULT,
+            listOf(entry("Plans/Lyon.md"), entry("Plans/Porto.md")),
+            ActionContext("2026-11-17"),
+            null
+        ).toList()
+
+        val end = steps.last()
+        assertEquals(listOf("Plans/Lyon", "Plans/Porto"), (end as? AgentStep.Asked)?.options)
     }
 
     private companion object {
