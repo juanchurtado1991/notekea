@@ -104,6 +104,29 @@ class DateOffsetTest {
         )
     }
 
+    // The final review of 2026-12-28: these gave last Friday, yesterday and two weeks from now.
+    @Test
+    fun `an hour, a word that ends like another and two days ago are read as what they say`() {
+        assertEquals(
+            listOf(
+                "2026-11-20 (Friday)",
+                "2026-11-13 (Friday)",
+                "2026-11-15 (Sunday)",
+                "2026-11-15 (Sunday)",
+                "2026-11-03 (Tuesday)",
+                "2026-11-19 (Thursday)"
+            ),
+            listOf(
+                "Friday at half past three",
+                "this past Friday",
+                "the day before yesterday",
+                "anteayer",
+                "seen 2 weeks ago",
+                "jueves, pasado mañana"
+            ).map { dayOf(it) }
+        )
+    }
+
     // The code review of 2026-12-01: "mañana" is also the morning, and "el viernes por la mañana" was tomorrow. A
     // weekday named is the day; a word that names another day beside it is not the day.
     @Test
