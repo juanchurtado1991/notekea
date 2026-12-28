@@ -423,7 +423,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-22`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-23`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -471,6 +471,11 @@ stood for several things and some conditions had to be guessed. What is asked, a
 (`UnsettledEnd`), and the names say what each thing holds. It found one fault: a note written again that swapped two
 words of a line, "Luis covers Marta" made "Marta covers Luis", was compared by its set of words and went unasked. What it
 found that main lets through as well is listed in `docs/HANDOFF.md`, to be measured before it is touched.
+
+Measured on 2026-12-27, the chat had 125 right of 143 and main 128, with 12 errors against 9. One error had its cause
+here. A task asked for with no day was added for today. The card left the day out, but the reply still told of it. In
+the next message that reply was taken as proof, and the day went into the note. The day is now left out when the task is
+added, and nothing the chat said proves a value.
 
 Measured the same day, the 12B could not say whether two words alike are one: it took Paul for Paula, and "tomatoes" for
 no tomato. It writes the basic form of each instead, and the code compares them (`docs/HANDOFF.md`, the five wordings).

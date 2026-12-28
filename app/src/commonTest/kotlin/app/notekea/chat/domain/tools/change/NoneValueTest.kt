@@ -117,6 +117,27 @@ class NoneValueTest {
     }
 
     @Test
+    fun `a value the person wrote before is taken, one only the chat wrote is asked for`() = runTest {
+        fun after(said: List<String>, answer: String) = ToolContext(
+            VAULT,
+            listOf(entry("Home.md")),
+            TurnTask("setz die priority auch bei Home"),
+            null,
+            lastAnswer = answer,
+            said = said,
+            words = SaidWords()
+        )
+
+        assertEquals(
+            listOf(true, false),
+            listOf(
+                said("dringend", after(listOf("priority von Work ist dringend"), "Gut.")),
+                said("dringend", after(listOf("setz eine priority bei Work"), "Work ist jetzt dringend."))
+            ).map { it.startsWith("set_property: added") }
+        )
+    }
+
+    @Test
     fun `a value the task writes in a script without spaces is taken, and one it does not write is not`() = runTest {
         val task = contextOf("Homeのpriorityを完了にして")
 

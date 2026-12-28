@@ -56,7 +56,8 @@ internal object RulesOfApp {
             frame = frame,
             routed = kind,
             reading = reading,
-            words = words
+            words = words,
+            said = history.map { it.question }
         ),
         ContextBudget(
             FakeLlmEngine(),

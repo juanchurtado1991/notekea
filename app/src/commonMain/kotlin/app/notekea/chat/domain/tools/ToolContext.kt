@@ -53,6 +53,8 @@ class ToolContext(
     val routed: WorkKind? = null,
     // The chat's last answer as the model was given it: text appended from it cites its pages ([AnswerCited]).
     val lastAnswer: String? = null,
+    // What the person wrote in the messages of the chat before the request's.
+    val said: List<String> = emptyList(),
     // The kinds of change the card still waiting holds, which the turn's own replaces.
     val waiting: Set<ActionKind> = emptySet(),
     // What the request asks for, when it could be read (`RequestReader`).
@@ -84,9 +86,12 @@ class ToolContext(
     /** The passages the turn's searches gave the model: an answer's sources, with the notes it read. */
     val passages = mutableListOf<AnswerSource>()
 
-    /** What the turn knows but by its request: the memory, the answer before it, and the notes and pages read. */
+    /**
+     * What proves a value beside the request: what the person wrote before, the memory, and the notes and pages read.
+     * Never what the chat said or did, in an answer or in a tool's reply: a value it made up would prove itself.
+     */
     val known: List<String>
-        get() = listOfNotNull(lastAnswer) +
+        get() = said +
             remembered.map { it.text } +
             reads.texts +
             passages.map { it.text } +
