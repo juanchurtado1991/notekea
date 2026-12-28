@@ -423,7 +423,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-25`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-26`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -488,7 +488,9 @@ With what that measurement showed mended, it had 129 right of 144 and one split 
 each, and 780 of the pools against 777. The last review before the merge found that the checks took from the person. Two
 days of one request, copied by the model as one, were both dropped, and so was a day accepted with "Sí". The card told
 of one thing left out and kept quiet about the next. And a good answer gave way whole to a poorer one for the "00" of
-"10:00", or for a sum it had written out right.
+"10:00", or for a sum it had written out right. A reading of those mends found that "No" to "for May 8?" gave the day as
+well as "Sí" did, that "buy 10 eggs" proved the 10th, and that an answer asked for again took the place of a summary
+that held more. A yes is read by the model now, and a doubt leaves the day out.
 
 Measured the same day, the 12B could not say whether two words alike are one: it took Paul for Paula, and "tomatoes" for
 no tomato. It writes the basic form of each instead, and the code compares them (`docs/HANDOFF.md`, the five wordings).
