@@ -22,7 +22,8 @@ import kotlin.io.path.deleteRecursively
 /**
  * Installs an [ArchivedProgram] in [root]: its archive is downloaded and checked as any file, and only then unpacked;
  * the program counts as installed once a mark is written after its last file. [root] is its alone: what another
- * version left there is deleted when the first program is asked for, as nothing uses it any more.
+ * version left there is deleted when the first program is asked for. Two versions of Notekea open at once therefore
+ * delete each other's, which is accepted, as it is rare and only costs a download.
  */
 class ArchiveInstaller(
     client: HttpClient,
