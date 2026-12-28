@@ -100,6 +100,10 @@ class WebRouteTest {
                     RouteReply.of(work)
                 }
 
+                asked.startsWith(RouteReply.PERSON_ASKED) -> {
+                    RouteReply.NO_PERSON
+                }
+
                 asked == WordsQuestions.BUYING.system -> {
                     val query = messages.last().text
                     if ("buy" in query) """{"buying":"buy"}""" else """{"buying":""}"""
