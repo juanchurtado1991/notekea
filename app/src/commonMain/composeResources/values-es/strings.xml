@@ -724,6 +724,7 @@
     <string name="chat_which_one">¿A cuál te refieres?</string>
     <string name="chat_which_one_cut">¿A cuál te refieres? Hay más que encajan: si no está aquí, escribe su nombre.</string>
     <string name="chat_which_country">¿En qué país busco?</string>
+    <string name="chat_may_search">¿Busco esto en internet? Lleva palabras de tus notas o de este chat.</string>
     <string name="chat_country_anywhere">En cualquiera</string>
     <string name="chat_placeholder">Pregunta sobre tus notas…</string>
     <string name="chat_work_graph">Grafo</string>

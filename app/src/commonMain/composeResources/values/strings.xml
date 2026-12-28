@@ -724,6 +724,7 @@
     <string name="chat_which_one">Which one do you mean?</string>
     <string name="chat_which_one_cut">Which one do you mean? More fit than these: if yours is not here, write its name.</string>
     <string name="chat_which_country">Which country shall I search in?</string>
+    <string name="chat_may_search">May I search the web for this? It has words from your notes or from this chat.</string>
     <string name="chat_country_anywhere">Anywhere</string>
     <string name="chat_placeholder">Ask about your notes…</string>
     <string name="chat_work_graph">Graph</string>
