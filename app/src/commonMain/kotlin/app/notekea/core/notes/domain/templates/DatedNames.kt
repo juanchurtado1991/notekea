@@ -22,9 +22,14 @@ internal class DatedNames(val language: CalendarNames, private val format: Strin
         return ordinal !in CalendarNames.ENGLISH.ordinals.orEmpty()
     }
 
-    /** Whether [name] is written as this language does, capitals included. */
+    /** Whether [name] is written as this language does, capitals included, whatever its punctuation. */
     fun writes(name: String): Boolean = reads(name) &&
-        dateOf(name)?.let { momentFormat.format(LocalMoment(it), format) } == name.composed()
+        dateOf(name)?.let { MomentFormat.withMarksAlike(written(it)) } == MomentFormat.withMarksAlike(name.composed())
+
+    /** Whether [name] is what this language would write, to the last mark. */
+    fun writesAsIs(name: String): Boolean = dateOf(name)?.let { written(it) } == name.composed()
+
+    private fun written(date: CalendarDate): String = momentFormat.format(LocalMoment(date), format)
 
     /** With the ordinals and the digits of the [names] this language reads. */
     fun learnedFrom(names: List<String>): DatedNames {

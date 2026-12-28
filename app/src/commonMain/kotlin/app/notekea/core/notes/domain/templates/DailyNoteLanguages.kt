@@ -4,6 +4,7 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.CalendarLanguages
 import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.domain.time.PossibleDays
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -15,17 +16,47 @@ import app.notekea.core.notes.domain.RelativePath
 class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
     /**
      * [settings] with the languages that read [notes], the one that reads most first and English on a tie, unless the
-     * computer's would write them all alike, and with the days found among them. The platform's languages are only
-     * asked for when the format writes names and a note looks like a date.
+     * computer's would write them all alike, with the days found among them, and with the notes that may be a day's
+     * and are not read for certain. The platform's languages are only asked for when the format writes names and a note
+     * looks like a date.
      */
     fun of(notes: Collection<RelativePath>, settings: DailyNoteSettings): DailyNoteSettings {
         val format = settings.format
+        val names = namesOf(notes, settings.folder)
         val anyText = MomentFormat.shapeOf(format)
-        val shaped = namesOf(notes, settings.folder).filterKeys { anyText.fits(it) }
-        if (shaped.isEmpty()) return settings
+        val shaped = names.filterKeys { anyText.fits(it) }
+        val anyDay = PossibleDays(format)
+        val possible = names.filterKeys { anyDay.of(it).isNotEmpty() }
+        if (shaped.isEmpty() && possible.isEmpty()) return settings
 
-        val english = DatedNames(CalendarNames.ENGLISH, format)
         val platform = if (MomentFormat.hasNames(format)) platformReaders(format) else emptyList()
+        val learned = learnedFrom(shaped, settings, platform)
+        val certain = learned.days.values.toSet()
+
+        return learned.copy(unclear = unclearIn(possible.filterValues { it !in certain }, format, platform.flatten()))
+    }
+
+    // The notes of [names] by each day they may be, as far as the names the platform knows do not say otherwise.
+    private fun unclearIn(
+        names: Map<String, RelativePath>,
+        format: String,
+        platform: List<DatedNames>
+    ): Map<CalendarDate, List<RelativePath>> {
+        if (names.isEmpty()) return emptyMap()
+        val possibleDays = PossibleDays(format, platform.map { it.language } + CalendarNames.ENGLISH)
+
+        return names
+            .flatMap { (name, path) -> possibleDays.of(name).map { it to path } }
+            .groupBy({ it.first }, { it.second })
+    }
+
+    private fun learnedFrom(
+        shaped: Map<String, RelativePath>,
+        settings: DailyNoteSettings,
+        platform: List<List<DatedNames>>
+    ): DailyNoteSettings {
+        val format = settings.format
+        val english = DatedNames(CalendarNames.ENGLISH, format)
 
         // "2026-12-23 Meeting with Ana" fits "YYYY-MM-DD dddd", and there may be as many as notes: what is no day's
         // name in any language is told at once, and not tried in each of some hundreds.
@@ -119,7 +150,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
     /**
      * The note of each day: what the first of [readers] that reads its name says, and for a name none of them reads
      * ("4th Dezember 2026") what all the [platform]'s languages that can agree on. Of two notes of a day, the one in
-     * the first language.
+     * the first language, and of two in one, the one with the format's own marks.
      */
     private fun daysOf(
         paths: Map<String, RelativePath>,
@@ -129,7 +160,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val byReader = paths.entries.groupBy { (name) -> readers.firstOrNull { it.reads(name) } }
 
         val dated = readers.reversed().fold(datedIn(byReader[null].orEmpty(), platform)) { days, reader ->
-            days + datedIn(byReader[reader].orEmpty(), listOf(reader))
+            days + datedIn(byReader[reader].orEmpty().sortedBy { (name) -> reader.writesAsIs(name) }, listOf(reader))
         }
 
         return dated.toMap()

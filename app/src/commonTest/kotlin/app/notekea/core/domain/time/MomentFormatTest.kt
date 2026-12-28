@@ -94,6 +94,22 @@ class MomentFormatTest {
         )
     }
 
+    // Obsidian in Arabic, Persian or Kurdish writes the format's "," as "،".
+    @Test
+    fun `a mark of the format is read as any mark of punctuation, never as the bar between folders`() {
+        val date = CalendarDate(2026, 10, 3)
+
+        assertEquals(
+            listOf(date, date, null, null),
+            listOf(
+                "Saturday، October 3rd 2026" to "dddd, MMMM Do YYYY",
+                "2026.10.03" to "YYYY-MM-DD",
+                "2026/10/03" to "YYYY-MM-DD",
+                "2026-10-03" to "YYYY/MM/DD"
+            ).map { (text, pattern) -> format.parseDate(text, pattern) }
+        )
+    }
+
     // The review of the word lists: a day in Arabic, Persian or Hindi was read as no day.
     @Test
     fun `a date is read in the digits of any script, and written in those of the names given`() {

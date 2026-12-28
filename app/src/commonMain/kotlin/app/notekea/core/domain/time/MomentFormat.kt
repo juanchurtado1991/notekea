@@ -16,7 +16,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
 
     /**
      * The date [text] names in [pattern], or null: only a real day whose name, written again with [pattern], is
-     * [text], whatever their case, their digits and however their accents are written.
+     * [text], whatever their case, their digits, their punctuation and however their accents are written.
      */
     fun parseDate(text: String, pattern: String): CalendarDate? = read(text, pattern)?.first
 
@@ -39,7 +39,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         val ordinal = fields[DAY_ORDINAL]
         val again = written(reader.tokens, LocalMoment(date), ordinal.takeIf { names.ordinals == null })
 
-        return (date to ordinal).takeIf { keyOf(again) == key }
+        return (date to ordinal).takeIf { withMarksAlike(keyOf(again)) == withMarksAlike(key) }
     }
 
     /** [ordinal] in place of the day's own, when it is given. */
@@ -57,13 +57,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
 
         val regex = Regex(
             tokens.joinToString("", "^", "$") { token ->
-                if (token.isLiteral) {
-                    Regex.escape(
-                        keyOf(token.text)
-                    )
-                } else {
-                    readPatternOf(token.text)
-                }
+                if (token.isLiteral) literalPatternOf(token.text) else readPatternOf(token.text)
             }
         )
 
@@ -207,7 +201,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         val captured: List<String>
     )
 
-    private data class Token(
+    internal data class Token(
         val text: String,
         val isLiteral: Boolean
     )
@@ -219,16 +213,17 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         /** The format of `{{time}}` in Obsidian's templates. */
         const val SHORT_TIME = "HH:mm"
         private const val AM = "AM"
-        private const val ANY_ORDINAL = "(\\d{1,2}[^\\d\\s]*)"
-        private const val ANY_TEXT = "(?:.+?)"
+        internal const val ANY_ORDINAL = "(\\d{1,2}[^\\d\\s]*)"
+        private const val ANY_PUNCTUATION = "(?!/)\\p{P}"
+        internal const val ANY_TEXT = "(?:.+?)"
         private const val CENTURY = 100
-        private const val CENTURY_START = 2000
-        private const val DAY = "D"
-        private const val DAY_OF_YEAR = "DDD"
+        internal const val CENTURY_START = 2000
+        internal const val DAY = "D"
+        internal const val DAY_OF_YEAR = "DDD"
         private const val DAY_OF_YEAR_DIGITS = 3
-        private const val DAY_OF_YEAR_PADDED = "DDDD"
-        private const val DAY_ORDINAL = "Do"
-        private const val DAY_PADDED = "DD"
+        internal const val DAY_OF_YEAR_PADDED = "DDDD"
+        internal const val DAY_ORDINAL = "Do"
+        internal const val DAY_PADDED = "DD"
         private const val ESCAPE_CLOSE = ']'
         private const val ESCAPE_OPEN = '['
         private const val HOUR = "H"
@@ -242,24 +237,25 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         private const val MIN_NAME_LENGTH = 2
         private const val MINUTE = "m"
         private const val MINUTE_PADDED = "mm"
-        private const val MONTH = "M"
-        private const val MONTH_NAME = "MMMM"
-        private const val MONTH_PADDED = "MM"
-        private const val MONTH_SHORT_NAME = "MMM"
+        internal const val MONTH = "M"
+        internal const val MONTH_NAME = "MMMM"
+        internal const val MONTH_PADDED = "MM"
+        internal const val MONTH_SHORT_NAME = "MMM"
         private const val MONTHS_IN_QUARTER = 3
         private const val NON_CAPTURING = "(?:"
         private const val PM = "PM"
+        private const val PUNCTUATION = "-"
         private const val QUARTER = "Q"
         private const val SECOND = "s"
         private const val SECOND_PADDED = "ss"
-        private const val SHORT_YEAR = "YY"
+        internal const val SHORT_YEAR = "YY"
         private const val TWELVE_HOUR = "h"
         private const val TWELVE_HOUR_PADDED = "hh"
         private const val WEEKDAY_MIN_NAME = "dd"
         private const val WEEKDAY_NAME = "dddd"
         private const val WEEKDAY_NUMBER = "d"
         private const val WEEKDAY_SHORT_NAME = "ddd"
-        private const val YEAR = "YYYY"
+        internal const val YEAR = "YYYY"
         private const val YEAR_DIGITS = 4
         private const val ZERO = '0'
         private val TOKENS = listOf(
@@ -294,7 +290,8 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             MERIDIEM_LOWER
         )
         private val SHORT_NAMES = setOf(MONTH_SHORT_NAME, WEEKDAY_SHORT_NAME)
-        private val NAMES = SHORT_NAMES + setOf(MONTH_NAME, WEEKDAY_NAME, WEEKDAY_MIN_NAME, DAY_ORDINAL)
+        private val PUNCTUATION_MARK = Regex(ANY_PUNCTUATION)
+        internal val NAMES = SHORT_NAMES + setOf(MONTH_NAME, WEEKDAY_NAME, WEEKDAY_MIN_NAME, DAY_ORDINAL)
 
         /** Whether [pattern] writes something that changes with the language. */
         fun hasNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in NAMES }
@@ -308,7 +305,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
          */
         fun shapeOf(pattern: String, languages: List<CalendarNames> = emptyList()): DateShape {
             val shape = tokensOf(pattern).joinToString("", "^", "$") {
-                if (it.isLiteral) Regex.escape(keyOf(it.text)) else shapeOf(it, languages)
+                if (it.isLiteral) literalPatternOf(it.text) else shapeOf(it, languages)
             }
 
             return DateShape(Regex(shape))
@@ -320,7 +317,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             return if (names.isEmpty()) numberPatternOf(token.text) else anyOf(names)
         }
 
-        private fun namesOf(token: String, language: CalendarNames): List<String> = when (token) {
+        internal fun namesOf(token: String, language: CalendarNames): List<String> = when (token) {
             MONTH_NAME -> language.months
             MONTH_SHORT_NAME -> language.shortMonths
             WEEKDAY_NAME -> language.weekdays
@@ -329,7 +326,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             else -> emptyList()
         }
 
-        private fun numberPatternOf(token: String): String = when (token) {
+        internal fun numberPatternOf(token: String): String = when (token) {
             YEAR -> "(\\d{4})"
             SHORT_YEAR, MONTH_PADDED, DAY_PADDED -> "(\\d{2})"
             MONTH, DAY -> "(\\d{1,2})"
@@ -347,8 +344,16 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         // the digits of any script.
         internal fun keyOf(text: String): String = ScriptDigits.toWestern(text.composed().lowercase())
 
+        /** [text] with every mark of punctuation as one, but for the `/` between folders. */
+        internal fun withMarksAlike(text: String): String = text.replace(PUNCTUATION_MARK, PUNCTUATION)
+
+        // A mark of the format stands for any: Obsidian in Arabic, Persian or Kurdish writes its "," as "،".
+        private fun literalPatternOf(text: String): String = keyOf(text)
+            .map { it.toString() }
+            .joinToString("") { if (PUNCTUATION_MARK.matches(it)) ANY_PUNCTUATION else Regex.escape(it) }
+
         /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
-        private fun tokensOf(pattern: String): List<Token> {
+        internal fun tokensOf(pattern: String): List<Token> {
             val tokens = mutableListOf<Token>()
             var index = 0
 
