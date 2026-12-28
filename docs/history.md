@@ -573,6 +573,9 @@ and the model say whether the answer keeps their limit, one call a card with a f
 and some words the Auto-Test looks for in the chat's replies (`HANDOFF.md`). On 2026-12-26 those of 3.3-10, 3.3-11 and
 3.3-20's greeting became a check of the reply's language, and 3.3-19 gained one.
 
+On 2026-12-28 the branch was set on the chat's checks (#390). `MemoryLines` keeps no words since then: a turn is given
+the whole memory. `PluralForms` is left in the chat's search of the notes alone (`SearchTool`).
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed
