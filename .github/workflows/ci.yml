@@ -62,7 +62,7 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         shell: bash
         # KOTLIN_STRATEGY: set by the setup action on macOS.
-        run: ./gradlew $KOTLIN_STRATEGY :app:jvmTest --tests "*DownloadProbe*" --console=plain -i | grep -E "PROOF|FAILED|Error:|^e: "
+        run: ./gradlew $KOTLIN_STRATEGY :app:jvmTest --tests "*DownloadProbe*" --console=plain -i | grep -E "PROOF|FAILED|Error:"
 
       - name: Upload test reports
         if: failure()
