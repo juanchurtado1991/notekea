@@ -19,7 +19,8 @@ import app.notekea.core.notes.domain.RelativePath
 internal class ConditionMembers(
     llmEngine: LlmEngine,
     modelJson: ModelJson,
-    private val vaultGuide: VaultGuide
+    private val vaultGuide: VaultGuide,
+    private val oneOrMore: OneOrMore
 ) {
     private val asking = FrameQuestions(llmEngine, modelJson)
 
@@ -29,6 +30,9 @@ internal class ConditionMembers(
         if (!isEvery || state.told.has(Told.MEMBERS_CHOSEN)) return null
 
         val chosen = chosenOf(state) ?: return null
+
+        // A request of one of them picks no several out: the person is asked which.
+        if (oneOrMore.openIn(state).isNotEmpty()) return null
         val candidates = candidatesOf(chosen, state) ?: return null
         state.told.add(Told.MEMBERS_CHOSEN)
 

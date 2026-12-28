@@ -35,7 +35,11 @@ class ChangeMarksTest {
     private val texts = mutableMapOf<RelativePath, String>()
     private val read = mutableSetOf<RelativePath>()
 
-    private val marks = ChangeMarks(MarkQuestion(engine, GhostModelJson()), TodayNote(null)) { _, notes ->
+    private val marks = ChangeMarks(
+        MarkQuestion(engine, GhostModelJson()),
+        TodayNote(null),
+        OneOrMore(engine, GhostModelJson())
+    ) { _, notes ->
         val paths = notes.map { it.file.path }
         read += paths
         texts.filterKeys { it in paths }

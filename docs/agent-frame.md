@@ -205,12 +205,20 @@ when neither the request's words, a click, the memory nor the open note settled 
   list, so "none" says the request does not tell which. The one clicked is where it goes, whatever the turn wrote.
 
 The model marks each "yes" or "no", all in one call (`MarkQuestion`), in whatever language the request and the notes
-are. Two or more marked are the buttons of the question, and so is one marked that is not the one changed; the one the turn
-was about to change is always among them, marked or not, however many there are. The one changed alone asks nothing. When the request is of one task and the turn marked several done, each of them is
+are. Two or more marked are the buttons of the question, and so is one marked that is not the one changed; the one the
+turn was about to change is always among them, marked or not, however many there are. The one changed alone asks
+nothing. When the request is of one task and the turn marked several done, each of them is
 offered, whichever the model marks. With no line marked, or a reply that cannot be read, the lines are asked about by
 their words alone, as listed above; with no note marked, the change goes to its card. A turn asks two of these at most, of the
-note and of the line or the list, and never the same one twice. Several notes are not looked at: the card marks them
+note and of the line or the list, and never the same one twice. Several notes are not marked here: the card marks them
 (`ProposalReview`) and `ConditionMembers` looks at them.
+
+**One note read as every one** (`OneOrMore`): the frame reads "delete the note in the Trips folder" as every note there.
+When it says every one, and the changes reach two notes or more, the model is asked by the grammar of the request, once,
+whether the person speaks of one or of more. One, or when it cannot be told, asks which, with those notes as the
+buttons, by the same question; `ConditionMembers` then reads none. In the bench (12B, 2026-12-28) it asked about 12 of
+13 requests of one note, in eight languages, and for nothing about 1 of 19 of all ("borra todo lo que está en la carpeta
+Clients").
 
 The words of the two questions are not the same: each was measured best for its things (12B, 2026-12-28), on requests
 that fit several and as many that fit one. Of notes, 1 of 13 was not asked about and 0 of 13 for nothing, where the
@@ -220,8 +228,8 @@ content fits one, and of 4 that fit several, 2 had none marked, which is why non
 
 Limits known: of more alikes than one question holds, the last are neither marked nor offered, and the question says
 there are more only when some marked were left out of the buttons. "Tag the note in the Corsi folder", which names a
-folder and nothing else, is marked in one note where several fit, and the frame may read it as every note, which asks
-nothing. Which row an amount is added to ("add 20 to the jars table") is not asked:
+folder and nothing else, is marked in one note where several fit. Where a language marks no plural (Japanese, Chinese),
+"the note in the folder" is read as all of them, and the card lists them. Which row an amount is added to ("add 20 to the jars table") is not asked:
 no wording told it from a new row, as none is marked in both (3 of 3 missed). A list is not asked about when the text
 added is no item nor row, when one of the note's lists is under no heading or under a title written twice, as the item
 could not be put there, nor for a task, which goes after the last open one. A line changed in a note the model picked is
@@ -246,7 +254,7 @@ opened again. For notes, the task's words are offered to the memory with the not
 |---|---|
 | One, settled | Work that only answers is not offered `ask_user` (`OfferedTools`), unless the note is the model's own pick. A change to another note it was shown (not one a new note is written from) is held once, and an answer from one while the note meant is unread has the loop read that note (`MustRead.concludedOf`), unless the note is the model's own pick (`FrameChoice`). The other notes of its name are neither shown nor read by the tools that look, but for one the task names too (`TaskFrame.namesakes`); the tools that change see the whole vault, and a change to a namesake is asked about unless the request, a choice or the open note says it, whatever the count, and never as the call names them all (`Namesakes`). An answer typed to that question proves the one it names; one that names none is asked once more, then nothing is changed. A second new note is held once (`NewNoteCheck`) |
 | Several | A shared name is read as each of them (`SharedNames`). When they are the notes a question's words fit, an answer with one of them unread is held once (`MustRead.fittingOf`) |
-| Every | Never asked which. Before a change to them is proposed, the notes the model chose, and those beside them, are each read and looked at against the condition (`ConditionMembers`) |
+| Every | Never asked which, unless the request speaks of one note and several would change (`OneOrMore`). Before a change to them is proposed, the notes the model chose, and those beside them, are each read and looked at against the condition (`ConditionMembers`) |
 | None | A second new note is held once (`NewNoteCheck`) |
 
 The loop's prompt says the frame in one line (`TaskFrame.described`). A memory line that names a note the task does not
