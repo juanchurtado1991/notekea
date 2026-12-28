@@ -3,6 +3,8 @@ package app.notekea.core.notes.domain.templates
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.FakeCalendarLanguages
+import app.notekea.core.domain.time.LocalMoment
+import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -174,6 +176,38 @@ class DailyNoteLanguagesTest {
             ),
             listOf(tied, computers, others)
         )
+    }
+
+    // The review of the word lists: a name in Arabic digits taught nothing, so today's was "26 December 2026".
+    @Test
+    fun `a new note is written in the digits the vault's days are in, with names or without`() {
+        val arabicDigits = FakeCalendarLanguages.FRENCH.copy(zero = '٠')
+        val french = MomentFormat(arabicDigits).format(LocalMoment(JANUARY_FIRST), "Do MMMM YYYY")
+
+        assertEquals(
+            listOf(
+                listOf("١ janvier ٢٠٢٧", "٢ janvier ٢٠٢٧"),
+                listOf("٢٠٢٧-٠١-٠٢"),
+                listOf("2027-01-02")
+            ),
+            listOf(
+                listOf(french) + newNamesOf("Do MMMM YYYY", listOf(french), JANUARY_SECOND),
+                newNamesOf("YYYY-MM-DD", listOf("٢٠٢٦-١٢-٢٥"), JANUARY_SECOND),
+                newNamesOf("YYYY-MM-DD", listOf("2026-12-24", "2026-12-25", "٢٠٢٦-١٢-٢٦"), JANUARY_SECOND)
+            )
+        )
+    }
+
+    // The review of the word lists: one more note that only starts like a day hid that the days are the computer's.
+    @Test
+    fun `a note that names no day after a date is no day in any language, and changes nothing`() {
+        platform.computer = FakeCalendarLanguages.GERMAN
+        val days = listOf("2026 3 November", "2026 4 November")
+
+        val found = listOf(days, days + "2026 5 Meeting with Ana")
+            .map { newNamesOf("YYYY D MMMM", it, CalendarDate(2026, 12, 1)).single() }
+
+        assertEquals(listOf("2026 1 Dezember", "2026 1 Dezember"), found)
     }
 
     private fun languagesOf(format: String, vararg names: String): List<CalendarNames> {

@@ -1,15 +1,19 @@
 package app.notekea.core.domain.time
 
+import app.notekea.core.domain.StringPatterns
+
 /**
  * How one language writes a date's names: twelve months from January, seven weekdays from Monday, and the thirty-one
- * [ordinals] of the days of a month (`1st`), null while they are not known.
+ * [ordinals] of the days of a month (`1st`), null while they are not known. Its numbers are written in the digits of
+ * [zero]: the same language may be written in more than one script's.
  */
 data class CalendarNames(
     val months: List<String>,
     val shortMonths: List<String>,
     val weekdays: List<String>,
     val shortWeekdays: List<String>,
-    val ordinals: List<String>?
+    val ordinals: List<String>?,
+    val zero: Char = StringPatterns.ZERO_CHAR
 ) {
     /**
      * These names with every way programs shorten them: as the language has them, without their dots, all with a dot,

@@ -93,4 +93,21 @@ class MomentFormatTest {
             listOf("25 Décembre 2026", "25 de\u0301cembre 2026").map { french.parseDate(it, "D MMMM YYYY") }
         )
     }
+
+    // The review of the word lists: a day in Arabic, Persian or Hindi was read as no day.
+    @Test
+    fun `a date is read in the digits of any script, and written in those of the names given`() {
+        val christmas = CalendarDate(2026, 12, 25)
+        val names = listOf("٢٠٢٦-١٢-٢٥", "۲۰۲۶-۱۲-۲۵", "२०२६-१२-२५", "২০২৬-১২-২৫")
+
+        val written = names.map { name ->
+            MomentFormat(CalendarNames.ENGLISH.copy(zero = ScriptDigits.zeroOf(name.first()) ?: '0'))
+                .format(LocalMoment(christmas), "YYYY-MM-DD")
+        }
+
+        assertEquals(
+            List(names.size) { christmas } to names,
+            names.map { format.parseDate(it, "YYYY-MM-DD") } to written
+        )
+    }
 }
