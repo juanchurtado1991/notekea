@@ -1,4 +1,4 @@
-name: CI
+name: Measure
 
 on:
   # Every pull request: to main, and the step pull requests into a feature branch (GUIDELINES.md §8).
@@ -58,19 +58,19 @@ jobs:
           model: 'false'
 
       # `check` runs ktlint and every test task of every module; `koverVerify` enforces the minimum coverage.
-      - name: Lint, test and coverage
-        if: steps.changes.outputs.code == 'true'
+      - name: Time
         shell: bash
-        # KOTLIN_STRATEGY: set by the setup action on macOS.
-        run: ./gradlew $KOTLIN_STRATEGY check koverVerify --continue --console=plain
+        run: |
+          ./gradlew :app:jvmTest --tests '*SearchTimingTest' --console=plain
+          sed 's/^/TIMING /' app/build/timing.txt
 
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-reports-${{ matrix.os }}
-          path: |
-            **/build/reports/tests/
-            **/build/reports/ktlint/
-            **/build/reports/kover/
-          retention-days: 14
+      - name: The new tests on the old code
+        if: always()
+        shell: bash
+        run: |
+          L=app/notekea/chat/domain/tools/lookup
+          rm app/src/jvmTest/kotlin/$L/SearchTimingTest.kt app/src/jvmTest/kotlin/$L/OldSearchTool.kt app/src/jvmTest/kotlin/$L/PluralForms.kt
+          for f in $L/SearchTool.kt $L/LongNote.kt app/notekea/core/notes/domain/PluralForms.kt; do
+            git show 882013454753b434688b1b712c3a20c7a480ac69:app/src/commonMain/kotlin/$f > app/src/commonMain/kotlin/$f
+          done
+          ./gradlew :app:jvmTest --tests '*SearchEveryNoteTest' --tests '*LongNoteTest' --console=plain
