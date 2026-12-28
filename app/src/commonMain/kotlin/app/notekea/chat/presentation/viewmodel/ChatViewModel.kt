@@ -255,6 +255,10 @@ class ChatViewModel(
                 changeKept(intent.id) { actions.confirm(it) }
             }
 
+            is ChatIntent.OnActionDayChoose -> {
+                changeKept(intent.id) { actions.confirmOnDay(it, intent.note) }
+            }
+
             is ChatIntent.OnActionPlace -> {
                 actions.place(intent)
             }

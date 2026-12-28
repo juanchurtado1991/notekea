@@ -130,6 +130,7 @@ internal fun ChatActionCard(
             CardFooter(
                 status,
                 action.chosen.size to action.steps.size,
+                action.possibleDays.isEmpty(),
                 action.done?.canUndo == true,
                 { onIntent(ChatIntent.OnActionConfirm(entryId)) },
                 { onIntent(ChatIntent.OnActionCancel(entryId)) },
@@ -143,6 +144,7 @@ internal fun ChatActionCard(
 private fun CardFooter(
     status: ActionStatus,
     chosen: Pair<Int, Int>,
+    canConfirm: Boolean,
     canUndo: Boolean,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -175,7 +177,7 @@ private fun CardFooter(
                 NotekeaButton(
                     confirm,
                     onConfirm,
-                    enabled = checked > 0
+                    enabled = canConfirm && checked > 0
                 )
             }
 

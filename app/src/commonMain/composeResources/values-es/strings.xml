@@ -967,6 +967,8 @@
     <string name="chat_found_none">Ninguna nota coincide.</string>
     <string name="chat_found_count">%1$d notas</string>
     <string name="chat_found_tasks">%1$d tareas</string>
+    <string name="chat_day_new">Una nota nueva para hoy</string>
+    <string name="chat_problem_day_unclear">Puede que hoy ya tenga su nota: %1$s. No puedo leer esa fecha con certeza, así que aún no cambié nada. ¿Cuál es la nota de hoy?</string>
     <string name="chat_problem_note">No hay ninguna nota llamada “%1$s” en este vault.</string>
     <string name="chat_problem_folder">No hay ninguna carpeta llamada “%1$s” en este vault.</string>
     <string name="chat_problem_page">La página %1$s no se leyó en este turno, así que no se escribe nada a partir de ella.</string>

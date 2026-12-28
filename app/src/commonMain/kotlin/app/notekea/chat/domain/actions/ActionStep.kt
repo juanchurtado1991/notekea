@@ -34,8 +34,21 @@ data class ActionStep(
     // Whether [content] is the person's own text, dictated or pasted, and none of the model's.
     val isGiven: Boolean = false,
     // The headings its [line] or task is under, when the note writes it under others too.
-    val section: String? = null
+    val section: String? = null,
+    // Whether the person wants a new note for today, though one the vault has may be it.
+    val isNewDayWanted: Boolean = false
 ) {
+    /** Whether it writes in today's note, as it names none. */
+    val isForToday: Boolean
+        get() = notes.isEmpty() && kind in ActionKind.INTO_TODAY
+
+    /** The step with the [note] the person says is today's, or a new one when null; as it is when it needs none. */
+    fun onDay(note: RelativePath?): ActionStep = when {
+        !isForToday -> this
+        note == null -> copy(isNewDayWanted = true)
+        else -> copy(notes = listOf(note))
+    }
+
     /**
      * The folder the note a new note's step writes goes to: the one asked for, else, written from notes, beside them
      * when they share one; null is the root. The name is checked there, not at the root, or a taken one fails only
