@@ -45,6 +45,7 @@ import app.notekea.resources.chat_problem_agent_stopped
 import app.notekea.resources.chat_problem_cannot_undo
 import app.notekea.resources.chat_problem_day_unasked
 import app.notekea.resources.chat_problem_day_unclear
+import app.notekea.resources.chat_problem_ended_early
 import app.notekea.resources.chat_problem_exists
 import app.notekea.resources.chat_problem_failed
 import app.notekea.resources.chat_problem_folder
@@ -110,12 +111,7 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
         (action.leftOut + listOfNotNull(said)).forEach { problem ->
             // Under changes still proposed or done, it says what was left out of them.
             val reason = problemText(problem)
-            val isApart =
-                problem == ActionProblem.Unrelated ||
-                    problem == ActionProblem.MemoryFull ||
-                    problem is ActionProblem.DayUnclear
-
-            val isLeftOut = action.steps.isNotEmpty() && !isApart
+            val isLeftOut = action.steps.isNotEmpty() && !isApart(problem)
             val text = if (isLeftOut) replyString(Res.string.chat_left_out, reason) else reason
 
             Text(
@@ -343,6 +339,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
         replyString(Res.string.chat_memory_full)
     }
 
+    ActionProblem.EndedEarly -> {
+        replyString(Res.string.chat_problem_ended_early)
+    }
+
     ActionProblem.NotKept -> {
         replyString(Res.string.chat_problem_not_kept)
     }
@@ -375,6 +375,16 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     is ActionProblem.SectionAsked -> {
         replyString(Res.string.chat_section_found, problem.section.count)
     }
+}
+
+// Whether [problem] is no change left out: said as it is.
+private fun isApart(problem: ActionProblem): Boolean = when (problem) {
+    ActionProblem.Unrelated,
+    ActionProblem.EndedEarly,
+    ActionProblem.MemoryFull,
+    is ActionProblem.DayUnclear -> true
+
+    else -> false
 }
 
 private val PAGE_PROBLEMS = mapOf(
