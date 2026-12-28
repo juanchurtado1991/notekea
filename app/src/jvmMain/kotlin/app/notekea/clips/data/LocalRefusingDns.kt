@@ -4,6 +4,7 @@ import okhttp3.Dns
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.NetworkInterface
+import java.net.SocketException
 import java.net.UnknownHostException
 
 /**
@@ -16,7 +17,15 @@ internal class LocalRefusingDns(
 ) : Dns {
     override fun lookup(hostname: String): List<InetAddress> {
         val addresses = system.lookup(hostname)
-        if (addresses.any { isLocal(it) || isOwn(it) }) throw Refused(hostname)
+
+        val isRefused = try {
+            addresses.any { isLocal(it) || isOwn(it) }
+        } catch (_: SocketException) {
+            // The system does not say which addresses are its own: none is connected to.
+            throw UnknownHostException(hostname)
+        }
+
+        if (isRefused) throw Refused(hostname)
         return addresses
     }
 

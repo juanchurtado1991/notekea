@@ -1,6 +1,8 @@
 package app.notekea.clips.data
 
 import java.net.InetAddress
+import java.net.SocketException
+import java.net.UnknownHostException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -41,6 +43,15 @@ class LocalRefusingDnsTest {
 
         assertFailsWith<LocalRefusingDns.Refused> { dns.lookup("2001:db8:1::7") }
         assertEquals(1, dns.lookup("2001:db8:1::8").size)
+    }
+
+    // It was thrown as it came, which nothing that reads a page expects.
+    @Test
+    fun `where the system does not say which addresses are its own, none is reached`() {
+        val dns = LocalRefusingDns({ listOf(InetAddress.getByName("2001:db8:1::8")) }, { throw SocketException() })
+        val refusal = assertFailsWith<UnknownHostException> { dns.lookup("example.com") }
+
+        assertEquals(false, refusal is LocalRefusingDns.Refused)
     }
 
     private companion object {
