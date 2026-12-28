@@ -30,8 +30,10 @@ data class ActionStep(
     val url: String? = null,
     val pages: List<ReadPage> = emptyList(),
     val content: List<NoteDraft> = emptyList(),
-    // The figures a note written again no longer holds, shown on the card.
+    // The figures a note written again no longer holds, or the notes made from a text left out, shown on the card.
     val dropped: List<String> = emptyList(),
+    // The figures of [content] that nothing it was written from holds, shown on the card.
+    val unbacked: List<String> = emptyList(),
     // Whether [content] is the person's own text, dictated or pasted, and none of the model's.
     val isGiven: Boolean = false,
     // The headings its [line] or task is under, when the note writes it under others too.
