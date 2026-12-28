@@ -268,12 +268,30 @@ class TurnEndTest {
             )
 
             val card = run(task = task, language = "Spanish").last() as AgentStep.Proposed
-            card.summary
+            card.summary to card.isAnswer
         }
 
         assertEquals(
-            listOf(answer, summary),
+            listOf(answer to true, summary to false),
             said
+        )
+    }
+
+    @Test
+    fun `an answer beside a change keeps no link it made up, and is kept in whatever language it came`() = runTest {
+        val answer = "The book of Dune was written by Frank Herbert in the notes [web](https://dune.example)."
+
+        script(
+            "organize",
+            listOf("""{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""),
+            """{"tool":"propose","answer":"$answer","summary":""}"""
+        )
+
+        val card = run("quién escribió Dune? y etiquétalo con later", language = "Spanish").last()
+
+        assertEquals(
+            "The book of Dune was written by Frank Herbert in the notes.",
+            (card as AgentStep.Proposed).summary
         )
     }
 

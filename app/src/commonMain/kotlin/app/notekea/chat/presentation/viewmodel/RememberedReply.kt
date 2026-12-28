@@ -10,8 +10,9 @@ import app.notekea.core.memory.domain.MemorySection
 
 /**
  * The reply under memory lines kept at once ("remember that…"), written by code in the chat's language, as the
- * model's summary is worded for a card to confirm. When the memory no longer fits in what a turn is given, the reply
- * says it for the turns that follow, and the card for the person.
+ * model's summary is worded for a card to confirm; the answer to a question asked beside them stays instead. When the
+ * memory no longer fits in what a turn is given, the reply says it for the turns that follow, and the card for the
+ * person.
  */
 internal class RememberedReply(private val replyLines: ReplyLines) {
     suspend fun under(card: AgentStep.Proposed, held: List<MemoryLine>, language: String?): AgentStep.Proposed {
@@ -23,14 +24,18 @@ internal class RememberedReply(private val replyLines: ReplyLines) {
         }
 
         val spoken = ReplyLanguage.named(language)
-        val said = replyLines.remembered(kept.joinToString(SEPARATOR) { it.text }, spoken)
+        val remembered = replyLines.remembered(kept.joinToString(SEPARATOR) { it.text }, spoken)
         val isFull = MemoryLines.leftOut(held + kept).isNotEmpty()
 
-        if (!isFull) return card.copy(summary = said)
+        val said = when {
+            card.isAnswer -> card.summary
+            isFull -> "$remembered ${replyLines.memoryFull(spoken)}"
+            else -> remembered
+        }
 
         return card.copy(
-            summary = "$said ${replyLines.memoryFull(spoken)}",
-            leftOut = card.leftOut + ActionProblem.MemoryFull
+            summary = said,
+            leftOut = card.leftOut + listOfNotNull(ActionProblem.MemoryFull.takeIf { isFull })
         )
     }
 
