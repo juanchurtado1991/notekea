@@ -142,6 +142,9 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   and `TurnSources` takes the note meant as the source of an answer that names none. The loop's prompt tells a guess as
   the note meant, in main's words, and `MeantNotes` holds no change to one. Left open: a page that cannot be read
   (`FetchTool`) is still told by the model alone.
+- The end of a turn is in parts (`fix/chat-final-2`): `TurnEnd` picks how it ends, `EndQuestion` asks, `EndAnswer`
+  writes the answer, `AnswerBeside` keeps the one given beside a change, `EndCard` makes the card and `WebOffer` offers
+  the web.
 - An independent review of the branch is mended in part by `fix/last-a` (one pull request into this branch, not
   measured). In `Namesakes` neither the call nor an answer in words proves more than what the person said, and a line
   settles its note only when no other of the name writes what the request says of it. The cost: an answer that names
