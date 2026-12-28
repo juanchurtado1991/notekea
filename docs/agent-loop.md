@@ -923,8 +923,8 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   from the tool's. The final answer is written from the lines given of related notes too, so there a figure of theirs is
   backed, and so is the result of a sum it writes out right (`SumsChecked.totalsIn`). When it still has one nothing
   backs and the conclusion has none, it is asked for once without it (`FoundAnswerPrompt.without`); that second one is
-  given unless it has such a figure too, or loses more facts and notes of the first than the conclusion does
-  (`AnswerFacts`).
+  given unless it has such a figure too, or does not lose fewer facts, notes and names of the two than the conclusion
+  does (`AnswerFacts`).
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
 - **The question toolset** now holds `tally` and `days` too.
