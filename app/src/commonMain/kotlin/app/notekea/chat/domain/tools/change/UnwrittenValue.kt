@@ -32,7 +32,7 @@ internal object UnwrittenValue {
     }
 
     // By the person, in the task or the memory, by a note for the same property, or by what the turn knows.
-    private fun isWritten(value: String, step: PlannedStep, context: ToolContext): Boolean {
+    private suspend fun isWritten(value: String, step: PlannedStep, context: ToolContext): Boolean {
         val property = step[ActionField.PROPERTY].orEmpty()
 
         val isVaults = context.notes
@@ -42,6 +42,6 @@ internal object UnwrittenValue {
         // A value of the chat's own question is the person's only once they accept it.
         return isVaults ||
             (context.known + context.task.own).any { MemoryLines.says(it, value) } ||
-            context.task.isAccepted { MemoryLines.says(it, value) }
+            AcceptedAnswer.isOf(context) { MemoryLines.says(it, value) }
     }
 }

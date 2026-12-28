@@ -6,6 +6,10 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestion
+import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
@@ -139,24 +143,64 @@ class UnaskedDueTest {
             )
         }
 
-    // The review of 2026-12-27: "Sí" to the chat's own "for May 8?" named no day, and it was dropped each time.
+    // Copied otherwise than it is written, twice, "today" is no day the request names; a reply not read is not that.
     @Test
-    fun `a day the person accepted when asked back stays, one they were offered and did not take does not`() = runTest {
+    fun `words for a day that are not the message's twice name none`() = runTest {
+        val refused = object : WordsReader {
+            override suspend fun of(question: WordsQuestion, text: String): Map<String, String?> = mapOf("when" to null)
+        }
+
+        val days = listOf(refused, null).map { words ->
+            val turn = contextOf("añade comprar leche a Home", time = null, words = words)
+            UnaskedDue.settled(taskOf("comprar leche", "2026-12-13"), turn)[ActionField.DUE]
+        }
+
+        assertEquals(listOf(null, "2026-12-13"), days)
+    }
+
+    // The review of 2026-12-27: "Sí" to the chat's own "for May 8?" named no day, and then "No" gave it.
+    @Test
+    fun `a day the person says yes to when asked back stays, and no other answer gives it`() = runTest {
         val ferry = taskOf("book the ferry", "2027-05-08")
         val asked = TurnTask("añade reservar el barco")
         val days = listOf("8 de mayo", "9 de mayo")
+        val yesNo = listOf("Sí", "No")
+        val yes = SaidWords(WordsQuestions.ACCEPTED to listOf("Sí"))
+        val question = SaidWords(WordsQuestions.ACCEPTED to listOf("8 de mayo"))
 
         val turns = listOf(
-            asked.answered("¿Para el 8 de mayo?", "Sí"),
-            asked.answered("¿Para el 8 de mayo?", "Sí", listOf("Sí", "No")),
-            asked.answered("Für wann?", "8 de mayo", days),
-            asked.answered("¿El 8 o el 9 de mayo?", "9 de mayo", days),
-            asked.answered("¿Para el 8 de mayo?", "cuando vuelva Ana", listOf("Sí", "No"))
+            contextOf(asked.answered("¿Para el 8 de mayo?", "Sí"), words = yes),
+            contextOf(asked.answered("¿Para el 8 de mayo?", "Sí", yesNo), words = yes),
+            contextOf(asked.answered("Für wann?", "8 de mayo", days), words = SaidWords()),
+            contextOf(asked.answered("¿Para el 8 de mayo?", "No", yesNo), words = SaidWords()),
+            contextOf(asked.answered("¿Para el 8 de mayo?", "No", yesNo), words = question),
+            contextOf(asked.answered("¿Para el 8 de mayo?", "no, déjala sin fecha"), words = SaidWords()),
+            contextOf(asked.answered("¿Para el 8 de mayo?", "Sí")),
+            contextOf(asked.answered("¿El 8 de mayo o el 9?", "Sí, el 9 de mayo", days), words = yes)
         )
 
         assertEquals(
-            listOf("2027-05-08", "2027-05-08", "2027-05-08", null, null),
-            turns.map { UnaskedDue.settled(ferry, contextOf(it))[ActionField.DUE] }
+            List(3) { "2027-05-08" } + List(5) { null },
+            turns.map { UnaskedDue.settled(ferry, it)[ActionField.DUE] }
+        )
+    }
+
+    // The review of 2026-12-27: "buy 10 eggs" proved January 10, and an option "Sprint 8" the 8th.
+    @Test
+    fun `a number that is no day proves none, and a day beside it does`() = runTest {
+        val eggs = taskOf("buy 10 eggs", "2027-01-10")
+        val ferry = taskOf("book the ferry", "2027-05-08")
+        val yes = SaidWords(WordsQuestions.ACCEPTED to listOf("Ja"))
+        val asked = TurnTask("add book the ferry")
+
+        assertEquals(
+            listOf(null, "2027-01-10", null, null),
+            listOf(
+                eggs to contextOf("add buy 10 eggs to Home"),
+                eggs to contextOf("add buy 10 eggs to Home by January 10"),
+                ferry to contextOf(asked.answered("Which one?", "Sprint 8", listOf("Sprint 8", "Sprint 9"))),
+                ferry to contextOf(asked.answered("In Sprint 8?", "Ja"), words = yes)
+            ).map { (task, turn) -> UnaskedDue.settled(task, turn)[ActionField.DUE] }
         )
     }
 
@@ -240,8 +284,9 @@ class UnaskedDueTest {
         lastAnswer: String? = null,
         said: List<String> = emptyList(),
         time: String? = "",
-        waiting: List<ActionStep> = emptyList()
-    ) = contextOf(TurnTask(task), notes, lastAnswer, said, time, waiting)
+        waiting: List<ActionStep> = emptyList(),
+        words: WordsReader? = null
+    ) = contextOf(TurnTask(task), notes, lastAnswer, said, time, waiting, words)
 
     private fun contextOf(
         task: TurnTask,
@@ -249,7 +294,8 @@ class UnaskedDueTest {
         lastAnswer: String? = null,
         said: List<String> = emptyList(),
         time: String? = "",
-        waiting: List<ActionStep> = emptyList()
+        waiting: List<ActionStep> = emptyList(),
+        words: WordsReader? = null
     ) = ToolContext(
         VAULT,
         notes,
@@ -259,6 +305,7 @@ class UnaskedDueTest {
         lastAnswer = lastAnswer,
         said = said,
         waiting = waiting,
+        words = words,
         reading = Asked("", setOf(AskedChange.ADD_TASK), time = time)
     )
 

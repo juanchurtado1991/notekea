@@ -289,6 +289,28 @@ internal object WordsQuestions {
         )
     )
 
+    /** Whether the person says yes to what the app put to them. */
+    val ACCEPTED = WordsQuestion(
+        listOf(
+            "accepted" to
+                "the words of the person's answer, the last line, that say yes to what the question proposes. " +
+                "\"\" when the answer says no, doubts, or gives something else in its place."
+        ),
+        listOf(
+            "Soll ich sie auf Freitag legen?\nJa, bitte" to
+                """{"accepted":"Ja, bitte"}""",
+            "Shall I mark it as urgent?\nNo" to
+                """{"accepted":""}""",
+            "Je la mets au 3 juin ?\nplutôt sans date" to
+                """{"accepted":""}""",
+            "¿La muevo a Trabajo?\ndale" to
+                """{"accepted":"dale"}""",
+            "Coloco para segunda ou terça?\nterça" to
+                """{"accepted":""}"""
+        ),
+        "an app's question and the person's answer to it"
+    )
+
     /** Whether what is written is to have places left empty. */
     val BLANKS = WordsQuestion(
         listOf(
