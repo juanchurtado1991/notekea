@@ -55,7 +55,7 @@ internal class TurnEnd(
 
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
     suspend fun askedOf(frame: TaskFrame, task: TurnTask, language: String?): AgentStep.Asked = AgentStep.Asked(
-        whichOne(language, frame.isCut),
+        whichOne(frame.isCut, language),
         frame.options,
         frame.rememberingOf(task.own),
         frame.choices
@@ -182,7 +182,7 @@ internal class TurnEnd(
 
         return when {
             which != null -> {
-                val question = whichOne(language, which.isCut)
+                val question = whichOne(which.isCut, language)
                 AgentStep.Asked(question, which.choices.keys.toList(), choices = which.choices)
             }
 
@@ -196,7 +196,7 @@ internal class TurnEnd(
         }
     }
 
-    private suspend fun whichOne(language: String?, isCut: Boolean): String =
+    private suspend fun whichOne(isCut: Boolean, language: String?): String =
         replyLines?.whichOne(ReplyLanguage.named(language), isCut).orEmpty()
 
     // Those of [options] that are lines the model was told to ask about, with what each stands for.
