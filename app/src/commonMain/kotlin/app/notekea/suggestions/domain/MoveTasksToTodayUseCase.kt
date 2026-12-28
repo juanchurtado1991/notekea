@@ -14,21 +14,22 @@ import app.notekea.core.notes.domain.templates.TodayNote
 /**
  * Moves the open tasks a daily note was left with to the end of today's, each with the lines indented under it: added
  * there first, then taken out of the old note; when the old note cannot be written the move is taken back, so a task
- * is never lost or doubled. A task whose line changed since it was found stays. Returns what was written, or null.
+ * is never lost or doubled. A task whose line changed since it was found stays.
  */
 class MoveTasksToTodayUseCase(
     private val noteContentStore: NoteContentStore,
     private val applyLinkUpdates: ApplyLinkUpdatesUseCase,
     private val todayNote: TodayNote
 ) {
-    suspend operator fun invoke(vaultPath: String, left: Suggestion.TasksLeft): List<NoteRewrite>? {
-        val today = todayNote.open(vaultPath)?.takeIf { it != left.path } ?: return null
-        val original = noteContentStore.read(vaultPath, left.path) ?: return null
+    suspend operator fun invoke(vaultPath: String, left: Suggestion.TasksLeft): TasksMove {
+        val today = todayNote.open(vaultPath) ?: return TasksMove.NoToday
+        if (today == left.path) return TasksMove.Unmoved
+        val original = noteContentStore.read(vaultPath, left.path) ?: return TasksMove.Unmoved
         val document = NoteDocument.fromText(original)
         val blocks = blocksOf(document.body, left.tasks)
-        if (blocks.isEmpty()) return null
+        if (blocks.isEmpty()) return TasksMove.Unmoved
         val moved = blocks.flatMap { linesOf(document.body, it) }
-        val added = added(vaultPath, today, moved) ?: return null
+        val added = added(vaultPath, today, moved) ?: return TasksMove.Unmoved
 
         val taken = NoteRewrite(
             left.path,
@@ -37,14 +38,14 @@ class MoveTasksToTodayUseCase(
         )
 
         val isTaken = applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = taken) != null
-        if (isTaken) return listOf(added, taken)
+        if (isTaken) return TasksMove.Moved(listOf(added, taken))
 
         applyLinkUpdates.ifUnchanged(
             vaultPath,
             added.reversed()
         )
 
-        return null
+        return TasksMove.Unmoved
     }
 
     // Each task's block, in order; a task inside an earlier one's block goes with it.

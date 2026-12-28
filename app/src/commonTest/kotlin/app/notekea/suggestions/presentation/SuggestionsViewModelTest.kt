@@ -22,6 +22,7 @@ import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.FolderChoice
 import app.notekea.suggestions.domain.ModelLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
+import app.notekea.suggestions.domain.SuggestionFixtures
 import app.notekea.suggestions.domain.SuggestionMarks
 import app.notekea.suggestions.domain.SuggestionMarksStore
 import app.notekea.suggestions.domain.Tip
@@ -138,6 +139,22 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `tasks with no note of today to go to stay, and the sidebar is asked for it`() = runTest(testDispatcher) {
+        val look = SuggestionFixtures.lookOf(mapOf(OLD to "- [ ] Call the plumber"))
+        contents.texts[RelativePath(OLD)] = "- [ ] Call the plumber"
+        viewModel.onIntent(SuggestionsIntent.OnVaultChange(look.notes, emptyList()))
+        advanceUntilIdle()
+        val effect = async { viewModel.effects.first() }
+        viewModel.onIntent(SuggestionsIntent.OnAct("tasks|$OLD"))
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(SuggestionsEffect.OpenToday, listOf("tasks|$OLD"), "- [ ] Call the plumber"),
+            listOf(effect.await(), ids(), contents.texts[RelativePath(OLD)])
+        )
+    }
+
+    @Test
     fun `a tip is learnt when the person does what it teaches, and the next one waits for tomorrow`() =
         runTest(testDispatcher) {
             vaultOf()
@@ -175,6 +192,7 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
 
     private companion object {
         const val LINK = "link|Arepas.md|hogao"
+        const val OLD = "journal/2026-12-03.md"
         const val PEPPER = "link|Arepas.md|ají"
     }
 }
