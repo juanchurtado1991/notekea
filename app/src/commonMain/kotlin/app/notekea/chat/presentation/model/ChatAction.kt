@@ -8,7 +8,8 @@ import app.notekea.chat.domain.actions.PlanPaths
 
 /**
  * What the chat did or proposes for a request that is not a question: the tables it [found], the steps [shown] at once,
- * the [steps] on the card, those the person [left] out (by index), what was [done], or the [problem] that stopped it.
+ * the [steps] on the card, those the person [left] out (by index), what was [done], why some are not on it
+ * ([leftOut]), or the [problem] that stopped it.
  */
 data class ChatAction(
     val status: ActionStatus,
@@ -17,7 +18,8 @@ data class ChatAction(
     val steps: List<ActionStep> = emptyList(),
     val done: DonePlan? = null,
     val problem: ActionProblem? = null,
-    val left: Set<Int> = emptySet()
+    val left: Set<Int> = emptySet(),
+    val leftOut: List<ActionProblem> = emptyList()
 ) {
     /**
      * A request that only showed a note leaves nothing to continue, so the next message is its own; a change made still

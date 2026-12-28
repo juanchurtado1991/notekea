@@ -98,7 +98,7 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
             ChatActionCard(entryId, action, onIntent)
         }
 
-        action.problem?.let { problem ->
+        (action.leftOut + listOfNotNull(action.problem)).forEach { problem ->
             // Under changes still proposed or done, it says what was left out of them.
             val said = problemText(problem)
             val isLeftOut = action.steps.isNotEmpty() && problem != ActionProblem.Unrelated
