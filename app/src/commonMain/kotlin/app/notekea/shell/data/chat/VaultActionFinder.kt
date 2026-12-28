@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
+import app.notekea.chat.domain.actions.NearbyNotes
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
@@ -25,6 +26,8 @@ import app.notekea.core.notes.domain.links.RewriteProblem
 import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.query.domain.BuildQueryCatalogUseCase
+import app.notekea.query.domain.QueryCondition
+import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryTranslation
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
@@ -128,7 +131,7 @@ class VaultActionFinder(
 
         val result = runQuery(query, notes)
 
-        val nearby = if (result.rows.isEmpty()) nearbyOf(query, notes) else emptyList()
+        val nearby = if (result.rows.isEmpty()) nearbyOf(query, notes) else null
 
         return Outcome.Success(
             FoundNotes(
@@ -145,29 +148,45 @@ class VaultActionFinder(
         )
     }
 
-    // The properties the notes the query's folder and tag filters choose do have, most written first; none when it
-    // has no such filter, as the whole vault's would tell nothing.
-    private fun nearbyOf(query: VaultQuery, notes: Collection<NoteEntry>): List<String> {
+    // The notes the query's folder and tag filters choose; null when it has no such filter, as the whole vault's would
+    // tell nothing. A filter by a property none of them has a value for tells none of them apart, so it is left out.
+    private fun nearbyOf(query: VaultQuery, notes: Collection<NoteEntry>): NearbyNotes? {
         val scope = query.filters.filter { it.property.isEmpty() }
-        if (scope.isEmpty()) return emptyList()
+        if (scope.isEmpty()) return null
 
-        val chosen = runQuery(query = VaultQuery(scope), notes = notes)
-            .rows
-            .map { it.path }
-            .toSet()
+        val chosen = pathsOf(VaultQuery(scope), notes).toSet()
+        if (chosen.isEmpty()) return null
 
-        return notes
-            .filter {
-                it.file.path in chosen
-            }.flatMap { note ->
-                note.metadata.properties.map { it.key }
-            }.groupingBy { it }
-            .eachCount()
-            .entries
-            .sortedByDescending { it.value }
-            .map { it.key }
-            .take(MOST_NEARBY)
+        val lacking = query.filters.filter { filter ->
+            val blank = QueryFilter(QueryCondition.IS_EMPTY, filter.property)
+
+            filter !in scope &&
+                filter.condition != QueryCondition.IS_EMPTY &&
+                pathsOf(VaultQuery(scope + blank), notes).size == chosen.size
+        }
+
+        val rest = query.copy(filters = query.filters - lacking.toSet())
+
+        return NearbyNotes(
+            propertiesOf(notes.filter { it.file.path in chosen }),
+            lacking.map { it.property }.distinct(),
+            if (lacking.isEmpty()) emptyList() else pathsOf(rest, notes)
+        )
     }
+
+    private fun pathsOf(query: VaultQuery, notes: Collection<NoteEntry>): List<RelativePath> =
+        runQuery(query, notes).rows.map { it.path }
+
+    // Most written first.
+    private fun propertiesOf(notes: Collection<NoteEntry>): List<String> = notes
+        .flatMap { note ->
+            note.metadata.properties.map { it.key }
+        }.groupingBy { it }
+        .eachCount()
+        .entries
+        .sortedByDescending { it.value }
+        .map { it.key }
+        .take(MOST_NEARBY)
 
     private fun tasks(notes: Collection<NoteEntry>): FoundNotes {
         val rows = listTasks(TaskView(TaskGrouping.DATE), notes, CalendarDate.today(localCalendar, clock))

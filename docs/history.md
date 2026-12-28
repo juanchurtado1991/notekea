@@ -423,7 +423,7 @@ It was written on `refactor/chat-rules`, over days, language and citations said 
 
 ### What the chat corrected or listed 2026-12-23 to 2026-12-25
 
-`refactor/chat-checks-23`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
+`refactor/chat-checks-24`, part of the developer's goal of taking what is fragile out of the chat. An inventory of
 what the tools, the end of a turn and the writers corrected, guessed or listed in words was gone through one by one. The
 table with each decision is in `docs/HANDOFF.md`.
 
@@ -476,6 +476,13 @@ Measured on 2026-12-27, the chat had 125 right of 143 and main 128, with 12 erro
 here. A task asked for with no day was added for today. The card left the day out, but the reply still told of it. In
 the next message that reply was taken as proof, and the day went into the note. The day is now left out when the task is
 added, and nothing the chat said proves a value.
+
+Measured again with that mended, it had 127 right of 144 and one split, main 128 and one split, and the pull request
+under it 128, with 11, 9 and 10 errors. Two causes were found in what was left. Asked in Portuguese what was due in
+November of 2026, the chat had the three right items, was told that it had left out "2026", and gave a fourth, false one
+that wrote it. And asked for flashcards of the books, it filtered them by whether they were read, which no book's note
+says, was told only which properties they have, and ended up asking the person for a filter. What the request writes is
+no loss now, and such notes are given as not filtered.
 
 Measured the same day, the 12B could not say whether two words alike are one: it took Paul for Paula, and "tomatoes" for
 no tomato. It writes the basic form of each instead, and the code compares them (`docs/HANDOFF.md`, the five wordings).
