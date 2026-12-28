@@ -23,4 +23,21 @@ class DraftPreviewTest {
             shownOf(ActionStep(ActionKind.REWRITE_NOTE), draft)
         )
     }
+
+    // The review of 2026-12-28: study cards were a count on the card, and a template's text was not shown at all.
+    @Test
+    fun `study cards and a template's text are shown whole, from their first line`() {
+        val note = RelativePath("Biologie/Zelle.md")
+
+        val cards = "\n\n## Flashcards\n\n#flashcards\n\nWas teilt sich?::Die Zelle <!--source: Sie teilt sich.-->\n"
+        val made = ActionStep(ActionKind.MAKE_CARDS, listOf(note), text = cards)
+
+        val template = "## Agenda\n- a\n- b\n- c\n- d\n"
+        val filled = ActionStep(ActionKind.CREATE_NOTE, template = note, content = listOf(NoteDraft(note, template)))
+
+        assertEquals(
+            listOf("Flashcards\n#flashcards\nWas teilt sich?::Die Zelle", "Agenda\n- a\n- b\n- c\n- d"),
+            listOf(made, filled).map { shownOf(it, draftsOf(it).single()) }
+        )
+    }
 }
