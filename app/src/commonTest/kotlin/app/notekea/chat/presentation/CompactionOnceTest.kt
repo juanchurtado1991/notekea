@@ -94,6 +94,24 @@ class CompactionOnceTest {
         assertEquals(1 to 2, onItsOwn to fake.generated.size)
     }
 
+    // The review of 2026-12-28: it was tried again after a whole memory more, its middle turns in no summary meanwhile.
+    @Test
+    fun `it is tried again on its own once as much was said since as the model is shown`() = runTest {
+        fake.failure = LlmError.EngineFailed
+        gate.complete(Unit)
+        val host = Host(this)
+        val keeping = keepingOn(host, FULL)
+
+        val tries = (0L..ConversationMemory.TURNS).map { more ->
+            host.state.value = ChatState(entries(FULL + more))
+            keeping.remember()
+            advanceUntilIdle()
+            fake.generated.size
+        }
+
+        assertEquals(listOf(1, 1, 1, 1, 2), tries)
+    }
+
     // The chat of a vault whose history holds [count] turns, read by [host].
     private suspend fun keepingOn(host: Host, count: Long): ChatKeeping {
         val history = FakeChatHistoryStore()

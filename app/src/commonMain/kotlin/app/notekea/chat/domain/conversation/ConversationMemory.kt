@@ -109,14 +109,16 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
 
     private val ChatExchange.size: Int get() = question.length + reply.length
 
-    private companion object {
+    companion object {
+        /** The last exchanges the model is shown as they were. */
         const val TURNS = 4
-        val SENTENCE_ENDS = charArrayOf('.', '!', '?')
-        const val KEPT = 2
-        const val REPLY_CHARS = 400
-        const val LAST_REPLY_CHARS = 1_500
-        const val RECORD_CHARS = 900
-        const val BUDGET_CHARS = 6_000
-        const val EARLIER = "(Earlier in this chat)"
+
+        private val SENTENCE_ENDS = charArrayOf('.', '!', '?')
+        private const val KEPT = 2
+        private const val REPLY_CHARS = 400
+        private const val LAST_REPLY_CHARS = 1_500
+        private const val RECORD_CHARS = 900
+        private const val BUDGET_CHARS = 6_000
+        private const val EARLIER = "(Earlier in this chat)"
     }
 }
