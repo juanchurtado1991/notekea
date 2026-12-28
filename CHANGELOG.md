@@ -130,6 +130,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat's card shows all it will write before Do it: a template's text, the study cards, a changed line with its
+  marks, and the heading a text or a task goes under, with which one when two are written alike.
+- A note written again tells on its card every line it leaves out, however short; one said in other words tells how many
+  lines it had and has. A note written from others tells the figures none of them has.
+- A note from a template that cannot be read is no longer made with its title alone and said done.
+- The chat's card names a note by its path, so two of the same name are told apart.
+- A chat history that cannot be read is kept beside the new one, instead of being written over.
+- When the chat cannot shorten a long conversation, it no longer forgets its beginning.
+- After you answer a question of the chat's, the web pages and sites are read for all you asked, not for that answer.
+- Asked for the notes of a folder with a tag, the chat lists those with both; a count of a folder that is not there says
+  so.
 - Asked to remind you of something, the chat says on the card that it cannot, and offers it as the task it is, with its
   hour in the text.
 - What the chat thinks of the note you are looking at is told, also when no note writes anything of the kind.

@@ -155,6 +155,25 @@ Left, measured with the 12B at 3 bits and with no mend found:
   after it did so for another cause, the opinion above.
 - An hour equal to the number of the task's day ("tomorrow at 9", on the 8th) is taken for the day, and not told.
 
+**2026-12-28, `fix/final-view`, of the final review of the chat: the card says all it writes, and nothing is lost in
+silence.** The causes: `docs/history.md`, "The card and what was lost in silence 2026-12-28". To know to go on:
+
+- `ComposeNotesUseCase` settles all the card shows: a template filled in (`content`), the headings a text goes under
+  (`ActionStep.places`, by `AddedPlace`), the lines a rewrite leaves out (`gone`, by `GoneLines`) and the figures made
+  up (`unbacked`). Where a text goes (`UnderHeadings`, `TaskInserted`, `AppendedText`) is in `chat/domain/writing`, and
+  Do it uses the same.
+- A template that is not read makes no card; one not read at Do it takes the plan back.
+- A history not read is set aside as `<vault>.unread-<n>.json`; a compaction that fails keeps the conversation as it is
+  and is tried again after another memory's worth of it.
+
+Left open:
+
+- The chat does not say that a history was set aside: that needs a notice, a choice of the developer's.
+- A text for today's note, when the request names no note, has no heading on its card: the note is known at Do it.
+- A line reworded with half its words or more is taken for kept, as only its words are compared.
+- Moving a note's lines by their numbers, for a request that only orders them, would lose none by design. It is a new
+  thing asked of the model: a bench first.
+
 **2026-12-26, `fix/flaky-tests` (one pull request):** the tests that failed at random on CI, each at its cause.
 
 - `ChatFollowingTest` looked for the end of an answer before its Markdown was read, on a background thread that being

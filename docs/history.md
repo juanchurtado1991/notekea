@@ -298,6 +298,20 @@ a task had 8 of 8 right in six languages, and the other 8 as before: it stayed. 
 note writes, one that asks for a figure's unit, one that names opinions when asking what the notes hold, and the names
 of an answer to tell a note from a word were no better, or were worse, and are left out (`HANDOFF.md` has the figures).
 
+### The card and what was lost in silence 2026-12-28
+
+`fix/final-view`, of the final review of the chat. The causes:
+
+- **A rewrite lost short lines unsaid.** Only sentences of three words of four letters were looked for, and none in what
+  was taken for a translation: a note of two languages was. The lines are compared now, and told; what is refused is as
+  before.
+- **The card was not what Do it writes.** Where a text goes was settled at Do it, and a template filled in then; study
+  cards were a count, and a changed line was shown without its marks.
+- **A history not read was written over by the next save**, and a compaction that failed dropped the older exchanges.
+- **A page ticked after a question back was read for the answer to it**, as the entry held only that.
+- **A folder given with a tag left the tag out**, and a count of a place that is not there counted the vault unsaid.
+- **Two notes of one name had one name on the card**: it now names each by its path.
+
 ### Tests that failed at random 2026-12-26
 
 `fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating
