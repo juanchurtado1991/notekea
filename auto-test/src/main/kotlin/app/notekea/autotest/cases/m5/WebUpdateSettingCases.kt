@@ -1,9 +1,12 @@
 package app.notekea.autotest.cases.m5
 
 import androidx.compose.ui.input.key.Key
+import app.notekea.autotest.StandInBrowser
 import app.notekea.autotest.StandInDocsSite
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlayground
+import app.notekea.autotest.clickLast
+import app.notekea.autotest.notekea
 import app.notekea.autotest.relaunch
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -11,12 +14,13 @@ import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 
 private const val NOTE = "$PLAYGROUND/web sources/Page 4.md"
+private const val NO_BROWSER = "None found on this computer"
 private const val ASK_PAGES = "Ask before reading web pages"
 
 /**
  * Settings → General, Web sources: chosen every week, a clipped note whose page changed is rewritten on its own the
  * next time the vault opens, with no dialog; Update now does it at once. And Settings → Chat memory's switch to ask
- * before the chat reads web pages.
+ * before the chat reads web pages; and the browser pages are read with.
  */
 internal fun SuiteBuilder.webUpdateSettingCases() {
     automated(
@@ -51,6 +55,24 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         expectFile(NOTE, containing = "Page 4 explains one part of the guide")
 
         expectText("Today")
+    }
+
+    automated(
+        "5.2-10",
+        "Settings → General says which browser reads web pages, downloads one where there is none and deletes it"
+    ) {
+        openPlayground()
+        notekea().removeBrowser()
+
+        press(Mod + Key.Comma)
+        expectText("Reading web pages")
+        expectText(NO_BROWSER)
+        click(StandInBrowser.DOWNLOAD)
+        expectText("The one Notekea downloaded")
+        click("Delete")
+        expectText("Delete the downloaded browser?")
+        clickLast("Delete")
+        expectText(NO_BROWSER)
     }
 
     automated(
