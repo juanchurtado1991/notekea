@@ -150,8 +150,9 @@ know to go on:
 - **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
   asks for the download again (the older is deleted: `ArchiveInstaller`, FFmpeg's too); where AppArmor's switch keeps a
   downloaded browser out of the sandbox (Ubuntu) none is offered, and Chrome or Edge has to be installed; some sites
-  refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5. The
-  smoke test by hand is not run, and the chat has not been measured with it.
+  refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5;
+  what a site writes inside a `<button>` is left out (the stops of an Airbnb tour). The smoke test by hand is not run,
+  and the chat has not been measured with it.
 **2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what
 is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the final review of the
 whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not

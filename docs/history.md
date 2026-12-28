@@ -787,5 +787,11 @@ code that did it (`StreamedParts`) is gone.
 An independent review the same day gave back what stands inside a text and was taken for the page around it (a note in an
 `aside`, an alert, the panel of a tab not chosen, an article inside a form) and the articles of Chinese, Japanese and
 Thai, whose words are now counted by their characters. On the same pages as they were saved: the same 104 facts of the
-45, 50 of the 20 instead of 49, and more of the text of six.
+45, 50 of the 20 instead of 49, and more of the text of six. Read again that day from CI, whose address more sites
+refuse (16 of the 65, Wikipedia among them), the 49 pages read gave 131 facts of 148; of the 142 they gave as saved, all
+that were missing had changed on the page but one, written inside buttons.
+
+With no order against downloads an installed Chrome wrote no file on Linux or Windows; it is given all the same. On Windows a
+browser leaves in 0.2 to 1.5 s once its pipes close; one that had to be ended kept its files up to 2.8 s more, so
+deleting its profile waits for them.
 
