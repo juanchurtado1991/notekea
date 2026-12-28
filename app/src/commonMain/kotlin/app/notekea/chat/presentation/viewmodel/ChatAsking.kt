@@ -3,6 +3,7 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
@@ -102,7 +103,7 @@ internal class ChatAsking(
             )
         }
 
-        askAfter(failed, failed.task, failed.question, failed.follows)
+        askAfter(failed, failed.task, failed.question, failed.follows, failed.untickedSources)
     }
 
     // [reply] goes with the file dropped on the chat under its text, the file then taken off; with no file, a reply
@@ -139,13 +140,15 @@ internal class ChatAsking(
 
     /**
      * [task] asked of the note or folder [from] was asked of, though another note is open now; a turn of an earlier
-     * session no longer knows its note, and is asked of the whole vault. [message] is what it shows.
+     * session no longer knows its note, and is asked of the whole vault. [message] is what it shows, [unticked] the
+     * sources left when it reads those ticked.
      */
     fun askAfter(
         from: ChatEntry,
         task: TurnTask,
         message: String = task.text,
-        follows: Long? = null
+        follows: Long? = null,
+        unticked: List<FoundSource> = emptyList()
     ) {
         val isPlaceKnown = from.scope == ChatScope.VAULT || from.place != null
 
@@ -155,7 +158,8 @@ internal class ChatAsking(
             from.scopeName.takeIf { isPlaceKnown },
             from.place,
             task,
-            follows
+            follows,
+            unticked
         )
     }
 
@@ -166,7 +170,8 @@ internal class ChatAsking(
         scopeName: String?,
         place: RelativePath?,
         task: TurnTask = TurnTask(message),
-        follows: Long? = null
+        follows: Long? = null,
+        unticked: List<FoundSource> = emptyList()
     ) {
         val id = newId()
 
@@ -183,7 +188,8 @@ internal class ChatAsking(
             place = place,
             language = keeping.languageOf(message, id),
             task = task,
-            follows = follows
+            follows = follows,
+            untickedSources = unticked
         )
 
         host.reduce { it.copy(it.entries + entry) }
