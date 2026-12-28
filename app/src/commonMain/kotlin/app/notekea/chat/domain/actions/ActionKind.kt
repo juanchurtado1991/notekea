@@ -143,6 +143,9 @@ enum class ActionKind(
         /** The steps that write one new note. */
         val ONE_NEW_NOTE = setOf(CREATE_NOTE, WRITE_FROM_NOTES)
 
+        /** Those that write in today's note when they name none. */
+        val INTO_TODAY = setOf(APPEND_TEXT, ADD_TASK)
+
         /** Those of [ONE_NEW_NOTE] and the notes made from a text. */
         val NEW_NOTES = ONE_NEW_NOTE + NOTES_FROM_TEXT
 

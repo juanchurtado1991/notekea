@@ -30,6 +30,9 @@ sealed interface ActionProblem {
         val most: Int = CheckPlanUseCase.MAX_NOTES
     ) : ActionProblem
 
+    /** One of [notes] may be today's, its date not read for certain: which one takes the change is asked first. */
+    data class DayUnclear(val notes: List<RelativePath>) : ActionProblem
+
     /** A note the plan would create is already there. */
     data class Exists(val path: RelativePath) : ActionProblem
 

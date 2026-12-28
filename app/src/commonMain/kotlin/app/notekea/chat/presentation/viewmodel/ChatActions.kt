@@ -1,13 +1,16 @@
 package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.NewNotePlace
 import app.notekea.chat.presentation.model.ActionStatus
+import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.RelativePath
 
 /** The action card for [ChatViewModel]: its steps left out or placed, Do it, Cancel and Undo. */
 internal class ChatActions(
@@ -19,11 +22,20 @@ internal class ChatActions(
 
     /** Do it: the card's steps are carried out; the first note made opens. */
     suspend fun confirm(entry: ChatEntry) {
-        val proposed = entry.proposed ?: return
+        entry.proposed?.let { carryOut(entry, it) }
+    }
+
+    /** Do it once the person says which note is today's: [note], or a new one when null. */
+    suspend fun confirmOnDay(entry: ChatEntry, note: RelativePath?) {
+        val asking = entry.proposed?.takeIf { it.possibleDays.isNotEmpty() } ?: return
+        carryOut(entry, asking.copy(steps = asking.steps.map { it.onDay(note) }))
+    }
+
+    private suspend fun carryOut(entry: ChatEntry, proposed: ChatAction) {
         if (proposed.chosen.isEmpty()) return
 
         // What was left out is gone from the card once Do it is pressed: it shows what was made, and Undo undoes it.
-        val action = proposed.copy(steps = proposed.chosen, left = emptySet())
+        val action = proposed.copy(steps = proposed.chosen, left = emptySet(), problem = null)
 
         host.update(entry.id) { it.copy(action = action.copy(ActionStatus.RUNNING)) }
 
@@ -47,9 +59,13 @@ internal class ChatActions(
             }
 
             is Outcome.Failure -> {
+                // Which note is today's is asked on the card, still to be done: the plan was taken back whole.
+                val isAsked = done.error is ActionProblem.DayUnclear
+                val status = if (isAsked) ActionStatus.PROPOSED else ActionStatus.FAILED
+
                 host.update(entry.id) {
                     it.copy(
-                        action = action.copy(ActionStatus.FAILED, problem = done.error)
+                        action = action.copy(status, problem = done.error)
                     )
                 }
             }
