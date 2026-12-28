@@ -118,7 +118,9 @@ class TurnRouterTest {
         }
 
         val route = TurnRouter(engine, GhostModelJson()).route(TurnTask("cherche Claire Petit en ligne"), emptyList())
-        assertEquals(listOf(false, true), listOf(route.isWeb, route.isPrivate))
+
+        // Nor is the person told that a private one is not looked up.
+        assertEquals(listOf(false, false), listOf(route.isWeb, route.isPrivate))
     }
 
     // The first batch's web 5 (2026-12-15): the model copied the offer's long question cut short, and the notes were
