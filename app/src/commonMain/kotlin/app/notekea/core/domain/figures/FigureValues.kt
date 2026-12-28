@@ -33,8 +33,11 @@ internal object FigureValues {
 
     private val SIGNS = FRACTIONS.keys.joinToString("", "[", "]")
 
-    /** How a figure with a fraction is written, for a pattern. */
-    val MIXED = "(?:\\d+\\s?)?$SIGNS|\\d+ [1-9]\\d?/[1-9]\\d?(?![\\d/])"
+    // What may be inside a figure: a space of one line, plain or one no line breaks at.
+    private const val SPACE = "[ \\u00a0\\u202f]"
+
+    /** How a figure with a fraction is written, for a pattern: "2026 4/15" is a year and a day. */
+    val MIXED = "(?:\\d+$SPACE?)?$SIGNS|(?<!\\d)\\d{1,3} [1-9]\\d?/[1-9]\\d?(?![\\d/])"
 
     private const val MARKS = ".,"
 
@@ -42,10 +45,10 @@ internal object FigureValues {
     private const val MINUS = "[-−]"
     private const val APART = "(?<![\\p{L}\\p{N})\\]%])"
     private val FIGURE = Regex(
-        "(?:$APART($MINUS))?(?:(\\p{Sc})\\s?($MINUS)?)?($MIXED|\\d[\\d.,]*)(?:\\s?(\\p{Sc}|%)(?!\\d))?"
+        "(?:$APART($MINUS))?(?:(\\p{Sc})$SPACE?($MINUS)?)?($MIXED|\\d[\\d.,]*)(?:$SPACE?(\\p{Sc}|%)(?!\\d))?"
     )
 
-    private val WITH_FRACTION = Regex("(?:(\\d+)\\s*)?(?:(\\d+)/(\\d+)|($SIGNS))")
+    private val WITH_FRACTION = Regex("(?:(\\d+)$SPACE?)?(?:(\\d+)/(\\d+)|($SIGNS))")
     private val PLAIN = Regex("\\d[\\d.,]*")
 
     fun allIn(text: String): List<Double> = writtenIn(text = text).mapNotNull {
