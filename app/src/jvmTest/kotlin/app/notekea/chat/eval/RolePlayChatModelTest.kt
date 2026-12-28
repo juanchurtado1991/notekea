@@ -7,7 +7,6 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.clips.data.DuckDuckGoSearch
-import app.notekea.clips.data.KtorPageFetcher
 import app.notekea.clips.data.ReadabilityArticleExtractor
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
@@ -68,10 +67,7 @@ class RolePlayChatModelTest {
     )
 
     private val pages = RecordedPageFetcher(
-        KtorPageFetcher(
-            KtorPageFetcher.client(),
-            dispatchers
-        ),
+        LivePages(dispatchers),
         File(
             System
                 .getProperty("notekea.web.pages")
@@ -127,7 +123,7 @@ class RolePlayChatModelTest {
 
         val cache = NoteTextCache(indexed.store)
         val runner = AgentEvalSetup.runnerOf(indexed, cache, engine)
-        val search = DuckDuckGoSearch(pages)
+        val search = DuckDuckGoSearch(RecordedResults(pages)::at)
         val loop = LoopEval.loopOf(engine, embedder, indexed, runner, clips, search, clips)
         val history = mutableListOf<ChatExchange>()
 
