@@ -637,9 +637,9 @@ work: a note changed on disk right as it opens is noticed, and two races of the 
 waits for a list still loading (the red Nightly of macOS, case 2.11-01), and the embeds' order is measured again when a
 text leaves the page (main's red Mac of 2026-12-23, case 1.15-01). The smoke test by hand is not run.
 
-**2026-12-23, `fix/word-lists`: the lists of words outside the chat are gone, except three.** Written without compiling
-or running a test: the graphics card was measuring, so CI is its first run; eight defects an independent review found,
-and four a second one did, were fixed the same way. What each site does now and what it still gets wrong:
+**2026-12-23, `fix/word-lists`: the lists of words outside the chat are gone, except two.** Written while the
+graphics card was measuring, so CI compiles and tests it; eight defects an independent review found, and four a
+second one did, were fixed the same way. What each site does now and what it still gets wrong:
 `docs/history.md`, "Word lists outside the chat 2026-12-23". What to know to go on: the words of every note are read
 again once, with the vectors it has (`IndexVaultUseCase.WORDS_VERSION`), and the old ones find it until then;
 `ArticleMark.EXTRACTION` goes up whenever the extractor gives other text of the same page (a page read otherwise inside
@@ -651,7 +651,9 @@ against 100; and the setting a question lights right in 24 of 24, in six languag
 (`FindSettingChatModelTest`). Not measured: reading a page of the web again with the new extractor, by hand. The
 Auto-Test cases that read an amount are now for a person (3.3-02, 3.3-03, 3.3-05, 3.3-07, 4.7-05), and what else they
 checked runs as 3.3-17 to 3.3-20 and 4.7-16; only 3.3-21, asked in digits, checks an amount by itself. Open:
-`PluralForms` and `MemoryLines`, which the chat uses, and `CardLimits`.
+`PluralForms`, which only the chat's search of the notes still uses (`SearchTool`), and `CardLimits`. `YamlValues` tells
+two things with two sets and two names, both YAML's own words: `isBooleanOrMoment` reads only true and false, since what
+the model writes as another word is text, and `isYesOrNo`, for the cards, reads yes, no, on and off as well.
 
 What the Auto-Test proves of the chat's own words since 2026-12-26, not run with a model yet: 3.3-10, 3.3-11 and the
 greeting and the opinion of 3.3-20, that the reply itself is in Spanish (`WrittenLanguage`). Before, the words looked
