@@ -9,28 +9,35 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * The languages a vault's daily notes are named in, learned from the notes themselves: Obsidian writes a date's names
  * in its own language and does not say which. "mercredi 23 décembre 2026" is read by French alone, so today's note is
- * named in French too, and never a second time in English.
+ * named in French too, and never a second time in English. It writes the numbers in its language's digits too
+ * ("٢٠٢٦-١٢-٢٣"), so those are learned with the names, and alone where the format has no name.
  */
 class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
     /**
      * [settings] with the languages that read [notes], the one that reads most first and English on a tie, unless the
      * computer's would write them all alike, and with the days found among them. The platform's languages are only
-     * asked for when a note looks like a date.
+     * asked for when the format writes names and a note looks like a date.
      */
     fun of(notes: Collection<RelativePath>, settings: DailyNoteSettings): DailyNoteSettings {
         val format = settings.format
-        if (!MomentFormat.hasNames(format)) return settings
+        val anyText = MomentFormat.shapeOf(format)
+        val shaped = namesOf(notes, settings.folder).filterKeys { anyText.fits(it) }
+        if (shaped.isEmpty()) return settings
 
         val english = DatedNames(CalendarNames.ENGLISH, format)
-        val paths = namesOf(notes, settings.folder).filterKeys { english.mayRead(it) }
+        val platform = if (MomentFormat.hasNames(format)) platformReaders(format) else emptyList()
+
+        // "2026-12-23 Meeting with Ana" fits "YYYY-MM-DD dddd", and there may be as many as notes: what is no day's
+        // name in any language is told at once, and not tried in each of some hundreds.
+        val known = MomentFormat.shapeOf(format, (platform.flatten() + english).map { it.language })
+        val paths = shaped.filterKeys { known.fits(it) }
         val names = paths.keys.toList()
         if (names.isEmpty()) return settings
-
-        val platform = platformReaders(format)
         val unread = names.filterNot { english.reads(it) }
 
         val found = if (unread.isEmpty()) {
-            listOfNotNull(computersReaderOf(names, english, platform.first())?.let { listOf(it) }, listOf(english))
+            val computers = computersReaderOf(names, english, platform.firstOrNull().orEmpty())
+            listOfNotNull(computers?.let { listOf(it) }, listOf(english))
         } else {
             (listOf(listOf(english)) + readersOf(unread, names, platform))
                 .sortedByDescending { group -> names.count { group.first().reads(it) } }

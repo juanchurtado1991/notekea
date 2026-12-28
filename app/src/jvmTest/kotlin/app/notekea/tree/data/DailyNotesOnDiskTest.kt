@@ -166,6 +166,53 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
         )
     }
 
+    // The review of the word lists: Obsidian in Arabic, Persian or Hindi writes a date without names in its digits too.
+    @Test
+    fun `a vault that writes its days in other digits gets the next one in them, with its folders`() =
+        runTest(testDispatcher) {
+            vault.resolve(".obsidian").createDirectories()
+
+            vault.resolve(".obsidian/daily-notes.json").writeText(
+                """{"folder":"","format":"YYYY/YYYY-MM-DD","template":"Day"}"""
+            )
+
+            vault.resolve("Day.md").writeText("# {{date:D/M}}")
+            vault.resolve("٢٠٢٦").createDirectories()
+            vault.resolve("٢٠٢٦/٢٠٢٦-١٠-٢٥.md").writeText("ملاحظات")
+            val openToday = openDailyNote("UTC")
+
+            val opened = listOf(CalendarDate(2026, 10, 25), null, null).map { openToday(vaultPath, it) }
+            val today = RelativePath("٢٠٢٦/٢٠٢٦-١٠-٢٦.md")
+
+            assertEquals(
+                listOf(
+                    FollowedLink(RelativePath("٢٠٢٦/٢٠٢٦-١٠-٢٥.md"), false),
+                    FollowedLink(today, true),
+                    FollowedLink(today, false)
+                ).map { Outcome.Success(it) } to "# ٢٦/١٠",
+                opened to vault.resolve(today.value).readText()
+            )
+        }
+
+    // With the calendar's own names, those the app has.
+    @Test
+    fun `a day named in Arabic gets no second note, and the next is named as it is`() = runTest(testDispatcher) {
+        vault.resolve(".obsidian").createDirectories()
+        vault.resolve(".obsidian/daily-notes.json").writeText("""{"folder":"","format":"D MMMM YYYY"}""")
+        vault.resolve("٢٦ أكتوبر ٢٠٢٦.md").writeText("ملاحظات")
+        val openToday = openDailyNote("UTC")
+
+        val opened = listOf(null, CalendarDate(2026, 12, 25)).map { openToday(vaultPath, it) }
+
+        assertEquals(
+            listOf(
+                FollowedLink(RelativePath("٢٦ أكتوبر ٢٠٢٦.md"), false),
+                FollowedLink(RelativePath("٢٥ ديسمبر ٢٠٢٦.md"), true)
+            ).map { Outcome.Success(it) },
+            opened
+        )
+    }
+
     @Test
     fun `the app's own settings reader reads the days in the vault's language`() = runTest(testDispatcher) {
         vault.resolve(".obsidian").createDirectories()
