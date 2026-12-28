@@ -31,6 +31,10 @@ internal class ChatKeeping(
     private var summary: String? = null
     private var compactedThrough = NONE
 
+    // The use the last compaction left when it emptied nothing, 0 otherwise: another is made on its own once as much
+    // again was said, not after every reply.
+    private var leftFull = 0f
+
     // When the last question was asked: a chat left for a while, or one from an earlier session, is compacted first.
     private var lastAsked: Instant? = null
 
@@ -92,7 +96,7 @@ internal class ChatKeeping(
     fun remember(isAsked: Boolean = false) {
         val usage = usage()
         host.reduce { it.copy(contextUsage = usage) }
-        val isDue = (isAsked || usage >= 1f) && compaction?.isActive != true
+        val isDue = (isAsked || usage - leftFull >= 1f) && compaction?.isActive != true
         if (!isDue) return
         compaction = host.launch { compacted() }
     }
@@ -147,6 +151,7 @@ internal class ChatKeeping(
         compaction = null
         summary = null
         compactedThrough = NONE
+        leftFull = 0f
 
         host.launch {
             writing.withLock {
@@ -180,6 +185,7 @@ internal class ChatKeeping(
             compactedThrough = kept.getOrNull(after.compacted - 1)?.id ?: NONE
         } finally {
             val usage = usage()
+            leftFull = usage.takeIf { it >= 1f } ?: 0f
             host.reduce { it.copy(isCompacting = false, contextUsage = usage) }
         }
     }
