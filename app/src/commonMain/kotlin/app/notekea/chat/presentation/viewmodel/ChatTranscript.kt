@@ -37,6 +37,11 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
                 appendLine(entry.answer)
             }
 
+            if (entry.unbacked.isNotEmpty()) {
+                appendLine()
+                appendLine(UNBACKED + entry.unbacked.joinToString())
+            }
+
             // The line the chat showed, in its reply's language: without it the turn was read as silent.
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
                 appendLine()
@@ -153,5 +158,6 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
     private companion object {
         const val SNIPPET_CHARS = 200
         const val SHOWN = "Shown: "
+        const val UNBACKED = "Figures nothing backs: "
     }
 }

@@ -61,7 +61,9 @@ sealed interface AgentStep {
         // Whether the web it asked for was a private person's, which the chat says it does not search.
         val isPersonWithheld: Boolean = false,
         // What the web offered would be searched for, in the request's own words ([WebQuery]); null: the request.
-        val webTopic: String? = null
+        val webTopic: String? = null,
+        // The figures it still gives that nothing found or worked out backs: told under it, not as the notes' own.
+        val unbacked: List<String> = emptyList()
     ) : AgentStep
 
     /**
