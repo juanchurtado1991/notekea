@@ -76,8 +76,7 @@ internal object DatePhrases {
         of(phrase, today).takeUnless { COUNTING.containsMatchIn(countedIn(phrase, today)) }
 
     // The week of a day read is read too: what counts from it is what is left.
-    private fun countedIn(phrase: String, today: CalendarDate?): String =
-        WEEK_OF.replace(unreadOf(phrase, today), READ)
+    private fun countedIn(phrase: String, today: CalendarDate?): String = WEEK_OF.replace(unreadOf(phrase, today), READ)
 
     /** The week of [day], which [phrase] names, when it says the whole of it: "the week of 2026-12-09". */
     fun weekOf(phrase: String, day: CalendarDate, today: CalendarDate?): ClosedRange<CalendarDate>? =
