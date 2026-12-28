@@ -35,9 +35,12 @@ internal class TreeDays(
             is VaultTreeIntent.OnDayStep -> step(intent.step)
             VaultTreeIntent.OnTodayCancel -> closeQuestion()
             VaultTreeIntent.OnTodayClick -> openToday()
-            VaultTreeIntent.OnTodayCreate -> openToday(host.state.value.unclearToday?.day)
+            VaultTreeIntent.OnTodayCreate -> openToday(askedDay())
         }
     }
+
+    private fun askedDay() = host.state.value.unclearToday
+        ?.day
 
     /** Finds the selected note's day neighbors when the selection, the notes or the settings changed. */
     fun update() {
