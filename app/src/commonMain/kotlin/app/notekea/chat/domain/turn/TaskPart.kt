@@ -23,6 +23,13 @@ sealed interface TaskPart {
 
         /** Whether it is words of their own where options were offered. */
         val isTyped: Boolean get() = options.isNotEmpty() && answer !in options
+
+        /**
+         * Whether what [names] looks for is the person's: their answer names it, or the question they took an option of
+         * does and no option names it, so "For May 8?" is answered "Yes".
+         */
+        fun accepts(names: (String) -> Boolean): Boolean =
+            names(answer) || (!isTyped && names(question) && options.none(names))
     }
 
     companion object {

@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.tools
 
-import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.VaultNames
 import app.notekea.chat.domain.answer.AnswerSource
@@ -55,8 +55,8 @@ class ToolContext(
     val lastAnswer: String? = null,
     // What the person wrote in the messages of the chat before the request's.
     val said: List<String> = emptyList(),
-    // The kinds of change the card still waiting holds, which the turn's own replaces.
-    val waiting: Set<ActionKind> = emptySet(),
+    // The changes the card still waiting holds, which the turn's own replaces.
+    val waiting: List<ActionStep> = emptyList(),
     // What the request asks for, when it could be read (`RequestReader`).
     val reading: Asked? = null,
     // Reads which of its words say one thing, asked by the rule that needs it.
@@ -104,7 +104,7 @@ class ToolContext(
 
     /**
      * The words of [text], the request when none is given, that answer [question]'s first field: "" when none of them
-     * do, null when nothing could read them.
+     * do, null when they could not be read.
      */
     suspend fun wordsFor(
         question: WordsQuestion,
@@ -115,7 +115,7 @@ class ToolContext(
     suspend fun fieldsFor(
         question: WordsQuestion,
         text: String = task.words
-    ): Map<String, String>? = words?.of(question, text)
+    ): Map<String, String?>? = words?.of(question, text)
 
     /** The note [name] names (its name, its path, "this note"); null when the vault has none. */
     fun noteNamed(name: String): RelativePath? = runCatching {

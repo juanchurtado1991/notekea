@@ -16,11 +16,11 @@ class ModelWordsReaderTest {
             ?.get(key = "tag")
 
     @Test
-    fun `words are given as the person wrote them, and ones they did not write are none`() = runTest {
+    fun `words are given as the person wrote them, and ones they did not write are not read`() = runTest {
         engine.reply = { """{"tag":"leído"}""" }
 
         assertEquals(
-            listOf("Leido", ""),
+            listOf("Leido", null),
             listOf("etiqueta como Leido mis libros", "tag my books").map {
                 tagIn(it)
             }

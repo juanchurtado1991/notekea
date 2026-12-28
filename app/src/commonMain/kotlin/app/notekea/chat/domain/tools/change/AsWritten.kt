@@ -98,8 +98,8 @@ internal object AsWritten {
             ?: return NewNoteWords()
 
         return NewNoteWords(
-            said.first(),
-            said.last()
+            said.first().orEmpty(),
+            said.last().orEmpty()
         )
     }
 

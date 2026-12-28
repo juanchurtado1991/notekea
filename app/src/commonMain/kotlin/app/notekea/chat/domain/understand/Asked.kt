@@ -10,9 +10,10 @@ data class Asked(
     val web: String,
     val changes: Set<AskedChange>,
     val short: String = "",
-    // The words of the newest message that name a day or a period, and those of every message of the request.
-    val time: String = "",
-    val timed: String = time,
+    // The words of the newest message that name a day or a period, and those of every message of the request; "" when
+    // none do, null when the words given are not the message's.
+    val time: String? = "",
+    val timed: String? = time,
     // The words that name the note, list or folder to change, or where something is to be put.
     val place: String = "",
     // What the messages before the newest that asks for changes asked done, and it does not.
@@ -23,7 +24,7 @@ data class Asked(
     val isMade: Boolean = false
 ) {
     val isWeb: Boolean = web.isNotEmpty()
-    val isTimed: Boolean = timed.isNotEmpty()
+    val isTimed: Boolean = !timed.isNullOrEmpty()
 
     /** Whether it asks for a change to a note there is. */
     val touchesNotes: Boolean = changes.any { it != AskedChange.NEW_NOTE }
