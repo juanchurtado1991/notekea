@@ -22,7 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/** The overview's reply is never given more room than the context leaves after its prompt. */
+/** The overview's reply: its room, never more than the context leaves after its prompt, and its links. */
 class OverviewRoomTest {
     private val engine = FakeLlmEngine()
 
@@ -56,6 +56,20 @@ class OverviewRoomTest {
             CONTEXT - PROMPT_TOKENS,
             engine.options.last().maxTokens
         )
+    }
+
+    // Case 3.3-10 (2026-12-28): the overview's reply was the one no rule looked at the links of.
+    @Test
+    fun `a note linked as a web address is told by its name`() = runTest {
+        engine.reply = { "Ada [Recipes/Pasta e fagioli](https://Recipes/Pasta e fagioli)." }
+
+        val said = describeVault(
+            "apa isi catatanku?",
+            VAULT,
+            listOf(entry("Recipes/Pasta e fagioli.md"))
+        ).toList().last()
+
+        assertEquals("Ada Recipes/Pasta e fagioli.", (said as AnswerStep.Done).answer.text)
     }
 
     private companion object {

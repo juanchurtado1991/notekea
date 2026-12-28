@@ -18,6 +18,8 @@ internal object AnswerLinks {
      * ("site", "aquí") or are a tool's call written out ("read \"Rosa Quesada\"").
      */
     fun kept(answer: String, known: String): String {
+        if (WEB !in answer) return answer.trim()
+
         val sites = ADDRESS
             .findAll(input = known)
             .map { WebHost.of(it.value) }
@@ -33,8 +35,11 @@ internal object AnswerLinks {
 
         return LINK
             .replace(input = linked) { link ->
+                val address = MarkdownPatterns.destinationOf(link.groupValues[WHERE])
+                if (!address.startsWith(HTTP) || WEB !in address) return@replace link.value
+
                 val words = link.groupValues[WORDS].trim()
-                val isKnown = WebHost.of(address = link.groupValues[WHERE]) in sites
+                val isKnown = WebHost.of(address) in sites
 
                 val isUnseen = FrameWords.of(text = words).none {
                     it in seen
@@ -54,11 +59,14 @@ internal object AnswerLinks {
     }
 
     private const val BEFORE = 1
-    private const val WORDS = 2
-    private const val WHERE = 3
+    private const val WORDS = 3
+    private const val WHERE = 4
+    private const val HTTP = "http"
+    private const val WEB = "://"
 
-    // A web link and the spaces before it: BEFORE, then the link's WORDS and WHERE it leads.
-    private val LINK = Regex("([ \\t]*)${MarkdownPatterns.WEB_LINK.pattern}")
+    // A link and the spaces before it: BEFORE, then the link's WORDS and WHERE it leads, spaces and all: a note's path
+    // written as an address has them ("https://Recipes/Pasta e fagioli").
+    private val LINK = Regex("([ \\t]*)${MarkdownPatterns.MARKDOWN_LINK.pattern}")
 
     private val BARE = Regex("\\[(https?://[^\\]\\s]+)](?!\\()")
 
