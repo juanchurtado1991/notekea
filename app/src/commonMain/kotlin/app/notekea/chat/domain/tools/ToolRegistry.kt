@@ -26,9 +26,8 @@ class ToolRegistry(val tools: List<ChatTool>) {
     }
 
     /**
-     * [call] without the arguments it could leave out and gives as [NOT_GIVEN]: a model writes the word where there is
-     * nothing to say, and a tag or a section of that name would be looked for. Kept when the vault has a tag or a
-     * folder of that name.
+     * [call] without the arguments it could leave out and gives as [NOT_GIVEN], the word a model writes where there is
+     * nothing to say; kept when the vault has a tag or a folder of that name.
      */
     fun given(call: ToolCall, context: ToolContext): ToolCall {
         val optional = byName[call.name]
