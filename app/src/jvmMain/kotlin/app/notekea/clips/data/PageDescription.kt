@@ -1,6 +1,5 @@
 package app.notekea.clips.data
 
-import app.notekea.core.domain.StringPatterns
 import org.jsoup.nodes.Document
 
 /**
@@ -25,8 +24,7 @@ internal object PageDescription {
         val shown = document
             .body()
             .text()
-            .split(StringPatterns.WHITESPACE)
-            .count { it.isNotBlank() }
+            .let(PageWords::of)
 
         val isShell = shown < SHELL_WORDS && document.select("form").isEmpty()
         if (!isShell) return emptyList()

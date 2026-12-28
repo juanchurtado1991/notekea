@@ -181,7 +181,8 @@ internal object HtmlMarkdown {
                 element.attr("aria-hidden") == "true" ||
                 HIDDEN.containsMatchIn(element.attr("style"))
 
-        return isHidden || element.normalName() in LEFT_OUT
+        // The panel of a tab not chosen is hidden, and is text.
+        return (isHidden && element.attr("role") != "tabpanel") || element.normalName() in LEFT_OUT
     }
 
     /** Whether [node] is something a page draws around or inside its text that a note does not keep. */
@@ -201,7 +202,6 @@ internal object HtmlMarkdown {
         "svg",
         "canvas",
         "nav",
-        "aside",
         "footer",
         "button",
         "input",

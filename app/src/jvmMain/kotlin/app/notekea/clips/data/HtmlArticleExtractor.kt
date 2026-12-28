@@ -30,7 +30,7 @@ class HtmlArticleExtractor : ArticleExtractor {
         val main = marked?.let { blocksOf(it, title) }.orEmpty()
         val isMarked = proseOf(main) > 0
         val found = if (isMarked) main else blocksOf(document.body(), title)
-        val words = found.sumOf { it.split(' ').size }
+        val words = found.sumOf { PageWords.of(it) }
         val least = if (isMarked) MIN_MAIN_WORDS else MIN_WORDS
 
         // No article: what the page says of itself, an app or a home page; its few words are menus.
@@ -63,6 +63,7 @@ class HtmlArticleExtractor : ArticleExtractor {
     // The article as Markdown blocks, without what the page draws around it nor its title said again.
     private fun blocksOf(root: Element, title: String): List<String> {
         root.select(CHROME).remove()
+        root.select(BESIDE).filterNot(::isNote).forEach { it.remove() }
         contentsOf(root).forEach { it.remove() }
         trailsOf(root).forEach { it.remove() }
 
@@ -108,7 +109,7 @@ class HtmlArticleExtractor : ArticleExtractor {
     // is the article's own when it is alone or comes after its first words.
     private fun trailsOf(root: Element): List<Element> {
         val parts = root.select(ANY)
-        val start = parts.indexOfFirst { it.ownText().split(' ').size >= PROSE_WORDS }
+        val start = parts.indexOfFirst { PageWords.of(it.ownText()) >= PROSE_WORDS }
         return parts.take(start.coerceAtLeast(0)).filter { it.`is`(TRAILS) && isTrail(it) }
     }
 
@@ -121,6 +122,12 @@ class HtmlArticleExtractor : ArticleExtractor {
             path.zipWithNext().all { (above, below) -> isAbove(above, below) } &&
             block.select(HEADINGS).isEmpty() &&
             saysOnlyLinks(block)
+    }
+
+    // Something said beside the text that is part of it: it stands among its paragraphs, and says more than links do.
+    private fun isNote(beside: Element): Boolean {
+        val said = beside.clone().also { it.select(LINKS).remove() }.text()
+        return beside.siblingElements().any { it.normalName() == PARAGRAPH } && PageWords.of(said) >= PROSE_WORDS
     }
 
     private fun saysOnlyLinks(block: Element): Boolean = block
@@ -149,11 +156,13 @@ class HtmlArticleExtractor : ArticleExtractor {
     // The words in sentences, not in menu entries of a word or two nor in a menu's links.
     private fun proseOf(paragraphs: List<String>): Int = paragraphs
         .filterNot { ArticleBlocks.isLinks(it) }
-        .map { it.split(' ').size }
+        .map { PageWords.of(it) }
         .filter { it >= PROSE_WORDS }
         .sum()
 
     private companion object {
+        // Chosen by hand, and tried on the saved pages of docs/history.md, "Web pages read by a browser 2026-12-28":
+        // from 40 to 80, from 10 to 30 and from 3 to 6 reads the same of them all, and more loses the short ones.
         const val MIN_WORDS = 80
         const val MIN_MAIN_WORDS = 30
         const val PROSE_WORDS = 6
@@ -176,12 +185,13 @@ class HtmlArticleExtractor : ArticleExtractor {
 
         // What HTML and ARIA themselves say is around the article: menus, the trail of where the page is, banners, its
         // table of contents. Never a word of a class or an id: "cookie-recipe" is the class of an article, and
-        // other languages name their menus otherwise. A menu a page marks in none of these ways is kept: more text,
+        // other languages name their menus otherwise. The panel of a tab not chosen is hidden too, and is text (how to
+        // install it on the other systems). A menu a page marks in none of these ways is kept: more text,
         // never less.
-        const val STANDARD = "nav, aside, footer, [hidden], [role=button]:not([href], [aria-expanded], :has(*)), " +
-            "[role=navigation], [role=banner], [role=complementary], [role=contentinfo], [role=search], " +
-            "[role=alert], [role=dialog], [role=alertdialog], [role=menu], [role=menubar], [role=toolbar], " +
-            "[role=doc-toc], [itemtype$=BreadcrumbList]"
+        const val STANDARD = "nav, footer, [hidden]:not([role=tabpanel]), " +
+            "[role=button]:not([href], [aria-expanded], :has(*)), [role=navigation], [role=banner], " +
+            "[role=contentinfo], [role=search], [role=dialog], [role=alertdialog], [role=menu], [role=menubar], " +
+            "[role=toolbar], [role=doc-toc], [itemtype$=BreadcrumbList]"
 
         // The exact names two programs that write many sites give to their own parts, and the ones style libraries give
         // to text no one sees. Names of a program, the same in every language.
@@ -191,6 +201,10 @@ class HtmlArticleExtractor : ArticleExtractor {
             "devsite-toc, devsite-feedback, devsite-bookmark, devsite-page-rating"
 
         const val CHROME = "$STANDARD, $PROGRAMS"
+
+        // A site's own column, or a note or a warning of the text: where it stands tells them apart.
+        const val BESIDE = "aside, [role=complementary], [role=alert]"
+        const val PARAGRAPH = "p"
         const val TITLE_CHARS = 60
     }
 }
