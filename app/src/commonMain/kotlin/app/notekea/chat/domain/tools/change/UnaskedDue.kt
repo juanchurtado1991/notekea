@@ -7,13 +7,15 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.chat.domain.tools.app.YearlessDay
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryLines
 
 /**
  * A task's due day as the person asked for it, settled when the task is added, so no reply tells of a day it does not
- * have. One they never gave is left out, whatever day it is, unless one line writes both the task and the day: of what
- * the turn knows ([ToolContext.known]), or a task of the vault. A past day named without its year moves to the next.
+ * have. One they never gave nor accepted is left out, whatever day it is, unless one line writes both the task and
+ * the day: of the request, of what the turn knows ([ToolContext.known]), a task of the vault or of the card that
+ * waits. A day over half a year past, named in English or Spanish with its month and no year, moves to the next.
  */
 internal class UnaskedDue(
     // The words of the request that name a day; empty when none do.
@@ -21,9 +23,10 @@ internal class UnaskedDue(
     known: List<String>,
     private val today: CalendarDate?,
     // The tasks of the vault, a line each with its day.
-    private val tasks: List<String> = emptyList()
+    private val tasks: List<String> = emptyList(),
+    private val task: TurnTask? = null
 ) {
-    private val lines = known.flatMap { it.lines() }
+    private val lines = (known + listOfNotNull(task?.own)).flatMap { it.lines() }
 
     /** [step] with its due day left out or put right, when it is a task with one. */
     fun of(step: PlannedStep): PlannedStep = when {
@@ -44,16 +47,19 @@ internal class UnaskedDue(
         if (time.isNotEmpty()) return false
 
         val due = step[ActionField.DUE].orEmpty()
-        val task = step[ActionField.TEXT].orEmpty()
-        return (lines + tasks).none { MemoryLines.says(it, task) && isDayIn(it, due) }
+        val text = step[ActionField.TEXT].orEmpty()
+        val isAccepted = task?.isAccepted { isDayIn(it, due) } == true
+        return !isAccepted && (lines + tasks).none { MemoryLines.says(it, text) && isDayIn(it, due) }
     }
 
-    // By its number too, as a month's name is read in English and Spanish alone: "15. April", "4月15日".
+    // By its number too, as a month's name is read in English and Spanish alone: "15. April", "4月15日". Never by a
+    // number of another whole date: 2026-10-05 writes no 10th.
     private fun isDayIn(line: String, due: String): Boolean {
         val day = dayOf(due) ?: return false
 
         return DatePhrases.of(line, today) == day ||
-            NUMBER.findAll(input = line).any { it.value.toIntOrNull() == day.day }
+            CalendarDate.ISO_DAY.findAll(line).any { it.value == day.iso } ||
+            NUMBER.findAll(line.replace(CalendarDate.ISO_DAY, " ")).any { it.value.toIntOrNull() == day.day }
     }
 
     // The month and the year are looked for in the words that name the day, not in the rest of the request.
@@ -90,20 +96,32 @@ internal class UnaskedDue(
             }
 
             val tasks = context.notes.flatMap { it.metadata.tasks }.map { lineOf(listOf(it.text), it.date) }
-            return UnaskedDue(timeOf(context), context.known + rows, context.today, tasks)
+
+            // A day on the card that waits was proved when it was put there.
+            val waiting = context.waiting
+                .filter { it.kind == ActionKind.ADD_TASK }
+                .map { "${it.text.orEmpty()} ${it.due.orEmpty()}" }
+
+            return UnaskedDue(timeOf(context), context.known + rows, context.today, tasks + waiting, context.task)
         }
 
         private fun lineOf(words: List<String>, day: CalendarDate?): String =
             (words + listOfNotNull(day?.iso)).joinToString(" ")
 
-        // The request's, as it was read once; when it names none, those of the text it gives. A request that could not
-        // be read, or a text whose words could not be read, stands whole for them.
+        // The request's, as it was read once; when it names none, those of the text its messages give. Messages whose
+        // words for it were not theirs are asked apart, and a text that cannot be read stands whole for them.
         private suspend fun timeOf(context: ToolContext): String {
-            val reading = context.reading ?: return context.task.text
-            if (reading.isTimed) return reading.timed
+            val reading = context.reading ?: return context.task.request
+            val timed = reading.timed
+            if (!timed.isNullOrEmpty()) return timed
 
-            val given = context.task.given ?: return ""
-            return context.wordsFor(WordsQuestions.WHEN, given) ?: given
+            val messages = context.task.messages
+            val unread = if (timed == null) messages.map { it.words } else emptyList()
+
+            return (unread + messages.mapNotNull { it.given })
+                .map { context.wordsFor(WordsQuestions.WHEN, it) ?: it }
+                .filter { it.isNotEmpty() }
+                .joinToString(" ")
         }
     }
 }

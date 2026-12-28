@@ -160,6 +160,26 @@ class RequestReaderTest {
         )
     }
 
+    // The review of 2026-12-27: two days copied as one are of no message, and the request named none.
+    @Test
+    fun `words for the time that no message writes as they are leave it unread, not unsaid`() = runTest {
+        val replies = mapOf(
+            "zahle die Miete am 5. Januar, ruf Ana am 9. Januar an" to "5. Januar, 9. Januar",
+            "pay the rent on January 5" to "January 5",
+            "pay the rent" to ""
+        )
+
+        engine.reply = { messages ->
+            val said = messages.last().text
+            ReadingReply.of(time = replies.entries.first { it.key in said }.value)
+        }
+
+        assertEquals(
+            listOf(null, "january 5", ""),
+            replies.keys.map { reader.of(TurnTask(it))?.timed }
+        )
+    }
+
     @Test
     fun `a reply that is no reading says nothing`() = runTest {
         engine.reply = { "Sure!" }

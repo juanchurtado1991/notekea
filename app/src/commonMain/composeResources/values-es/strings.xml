@@ -1195,7 +1195,7 @@
     <string name="chat_problem_not_kept">No pude reescribir la nota conservando todo lo que tiene (sus cifras, enlaces e imágenes), así que la dejé como está.</string>
     <string name="chat_problem_not_backed">No pude escribirla solo con lo que dicen tus notas, así que no escribí nada en vez de rellenarla con ejemplos.</string>
     <string name="chat_problem_not_in_notes">Tus notas no dicen nada de eso, así que no escribí ninguna nota.</string>
-    <string name="chat_problem_day_unasked">la fecha %1$s, que no pediste. Pídela y la añado.</string>
+    <string name="chat_problem_day_unasked">la fecha %1$s, porque ninguna línea se la da a la tarea. Dime el día y la añado.</string>
     <string name="chat_problem_unrelated">Dejé fuera los enlaces entre notas cuyo contenido no está relacionado.</string>
     <string name="chat_problem_shared">Hay más de una nota o carpeta llamada “%1$s” (%2$s), así que no cambié nada: dime cuál, con su carpeta.</string>
     <string name="rail_study">Tarjetas de estudio</string>

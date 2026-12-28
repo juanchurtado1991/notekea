@@ -70,7 +70,7 @@ internal object AskedOtherwise {
 
         // One the card still waiting holds goes on the card that replaces it (`WaitingChanges`); one of a card already
         // done is not asked again by "and tag it travel".
-        val isKept = kind in context.waiting || isUnderPlace(step, context)
+        val isKept = context.waiting.any { it.kind == kind } || isUnderPlace(step, context)
         if (isKept) return null
 
         val made = context.work.changes

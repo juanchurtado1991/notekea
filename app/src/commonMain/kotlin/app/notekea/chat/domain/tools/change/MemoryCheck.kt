@@ -39,6 +39,7 @@ object MemoryCheck {
         val (secret, guess) = context.fieldsFor(WordsQuestions.UNKEPT, text)?.values?.toList() ?: return UNREAD
 
         return when {
+            secret == null || guess == null -> UNREAD
             secret.isNotEmpty() -> "the memory never holds health, money or secrets of the person"
             guess.isNotEmpty() -> "a memory line says what the person said, never a guess"
             else -> null
