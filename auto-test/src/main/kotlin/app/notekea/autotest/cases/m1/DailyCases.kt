@@ -26,6 +26,7 @@ fun SuiteBuilder.dailyCases() {
     dailyFromSettings()
     dailyGaps()
     dailyInObsidian()
+    todayInDoubt()
 }
 
 private fun SuiteBuilder.todayButton() {
@@ -140,6 +141,22 @@ private fun SuiteBuilder.dailyInObsidian() {
             "Obsidian abre la nota que hizo Notekea, con el mismo nombre y carpeta, en lugar " +
                 "de crear otra."
         )
+    }
+}
+
+private fun SuiteBuilder.todayInDoubt() {
+    automated("1.10-07", "Today asks before it makes a note beside one that may be today's") {
+        openPlayground()
+        val today = "$PLAYGROUND/Journal/${LocalDate.now()}.md"
+        Files.writeString(file("$PLAYGROUND/Journal/${LocalDate.now().toString().replace('-', ' ')}.md"), "Mine")
+        press(Mod + Key.D)
+        expectText("Create today’s note?")
+        click("Cancel")
+        expectNoText("Create today’s note?")
+        expectNoFile(today)
+        press(Mod + Key.D)
+        click("Create note")
+        expectFile(today)
     }
 }
 
