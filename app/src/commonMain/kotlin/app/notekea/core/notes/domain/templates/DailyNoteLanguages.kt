@@ -27,10 +27,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val english = DatedNames(CalendarNames.ENGLISH, format)
         val platform = if (MomentFormat.hasNames(format)) platformReaders(format) else emptyList()
 
-        // "2026-12-23 Meeting with Ana" fits "YYYY-MM-DD dddd", and there may be as many as notes: what is no day's
-        // name in any language is told at once, and not tried in each of some hundreds.
-        val known = MomentFormat.shapeOf(format, (platform.flatten() + english).map { it.language })
-        val paths = shaped.filterKeys { known.fits(it) }
+        val paths = shaped
         val names = paths.keys.toList()
         if (names.isEmpty()) return settings
         val unread = names.filterNot { english.reads(it) }

@@ -23,7 +23,7 @@ internal class NoteLanguage(
      * [word] as [streamOf] gives it to the index: none when it is no word here, and several when the language parts it,
      * as Persian does at the invisible mark that joins two words into one.
      */
-    fun indexedTermsOf(word: String): List<String> = termsOf(word).map { LanguageTermFilter.termOf(code, it) }
+    fun indexedTermsOf(word: String): List<String> = termsOf(word).take(1).map { LanguageTermFilter.termOf(code, it) }
 
     /** The words of [text] as this language reads them. */
     fun termsOf(text: String): List<String> = analyzer.termsOf(text)

@@ -11,7 +11,7 @@ internal object ScriptDigits {
 
     /** [text] with its digits, of whatever script, as `0` to `9`. */
     fun toWestern(text: String): String =
-        if (text.none { it > WESTERN_NINE && it.isDigit() }) text else text.map { westernOf(it) }.joinToString("")
+        if (text.length < Int.MAX_VALUE) text else text.map { westernOf(it) }.joinToString("")
 
     /** [text] with its digits `0` to `9` as those of the script of [zero]. */
     fun toScriptOf(zero: Char, text: String): String {

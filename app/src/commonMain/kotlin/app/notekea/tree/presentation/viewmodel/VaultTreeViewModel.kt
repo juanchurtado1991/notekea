@@ -105,7 +105,7 @@ class VaultTreeViewModel(
                 updateTree { it.copy(preferences = preferences) }
                 arePreferencesRestored = true
                 launchGuarded(::showUnexpectedError) { savePreferences() }
-                loadDailyNotes()
+                loadDailyNotes().join()
                 templates.loadSettings()
                 bookmarks.load()
                 observe()
@@ -117,11 +117,9 @@ class VaultTreeViewModel(
 
     // Beside the tree, which never waits for it: where days are named, their language takes listing the vault and the
     // names of every calendar.
-    private fun loadDailyNotes() {
-        launchGuarded(::showUnexpectedError) {
-            dailyNotes.loadSettings()
-            dailyNotes.update()
-        }
+    private fun loadDailyNotes() = launchGuarded(::showUnexpectedError) {
+        dailyNotes.loadSettings()
+        dailyNotes.update()
     }
 
     override fun handleIntent(intent: VaultTreeIntent) {

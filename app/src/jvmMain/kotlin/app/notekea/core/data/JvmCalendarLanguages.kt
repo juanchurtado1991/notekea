@@ -2,7 +2,6 @@ package app.notekea.core.data
 
 import app.notekea.core.domain.time.CalendarLanguages
 import app.notekea.core.domain.time.CalendarNames
-import app.notekea.core.platform.ComputerLocale
 import java.time.DayOfWeek
 import java.time.Month
 import java.time.format.TextStyle
@@ -14,7 +13,7 @@ import java.util.Locale
  * "декабрь 2026"). A country's own names are only known for the computer's.
  */
 class JvmCalendarLanguages(
-    private val computerLocale: Locale = ComputerLocale.value
+    private val computerLocale: Locale = Locale.getDefault()
 ) : CalendarLanguages {
     private val languages by lazy {
         (listOf(computerLocale) + languagesAlone()).map { waysOf(it) }.distinct()
