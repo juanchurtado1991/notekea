@@ -43,7 +43,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
             action = ChatAction(
                 ActionStatus.PROPOSED,
                 steps = step.steps,
-                problem = step.leftOut
+                leftOut = step.leftOut
             )
         )
     }

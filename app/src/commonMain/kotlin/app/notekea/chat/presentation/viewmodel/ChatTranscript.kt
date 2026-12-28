@@ -94,7 +94,7 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
     private fun StringBuilder.action(action: ChatAction) {
         appendLine()
         appendLine("Action: ${action.status.name.lowercase()}")
-        action.problem?.let { appendLine("Problem: $it") }
+        (action.leftOut + listOfNotNull(action.problem)).forEach { appendLine("Problem: $it") }
 
         (action.shown + action.steps).forEach { appendLine("- ${stepOf(it)}") }
 

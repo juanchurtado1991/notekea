@@ -73,7 +73,7 @@ class ProposalLinkTest {
         ) as AgentStep.Proposed
 
         assertEquals(
-            listOf<Any?>(listOf("GPUs.md" to "RAM.md"), ActionProblem.Unrelated),
+            listOf<Any?>(listOf("GPUs.md" to "RAM.md"), listOf(ActionProblem.Unrelated)),
             listOf(
                 end.steps.map {
                     it.notes.single().value to it.target?.value

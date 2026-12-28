@@ -488,10 +488,10 @@ internal class TurnEnd(
         }
     }
 
-    // The due [days] left out, told on the card; a whole change left out is told before them.
+    // The due [days] left out, told on the card after the whole changes left out.
     private fun toldOf(step: AgentStep.Proposed, days: List<String>): AgentStep.Proposed {
         val unasked = days.takeIf { it.isNotEmpty() }?.let { ActionProblem.DayUnasked(it) }
-        return step.copy(leftOut = step.leftOut ?: unasked)
+        return step.copy(leftOut = step.leftOut + listOfNotNull(unasked))
     }
 
     // The pages the newest message writes that the turn read: what it asks of them is written from them.
