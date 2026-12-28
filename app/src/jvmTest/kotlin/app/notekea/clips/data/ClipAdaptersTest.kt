@@ -148,6 +148,22 @@ class ClipAdaptersTest {
         )
     }
 
+    // The review of 2026-12-28: ASP.NET's WebForms and older SharePoint put a whole page in one form.
+    @Test
+    fun `an article written inside a form is read, without the form's fields`() {
+        val html = "<html><head><title>Trámite de matrícula</title></head><body><form action='./default.aspx'>" +
+            "<input type='hidden' name='__VIEWSTATE' value='dDwtMTA4'/><div><h1>Trámite de matrícula</h1>" +
+            "<p>${"El plazo para entregar los documentos vence el 30 de enero. ".repeat(8)}</p>" +
+            "<select><option>Elija una sede</option></select><button>Enviar</button></div></form></body></html>"
+
+        val article = extractor.extract(FetchedPage(URL, html)) as Outcome.Success
+
+        assertEquals(
+            listOf(true, false, false),
+            listOf("vence el 30 de enero", "Elija", "Enviar").map { it in article.value.paragraphs.joinToString() }
+        )
+    }
+
     // Code review of 2026-11-11: an address checked public could turn local when looked up again to connect.
     // The Traceloop docs (2026-11-11): a short page had its menu taken for the article, and Mintlify writes paragraphs
     // as <span data-as="p">.

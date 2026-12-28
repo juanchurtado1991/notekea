@@ -8,7 +8,7 @@ import org.jsoup.nodes.TextNode
 /**
  * A page's article as Markdown blocks, so a clip reads well: headings under
  * the note's own, lists with their items and levels, code kept whole in a fence, tables, quotes, and bold, italic,
- * code and links inside a text. What a page draws around its article (menus, forms, hidden parts) is left out.
+ * code and links inside a text. What a page draws around its article (menus, buttons and fields, hidden parts) is left out.
  */
 internal object HtmlMarkdown {
     fun blocksOf(root: Element): List<String> {
@@ -203,7 +203,6 @@ internal object HtmlMarkdown {
         "nav",
         "aside",
         "footer",
-        "form",
         "button",
         "input",
         "select",
