@@ -16,8 +16,8 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
- * What is in a folder, under a tag or both, the untagged notes ([NO_TAG]), or the notes changed last when neither is given,
- * without reading any note.
+ * What is in a folder, under a tag or both, the untagged notes ([NO_TAG]), or the notes changed last when neither is
+ * given, without reading any note.
  */
 class ListTool(actionRunner: ActionRunner) : ChatTool {
     private val foundRows = FoundRows(actionRunner)

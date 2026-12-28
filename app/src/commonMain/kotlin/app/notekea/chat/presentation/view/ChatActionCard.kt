@@ -47,6 +47,7 @@ import app.notekea.resources.chat_action_confirm
 import app.notekea.resources.chat_action_confirm_some
 import app.notekea.resources.chat_action_done_title
 import app.notekea.resources.chat_action_dropped
+import app.notekea.resources.chat_action_fewer_lines
 import app.notekea.resources.chat_action_left_out
 import app.notekea.resources.chat_action_replaced
 import app.notekea.resources.chat_action_running
@@ -57,7 +58,6 @@ import app.notekea.resources.chat_action_unbacked
 import app.notekea.resources.chat_action_undo
 import app.notekea.resources.chat_action_undone
 import app.notekea.resources.chat_action_will
-import org.jetbrains.compose.resources.StringResource
 
 private const val ARROW = " → "
 
@@ -294,18 +294,27 @@ private fun StepLine(
 
         // What a note written again no longer holds, said before Do it: nothing leaves it unseen.
         val isMade = step.kind == ActionKind.NOTES_FROM_TEXT
-        StepWarning(if (isMade) Res.string.chat_action_left_out else Res.string.chat_action_dropped, step.dropped)
-        StepWarning(Res.string.chat_action_unbacked, step.unbacked)
+        val leftOut = if (isMade) Res.string.chat_action_left_out else Res.string.chat_action_dropped
+
+        if (step.leftOut.isNotEmpty()) StepWarning(replyString(leftOut, warned(step.leftOut)))
+
+        step.fewerLines?.let { (before, after) ->
+            StepWarning(replyString(Res.string.chat_action_fewer_lines, before, after))
+        }
+
+        if (step.unbacked.isNotEmpty()) {
+            StepWarning(replyString(Res.string.chat_action_unbacked, warned(step.unbacked)))
+        }
     }
 }
 
-/** What the person is told of a step's text before Do it, in the error's color; nothing with no [items]. */
-@Composable
-private fun StepWarning(text: StringResource, items: List<String>) {
-    if (items.isEmpty()) return
+private fun warned(items: List<String>): String = items.joinToString(limit = WARNED_SHOWN)
 
+/** What the person is told of a step's text before Do it, in the error's color. */
+@Composable
+private fun StepWarning(text: String) {
     Text(
-        replyString(text, items.joinToString(limit = WARNED_SHOWN)),
+        text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error
     )
