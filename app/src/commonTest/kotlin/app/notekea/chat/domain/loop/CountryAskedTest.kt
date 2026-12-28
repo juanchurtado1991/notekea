@@ -12,6 +12,7 @@ import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.finish.ProposalReview
 import app.notekea.chat.domain.finish.SearchedWords
 import app.notekea.chat.domain.finish.TurnEnd
+import app.notekea.chat.domain.finish.WhichNamesake
 import app.notekea.chat.domain.guards.RulesOfApp
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
@@ -40,13 +41,17 @@ class CountryAskedTest {
         ComposeNotesUseCase(engine, NoteTextCache(FakeNoteContentStore()), GhostTextNotesReader())
     )
 
+    private val turnEnd =
+        TurnEnd(AgentFinalAnswer(engine), proposal, ProposalReview(engine, json), replyLines = FakeReplyLines())
+
     private val loop = StepLoop(
         engine,
         Clock.System,
         json,
-        TurnEnd(AgentFinalAnswer(engine), proposal, ProposalReview(engine, json), replyLines = FakeReplyLines()),
+        turnEnd,
         RulesOfApp.rules,
-        SearchedWords({ null }, FakeReplyLines())
+        SearchedWords({ null }, FakeReplyLines()),
+        WhichNamesake(turnEnd) { _, _ -> emptyMap() }
     )
 
     // The review of 2026-12-23: the card of the changes came in its place, and the search was lost without a word.

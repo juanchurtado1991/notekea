@@ -282,32 +282,67 @@ class RunTurnTest {
         )
     }
 
+    // The final review (2026-12-28): held once, the same call made again went on the card with nothing said of which.
     @Test
-    fun `a change on a name two notes share is held once, and made again it is proposed`() = runTest {
-        val tag = """{"tool":"add_tag","notes":["Home/Lease"],"tag":"rented"}"""
+    fun `a change to one of two notes of a name is asked about, whatever the count or with no frame`() = runTest {
+        val both = listOf(lease, office)
+        val open = listOf(FrameCount.ONE, FrameCount.SEVERAL).map { TaskFrame(emptyList(), it, both) }
 
-        // "the lease" means one, and the frame could not say which.
-        frames += TaskFrame(emptyList(), FrameCount.ONE, listOf(lease, office))
+        val ends = (open + null).map { frame ->
+            frames.clear()
+            frame?.let { frames += it }
 
-        engine.scriptTurn(
-            tag,
-            tag,
-            """{"tool":"propose","summary":"$SUMMARY"}""",
-            work = "organize"
-        )
+            engine.scriptTurn(
+                """{"tool":"add_tag","notes":["Home/Lease"],"tag":"vermietet"}""",
+                work = "organize"
+            )
 
-        val steps = run(
-            "tag the lease as rented",
-            notes + entry(office.value)
-        )
+            run("markiere Lease mit vermietet", notes + entry(office.value)).last()
+        }
 
         assertEquals(
-            listOf(true, true),
-            listOf(
-                "2 notes are named \"Lease\": Home/Lease, Work/Lease. If the task does not" in
-                    engine.loopTasks()[1],
-                steps.last() is AgentStep.Proposed
+            List(3) { listOf("Home/Lease", "Work/Lease") },
+            ends.map { (it as AgentStep.Asked).options }
+        )
+    }
+
+    // "All of them" said by the request is proof, and so is the folder of the one it names.
+    @Test
+    fun `a change to notes of one name the request says goes on with no question`() = runTest {
+        val both = listOf(lease, office)
+
+        val cases = listOf(
+            "tag both leases as rented" to TaskFrame(both.map { FrameTarget(it) }, FrameCount.SEVERAL, both),
+            "tag the home lease as rented" to TaskFrame(emptyList(), FrameCount.ONE, both)
+        )
+
+        val ends = cases.map { (task, frame) ->
+            frames.clear()
+            frames += frame
+
+            engine.scriptTurn(
+                """{"tool":"add_tag","notes":["Home/Lease"],"tag":"rented"}""",
+                """{"tool":"propose","summary":"$SUMMARY"}""",
+                work = "organize"
             )
+
+            run(task, notes + entry(office.value)).last()
+        }
+
+        assertEquals(listOf(true, true), ends.map { it is AgentStep.Proposed })
+    }
+
+    // Told once that the task means the other, the same call made again was added.
+    @Test
+    fun `a change to the namesake of the note the request says is never added`() = runTest {
+        val other = """{"tool":"add_tag","notes":["Work/Lease"],"tag":"rented"}"""
+        val end = """{"tool":"answer","text":"No."}"""
+        engine.scriptTurn(other, other, *Array(RunTurnUseCase.MAX_STEPS) { end }, work = "organize")
+        val last = run("tag the home lease as rented", notes + entry(office.value)).last()
+
+        assertEquals(
+            listOf(false, true),
+            listOf(last is AgentStep.Proposed, "The task means Home/Lease" in engine.loopTasks()[1])
         )
     }
 

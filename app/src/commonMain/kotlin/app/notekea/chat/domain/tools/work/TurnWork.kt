@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.RelativePath
 
 /** A turn's work: the changes it adds to its proposal, and what it was [told] once. */
 class TurnWork {
@@ -12,6 +13,9 @@ class TurnWork {
 
     /** The lines the model was told of to ask which: an option that is one stands for it. */
     val offered = mutableSetOf<Chosen>()
+
+    /** The notes a line a change names is in, and in none of the others of their name. */
+    val settled = mutableSetOf<RelativePath>()
 
     private val proposed = mutableListOf<PlannedStep>()
     private val dated = mutableMapOf<String, CalendarDate>()

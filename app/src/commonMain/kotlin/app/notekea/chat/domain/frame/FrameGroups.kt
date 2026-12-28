@@ -110,22 +110,17 @@ internal object FrameGroups {
     }
 
     /**
-     * The one note of [group] whose name has a word the others' names do not and the task writes ("Laura Castro's
-     * email", "the work budget" for Work/Budget 2026), else the one whose whole name the task writes ("Declan Moran"
-     * beside "Transcript - Declan Moran"); null when the names tell none apart.
+     * The notes of [group] whose name has a word the others' names do not and the task writes ("Laura Castro's
+     * email", "the work budget" for Work/Budget 2026).
      */
-    fun oneNamedBy(
+    fun namedApart(
         task: String,
         group: List<FrameCandidates.Candidate>,
         same: SameWords = SameWords.UNKNOWN
-    ): FrameCandidates.Candidate? {
-        // A number of a name is a word of it too: "sprint 47";
-        // and one of three letters: "my lab budget" is Lab/Budget.
-        val words = FrameWords.of(text = task) +
-            FrameWords.numbersOf(task) +
-            FrameWords.shortOf(task)
+    ): List<FrameCandidates.Candidate> {
+        val words = numberedOf(task)
 
-        val named = group.filter { candidate ->
+        return group.filter { candidate ->
             val own = titleOf(candidate)
             val others = group.filter { it != candidate }.flatMap { titleOf(it) }.toSet()
 
@@ -133,6 +128,23 @@ internal object FrameGroups {
             // El Higuerón" is not settled for "el lote".
             words.any { said -> own.any { same.isSame(said, it) } && !mayWrite(others, said, same) }
         }
+    }
+
+    // A number of a name is a word of it too: "sprint 47"; and one of three letters: "my lab budget" is Lab/Budget.
+    private fun numberedOf(task: String): Set<String> =
+        FrameWords.of(text = task) + FrameWords.numbersOf(task) + FrameWords.shortOf(task)
+
+    /**
+     * The one note of [group] the task names apart from the others ([namedApart]), else the one whose whole name the
+     * task writes ("Declan Moran" beside "Transcript - Declan Moran"); null when the names tell none apart.
+     */
+    fun oneNamedBy(
+        task: String,
+        group: List<FrameCandidates.Candidate>,
+        same: SameWords = SameWords.UNKNOWN
+    ): FrameCandidates.Candidate? {
+        val words = numberedOf(task)
+        val named = namedApart(task, group, same)
 
         // A note named by the task's words alone is the thing; the others are about it: "pon Jaén 9 como reservado"
         // is Pisos/Jaén 9, not Visitas/Visitas Jaén 9.

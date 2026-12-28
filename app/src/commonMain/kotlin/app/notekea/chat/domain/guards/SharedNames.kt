@@ -3,6 +3,7 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.change.Namesakes
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
@@ -10,7 +11,7 @@ import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A call that names a note by a bare name several notes share (Home/Budget 2026, Work/Budget 2026): what the model is
- * told, from what the task's frame says it means: the note meant, or each of them. The bare name is the whole
+ * told, from what the task means ([Namesakes]): the note meant, or each of them. The bare name is the whole
  * path of one at the root: called once it was offered, or when the frame means that note alone, it names it.
  */
 internal object SharedNames {
@@ -22,7 +23,7 @@ internal object SharedNames {
             .filter { it.isNotEmpty() }
             .firstNotNullOfOrNull { name ->
                 val paths = state.turn.sharing(name)
-                val meant = meantOf(paths, state.frame)
+                val meant = meantOf(paths, state)
                 val offered = meant?.let { listOf(it) } ?: paths
                 val isHeld = paths.isNotEmpty() && !isChosen(name, offered, state)
                 val told = toldOf(name, paths, meant, state.frame)
@@ -30,11 +31,15 @@ internal object SharedNames {
             }
     }
 
-    // The one of [paths] the frame says the task means; null when it says nothing of them, or means them all.
-    private fun meantOf(paths: List<String>, frame: TaskFrame?): String? = frame
-        ?.meant
-        ?.bare()
-        ?.takeIf { it in paths }
+    // The one of [paths] the task means ([Namesakes]); null when nothing says which, or it means more than one.
+    private fun meantOf(paths: List<String>, state: TurnState): String? {
+        val group = state.turn.notes
+            .map { it.file.path }
+            .filter { it.bare() in paths }
+
+        val meant = Namesakes.meantOf(group, state.turn).singleOrNull() ?: state.frame?.meant
+        return meant?.bare()?.takeIf { it in paths }
+    }
 
     // Whether [name] is the path of one of the notes [offered], the only one or offered before in the turn.
     private fun isChosen(name: String, offered: List<String>, state: TurnState): Boolean {
