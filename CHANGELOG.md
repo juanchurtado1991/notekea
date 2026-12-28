@@ -154,7 +154,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   several languages, it is named in your computer's if that is one of them, and in English if not. Days written in the
   digits of another script (`٢٠٢٦-١٢-٢٥`) are read too, and the next one is written in them. A day written with other
   marks than the format's (`،` for `,`) is opened as well, and where a note may be today's but its date cannot be read
-  for certain, Today asks before it makes another, and the chat's card asks which one takes its change.
+  for certain, Today asks before it makes another, and the chat's card asks which one takes its change; a new note
+  wanted before midnight is asked about again after it.
 - A clipped page keeps a section that was taken for a menu or a cookie notice by a word of its hidden names, and
   leaves out breadcrumbs of two links or more and tables of contents in any language. The first update after this
   version may write again a clip whose page did not change, where one of its paragraphs or headings is now read
