@@ -141,7 +141,7 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-24` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-25` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
@@ -164,9 +164,15 @@ a name corrected by a second append leaves both texts on the card, while a secon
 same heading takes its place, as that section written again; a property's value in another form than the task's
 ("terminado" for "terminada") is refused when no note has it for that property, with the task's own form to be written,
 and the model may still ask for it: no form of a word is told from another without a list of endings. Compiled and
-tested by CI alone. Measured on 2026-12-27, before its last two mends (what the request writes, and the notes a property
-tells nothing of), it had 127 right of 144 and one split, and main 128 and one split; **the measurement of its head is
-pending**, with that of the checks marked "to be measured", each switched off. The smoke test by hand is not run.
+tested by CI alone. Four limits more, of the last review: a value of the chat's last answer that the person points at
+("ponlo como género") is asked for, as no clean rule tells it from one the chat made up; a figure worked out in an
+earlier turn is held twice when a follow-up only says it again, as a turn kept does not say which of its figures were
+backed; after "No" to "for May 8?", a model that still gives that day passes, and the card shows it, as nothing tells a
+yes from a no without a list of words; and "22:00" for the "10 pm" of a note is a figure not found. Measured on
+2026-12-27, before the mends of that last review (days, what is left out of a card, figures of the final answer), the
+conversations had **129 right of 144 and one split, main 128 and one split**, 9 errors each, and one needless question,
+which main asks too; the pools **780 (390 and 390), main 777** (391 and 386). **The measurement with those mends is
+pending.** The smoke test by hand is not run.
 
 | Check or list | Decision | Why, and what prevents its error now |
 |---|---|---|
@@ -179,20 +185,20 @@ pending**, with that of the checks marked "to be measured", each switched off. T
 | A text added again | Stays | Protects notes. It replaces the first only when it holds all of it (`AppendedText`) |
 | Two charts of one name | Asks | The first of them was a guess (`VaultNames`) |
 | A link of little relation | Stays | Never for notes the person names (`RelatedLinkCheck`) |
-| A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. "None" as a title or a folder still reaches the card |
+| A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. One the chat proposed in a question is taken only once accepted. "None" as a title or a folder still reaches the card |
 | The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer`) |
 | A sum written wrong | Stays | Done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
 | A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask. Those the draft only sets aside ("Harrow already has", of who still has to sign) go in a list of their own and are not asked back; what must be in what was found is both (`AnswerNames`), measured below |
 | A move's folder taken as its target | Gone | The grammar cannot write it |
 | The folder "Tags/" | Gone | A tag is read by its mark |
-| A due day no one asked for | Prevented | Left out when `add_task` is called, whatever day it is, and the model is told so before it writes its reply, and the card tells the person. It stays when one line writes both the task and the day (`UnaskedDue`): a note or page read, a task of the vault, the memory, or a message of the person |
-| A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for days said in English or Spanish, those `DatePhrases` reads |
+| A due day no one asked for | Prevented | Left out when `add_task` is called, whatever day it is, and the model is told so before it writes its reply, and the card tells the person. It stays when the request names a day, when the person accepted it asked back (`TaskPart.Answered.accepts`), or when one line writes both the task and the day (`UnaskedDue`): the request, a note or page read, a task of the vault or of the card that waits, the memory, or an earlier message of the person. Words for the day copied otherwise than they are written are unread, never "no day" (`CopiedWords`) |
+| A year that is past for a day with none | Stays | The model still writes whole dates (`UnaskedDue`). It works only for a day over half a year past whose month is said in English or Spanish |
 | A day that tells a note or a line apart | Stays | Read by `DatePhrases`, so only in English or Spanish; a day it does not read tells none apart, and the person is asked |
-| A tag or property the task does not write | Stays, to be measured | Told once (`UnwrittenWords`) |
-| Items of the last answer left out | Stays, to be measured | Told once (`AnswerItemsLost`) |
-| A value only an earlier request wrote | Stays, to be measured | `FollowedValue` |
-| General text no one asked for | Stays, to be measured | `GeneralPart` leaves it out without a word |
-| Notes that do not fit a change | Stays, to be measured | `ProposalReview` takes them out of the card |
+| A tag or property the task does not write | Stays | Told once (`UnwrittenWords`). It acted 3 times in 158 conversations |
+| Items of the last answer left out | Stays | Told once (`AnswerItemsLost`). It acted once in 158 conversations |
+| A value only an earlier request wrote | Stays | `FollowedValue`. It acted once in 158 conversations |
+| General text no one asked for | Stays | `GeneralPart` leaves it out without a word. It never acted in 158 conversations. None of these four did in 874 questions of the pools: they stay as they protect notes from values no one asked for, items lost and text no note backs, and so rare, switching them off was not measured |
+| Notes that do not fit a change | Stays | `ProposalReview` takes them out of the card. Without it, 348 right |
 | Words of the guide's topics | Gone | The model picks the topics by their titles, in any language (`HelpTopicReader`) |
 | Common words of notes, of memory lines and of what a turn read | Gone | A word is worth what is rare (`PropertyPassages`, `SqliteStepMemory`), and the memory is given whole, but to a step that may search the web, whose query leaves the computer (`TurnSetup.searchingOf`) |
 | Countries, their names and the words before them | Gone | The model reads the country in any language, and the code checks the words and the ISO code (`CountryReader`); the country a query names comes first |

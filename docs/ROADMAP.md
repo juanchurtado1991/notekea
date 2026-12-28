@@ -261,15 +261,16 @@ Built in #142:
   Eight stay. A figure no tool gave had gone for an answer, and came back on 2026-12-27, as two answers gave a total no
   one worked out. The decision on each, with its measurement, is in `docs/HANDOFF.md`, and a new check must say why its
   error cannot be prevented before (`GUIDELINES.md` §16).
-- **What the chat still corrected or listed in words (2026-12-25, `refactor/chat-checks-24`):** the checks of the tools,
+- **What the chat still corrected or listed in words (2026-12-25, `refactor/chat-checks-25`):** the checks of the tools,
   of the end of a turn and of the writers were looked at one by one, and prevented, asked of the person or the model, or
   kept with a reason. Gone are the lists of countries, of the guide's words, of common words, of words for "a note" and
   of endings; a tool has one name everywhere; the memory is given whole up to 3,000 bytes, but to a step that may search
   the web; a text given to be noted is not lost; of several notes that fit, the person picks. What the chat said before
-  proves no day, value or figure (2026-12-27). An answer is not written again for what the request itself says, and
-  notes that no value of a property tells apart are given, said not to be filtered by it. The lists for days and for
-  languages stay, and so do the five files that mend the links the model writes. The decision on each is in
-  `docs/HANDOFF.md`.
+  proves no day, value or figure (2026-12-27), but what the person wrote, in any words, or accepted when asked does; all
+  that is left out of a card is said; and an answer with a figure nothing backs is asked for again without it before the
+  conclusion takes its place. An answer is not written again for what the request itself says, and notes that no value
+  of a property tells apart are given, said not to be filtered by it. The lists for days and for languages stay, and so
+  do the five files that mend the links the model writes. The decision on each is in `docs/HANDOFF.md`.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in

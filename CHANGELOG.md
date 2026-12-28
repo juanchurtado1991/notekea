@@ -368,7 +368,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A sentence changed by the chat no longer takes the rest of its line with it.
 - The chat no longer adds a new property ("read") beside the one the note has for it ("finished") without checking.
 - A note the chat makes from a template no longer takes tasks and decisions from other meetings.
-- A figure the chat makes up is replaced by the one it worked out.
+- A figure the chat makes up is replaced by the one it worked out, and an answer that adds one is written again without
+  it.
 - Renaming a note from the chat works when the model writes the folder in the new name.
 - "Yes, search it" typed under the chat's offer to search the web takes it, and the offer shows whenever the answer says
   what the notes lack.
@@ -429,10 +430,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A web tip added to a note links its page even when the note words it a little differently.
 - Text the chat adds to a note is no longer added in broken pieces on the standard model.
 - Asked to make a note or study cards, the chat makes them where the app puts them instead of asking you where.
-- A task the chat adds gets a due day only when you name one, or when the line it is taken from writes it. It no longer
-  puts on it today, nor another day of the note, and the card says which day was left out. Its reply no longer tells of
-  a day the task does not have, and a day, a property's value or a figure that only the chat's own answer wrote is no
-  longer taken as given.
+- A task the chat adds gets a due day only when you name one, say yes to one it asks about, or when the line it is taken
+  from writes it. Several tasks asked at once keep each its day. It no longer puts on it today, nor another day of the
+  note, and the card says which day was left out, with anything else left out of it. Its reply no longer tells of a day
+  the task does not have, and a day, a property's value or a figure that only the chat's own answer wrote is no longer
+  taken as given.
 - Asked for what is due in a month, the chat no longer adds a wrong item to an answer that was right.
 - Asked for notes by a property none of them has, the chat says so and tells which notes there are, instead of trying
   another filter or asking you for one.
