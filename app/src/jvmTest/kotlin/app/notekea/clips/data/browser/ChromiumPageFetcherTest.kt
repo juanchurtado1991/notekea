@@ -40,6 +40,12 @@ class ChromiumPageFetcherTest {
     private val client = DevTools.client()
     private var launches = 0
 
+    // What other tests of this process left, on Windows its console.
+    private val before = ProcessHandle
+        .current()
+        .descendants()
+        .toList()
+
     // `turns.test` is public the first time it is looked up, and local from then on.
     private val names = object : Dns {
         private var turns = 0
@@ -187,7 +193,10 @@ class ChromiumPageFetcherTest {
             }
         }
 
-        assertEquals(listOf(1, 1, 0, 0), listOf(launches, during, profiles.listDirectoryEntries().size, running()))
+        assertEquals(
+            listOf<Any>(1, 1, 0, emptyList<String>()),
+            listOf(launches, during, profiles.listDirectoryEntries().size, running())
+        )
     }
 
     @Test
@@ -205,7 +214,7 @@ class ChromiumPageFetcherTest {
         isReading.await()
         turn.cancelAndJoin()
 
-        assertEquals(listOf(0, 0), listOf(profiles.listDirectoryEntries().size, running()))
+        assertEquals(0 to emptyList(), profiles.listDirectoryEntries().size to running())
     }
 
     @Test
@@ -270,13 +279,13 @@ class ChromiumPageFetcherTest {
         is Outcome.Failure -> fetched.error.name
     }
 
-    // How many processes of this test's browsers there are.
-    private fun running(): Int = ProcessHandle
+    // The programs started since the test began that are still there.
+    private fun running(): List<String> = ProcessHandle
         .current()
         .descendants()
-        .filter { handle -> handle.isAlive }
-        .count()
-        .toInt()
+        .filter { it.isAlive && it !in before }
+        .map { it.info().command().orElse("unknown") }
+        .toList()
 
     private companion object {
         const val PUBLIC = "93.184.216.34"
@@ -309,7 +318,9 @@ class ChromiumPageFetcherTest {
             "/streamed" to StandInSite.Page(
                 "<html><head><title>Thermometer</title></head><body><main>" +
                     "<template id=\"B:0\"></template></main><div hidden id=\"S:0\">" +
-                    "<p>It costs $ 4.072 today in Mercado Libre.</p></div><script>" +
+                    "<p>It costs $ 4.072 today in Mercado Libre.</p><p>" +
+                    "This thermometer reads meat from minus fifty to three hundred degrees. ".repeat(6) +
+                    "</p></div><script>" +
                     "document.getElementById('B:0').replaceWith(...document.getElementById('S:0').childNodes)" +
                     "</script></body></html>"
             ),
