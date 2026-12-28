@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
-import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -66,7 +66,7 @@ internal object UnderHeadings {
 
         val end = LineEnds.of(before)
         val lines = before.split(end)
-        val isCode = codeOf(lines)
+        val isCode = NoteEntries.fencedIn(lines)
         val levels = levelsOf(lines)
 
         val start = lines.indices.firstOrNull { index ->
@@ -125,7 +125,7 @@ internal object UnderHeadings {
 
     // Each line's heading level, 0 when it is none: an ATX heading or a setext heading's text, never in code.
     private fun levelsOf(lines: List<String>): List<Int> {
-        val isCode = codeOf(lines)
+        val isCode = NoteEntries.fencedIn(lines)
 
         return lines.indices.map { index ->
             if (isCode[index]) {
@@ -146,12 +146,6 @@ internal object UnderHeadings {
 
         if (!isText) return null
         return MarkdownBlocks.setextLevelOf(line = under).takeIf { it > 0 }
-    }
-
-    // Whether each line is in code.
-    private fun codeOf(lines: List<String>): List<Boolean> {
-        val fences = FenceTracker()
-        return lines.map { fences.read(it) }
     }
 
     // An ATX heading's level; closing #s only after a space, so "## C#" is not "## C".
