@@ -595,6 +595,12 @@ The review of that branch found five things, mended the same day:
   recipes" was Danish. It is now told by the list of the same collection the others come from, and ties are the
   vault's.
 
+Two ways to a second note for a day were left, and closed the same day by one rule instead of a list of marks or months.
+A mark of punctuation in the format is read as any mark, so a day with "،" for "," is opened. A note that no language
+reads and that has the day's numbers in the format's places is asked about before another is made (`PossibleDays`,
+`NotesError.DayUnclear`): the months and weekdays that are known still tell it is another day's, and one nobody knows
+may be any.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed

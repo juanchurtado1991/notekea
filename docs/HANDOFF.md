@@ -664,9 +664,15 @@ its side; no question is cut otherwise, and only Persian parts a word. Limits th
   as "me he comido a once" is in English. The vault only settles a tie: to let it settle more would take saying how
   many words apart is little, a figure by eye.
 - Lucene's lists are not of one size: of Armenian or Czech it has fewer words than of its neighbours.
-- A comma of the date's format is looked for as it is, and Obsidian in Arabic, Persian or Kurdish writes "،": a day named
-  so is not read, and Today makes its own in English. So are the months of a country that names them otherwise than its
-  language (Arabic in Syria or Algeria), unless it is the computer's.
+- Today never makes a second note of a day in silence: where a note has the day's numbers and its names or its marks
+  cannot be read for certain, it asks (`PossibleDays`). It cannot open the note by itself where the month is named as a
+  country does and its language does not (Arabic in Syria or Algeria), unless it is the computer's: the name of that
+  month is nowhere in the note, so in each month the notes of that day in the others are asked about too. Beside
+  `YYYY-MM-DD dddd` a note such as "2026-12-28 Reunión con Ana" is asked about, as nothing says that is no weekday.
+- A new note has the format's own ",", where Obsidian in Arabic, Persian or Kurdish writes "،". Notekea reads both, and
+  Obsidian would not find Notekea's.
+- Where today's note is in doubt, the chat's step and the suggestions' Move to today write nothing. The chat says it
+  found no note, without the reason, and the suggestion says nothing: their own words belong to the chat's files.
 
 What the Auto-Test proves of the chat's own words since 2026-12-26, not run with a model yet: 3.3-10, 3.3-11 and the
 greeting and the opinion of 3.3-20, that the reply itself is in Spanish (`WrittenLanguage`). Before, the words looked
