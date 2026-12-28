@@ -544,7 +544,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       better. A web not reached is told by the app, and a change not made is never told as made (2026-12-28,
       `fix/final-which`). A typed answer to which of two notes proves only the one it names (2026-12-28, `fix/last-a`).
       What the chat searched on the web before is searched again with no question (2026-12-28, `fix/chat-final`), but
-      not after a "no", when only what the request says is (2026-12-28, `fix/last-cuts`).
+      not after a "no", when only what the request says is (2026-12-28, `fix/last-cuts`), also when no note was read
+      (2026-12-28, `fix/no-search`).
       An hour asked for is compared with the task's as a time of the day (2026-12-28, `fix/last-c`). The end of a turn
       is in parts, by what each decides, with no change in what it does (2026-12-28, `fix/chat-final-2`).
       Which note or line a change is to, when nothing settled it, is marked by the model among those alike, and the

@@ -364,7 +364,8 @@ The joined branch was then measured against main, and lost six of the usual conv
 - **"Add that to my garden plan" was asked about a search the chat had made already.** The words searched a turn before
   were taken for the chat's own, so the query was written again and found other pages. Its mend let a search made
   before go also after a "no", which answered the person with another search: there only the request's own words count
-  (`fix/last-cuts`).
+  (`fix/last-cuts`). With no note read, words of the model's own still went, as they tell nothing of the notes; every
+  test of it had read one (`fix/no-search`).
 
 The mends had been written apart, and some said the same twice (`fix/last-cuts`): the headings a line is under, the
 notes of one name and the sums of two figures each have one reader now. `TurnEnd`, which had grown to 643 lines, was
