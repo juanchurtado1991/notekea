@@ -38,8 +38,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
 
     /**
      * [conversation] with all but its last exchanges written into the summary; itself when there is nothing to
-     * compact or nothing shorter to say. Failed, the older exchanges are forgotten all the same, so the memory
-     * empties and is not compacted again after every reply.
+     * compact, nothing shorter to say, or the model failed: no exchange is forgotten that is not in the summary.
      */
     suspend fun compact(conversation: Conversation): Conversation {
         val older = remembered(conversation = conversation).dropLast(KEPT)
@@ -50,24 +49,16 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
             conversation.summary
         )
 
-        val isWritten = compacted is Outcome.Success && compacted.value.isNotBlank()
-
         val replaced = conversation
             .summary
             .orEmpty()
             .length + older.sumOf { exchangeOf(it).size }
 
-        val shorter = if (isWritten) {
-            within(compacted.value, replaced)
-        } else {
-            null
-        }
-
-        val isNoShorter = isWritten && shorter == null
-        if (isNoShorter) return conversation
+        val written = (compacted as? Outcome.Success)?.value?.takeIf { it.isNotBlank() } ?: return conversation
+        val shorter = within(written, replaced) ?: return conversation
 
         return conversation.copy(
-            summary = shorter ?: conversation.summary,
+            summary = shorter,
             compacted = conversation.turns.indexOfLast {
                 it === older.last()
             } + 1

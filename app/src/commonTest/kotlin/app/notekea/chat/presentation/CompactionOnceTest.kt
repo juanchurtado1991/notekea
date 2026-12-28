@@ -18,6 +18,7 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -58,26 +59,8 @@ class CompactionOnceTest {
 
     @Test
     fun `Compact asked while the idle compaction runs starts no second one`() = runTest {
-        val history = FakeChatHistoryStore()
-
-        history.save(
-            VAULT,
-            Conversation(
-                entries().map { it.toTurn() }
-            )
-        )
-
         val host = Host(this)
-
-        val keeping = ChatKeeping(
-            VAULT,
-            history,
-            ConversationMemory(CompactChatUseCase(engine)),
-            Clock.System,
-            ChatHost(host, Logger.withTag("test"))
-        )
-
-        host.state.value = ChatState(keeping.load())
+        val keeping = keepingOn(host, COUNT)
 
         launch { keeping.compactIfIdle() }
         runCurrent()
@@ -92,7 +75,43 @@ class CompactionOnceTest {
         )
     }
 
-    private fun entries(): List<ChatEntry> = (1L..COUNT).map {
+    // The Auto-Test on the real app, 2026-11-11: a long chat that failed to compact was compacted after every reply.
+    @Test
+    fun `a full memory that failed to compact is tried again when asked, not after every reply`() = runTest {
+        fake.failure = LlmError.EngineFailed
+        gate.complete(Unit)
+        val keeping = keepingOn(Host(this), FULL)
+
+        repeat(times = 3) {
+            keeping.remember()
+            advanceUntilIdle()
+        }
+
+        val onItsOwn = fake.generated.size
+        keeping.remember(true)
+        advanceUntilIdle()
+
+        assertEquals(1 to 2, onItsOwn to fake.generated.size)
+    }
+
+    // The chat of a vault whose history holds [count] turns, read by [host].
+    private suspend fun keepingOn(host: Host, count: Long): ChatKeeping {
+        val history = FakeChatHistoryStore()
+        history.save(VAULT, Conversation(entries(count).map { it.toTurn() }))
+
+        val keeping = ChatKeeping(
+            VAULT,
+            history,
+            ConversationMemory(CompactChatUseCase(engine)),
+            Clock.System,
+            ChatHost(host, Logger.withTag("test"))
+        )
+
+        host.state.value = ChatState(keeping.load())
+        return keeping
+    }
+
+    private fun entries(count: Long): List<ChatEntry> = (1L..count).map {
         ChatEntry(
             it,
             "question $it",
@@ -123,5 +142,8 @@ class CompactionOnceTest {
 
     private companion object {
         const val COUNT = 12L
+
+        // Turns enough to fill the memory.
+        const val FULL = 20L
     }
 }

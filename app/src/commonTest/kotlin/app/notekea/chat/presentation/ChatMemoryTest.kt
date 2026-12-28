@@ -43,10 +43,10 @@ class ChatMemoryTest {
         )
     }
 
-    // The Auto-Test on the real app, 2026-11-11: a long chat from an earlier session failed to compact, stayed full,
-    // and was compacted again after every reply, the ring stuck on Compacting.
+    // The review of 2026-12-28: they were forgotten, so that a full memory was not compacted again after every reply;
+    // `CompactionOnceTest` holds that it still is not.
     @Test
-    fun `a compaction that fails forgets the older exchanges, so the memory empties`() = runTest {
+    fun `a compaction that fails forgets no exchange`() = runTest {
         val memory = ConversationMemory(CompactChatUseCase(engine))
 
         val chat = chatOf(
@@ -54,14 +54,9 @@ class ChatMemoryTest {
             "A long answer about the notes. ".repeat(20)
         )
 
-        val before = memory.usageOf(chat)
         engine.failure = LlmError.EngineFailed
-        val after = memory.compact(chat)
 
-        assertEquals(
-            listOf(null, true),
-            listOf(after.summary, memory.usageOf(conversation = after) < before / 2)
-        )
+        assertEquals(chat, memory.compact(chat))
     }
 
     // The Auto-Test on the real app, 2026-11-11: Compact chat on three short exchanges raised the ring.
