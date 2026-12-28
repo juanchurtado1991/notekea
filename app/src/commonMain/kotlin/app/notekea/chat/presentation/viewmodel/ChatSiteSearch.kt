@@ -63,7 +63,7 @@ internal class ChatSiteSearch(
         val pages = try {
             sourceSites.pagesFor(
                 vaultPath,
-                entry.task.request,
+                entry.question,
                 { progress ->
                     host.update(id) { it.copy(progress = progress) }
                 }
