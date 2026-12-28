@@ -138,7 +138,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     }
 
     // "How many servings do all the recipes add up to": the property's numbers summed, each note's shown, so the
-    // model neither reads every recipe nor adds them up itself (the loop's fifth run answered 10 and 4 for 16).
+    // model neither reads every recipe nor adds them up itself.
     private fun summed(property: String, notes: List<NoteEntry>): String? {
         val held = notes.mapNotNull { note ->
             note

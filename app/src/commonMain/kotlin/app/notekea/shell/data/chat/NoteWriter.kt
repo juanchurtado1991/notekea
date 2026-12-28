@@ -95,7 +95,7 @@ internal class NoteWriter(
         if (!folder.isInside) return Outcome.Failure(unmade)
 
         // The folders above it too, from the top: a new folder typed "Frogs/Tadpoles" is made with Frogs.
-        // A folder not made fails the step, which said done with no folder (code review 2026-12-11).
+        // A folder not made fails the step.
         val failed = createMissingFolders(noteFileOperations, vaultPath, folder) { made ->
             journal.undoSteps += { vault -> noteFileOperations.deleteEmptyFolder(vault, made) }
         }
@@ -213,7 +213,7 @@ internal class NoteWriter(
         )
     }
 
-    // The note's tasks as they are now, not as the plan's index saw them: a task added before is found (T15).
+    // The note's tasks as they are now, not as the plan's index saw them: a task added before is found.
     suspend fun completeTask(step: ActionStep): Outcome<Unit, ActionProblem> {
         val path = step.notes.firstOrNull()
 
@@ -303,9 +303,8 @@ internal class NoteWriter(
         return rewritten(redrawn, name)
     }
 
-    // A note that cannot be read fails the plan: a tag on a note moved away was written nowhere, and said done (A6).
-    // A property not written fails it as every other write does: the note changed meanwhile, or the disk refused
-    // (code review 2026-12-11); a tag the note already had writes nothing.
+    // A note that cannot be read fails the plan, and so does a property not written: the note changed meanwhile, or the
+    // disk refused. A tag the note already had writes nothing.
     suspend fun setProperty(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.notes.forEach { path ->
             val name = path.nameWithoutExtension

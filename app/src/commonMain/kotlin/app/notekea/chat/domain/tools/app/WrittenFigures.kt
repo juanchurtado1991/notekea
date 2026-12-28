@@ -67,9 +67,8 @@ internal object WrittenFigures {
         return "\nNot added, as their figure is not beside \"$word\":\n${listed(unread)}"
     }
 
-    // The lines each word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
-    // day's spending. Every word that some figure lines write and some do not: the first alone could be "total", with
-    // Kyoto's sum never told.
+    // The lines each word of the task picks out, added apart: every word that some figure lines write and some do not,
+    // as the first alone could be "total", with Kyoto's sum never told.
     private fun partsOf(figures: List<Line>, asked: List<String>, others: List<String>): String = asked
         .asSequence()
         .map { word -> word to figures.filter { it.writes(word) } }
@@ -124,7 +123,7 @@ internal object WrittenFigures {
     }
 
     // The figure the word names ("Day 3 spent: 40"), else the one right before it ("10 points"), else the one right
-    // after it ("points 10"): "Homework 1 (10 points), 27 August" read 27, the number after the word, for its 10 (T6).
+    // after it ("points 10"): "Homework 1 (10 points), 27 August" is 10.
     private fun figureOf(line: String, word: String, figures: List<Figure>): Figure? {
         val mentions = Regex("${Regex.escape(word)}\\w*").findAll(line).map { it.range }.toList()
 
