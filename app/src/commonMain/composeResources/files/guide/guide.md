@@ -347,7 +347,8 @@ cards that play. Pages that need a login cannot be clipped.
 - **The browser:** pages are read with the Chrome, Edge or Chromium of your computer, with no window and an empty
   profile: never yours, nor your sessions. With none, Notekea offers to download its own from Google, says its size
   first, and goes on with what you asked. Settings → General, under Reading web pages, says which one is used, downloads
-  it or deletes it. A Chromium from a Snap or a Flatpak is not used.
+  it or deletes it. A Chromium from a Snap or a Flatpak is not used. Ubuntu does not let a downloaded browser keep pages
+  apart from your computer: there Notekea asks you to install Google Chrome or Microsoft Edge from its own site.
 - **Sites that refuse it:** some sites refuse this browser or ask it to prove it is a person. Notekea says so and does
   not get round it: open the page yourself and paste its text in a note.
 

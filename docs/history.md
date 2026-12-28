@@ -784,3 +784,8 @@ title, else the whole body without what the page marks as around it. On the 45 p
 49 facts of 53 instead of 34. With the browser the parts React streams are put in place by the page's own script, so the
 code that did it (`StreamedParts`) is gone.
 
+An independent review the same day gave back what stands inside a text and was taken for the page around it (a note in an
+`aside`, an alert, the panel of a tab not chosen, an article inside a form) and the articles of Chinese, Japanese and
+Thai, whose words are now counted by their characters. On the same pages as they were saved: the same 104 facts of the
+45, 50 of the 20 instead of 49, and more of the text of six.
+

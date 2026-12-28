@@ -137,14 +137,21 @@ know to go on:
   browser, that looks up every name itself and connects to the address it judged, so a name cannot change under it.
   Chromium is told to look up nothing. Never give the browser a way round it (a bypass list, QUIC, WebRTC).
 - **One browser is kept** for all read inside `PageBrowser.kept`: a turn, a clip, a search in a site. It ends with it,
-  on cancel and on quitting; if Notekea dies, by a shell that watches it on Linux and macOS and by a job on Windows.
+  on cancel and on quitting (`BrowserAtExit`, as nothing closes Koin). It takes its orders by two pipes and no port,
+  which any program of the computer could use, and leaves when they close, so also if Notekea dies; Windows gives them
+  by inherited handles (`WindowsPipe`) and ends with a job whatever the browser started. Killed, Notekea leaves the
+  empty profile, deleted when the next browser starts.
+- **Every document of the tab is judged** (`PageLoad`), the first and those its scripts lead to, and its body is taken
+  by parts, given up over 10 MB and handed back to the browser whole. A body sent with no length and cut halfway cannot
+  be told from a whole one: Chromium gives both the same.
 - **`ArticleMark.EXTRACTION` is 3**: raise it whenever the extractor gives other text of the same page.
 - **Recorded pages** replay as before; from the extractor's commit on the same page gives other text, so a comparison
   with the same pages is made at the commit before it.
 - **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
-  asks for the download again and leaves the older on the disk until Delete; some sites refuse the browser; pages take
-  longer than a plain download; a redirect is followed up to Chromium's 20, not 5. The smoke test by hand is not run,
-  and the chat has not been measured with it.
+  asks for the download again (the older is deleted: `ArchiveInstaller`, FFmpeg's too); where AppArmor's switch keeps a
+  downloaded browser out of the sandbox (Ubuntu) none is offered, and Chrome or Edge has to be installed; some sites
+  refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5. The
+  smoke test by hand is not run, and the chat has not been measured with it.
 **2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what
 is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the final review of the
 whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not
