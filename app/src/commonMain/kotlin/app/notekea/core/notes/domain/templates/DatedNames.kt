@@ -4,13 +4,12 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.domain.time.ScriptDigits
 import app.notekea.core.platform.composed
 
 /** What [language] makes of names in [format]. */
 internal class DatedNames(val language: CalendarNames, private val format: String) {
     private val momentFormat = MomentFormat(language)
-
-    fun mayRead(name: String): Boolean = momentFormat.mayBeDate(name, format)
 
     /** The day [name] is, whatever follows its number in a language whose ordinals are not known. */
     fun dateOf(name: String): CalendarDate? = momentFormat.parseDate(name, format)
@@ -27,23 +26,33 @@ internal class DatedNames(val language: CalendarNames, private val format: Strin
     fun writes(name: String): Boolean = reads(name) &&
         dateOf(name)?.let { momentFormat.format(LocalMoment(it), format) } == name.composed()
 
-    /**
-     * With the ordinals of the [names] this language reads: a day written there as it is there, and any other with the
-     * mark most days have. A mark one day alone has is that day's ("1er"), so the others get their number.
-     */
+    /** With the ordinals and the digits of the [names] this language reads. */
     fun learnedFrom(names: List<String>): DatedNames {
-        if (language.ordinals != null) return this
-        val written = names.filter { reads(it) }.mapNotNull { momentFormat.ordinalIn(it, format) }
-        if (written.isEmpty()) return this
+        val read = names.filter { reads(it) }
+        val ordinals = language.ordinals ?: ordinalsIn(read)
+        return DatedNames(language.copy(ordinals = ordinals, zero = zeroIn(read) ?: language.zero), format)
+    }
+
+    // The nought of the digits most used in [names]; null when they have none.
+    private fun zeroIn(names: List<String>): Char? = names
+        .flatMap { name -> name.mapNotNull { ScriptDigits.zeroOf(it) } }
+        .groupingBy { it }
+        .eachCount()
+        .maxByOrNull { it.value }
+        ?.key
+
+    // A day written in [names] as it is there, and any other with the mark most days have. A mark one day alone has is
+    // that day's ("1er"), so the others get their number.
+    private fun ordinalsIn(names: List<String>): List<String>? {
+        val written = names.mapNotNull { momentFormat.ordinalIn(it, format) }
+        if (written.isEmpty()) return null
 
         val byDay = written.groupBy { numberOf(it) }
         val mark = sharedMark(written.toSet())
 
-        val ordinals = (1..CalendarNames.DAYS_IN_LONGEST_MONTH).map { day ->
+        return (1..CalendarNames.DAYS_IN_LONGEST_MONTH).map { day ->
             byDay[day.toString()]?.let { mostCommon(it) } ?: (day.toString() + mark)
         }
-
-        return DatedNames(language.copy(ordinals = ordinals), format)
     }
 
     private fun sharedMark(ordinals: Set<String>): String {

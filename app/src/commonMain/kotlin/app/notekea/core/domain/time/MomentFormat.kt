@@ -4,22 +4,23 @@ import app.notekea.core.platform.composed
 
 /**
  * Dates written and read with Moment.js format strings, as Obsidian names daily notes and fills templates, with the
- * names of [names]: English unless told otherwise. Bracketed text and non-token characters are written as they are.
+ * names and the digits of [names]: English unless told otherwise. Bracketed text and non-token characters are written
+ * as they are, but for their digits, as Moment.js does.
  */
 class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
     // Daily notes read every note name with the same pattern: its tokens and regular expression are built once.
     private val readers = mutableMapOf<String, Reader>()
-    private val shapes = mutableMapOf<String, Regex>()
 
-    fun format(moment: LocalMoment, pattern: String): String = written(tokensOf(pattern), moment, null)
+    fun format(moment: LocalMoment, pattern: String): String =
+        ScriptDigits.toScriptOf(names.zero, written(tokensOf(pattern), moment, null))
 
     /**
      * The date [text] names in [pattern], or null: only a real day whose name, written again with [pattern], is
-     * [text], whatever their case and however their accents are written.
+     * [text], whatever their case, their digits and however their accents are written.
      */
     fun parseDate(text: String, pattern: String): CalendarDate? = read(text, pattern)?.first
 
-    /** How [text], a date in [pattern], writes the number of its day (`3rd`, `1er`); null when it does not. */
+    /** The number of the day as [text], a date in [pattern], writes it (`3rd`, `1er`), in `0` to `9`; null for none. */
     fun ordinalIn(text: String, pattern: String): String? = read(text, pattern)?.second
 
     // The date with its ordinal as written: a language whose ordinals are not known takes any.
@@ -188,68 +189,16 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         }
     }
 
-    /** Whether [text] may be a date in [pattern] in some language: its numbers and its literal text are in place. */
-    fun mayBeDate(text: String, pattern: String): Boolean = shapes
-        .getOrPut(pattern) {
-            val shape = tokensOf(pattern).joinToString("", "^", "$") {
-                if (it.isLiteral) Regex.escape(keyOf(it.text)) else shapeOf(it.text)
-            }
-
-            Regex(shape)
-        }.matches(keyOf(text))
-
-    private fun shapeOf(token: String): String = when (token) {
-        DAY_ORDINAL -> ANY_ORDINAL
-        MONTH_NAME, MONTH_SHORT_NAME -> ANY_TEXT
-        else -> readPatternOf(token)
-    }
-
     /** A captured group for the fields that name the date, a non-capturing one for the rest. */
     private fun readPatternOf(token: String): String = when (token) {
-        YEAR -> {
-            "(\\d{4})"
-        }
-
-        SHORT_YEAR, MONTH_PADDED, DAY_PADDED -> {
-            "(\\d{2})"
-        }
-
-        MONTH, DAY -> {
-            "(\\d{1,2})"
-        }
-
-        MONTH_NAME -> {
-            anyOf(names.months)
-        }
-
-        MONTH_SHORT_NAME -> {
-            anyOf(names.shortMonths)
-        }
-
-        DAY_ORDINAL -> {
-            names.ordinals?.let { anyOf(it) } ?: ANY_ORDINAL
-        }
-
-        DAY_OF_YEAR_PADDED -> {
-            "(\\d{3})"
-        }
-
-        DAY_OF_YEAR -> {
-            "(\\d{1,3})"
-        }
-
-        else -> {
-            ANY_TEXT
-        }
+        MONTH_NAME -> anyOf(names.months)
+        MONTH_SHORT_NAME -> anyOf(names.shortMonths)
+        DAY_ORDINAL -> names.ordinals?.let { anyOf(it) } ?: ANY_ORDINAL
+        else -> numberPatternOf(token)
     }
-
-    private fun anyOf(written: List<String>): String = written.joinToString("|", "(", ")") { Regex.escape(keyOf(it)) }
 
     /** From 1, as months are counted. */
     private fun numberOf(name: String, written: List<String>): Int = written.indexOfFirst { keyOf(it) == name } + 1
-
-    // As the disk is asked for a name: "Décembre", its accent joined or apart, is "décembre".
-    private fun keyOf(text: String): String = text.composed().lowercase()
 
     /** [captured] are the tokens whose text the groups of [regex] hold, in their order. */
     private class Reader(
@@ -352,6 +301,51 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
 
         /** Whether [pattern] writes a month or a weekday shortened, which one language does in several ways. */
         fun hasShortNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in SHORT_NAMES }
+
+        /**
+         * What a date in [pattern] looks like: its numbers and its literal text in place, with any text for the names
+         * of its month and weekday, or one of those of [languages] when they are given.
+         */
+        fun shapeOf(pattern: String, languages: List<CalendarNames> = emptyList()): DateShape {
+            val shape = tokensOf(pattern).joinToString("", "^", "$") {
+                if (it.isLiteral) Regex.escape(keyOf(it.text)) else shapeOf(it, languages)
+            }
+
+            return DateShape(Regex(shape))
+        }
+
+        private fun shapeOf(token: Token, languages: List<CalendarNames>): String {
+            if (token.text == DAY_ORDINAL) return ANY_ORDINAL
+            val names = languages.flatMap { namesOf(token.text, it) }
+            return if (names.isEmpty()) numberPatternOf(token.text) else anyOf(names)
+        }
+
+        private fun namesOf(token: String, language: CalendarNames): List<String> = when (token) {
+            MONTH_NAME -> language.months
+            MONTH_SHORT_NAME -> language.shortMonths
+            WEEKDAY_NAME -> language.weekdays
+            WEEKDAY_SHORT_NAME -> language.shortWeekdays
+            WEEKDAY_MIN_NAME -> language.weekdays.map { it.take(MIN_NAME_LENGTH) }
+            else -> emptyList()
+        }
+
+        private fun numberPatternOf(token: String): String = when (token) {
+            YEAR -> "(\\d{4})"
+            SHORT_YEAR, MONTH_PADDED, DAY_PADDED -> "(\\d{2})"
+            MONTH, DAY -> "(\\d{1,2})"
+            DAY_OF_YEAR_PADDED -> "(\\d{3})"
+            DAY_OF_YEAR -> "(\\d{1,3})"
+            else -> ANY_TEXT
+        }
+
+        private fun anyOf(written: List<String>): String = written
+            .map { keyOf(it) }
+            .distinct()
+            .joinToString("|", "(", ")") { Regex.escape(it) }
+
+        // As the disk is asked for a name: "Décembre", its accent joined or apart, is "décembre". A number is one in
+        // the digits of any script.
+        internal fun keyOf(text: String): String = ScriptDigits.toWestern(text.composed().lowercase())
 
         /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
         private fun tokensOf(pattern: String): List<Token> {

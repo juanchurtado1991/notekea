@@ -18,9 +18,10 @@ import kotlin.time.Clock
 
 /**
  * Opens the daily note of `date`, today's where the user is when it is null, creating it when it does not exist yet: in
- * the folder and with the name of the vault's Daily notes settings, in the language its daily notes are named in, its
- * missing folders created too, starting from the settings' template filled in ([TemplateFiller]), or empty when there
- * is none or it cannot be read. A day that has its note, in whatever language it is named, gets no second one.
+ * the folder and with the name of the vault's Daily notes settings, in the language and the digits its daily notes are
+ * named in, its missing folders created too, starting from the settings' template filled in ([TemplateFiller]), or
+ * empty when there is none or it cannot be read. A day that has its note, in whatever language it is named, gets no
+ * second one.
  */
 class OpenDailyNoteUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
@@ -36,7 +37,7 @@ class OpenDailyNoteUseCase(
         vaultPath: String,
         date: CalendarDate? = null
     ): Outcome<FollowedLink, NotesError> {
-        val settings = vaultSettingsReader.dailyNotesOrDefault(vaultPath)
+        val settings = vaultSettingsReader.dailyNotesForNew(vaultPath)
 
         val now = localCalendar.momentOf(clock.now())
         val day = date ?: now.date

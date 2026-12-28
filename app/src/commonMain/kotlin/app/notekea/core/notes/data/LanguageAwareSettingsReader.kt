@@ -10,7 +10,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * [settings] with the languages the vault's daily notes are named in, found by [languages] among its notes. The vault
- * is only listed when the format writes names; one that cannot be listed keeps the format's own.
+ * is only listed when the format writes names, or to make a note, whose numbers follow the others' digits; one that
+ * cannot be listed keeps the format's own.
  */
 class LanguageAwareSettingsReader(
     private val settings: VaultSettingsReader,
@@ -24,8 +25,13 @@ class LanguageAwareSettingsReader(
     override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
         withLanguages(vaultPath, settings.dailyNotesOrDefault(vaultPath))
 
-    private suspend fun withLanguages(vaultPath: String, daily: DailyNoteSettings): DailyNoteSettings {
-        if (!MomentFormat.hasNames(daily.format)) return daily
+    override suspend fun dailyNotesForNew(vaultPath: String): DailyNoteSettings =
+        learned(vaultPath, settings.dailyNotesOrDefault(vaultPath))
+
+    private suspend fun withLanguages(vaultPath: String, daily: DailyNoteSettings): DailyNoteSettings =
+        if (MomentFormat.hasNames(daily.format)) learned(vaultPath, daily) else daily
+
+    private suspend fun learned(vaultPath: String, daily: DailyNoteSettings): DailyNoteSettings {
         val listing = noteScanner.scan(vaultPath).valueOrNull() ?: return daily
         val notes = listing.files.map { it.path }
         return withContext(dispatchers.default) { languages.of(notes, daily) }
