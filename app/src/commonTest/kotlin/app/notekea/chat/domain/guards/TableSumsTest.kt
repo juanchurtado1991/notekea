@@ -30,7 +30,8 @@ class TableSumsTest {
         assertEquals(
             listOf(
                 "sums of the columns of the table read: Preis 1249.5",
-                "sums of the columns of the table read: Preis 1200"
+                "sums of the columns of the table read (1.250 read as 1250, as nothing there tells thousands from " +
+                    "decimals): Preis 1200"
             ),
             listOf(read, alone).map { TableSums.of("| Summe | 0 |", "Kasse.md", listOf(it)) }
         )

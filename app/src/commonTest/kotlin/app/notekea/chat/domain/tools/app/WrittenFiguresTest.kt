@@ -30,7 +30,9 @@ class WrittenFiguresTest {
                 "- Japan journal, under \"Day 1. Tokyo\": Spent: 6,400 yen.\n" +
                 "- Japan journal, under \"Day 2. Tokyo\": Spent: 9,800 yen.\n" +
                 "- Japan journal, under \"Day 3. Kyoto\": Spent: 19,600 yen.\n" +
-                "These 3 figures add up to 35800.",
+                "These 3 figures add up to 35800.\n" +
+                "6,400 read as 6400; 9,800 read as 9800; 19,600 read as 19600, as nothing there tells thousands from " +
+                "decimals.",
             WrittenFigures.of(
                 "spent",
                 "Japan journal",

@@ -43,7 +43,8 @@ internal object WrittenFigures {
         return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
             listed(figures.ifEmpty { lines }) +
             total +
-            partsOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others)
+            partsOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others) +
+            FigureSum.unclearOf(figures.mapNotNull { it.figure })?.let { "\n$it." }.orEmpty()
     }
 
     private fun listed(lines: List<Line>): String {

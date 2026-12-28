@@ -42,8 +42,9 @@ internal object TableSums {
         }
 
         val added = if (isTotal) columns.mapValues { (_, figures) -> figures.dropLast(1) } else columns
+        val unclear = FigureSum.unclearOf(added.values.flatten())?.let { " ($it)" }.orEmpty()
 
-        return added.entries.joinToString("; ", "$PREFIX: ") { (column, figures) ->
+        return added.entries.joinToString("; ", "$PREFIX$unclear: ") { (column, figures) ->
             "${header[column]} ${FigureSum.of(figures)}"
         }
     }
