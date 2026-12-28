@@ -34,6 +34,15 @@ internal object NoteEntries {
     fun placedIn(body: List<String>): List<FrameEntry> =
         body.zip(sectionsOf(body)) { line, section -> FrameEntry(line.trim(), section) }
 
+    /** Those of [lines], a note's in their order, that write something: no heading, no rule nor the row above one. */
+    fun writing(lines: List<FrameEntry>): List<FrameEntry> = lines.filterIndexed { at, one ->
+        val next = lines.getOrNull(at + 1)?.line.orEmpty()
+        val isOverRule = next.isNotEmpty() && isBlankOrRule(next)
+        !isBlankOrRule(one.line) && !isOverRule && !LineMarks.of(one.line).isSectionHeading
+    }
+
+    private fun isBlankOrRule(line: String): Boolean = line.all { it in RULE }
+
     /** The headings each of [body]'s lines is under, the outermost first; empty before the first one. */
     fun sectionsOf(body: List<String>): List<String> = body
         .zip(other = fencedIn(body))

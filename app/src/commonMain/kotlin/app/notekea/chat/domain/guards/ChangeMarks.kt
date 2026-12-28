@@ -1,0 +1,231 @@
+package app.notekea.chat.domain.guards
+
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.frame.FrameCandidates
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FrameOffer
+import app.notekea.chat.domain.frame.NoteEntries
+import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.turn.Chosen
+import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.writing.LineEdit
+import app.notekea.chat.domain.writing.NoteProperties
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+
+/**
+ * The one rule of a change to one thing at the end of a turn: what it touches is marked by the model among its alikes,
+ * each as one the request may mean or not ([MarkQuestion]), and the code counts. Two or more marked, or one that is not
+ * changed: the person is asked which. It is only looked at when neither the request's words, a click, the memory nor
+ * the open note settled it.
+ *
+ * - **A note**: among those of its folder and those the frame was shown. None marked, or the marks unread, the change
+ *   goes on.
+ * - **A line**: among those of its note that write something; a task marked done, among those open in the vault. None
+ *   marked, or the marks unread, the person is asked by the words alone ([UnsettledEnd]).
+ *
+ * What is added is not looked at, nor a change to several notes, which `ProposalReview` marks. Of more alikes than one
+ * question holds, the last are left out: neither marked nor offered.
+ */
+internal class ChangeMarks(
+    private val question: MarkQuestion,
+    private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
+) {
+    /** What the person is asked to choose between, or null: of the changes of [state], those of its [rewrites] too. */
+    suspend fun of(state: TurnState, rewrites: List<ActionStep>): WhichOpen? =
+        ofNote(state) ?: ofLine(state, rewrites)
+
+    private suspend fun ofNote(state: TurnState): WhichOpen? {
+        val frame = state.frame?.takeIf { it.count == FrameCount.ONE } ?: return null
+
+        val note = state.turn.work.changes
+            .filter { it.kind.isOnNote || (!frame.isOfLine && ChangedLines.isOver(it)) }
+            .flatMap { notesOf(it, state) }
+            .distinct()
+            .singleOrNull()
+            ?: return null
+
+        // Another note than the one settled is held by `FrameChoice`.
+        val isOther = frame.meant != null && !frame.isGuessed && frame.meant != note
+        if (isOther || isSettled(note, frame, state)) return null
+
+        val alike = alikeNotes(note, frame, state).asFlow().map { noteShown(it, state) }
+        val marked = question.markedOf(alike, MarkQuestion.Things.NOTES, state).orEmpty().map { it.chosen }
+        return openOf(marked, listOf(Chosen(note)), state) { labelOf(it.note, frame) }
+    }
+
+    private fun notesOf(step: PlannedStep, state: TurnState): List<RelativePath> =
+        (step.notes + listOfNotNull(step[ActionField.NOTE])).mapNotNull { state.turn.noteNamed(it) }
+
+    private fun labelOf(note: RelativePath, frame: TaskFrame): String = frame.labels[note] ?: note.bare()
+
+    // Whether the request's words, the person, the memory or the note open settled that [note] is meant.
+    private fun isSettled(note: RelativePath, frame: TaskFrame, state: TurnState): Boolean =
+        note == state.turn.openNote ||
+            note in state.turn.work.settled ||
+            state.task.choices.any { it.chosen?.note == note } ||
+            labelOf(note, frame) in state.task.newest.optionsAnswered ||
+            (frame.meant == note && !frame.isGuessed)
+
+    // The [note] first and then those shown to the frame, as its folder may hold thousands.
+    private fun alikeNotes(note: RelativePath, frame: TaskFrame, state: TurnState): List<NoteEntry> {
+        val near = frame.candidates.toSet()
+        val own = state.turn.notes.filter { it.file.path == note }
+
+        val beside = state.turn.lookedNotes.filter {
+            it.file.path != note && (it.file.path in near || it.file.path.parent == note.parent)
+        }
+
+        return own + beside.sortedBy { it.file.path !in near }
+    }
+
+    private suspend fun noteShown(note: NoteEntry, state: TurnState): MarkQuestion.Alike {
+        val path = note.file.path
+        val held = NoteProperties.of(note) + FrameCandidates.gistOf(textOf(note, state))
+        val said = held.filter { it.isNotEmpty() }.joinToString("; ")
+        return MarkQuestion.Alike(Chosen(path), "${path.bare()} — $said")
+    }
+
+    private suspend fun textOf(note: NoteEntry, state: TurnState): String =
+        textsOf(state.turn.vaultPath, listOf(note))[note.file.path].orEmpty()
+
+    private suspend fun ofLine(state: TurnState, rewrites: List<ActionStep>): WhichOpen? {
+        val texts = textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state))
+        val changed = UnsettledEnd.changedIn(state, rewrites, texts)
+        if (changed.isEmpty()) return UnsettledEnd.leftOpenIn(state)?.let { WhichOpen(it.choices, it.isCut) }
+
+        return changed
+            .filterNot { UnsettledEnd.isAnswered(it, state) }
+            .firstNotNullOfOrNull { ofChanged(it, changed, state) }
+    }
+
+    private suspend fun ofChanged(
+        one: UnsettledEnd.Changed,
+        changed: List<UnsettledEnd.Changed>,
+        state: TurnState
+    ): WhichOpen? {
+        val note = one.on.meant ?: return null
+        val lines = (one.on.lines?.entries.orEmpty() + one.line).distinct()
+        val rivals = UnsettledEnd.rivalsOf(one, changed - one, state).map { Chosen(note, it) }
+
+        // The one looked at first, then the others the turn changes.
+        val touched = (listOf(one) + (changed - one))
+            .mapNotNull { other -> other.on.meant?.let { Chosen(it, other.line) } }
+
+        return when {
+            one.isTicked -> ofTask(one, lines, rivals, touched, state)
+            rivals.isEmpty() -> null
+            else -> askedOf(linesOf(note, lines) { it.label }, rivals, touched, state)
+        }
+    }
+
+    // A task told from the others of its note may be in another note too, unless its own is settled.
+    private suspend fun ofTask(
+        one: UnsettledEnd.Changed,
+        lines: List<FrameEntry>,
+        rivals: List<Chosen>,
+        touched: List<Chosen>,
+        state: TurnState
+    ): WhichOpen? {
+        val frame = state.frame ?: return null
+        val changed = touched.first()
+        if (rivals.isEmpty() && isSettled(changed.note, frame, state)) return null
+
+        val alike = question.fitting(tasksOpen(changed.note, lines, frame, state), MarkQuestion.Things.LINES, state)
+
+        val byWords = rivals.ifEmpty {
+            val entries = alike.associate { underNote(it.chosen) to it.chosen }
+            val told = one.on.lines?.among(entries.keys.toList())?.rivalsOf(underNote(changed)).orEmpty()
+            told.mapNotNull { entries[it] }
+        }
+
+        return if (byWords.isEmpty()) null else askedOf(alike, byWords, touched, state)
+    }
+
+    // The open tasks of [note], its [lines]; then those of the notes shown to the frame, and of the rest, each note
+    // read only when there is room for more.
+    private fun tasksOpen(
+        note: RelativePath,
+        lines: List<FrameEntry>,
+        frame: TaskFrame,
+        state: TurnState
+    ): Flow<MarkQuestion.Alike> = flow {
+        val near = frame.candidates.toSet()
+        tasksOf(note, lines).forEach { emit(it) }
+
+        state.turn.lookedNotes
+            .filter { other -> other.file.path != note && other.metadata.tasks.any { !it.isDone } }
+            .sortedBy { it.file.path !in near }
+            .forEach { other ->
+                val open = NoteEntries.of(textOf(other, state)).filter { LineEdit.isOpen(it.line) }
+                tasksOf(other.file.path, open).forEach { emit(it) }
+            }
+    }
+
+    private fun tasksOf(note: RelativePath, open: List<FrameEntry>): List<MarkQuestion.Alike> =
+        linesOf(note, open) { underNote(Chosen(note, it)).label }
+
+    private fun linesOf(
+        note: RelativePath,
+        lines: List<FrameEntry>,
+        textOf: (FrameEntry) -> String
+    ): List<MarkQuestion.Alike> = lines.mapIndexed { at, line ->
+        MarkQuestion.Alike(Chosen(note, line), textOf(line), at)
+    }
+
+    // The line of [chosen] told by its note, not by the headings it is under.
+    private fun underNote(chosen: Chosen): FrameEntry = FrameEntry(chosen.entry?.line.orEmpty(), chosen.note.bare())
+
+    // Which of the lines [alike] is meant, with those [touched] changed, and the [rivals] of the first by its words.
+    private suspend fun askedOf(
+        alike: List<MarkQuestion.Alike>,
+        rivals: List<Chosen>,
+        touched: List<Chosen>,
+        state: TurnState
+    ): WhichOpen? {
+        // First those no word tells apart, so that no limit leaves them out.
+        val first = rivals.toSet() + touched.first()
+        val ordered = alike.sortedBy { it.chosen !in first }.asFlow()
+
+        val marked = question.markedOf(ordered, MarkQuestion.Things.LINES, state)
+            .orEmpty()
+            .map { it.chosen }
+            .ifEmpty { alike.map { it.chosen }.filter { it in first } }
+
+        return openOf(marked, touched, state) { labelOf(it, marked + touched.first()) }
+    }
+
+    // How [chosen] is offered among those [open]: as it is written, with its note or its headings when another is too.
+    private fun labelOf(chosen: Chosen, open: List<Chosen>): String {
+        val entry = chosen.entry ?: return chosen.note.bare()
+        val same = open.distinct().filter { it.entry?.line == entry.line }
+
+        return when {
+            same.size < 2 -> entry.line
+            same.all { it.note == chosen.note } -> entry.label
+            else -> underNote(chosen).label
+        }
+    }
+
+    // What is asked of those [marked]: nothing when none is, or the only one is [touched].
+    private fun openOf(
+        marked: List<Chosen>,
+        touched: List<Chosen>,
+        state: TurnState,
+        labelOf: (Chosen) -> String
+    ): WhichOpen? {
+        val open = if (marked.size == 1 && marked.single() !in touched) marked + touched.first() else marked
+        if (open.size < 2) return null
+
+        val labels = open.associateWith(labelOf)
+        val offered = FrameOffer.of(open, state.context.today) { labels.getValue(it) }
+        return WhichOpen(offered.associateBy { labels.getValue(it) }, offered.size < open.size)
+    }
+}

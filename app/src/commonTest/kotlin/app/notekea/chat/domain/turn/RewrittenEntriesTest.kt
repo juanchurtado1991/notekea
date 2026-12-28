@@ -8,6 +8,7 @@ import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.candidate
+import app.notekea.chat.domain.guards.MarkQuestion
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -29,6 +30,9 @@ class RewrittenEntriesTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
+    // What the model marks of the tasks; nothing it says is read when empty.
+    private var marks = ""
+
     // How the turn on [request], its thing said by [words], ends when the note is written again as [text]; after the
     // person was asked which entry, and clicked the one [chosen].
     private suspend fun endOf(request: String, words: String, text: String, chosen: String? = null): AgentStep {
@@ -43,7 +47,7 @@ class RewrittenEntriesTest {
                 prompt.startsWith(REWRITES) -> text
                 prompt == FramePrompts.COUNT -> """{"count":"one","words":"$words","thing":"item"}"""
                 prompt == FramePrompts.PICK -> """{"pick":"N1"}"""
-                prompt == FramePrompts.LANGUAGES -> """{"note":"German","request":"German"}"""
+                prompt == MarkQuestion.Things.LINES.instructions -> marks
                 else -> RouteReply.of("organize")
             }
         }
@@ -90,6 +94,13 @@ class RewrittenEntriesTest {
                 (reworded as? AgentStep.Asked)?.options
             )
         )
+    }
+
+    @Test
+    fun `an entry written again is not asked about when the model marks it alone`() = runTest {
+        marks = """{"1":"yes","2":"no","3":"no"}"""
+        val end = endOf("sag im Umzug die Aufgabe anders", "die Aufgabe", BODY.replace("Kisten", "Kartons"))
+        assertEquals(listOf(ActionKind.REWRITE_NOTE), (end as? AgentStep.Proposed)?.steps?.map { it.kind })
     }
 
     // The review of 2026-12-27: what a rewrite added to one of three went to the card unasked, and after a click the

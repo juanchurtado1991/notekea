@@ -9,11 +9,11 @@ import app.notekea.chat.domain.finish.SearchedWords
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.finish.WebQuery
 import app.notekea.chat.domain.finish.WhichNamesake
-import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.FrameSource
+import app.notekea.chat.domain.guards.ChangeMarks
 import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
-import app.notekea.chat.domain.guards.LineDoubts
+import app.notekea.chat.domain.guards.MarkQuestion
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
@@ -71,7 +71,7 @@ class RunTurnUseCase(
         { understanding.isAboutPerson(it) },
         { webQuery.of(it) },
         replyLines,
-        LineDoubts(FrameQuestions(llmEngine, modelJson), vaultGuide::textsOf)::of
+        ChangeMarks(MarkQuestion(llmEngine, modelJson), vaultGuide::textsOf)::of
     )
 
     private val webQuery = WebQuery(llmEngine, modelJson)

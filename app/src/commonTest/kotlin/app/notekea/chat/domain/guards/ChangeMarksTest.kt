@@ -1,0 +1,289 @@
+package app.notekea.chat.domain.guards
+
+import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.frame.CandidateLines
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.NoteEntries
+import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.Wording
+import app.notekea.chat.domain.frame.candidate
+import app.notekea.chat.domain.tools.change.ProposeTool
+import app.notekea.chat.domain.turn.Chosen
+import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LlmModelInfo
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.tasks.NoteTask
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** What a change touches is marked among its alikes, and the person is asked by how many are marked. */
+class ChangeMarksTest {
+    private val engine = FakeLlmEngine()
+    private val texts = mutableMapOf<RelativePath, String>()
+    private val read = mutableSetOf<RelativePath>()
+
+    private val marks = ChangeMarks(MarkQuestion(engine, GhostModelJson())) { _, notes ->
+        val paths = notes.map { it.file.path }
+        read += paths
+        texts.filterKeys { it in paths }
+    }
+
+    // The model marks each thing shown that holds one of [fits], and no other.
+    private fun mark(vararg fits: String) {
+        engine.reply = { messages ->
+            messages.last().text
+                .substringBefore("\n\nRequest: ")
+                .lines()
+                .drop(1)
+                .joinToString(",", "{", "}") { line ->
+                    val mark = if (fits.any { it in line }) "yes" else "no"
+                    "\"${line.substringBefore(':')}\":\"$mark\""
+                }
+        }
+    }
+
+    private fun client(name: String, city: String): NoteEntry {
+        val properties = listOf(NoteProperty("city", PropertyValue.Text(city)))
+        return entry("Clients/$name.md", metadata = NoteMetadata.NONE.copy(properties = properties))
+    }
+
+    private val clients = listOf(client("Fjord", "Bergen"), client("Harbor", "Bergen"), client("Nilsson", "Oslo"))
+    private val harbor = clients[1].file.path
+
+    // The end of a turn that tags the note of Harbor, which the model picked by itself when [isGuessed].
+    private fun tagged(
+        task: TurnTask = TurnTask("ponle la etiqueta vip al cliente de Bergen"),
+        isGuessed: Boolean = true,
+        count: FrameCount = FrameCount.ONE,
+        kind: ActionKind = ActionKind.ADD_TAG,
+        notes: List<NoteEntry> = clients
+    ): TurnState {
+        val frame = TaskFrame(listOf(FrameTarget(harbor, isGuessed = isGuessed)), count, listOf(harbor))
+        val state = RulesOfApp.stateOf(task.said, listOf(ProposeTool()), notes, frame, task = task)
+        state.turn.work.change(PlannedStep(kind, mapOf(ActionField.TAG to "vip"), listOf("Clients/Harbor")))
+        return state
+    }
+
+    private suspend fun askedAt(state: TurnState): List<String> =
+        marks.of(state, emptyList())?.choices?.keys.orEmpty().toList()
+
+    @Test
+    fun `a note the model picked is asked about when another is marked too, and not when it is alone or none is`() =
+        runTest {
+            val asked = listOf(listOf("Bergen"), listOf("Harbor"), listOf("Nilsson"), emptyList()).map { fits ->
+                mark(*fits.toTypedArray())
+                askedAt(tagged())
+            }
+
+            engine.reply = { "Harbor" }
+
+            assertEquals(
+                listOf(
+                    listOf("Clients/Fjord", "Clients/Harbor"),
+                    emptyList(),
+                    listOf("Clients/Nilsson", "Clients/Harbor"),
+                    emptyList(),
+                    emptyList()
+                ),
+                asked + listOf(askedAt(tagged()))
+            )
+        }
+
+    @Test
+    fun `the notes are shown as they were measured, each with its properties and its first line`() = runTest {
+        texts[harbor] = "# Harbor\nBread by the docks."
+        mark()
+        askedAt(tagged())
+
+        val shown = "The notes:\n1: Clients/Fjord — city: Bergen\n" +
+            "2: Clients/Harbor — city: Bergen; Bread by the docks.\n3: Clients/Nilsson — city: Oslo\n\n" +
+            "Request: ponle la etiqueta vip al cliente de Bergen"
+
+        assertEquals(
+            listOf(listOf(MarkQuestion.Things.NOTES.instructions, shown)),
+            engine.generated.map { asked -> asked.map { it.text } }
+        )
+    }
+
+    @Test
+    fun `nothing is asked of the model when the words, a click or an answer settled the note, or several are meant`() =
+        runTest {
+            mark("Bergen")
+            val task = TurnTask("tag the client in Bergen")
+            val options = listOf("Clients/Fjord", "Clients/Harbor")
+
+            val asked = listOf(
+                tagged(isGuessed = false),
+                tagged(task.answered("Which one?", options[1], options, Chosen(harbor))),
+                tagged(task.answered("Which one?", "the one by the docks", options)),
+                tagged(count = FrameCount.EVERY),
+                tagged(kind = ActionKind.APPEND_TEXT)
+            ).map { askedAt(it) }
+
+            assertEquals(List(5) { emptyList<String>() } to 0, asked to engine.generated.size)
+        }
+
+    @Test
+    fun `of a folder of thousands only the notes one question holds are read and shown`() = runTest {
+        engine.isBounded = true
+        mark("Client 0001", "Harbor")
+        val many = (1..5_000).map { client("Client ${it.toString().padStart(4, '0')}", "Bergen") }
+
+        val asked = askedAt(tagged(notes = many + clients))
+        val shown = engine.generated.single().last().text.lines().size - 3
+
+        assertEquals(
+            listOf(listOf("Clients/Client 0001", "Clients/Harbor"), true),
+            listOf(asked, shown in 2 until LlmModelInfo.DEFAULT_CONTEXT_TOKENS / 10 && read.size <= shown + 1)
+        )
+    }
+
+    // The end of a turn on [request], its thing said by [thing], that changes [line] of a note of [body].
+    private fun changed(request: String, thing: String, body: String, vararg line: String): TurnState {
+        val path = RelativePath("Home/Plan.md")
+        texts[path] = body
+        val note = candidate(path.value).copy(entries = NoteEntries.of(body), body = body.lines())
+        val lines = CandidateLines.of(Wording(thing, request), note, listOf(note), null)
+        val target = FrameTarget(path, note.entries, lines = lines)
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(path), thing, isOfLine = true)
+        val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), listOf(entry(path.value)), frame)
+
+        line.forEach { one ->
+            val fields = mapOf(ActionField.NOTE to "Home/Plan", ActionField.LINE to one, ActionField.TEXT to "$one, ok")
+            state.turn.work.change(PlannedStep(ActionKind.CHANGE_LINE, fields))
+        }
+
+        return state
+    }
+
+    @Test
+    fun `a line of a note in another language is not asked about when it alone is marked, and is when two are`() =
+        runTest {
+            val menu = "# Menu\n- Monday: omelette\n- Thursday: lentil soup\n- Friday: fish soup"
+            val soup = "maak van de soep op donderdag een stoofpot"
+            val steps = "- Mezclar la harina\n- Hornear la masa\n- Dejar enfriar"
+
+            mark("Thursday", "Hornear")
+            val told = listOf(
+                askedAt(changed(soup, "de soep", menu, "- Thursday: lentil soup")),
+                askedAt(changed("cut the baking to twenty minutes", "the baking", steps, "- Hornear la masa"))
+            )
+
+            mark("soup")
+            val asked = askedAt(changed("maak van de soep een stoofpot", "de soep", menu, "- Thursday: lentil soup"))
+
+            assertEquals(
+                listOf(List(2) { emptyList() }, listOf("- Thursday: lentil soup", "- Friday: fish soup")),
+                listOf(told, asked)
+            )
+        }
+
+    // The bench of 2026-12-28: two paragraphs of a note fitted, and one was changed with nobody asked.
+    @Test
+    fun `a paragraph is told from the others of its note, whose headings and rules are no lines to choose`() = runTest {
+        val body = "# Umzug\n\nDer Transporter kommt um neun Uhr.\n\n---\n\nDie Helfer kommen um neun Uhr."
+        mark("neun")
+
+        val asked = askedAt(
+            changed("neun Uhr ist zu früh, mach zehn Uhr draus", "neun Uhr", body, "Der Transporter kommt um neun Uhr.")
+        )
+
+        assertEquals(
+            listOf(
+                listOf("Der Transporter kommt um neun Uhr.", "Die Helfer kommen um neun Uhr."),
+                "The lines:\n1: Der Transporter kommt um neun Uhr. (Umzug)\n2: Die Helfer kommen um neun Uhr. (Umzug)"
+            ),
+            listOf(asked, engine.generated.single().last().text.substringBefore("\n\n"))
+        )
+    }
+
+    @Test
+    fun `no line is marked when the request's words tell it, and one changed beside the one marked asks nothing`() =
+        runTest {
+            val table = "| Item | Cost |\n|---|---|\n| Curtain | 35 |\n| Lamp | 9 |\n| Total | 44 |"
+            mark("Curtain")
+
+            val told = askedAt(changed("the curtain was 40", "the curtain", table, "| Curtain | 35 |"))
+            val calls = engine.generated.size
+            val both = changed("la cortina costó 40", "la cortina", table, "| Total | 44 |", "| Curtain | 35 |")
+
+            assertEquals(listOf(emptyList<String>(), 0, emptyList<String>()), listOf(told, calls, askedAt(both)))
+        }
+
+    @Test
+    fun `the same question is asked once, and a turn asks two at most`() = runTest {
+        engine.reply = { "" }
+        val state = changed("quita lo de la sopa", "lo de la sopa", "- Rice\n- Soup\n- Fish", "- Soup", "- Fish")
+        repeat(2) { askedAt(state) }
+        val once = engine.generated.size
+
+        (1..MarkQuestion.MOST).forEach { state.marks["another $it"] = emptyMap() }
+        state.marks.keys.removeAll { it.startsWith("The lines") }
+        askedAt(state)
+
+        assertEquals(listOf(1, 1), listOf(once, engine.generated.size))
+    }
+
+    // A note of open [tasks], as the vault knows it.
+    private fun listOfTasks(name: String, vararg tasks: String): NoteEntry {
+        val path = "Journal/$name.md"
+        texts[RelativePath(path)] = tasks.joinToString("\n") { "- [ ] $it" }
+        val known = tasks.map { NoteTask(3, 9, it, false) }
+        return entry(path, metadata = NoteMetadata.NONE.copy(tasks = known))
+    }
+
+    // The end of a turn on [request] that marks the first task of [notes] done, its note picked by the model alone.
+    private fun ticked(request: String, thing: String, notes: List<NoteEntry>): TurnState {
+        val path = notes.first().file.path
+        val body = texts.getValue(path)
+        val note = candidate(path.value).copy(entries = NoteEntries.of(body), body = body.lines())
+        val lines = CandidateLines.of(Wording(thing, request), note, listOf(note), null)
+        val target = FrameTarget(path, note.entries.take(1), isGuessed = true, lines = lines)
+        val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(path), thing, isOfLine = true)
+        val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), notes, frame)
+        val text = notes.first().metadata.tasks.first().text
+        val fields = mapOf(ActionField.NOTE to path.bare(), ActionField.TEXT to text)
+        state.turn.work.change(PlannedStep(ActionKind.COMPLETE_TASK, fields))
+        return state
+    }
+
+    @Test
+    fun `a task done is asked about with the one another note has, each told by its note`() = runTest {
+        val weeks = listOf(
+            listOfTasks("Week 40", "Water the plants", "Call Leo"),
+            listOfTasks("Week 41", "Water the plants", "Return the drill")
+        )
+
+        mark("plants")
+        val asked = marks.of(ticked("de planten hebben water gehad, vink het af", "de planten", weeks), emptyList())
+        val line = "- [ ] Water the plants"
+
+        assertEquals(
+            listOf(40, 41).associate {
+                "$line (Journal/Week $it)" to Chosen(RelativePath("Journal/Week $it.md"), FrameEntry(line))
+            },
+            asked?.choices
+        )
+    }
+
+    @Test
+    fun `a task the words tell from every other of the vault costs no question`() = runTest {
+        mark("drill")
+        val weeks = listOf(listOfTasks("Week 41", "Return the drill"), listOfTasks("Week 40", "Water the plants"))
+        val asked = askedAt(ticked("i returned the drill, tick it off", "the drill", weeks))
+        assertEquals(emptyList<String>() to 0, asked to engine.generated.size)
+    }
+}
