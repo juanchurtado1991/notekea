@@ -149,7 +149,7 @@ class GroundedWorkTest {
         )
     }
 
-    // The review of 2026-12-28: only the first writing was checked, so a figure made up twice went into the note unsaid.
+    // The review of 2026-12-28: only the first writing was checked, so one made up twice went unsaid.
     @Test
     fun `a figure made up again in the second writing is told with the note`() = runTest {
         store.texts[note] = TERMS

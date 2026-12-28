@@ -83,6 +83,8 @@ internal class NoteRewriter(
 
         return step.copy(
             dropped = BackedFigures.missingIn(body, listOf(written)),
+            gone = GoneLines.of(written, body),
+            fewerLines = GoneLines.fewerIn(written, body),
             line = body,
             content = listOf(
                 NoteDraft(

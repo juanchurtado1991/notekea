@@ -35,7 +35,11 @@ internal object KeptSentences {
         val from = SpokenLanguage.of(body)
         val to = SpokenLanguage.of(written)
         if (from != null && to != null) return from != to
+        return isInOtherWords(written, body)
+    }
 
+    /** Whether [written] has few of [body]'s words, as a translation has: no line of one can be found in the other. */
+    fun isInOtherWords(written: String, body: String): Boolean {
         val said = wordsOf(body).toSet()
         val words = wordsOf(written)
 
