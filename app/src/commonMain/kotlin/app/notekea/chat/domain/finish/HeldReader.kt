@@ -13,8 +13,16 @@ import app.notekea.core.llm.domain.ModelQuestion
 internal class HeldReader(private val llmEngine: LlmEngine) {
     private val answerNames = AnswerNames(llmEngine)
 
-    /** How much of [task] is in [found], or backs its [conclusion]; null when the model fails or does not say. */
-    suspend fun of(task: String, found: List<String>, conclusion: String = ""): Held? {
+    /**
+     * How much of [task] is in [found], or backs its [conclusion]; null when the model fails or does not say. Never
+     * nothing when the note the task means was read ([isMeantRead]) and what was found backs the conclusion.
+     */
+    suspend fun of(
+        task: String,
+        found: List<String>,
+        conclusion: String = "",
+        isMeantRead: Boolean = false
+    ): Held? {
         val reply = replyOf(
             FoundAnswerPrompt.held(task, found, conclusion),
             FoundAnswerPrompt.HELD_SCHEMA
@@ -30,9 +38,14 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
 
         // "No one has a dog, two have cats" is an answer, over many notes that write of no dog: said to be nothing, it
         // would be thrown away and the web offered in its place. One that names what nothing found writes is made up,
-        // however well it answers.
-        val isAnswer = isDenied && isTold(task, conclusion)
-        return if (isAnswer) Held.ALL else held
+        // however well it answers. One that tells of the very note asked about may settle nothing, as what is asked is
+        // what the chat thinks of it, and is still from that note.
+        return when {
+            !isDenied -> held
+            isTold(task, conclusion) -> Held.ALL
+            isMeantRead -> Held.PART
+            else -> held
+        }
     }
 
     private suspend fun isTold(task: String, answer: String): Boolean {
