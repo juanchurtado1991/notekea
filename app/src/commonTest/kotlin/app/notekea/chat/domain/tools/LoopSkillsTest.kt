@@ -75,7 +75,7 @@ class LoopSkillsTest {
         val list = ListTool(actionRunner = runner)
         val call = ToolCall(list.name, mapOf(ListTool.TAG to ListTool.NO_TAG))
 
-        assertEquals(call, ToolRegistry(listOf(list)).given(call))
+        assertEquals(call, ToolRegistry(listOf(list)).given(call, contextOf()))
     }
 
     @Test

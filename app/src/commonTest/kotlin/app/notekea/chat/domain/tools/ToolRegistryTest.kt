@@ -4,9 +4,9 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 /**
  * What the model is told of a turn's tools and the grammar that holds its call come from the tools themselves, so a new
@@ -67,9 +67,17 @@ class ToolRegistryTest {
                 calls[1],
                 calls[2]
             ),
-            calls.map { registry.given(it) }
+            calls.map { registry.given(it, contextOf("Recipes/Arepas.md")) }
         )
     }
+
+    @Test
+    fun `none is given where the vault has a folder called so`() {
+        val call = ToolCall("write_note", mapOf("title" to "Soup", "folder" to "none", "notes" to "Arepas"))
+        assertEquals(call, registry.given(call, contextOf("None/Arepas.md")))
+    }
+
+    private fun contextOf(path: String) = ToolContext(VAULT, listOf(entry(path)), TurnTask("a soup"), null)
 
     @Test
     fun `the grammar names the tool first and admits only that tool's arguments`() {
