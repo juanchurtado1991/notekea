@@ -30,7 +30,7 @@ data class ChatAction(
     /** The doubt about today's note, while the card waits to be told which one takes a change still [chosen]. */
     val unclearDay: ActionProblem.DayUnclear?
         get() = (problem as? ActionProblem.DayUnclear)
-            ?.takeIf { status == ActionStatus.PROPOSED && chosen.any { it.isForToday } }
+            ?.takeIf { status == ActionStatus.PROPOSED }
 
     /** [steps] as they are with those [left] out: a change of a note no longer moved finds it where it is. */
     val current: List<ActionStep> get() = if (left.isEmpty()) steps else PlanPaths.of(steps, left)
