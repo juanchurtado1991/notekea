@@ -140,7 +140,12 @@ know to go on:
   on cancel and on quitting (`BrowserAtExit`, as nothing closes Koin). It takes its orders by two pipes and no port,
   which any program of the computer could use, and leaves when they close, so also if Notekea dies; Windows gives them
   by inherited handles (`WindowsPipe`) and ends with a job whatever the browser started. Killed, Notekea leaves the
-  empty profile, deleted when the next browser starts.
+  empty profile, deleted when the next browser starts, or a later one if Windows still holds its files.
+- **Who orders the browser never waits for it to read** (`DevTools`: one thread alone writes, one reads and closes the
+  replies), and `BrowserProcess.close` never waits for its pipes: one that hangs is ended in 2 s. Quitting takes 5 s.
+- **Pages the person ticked and none of them read** end the turn by code (`TurnWeb.endOf`), with the first one's reason
+  and the sources not ticked. Of pages read without asking (the setting as it comes) or written in the request, the
+  model is still the one that tells it.
 - **Every document of the tab is judged** (`PageLoad`), the first and those its scripts lead to, and its body is taken
   by parts, given up over 10 MB and handed back to the browser whole. A body sent with no length and cut halfway cannot
   be told from a whole one: Chromium gives both the same.
@@ -152,7 +157,9 @@ know to go on:
   downloaded browser out of the sandbox (Ubuntu) none is offered, and Chrome or Edge has to be installed; some sites
   refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5;
   what a site writes inside a `<button>` is left out (the stops of an Airbnb tour). The smoke test by hand is not run,
-  and the chat has not been measured with it.
+  and the chat has not been measured with it. Two versions of Notekea open at once delete each other's browser and
+  FFmpeg, which is accepted.
+
 **2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what
 is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the final review of the
 whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not

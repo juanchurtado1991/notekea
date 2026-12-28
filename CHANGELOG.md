@@ -78,11 +78,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Web pages are read with a browser, so a page that writes itself with JavaScript is read too, in the chat and in the
-  clips. Notekea uses the Chrome, Edge or Chromium of your computer, with no window and an empty profile. With none, it
-  offers to download its own from Google, says its size first, and goes on with what you asked once it is there.
+  clips. Notekea uses the Chrome, Edge or Chromium of your computer, with no window and an empty profile. With none,
+  it offers to download its own from Google, says its size first, and goes on with what you asked once it is there.
   Settings → General, under Reading web pages, says which one is used, downloads it or deletes it. Some sites refuse
-  this browser; Notekea says so. Large documentation takes longer to read than before. Where the system would not run a
-  downloaded browser, as Ubuntu, it asks for Chrome or Edge to be installed instead.
+  this browser; Notekea says so, and tells apart a site that only asks to come back later. When none of the pages you
+  ticked for the chat can be read, it says why and offers the sources you left. Large documentation takes longer to
+  read than before. Where the system would not run a downloaded browser, as Ubuntu, it asks for Chrome or Edge to be
+  installed instead.
 - A clip keeps the lists, tables and data of its page that were left out. A clip whose page did not change is not
   written again for it.
 - The FFmpeg download for large videos goes on from where it stopped, says when the disk has no room for it, and gives

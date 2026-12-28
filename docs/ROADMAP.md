@@ -289,8 +289,9 @@ Built in #142:
   the page gave nothing of those that write themselves with JavaScript. The Chrome, Edge or Chromium of the computer
   reads them, in the chat and in the clips, or Chrome's headless shell, which the chat, the clip dialog and Settings →
   General offer to download. No second way is kept. The article is taken by what the page marks (`main`, its title),
-  so lists, tables and data stay. The list of a web search is still asked for without it. Cases 4.4-09, 4.4-10, 5.2-10.
-- **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
+  so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
+  ticked in the chat can be read, the app says why and offers the sources left. Cases 4.4-09, 4.4-10, 4.7-20, 5.2-10.
+- **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 96 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
   `docs/history.md`, "macOS redesign". It covers macOS's type scale, the sidebar's and chrome's colors, the source list,

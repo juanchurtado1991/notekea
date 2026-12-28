@@ -189,4 +189,23 @@ private fun SuiteBuilder.placed() {
                 "debajo no hay un botón Search the web."
         )
     }
+
+    manual("4.7-20", ManualReason.SYSTEM) {
+        prepare(PLAYGROUND)
+        title("El chat dice que no pudo leer la página marcada y ofrece las otras")
+
+        steps(
+            "1. Con el modelo Mediano, activa Settings → Chat memory → Ask before reading web pages.\n2. Abre la " +
+                "Playground Vault y en el chat pide: search the web for the opening hours of the Prado museum\n3. " +
+                "Cuando aparezcan las fuentes, apaga la conexión a internet del computador, deja marcada solo una y " +
+                "haz clic en Read 1 sources.\n4. Vuelve a encender la conexión, marca otra y haz clic en Read 1 " +
+                "sources."
+        )
+
+        expected(
+            "El paso 3 dice The page could not be reached. Check the connection and the address. y lista The other " +
+                "sources I found, ninguna marcada y sin la que falló. El paso 4 responde con la página marcada, con " +
+                "su enlace."
+        )
+    }
 }

@@ -795,3 +795,8 @@ With no order against downloads an installed Chrome wrote no file on Linux or Wi
 Windows a browser leaves in 0.2 to 1.5 s once its pipes close; one that had to be ended kept its files up to 2.8 s more,
 so deleting its profile waits for them.
 
+A second look the same day found that a browser which stopped reading would hold the turn, Stop and the exit, as what
+was ordered was written by who asked for it. It found too that, when the only page ticked refused, the chat said the
+notes did not hold the answer. Of 65 pages read at the developer's computer 12 were refused, Wikipedia's with a 429 that
+was over minutes later: that has a reason of its own.
+
