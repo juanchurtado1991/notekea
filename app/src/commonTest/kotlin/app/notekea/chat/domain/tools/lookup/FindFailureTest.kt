@@ -4,7 +4,10 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
+import app.notekea.chat.domain.actions.NearbyNotes
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -41,6 +44,60 @@ class FindFailureTest {
                 found(ActionProblem.UnknownQuery("tagged")),
                 found(ActionProblem.UnknownQuery(null))
             )
+        )
+    }
+
+    private suspend fun foundNear(nearby: NearbyNotes): ToolResult {
+        runner.found = FoundNotes(query = "a query", nearby = nearby)
+
+        return FindTool(runner).run(
+            ToolCall(FindTool.NAME, mapOf(FindTool.QUERY to "songs with heard false")),
+            context
+        )
+    }
+
+    // The conversations of 2026-12-27: told only which properties the books have, the model filtered by another, then
+    // asked the person for one.
+    @Test
+    fun `notes no property tells apart are given as not filtered by it, and prove no match`() = runTest {
+        val given = foundNear(
+            NearbyNotes(
+                listOf("singer", "year"),
+                listOf("heard"),
+                listOf("Canciones/Alfonsina.md", "Canciones/Volver.md").map(::RelativePath)
+            )
+        )
+
+        val said = "find \"songs with heard false\": nothing found with the query:\na query.\n" +
+            "None of the notes it looked in has a value for heard, so nothing says which of them match.\n" +
+            "These are the notes NOT filtered by heard:\n" +
+            "- \"Canciones/Alfonsina\" \n- \"Canciones/Volver\" \n" +
+            "The notes it looked in have these properties: singer, year."
+
+        assertEquals(
+            listOf<Any>(ToolResult(said), emptyList<FoundNotes>()),
+            listOf(given, context.tables)
+        )
+    }
+
+    @Test
+    fun `with no note to give, a find came back empty, and asks for no other filter`() = runTest {
+        val given = listOf(
+            NearbyNotes(listOf("singer")),
+            NearbyNotes(listOf("singer"), listOf("heard"))
+        ).map { foundNear(it) }
+
+        val none = "None of the notes it looked in has a value for heard, so nothing says which of them match.\n"
+
+        assertEquals(
+            listOf("", none).map {
+                ToolResult(
+                    "find \"songs with heard false\": nothing found with the query:\na query.\n$it" +
+                        "The notes it looked in have these properties: singer.",
+                    true
+                )
+            },
+            given
         )
     }
 

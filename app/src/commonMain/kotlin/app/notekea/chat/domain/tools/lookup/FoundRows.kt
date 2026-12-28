@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
+import app.notekea.chat.domain.actions.NearbyNotes
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.DatePhrases
@@ -49,21 +50,55 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         // The query it ran, so the next call can try other words when a tag or a property was guessed wrong.
         if (rows.isEmpty()) {
             val query = found.query?.let { " with the query:\n$it" }.orEmpty()
+            val nearby = found.nearby?.let { nearbyOf(it) }.orEmpty()
 
-            // Why, when the notes it chose by folder or tag have other properties: "socios con status activo" finds
-            // none, as no socio's note has status, and the model is told so rather than ask for status again.
-            val nearby = found
-                .nearby
-                .takeIf { it.isNotEmpty() }
-                ?.let { "\nThe notes it looked in have these properties: ${it.joinToString()}. Ask with one of them." }
-                .orEmpty()
-
+            // Given notes to go on with, it did not come back empty-handed.
             return ToolResult(
                 "${askedOf(step)}: nothing found$query.$nearby",
-                true
+                found.nearby?.notes.isNullOrEmpty()
             )
         }
 
+        // What the range left out, counted: two late tasks alone are not taken for all 18 open.
+        val outside = (found.rows - rows.toSet())
+            .takeIf { it.isNotEmpty() }
+            ?.let { leftOut?.invoke(it) }
+            ?.let { "\n$it" }
+            .orEmpty()
+
+        return ToolResult(
+            "$lead${askedOf(step)}:\n${linesOf(rows)}$outside"
+        )
+    }
+
+    // Why it found nothing, when its folder or tag chose some notes: "socios con status activo" finds none, as no
+    // socio's note has status. Those notes are given as what they are, not in the turn's tables, which prove that a
+    // row matches: told only to ask otherwise, the model made up another filter, then asked the person for one.
+    private fun nearbyOf(nearby: NearbyNotes): String {
+        val lacking = nearby.lacking.joinToString()
+
+        val why = if (lacking.isEmpty()) {
+            ""
+        } else {
+            "\nNone of the notes it looked in has a value for $lacking, so nothing says which of them match."
+        }
+
+        val notes = nearby
+            .notes
+            .takeIf { it.isNotEmpty() }
+            ?.let { "\nThese are the notes NOT filtered by $lacking:\n${linesOf(it.map { note -> FoundRow(note) })}" }
+            .orEmpty()
+
+        val properties = nearby
+            .properties
+            .takeIf { it.isNotEmpty() }
+            ?.let { "\nThe notes it looked in have these properties: ${it.joinToString()}." }
+            .orEmpty()
+
+        return why + notes + properties
+    }
+
+    private fun linesOf(rows: List<FoundRow>): String {
         val lines = rows
             .take(n = ROWS)
             .joinToString("\n") {
@@ -77,16 +112,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             ?.let { "\n($it more, ${rows.size} in all: narrow the request to see them.)" }
             .orEmpty()
 
-        // What the range left out, counted: two late tasks alone are not taken for all 18 open.
-        val outside = (found.rows - rows.toSet())
-            .takeIf { it.isNotEmpty() }
-            ?.let { leftOut?.invoke(it) }
-            ?.let { "\n$it" }
-            .orEmpty()
-
-        return ToolResult(
-            "$lead${askedOf(step)}:\n$lines$more$outside"
-        )
+        return lines + more
     }
 
     private fun lookedOf(found: FoundNotes, context: ToolContext): FoundNotes {
