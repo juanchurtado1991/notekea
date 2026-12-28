@@ -215,6 +215,27 @@ class UnaskedDueTurnTest {
         )
     }
 
+    @Test
+    fun `a reminder is a task that writes its hour, and the card says nothing will alert`() = runTest {
+        suspend fun cardOf(vararg texts: String, change: AskedChange = AskedChange.REMINDER) = cardOf(
+            "Levar botas.",
+            texts.map { taskOf(it) },
+            "lembra-me de reservar o barco, May 8 at 5",
+            ReadingReply.of(change, time = "May 8 at 5")
+        )
+
+        assertEquals(
+            listOf(
+                listOf(DAY, listOf(ActionProblem.NoReminders)),
+                listOf(DAY, emptyList<ActionProblem>())
+            ),
+            listOf(
+                cardOf("reservar o barco", "reservar o barco (at 5)"),
+                cardOf("reservar o barco", "reservar o barco (at 5)", change = AskedChange.ADD_TASK)
+            )
+        )
+    }
+
     private fun taskOf(text: String): String = """{"tool":"add_task","note":"Viagem","text":"$text","due":"$DAY"}"""
 
     private companion object {

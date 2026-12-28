@@ -23,10 +23,10 @@ internal object RequestPrompt {
             "words are part of a task or a text to write down.\n" +
             "changes: what it asks done to the notes, and only that: new_note (a note, list or page made," +
             " or something saved or kept), add_text (text put in a note or list there is), edit_text " +
-            "(text of a note rewritten or replaced), add_task (something to do added, or to be reminded " +
-            "of), finish_task (a task or an item of a list marked done), tag, property (a field of a note" +
-            " set: status, rating, a date), link, move, rename, delete. Empty when it only wants an " +
-            "answer, a summary or a search.\n" +
+            "(text of a note rewritten or replaced), add_task (something to do added), reminder (the person " +
+            "wants to be told, reminded or alerted), finish_task (a task or an item of a list marked done), " +
+            "tag, property (a field of a note set: status, rating, a date), link, move, rename, delete. Empty " +
+            "when it only wants an answer, a summary or a search.\n" +
             "short: the words that say how short or how bare the answer or text must be.\n" +
             "$PLACE: only when changes holds something: the words that name the note, list or folder to " +
             "change, or where something is to be put. \"\" for a question, whatever note it is about.\n" +

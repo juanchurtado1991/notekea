@@ -30,7 +30,7 @@ data class Asked(
     val touchesNotes: Boolean = changes.any { it != AskedChange.NEW_NOTE }
 
     /** Whether it asks for something a note does not write yet, text or a task: no line there is the one it means. */
-    val isToAdd: Boolean = changes.any { it == AskedChange.ADD_TEXT || it == AskedChange.ADD_TASK }
+    val isToAdd: Boolean = changes.any { it in ADDED }
 
     /** The changes still to be made: those the newest message asks, and those asked before it and not made yet. */
     val owed: Set<AskedChange> = if (isMade) newest else changes + earlier
@@ -54,5 +54,9 @@ data class Asked(
         AskedChange.NEW_NOTE in changes -> Writes.NEW_NOTE
         changes.any { it.isWritten } -> Writes.IN_A_NOTE
         else -> Writes.NOTHING
+    }
+
+    private companion object {
+        val ADDED = setOf(AskedChange.ADD_TEXT, AskedChange.ADD_TASK, AskedChange.REMINDER)
     }
 }

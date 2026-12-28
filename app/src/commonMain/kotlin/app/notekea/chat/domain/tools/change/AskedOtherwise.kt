@@ -16,6 +16,7 @@ import app.notekea.chat.domain.understand.AskedChange.LINK
 import app.notekea.chat.domain.understand.AskedChange.MOVE
 import app.notekea.chat.domain.understand.AskedChange.NEW_NOTE
 import app.notekea.chat.domain.understand.AskedChange.PROPERTY
+import app.notekea.chat.domain.understand.AskedChange.REMINDER
 import app.notekea.chat.domain.understand.AskedChange.RENAME
 import app.notekea.chat.domain.understand.AskedChange.TAG
 import app.notekea.core.domain.markdown.LineMarks
@@ -30,7 +31,7 @@ internal object AskedOtherwise {
     private val WRITING = setOf(NEW_NOTE, ADD_TEXT, EDIT_TEXT)
 
     private val ANSWERS = mapOf(
-        ActionKind.ADD_TASK to WRITING + ADD_TASK,
+        ActionKind.ADD_TASK to WRITING + ADD_TASK + REMINDER,
         ActionKind.APPEND_TEXT to WRITING,
         ActionKind.COMPLETE_TASK to setOf(FINISH_TASK, EDIT_TEXT),
         ActionKind.SET_PROPERTY to setOf(PROPERTY, FINISH_TASK, EDIT_TEXT)
@@ -48,6 +49,7 @@ internal object AskedOtherwise {
     // The calls for the changes those kinds are taken for.
     private val CALLS = mapOf(
         ADD_TASK to "add_task adds a task",
+        REMINDER to "add_task adds a task",
         TAG to "add_tag adds a tag",
         PROPERTY to "set_property sets a property"
     )

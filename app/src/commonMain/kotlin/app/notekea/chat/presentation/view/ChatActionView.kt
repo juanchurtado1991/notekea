@@ -53,6 +53,7 @@ import app.notekea.resources.chat_problem_long
 import app.notekea.resources.chat_problem_many
 import app.notekea.resources.chat_problem_missing
 import app.notekea.resources.chat_problem_no_cards
+import app.notekea.resources.chat_problem_no_reminders
 import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_not_in_notes
 import app.notekea.resources.chat_problem_not_kept
@@ -327,6 +328,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.HourUnkept -> {
         replyString(Res.string.chat_problem_hour_unkept, problem.time)
+    }
+
+    ActionProblem.NoReminders -> {
+        replyString(Res.string.chat_problem_no_reminders)
     }
 
     ActionProblem.NotKept -> {
