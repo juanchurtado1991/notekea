@@ -241,7 +241,6 @@ private fun AnswerContent(
         entry.isAnswering && !isWriting -> {}
 
         entry.outcome == TurnOutcome.NOT_FOUND -> {
-            AnswerBeside(entry, onIntent)
             ChatNotFound(entry, onIntent)
         }
 

@@ -57,7 +57,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
 
     is AgentStep.Asked -> {
         ended(outcome = TurnOutcome.ANSWERED).copy(
-            answer = listOf(step.beside, step.question).filter { it.isNotEmpty() }.joinToString("\n\n"),
+            answer = listOf(step.question).filter { it.isNotEmpty() }.joinToString("\n\n"),
             unbacked = step.unbacked,
             options = step.options,
             choices = step.choices,

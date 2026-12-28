@@ -76,7 +76,7 @@ internal object TurnItemMappers {
                 dto.text,
                 dto.sources.map { sourceOf(it) },
                 dto.pages.map { ReadPage(it.address, it.title) },
-                dto.unbacked,
+                emptyList(),
                 WebSearchProblem.entries.firstOrNull { it.name == dto.webProblem },
                 dto.isBeside
             )

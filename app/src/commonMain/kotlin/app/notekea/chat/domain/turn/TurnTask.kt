@@ -125,10 +125,8 @@ data class TurnTask(
 
     /** The request with the [addresses] of the sources ticked under its answer, which are its newest message's. */
     fun reading(addresses: List<String>): TurnTask {
-        val last = after.indexOfLast { it is TaskPart.GoesOn }
-        if (last < 0) return copy(pages = addresses)
-        val ticked = TaskPart.GoesOn(newest.said, addresses)
-        return copy(after = after.take(last) + ticked + after.drop(last + 1))
+        val said = listOfNotNull(earlier?.request, newest.said).joinToString("\n")
+        return copy(said = said, pages = addresses, after = newest.after)
     }
 
     private val answeredAt: Int

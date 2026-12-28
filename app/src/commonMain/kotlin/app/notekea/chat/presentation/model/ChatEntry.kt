@@ -173,8 +173,6 @@ data class ChatEntry(
             },
             proposal = turn.proposal,
             isAnswered = turn.isAnswered,
-            unbacked = turn.unbacked,
-            webProblem = turn.webProblem,
             feedback = turn.feedback,
             options = turn.asked?.options.orEmpty(),
             task = turn.asked?.task ?: TurnTask(turn.question),

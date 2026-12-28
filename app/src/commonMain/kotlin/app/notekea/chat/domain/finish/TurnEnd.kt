@@ -455,11 +455,11 @@ internal class TurnEnd(
             }
 
             is AgentStep.Asked -> {
-                end.copy(beside = beside, unbacked = figures)
+                end
             }
 
             is AgentStep.Finished -> {
-                end.copy(beside = beside, unbacked = figures)
+                end
             }
 
             is AgentStep.Stopped -> {

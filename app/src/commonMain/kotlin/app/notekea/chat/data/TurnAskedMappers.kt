@@ -37,7 +37,7 @@ internal object TurnAskedMappers {
             kept = dto.kept,
             pages = dto.pages,
             after = dto.after.map { part ->
-                part.message?.let { TaskPart.GoesOn(it, part.pages) }
+                part.message?.let { TaskPart.GoesOn(it) }
                     ?: TaskPart.Answered(part.question, part.answer, part.options, part.chosen?.let { chosenOf(it) })
             }
         ),

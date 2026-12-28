@@ -96,7 +96,7 @@ internal class ChatKeeping(
     fun remember(isAsked: Boolean = false) {
         val usage = usage()
         host.reduce { it.copy(contextUsage = usage) }
-        val isRetried = leftFullAt?.let { last -> kept().count { it.id > last } >= ConversationMemory.TURNS } ?: true
+        val isRetried = leftFullAt?.let { last -> kept().count { it.id > last } >= 2 * ConversationMemory.TURNS } ?: true
         val isDue = (isAsked || (usage >= 1f && isRetried)) && compaction?.isActive != true
         if (!isDue) return
         compaction = host.launch { compacted() }
