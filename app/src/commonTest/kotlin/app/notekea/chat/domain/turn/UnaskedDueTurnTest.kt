@@ -184,6 +184,39 @@ class UnaskedDueTurnTest {
         )
     }
 
+    // The suite of 2026-12-27: "mandame un recordatorio mañana a las 9" was a task for tomorrow, and the 9 was gone.
+    @Test
+    fun `an hour the task does not keep is told, one its text writes or a day alone is not`() = runTest {
+        suspend fun toldOf(time: String, text: String = "reservar o barco") = cardOf(
+            "Levar botas.",
+            // Told once to write the hour in the text, and called again as it was.
+            List(2) { taskOf(text) },
+            "adiciona à viagem: $text $time",
+            ReadingReply.of(AskedChange.ADD_TASK, time = time)
+        ).last()
+
+        assertEquals(
+            listOf(
+                listOf(ActionProblem.HourUnkept("may 8 at 5")),
+                listOf(ActionProblem.HourUnkept("el 8 de mayo a las 17:30")),
+                listOf(ActionProblem.HourUnkept("8 de maio, 17:30")),
+                emptyList(),
+                emptyList(),
+                emptyList()
+            ),
+            listOf(
+                toldOf("May 8 at 5"),
+                toldOf("el 8 de mayo a las 17:30"),
+                toldOf("8 de maio, 17:30"),
+                toldOf("May 8 at 5", "barco das 5"),
+                toldOf("May 8"),
+                toldOf("el sábado 8")
+            )
+        )
+    }
+
+    private fun taskOf(text: String): String = """{"tool":"add_task","note":"Viagem","text":"$text","due":"$DAY"}"""
+
     private companion object {
         const val TODAY = "2026-12-27"
         const val DAY = "2027-05-08"

@@ -50,9 +50,29 @@ class ChatActionProblemTest {
         onNodeWithText(DAY_LEFT_OUT).assertExists()
     }
 
+    @Test
+    fun `the hour a task does not keep is said, with no alert promised`() = runComposeUiTest {
+        val action = ChatAction(
+            ActionStatus.PROPOSED,
+            steps = listOf(ActionStep(ActionKind.ADD_TASK, listOf(RelativePath("Trip.md")), text = "book the ferry")),
+            leftOut = listOf(ActionProblem.HourUnkept("Sunday at 8"))
+        )
+
+        setContent {
+            NotekeaTheme(false) {
+                ChatActionView(1, action, {})
+            }
+        }
+
+        onNodeWithText(HOUR_LEFT_OUT).assertExists()
+    }
+
     private companion object {
         const val PAGE = "https://es.wikipedia.org/wiki/Arepa"
         const val UNREAD = "The page $PAGE was not read in this turn, so nothing is written from it."
+
+        const val HOUR_LEFT_OUT =
+            "Not on the card: the hour in “Sunday at 8”: a task keeps only its day, and Notekea cannot alert you."
 
         const val DAY_LEFT_OUT =
             "Not on the card: the due day 2027-05-08, as no line gives it to the task. Tell me the day and I will " +

@@ -21,6 +21,7 @@ import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.change.TemplateNote
+import app.notekea.chat.domain.tools.change.UnkeptHour
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
@@ -481,17 +482,21 @@ internal class TurnEnd(
                 (state.isPrivate || isOfPerson(state))
 
         return when {
-            step is AgentStep.Proposed -> toldOf(step, state.turn.work.daysLeftOut)
+            step is AgentStep.Proposed -> toldOf(step, state)
             step !is AgentStep.Finished || !step.isWebOffered -> step
             isPrivate -> step.copy(isWebOffered = false)
             else -> step.copy(webTopic = webQueryOf(state.task.words))
         }
     }
 
-    // The due [days] left out, told on the card after the whole changes left out.
-    private fun toldOf(step: AgentStep.Proposed, days: List<String>): AgentStep.Proposed {
-        val unasked = days.takeIf { it.isNotEmpty() }?.let { ActionProblem.DayUnasked(it) }
-        return step.copy(leftOut = step.leftOut + listOfNotNull(unasked))
+    // The due days and the hour left out, told on the card after the whole changes left out.
+    private fun toldOf(step: AgentStep.Proposed, state: TurnState): AgentStep.Proposed {
+        val unasked = state.turn.work.daysLeftOut
+            .takeIf { it.isNotEmpty() }
+            ?.let { ActionProblem.DayUnasked(it) }
+
+        val hour = UnkeptHour.toldOf(state.reading?.timed.orEmpty(), step.steps, state.turn.today)
+        return step.copy(leftOut = step.leftOut + listOfNotNull(unasked, hour))
     }
 
     // The pages the newest message writes that the turn read: what it asks of them is written from them.
