@@ -409,7 +409,7 @@ internal class TurnEnd(
         val isAnswer = answer.isNotBlank()
 
         val said = when {
-            isAnswer -> besideOf(state, answer, fitted, report)
+            isAnswer -> answer
             unasked.isNotEmpty() -> ""
             else -> ToolTraces.ofChange(summary).takeUnless { isOtherLanguage(it, state) }.orEmpty()
         }
@@ -436,7 +436,7 @@ internal class TurnEnd(
         if (card is AgentStep.Stopped && isAnswer) return card.copy(answer = said, unbacked = figures)
         if (card !is AgentStep.Proposed) return card
 
-        val told = card.copy(unbacked = figures, isAnswer = isAnswer)
+        val told = card.copy(unbacked = figures)
         val rewrites = card.steps.filter { it.kind == ActionKind.REWRITE_NOTE }
         return if (rewrites.isEmpty()) told else whichOf(state, rewrites = rewrites) ?: told
     }

@@ -73,7 +73,7 @@ class DescribeVaultUseCase(
         val layout = LayoutLines(notes).takeIf { isLayout }
 
         // A note is no web address: the only links left are those the map writes.
-        val kept = { text: String -> AnswerLinks.kept(layout?.kept(text) ?: text, prompt) }
+        val kept = { text: String -> AnswerLinks.kept(layout?.kept(text) ?: text, prompt).let { layout?.kept(text) ?: text } }
 
         emitAll(
             streamedReply(

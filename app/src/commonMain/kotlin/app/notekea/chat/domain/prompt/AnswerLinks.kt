@@ -36,7 +36,7 @@ internal object AnswerLinks {
         return LINK
             .replace(input = linked) { link ->
                 val address = MarkdownPatterns.destinationOf(link.groupValues[WHERE])
-                if (!address.startsWith(HTTP) || WEB !in address) return@replace link.value
+                if (!address.startsWith(HTTP) || ' ' in link.groupValues[WHERE]) return@replace link.value
 
                 val words = link.groupValues[WORDS].trim()
                 val isKnown = WebHost.of(address) in sites

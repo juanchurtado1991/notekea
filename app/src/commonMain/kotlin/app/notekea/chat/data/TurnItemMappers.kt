@@ -83,7 +83,7 @@ internal object TurnItemMappers {
                     it.name == dto.outcome
                 } ?: ProposalOutcome.PROPOSED,
                 dto.problem,
-                dto.isAnswered
+                false
             )
         }
 

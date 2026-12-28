@@ -46,7 +46,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
                 leftOut = step.leftOut
             ),
             unbacked = step.unbacked,
-            isAnswered = step.isAnswer
+            isAnswered = false
         )
     }
 
@@ -137,7 +137,7 @@ private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
             problem = step.problem ?: ActionProblem.AgentStopped
         ),
         answer = step.answer,
-        isAnswered = step.answer.isNotEmpty(),
+        isAnswered = false,
         unbacked = step.unbacked
     )
 }
