@@ -77,7 +77,8 @@ val chatModule = module {
             // A "how do I" of no topic of the app's guide is a question for the notes, not help with the app.
             helpGuide = get(),
             workContext = get<AppDispatchers>().default,
-            replyLines = get()
+            replyLines = get(),
+            pageBrowser = getOrNull()
         )
     }
 
