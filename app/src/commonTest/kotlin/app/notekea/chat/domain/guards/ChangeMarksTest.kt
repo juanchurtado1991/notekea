@@ -44,7 +44,9 @@ class ChangeMarksTest {
     // The model marks each thing shown that holds one of [fits], and no other.
     private fun mark(vararg fits: String) {
         engine.reply = { messages ->
-            messages.last().text
+            messages
+                .last()
+                .text
                 .substringBefore("\n\nRequest: ")
                 .lines()
                 .drop(1)
@@ -54,6 +56,12 @@ class ChangeMarksTest {
                 }
         }
     }
+
+    // What the model was asked, once.
+    private fun question(): String = engine.generated
+        .single()
+        .last()
+        .text
 
     private fun client(name: String, city: String): NoteEntry {
         val properties = listOf(NoteProperty("city", PropertyValue.Text(city)))
@@ -77,8 +85,12 @@ class ChangeMarksTest {
         return state
     }
 
-    private suspend fun askedAt(state: TurnState): List<String> =
-        marks.of(state, emptyList())?.choices?.keys.orEmpty().toList()
+    private suspend fun askedAt(state: TurnState): List<String> = marks
+        .of(state, emptyList())
+        ?.choices
+        .orEmpty()
+        .keys
+        .toList()
 
     @Test
     fun `a note the model picked is asked about when another is marked too, and not when it is alone or none is`() =
@@ -143,7 +155,7 @@ class ChangeMarksTest {
         val many = (1..5_000).map { client("Client ${it.toString().padStart(4, '0')}", "Bergen") }
 
         val asked = askedAt(tagged(notes = many + clients))
-        val shown = engine.generated.single().last().text.lines().size - 3
+        val shown = question().lines().size - 3
 
         assertEquals(
             listOf(listOf("Clients/Client 0001", "Clients/Harbor"), true),
@@ -186,7 +198,7 @@ class ChangeMarksTest {
             val asked = askedAt(changed("maak van de soep een stoofpot", "de soep", menu, "- Thursday: lentil soup"))
 
             assertEquals(
-                listOf(List(2) { emptyList() }, listOf("- Thursday: lentil soup", "- Friday: fish soup")),
+                listOf(List(2) { emptyList<String>() }, listOf("- Thursday: lentil soup", "- Friday: fish soup")),
                 listOf(told, asked)
             )
         }
@@ -198,7 +210,7 @@ class ChangeMarksTest {
         mark("neun")
 
         val asked = askedAt(
-            changed("neun Uhr ist zu früh, mach zehn Uhr draus", "neun Uhr", body, "Der Transporter kommt um neun Uhr.")
+            changed("neun Uhr ist früh, mach zehn draus", "neun Uhr", body, "Der Transporter kommt um neun Uhr.")
         )
 
         assertEquals(
@@ -206,7 +218,7 @@ class ChangeMarksTest {
                 listOf("Der Transporter kommt um neun Uhr.", "Die Helfer kommen um neun Uhr."),
                 "The lines:\n1: Der Transporter kommt um neun Uhr. (Umzug)\n2: Die Helfer kommen um neun Uhr. (Umzug)"
             ),
-            listOf(asked, engine.generated.single().last().text.substringBefore("\n\n"))
+            listOf(asked, question().substringBefore("\n\n"))
         )
     }
 
@@ -254,8 +266,13 @@ class ChangeMarksTest {
         val target = FrameTarget(path, note.entries.take(1), isGuessed = true, lines = lines)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(path), thing, isOfLine = true)
         val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), notes, frame)
-        val text = notes.first().metadata.tasks.first().text
-        val fields = mapOf(ActionField.NOTE to path.bare(), ActionField.TEXT to text)
+        val task = notes
+            .first()
+            .metadata
+            .tasks
+            .first()
+
+        val fields = mapOf(ActionField.NOTE to path.bare(), ActionField.TEXT to task.text)
         state.turn.work.change(PlannedStep(ActionKind.COMPLETE_TASK, fields))
         return state
     }

@@ -103,7 +103,8 @@ internal object UnsettledEnd {
 
     // The frame of a request of one line that the person clicked none of.
     private fun askedFrameOf(state: TurnState): TaskFrame? {
-        val isChosen = state.task.newest.choices.any { it.chosen?.entry != null }
+        val newest = state.task.newest
+        val isChosen = newest.choices.any { it.chosen?.entry != null }
         return state.frame?.takeIf { it.isOfOneLine && !isChosen }
     }
 

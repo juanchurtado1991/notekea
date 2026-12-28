@@ -39,8 +39,8 @@ internal class ChangeMarks(
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
     /** What the person is asked to choose between, or null: of the changes of [state], those of its [rewrites] too. */
-    suspend fun of(state: TurnState, rewrites: List<ActionStep>): WhichOpen? =
-        ofNote(state) ?: ofLine(state, rewrites)
+    suspend fun of(state: TurnState, rewrites: List<ActionStep>): WhichOpen? = ofNote(state)
+        ?: ofLine(state, rewrites)
 
     private suspend fun ofNote(state: TurnState): WhichOpen? {
         val frame = state.frame?.takeIf { it.count == FrameCount.ONE } ?: return null
@@ -53,11 +53,17 @@ internal class ChangeMarks(
             ?: return null
 
         // Another note than the one settled is held by `FrameChoice`.
-        val isOther = frame.meant != null && !frame.isGuessed && frame.meant != note
+        val isOther =
+            frame.meant != null && !frame.isGuessed && frame.meant != note
+
         if (isOther || isSettled(note, frame, state)) return null
 
         val alike = alikeNotes(note, frame, state).asFlow().map { noteShown(it, state) }
-        val marked = question.markedOf(alike, MarkQuestion.Things.NOTES, state).orEmpty().map { it.chosen }
+        val marked = question
+            .markedOf(alike, MarkQuestion.Things.NOTES, state)
+            .orEmpty()
+            .map { it.chosen }
+
         return openOf(marked, listOf(Chosen(note)), state) { labelOf(it.note, frame) }
     }
 
@@ -112,7 +118,8 @@ internal class ChangeMarks(
         state: TurnState
     ): WhichOpen? {
         val note = one.on.meant ?: return null
-        val lines = (one.on.lines?.entries.orEmpty() + one.line).distinct()
+        val candidates = one.on.lines ?: return null
+        val lines = (candidates.entries + one.line).distinct()
         val rivals = UnsettledEnd.rivalsOf(one, changed - one, state).map { Chosen(note, it) }
 
         // The one looked at first, then the others the turn changes.
@@ -142,7 +149,11 @@ internal class ChangeMarks(
 
         val byWords = rivals.ifEmpty {
             val entries = alike.associate { underNote(it.chosen) to it.chosen }
-            val told = one.on.lines?.among(entries.keys.toList())?.rivalsOf(underNote(changed)).orEmpty()
+            val told = one.on.lines
+                ?.among(entries.keys.toList())
+                ?.rivalsOf(underNote(changed))
+                .orEmpty()
+
             told.mapNotNull { entries[it] }
         }
 
@@ -194,7 +205,8 @@ internal class ChangeMarks(
         val first = rivals.toSet() + touched.first()
         val ordered = alike.sortedBy { it.chosen !in first }.asFlow()
 
-        val marked = question.markedOf(ordered, MarkQuestion.Things.LINES, state)
+        val marked = question
+            .markedOf(ordered, MarkQuestion.Things.LINES, state)
             .orEmpty()
             .map { it.chosen }
             .ifEmpty { alike.map { it.chosen }.filter { it in first } }
