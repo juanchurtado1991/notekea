@@ -79,7 +79,8 @@ class PageBehaviourTest {
 
         fun page(script: String) = StandInSite.Page("<p id='said'>the page stays</p><script>$script</script>")
 
-        fun going(address: String) = page("location.replace('$address')")
+        // Once it is loaded: its text is there to be taken for the page's.
+        fun going(address: String) = page("addEventListener('load', () => location.replace('$address'))")
 
         fun toKeep(mark: String) = mapOf("Content-Disposition" to "attachment; filename=\"$mark-kept.html\"")
 

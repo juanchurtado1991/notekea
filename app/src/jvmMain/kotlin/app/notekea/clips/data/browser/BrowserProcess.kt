@@ -52,7 +52,6 @@ internal class BrowserProcess private constructor(
     }
 
     /** Ends the browser, giving it a moment to leave on its own, and deletes its profile. */
-    @OptIn(ExperimentalPathApi::class)
     override fun close() {
         try {
             orders.close()
@@ -60,29 +59,14 @@ internal class BrowserProcess private constructor(
             // It left before it was told.
         }
 
-        val from = System.nanoTime()
-        fun ms() = (System.nanoTime() - from) / 1_000_000
-        val family = process.toHandle().descendants().toList()
-        val isLeft = process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
-        val leftAt = ms()
-        val alive = family.count { it.isAlive }
-        if (!isLeft) process.destroyForcibly()
+        if (!process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)) process.destroyForcibly()
         windows?.close()
-        val isEnded = process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
-        val endedAt = ms()
-        val aliveAfter = family.count { it.isAlive }
-        var tries = 0
-        var last = ""
-        while (tries < 400 && runCatching { profile.deleteRecursively() }.onFailure { last = it.suppressed.joinToString { s -> s.message.orEmpty().substringAfterLast("-") } }.isFailure) {
-            tries += 1
-            Thread.sleep(25)
-        }
-        println("PROOF left=$isLeft at=$leftAt family=${family.size} alive=$alive ended=$isEnded at=$endedAt aliveAfter=$aliveAfter tries=$tries gone=${ms()} familyNow=${family.count { it.isAlive }} code=${runCatching { process.exitValue() }.getOrNull()} last=$last")
+        process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
 
         try {
-            profile.deleteRecursively()
+            delete(profile)
         } catch (exception: IOException) {
-            // A file a process of it still holds: the next start deletes it.
+            // The next start deletes it.
             logger.w { "A browser's profile stays until the next start: ${exception::class.simpleName}" }
         }
     }
@@ -125,11 +109,14 @@ internal class BrowserProcess private constructor(
         private const val LEAVE_SECONDS = 2L
         private const val PID_END = "-"
 
+        // Windows still holds the files of a program that was ended, 2.8 seconds at most in what was measured.
+        private const val HELD_SECONDS = 5L
+        private const val TRY_MILLIS = 50L
+
         // A browser takes its orders by its descriptor 3 and replies by its 4; Java gives a program its first three.
         private const val PIPED = "exec \"$@\" 3<&0 4>&1 </dev/null >&2"
 
         /** Starts [browser] on [system] with [arguments] and a new profile in [profiles]. */
-        @OptIn(ExperimentalPathApi::class)
         fun start(
             browser: BrowserProgram,
             arguments: List<String>,
@@ -147,7 +134,7 @@ internal class BrowserProcess private constructor(
                 return BrowserProcess(process, profile, windows)
             } catch (exception: IOException) {
                 windows?.close()
-                profile.deleteRecursively()
+                delete(profile)
                 throw exception
             }
         }
@@ -156,14 +143,28 @@ internal class BrowserProcess private constructor(
             ProcessBuilder(listOf("/bin/sh", "-c", PIPED, LOG_TAG) + command).start()
 
         /** Deletes the profiles in [profiles] of a Notekea that is gone without closing its browser. */
-        @OptIn(ExperimentalPathApi::class)
         fun sweep(profiles: Path) {
             val left = profiles.toFile().listFiles().orEmpty().filter { folder ->
                 val owner = folder.name.substringBefore(PID_END).toLongOrNull()
                 owner == null || ProcessHandle.of(owner).isEmpty
             }
 
-            left.forEach { runCatching { it.toPath().deleteRecursively() } }
+            left.forEach { runCatching { delete(it.toPath()) } }
+        }
+
+        /** Deletes [profile], waiting for the files the system still holds of a browser that ended. */
+        @OptIn(ExperimentalPathApi::class)
+        private fun delete(profile: Path) {
+            val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(HELD_SECONDS)
+
+            while (true) {
+                try {
+                    return profile.deleteRecursively()
+                } catch (exception: IOException) {
+                    if (System.nanoTime() > until) throw exception
+                    Thread.sleep(TRY_MILLIS)
+                }
+            }
         }
     }
 }
