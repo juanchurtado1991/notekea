@@ -108,6 +108,7 @@ internal class TurnStart(
             remembered = remembered,
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
+            said = context.history.map { it.question },
             waiting = context.waiting.map { it.kind }.toSet(),
             reading = route.asked?.after(context.done, context.waiting),
             words = words,

@@ -7,9 +7,16 @@ import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.understand.Asked
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.tasks.NoteTask
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -26,7 +33,7 @@ class UnaskedDueTest {
 
     // The due day left to [task] when the request names a day in the words [time] and the turn read [read].
     private fun dueOf(task: PlannedStep, time: String = "", read: List<String> = emptyList()): String? =
-        UnaskedDue(time, read, TODAY).of(listOf(task)).single()[ActionField.DUE]
+        UnaskedDue(time, read, TODAY).of(task)[ActionField.DUE]
 
     private fun taskOf(text: String, due: String) = PlannedStep(
         ActionKind.ADD_TASK,
@@ -70,8 +77,8 @@ class UnaskedDueTest {
 
     // A task the tasks tool listed has its day apart from its text.
     @Test
-    fun `a task listed with its day keeps it`() {
-        val turn = ToolContext(VAULT, emptyList(), TurnTask("copy that task to my 1-1 note"), null, TODAY)
+    fun `a task listed with its day keeps it`() = runTest {
+        val turn = contextOf("copy that task to my 1-1 note")
         val copied = taskOf("Renew the passport", "2026-12-20")
 
         val row = FoundRow(
@@ -80,12 +87,33 @@ class UnaskedDueTest {
             date = CalendarDate(2026, 12, 20)
         )
 
-        val before = UnaskedDue.inTurn(turn, "").of(listOf(copied)).single()[ActionField.DUE]
+        val before = UnaskedDue.settled(copied, turn)[ActionField.DUE]
         turn.tables += FoundNotes(rows = listOf(row), isTasks = true)
 
         assertEquals(
             listOf(null, "2026-12-20"),
-            listOf(before, UnaskedDue.inTurn(turn, "").of(listOf(copied)).single()[ActionField.DUE])
+            listOf(before, UnaskedDue.settled(copied, turn)[ActionField.DUE])
+        )
+    }
+
+    // The measurement of 2026-12-27: the answer before said the day the chat had made up, and proved it. "Add those
+    // tasks with their dates" goes by the tasks themselves.
+    @Test
+    fun `what the chat said gives a task no day, its own line in the vault and the person's message do`() = runTest {
+        val task = taskOf("Reservar o barco", "2027-05-08")
+        val line = "Reservar o barco até 2027-05-08"
+        val written = NoteTask(0, 0, "Reservar o barco", false, date = CalendarDate(2027, 5, 8))
+        val trip = entry("Viagem.md", metadata = NoteMetadata.NONE.copy(tasks = listOf(written)))
+
+        val turns = listOf(
+            contextOf("na outra", lastAnswer = line),
+            contextOf("na outra", said = listOf(line)),
+            contextOf("na outra", notes = listOf(trip))
+        )
+
+        assertEquals(
+            listOf(null, "2027-05-08", "2027-05-08"),
+            turns.map { UnaskedDue.settled(task, it)[ActionField.DUE] }
         )
     }
 
@@ -99,7 +127,7 @@ class UnaskedDueTest {
                 UnaskedDue("", listOf("Partida: 8 de maio"), TODAY),
                 UnaskedDue("", listOf("Auftakt am 13. Dezember"), TODAY),
                 UnaskedDue("hoje", emptyList(), TODAY)
-            ).map { it.leftOut(steps) }
+            ).map { due -> steps.mapNotNull { due.toldOf(it) } }
         )
     }
 
@@ -134,6 +162,23 @@ class UnaskedDueTest {
             listOf("for friday", "for march 1").map { dueOf(march, it) }
         )
     }
+
+    // A turn whose request was read, and names no day.
+    private fun contextOf(
+        task: String,
+        notes: List<NoteEntry> = emptyList(),
+        lastAnswer: String? = null,
+        said: List<String> = emptyList()
+    ) = ToolContext(
+        VAULT,
+        notes,
+        TurnTask(task),
+        null,
+        TODAY,
+        lastAnswer = lastAnswer,
+        said = said,
+        reading = Asked("", setOf(AskedChange.ADD_TASK))
+    )
 
     private companion object {
         val TODAY = CalendarDate(2026, 12, 13)

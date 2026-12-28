@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.chat.domain.tools.app.YearlessDay
@@ -10,38 +11,41 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryLines
 
 /**
- * A task's due day as the person asked for it. One they never gave is dropped, whatever day it is, unless a line the
- * turn read writes both the task and the day; a past day named without its year moves to the next one.
+ * A task's due day as the person asked for it, settled when the task is added, so no reply tells of a day it does not
+ * have. One they never gave is left out, whatever day it is, unless one line writes both the task and the day: of what
+ * the turn knows ([ToolContext.known]), or a task of the vault. A past day named without its year moves to the next.
  */
 internal class UnaskedDue(
     // The words of the request that name a day; empty when none do.
     private val time: String,
-    read: List<String>,
-    private val today: CalendarDate?
+    known: List<String>,
+    private val today: CalendarDate?,
+    // The tasks of the vault, a line each with its day.
+    private val tasks: List<String> = emptyList()
 ) {
-    private val lines = read.flatMap { it.lines() }
+    private val lines = known.flatMap { it.lines() }
 
-    /** [steps] with each task's due day dropped or put right. */
-    fun of(steps: List<PlannedStep>): List<PlannedStep> = steps.map { step ->
-        if (isUnasked(step)) step.copy(fields = step.fields - ActionField.DUE) else comingOf(step)
+    /** [step] with its due day left out or put right, when it is a task with one. */
+    fun of(step: PlannedStep): PlannedStep = when {
+        !isDated(step) -> step
+        isUnasked(step) -> step.copy(fields = step.fields - ActionField.DUE)
+        else -> comingOf(step)
     }
 
     /**
-     * The days [of] drops from [steps] that the person is told of. Today, which the chat knows by itself, is one only
-     * when something read writes it.
+     * The day [of] leaves out of [step], when the person is told of it. Today, which the chat knows by itself, is told
+     * only when something known writes it.
      */
-    fun leftOut(steps: List<PlannedStep>): List<String> = steps
-        .filter { isUnasked(it) }
-        .mapNotNull { it[ActionField.DUE] }
-        .filter { due -> dayOf(due) != today || lines.any { isDayIn(it, due) } }
-        .distinct()
+    fun toldOf(step: PlannedStep): String? = step[ActionField.DUE]
+        ?.takeIf { isDated(step) && isUnasked(step) }
+        ?.takeIf { due -> dayOf(due) != today || lines.any { isDayIn(it, due) } }
 
     private fun isUnasked(step: PlannedStep): Boolean {
-        val due = step[ActionField.DUE]
-        if (step.kind != ActionKind.ADD_TASK || due == null || time.isNotEmpty()) return false
+        if (time.isNotEmpty()) return false
 
+        val due = step[ActionField.DUE].orEmpty()
         val task = step[ActionField.TEXT].orEmpty()
-        return lines.none { MemoryLines.says(it, task) && isDayIn(it, due) }
+        return (lines + tasks).none { MemoryLines.says(it, task) && isDayIn(it, due) }
     }
 
     // By its number too, as a month's name is read in English and Spanish alone: "15. April", "4月15日".
@@ -54,7 +58,7 @@ internal class UnaskedDue(
 
     // The month and the year are looked for in the words that name the day, not in the rest of the request.
     private fun comingOf(step: PlannedStep): PlannedStep {
-        if (step.kind != ActionKind.ADD_TASK || today == null) return step
+        if (today == null) return step
 
         val due = step[ActionField.DUE]?.let { dayOf(it) } ?: return step
         val coming = YearlessDay.ahead(due, time, today)
@@ -67,13 +71,39 @@ internal class UnaskedDue(
     companion object {
         private val NUMBER = Regex("\\d+")
 
-        /** The due days of [turn], whose request names a day in the words [time]. */
-        fun inTurn(turn: ToolContext, time: String): UnaskedDue {
-            val rows = turn.tables.flatMap { it.rows }.map { row ->
-                (listOf(row.note.nameWithoutExtension) + row.cells + listOfNotNull(row.date?.iso)).joinToString(" ")
+        /** [step] as [of] leaves it in the turn of [context], where the day left out is kept to be told. */
+        suspend fun settled(step: PlannedStep, context: ToolContext): PlannedStep {
+            if (!isDated(step)) return step
+
+            val due = inTurn(context)
+            val settled = due.of(step)
+            due.toldOf(step)?.let { context.work.leaveOut(it, settled) }
+            return settled
+        }
+
+        private fun isDated(step: PlannedStep): Boolean =
+            step.kind == ActionKind.ADD_TASK && step[ActionField.DUE] != null
+
+        private suspend fun inTurn(context: ToolContext): UnaskedDue {
+            val rows = context.tables.flatMap { it.rows }.map { row ->
+                lineOf(listOf(row.note.nameWithoutExtension) + row.cells, row.date)
             }
 
-            return UnaskedDue(time, turn.known + rows, turn.today)
+            val tasks = context.notes.flatMap { it.metadata.tasks }.map { lineOf(listOf(it.text), it.date) }
+            return UnaskedDue(timeOf(context), context.known + rows, context.today, tasks)
+        }
+
+        private fun lineOf(words: List<String>, day: CalendarDate?): String =
+            (words + listOfNotNull(day?.iso)).joinToString(" ")
+
+        // The request's, as it was read once; when it names none, those of the text it gives. A request that could not
+        // be read, or a text whose words could not be read, stands whole for them.
+        private suspend fun timeOf(context: ToolContext): String {
+            val reading = context.reading ?: return context.task.text
+            if (reading.isTimed) return reading.timed
+
+            val given = context.task.given ?: return ""
+            return context.wordsFor(WordsQuestions.WHEN, given) ?: given
         }
     }
 }

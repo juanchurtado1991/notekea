@@ -917,9 +917,10 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   `DatePhrases` reads, such as "today" or "el 15 de noviembre".
 - **`AnswerFigures`** checks an answer, the one beside the changes too, and a text added to a note. One whose figure
   (two digits or more) is in no tool result and not in the task is held back, twice at most. The model is told to work
-  it out with a tool from the lines it read, or to leave it out. An answer may also give a figure of the messages before
-  and the number of rows a tool listed. When its conclusion still gives a figure nothing backs and a tool worked one
-  out, it is written from the tool's. When only the final answer has one, the conclusion is given in its place.
+  it out with a tool from the lines it read, or to leave it out. A figure the person said before and the number of rows
+  a tool listed count too. What the chat said or proposed does not. When its conclusion still gives a figure nothing
+  backs and a tool worked one out, it is written from the tool's. When only the final answer has one, the conclusion is
+  given in its place.
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
 - **The question toolset** now holds `tally` and `days` too.

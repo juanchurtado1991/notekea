@@ -23,6 +23,16 @@ class TurnWork {
         dated[phrase] = day
     }
 
+    private val undated = mutableMapOf<PlannedStep, String>()
+
+    /** The due days left out of the tasks still in the proposal, that the person is told of. */
+    val daysLeftOut: List<String> get() = proposed.mapNotNull { undated[it] }.distinct()
+
+    /** Keeps that [task] was added without the due [day] it was called with. */
+    fun leaveOut(day: String, task: PlannedStep) {
+        undated[task] = day
+    }
+
     /** The changes the turn has added to its proposal, in order: what the card shows when it ends on `propose`. */
     val changes: List<PlannedStep> get() = proposed.toList()
 

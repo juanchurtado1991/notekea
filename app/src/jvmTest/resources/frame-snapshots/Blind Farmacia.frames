@@ -41,6 +41,7 @@ found	Inventario/Stock general.md
 found	Proveedores/Droguería del Pacífico.md
 reply	7aed16787ea85f52191010bd	{\n  "count": "one",\n  "words": "la amoxicilina",\n  "which": "",\n  "thing": "item"\n}
 reply	8190b45102e2f16b759b1931	{\n  "pick": "N4"\n}
+reply	dbfb9e6a9f9582cbc728965b	{"named":"la amoxicilina"}
 decision	ONE by PICK: Inventario/Stock general.md
 end
 task	cuánto suman los pedidos pendientes?
@@ -110,6 +111,7 @@ found	Bitácora/2026-11-10.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 found	Inventario/Cadena de frío.md
 reply	1560d12d6d701b705bd78353	{\n  "pick": "not said"\n}
+reply	98c17fdf63857218eb14af8f	{"named":"el registro del refri"}
 reply	9b7207830d74a059c50446e3	{\n  "count": "one",\n  "words": "el registro del refri",\n  "which": "el día que pasó de 8 grados",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
@@ -130,6 +132,7 @@ today	2026-11-11
 found	Normativa/Reglamento de farmacias - apuntes.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 reply	128224d0c1a6dcb9864c0037	{\n  "count": "one",\n  "words": "el reglamento",\n  "which": "",\n  "thing": "item"\n}
+reply	f436e7d4f11f5e727da01dc1	{"named":"el reglamento"}
 decision	ONE by NAMES: Normativa/Reglamento de farmacias - apuntes.md
 end
 task	cuál es el número del acta de la inspección de la Seremi?
@@ -139,6 +142,7 @@ found	Normativa/Reglamento de farmacias - apuntes.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 found	Bitácora/Agenda noviembre.md
 reply	73fd35fac36e9f1bc145f0c7	{\n  "pick": "N1"\n}
+reply	7e0e4d0d8b1da63044127028	{"named":"el acta de la inspección de la Seremi"}
 reply	b67d115f75c395e71102f7c5	{\n  "count": "one",\n  "words": "el acta de la inspección de la Seremi",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Normativa/Inspección Seremi noviembre 2026.md
 end
@@ -151,7 +155,8 @@ found	Normativa/Reglamento de farmacias - apuntes.md
 found	Bitácora/Agenda noviembre.md
 found	Bitácora/2026-11-05.md
 reply	1eb7eb4454f722665b658feb	{\n  "count": "one",\n  "words": "la reinspección",\n  "which": "",\n  "thing": "item"\n}
-reply	a663e41580d3750fd9e613b7	{\n  "pick": "N4"\n}
+reply	7c03e5089f571f90ae1cb587	{\n  "pick": "N4"\n}
+reply	ec359113248ff09feb9f3a36	{"named":"la reinspección"}
 decision	ONE by PICK: Bitácora/Agenda noviembre.md
 end
 task	cuando llegue el pedido de paracetamol, con cuántas cajas quedo?
@@ -163,6 +168,8 @@ found	Inventario/Mermas 2026.md
 found	Proveedores/Droguería del Pacífico.md
 found	Bitácora/2026-11-05.md
 reply	16a6092b69f9191863543c50	{\n  "count": "one",\n  "words": "el pedido de paracetamol",\n  "which": "",\n  "thing": "item"\n}
+reply	3be44fb2b8ca6b385de7b60e	{"named":"el pedido de paracetamol"}
+reply	f3d1401ca75b9ca32b88329a	{\n  "1": "pedido",\n  "2": "pedido"\n}
 decision	ONE by NAMES: Proveedores/Pedidos pendientes.md
 end
 task	qué médico firmó más recetas retenidas en octubre?
@@ -200,6 +207,7 @@ found	Personal/Matías Vergara.md
 found	Personal/Turnos noviembre.md
 found	Bitácora/2026-11-03.md
 reply	2d7c34d2800d20a73bb23615	{\n  "pick": "not said"\n}
+reply	7b1d696d311830f6a0c481df	{"named":"Matías"}
 reply	bbb6213e3b0412665578f648	{\n  "count": "one",\n  "words": "Matías",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
@@ -210,6 +218,7 @@ found	Proveedores/Pedidos pendientes.md
 found	Proveedores/Laboratorio Austral Genéricos.md
 found	Proveedores/Facturas proveedores.md
 found	Bitácora/2026-10-28.md
+reply	13deb2e642ab1d15555303dc	{"named":"el pedido de Austral"}
 reply	8e3acf9b587d0d897f2f0d16	{\n  "count": "one",\n  "words": "el pedido de Austral",\n  "which": "",\n  "thing": "item"\n}
 reply	e042749b31ce0a79ca94bb25	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Proveedores/Pedidos pendientes.md
@@ -222,6 +231,7 @@ found	Inventario/Mermas 2026.md
 found	Bitácora/Agenda noviembre.md
 found	Inventario/Stock general.md
 reply	7369521a346626a58192049d	{\n  "count": "one",\n  "words": "Droguería Pacífico Sur",\n  "which": "",\n  "thing": "new"\n}
+reply	f9d52baef6fa440bb4f968ac	{"named":"Droguería Pacífico Sur"}
 decision	ONE by NAMES: Proveedores/Droguería Pacífico Sur.md
 end
 task	en la nota de la inspección de la Seremi cambia el status a agendada
@@ -251,7 +261,8 @@ found	Inventario/Cadena de frío.md
 found	Personal/Checklist.md
 found	Normativa/Reglamento de farmacias - apuntes.md
 reply	3eff56e2b96550742918adaf	{\n  "count": "one",\n  "words": "Cadena de frío",\n  "which": "",\n  "thing": "new"\n}
-reply	6aefe88f314a81413d011b73	{\n  "pick": "N1"\n}
+reply	5c0687cf0c60e9521ec695d3	{"named":"Cadena de frío"}
+reply	67e736aafdc1a87d0b3870ad	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Inventario/Cadena de frío.md
 end
 task	hazme una nota Resumen proveedores con el plazo de pago y el pedido mínimo de cada proveedor
@@ -260,6 +271,7 @@ today	2026-11-11
 found	Proveedores/Laboratorio Austral Genéricos.md
 found	Proveedores/Droguería Pacífico Sur.md
 found	Proveedores/Droguería del Pacífico.md
+reply	45a4fc673a20532317dfc140	{"named":"Resumen proveedores"}
 reply	5591a414126bf76b535d8e42	{\n  "count": "one",\n  "words": "Resumen proveedores",\n  "which": "",\n  "thing": "note"\n}
 reply	b5534d24d7f0fcb242378b1a	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Proveedores/Facturas proveedores.md
@@ -281,6 +293,7 @@ today	2026-11-11
 found	Normativa/Reglamento de farmacias - apuntes.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 found	Home.md
+reply	66de693d5e8d3fdd8e66fc0d	{"named":"del reglamento"}
 reply	691558725f29efdad784fe1c	{\n  "count": "one",\n  "words": "la nota del reglamento",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Normativa/Reglamento de farmacias - apuntes.md
 end
@@ -292,8 +305,9 @@ found	Proveedores/Facturas proveedores.md
 found	Inventario/Vencimientos próximos.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 found	Inventario/Cadena de frío.md
-reply	1c2cc3886883f49d27f095b2	{\n  "pick": "N10"\n}
+reply	4177428ddb9ab1835a1ff877	{"named":"el P-1192"}
 reply	4248f061c60143fe80701b33	{\n  "count": "one",\n  "words": "el P-1192",\n  "which": "",\n  "thing": "item"\n}
+reply	f655966ee00c17b618f8c358	{\n  "pick": "N10"\n}
 decision	ONE by PICK: Proveedores/Pedidos pendientes.md { - [ ] Pedido P-1192 — [[Laboratorio Austral Genéricos]] — hecho 2026-11-07 — losartán x 40, atorvastatina x 25 — $162.000 — llega 2026-11-18 }
 end
 task	en Stock general deja el salbutamol en 15 unidades
@@ -314,6 +328,7 @@ found	Bitácora/2026-11-07.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 found	Inventario/Productos controlados.md
 reply	27daef9ec2dd6fadcfa39571	{\n  "count": "one",\n  "words": "la nota de Camila Fuentes",\n  "which": "",\n  "thing": "note"\n}
+reply	a4863fe41adc18ed834b6332	{"named":"Camila Fuentes"}
 decision	ONE by NAMES: Personal/Camila Fuentes.md
 end
 task	crea la nota de hoy en Bitácora: llegó un reclamo por demora en una receta
@@ -326,6 +341,7 @@ found	Normativa/Reglamento de farmacias - apuntes.md
 found	Home.md
 reply	7eeb87822316481cc5d0b293	{\n  "count": "one",\n  "words": "Bitácora",\n  "which": "",\n  "thing": "new"\n}
 reply	849cd2a9d026292a366e95fd	{\n  "pick": "not said"\n}
+reply	a9b880f65aacd76ef5b158c4	{"named":"Bitácora"}
 decision	ONE by PICK: 
 end
 task	en Laboratorio Austral Genéricos cambia el plazo de pago a 90 días
@@ -347,6 +363,7 @@ found	Normativa/Checklist.md
 found	Normativa/Reglamento de farmacias - apuntes.md
 found	Home.md
 reply	14a37aad6e7455318bc82ac6	{\n  "count": "one",\n  "words": "checklist",\n  "which": "",\n  "thing": "new"\n}
+reply	b800bb4f60182362f2631e26	{"named":"checklist"}
 decision	ONE by NONE: Normativa/Checklist.md ; Personal/Checklist.md
 end
 task	en Precios deja el ibuprofeno en $1.590
@@ -356,6 +373,7 @@ found	Ventas/Precios.md
 found	Proveedores/Precios.md
 found	Proveedores/Laboratorio Austral Genéricos.md
 reply	4ae4e8681c3c924a454b45d6	{\n  "pick": "N2"\n}
+reply	7ef433bda3087452e3c0f7f0	{"named":"ibuprofeno"}
 reply	93a1a5d709b4b009cf6c1b7c	{\n  "count": "one",\n  "words": "ibuprofeno",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Proveedores/Precios.md ; Ventas/Precios.md
 end
@@ -366,6 +384,7 @@ found	Proveedores/Pedidos pendientes.md
 found	Proveedores/Facturas proveedores.md
 found	Proveedores/Droguería Pacífico Sur.md
 found	Bitácora/2026-11-05.md
+reply	14fbe145fb46a574fdef6eaf	{"named":"el pedido de Pacífico Sur"}
 reply	7c4202a9074d91f4ed47286b	{\n  "count": "one",\n  "words": "el pedido de Pacífico Sur",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Proveedores/Droguería Pacífico Sur.md { - Pedido mínimo: $200.000, sin excepciones. }
 end
@@ -390,6 +409,7 @@ found	Home.md
 found	Personal/Javiera Muñoz.md
 reply	57d0462a07ce453cf5a2dfb5	{\n  "count": "one",\n  "words": "su nota",\n  "which": "",\n  "thing": "item"\n}
 reply	7c7381a2fe4a808662dc32fa	{\n  "pick": "N1"\n}
+reply	f809250f3614420b92b4c054	{"named":""}
 decision	ONE by NONE: Personal/Camila Fuentes.md ; Personal/Camila Rojas.md
 end
 task	pasa la visita del representante al viernes
@@ -400,6 +420,7 @@ found	Inventario/Productos controlados.md
 found	Proveedores/Facturas proveedores.md
 found	Personal/Camila Fuentes.md
 found	Bitácora/2026-11-07.md
+reply	36aab959cfa05bd38a42af62	{"named":"la visita del representante"}
 reply	606cf3426a55ecc4354a17d6	{\n  "count": "one",\n  "words": "la visita del representante",\n  "which": "",\n  "thing": "item"\n}
 reply	e0bf859aa7a7e8d6bd857a1c	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Bitácora/Agenda noviembre.md { - 2026-11-12 11:30 — Visita representante de [[Laboratorio Austral Genéricos]] (Ignacio Bravo) — nuevos genéricos cardiovasculares | - 2026-11-17 16:00 — Visita representante de [[Droguería del Pacífico]] (Felipe Araya) — revisar condiciones de pago | - 2026-11-24 12:00 — Visita representante de [[Droguería Pacífico Sur]] (Valentina Correa) — devolución de omeprazol }
@@ -410,6 +431,7 @@ today	2026-11-11
 found	Proveedores/Pedidos pendientes.md
 found	Inventario/Stock general.md
 found	Proveedores/Facturas proveedores.md
+reply	6c4765a2154b8141ebb008b4	{"named":"Droguería Pacífico"}
 reply	a83c0e04e88bf0fff4b5289d	{\n  "count": "one",\n  "words": "la nota de Droguería Pacífico",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Proveedores/Droguería del Pacífico.md
 end
@@ -419,6 +441,7 @@ today	2026-11-11
 found	Proveedores/Facturas proveedores.md
 found	Proveedores/Pedidos pendientes.md
 found	Proveedores/Laboratorio Austral Genéricos.md
+reply	2da5797041793ec4547d2660	{"named":"la factura de Austral"}
 reply	913f94833eda619a6fcff078	{\n  "count": "one",\n  "words": "la factura de Austral",\n  "which": "",\n  "thing": "item"\n}
 reply	cf0be63efef1ae71d42ba85d	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Proveedores/Facturas proveedores.md { | A-1534 | Laboratorio Austral Genéricos | 2026-09-18 | $143.000 | 2026-11-17 | pendiente | | | A-1561 | Laboratorio Austral Genéricos | 2026-10-09 | $89.000 | 2026-12-08 | pendiente | }
@@ -430,6 +453,8 @@ found	Proveedores/Pedidos pendientes.md
 found	Inventario/Cadena de frío.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 found	Proveedores/Droguería Pacífico Sur.md
+reply	3ec528477b4120404bf8ef39	{"named":"el pedido de la insulina"}
+reply	7eb387226a72357c70ea4404	{\n  "1": "pedido",\n  "2": "pedido"\n}
 reply	e25461cf68825c5dda1fdb55	{\n  "count": "one",\n  "words": "el pedido de la insulina",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Proveedores/Pedidos pendientes.md { - [ ] Pedido P-1190 — [[Droguería Pacífico Sur]] — hecho 2026-11-06 — insulina NPH x 10 frascos, omeprazol x 30 — $356.000 — llega 2026-11-14 }
 end
@@ -441,6 +466,7 @@ found	Home.md
 found	Normativa/Reglamento de farmacias - apuntes.md
 found	Normativa/Checklist.md
 found	Personal/Turnos noviembre.md
+reply	cda51c572e378d053840f9b9	{"named":"checklist de apertura"}
 reply	e4b49cb9ac5ac920b884c015	{\n  "count": "one",\n  "words": "checklist de apertura",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personal/Checklist.md
 end
@@ -462,6 +488,7 @@ found	Bitácora/Agenda noviembre.md
 found	Personal/Turnos noviembre.md
 found	Normativa/Inspección Seremi noviembre 2026.md
 found	Proveedores/Droguería Pacífico Sur.md
+reply	6526490ddad78f25c2f623e3	{"named":"la visita de Valentina"}
 reply	d96af2fe88bf2afcf174666b	{\n  "count": "one",\n  "words": "la visita de Valentina",\n  "which": "",\n  "thing": "item"\n}
 reply	f4747e832d2000de307166a5	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Bitácora/Agenda noviembre.md { - 2026-11-24 12:00 — Visita representante de [[Droguería Pacífico Sur]] (Valentina Correa) — devolución de omeprazol }
@@ -474,6 +501,7 @@ found	Ventas/Ventas octubre 2026.md
 found	Inventario/Mermas 2026.md
 found	Proveedores/Pedidos pendientes.md
 reply	455986e508a47caeea9bff5f	{\n  "count": "one",\n  "words": "la A-1534",\n  "which": "",\n  "thing": "item"\n}
+reply	56e94cffab6e65f1ee2d4975	{"named":"la A-1534"}
 reply	9599b1ba577efeb91e9913f4	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Proveedores/Facturas proveedores.md { | A-1534 | Laboratorio Austral Genéricos | 2026-09-18 | $143.000 | 2026-11-17 | pendiente | }
 end
