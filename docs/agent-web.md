@@ -122,7 +122,7 @@ Half of this is in the app already, and is extended, not duplicated:
   3. the memory's *About me*, approved by the person;
   4. the computer's language and region (es-CO, read on the computer, not sent until asked).
   - When none is known and a search is for where to buy, the code asks once, before it: "Which country shall I
-    search in? [Anywhere]", in the reply's language (`TurnEnd.countryAskedOf`). The person types the country, or
+    search in? [Anywhere]", in the reply's language (`EndQuestion.countryAskedOf`). The person types the country, or
     searches with none. An answer that the country does not matter, or that shops online will do, searches anywhere as
     the button does; one that says nothing of it is asked again; one that could not be read is not, and goes in the
     query as it was typed (`CountryReading`, `SearchCountry`).

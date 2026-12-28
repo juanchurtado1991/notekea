@@ -175,7 +175,7 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
 - What a card leaves out or was cut short of is told under it with no question (`ActionProblem.NotesUnasked`,
   `EndedEarly`), and the figures nothing backs in one place for an answer, its tables or a card (`ChatEntry.unbacked`).
 - An answer is drawn above its tables (`ChatMessages.Written`). It never was: the tables took its place. One to a
-  question asked beside a change is drawn over its card (`AgentStep.Proposed.isAnswer`, told in `TurnEnd.reviewed`); the
+  question asked beside a change is drawn over its card (`AgentStep.Proposed.isAnswer`, told in `EndCard.of`); the
   model's line on the changes is not, as the card says them.
 - `AnswerLinks.kept` is the one rule of which web links an answer keeps, the overview's reply too: those to a site the
   turn has seen.
@@ -190,7 +190,7 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
 - A history not read is set aside as `<vault>.unread-<n>.json`; a compaction that fails keeps the conversation as it is
   and is tried again once four more messages were asked, which is what the model is shown of them.
 - What becomes of a change asked with a question (its card, a question back, nothing to write it from) carries the
-  answer (`TurnEnd.withAnswer`), and the history keeps it with the figures nothing backs and why the web gave nothing.
+  answer (`AnswerBeside.on`), and the history keeps it with the figures nothing backs and why the web gave nothing.
 - A task is its messages apart, the sources ticked under one with it (`TaskPart.GoesOn.pages`): `TurnTask.given`, the
   text of a new note, is never another message.
 
@@ -368,7 +368,7 @@ question of which note now rests on it (below). It was first written over days, 
 forms, which are left out (below): here all three are main's, and no rule that went needed them. What to know to go
 on: `OfferedTools` offers one end at a time and none before the web asked for is searched; `MustRead.ahead` reads the
 first page and the note meant; `Asked.owed` is what the messages ask and is neither made nor on the card that waits;
-the country of a shop is asked by the code, and again only when the answer names none (`TurnEnd.countryAskedOf`). A
+the country of a shop is asked by the code, and again only when the answer names none (`EndQuestion.countryAskedOf`). A
 new check must say why its error cannot be prevented before, and bring its measurement (`GUIDELINES.md` §16).
 
 **How the rules were measured:** each undecided one switched off alone, with no time limit, on the pool's two seeds

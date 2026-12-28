@@ -153,7 +153,7 @@ class RunTurnUseCase(
         val isChoice = frame?.openNotes.orEmpty().isNotEmpty() && !isOfWeb
 
         if (frame != null && isChoice && !frame.isAsked) {
-            return@flow emit(turnEnd.askedOf(frame, said, context.language))
+            return@flow emit(turnEnd.question.askedOf(frame, said, context.language))
         }
 
         // The tools and the prompt: what the model is given.
