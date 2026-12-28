@@ -15,12 +15,17 @@ import app.notekea.core.platform.composed
  * note read whole opens as its source); and the tables it found that it is from ([tablesOf]).
  */
 internal object TurnSources {
+    /**
+     * The sources of [answer]: of one that names no note, the one it was asked about and read ([meant]), as "what do
+     * you think of this trip?" may be answered with no word of the note's name.
+     */
     fun of(
         answer: String,
         passages: List<AnswerSource>,
         read: List<RelativePath>,
         isShort: Boolean = false,
-        related: Set<RelativePath> = emptySet()
+        related: Set<RelativePath> = emptySet(),
+        meant: RelativePath? = null
     ): List<AnswerSource> {
         if (answer.isBlank()) return emptyList()
 
@@ -50,12 +55,10 @@ internal object TurnSources {
             .map { (_, source) -> source }
 
         // Asked short ("only yes or no"), it names none: the notes read for it are its sources.
-        val shown = if (isShort && named.isEmpty()) {
-            all.filter {
-                it.note in read
-            }
-        } else {
-            named
+        val shown = when {
+            named.isNotEmpty() -> named
+            isShort -> all.filter { it.note in read }
+            else -> all.filter { it.note == meant }
         }
 
         return shown.mapIndexed { index, source -> source.copy(index + 1) }

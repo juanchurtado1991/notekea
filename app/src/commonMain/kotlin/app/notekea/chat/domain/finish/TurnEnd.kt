@@ -313,15 +313,16 @@ internal class TurnEnd(
             state
         )
 
+        val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)
+
         val sources = TurnSources.of(
             text,
             state.turn.passages,
             state.turn.reads.read,
             state.short.isNotEmpty() && !isLacked,
-            state.turn.reads.related
+            state.turn.reads.related,
+            state.frame?.meant.takeIf { pages.isEmpty() && isMeantRead(state) }
         )
-
-        val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)
 
         // The web is offered under an answer that says what the notes lack, never for a private person's details: a
         // question's, or a note's to write ("crea notas sobre gemma 4"). The router knows when the web was asked;
