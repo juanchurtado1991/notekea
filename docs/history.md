@@ -773,6 +773,10 @@ the chat and the clips, with no second way to fall back on. Finished means `load
 at most. A page took 4.1 s in the middle and 11.8 s at the ninth of ten; the browser holds 172 MB at rest, 444 MB in the
 middle and 1.5 GB at most. Seven of the 45 pages refused it.
 
+Large documentation, timed on CI with Kotlin's: its 509 pages are counted as before (one page and the site's index are
+read), in 13 s instead of 1, nearly all of it the first page being drawn; 100 of its pages, which the site gives as text
+files, are read in 42 s instead of 13. Pages that have to be drawn take about 4 s each, one after another as before.
+
 In 8 of 11 pages with a fact missing, the fact was in the page and Readability had dropped it: it scores blocks by
 their prose, and a list, a table or a price has none. `HtmlArticleExtractor` takes the page's `main` when it holds the
 title, else the whole body without what the page marks as around it. On the 45 pages, 34 read whole instead of 27 and
