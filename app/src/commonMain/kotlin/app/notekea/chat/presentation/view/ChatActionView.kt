@@ -99,8 +99,10 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
             ChatActionCard(entryId, action, onIntent)
         }
 
-        // The question of a card no longer waiting is over: another message took its place, or it was cancelled.
-        val said = action.problem.takeUnless { it is ActionProblem.DayUnclear && action.possibleDays.isEmpty() }
+        // The question is over once nothing waits for it: another message took the card's place, it was cancelled, or
+        // its changes to today's note were left out.
+        val unclearDay = action.unclearDay
+        val said = action.problem.takeUnless { it is ActionProblem.DayUnclear && unclearDay == null }
 
         (action.leftOut + listOfNotNull(said)).forEach { problem ->
             // Under changes still proposed or done, it says what was left out of them.
@@ -116,9 +118,9 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
             )
         }
 
-        if (action.possibleDays.isNotEmpty()) {
+        if (unclearDay != null) {
             ChatDayChoice(
-                action.possibleDays,
+                unclearDay.notes,
                 { onIntent(ChatIntent.OnActionDayChoose(entryId, it)) }
             )
         }

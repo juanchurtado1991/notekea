@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
@@ -135,7 +136,7 @@ internal fun notesErrorMessage(
 private fun notesErrorMessagePreview() {
     val errors = listOf(
         NotesError.ChangedOnDisk(PREVIEW_ENTRY),
-        NotesError.DayUnclear(listOf(RelativePath(PREVIEW_ENTRY))),
+        NotesError.DayUnclear(CalendarDate(2026, 12, 28), listOf(RelativePath(PREVIEW_ENTRY))),
         NotesError.EntryMissing(PREVIEW_ENTRY),
         NotesError.HiddenName,
         NotesError.InvalidName,

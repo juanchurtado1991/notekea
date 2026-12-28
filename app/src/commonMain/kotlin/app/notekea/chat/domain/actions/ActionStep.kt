@@ -2,6 +2,7 @@ package app.notekea.chat.domain.actions
 
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 
@@ -35,17 +36,17 @@ data class ActionStep(
     val isGiven: Boolean = false,
     // The headings its [line] or task is under, when the note writes it under others too.
     val section: String? = null,
-    // Whether the person wants a new note for today, though one the vault has may be it.
-    val isNewDayWanted: Boolean = false
+    // The day the person wants a new note for, though one the vault has may be it.
+    val newDay: CalendarDate? = null
 ) {
     /** Whether it writes in today's note, as it names none. */
     val isForToday: Boolean
         get() = notes.isEmpty() && kind in ActionKind.INTO_TODAY
 
-    /** The step with the [note] the person says is today's, or a new one when null; as it is when it needs none. */
-    fun onDay(note: RelativePath?): ActionStep = when {
+    /** The step with the [note] the person says is [day]'s, or a new one when null; as it is when it needs none. */
+    fun onDay(day: CalendarDate, note: RelativePath?): ActionStep = when {
         !isForToday -> this
-        note == null -> copy(isNewDayWanted = true)
+        note == null -> copy(newDay = day)
         else -> copy(notes = listOf(note))
     }
 

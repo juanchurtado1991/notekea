@@ -324,7 +324,7 @@ class VaultActionRunner(
     ): Outcome<List<RelativePath>, ActionProblem> {
         if (step.notes.isNotEmpty()) return Outcome.Success(step.notes)
 
-        val today = when (val opened = openDailyNote(vaultPath, isNewWanted = step.isNewDayWanted)) {
+        val today = when (val opened = openDailyNote(vaultPath, newDay = step.newDay)) {
             is Outcome.Success -> opened.value
             is Outcome.Failure -> return Outcome.Failure(problemOf(opened.error))
         }
@@ -343,7 +343,7 @@ class VaultActionRunner(
 
     // Why today's note could not be had.
     private fun problemOf(error: NotesError): ActionProblem = when (error) {
-        is NotesError.DayUnclear -> ActionProblem.DayUnclear(error.notes)
+        is NotesError.DayUnclear -> ActionProblem.DayUnclear(error.day, error.notes)
         is NotesError.OperationFailed -> ActionProblem.NotWritten(error.path)
         is NotesError.PermissionDenied -> ActionProblem.NotWritten(error.path)
         else -> ActionProblem.UnknownNote("")

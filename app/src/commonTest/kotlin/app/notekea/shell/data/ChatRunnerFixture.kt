@@ -58,7 +58,7 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
     private val scanner = FakeNoteScanner { operations.existing }
     val settings = FakeVaultSettingsReader()
     private val calendar = FakeLocalCalendar()
-    private val clock = FakeClock(Instant.parse("2026-11-10T09:00:00Z"))
+    val clock = FakeClock(Instant.parse("2026-11-10T09:00:00Z"))
     private val apply = ApplyLinkUpdatesUseCase(store)
 
     val runner = VaultActionRunner(

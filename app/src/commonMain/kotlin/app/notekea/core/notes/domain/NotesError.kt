@@ -1,5 +1,7 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.time.CalendarDate
+
 /** Expected failures while reading or changing a vault's notes. */
 sealed interface NotesError {
     /** The note changed outside Notekea since the editor last read or saved it, so saving would overwrite that. */
@@ -11,8 +13,11 @@ sealed interface NotesError {
     /** A copied image can only be read on this desktop with [tool], which is not installed. */
     data class ClipboardToolMissing(val tool: String) : NotesError
 
-    /** [notes] may be the day's note, their names not read for certain: none is made beside them without asking. */
-    data class DayUnclear(val notes: List<RelativePath>) : NotesError
+    /** [notes] may be [day]'s note, their names not read for certain: none is made beside them without asking. */
+    data class DayUnclear(
+        val day: CalendarDate,
+        val notes: List<RelativePath>
+    ) : NotesError
 
     /** Moved or deleted outside Notekea before the action ran. */
     data class EntryMissing(val path: String) : NotesError

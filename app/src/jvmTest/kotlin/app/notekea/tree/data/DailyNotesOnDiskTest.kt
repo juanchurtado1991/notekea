@@ -245,10 +245,14 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
                 openToday(vaultPath, null)
             }
 
+            val day = CalendarDate(2026, 10, 26)
+            val country = RelativePath("0/٢٦ شهر البلد ٢٠٢٦.md")
+            val meeting = RelativePath("1/2026-10-26 Reunión con Ana.md")
+
             assertEquals(
                 listOf(
-                    Outcome.Failure(NotesError.DayUnclear(listOf(RelativePath("0/٢٦ شهر البلد ٢٠٢٦.md")))),
-                    Outcome.Failure(NotesError.DayUnclear(listOf(RelativePath("1/2026-10-26 Reunión con Ana.md")))),
+                    Outcome.Failure(NotesError.DayUnclear(day, listOf(country))),
+                    Outcome.Failure(NotesError.DayUnclear(day, listOf(meeting))),
                     Outcome.Success(FollowedLink(RelativePath("2/2026-10-26.md"), true))
                 ),
                 opened
