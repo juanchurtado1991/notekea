@@ -141,4 +141,20 @@ private fun SuiteBuilder.placed() {
                 "país escrito, el paso de la búsqueda dice Chile. Con Anywhere busca sin país y no vuelve a preguntar."
         )
     }
+
+    manual("4.7-17", ManualReason.COSTLY) {
+        prepare(PLAYGROUND)
+        title("El chat enseña la búsqueda antes de mandar palabras de tus notas a internet")
+
+        steps(
+            "1. Con el modelo Mediano, abre la Playground Vault, crea una nota Books to read y escribe en ella: - " +
+                "Dune\n2. En el chat pide: search the web for reviews of the books on my Books to read list\n3. Haz " +
+                "clic en la búsqueda que ofrece."
+        )
+
+        expected(
+            "Antes de buscar pregunta May I search the web for this?, con la búsqueda exacta como botón. No busca " +
+                "nada hasta el clic, y después el paso de la búsqueda dice esas mismas palabras."
+        )
+    }
 }

@@ -225,6 +225,28 @@ internal object WordsQuestions {
         )
     )
 
+    /** What is to be searched, when the words do not name it: only the notes or the chat before them do. */
+    val UNNAMED = WordsQuestion(
+        listOf(
+            "unnamed" to
+                "what is to be searched or looked up, when the words point at it without naming it and only the " +
+                "person's notes or what was said before tell what it is. \"\" when the words name what is " +
+                "searched, whatever else they ask."
+        ),
+        listOf(
+            "cherche en ligne le prix du deuxième" to
+                """{"unnamed":"le deuxième"}""",
+            "such im Netz Rezensionen zum Roman Momo" to
+                """{"unnamed":""}""",
+            "look up online the opening hours of the places on my trip list" to
+                """{"unnamed":"the places on my trip list"}""",
+            "busca en internet horarios del museo del Prado y ponlos en mi nota de Madrid" to
+                """{"unnamed":""}""",
+            "search the web for more on that" to
+                """{"unnamed":"that"}"""
+        )
+    )
+
     /** The words of a text given that name a day or a time. */
     val WHEN = WordsQuestion(
         listOf(

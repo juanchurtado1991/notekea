@@ -27,5 +27,6 @@ enum class Told {
     LINES_LEFT_OUT,
     TASK_THERE,
     UNWRITTEN_WORDS,
-    HOUR_LEFT_OUT
+    HOUR_LEFT_OUT,
+    SEARCH_REWRITTEN
 }

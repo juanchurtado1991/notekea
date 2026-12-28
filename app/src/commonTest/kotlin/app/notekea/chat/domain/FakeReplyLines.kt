@@ -19,5 +19,7 @@ class FakeReplyLines : ReplyLines {
 
     override suspend fun whichCountry(language: ReplyLanguage): String = "Which country? (${language.tag})"
 
+    override suspend fun maySearch(language: ReplyLanguage): String = "May I search? (${language.tag})"
+
     override suspend fun anywhere(language: ReplyLanguage): String = "Anywhere (${language.tag})"
 }
