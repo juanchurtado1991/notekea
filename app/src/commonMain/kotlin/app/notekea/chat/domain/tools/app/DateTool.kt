@@ -38,15 +38,15 @@ class DateTool : ChatTool {
         return if (date == null) {
             ToolResult("date \"$phrase\": I cannot tell which day that is. $FORMS Today is $now.")
         } else {
-            ToolResult("date \"$phrase\": ${DatePhrases.written(date)}.${closerOf(date, phrase, today)} Today is $now.")
+            ToolResult("date \"$phrase\": ${DatePhrases.written(date)}.${otherOf(date, phrase, today)} Today is $now.")
         }
     }
 
     // "January 15" said in December may be the last one or the one to come: both are told.
-    private fun closerOf(date: CalendarDate, phrase: String, today: CalendarDate): String {
-        val closer = YearlessDay.closerOf(date, phrase, today) ?: return ""
-        val which = if (closer > today) NEXT_ONE else LAST_ONE
-        return " $which ${DatePhrases.written(closer)}."
+    private fun otherOf(date: CalendarDate, phrase: String, today: CalendarDate): String {
+        val other = YearlessDay.otherOf(date, phrase, today) ?: return ""
+        val which = if (other > today) NEXT_ONE else LAST_ONE
+        return " $which ${DatePhrases.written(other)}."
     }
 
     companion object {

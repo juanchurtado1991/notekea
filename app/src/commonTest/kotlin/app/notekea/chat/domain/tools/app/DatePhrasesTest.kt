@@ -52,7 +52,7 @@ class DatePhrasesTest {
 
     @Test
     fun `the date tool leads with this year's day and says the closer one of another year`() = runTest {
-        val said = listOf("March 3", "December 28", "January 15, 2026").map { phrase ->
+        val said = listOf("March 3", "November 15", "December 28", "January 15, 2026").map { phrase ->
             replyOf(
                 DateTool(),
                 ToolContext(
@@ -69,6 +69,8 @@ class DatePhrasesTest {
         assertEquals(
             listOf(
                 "date \"March 3\": 2026-03-03 (Tuesday). The next one is 2027-03-03 (Wednesday). " +
+                    "Today is 2026-12-22 (Tuesday).",
+                "date \"November 15\": 2026-11-15 (Sunday). The next one is 2027-11-15 (Monday). " +
                     "Today is 2026-12-22 (Tuesday).",
                 "date \"December 28\": 2026-12-28 (Monday). Today is 2026-12-22 (Tuesday).",
                 "date \"January 15, 2026\": 2026-01-15 (Thursday). Today is 2026-12-22 (Tuesday)."
