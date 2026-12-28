@@ -298,6 +298,21 @@ a task had 8 of 8 right in six languages, and the other 8 as before: it stayed. 
 note writes, one that asks for a figure's unit, one that names opinions when asking what the notes hold, and the names
 of an answer to tell a note from a word were no better, or were worse, and are left out (`HANDOFF.md` has the figures).
 
+### The final review 2026-12-28
+
+`fix/final-figs` mends three items of the review made over the whole chat once its six pull requests were in main:
+
+- **B4, an answer with tables was never drawn.** `ChatMessages` drew an entry's action in place of its answer, and the
+  tables of what was found are kept as an action. The answer was only in the history the model reads. The notice that
+  the memory is full was lost the same way.
+- **B6, one figure was read four ways.** A tally read "1.234" as 1234, a calculation as 1.234, and "0,125" as 125. Minus
+  signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said.
+- **B7, days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
+  weeks", and "five weeks after January 15" told a meeting by January.
+
+Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
+with no year, which is where the other year's day becomes the closer one.
+
 ### Tests that failed at random 2026-12-26
 
 `fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating

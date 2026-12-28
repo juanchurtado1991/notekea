@@ -143,6 +143,28 @@ of its own, so any can be left out if it measures worse. The causes: `docs/histo
 - A reminder is read apart from a task (`AskedChange.REMINDER`), and its card says that nothing will alert. A task's
   hour is asked for once in its text, and told on the card when it is left out (`UnkeptHour`).
 
+From the final review (`docs/history.md`, "The final review 2026-12-28"), items B4, B6 and B7, in `fix/final-figs`:
+
+- An answer is drawn above its tables (`ChatMessages.Written`). It never was: the tables took its place.
+- A note's figures are read by `FigureReader`, one for each note, never by a `Regex` of the tool's own. `Arithmetic`
+  writes 3.734 as 3.7340, so that no result of the app can be read as thousands.
+- `DatePhrases.isCountedOn` says when a phrase counts from the day it names, so `AskedDays` is told by none.
+
+Left open of those items:
+
+- Units written as words are not told apart: a sum of "90 min" and "2 h" is 92, its lines listed beside it. It would
+  take the units of each language, or the model asked for each line.
+- In a note whose only other marked figures are an hour ("10.30") or a version ("2.4"), a "1.250" with no currency is
+  read as 1.25, as they look like decimals. The tally lists the value beside its line.
+- A date in a task's text is its due day (`NoteTaskCollector`), so "send the report of 2026-10-03" is due then. It is
+  what the Tasks view, Today and the search by date were made with (2.11, "dates in the text are understood"), with its
+  own test. To change it, a task would keep whether its day is marked with 📅, and each view would say which it shows.
+- A task due "November 15", asked for in December, gets the November gone and not the one to come, as "it was due
+  November 30" must keep its own. The `date` tool tells both days, and the card shows the one taken.
+- In a language that is not English or Spanish, a span on a whole date ("fünf Wochen nach 2026-04-03") is still read as
+  that date, as its words are not known.
+- Any number of a line that says the task may prove its day (`UnaskedDue.isDayIn`), as decided before.
+
 Left, measured with the 12B at 3 bits and with no mend found:
 
 - A note's words in another language may be copied as they are ("2 1/2 cups" in a Spanish reply, case 3.3-19): the

@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Delete, asked once).
 - Two chart shapes: Subprocess and Triangle.
 - Ctrl+X (Cmd+X) cuts the chosen boxes of a chart, as Ctrl+C and Ctrl+V copy and paste them.
-- "Remember that …" is kept at once: the chat answers "I'll remember that: …" and its card is done, with Undo.
+- "Remember that …" is kept at once: its card is done, with Undo.
 - "Ok save that" typed under an answer keeps it as a new note, as the Save as note button does.
 - After an answer read from the web, the chat asks whether to keep what it found: "New note" writes a note from those
   pages, citing each, on a card you confirm; "No" hides the question.
@@ -137,6 +137,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cannot alert you.
 - A task said by its words ("the 'book the flights' task") is looked for in the note that writes it, not in one called
   Tasks.
+- An answer of the chat that comes with a table of your notes or tasks is shown above it. Only the table was.
+- The chat says under the card when its memory no longer fits in what it reads at once.
+- The chat reads an amount one way everywhere: "1.250" is 1250 or 1.25 as the rest of its note shows, a minus takes
+  away, and euros and dollars are not added together. It is told what it could not add, what it named twice, and which
+  amounts nothing in the note makes clear.
+- "The day before yesterday", "Friday at half past three" and "seen 2 weeks ago" are read as the days they are, and the
+  chat no longer takes "the meeting five weeks after January 15" for one of January.
 - "Two weeks from today" is no longer taken for today in the chat, and it says so when it cannot read a day whole.
 - An amount written with a fraction ("2 1/2 cups", "2½") is read as one figure, and added as one.
 - "In Spanish" after a long answer says that answer again in Spanish, whole, instead of looking for it all once more.

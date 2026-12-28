@@ -535,7 +535,9 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
    2. **Figures worked out by the app** (`docs/agent-loop.md`, "Figures and topics"):
       `tally` over checked lines, `days` between dates, and an answer's figures backed by a tool. **Revised
       2026-12-28** (`fix/chat-leftovers`): "2 1/2" is one figure, a day is read whole or not at all, an opinion on a
-      note read is not told as not found, and a reminder is told as the task it is, which alerts no one.
+      note read is not told as not found, and a reminder is told as the task it is, which alerts no one. Revised again
+      (`fix/final-figs`): every tool reads a figure as its note writes it, sign, currency and decimal mark, and says
+      what it did not add; an answer with tables is shown above them.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.
