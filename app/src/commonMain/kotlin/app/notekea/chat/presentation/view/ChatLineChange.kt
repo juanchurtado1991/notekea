@@ -36,7 +36,8 @@ internal fun placeOf(note: String, step: ActionStep): String = under(note, step.
 
 /** The notes [step] adds its text to, each with the headings the text goes under. */
 internal fun placesOf(step: ActionStep): String = step.notes.joinToString { note ->
-    step.places[note].orEmpty().ifEmpty { listOf(null) }.joinToString { under(note.bare(), it) }
+    val places = step.places[note].orEmpty()
+    places.ifEmpty { listOf(null) }.joinToString { under(note.bare(), it) }
 }
 
 private fun under(note: String, section: String?): String =
