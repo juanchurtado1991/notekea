@@ -233,6 +233,7 @@ class ChangeMarksTest {
             val both = changed("la cortina costó 40", "la cortina", table, "| Total | 44 |", "| Curtain | 35 |")
 
             assertEquals(listOf(emptyList<String>(), 0, emptyList<String>()), listOf(told, calls, askedAt(both)))
+            assertEquals(false, "Item" in question())
         }
 
     @Test
