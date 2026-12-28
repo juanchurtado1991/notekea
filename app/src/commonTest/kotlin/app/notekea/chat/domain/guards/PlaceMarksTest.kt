@@ -97,6 +97,7 @@ class PlaceMarksTest {
 
     @Test
     fun `an addition to the note the request names, or to the one of today, costs no call`() = runTest {
+        body = PARTY
         mark("Möte", "2026")
         val named = added(TurnTask("lägg kaffe i Möte 1"), MEETING, "kaffe")
         val today = added(TurnTask("skriv att jag sprang"), TODAY, "- sprang", isGuessed = true)
@@ -181,7 +182,7 @@ class PlaceMarksTest {
         body = PARTY
         val apart = texts.map { askedAt(added(task, LIST, it)) }
         val several = askedAt(added(task, LIST, "- gitar", "- davul"))
-        val tasks = askedAt(added(task, LIST, "gitar", kind = ActionKind.ADD_TASK))
+        val tasks = askedAt(added(task, LIST, "- gitar", kind = ActionKind.ADD_TASK))
 
         val untold = listOf(
             "- balon\n\n$PARTY",
