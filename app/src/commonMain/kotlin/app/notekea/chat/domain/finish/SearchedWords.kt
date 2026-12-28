@@ -42,7 +42,7 @@ internal class SearchedWords(
         val isDeclined = answer?.isTyped == true
 
         // After a no, only a search in the request's own words is theirs, though the chat made another before.
-        val earlier = if (isDeclined) emptyList() else state.context.searched
+        val earlier = state.context.searched
         val said = (earlier + saidIn(state)).joinToString("\n")
         val added = TextFolder.missingIn(said, query)
         val hidden = privateIn(query, added, state)
