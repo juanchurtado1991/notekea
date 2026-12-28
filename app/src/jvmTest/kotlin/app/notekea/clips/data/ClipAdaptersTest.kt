@@ -182,11 +182,11 @@ class ClipAdaptersTest {
     fun `the lookup a request connects with refuses a host that turns local`() {
         var answers = 0
 
-        val rebinding = LocalRefusingDns { host ->
+        val rebinding = LocalRefusingDns({ host ->
             answers++
             val address = if (answers == 1) "93.184.216.34" else "127.0.0.1"
             listOf(InetAddress.getByAddress(host, InetAddress.getByName(address).address))
-        }
+        })
 
         val first = rebinding.lookup(hostname = "example.com").map { it.hostAddress }
         val second = runCatching { rebinding.lookup("example.com") }.exceptionOrNull()

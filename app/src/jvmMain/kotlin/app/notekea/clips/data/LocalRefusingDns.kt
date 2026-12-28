@@ -3,16 +3,20 @@ package app.notekea.clips.data
 import okhttp3.Dns
 import java.net.Inet6Address
 import java.net.InetAddress
+import java.net.NetworkInterface
 import java.net.UnknownHostException
 
 /**
  * The lookup OkHttp connects with, refusing a host that resolves to this computer or its local network, so an
  * address checked once cannot turn local when it is looked up again to connect (DNS rebinding).
  */
-internal class LocalRefusingDns(private val system: Dns = Dns.SYSTEM) : Dns {
+internal class LocalRefusingDns(
+    private val system: Dns = Dns.SYSTEM,
+    private val isOwn: (InetAddress) -> Boolean = ::isOfThisComputer
+) : Dns {
     override fun lookup(hostname: String): List<InetAddress> {
         val addresses = system.lookup(hostname)
-        if (addresses.any { isLocal(it) }) throw Refused(hostname)
+        if (addresses.any { isLocal(it) || isOwn(it) }) throw Refused(hostname)
         return addresses
     }
 
@@ -30,6 +34,9 @@ internal class LocalRefusingDns(private val system: Dns = Dns.SYSTEM) : Dns {
         private val BENCHMARK_SECOND = 18..19
         private const val RESERVED_FIRST = 240
         private const val UNIQUE_LOCAL_MASK = 0xfe
+
+        // With IPv6 a computer has public addresses of its own, and what it serves answers there too.
+        private fun isOfThisComputer(address: InetAddress): Boolean = NetworkInterface.getByInetAddress(address) != null
 
         fun isLocal(address: InetAddress): Boolean {
             val isUniqueLocal = address is Inet6Address &&

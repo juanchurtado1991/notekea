@@ -3,9 +3,11 @@ package app.notekea.clips.data.browser
 import app.notekea.clips.data.LocalRefusingDns
 import app.notekea.core.web.domain.PageProblem
 import okhttp3.Dns
+import java.net.ConnectException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
@@ -22,17 +24,24 @@ class PageGuardTest {
     // What the site's name resolves to, one answer a look; any other name is looked up as the system does.
     private var answers = mutableListOf(PUBLIC)
 
+    // The addresses whose connection is refused, or is not answered.
+    private val refusing = mutableSetOf<String>()
+    private val silent = mutableSetOf<String>()
+
     private val names = object : Dns {
         override fun lookup(hostname: String): List<InetAddress> {
             looked += hostname
             if (hostname != SITE) return Dns.SYSTEM.lookup(hostname)
-            return listOf(InetAddress.getByName(if (answers.size > 1) answers.removeFirst() else answers.first()))
+            val answer = if (answers.size > 1) answers.removeFirst() else answers.first()
+            return answer.split(' ').map { InetAddress.getByName(it) }
         }
     }
 
     // A public address answers as the site of these tests does, so nothing leaves the computer.
     private val guard = PageGuard(LocalRefusingDns(names)) {
         connected += it
+        if (it.address.hostAddress in silent) throw SocketTimeoutException()
+        if (it.address.hostAddress in refusing) throw ConnectException()
         Socket(InetAddress.getLoopbackAddress(), site.port)
     }
 
@@ -112,6 +121,27 @@ class PageGuardTest {
         )
     }
 
+    // The review of 2026-12-28: the first address that did not answer hid the site's others.
+    @Test
+    fun `a site is reached by any of its addresses, and is slow only when none answers`() {
+        answers = mutableListOf("$PUBLIC $OTHER")
+        silent += PUBLIC
+        val reached = asked("GET http://$SITE/page HTTP/1.1").endsWith("the page")
+        val problem = guard.problemOf(SITE)
+        refusing += OTHER
+        asked("GET http://$SITE/page HTTP/1.1")
+
+        assertEquals<Any?>(listOf(true, null, PageProblem.TOO_SLOW), listOf(reached, problem, guard.problemOf(SITE)))
+    }
+
+    // The browser would send its next request down it, and the guard would pass it on as it came, password and all.
+    @Test
+    fun `a site that keeps its connection is said to close it`() {
+        val head = asked("GET http://$SITE/page HTTP/1.1").lines()
+
+        assertEquals(listOf(true, "Connection: close"), listOf(head[0].startsWith("HTTP/1.1 200"), head[1]))
+    }
+
     @Test
     fun `closed with the browser, it takes no one in`() {
         guard.close()
@@ -138,5 +168,6 @@ class PageGuardTest {
     private companion object {
         const val SITE = "site.test"
         const val PUBLIC = "93.184.216.34"
+        const val OTHER = "93.184.216.35"
     }
 }

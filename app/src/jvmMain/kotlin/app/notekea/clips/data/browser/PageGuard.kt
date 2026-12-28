@@ -4,7 +4,10 @@ import app.notekea.clips.data.LocalRefusingDns
 import app.notekea.core.web.domain.PageProblem
 import okhttp3.Dns
 import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -96,42 +99,49 @@ internal class PageGuard(
                 }
             }
 
-            site.getInputStream().transferTo(output)
+            val answer = BufferedInputStream(site.getInputStream())
+            if (!request.isTunnel) startClosing(answer, output)
+            answer.transferTo(output)
         }
+    }
+
+    // The first line of an answer and, after it, that the connection ends with it, whatever the site says next: on one
+    // that is kept, the browser would send its next request, which would go to this site as it came.
+    private fun startClosing(answer: InputStream, output: OutputStream) {
+        val status = ByteArrayOutputStream()
+
+        do {
+            val byte = answer.read()
+            if (byte >= 0) status.write(byte)
+        } while (byte >= 0 && byte != LINE_FEED && status.size() < MOST_STATUS_BYTES)
+
+        // A site that left with no answer gives none.
+        if (status.size() > 0) output.write(status.toByteArray() + CLOSES)
     }
 
     // Looked up once, and connected to what was looked up: a second look could answer another address.
     private fun siteOf(request: GuardRequest): Socket? {
         val host = request.host.lowercase()
+        var problem = PageProblem.OFFLINE
 
-        val problem = try {
-            val site = dns.lookup(host).firstNotNullOfOrNull { reached(InetSocketAddress(it, request.port)) }
-
-            if (site != null) {
-                problems -= host
-                return site
+        try {
+            dns.lookup(host).forEach { address ->
+                try {
+                    return connect(InetSocketAddress(address, request.port)).also { problems -= host }
+                } catch (_: SocketTimeoutException) {
+                    problem = PageProblem.TOO_SLOW
+                } catch (_: IOException) {
+                    // It does not take the connection: the host's next one is tried.
+                }
             }
-
-            PageProblem.OFFLINE
         } catch (_: LocalRefusingDns.Refused) {
-            PageProblem.LOCAL_ADDRESS
+            problem = PageProblem.LOCAL_ADDRESS
         } catch (_: UnknownHostException) {
-            PageProblem.OFFLINE
-        } catch (_: SocketTimeoutException) {
-            PageProblem.TOO_SLOW
+            // No such name, or no network to ask for it.
         }
 
         problems[host] = problem
         return null
-    }
-
-    // Null when this address does not take the connection, and the host's next one is tried.
-    private fun reached(address: InetSocketAddress): Socket? = try {
-        connect(address)
-    } catch (exception: SocketTimeoutException) {
-        throw exception
-    } catch (_: IOException) {
-        null
     }
 
     override fun close() {
@@ -147,6 +157,10 @@ internal class PageGuard(
         private const val PASSWORD_BYTES = 32
         private const val CONNECT_MILLIS = 10_000
         private const val LINE_END = "\r\n"
+        private const val LINE_FEED = '\n'.code
+        private const val MOST_STATUS_BYTES = 8 * 1024
+        private const val CLOSING = "Connection: close"
+        private val CLOSES = (CLOSING + LINE_END).toByteArray()
         private val TUNNELS = "HTTP/1.1 200 Connection Established$LINE_END$LINE_END".toByteArray()
         private val GREETS = answer("204 No Content")
         private val REFUSES = answer("403 Forbidden", NO_BODY)
@@ -158,7 +172,7 @@ internal class PageGuard(
         private const val NO_BODY = "Content-Length: 0"
 
         private fun answer(status: String, vararg headers: String): ByteArray =
-            listOf("HTTP/1.1 $status", *headers, "Connection: close")
+            listOf("HTTP/1.1 $status", *headers, CLOSING)
                 .joinToString(LINE_END, postfix = LINE_END + LINE_END)
                 .toByteArray()
 
