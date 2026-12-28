@@ -169,7 +169,11 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   Do it uses the same.
 - A template that is not read makes no card; one not read at Do it takes the plan back.
 - A history not read is set aside as `<vault>.unread-<n>.json`; a compaction that fails keeps the conversation as it is
-  and is tried again after another memory's worth of it.
+  and is tried again once four more messages were asked, which is what the model is shown of them.
+- What becomes of a change asked with a question (its card, a question back, nothing to write it from) carries the
+  answer (`TurnEnd.withAnswer`), and the history keeps it with the figures nothing backs and why the web gave nothing.
+- A task is its messages apart, the sources ticked under one with it (`TaskPart.GoesOn.pages`): `TurnTask.given`, the
+  text of a new note, is never another message.
 
 Left open:
 
@@ -178,8 +182,8 @@ Left open:
 - The words of `notekea/Notekea.md` are not looked at in a query, though the model sees them.
 - Once a search was written again, a second one that narrows it with words of the notes is refused, not asked about.
   So is any with words of the model's own after an answer typed to the search shown.
-- The mark of a figure nothing backs is not kept when the app closes, nor in a note saved from the answer: the history
-  would have to hold it. A figure of an earlier answer is marked when no step of this turn gives it.
+- The mark of a figure nothing backs is not kept in a note saved from the answer. A figure of an earlier answer is
+  marked when no step of this turn gives it.
 - Units written as words are not told apart: a sum of "90 min" and "2 h" is 92, its lines listed beside it. It would
   take the units of each language, or the model asked for each line.
 - In a note whose only other marked figures are an hour ("10.30") or a version ("2.4"), a "1.250" with no currency is
@@ -197,7 +201,8 @@ Left open:
 - A line reworded with half its words or more is taken for kept, as only its words are compared.
 - Moving a note's lines by their numbers, for a request that only orders them, would lose none by design. It is a new
   thing asked of the model: a bench first.
-- An answer beside a card is not shown when the card becomes a question (which note a rewrite is of).
+- A conversation longer than 6,000 characters is compacted by its latest messages: the oldest are not in the summary
+  (`CompactChatUseCase`), as in main. To keep them it would be compacted in parts, a call each.
 
 **2026-12-28, `fix/chat-leftovers` (now in `fix/chat-final`):** what the Auto-Test and the batches of the days before
 left to mend, each at its cause and in a commit of its own, so any can be left out if it measures worse. The causes:
