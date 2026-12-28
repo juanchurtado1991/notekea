@@ -117,28 +117,28 @@ class LoopEndTest {
     @Test
     fun `the not found reply is never shown as it is written`() = runTest {
         store.texts[arepas] = "Mix the flour with water."
-        var calls = 0
 
-        engine.reply = { messages ->
-            val asked = messages.first().text
+        val shown = listOf("NOT_FOUND", "NOT_FOUND. The notes do not say.").map { reply ->
+            var calls = 0
 
-            when {
-                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
-                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
-                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Not there."}"""
-                asked.startsWith("Write the answer") -> "NOT_FOUND"
-                else -> ""
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                    asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+                    asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Not there."}"""
+                    asked.startsWith("Write the answer") -> reply
+                    else -> ""
+                }
+            }
+
+            stepsOf("when do the arepas go in the oven?").filter {
+                it is AgentStep.Writing && it.answer != null
             }
         }
 
-        val steps = stepsOf("when do the arepas go in the oven?")
-
-        assertEquals(
-            emptyList(),
-            steps.filter {
-                it is AgentStep.Writing && it.answer != null
-            }
-        )
+        assertEquals(listOf(emptyList(), emptyList()), shown)
     }
 
     // Holdout web 6 (2026-12-12): a neighbour's phone the notes lack was offered to the web twice. An answer that

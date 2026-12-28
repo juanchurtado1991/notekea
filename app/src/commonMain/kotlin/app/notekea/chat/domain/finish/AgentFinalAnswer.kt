@@ -284,8 +284,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 written.append(piece)
 
                 // The not found reply is said as one, never shown as it is written.
-                val isShown = !AnswerPrompt.NOT_FOUND.startsWith(written.trim())
-                if (isShown) onText(written.toString())
+                val text = written.toString()
+                val isMark = AnswerPrompt.NOT_FOUND.startsWith(text.trim()) || AnswerPrompt.opensNotFound(text)
+                if (!isMark) onText(text)
             }
 
         return written.toString()
