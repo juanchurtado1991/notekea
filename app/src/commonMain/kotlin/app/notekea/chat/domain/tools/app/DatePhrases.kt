@@ -73,7 +73,16 @@ internal object DatePhrases {
      * after today" is not today, nor "today + 14" either.
      */
     fun whole(phrase: String, today: CalendarDate?): CalendarDate? =
-        of(phrase, today).takeUnless { COUNTING.containsMatchIn(unreadOf(phrase, today)) }
+        of(phrase, today).takeUnless { COUNTING.containsMatchIn(WEEK_OF.replace(unreadOf(phrase, today), READ)) }
+
+    /** The week of [day], which [phrase] names, when it says the whole of it: "the week of 2026-12-09". */
+    fun weekOf(phrase: String, day: CalendarDate, today: CalendarDate?): ClosedRange<CalendarDate>? =
+        weekAround(day).takeIf { WEEK_OF.containsMatchIn(unreadOf(phrase, today)) }
+
+    private fun weekAround(day: CalendarDate): ClosedRange<CalendarDate> {
+        val monday = day.plusDays(1L - day.dayOfWeek)
+        return monday..monday.plusDays(WEEK - 1)
+    }
 
     /**
      * Whether [phrase] counts from the day it names by a span that is not read: "five weeks after yesterday" tells
@@ -113,6 +122,8 @@ internal object DatePhrases {
      */
     fun spansOf(phrase: String, today: CalendarDate?): List<ClosedRange<CalendarDate>> {
         val day = of(phrase, today) ?: return emptyList()
+        weekOf(phrase, day, today)?.let { return listOf(it) }
+
         val said = TextFolder.fold(phrase)
         if (today == null || offset(said, today) != null || written(said) != null) return listOf(day..day)
 
@@ -125,8 +136,7 @@ internal object DatePhrases {
     // itself is any of its days.
     private fun periodOf(said: String, day: CalendarDate, today: CalendarDate): ClosedRange<CalendarDate>? = when {
         NEXT_WEEK.any { it in said } && day == today.plusDays(WEEK) -> {
-            val monday = day.plusDays(1L - day.dayOfWeek)
-            monday..monday.plusDays(WEEK - 1)
+            weekAround(day)
         }
 
         NEXT_MONTH.any { it in said } && day == today.plusMonths(1) -> {
@@ -417,6 +427,8 @@ internal object DatePhrases {
 
     // A span on a day read, itself not read: "five weeks after §", "la semana antes del §".
     private val SPAN = Regex("\\b(?:$UNIT)\\s+(?:$SIDE)\\s+(?:(?:de|del|el|la|the)\\s+)*$READ")
+
+    private val WEEK_OF = Regex("\\b(?:week|semana)\\s+(?:of|de|del)\\s+(?:(?:the|el|la)\\s+)?$READ")
 
     // What counts from a day and was not read: a span ("four weeks", but no "el dia" of the day beside it), a word
     // that counts from another after something else ("a fortnight from"), a sign ("+ 14"), a day of a month or a year
