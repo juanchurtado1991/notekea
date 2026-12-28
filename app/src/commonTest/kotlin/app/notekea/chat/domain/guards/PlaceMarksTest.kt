@@ -91,7 +91,7 @@ class PlaceMarksTest {
             }
 
             val both = listOf("Jobb/Möte 1", "Jobb/Möte 2")
-            assertEquals(listOf(List(2) { both }, List(2) { both }, List(2) { emptyList() }), asked)
+            assertEquals(listOf(List(2) { both }, List(2) { both.reversed() }, List(2) { emptyList() }), asked)
             assertEquals(MarkQuestion.Things.NOTES_ADDED_TO.instructions, firstCall().first().text)
         }
 
