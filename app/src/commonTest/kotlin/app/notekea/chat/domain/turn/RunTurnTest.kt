@@ -369,6 +369,23 @@ class RunTurnTest {
         )
     }
 
+    @Test
+    fun `a bare name of a request of several is told as all of them only when it means each`() = runTest {
+        val both = listOf(lease, office)
+
+        val told = listOf(both, listOf(RelativePath("Trip.md"))).map { meant ->
+            frames.clear()
+            frames += TaskFrame(meant.map { FrameTarget(it) }, FrameCount.SEVERAL, both)
+            engine.generated.clear()
+            val ends = Array(RunTurnUseCase.MAX_STEPS) { """{"tool":"answer","text":"No."}""" }
+            engine.scriptTurn("""{"tool":"read","note":"Lease"}""", *ends)
+            run("compare the lease with the trip", notes + entry(office.value))
+            "The task means them all" in engine.loopTasks()[1]
+        }
+
+        assertEquals(listOf(true, false), told)
+    }
+
     // The web's third run: the 4B appended to "Ideas", which two notes share, 29 times and never ended.
     @Test
     fun `a bare name two notes share asked again counts as made again, and the turn can end`() = runTest {

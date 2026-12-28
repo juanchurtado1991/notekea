@@ -5,6 +5,7 @@ import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
@@ -14,6 +15,7 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 /** Which of several notes of one name a request means is proved by what the person said, never by the model's pick. */
 class NamesakesTest {
@@ -76,16 +78,69 @@ class NamesakesTest {
     }
 
     @Test
-    fun `both are meant when the request is of both or of every one, or the person answered in words`() {
+    fun `both are meant when the request is of both or of every one, and never as an answer names neither`() {
         val task = TurnTask("mets Budget à jour")
 
         assertEquals(
-            List(3) { listOf(home, work) },
+            List(3) { listOf(home, work) } + listOf(emptyList()),
             listOf(
                 contextOf(task, frameOf(FrameCount.SEVERAL, false, listOf(home, work))),
                 contextOf(task, frameOf(FrameCount.EVERY, false, emptyList())),
-                contextOf(task.answered("Lequel ?", "les deux", options))
+                contextOf(
+                    task.answered("Lequel ?", "les deux", options),
+                    frameOf(FrameCount.SEVERAL, false, listOf(home, work))
+                ),
+                contextOf(task.answered("Lequel ?", "je ne sais pas", options))
             ).map(::meantIn)
+        )
+    }
+
+    // The review of 2026-12-28: a call that named both made both meant, and so did any answer in words.
+    @Test
+    fun `a call that names them all proves none, and an answer in words proves the one it says`() {
+        val task = TurnTask("verknüpfe Reise mit dem Budget")
+        val several = frameOf(FrameCount.SEVERAL, false, listOf(RelativePath("Reise.md")))
+        val both = Namesakes.meantOf(listOf(home, work), contextOf(task, several), options)
+
+        fun answered(answer: String, count: FrameCount) =
+            meantIn(contextOf(task.answered("Welches?", answer, options), frameOf(count, false, listOf(home, work))))
+
+        assertEquals(
+            listOf(emptyList(), listOf(work), listOf(work), emptyList(), listOf(home, work)),
+            listOf(
+                both,
+                answered("das von Work", FrameCount.SEVERAL),
+                answered("das von Work", FrameCount.EVERY),
+                answered("Home, nicht Work", FrameCount.ONE),
+                answered("Home und Work", FrameCount.SEVERAL)
+            )
+        )
+    }
+
+    @Test
+    fun `a change is refused with no other question once the person was asked twice`() = runTest {
+        val once = TurnTask("mets Budget à jour").answered("Lequel ?", "je ne sais pas", options)
+
+        val told = listOf(once, once.answered("Lequel ?", "peu importe", options)).map { task ->
+            val said = replyOf(ChangeTools.addTag, contextOf(task), "notes" to "Home/Budget", "tag" to "fait")
+            listOf("not added yet" in said, "ask_user" in said)
+        }
+
+        assertEquals(listOf(listOf(true, true), listOf(true, false)), told)
+    }
+
+    @Test
+    fun `every note of a kind is not one the request names beside that kind`() {
+        fun every(task: String, words: String) =
+            meantIn(contextOf(TurnTask(task), TaskFrame(emptyList(), FrameCount.EVERY, listOf(home, work), words)))
+
+        assertEquals(
+            listOf(emptyList(), listOf(home, work), listOf(home, work)),
+            listOf(
+                every("collega ogni ricetta a Budget", "ogni ricetta"),
+                every("segna ogni Budget come chiuso", "ogni Budget"),
+                every("segna le note di marzo come chiuse", "le note di marzo")
+            )
         )
     }
 

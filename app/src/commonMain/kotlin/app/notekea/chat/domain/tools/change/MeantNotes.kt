@@ -67,8 +67,14 @@ internal object MeantNotes {
             "${doubt.group.size} notes are named \"${doubt.name}\": ${doubt.group.joinToString { it.bare() }}.$told"
         }
 
-        return Refusal(
-            "$tool: not added yet. $shared Name the one the task means, or ask_user with them as the options."
-        )
+        val isAskedEnough = doubts.any { it.meant.isEmpty() && Namesakes.isAskedEnough(it.group, context) }
+
+        val next = when {
+            isAskedEnough -> "The person was asked which and named none: change none of them, ask no more, and say so."
+            doubts.all { it.meant.isNotEmpty() } -> "Name the one the task means."
+            else -> "Name the one the task means, or ask_user with them as the options."
+        }
+
+        return Refusal("$tool: not added yet. $shared $next")
     }
 }

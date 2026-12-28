@@ -17,7 +17,8 @@ import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The one rule of which of several notes of one name a request means (Home/Budget 2026, Work/Budget 2026): what the
- * person said or chose proves it, however many notes the request is of, and never that the model picked it.
+ * person said or chose proves it, however many notes the request is of, and never that the model picked it, nor that
+ * its call names them all.
  */
 internal object Namesakes {
     /** A note called [name], one of the [group] that share it, that is none of those [meant]: empty, nothing says. */
@@ -53,11 +54,25 @@ internal object Namesakes {
         named: Collection<String> = emptyList()
     ): List<RelativePath> {
         val frame = context.frame
-        val together = named.mapNotNull { context.noteNamed(it) }
-        val isWhole = frame?.isSeveral == true && (frame.notes.containsAll(group) || together.containsAll(group))
-        if (isWhole || frame?.isEvery == true || isAnswered(group, context)) return group
-
         val candidates = candidatesOf(group, context)
+
+        // What they answered when asked which, before all that the request says: "the work one".
+        val answer = answersOf(group, context).lastOrNull()
+        val picked = answer?.chosen?.note?.takeIf { it in group }
+        if (picked != null) return listOf(picked)
+
+        val typed = answer?.takeIf { it.isTyped }?.answer.orEmpty()
+        val answered = FrameGroups.namedApart(typed, candidates).map { it.path }
+
+        // Two named where one is meant are not told apart by their names: "the home one, not the work one".
+        if (answered.isNotEmpty()) {
+            return answered.takeIf { it.size == 1 || frame?.isSeveral == true }.orEmpty()
+        }
+
+        val isWhole = frame?.isSeveral == true && frame.notes.containsAll(group)
+        if (isWhole || isOfEvery(candidates, context)) return group
+
+        val together = named.mapNotNull { context.noteNamed(it) }
         val told = FrameGroups.namedApart(context.task.text, candidates).map { it.path }
 
         // A line chosen or found is of the note it is in: it says nothing of a line in another.
@@ -104,14 +119,26 @@ internal object Namesakes {
         made.kind in ActionKind.ONE_NEW_FILE && nameKeyOf(made[ActionField.TITLE].orEmpty()) == nameKeyOf(name)
     }
 
-    // The person was asked which and wrote something else than an option: what it says is the model's to read, and they
-    // are not asked again.
-    private fun isAnswered(group: List<RelativePath>, context: ToolContext): Boolean {
+    /** Whether the person was asked twice which of [group] and typed their answer both times: never asked again. */
+    fun isAskedEnough(group: List<RelativePath>, context: ToolContext): Boolean =
+        answersOf(group, context).count { it.isTyped } >= MOST_TYPED
+
+    // What the person answered when asked which of [group].
+    private fun answersOf(group: List<RelativePath>, context: ToolContext): List<TaskPart.Answered> {
         val labels = labelsOf(group, context).values
 
         return context.task.newest.after
             .filterIsInstance<TaskPart.Answered>()
-            .any { part -> part.isTyped && part.options.any { it in labels } }
+            .filter { part -> part.options.any { it in labels } }
+    }
+
+    // Whether a request of every note of a kind may mean all of [group]: not when it names them beside that kind, as
+    // "link every recipe to Budget" does.
+    private fun isOfEvery(group: List<FrameCandidates.Candidate>, context: ToolContext): Boolean {
+        val frame = context.frame?.takeIf { it.isEvery } ?: return false
+        val isNamed = FrameGroups.writingAnyOf(context.task.own, group).isNotEmpty()
+        val isOfKind = frame.condition.isBlank() || FrameGroups.writingAnyOf(frame.condition, group).isNotEmpty()
+        return !isNamed || isOfKind
     }
 
     // A name of the memory the request says leads to [note], and to none of its namesakes.
@@ -137,4 +164,7 @@ internal object Namesakes {
                 val called = listOfNotNull(note.metadata.title) + note.metadata.aliases
                 FrameCandidates.Candidate(note.file.path, "", emptyList(), title = called.joinToString(" "))
             }
+
+    // The question and once more, as its buttons may have gone unseen.
+    private const val MOST_TYPED = 2
 }

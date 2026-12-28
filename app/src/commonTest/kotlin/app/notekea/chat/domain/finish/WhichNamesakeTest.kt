@@ -12,15 +12,16 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 /** Which of the notes of one name a change is to is asked in its place, unless what it changes says it. */
 class WhichNamesakeTest {
@@ -37,9 +38,10 @@ class WhichNamesakeTest {
         RelativePath("Loja/Compras.md") to "- [ ] Sabão"
     )
 
-    private val which = WhichNamesake(
+    private val end =
         TurnEnd(AgentFinalAnswer(engine), proposal, ProposalReview(engine, json), replyLines = FakeReplyLines())
-    ) { _, _ -> texts }
+
+    private val which = WhichNamesake(end) { _, _ -> texts }
 
     private fun stateOf(task: String, tool: ChangeTool): TurnState =
         RulesOfApp.stateOf(task, listOf(tool), texts.keys.map { entry(it.value) } + entry("Festa.md"))
@@ -66,6 +68,43 @@ class WhichNamesakeTest {
                 )
             )
         )
+    }
+
+    // The review of 2026-12-28: the line the model picked was in one note alone, and settled which was meant.
+    @Test
+    fun `a line of one of them does not say which when another writes what the request says of it`() = runTest {
+        val change = ChangeTools.changeLine
+        val state = stateOf("muda o total para 900", change)
+
+        val asked = WhichNamesake(end) { _, _ ->
+            mapOf(
+                RelativePath("Casa/Compras.md") to "Total de casa: 800",
+                RelativePath("Loja/Compras.md") to "Total da loja: 700"
+            )
+        }.askedOf(
+            ToolCall(
+                change.name,
+                mapOf("note" to "Casa/Compras", "line" to "Total de casa: 800", "text" to "Total de casa: 900")
+            ),
+            state,
+            change
+        )
+
+        assertEquals(OPTIONS, asked?.options)
+    }
+
+    @Test
+    fun `an answer that names none is asked again once, and never a third time`() = runTest {
+        val tag = ChangeTools.addTag
+        val call = ToolCall(tag.name, mapOf("notes" to "Casa/Compras", "tag" to "feito"))
+        val once = TurnTask("marca Compras com feito").answered("Qual?", "não sei", OPTIONS)
+
+        val asked = listOf(once, once.answered("Qual?", "tanto faz", OPTIONS)).map { task ->
+            val state = RulesOfApp.stateOf(task.said, listOf(tag), texts.keys.map { entry(it.value) }, task = task)
+            which.askedOf(call, state, tag)?.options
+        }
+
+        assertEquals(listOf(OPTIONS, null), asked)
     }
 
     @Test

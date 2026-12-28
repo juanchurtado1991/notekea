@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
@@ -14,7 +15,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The question asked in place of a change to one of several notes of one name when nothing the person said means it
- * ([Namesakes]). A line written in one of them alone says which.
+ * ([Namesakes]). A line written in one of them alone says which, when no other writes what the request says of it.
  */
 internal class WhichNamesake(
     private val turnEnd: TurnEnd,
@@ -30,6 +31,7 @@ internal class WhichNamesake(
         val doubt = named
             .mapNotNull { Namesakes.doubtOf(it, named, state.turn) }
             .firstOrNull { it.meant.isEmpty() && !isSettled(call, it, state) }
+            ?.takeUnless { Namesakes.isAskedEnough(it.group, state.turn) }
             ?: return null
 
         return turnEnd.askedOf(Namesakes.frameOf(doubt, state.turn), state.task, state.context.language)
@@ -42,9 +44,29 @@ internal class WhichNamesake(
         val texts = textsOf(state.turn.vaultPath, state.turn.notes.filter { it.file.path in doubt.group })
         val line = call.text(field.written)
         val holding = texts.filterValues { LinePlace.timesIn(it.lines(), line) > 0 }.keys
-        val isSettled = holding.singleOrNull() == note
+        val isSettled = holding.singleOrNull() == note && !isSaidOfAnother(line, note, texts, state)
         if (isSettled) state.turn.work.settled += note
         return isSettled
+    }
+
+    // Whether a line of another of [texts] writes all that the request says of [line], which the model picked: "the
+    // total" is a line of each.
+    private fun isSaidOfAnother(
+        line: String,
+        note: RelativePath,
+        texts: Map<RelativePath, String>,
+        state: TurnState
+    ): Boolean {
+        val own = FrameWords.everyOf(line)
+        val request = state.task.own
+        val said = (FrameWords.of(request) + FrameWords.shortOf(request)).filter { FrameWords.holds(own, it) }
+
+        return (texts - note).values.any { text ->
+            text.lines().filter { it.isNotBlank() }.any { other ->
+                val words = FrameWords.everyOf(other)
+                said.all { FrameWords.holds(words, it) }
+            }
+        }
     }
 
     private companion object {

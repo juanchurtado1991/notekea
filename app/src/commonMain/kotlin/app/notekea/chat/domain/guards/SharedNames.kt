@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.Namesakes
@@ -23,22 +22,23 @@ internal object SharedNames {
             .filter { it.isNotEmpty() }
             .firstNotNullOfOrNull { name ->
                 val paths = state.turn.sharing(name)
-                val meant = meantOf(paths, state)
+                val named = namedBy(paths, state)
+                val framed = state.frame?.meant?.bare()
+                val meant = named.singleOrNull() ?: framed?.takeIf { it in paths }
                 val offered = meant?.let { listOf(it) } ?: paths
                 val isHeld = paths.isNotEmpty() && !isChosen(name, offered, state)
-                val told = toldOf(name, paths, meant, state.frame)
+                val told = toldOf(name, paths, named.size == paths.size, meant)
                 if (isHeld) ToolResult(told) else null
             }
     }
 
-    // The one of [paths] the task means ([Namesakes]); null when nothing says which, or it means more than one.
-    private fun meantOf(paths: List<String>, state: TurnState): String? {
+    // Those of [paths] the task means ([Namesakes]).
+    private fun namedBy(paths: List<String>, state: TurnState): List<String> {
         val group = state.turn.notes
             .map { it.file.path }
             .filter { it.bare() in paths }
 
-        val meant = Namesakes.meantOf(group, state.turn).singleOrNull() ?: state.frame?.meant
-        return meant?.bare()?.takeIf { it in paths }
+        return if (group.isEmpty()) emptyList() else Namesakes.meantOf(group, state.turn).map { it.bare() }
     }
 
     // Whether [name] is the path of one of the notes [offered], the only one or offered before in the turn.
@@ -48,11 +48,11 @@ internal object SharedNames {
         return offered.size == 1 || !state.told.add(Told.PATH_OFFERED, named)
     }
 
-    private fun toldOf(name: String, paths: List<String>, meant: String?, frame: TaskFrame?): String {
+    private fun toldOf(name: String, paths: List<String>, isAll: Boolean, meant: String?): String {
         val shared = "(${paths.size} notes are named \"$name\": ${paths.joinToString()}."
 
         return when {
-            frame?.isSeveral == true -> {
+            isAll -> {
                 "$shared The task means them all: call again with each whole path.)"
             }
 
