@@ -50,12 +50,20 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         }
 
         val notes = context.lookedNotes
-        val asked = call.text(name = FOLDER).trim('/')
+
+        // A folder written where the tag goes, or the other way round: read as what the notes have.
+        val folderAsTag = call.text(name = TAG).takeIf { written ->
+            call.text(FOLDER).isEmpty() &&
+                notes.none { it.hasTag(written) } &&
+                NamedFolders.holding(written, notes).isNotEmpty()
+        }
+
+        val asked = (folderAsTag ?: call.text(name = FOLDER)).trim('/')
         val shared = NamedFolders.sharedSaid(NAME, asked, notes)
         if (shared != null) return ToolResult(shared)
         val folders = NamedFolders.holding(asked, notes)
 
-        // A tag written where the folder goes, with its mark or without it.
+        // The tag with its mark or without it.
         val named = MarkdownSyntax.tagNameOf(asked)
         val isTagged = notes.any { it.hasTag(named) }
 
@@ -65,7 +73,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
                 isTagged
 
         val folder = if (isTag) "" else asked
-        val tag = if (isTag) named else call.text(TAG)
+        val tag = if (isTag) named else call.text(TAG).takeIf { folderAsTag == null }.orEmpty()
         val isRecent = folder.isEmpty() && tag.isEmpty()
 
         val where = listOfNotNull(
