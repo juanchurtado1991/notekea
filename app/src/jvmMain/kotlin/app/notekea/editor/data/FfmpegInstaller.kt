@@ -29,7 +29,7 @@ internal class FfmpegInstaller(
             if (archives.installed(ffmpeg) == null) {
                 archives.install(ffmpeg).collect {
                     if (it is InstallProgress.Downloading) onDownload(it.fraction)
-                    if (it is InstallProgress.Failed) reason = it.error
+                    if (it is InstallProgress.Failed) reason = null
                 }
             }
         }

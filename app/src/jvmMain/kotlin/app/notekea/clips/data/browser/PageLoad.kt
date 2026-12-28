@@ -39,7 +39,7 @@ internal class PageLoad(
     private var isLeaving = false
 
     private val isShown: Boolean get() =
-        document.isNotEmpty() && !isLeaving && reached.containsAll(LOADED)
+        document.isNotEmpty() && reached.containsAll(LOADED)
 
     suspend fun CoroutineScope.read(url: HttpUrl): Outcome<FetchedPage, PageProblem> {
         devTools.call(TELL_PAGE, session = session)
@@ -82,7 +82,6 @@ internal class PageLoad(
     // A new document starts its own loading. The browser's own page for one that failed is not the page's.
     private fun moved(to: DevToolsData): Outcome<FetchedPage, PageProblem>? {
         if (to.text(ID) != frame || to.text(ADDRESS) == BLANK) return null
-        to.text(FAILED_ADDRESS)?.let { return Outcome.Failure(refusalOf(it) ?: PageProblem.OFFLINE) }
         document = to.text(LOADER).orEmpty()
         address = to.text(ADDRESS).orEmpty()
         isLeaving = false
@@ -102,6 +101,7 @@ internal class PageLoad(
         val status = held.number(STATUS)
         if (document.isEmpty()) address = asked
         isLeaving = true
+        if (document.isNotEmpty()) return null.also { devTools.tell(GO_ON, REQUEST to request) }
 
         val problem = when {
             // Only asked for: its answer is held in turn.
@@ -188,7 +188,6 @@ internal class PageLoad(
                 val content = part.text(PART).orEmpty()
                 val isEncoded = part.isTrue(IS_ENCODED)
                 bytes.writeBytes(if (isEncoded) Base64.getDecoder().decode(content) else content.toByteArray())
-                if (bytes.size() > MAX_BYTES) return null
             } while (!part.isTrue(IS_LAST))
         } finally {
             if (!devTools.isOver) devTools.tell(CLOSE_BODY, body)

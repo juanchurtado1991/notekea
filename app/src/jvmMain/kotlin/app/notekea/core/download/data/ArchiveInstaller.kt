@@ -47,7 +47,7 @@ class ArchiveInstaller(
 
     @OptIn(ExperimentalPathApi::class)
     private fun sweep(program: ArchivedProgram) {
-        if (isSwept.getAndSet(true)) return
+        if (isSwept.getAndSet(true) || isSwept.get()) return
         val archive = program.archive
         val current = setOf(root.resolve(program.version), folder.installed(archive), folder.partial(archive))
 

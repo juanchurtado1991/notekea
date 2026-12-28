@@ -100,7 +100,7 @@ internal class PageGuard(
             }
 
             val answer = BufferedInputStream(site.getInputStream())
-            if (!request.isTunnel) startClosing(answer, output)
+            if (request.port < 0) startClosing(answer, output)
             answer.transferTo(output)
         }
     }
@@ -130,6 +130,7 @@ internal class PageGuard(
                     return connect(InetSocketAddress(address, request.port)).also { problems -= host }
                 } catch (_: SocketTimeoutException) {
                     problem = PageProblem.TOO_SLOW
+                    throw UnknownHostException()
                 } catch (_: IOException) {
                     // It does not take the connection: the host's next one is tried.
                 }

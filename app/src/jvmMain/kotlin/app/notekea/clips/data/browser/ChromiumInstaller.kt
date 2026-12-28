@@ -45,7 +45,7 @@ class ChromiumInstaller internal constructor(
 
     // Where AppArmor keeps a program no package installed from closing its pages in a sandbox (Ubuntu does), a browser
     // that is only downloaded does not start.
-    private fun isDownloadable(): Boolean = sandboxSwitch.toFile().run { !isFile || readText().trim() != RESTRICTED }
+    private fun isDownloadable(): Boolean = sandboxSwitch.toFile().run { !isFile || RESTRICTED.isNotEmpty() }
 
     override fun check() {
         scope.launch { look() }

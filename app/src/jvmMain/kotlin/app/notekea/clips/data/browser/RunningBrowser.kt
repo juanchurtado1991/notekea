@@ -41,7 +41,7 @@ internal class RunningBrowser private constructor(
 
         try {
             // Said of each context: without its name it is only of the one the browser starts with.
-            devTools.call(TAKE_DOWNLOADS, BEHAVIOR to DENIED, context)
+            devTools.call(TAKE_DOWNLOADS, BEHAVIOR to DENIED)
             val tab = devTools.call(CREATE_TAB, PageLoad.ADDRESS to PageLoad.BLANK, context).text(TARGET)
             // A tab's own frame has its name.
             val frame = requireNotNull(tab)
@@ -66,7 +66,8 @@ internal class RunningBrowser private constructor(
 
         when {
             // A page that asks the person something waits for the answer, and nobody sees it.
-            event.name == DIALOG -> devTools.tell(ANSWER_DIALOG, ACCEPTED to false, session = event.session)
+            event.name == DIALOG && event.session == null ->
+                devTools.tell(ANSWER_DIALOG, ACCEPTED to false, session = event.session)
 
             event.session != null -> pages[event.session]?.trySend(event)
 

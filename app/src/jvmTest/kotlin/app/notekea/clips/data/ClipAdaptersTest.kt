@@ -164,6 +164,43 @@ class ClipAdaptersTest {
         )
     }
 
+    // Counted by its spaces, prose in a script that writes none was a word or two, and its page no article.
+    @Test
+    fun `a short article is read in a script that writes no space between its words`() {
+        val texts = listOf(
+            "博物馆每周二至周日上午九点开放，下午五点停止入场。门票六十元，学生凭证件半价。周一闭馆，法定节假日除外。".repeat(4),
+            "図書館は火曜日から日曜日まで、午前九時に開きます。貸出は一人五冊まで、期間は二週間です。".repeat(4),
+            "พิพิธภัณฑ์เปิดทุกวันอังคารถึงวันอาทิตย์ตั้งแต่เก้าโมงเช้าถึงห้าโมงเย็น".repeat(4)
+        )
+
+        val read = texts.map { text ->
+            val html = "<html><head><title>X</title></head><body><div><p>$text</p></div></body></html>"
+            (extractor.extract(FetchedPage(URL, html)) as? Outcome.Success)?.value?.paragraphs
+        }
+
+        assertEquals(texts.map { listOf(it) }, read)
+    }
+
+    // Bootstrap's alerts, Starlight's asides and the tabs of a documentation page were lost in silence.
+    @Test
+    fun `the notes, warnings and other tabs of a text are read, not what stands beside it`() {
+        val html = "<html><head><title>Installation</title></head><body>" +
+            "<aside>Neuigkeiten der Woche aus unserem Haus, jeden Montag</aside><main><h1>Installation</h1>" +
+            "<p>${"Das Programm braucht zwei Gigabyte Speicher. ".repeat(6)}</p>" +
+            "<div class='alert' role='alert'>Achtung: vorher eine Sicherung der Daten anlegen.</div>" +
+            "<aside><p>Hinweis: die alte Version bleibt daneben erhalten.</p></aside>" +
+            "<aside><a href='/a'>Mehr dazu in unserem großen Ratgeber zur Installation</a></aside>" +
+            "<div role='tabpanel'>brew install programm</div>" +
+            "<div role='tabpanel' hidden>winget install programm</div><div hidden>Unsichtbar</div></main></body></html>"
+
+        val text = (extractor.extract(FetchedPage(URL, html)) as Outcome.Success).value.text
+
+        assertEquals(
+            listOf(true, true, true, true, false, false, false),
+            listOf("Achtung", "Hinweis", "brew", "winget", "Neuigkeiten", "Ratgeber", "Unsichtbar").map { it in text }
+        )
+    }
+
     // Code review of 2026-11-11: an address checked public could turn local when looked up again to connect.
     // The Traceloop docs (2026-11-11): a short page had its menu taken for the article, and Mintlify writes paragraphs
     // as <span data-as="p">.

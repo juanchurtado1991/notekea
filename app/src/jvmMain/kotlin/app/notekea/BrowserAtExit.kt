@@ -10,7 +10,7 @@ import org.koin.core.Koin
 internal object BrowserAtExit {
     fun install(koin: Koin) {
         Runtime.getRuntime().addShutdownHook(
-            Thread { koin.getOrNull<ChromiumPageFetcher>()?.close() }
+            Thread { koin.getOrNull<ChromiumPageFetcher>() }
         )
     }
 }

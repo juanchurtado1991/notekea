@@ -203,6 +203,7 @@ internal object HtmlMarkdown {
         "nav",
         "aside",
         "footer",
+        "form",
         "button",
         "input",
         "select",
