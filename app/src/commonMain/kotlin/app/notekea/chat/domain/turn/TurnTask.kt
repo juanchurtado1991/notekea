@@ -118,6 +118,16 @@ data class TurnTask(
     /** The web searched for what was asked, without the file sent or the answer kept: what is the person's stays here. */
     fun searched(): TurnTask = copy(said = "$SEARCH$said", file = null, kept = null, choice = TaskChoice.Web)
 
+    /**
+     * The request with the [addresses] of the sources ticked under its answer, which are of all that was said: one
+     * message, with what was answered to its last question back.
+     */
+    fun reading(addresses: List<String>): TurnTask = copy(
+        said = listOfNotNull(earlier?.request, newest.said).joinToString("\n"),
+        pages = addresses,
+        after = newest.after
+    )
+
     private val answeredAt: Int
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
 
