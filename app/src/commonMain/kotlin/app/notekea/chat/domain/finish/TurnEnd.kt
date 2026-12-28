@@ -176,7 +176,7 @@ internal class TurnEnd(
         isAsking: Boolean = false,
         rewrites: List<ActionStep> = emptyList()
     ): AgentStep? {
-        val frame = state.frame ?: return null
+        val frame = state.frame
         val language = state.context.language
         val which = openOf(state, rewrites)
 
@@ -186,7 +186,7 @@ internal class TurnEnd(
                 AgentStep.Asked(question, which.choices.keys.toList(), choices = which.choices)
             }
 
-            isAsking && frame.isOpen && !frame.isAsked -> {
+            isAsking && frame != null && frame.isOpen && !frame.isAsked -> {
                 askedOf(frame, state.task, language)
             }
 
