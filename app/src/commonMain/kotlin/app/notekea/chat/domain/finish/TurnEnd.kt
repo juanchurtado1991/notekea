@@ -401,12 +401,12 @@ internal class TurnEnd(
         isCut: Boolean = false
     ): AgentStep {
         val fitted = fittedOf(state)
-        val isReduced = review.review(state, Found.textsOf(fitted))
+        val unasked = review.review(state, Found.textsOf(fitted))
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
         val said = when {
-            answer.isBlank() -> if (isReduced) "" else ToolTraces.ofChange(summary)
+            answer.isBlank() -> if (unasked.isNotEmpty()) "" else ToolTraces.ofChange(summary)
 
             // A figure no tool gave, beside one a tool did: written again from what was found, as any answer is.
             AnswerFigures.workedFor(answer, state) != null -> writtenOf(state, answer, report, fitted).text
@@ -417,7 +417,10 @@ internal class TurnEnd(
         val card = proposed(
             state,
             said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
-            listOfNotNull(ActionProblem.EndedEarly.takeIf { isCut }),
+            listOfNotNull(
+                unasked.takeIf { it.isNotEmpty() }?.let { ActionProblem.NotesUnasked(it) },
+                ActionProblem.EndedEarly.takeIf { isCut }
+            ),
             report
         )
 

@@ -140,6 +140,20 @@ class TurnEndTest {
         )
     }
 
+    // The final review (2026-12-28): the check left a note out, and nobody was told.
+    @Test
+    fun `a note left out of the card as not asked for is told by its path`() = runTest {
+        script(
+            "organize",
+            listOf("""{"tool":"add_tag","notes":["Dune","Sapiens"],"tag":"später"}"""),
+            """{"tool":"propose","summary":""}""",
+            """{"N1":"yes","N2":"no"}"""
+        )
+
+        val card = run("markiere meine Romane mit später").last() as AgentStep.Proposed
+        assertEquals(listOf<ActionProblem>(ActionProblem.NotesUnasked(listOf("Books/Sapiens"))), card.leftOut)
+    }
+
     // The final review (2026-12-28): six of fourteen recipes tagged, on a card that looked like the whole task.
     @Test
     fun `a card of a turn cut short says it may not be all, and one the model ended does not`() = runTest {

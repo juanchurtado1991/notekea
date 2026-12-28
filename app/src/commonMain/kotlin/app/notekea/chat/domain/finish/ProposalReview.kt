@@ -11,6 +11,7 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The notes of a change to many, each marked by the model as one the task asks to change or not, by what it holds,
@@ -22,14 +23,14 @@ internal class ProposalReview(
     private val modelJson: ModelJson
 ) {
     /**
-     * Takes out of the turn's changes the notes the task does not ask for; none when the marks say nothing. Whether
-     * any was taken out.
+     * Takes out of the turn's changes the notes the task does not ask for, and gives them by their paths; none when the
+     * marks say nothing.
      */
-    suspend fun review(state: TurnState, found: List<String>): Boolean {
+    suspend fun review(state: TurnState, found: List<String>): List<String> {
         val notes = notesOf(state)
-        if (notes.size !in MANY..MOST) return false
+        if (notes.size !in MANY..MOST) return emptyList()
 
-        val marks = marksOf(notes, state, found) ?: return false
+        val marks = marksOf(notes, state, found) ?: return emptyList()
 
         val unasked = notes.filterIndexed { at, _ ->
             marks["$ID${at + 1}"] == FramePrompts.NO
@@ -37,7 +38,7 @@ internal class ProposalReview(
 
         // Every note marked no says nothing of any: the changes go on the card, where the person sees them.
         val saysNothing = unasked.isEmpty() || unasked.size == notes.size
-        if (saysNothing) return false
+        if (saysNothing) return emptyList()
 
         val dropped = unasked.map { noteOf(it, state) }.toSet()
 
@@ -45,7 +46,7 @@ internal class ProposalReview(
             noteOf(name = it, state = state) in dropped
         }
 
-        return true
+        return dropped.map(RelativePath::withoutMarkdownExtension)
     }
 
     private suspend fun marksOf(

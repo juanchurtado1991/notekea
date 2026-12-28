@@ -88,6 +88,9 @@ sealed interface ActionProblem {
     /** A reminder was asked for, and the app sends none: the task on the card is what it can add. */
     data object NoReminders : ActionProblem
 
+    /** The notes [names] taken out of the changes, as the request does not seem to ask for them. */
+    data class NotesUnasked(val names: List<String>) : ActionProblem
+
     /** The turn was cut short with changes added, out of steps or time: there may be more to change. */
     data object EndedEarly : ActionProblem
 
