@@ -208,8 +208,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     ): List<String> {
         if (isBrief) return AnswerFacts.notesLost(conclusion, looked, answer)
 
-        val capitals = AnswerFacts.capitalsLost(conclusion, looked, answer, task.newest.words)
-        val figures = AnswerFacts.lost(conclusion, looked, answer)
+        val asked = task.newest.words
+        val capitals = AnswerFacts.capitalsLost(conclusion, looked, answer, asked)
+        val figures = AnswerFacts.lost(conclusion, looked, answer, asked)
         if (capitals.isEmpty()) return figures
 
         // A name the conclusion sets aside is not lost: "Atomic Habits is ticked", of the books still to read.
