@@ -89,7 +89,7 @@ internal class StepLoop(
                 }
 
                 tool.effect == ToolEffect.ENDS -> {
-                    return ended(call, tool, state)
+                    return ended(call, tool, state, number == RunTurnUseCase.MAX_STEPS)
                 }
 
                 else -> {
@@ -157,8 +157,9 @@ internal class StepLoop(
     private suspend fun FlowCollector<AgentStep>.ended(
         call: ToolCall,
         tool: ChatTool,
-        state: TurnState
-    ) = emit(turnEnd.stepOf(call, tool, state) { emit(it) })
+        state: TurnState,
+        isCut: Boolean
+    ) = emit(turnEnd.stepOf(call, tool, state, isCut) { emit(it) })
 
     // The next call, asked again once with more room when it cannot be read or the model failed; null when it
     // cannot twice. The model is told its call could not be read only when it replied.

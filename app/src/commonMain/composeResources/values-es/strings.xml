@@ -1203,6 +1203,7 @@
     <string name="chat_problem_day_unasked">la fecha %1$s, porque ninguna línea se la da a la tarea. Dime el día y la añado.</string>
     <string name="chat_problem_hour_unkept">la hora de «%1$s»: una tarea guarda solo el día, y Notekea no puede avisarte.</string>
     <string name="chat_problem_no_reminders">el aviso: Notekea no puede avisarte de nada, así que esto es una tarea en tu nota.</string>
+    <string name="chat_problem_ended_early">Me detuve antes de terminar, así que puede faltar algo de lo que pediste. Dime que siga para el resto.</string>
     <string name="chat_problem_unrelated">Dejé fuera los enlaces entre notas cuyo contenido no está relacionado.</string>
     <string name="chat_problem_shared">Hay más de una nota o carpeta llamada “%1$s” (%2$s), así que no cambié nada: dime cuál, con su carpeta.</string>
     <string name="rail_study">Tarjetas de estudio</string>

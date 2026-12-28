@@ -88,6 +88,9 @@ sealed interface ActionProblem {
     /** A reminder was asked for, and the app sends none: the task on the card is what it can add. */
     data object NoReminders : ActionProblem
 
+    /** The turn was cut short with changes added, out of steps or time: there may be more to change. */
+    data object EndedEarly : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 
