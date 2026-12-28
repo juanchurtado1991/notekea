@@ -125,8 +125,6 @@ internal object DatePhrases {
      */
     fun spansOf(phrase: String, today: CalendarDate?): List<ClosedRange<CalendarDate>> {
         val day = of(phrase, today) ?: return emptyList()
-        weekOf(phrase, day, today)?.let { return listOf(it) }
-
         val said = TextFolder.fold(phrase)
         if (today == null || offset(said, today) != null || written(said) != null) return listOf(day..day)
 
