@@ -18,6 +18,7 @@ import app.notekea.suggestions.domain.NextTip
 import app.notekea.suggestions.domain.Suggestion
 import app.notekea.suggestions.domain.SuggestionMarks
 import app.notekea.suggestions.domain.SuggestionMarksStore
+import app.notekea.suggestions.domain.TasksMove
 import app.notekea.suggestions.domain.Tip
 import app.notekea.suggestions.domain.VaultLook
 import kotlinx.coroutines.Job
@@ -258,9 +259,11 @@ class SuggestionsViewModel(
     }
 
     private suspend fun move(left: Suggestion.TasksLeft) {
-        val rewrites = moveTasksToToday(vaultPath, left) ?: return
+        val move = moveTasksToToday(vaultPath, left)
+        if (move == TasksMove.NoToday) emit(SuggestionsEffect.OpenToday)
+        if (move !is TasksMove.Moved) return
 
-        rewrites.forEach {
+        move.notes.forEach {
             emit(SuggestionsEffect.NoteRewritten(it.path))
         }
 
