@@ -365,7 +365,8 @@ internal class TurnEnd(
             pages,
             isWebOffered,
             state.isPrivate,
-            webTopic
+            webTopic,
+            AnswerFigures.madeUpIn(text, state)
         )
     }
 
@@ -414,11 +415,21 @@ internal class TurnEnd(
             else -> answer
         }
 
+        // The lines added to a note were held for their figures as the answer was.
+        val added = state.turn.work.changes
+            .filter { it.kind == ActionKind.APPEND_TEXT }
+            .mapNotNull { it[ActionField.TEXT] }
+
+        val figures = (listOfNotNull(said.takeIf { answer.isNotBlank() }) + added)
+            .flatMap { AnswerFigures.madeUpIn(it, state) }
+            .distinct()
+
         val card = proposed(
             state,
             said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
             listOfNotNull(
                 unasked.takeIf { it.isNotEmpty() }?.let { ActionProblem.NotesUnasked(it) },
+                figures.takeIf { it.isNotEmpty() }?.let { ActionProblem.FiguresUnbacked(it) },
                 ActionProblem.EndedEarly.takeIf { isCut }
             ),
             report
