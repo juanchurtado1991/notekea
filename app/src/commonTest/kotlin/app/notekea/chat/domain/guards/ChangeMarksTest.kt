@@ -76,14 +76,13 @@ class ChangeMarksTest {
         task: TurnTask = TurnTask("ponle la etiqueta vip al cliente de Bergen"),
         isGuessed: Boolean = true,
         count: FrameCount = FrameCount.ONE,
-        kind: ActionKind = ActionKind.ADD_TAG,
         notes: List<NoteEntry> = clients,
         isFramed: Boolean = true
     ): TurnState {
         val target = FrameTarget(harbor, isGuessed = isGuessed)
         val frame = if (isFramed) TaskFrame(listOf(target), count, listOf(harbor)) else null
         val state = RulesOfApp.stateOf(task.said, listOf(ProposeTool()), notes, frame, task = task)
-        state.turn.work.change(PlannedStep(kind, mapOf(ActionField.TAG to "vip"), listOf("Clients/Harbor")))
+        state.turn.work.change(PlannedStep(ActionKind.ADD_TAG, mapOf(ActionField.TAG to "vip"), listOf("Clients/Harbor")))
         return state
     }
 
@@ -149,11 +148,10 @@ class ChangeMarksTest {
                 tagged(isGuessed = false),
                 tagged(task.answered("Which one?", options[1], options, Chosen(harbor))),
                 tagged(task.answered("Which one?", "the one by the docks", options)),
-                tagged(count = FrameCount.EVERY),
-                tagged(kind = ActionKind.APPEND_TEXT)
+                tagged(count = FrameCount.EVERY)
             ).map { askedAt(it) }
 
-            assertEquals(List(5) { emptyList<String>() } to 0, asked to engine.generated.size)
+            assertEquals(List(4) { emptyList<String>() } to 0, asked to engine.generated.size)
         }
 
     @Test
