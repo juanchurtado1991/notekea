@@ -25,8 +25,8 @@ internal object UnfilledText {
                 .map { it.text } + state.task.text
         ) ?: return null
 
-        // Words left to be filled may be what is asked for.
-        val blanks = state.turn.wordsFor(WordsQuestions.BLANKS)
+        // Words left to be filled may be what is asked for; words for it that are not the person's ask for none.
+        val blanks = state.turn.fieldsFor(WordsQuestions.BLANKS)?.let { it.values.first().orEmpty() }
         val isHeld = if (blanks == null) state.told.add(Told.BLANK_LEFT, slot) else blanks.isEmpty()
         if (!isHeld) return null
 
