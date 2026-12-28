@@ -546,7 +546,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       What the chat searched on the web before is searched again with no question (2026-12-28, `fix/chat-final`).
       An hour asked for is compared with the task's as a time of the day (2026-12-28, `fix/last-c`).
       Which note or line a change is to, when nothing settled it, is marked by the model among those alike, and the
-      person is asked when more than one may be meant (2026-12-28, `fix/last-marks`).
+      person is asked when more than one may be meant (2026-12-28, `fix/last-marks`). So is where an addition goes: its
+      note, and its list or table (2026-12-28, `trial/marks-additions`). Which row is not (HANDOFF).
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.

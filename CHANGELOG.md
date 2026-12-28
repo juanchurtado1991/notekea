@@ -148,6 +148,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The mark NOT_FOUND is no longer shown at the start of an answer that says your notes do not hold it.
 - Asked to change a note or a line that could be one of several, the chat asks which, in any language, also when it had
   picked a note by itself or the line is in a paragraph, and asks less when your words already tell which one.
+- Asked to add something that could go to several notes, or to several lists or tables of a note, the chat asks where; and
+  what goes to one list is put in that list, no longer at the end of the note.
 - Answering "no" to a web search the chat shows you sends no other search.
 - A card says it may not be all you asked for also when the chat stopped as it was repeating itself.
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a

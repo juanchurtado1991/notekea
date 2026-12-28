@@ -380,6 +380,9 @@ itself was changed with nobody asked. A bench of 54 changes had those rules miss
 the request may mean, or not. The translation was made without showing the note, or the model copied a line of it; when
 both languages shared a word the line wrote, that word alone was judged by.
 
+What was added went where the model said, with nothing asked (`trial/marks-additions`): to a note it picked by itself,
+and at the end of it, so an item was in the last list of a note whatever list it was for.
+
 ### Tests that failed at random 2026-12-26
 
 `fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating
