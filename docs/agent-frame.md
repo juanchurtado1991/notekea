@@ -42,7 +42,10 @@ meeting notes" is Meeting notes. A first reply that cannot be read is no frame, 
 ## 3. Which note (`TaskFramer`, `FrameGroups`, `FrameSettlers`)
 
 The set is the candidates whose names write the task's words for its thing. One note alone is it when its name and
-folder write all of them ("focus time vs meetings" is not the template Meeting), or the thing is a line in it. Of several, one is meant only when:
+folder write all of them ("focus time vs meetings" is not the template Meeting), or the thing is a line in it.
+But when a line is to be changed and its words the note does not write are all in one line of another, nothing is
+settled and the model picks: "the 'book the flights' task" is in the trip's note, not in the one called
+Tasks. Of several, one is meant only when:
 
 1. the person chose it, asked which, now or for an earlier message the newest goes on with, saying no other thing. This
    is looked at before the set is made, as a note renamed since is not in it; when the newest message writes a word of

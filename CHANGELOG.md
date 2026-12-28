@@ -130,6 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A task said by its words ("the 'book the flights' task") is looked for in the note that writes it, not in one called
+  Tasks.
 - "Two weeks from today" is no longer taken for today in the chat, and it says so when it cannot read a day whole.
 - An amount written with a fraction ("2 1/2 cups", "2½") is read as one figure, and added as one.
 - "In Spanish" after a long answer says that answer again in Spanish, whole, instead of looking for it all once more.
