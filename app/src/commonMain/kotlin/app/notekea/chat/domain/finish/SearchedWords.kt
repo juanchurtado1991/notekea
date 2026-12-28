@@ -88,7 +88,7 @@ internal class SearchedWords(
         val days = state.turn.work.days.values
             .map { it.iso }
 
-        val said = memory + days + state.context.today + state.context.searched + state.task.request
+        val said = memory + days + state.context.today + state.task.request
         return said.joinToString("\n")
     }
 
