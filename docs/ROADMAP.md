@@ -261,7 +261,7 @@ Built in #142:
   Eight stay. A figure no tool gave had gone for an answer, and came back on 2026-12-27, as two answers gave a total no
   one worked out. The decision on each, with its measurement, is in `docs/HANDOFF.md`, and a new check must say why its
   error cannot be prevented before (`GUIDELINES.md` §16).
-- **What the chat still corrected or listed in words (2026-12-25, `refactor/chat-checks-26`):** the checks of the tools,
+- **What the chat still corrected or listed in words (2026-12-25, `refactor/chat-checks-27`):** the checks of the tools,
   of the end of a turn and of the writers were looked at one by one, and prevented, asked of the person or the model, or
   kept with a reason. Gone are the lists of countries, of the guide's words, of common words, of words for "a note" and
   of endings; a tool has one name everywhere; the memory is given whole up to 3,000 bytes, but to a step that may search
