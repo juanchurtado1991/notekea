@@ -154,7 +154,8 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   asks about a note the model picked, which nobody was asked about. Two calls a turn at most, none in an everyday
   change. The bench is in `docs/agent-frame.md`, 5. Left open: whether one question could do the work of
   `ConditionMembers` too, which tells the notes left out of an "every": that needs its own bench. More alikes than one
-  question holds are left out.
+  question holds are left out. Nothing checks what an answer claims of a state: a book ticked in a list, whose
+  own property says it is not finished, was told as not ticked.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click. What the chat
