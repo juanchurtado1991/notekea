@@ -1,6 +1,8 @@
 package app.notekea.core.notes.data
 
+import app.notekea.core.platform.ComputerLocale
 import org.apache.lucene.analysis.CharArraySet
+import org.apache.lucene.analysis.WordlistLoader
 import org.apache.lucene.analysis.ar.ArabicAnalyzer
 import org.apache.lucene.analysis.bg.BulgarianAnalyzer
 import org.apache.lucene.analysis.bn.BengaliAnalyzer
@@ -33,18 +35,18 @@ import org.apache.lucene.analysis.pt.PortugueseAnalyzer
 import org.apache.lucene.analysis.ro.RomanianAnalyzer
 import org.apache.lucene.analysis.ru.RussianAnalyzer
 import org.apache.lucene.analysis.sr.SerbianAnalyzer
+import org.apache.lucene.analysis.snowball.SnowballFilter
 import org.apache.lucene.analysis.standard.StandardAnalyzer
 import org.apache.lucene.analysis.sv.SwedishAnalyzer
 import org.apache.lucene.analysis.ta.TamilAnalyzer
 import org.apache.lucene.analysis.te.TeluguAnalyzer
 import org.apache.lucene.analysis.tr.TurkishAnalyzer
-import java.util.Locale
 
 /**
  * The language of each note, told by the words every text of a language holds, and how a question's words are cut. A
  * language Lucene does not know keeps its words whole.
  */
-internal class NoteLanguages(private val computerLanguage: String = Locale.getDefault().language) {
+internal class NoteLanguages(private val computerLanguage: String = ComputerLocale.value.language) {
     /**
      * The language [text] holds most common words of. When several tie, as they do in a note of a few words, it is the
      * one of them the vault uses most, of [usual] by their codes, or the computer's; when it is neither of these, the
@@ -71,6 +73,14 @@ internal class NoteLanguages(private val computerLanguage: String = Locale.getDe
         val SPLITTER = StandardAnalyzer()
         val PLAIN = NoteLanguage("plain", CharArraySet.EMPTY_SET, ::StandardAnalyzer)
 
+        const val ENGLISH_WORDS = "english_stop.txt"
+
+        // The analyzer's own list for English is of 33 words, without "I", "have" or "her", against some 90 to 300 of
+        // its neighbours', so a short English note had more words in common with Danish. This is English's list in the
+        // collection Lucene takes those of Danish, German, Spanish and others from.
+        private fun englishWords(): CharArraySet =
+            WordlistLoader.getSnowballWordSet(SnowballFilter::class.java.getResourceAsStream(ENGLISH_WORDS))
+
         // Every language Lucene has common words and word endings for, by its ISO code.
         val all: List<NoteLanguage> by lazy {
             listOf(
@@ -83,7 +93,7 @@ internal class NoteLanguages(private val computerLanguage: String = Locale.getDe
                 NoteLanguage("da", DanishAnalyzer.getDefaultStopSet(), ::DanishAnalyzer),
                 NoteLanguage("de", GermanAnalyzer.getDefaultStopSet(), ::GermanAnalyzer),
                 NoteLanguage("el", GreekAnalyzer.getDefaultStopSet(), ::GreekAnalyzer),
-                NoteLanguage("en", EnglishAnalyzer.getDefaultStopSet(), ::EnglishAnalyzer),
+                NoteLanguage("en", englishWords(), ::EnglishAnalyzer),
                 NoteLanguage("es", SpanishAnalyzer.getDefaultStopSet(), ::SpanishAnalyzer),
                 NoteLanguage("et", EstonianAnalyzer.getDefaultStopSet(), ::EstonianAnalyzer),
                 NoteLanguage("eu", BasqueAnalyzer.getDefaultStopSet(), ::BasqueAnalyzer),
