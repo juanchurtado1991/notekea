@@ -13,13 +13,9 @@ import app.notekea.core.notes.domain.nameKeyOf
  * in a folder.
  */
 class VaultGuide(private val noteTextCache: NoteTextCache) {
-    /** The text of the vault's instructions note at [note]; null when the vault has none or it is empty. */
-    suspend fun instructionsOf(
-        vaultPath: String,
-        notes: Collection<NoteEntry>,
-        note: RelativePath = INSTRUCTIONS
-    ): String? {
-        val entry = entryAt(note, notes) ?: return null
+    /** The text of the vault's instructions note; null when the vault has none or it is empty. */
+    suspend fun instructionsOf(vaultPath: String, notes: Collection<NoteEntry>): String? {
+        val entry = entryAt(INSTRUCTIONS, notes) ?: return null
 
         return noteTextCache
             .bodyOf(vaultPath, entry)
@@ -99,7 +95,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         .mapValues { it.value.body.trim() }
 
     companion object {
-        /** Default place of the vault's instructions note, in Notekea's own folder. */
+        /** Place of the vault's instructions note, in Notekea's own folder. */
         val INSTRUCTIONS = RelativePath("notekea/Notekea.md")
         val MEMORY = MemoryNote.PATH
 
