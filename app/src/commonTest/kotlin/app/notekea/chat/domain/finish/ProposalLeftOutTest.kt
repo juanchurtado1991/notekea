@@ -111,10 +111,23 @@ class ProposalLeftOutTest {
         assertEquals(
             listOf<Any?>(
                 listOf(DOCS),
-                notArticle
+                listOf(notArticle)
             ),
             listOf(proposed.steps.map { it.url }, proposed.leftOut)
         )
+    }
+
+    // The review of 2026-12-27: only the first was said.
+    @Test
+    fun `each change left out is said`() = runTest {
+        val link = PlannedStep(
+            ActionKind.LINK_NOTES,
+            mapOf(ActionField.NOTE to "Ghost", ActionField.TARGET to "Ghost")
+        )
+
+        val proposed = endOf(AgentProposal(clipsOf(REPOSITORY, DOCS).steps + link)) as AgentStep.Proposed
+
+        assertEquals(listOf(notArticle, ActionProblem.Unrelated), proposed.leftOut)
     }
 
     @Test
@@ -123,7 +136,7 @@ class ProposalLeftOutTest {
         val proposed = endOf(AgentProposal(clipsOf(REPOSITORY).steps + line)) as AgentStep.Proposed
 
         assertEquals(
-            listOf<Any?>(listOf(ActionKind.REMEMBER), notArticle),
+            listOf<Any?>(listOf(ActionKind.REMEMBER), listOf(notArticle)),
             listOf(proposed.steps.map { it.kind }, proposed.leftOut)
         )
     }
@@ -162,8 +175,8 @@ class ProposalLeftOutTest {
 
         assertEquals(
             listOf(
-                listOf(ActionKind.CHANGE_LINE) to ActionProblem.NotKept,
-                listOf(ActionKind.REWRITE_NOTE) to ActionProblem.UnknownLine("The train leaves at nine.")
+                listOf(ActionKind.CHANGE_LINE) to listOf(ActionProblem.NotKept),
+                listOf(ActionKind.REWRITE_NOTE) to listOf(ActionProblem.UnknownLine("The train leaves at nine."))
             ),
             proposed.map { made -> made.steps.map { it.kind } to made.leftOut }
         )
