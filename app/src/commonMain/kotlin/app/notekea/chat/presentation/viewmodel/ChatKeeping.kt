@@ -162,7 +162,8 @@ internal class ChatKeeping(
         }
     }
 
-    private fun kept(): List<ChatEntry> = host.state.value.entries.filter { it.isKept }
+    private fun kept(): List<ChatEntry> = host.state.value.entries
+        .filter { it.isKept }
 
     private fun usage(): Float = memory.usageOf(conversationOf(host.state.value.entries))
 
