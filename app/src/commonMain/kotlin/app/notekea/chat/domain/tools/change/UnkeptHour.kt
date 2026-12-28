@@ -42,15 +42,15 @@ internal object UnkeptHour {
 
     private fun isLeftOut(time: String, dues: List<String>, texts: List<String>, today: CalendarDate?): Boolean {
         val days = dues.mapNotNull { DatePhrases.of(it, today) }
-        val written = texts.flatMap { TimeOfDay.allIn(DatePhrases.restOf(it, today, days)) }
+        val written = texts.flatMap { TimeOfDay.allIn(DatePhrases.restOf(it, days, today)) }
 
-        return dues.isNotEmpty() && askedIn(time, today, days).any { asked -> written.none { asked.isKeptBy(it) } }
+        return dues.isNotEmpty() && askedIn(time, days, today).any { asked -> written.none { asked.isKeptBy(it) } }
     }
 
     // The numbers beside a day that is read, "mañana a las 9"; where none is, in a language not read here, only what
     // is written as a clock does, as "8 de maio, 9 de maio" are two days.
-    private fun askedIn(time: String, today: CalendarDate?, days: List<CalendarDate>): List<TimeOfDay> {
-        val rest = DatePhrases.restOf(time, today, days)
+    private fun askedIn(time: String, days: List<CalendarDate>, today: CalendarDate?): List<TimeOfDay> {
+        val rest = DatePhrases.restOf(time, days, today)
         val isRead = DatePhrases.of(time, today) != null
         return if (isRead) TimeOfDay.allIn(rest) else TimeOfDay.clocksIn(rest)
     }
