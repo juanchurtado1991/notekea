@@ -19,12 +19,16 @@ data class TurnTask(
     /** The task as the model reads it. */
     val text: String get() = openedWith(KEPT) + after.joinToString("") { it.text }
 
-    /** The text the first message gives a new note, kept as written: the lines under its first; null for none. */
+    /**
+     * The text the first message gives a new note, kept as written: the lines under its first, else the pages ticked
+     * under the newest; null for none.
+     */
     val given: String?
         get() = openedWith("\n")
             .trim()
             .substringAfter('\n', "")
             .trim()
+            .ifEmpty { TaskPart.listed(newest.pages).trim() }
             .ifEmpty { null }
 
     /** The person's own words: the first message's first paragraph, those that go on with it and their answers. */
@@ -37,7 +41,7 @@ data class TurnTask(
                     is TaskPart.Answered -> "\n${part.answer}"
 
                     // After an answer it is read with its lead, as the measured prompts have it.
-                    is TaskPart.GoesOn -> if (index > answeredAt) part.text else "\n${part.message}"
+                    is TaskPart.GoesOn -> if (index > answeredAt) part.words else "\n${part.message}"
                 }
             }
         }
@@ -46,7 +50,9 @@ data class TurnTask(
      * What the person wrote, whole, with what came with it ([file], [kept], [pages]): never what the app asked, nor an
      * option they took, which is what it stands for ([TaskPart.Answered.chosen]).
      */
-    val own: String get() = typedAfter(openedWith(KEPT))
+    val own: String
+        get() = typedAfter(openedWith(KEPT)) +
+            after.filterIsInstance<TaskPart.GoesOn>().joinToString("") { TaskPart.listed(it.pages) }
 
     /** [own] without what came with it: what the person asks, and of what. */
     val request: String get() = typedAfter(said)
@@ -62,7 +68,7 @@ data class TurnTask(
     val messages: List<TurnTask>
         get() = after.fold(listOf(copy(after = emptyList()))) { all, part ->
             when (part) {
-                is TaskPart.GoesOn -> all + TurnTask(part.message)
+                is TaskPart.GoesOn -> all + TurnTask(part.message, pages = part.pages)
                 is TaskPart.Answered -> all.dropLast(1) + all.last().with(part)
             }
         }
@@ -90,8 +96,7 @@ data class TurnTask(
     private val typed: List<TaskPart.Answered>
         get() = after.filterIsInstance<TaskPart.Answered>().filter { it.isTyped }
 
-    /** The task until the chat first asked back, and what followed: its questions and the person's answers. */
-    val unanswered: TurnTask get() = copy(after = after.take(answeredAt))
+    /** What followed since the chat first asked back: its questions and the person's answers. */
     val answers: String get() = after.drop(answeredAt).joinToString("") { it.text }
 
     fun goingOn(message: String): TurnTask = with(TaskPart.GoesOn(message))
@@ -118,15 +123,13 @@ data class TurnTask(
     /** The web searched for what was asked, without the file sent or the answer kept: what is the person's stays here. */
     fun searched(): TurnTask = copy(said = "$SEARCH$said", file = null, kept = null, choice = TaskChoice.Web)
 
-    /**
-     * The request with the [addresses] of the sources ticked under its answer, which are of all that was said: one
-     * message, with what was answered to its last question back.
-     */
-    fun reading(addresses: List<String>): TurnTask = copy(
-        said = listOfNotNull(earlier?.request, newest.said).joinToString("\n"),
-        pages = addresses,
-        after = newest.after
-    )
+    /** The request with the [addresses] of the sources ticked under its answer, which are its newest message's. */
+    fun reading(addresses: List<String>): TurnTask {
+        val last = after.indexOfLast { it is TaskPart.GoesOn }
+        if (last < 0) return copy(pages = addresses)
+        val ticked = TaskPart.GoesOn(newest.said, addresses)
+        return copy(after = after.take(last) + ticked + after.drop(last + 1))
+    }
 
     private val answeredAt: Int
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
@@ -145,7 +148,7 @@ data class TurnTask(
         said,
         file?.let { "\n\n$it" },
         kept?.let { "$lead$it" },
-        pages.takeIf { it.isNotEmpty() }?.joinToString("\n", "\n\n")
+        TaskPart.listed(pages)
     ).joinToString("")
 
     private companion object {
