@@ -25,6 +25,7 @@ internal class RequestReader(
         }
 
         val changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty()
+        val times = read.mapNotNull { it.time }
 
         return Asked(
             read.firstOrNull { it.isWeb }?.web.orEmpty(),
@@ -33,10 +34,7 @@ internal class RequestReader(
             // The newest message's own: the length the one before asked was of its answer.
             short = read.first().short,
             time = read.first().time,
-            timed = read
-                .map { it.time }
-                .filter { it.isNotEmpty() }
-                .joinToString(" "),
+            timed = if (times.size < read.size) null else times.filter { it.isNotEmpty() }.joinToString(" "),
             place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty(),
             newest = read.first().changes
         )
@@ -57,7 +55,7 @@ internal class RequestReader(
             copiedOf(
                 words = fields[RequestPrompt.WEB],
                 said = said
-            ),
+            ).orEmpty(),
             AskedChange
                 .entries
                 .filter {
@@ -66,7 +64,7 @@ internal class RequestReader(
             copiedOf(
                 said,
                 fields[RequestPrompt.SHORT]
-            ),
+            ).orEmpty(),
             copiedOf(
                 said,
                 fields[RequestPrompt.WHEN]
@@ -74,12 +72,13 @@ internal class RequestReader(
             place = copiedOf(
                 said,
                 fields[RequestPrompt.PLACE]
-            )
+            ).orEmpty()
         )
     }
 
-    // The words the model copied, when the person wrote them.
-    private fun copiedOf(said: String, words: String?): String = CopiedWords.of(
+    // The words the model copied, when the person wrote them; null when they did not. Two days joined, "January 5,
+    // January 9", are of no message as they are, and still say that it names some.
+    private fun copiedOf(said: String, words: String?): String? = CopiedWords.of(
         words.orEmpty(),
         said,
         CopiedWords.Copy.FOLDED

@@ -33,11 +33,11 @@ class ChatActionProblemTest {
     }
 
     @Test
-    fun `a due day no one asked for is said to be left out of the card`() = runComposeUiTest {
+    fun `each thing left out of the card is said, a due day no line gives too`() = runComposeUiTest {
         val action = ChatAction(
             ActionStatus.PROPOSED,
             steps = listOf(ActionStep(ActionKind.ADD_TASK, listOf(RelativePath("Trip.md")), text = "book the ferry")),
-            problem = ActionProblem.DayUnasked(listOf("2027-05-08"))
+            leftOut = listOf(ActionProblem.PageUnread(PAGE), ActionProblem.DayUnasked(listOf("2027-05-08")))
         )
 
         setContent {
@@ -46,6 +46,7 @@ class ChatActionProblemTest {
             }
         }
 
+        onNodeWithText("Not on the card: $UNREAD").assertExists()
         onNodeWithText(DAY_LEFT_OUT).assertExists()
     }
 
@@ -54,6 +55,7 @@ class ChatActionProblemTest {
         const val UNREAD = "The page $PAGE was not read in this turn, so nothing is written from it."
 
         const val DAY_LEFT_OUT =
-            "Not on the card: the due day 2027-05-08, which you did not ask for. Ask for it and I will add it."
+            "Not on the card: the due day 2027-05-08, as no line gives it to the task. Tell me the day and I will " +
+                "add it."
     }
 }

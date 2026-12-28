@@ -33,19 +33,27 @@ class UnaskedDueTurnTest {
     private val runTurn = loopTurn(
         engine,
         cache,
-        Toolsets(mapOf(WorkKind.ORGANIZE to listOf(ReadTool(cache), ChangeTools.addTask, ProposeTool())))
+        Toolsets(
+            mapOf(WorkKind.ORGANIZE to listOf(ReadTool(cache), ChangeTools.addTask, ChangeTools.link, ProposeTool()))
+        )
     )
 
-    // The due day on the card, and what it says was left out, with the note writing [text].
-    private suspend fun cardOf(text: String): List<Any?> {
+    // The due day on the card, and what it says was left out, with the note writing [text], the model making [changes]
+    // and reading the [task] as [read].
+    private suspend fun cardOf(
+        text: String,
+        changes: List<String> = listOf(ADD),
+        task: String = "adiciona à viagem a tarefa de reservar o barco",
+        read: String = ReadingReply.of(AskedChange.ADD_TASK)
+    ): List<Any?> {
         store.texts[trip] = text
-        val calls = ArrayDeque(listOf(READ, ADD))
+        val calls = ArrayDeque(listOf(READ) + changes)
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                ReadingReply.ASKED in asked -> ReadingReply.of(AskedChange.ADD_TASK)
+                ReadingReply.ASKED in asked -> read
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
                 asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> "Pronto."
@@ -53,7 +61,7 @@ class UnaskedDueTurnTest {
         }
 
         val card = runTurn(
-            TurnTask("adiciona à viagem a tarefa de reservar o barco"),
+            TurnTask(task),
             VAULT,
             listOf(entry(trip.value)),
             ActionContext(TODAY, notes = listOf("Viagem")),
@@ -135,7 +143,7 @@ class UnaskedDueTurnTest {
     @Test
     fun `a day of the note that is not the task's is left out and told`() = runTest {
         assertEquals(
-            listOf(null, ActionProblem.DayUnasked(listOf(DAY))),
+            listOf(null, listOf(ActionProblem.DayUnasked(listOf(DAY)))),
             cardOf("Partida: $DAY\n\nLevar botas.")
         )
     }
@@ -143,8 +151,36 @@ class UnaskedDueTurnTest {
     @Test
     fun `the day the task's line writes is on the card, and nothing is told`() = runTest {
         assertEquals(
-            listOf(DAY, null),
+            listOf(DAY, emptyList<ActionProblem>()),
             cardOf("Partida: 2027-05-01\n\nAté $DAY é preciso reservar o barco.")
+        )
+    }
+
+    // The review of 2026-12-27: with a change left out, the day left out was said to nobody.
+    @Test
+    fun `a day left out is told beside a change left out`() = runTest {
+        val link = """{"tool":"link","note":"Viagem","target":"Viagem"}"""
+
+        assertEquals(
+            listOf(null, listOf(ActionProblem.Unrelated, ActionProblem.DayUnasked(listOf(DAY)))),
+            cardOf(
+                "Partida: $DAY",
+                listOf(ADD, link),
+                "adiciona à viagem a tarefa de reservar o barco e liga a nota",
+                ReadingReply.of(AskedChange.ADD_TASK, AskedChange.LINK)
+            )
+        )
+    }
+
+    // The review of 2026-12-27: the two days of one request, copied as one, were both dropped.
+    @Test
+    fun `the day of each task is on the card when the request gives two`() = runTest {
+        val task = "adiciona à viagem: reservar o barco até 8 de maio, ligar à Ana em 9 de maio"
+        val read = ReadingReply.of(AskedChange.ADD_TASK, time = "8 de maio, 9 de maio")
+
+        assertEquals(
+            listOf(DAY, emptyList<ActionProblem>()),
+            cardOf("Levar botas.", task = task, read = read)
         )
     }
 

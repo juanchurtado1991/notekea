@@ -55,6 +55,9 @@ data class TurnTask(
     val choices: List<TaskPart.Answered>
         get() = after.filterIsInstance<TaskPart.Answered>().filter { it.chosen != null }.asReversed()
 
+    /** Whether the person accepted, asked back, what [names] looks for. */
+    fun isAccepted(names: (String) -> Boolean): Boolean = after.any { it is TaskPart.Answered && it.accepts(names) }
+
     /** The line of [note] the person chose last; null when they chose none of it. */
     fun choiceIn(note: RelativePath): FrameEntry? = choices.firstOrNull { it.chosen?.note == note }?.chosen?.entry
 

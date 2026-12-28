@@ -93,7 +93,7 @@ class MemoryTool private constructor(
 
         return listOf(trusted to true, untrusted to false).flatMap { (said, isTrusted) ->
             SiteLine
-                .namedIn(said)
+                .namedIn(said.orEmpty())
                 .filter { line.contains(it, true) }
                 .map { SiteLine.of(it, isTrusted) }
         }

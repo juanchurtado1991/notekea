@@ -177,6 +177,26 @@ class NoneValueTest {
         assertEquals(listOf("set a priority on Home\nelige tú"), asked)
     }
 
+    // The review of 2026-12-27: a value made up in the chat's own question proved itself.
+    @Test
+    fun `a value only the chat's question says is taken once accepted, not when another option is`() = runTest {
+        val task = TurnTask("ponle una priority a Home")
+
+        val asked = listOf(
+            task.answered("¿Le pongo vital?", "Sí"),
+            task.answered("¿Cuál le pongo?", "vital", listOf("vital", "normal")),
+            task.answered("¿Le pongo vital o normal?", "normal", listOf("vital", "normal")),
+            task.answered("¿Le pongo vital?", "la que tenía ayer", listOf("Sí", "No"))
+        )
+
+        assertEquals(
+            listOf(true, true, false, false),
+            asked
+                .map { ToolContext(VAULT, listOf(entry("Home.md")), it, null, words = SaidWords()) }
+                .map { said("vital", it).startsWith("set_property: added") }
+        )
+    }
+
     @Test
     fun `true or false and a day with its time are no words to be written, a no or no value at all is`() = runTest {
         assertEquals(
