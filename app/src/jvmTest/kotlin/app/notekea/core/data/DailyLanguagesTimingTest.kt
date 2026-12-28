@@ -27,7 +27,7 @@ class DailyLanguagesTimingTest {
             listOf(100, 500, 2_000).forEach { count ->
                 val dated = days.take(count).map { MomentFormat(spanish).format(LocalMoment(it), format) }
                 val others = days.take(count).mapIndexed { place, day ->
-                    if ("MMMM" in format) "${day.day} Reunión $place ${day.year}" else "$day Reunión con Ana $place"
+                    if ("MMMM" in format) "${day.day} Reunión $place ${day.year}" else "${day.iso} Reunión con Ana $place"
                 }
 
                 listOf("days" to dated, "others" to others, "both" to dated + others).forEach { (what, names) ->
