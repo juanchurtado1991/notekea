@@ -5,10 +5,12 @@ import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.foundOf
@@ -166,15 +168,24 @@ class AddedFiguresTest {
         )
     }
 
-    // What this chat said may be said again; written into a note, a wrong total of an answer before would be kept.
+    // The chat's own words prove nothing: a wrong total of an answer before would back itself, and so would one written
+    // in a text for a note, which the tool's reply says again.
     @Test
-    fun `a figure of the messages before backs an answer, and no text added to a note`() {
-        val state = stateOf(listOf(ChatExchange("ich habe 85 Gäste", "Das macht 1.275 Euro.")))
-        val said = "Für 85 Gäste sind es 1.275 Euro."
+    fun `a figure the person said before backs an answer and a text added, one the chat said backs neither`() {
+        val state = stateOf(listOf(ChatExchange("ich habe 85 Gäste", "Das macht 1.275 Euro."))).also {
+            it.found += Found(ToolResult("append: added. Total: 415"), FoundOrigin.RESULT, appended(MADE))
+        }
+
+        val figures = listOf("85 Gäste", "1.275 Euro", "415 Euro")
+
+        assertEquals(
+            listOf(false, true, true),
+            figures.map { AnswerFigures.isMadeUp(it, state) }
+        )
 
         assertEquals(
             listOf(false, true),
-            listOf(AnswerFigures.isMadeUp(said, state), AnswerFigures.heldOf(appended(said), state) != null)
+            figures.take(2).map { AnswerFigures.heldOf(appended(it), state) != null }
         )
     }
 

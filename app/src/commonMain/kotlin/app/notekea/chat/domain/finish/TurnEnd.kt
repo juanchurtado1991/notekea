@@ -15,14 +15,12 @@ import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.web.WebAsked
-import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.change.TemplateNote
-import app.notekea.chat.domain.tools.change.UnaskedDue
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
@@ -378,23 +376,6 @@ internal class TurnEnd(
                 .isEmpty() &&
             !AnswerFigures.isWorked(state)
 
-    // The words that name a day: the request's, as it was read once; when it names none, those of the text it gives,
-    // asked only for a task with a due day. A request that could not be read, or a text whose words could not be read,
-    // stands whole for them.
-    private suspend fun timeOf(state: TurnState): String {
-        val reading = state.reading ?: return state.task.text
-        if (reading.isTimed) return reading.timed
-
-        val given = state.task.given ?: return ""
-
-        val hasDue = state.turn.work.changes.any {
-            it[ActionField.DUE] != null
-        }
-
-        if (!hasDue) return ""
-        return state.turn.wordsFor(WordsQuestions.WHEN, given) ?: given
-    }
-
     // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
     private suspend fun reviewed(
         summary: String,
@@ -463,15 +444,11 @@ internal class TurnEnd(
         summary: String,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
-        val changes = state.turn.work.changes
-        val due = UnaskedDue.inTurn(state.turn, timeOf(state))
-
         val grounded = GroundedSteps.of(
             AgentProposal(
-                // A note from a template dated once every change and its due day are known: the day read may be a
-                // task's.
+                // A note from a template dated once every change is known: the day read may be a task's.
                 AnswerCited.of(
-                    TemplateNote.dated(due.of(changes), state.turn),
+                    TemplateNote.dated(state.turn.work.changes, state.turn),
                     state.turn.lastAnswer,
                     state.turn.web.pagesRead,
                     state.task.text
@@ -504,7 +481,7 @@ internal class TurnEnd(
                 (state.isPrivate || isOfPerson(state))
 
         return when {
-            step is AgentStep.Proposed -> toldOf(step, due.leftOut(changes))
+            step is AgentStep.Proposed -> toldOf(step, state.turn.work.daysLeftOut)
             step !is AgentStep.Finished || !step.isWebOffered -> step
             isPrivate -> step.copy(isWebOffered = false)
             else -> step.copy(webTopic = webQueryOf(state.task.words))

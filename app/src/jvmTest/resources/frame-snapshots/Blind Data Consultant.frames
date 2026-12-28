@@ -58,6 +58,7 @@ today	2026-11-11
 found	Clients/Pipeline.md
 found	Clients/Müller Logistik contract.md
 found	Clients/Müller Logistik.md
+reply	22924b2dd2b3464cd00366d4	{"named":"the M3 milestone for Müller Logistik"}
 reply	d26e05a46770b39e17cf8ef1	{\n  "count": "one",\n  "words": "the M3 milestone for Müller Logistik",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Müller Logistik.md
 end
@@ -68,6 +69,7 @@ found	Home.md
 found	Talks/Nordwind Data Days talk.md
 found	Talks/Budget.md
 reply	2faee882e3b9c444ca009863	{\n  "count": "one",\n  "words": "my Copenhagen talk",\n  "which": "",\n  "thing": "item"\n}
+reply	a19d1cc6e80be8d73f3cd95a	{"named":"my Copenhagen talk"}
 decision	ONE by NAMES: Talks/Nordwind Data Days talk.md
 end
 task	where am I allowed to process the Kliniken patient data?
@@ -88,7 +90,8 @@ found	Timesheets/2026-W44.md
 found	Finance/Rates.md
 found	Clients/Müller Logistik.md
 reply	11e004d8e7b9080cbf30fd34	{\n  "count": "one",\n  "words": "the Hamburg depot",\n  "which": "",\n  "thing": "item"\n}
-reply	53d147f4c3243bc0d1bf9404	{\n  "pick": "not said"\n}
+reply	8ada2f79cf2edafd40f88554	{"named":"the Hamburg depot"}
+reply	ee08e5acaa1323d1d453b1a4	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
 task	what time is my talk slot?
@@ -98,6 +101,7 @@ found	Journal/2026-11-09.md
 found	Talks/Nordwind Data Days talk.md
 found	Timesheets/2026-W45.md
 reply	9b3b913cf6dd9f92e75081d1	{\n  "count": "one",\n  "words": "my talk slot",\n  "which": "",\n  "thing": "item"\n}
+reply	e5727fb1d3573d6929f5be3a	{"named":"my talk slot"}
 decision	ONE by NAMES: Talks/Nordwind Data Days talk.md
 end
 task	who's my contact at Nordlicht from December?
@@ -108,6 +112,7 @@ found	Clients/Nordlicht Media.md
 found	Clients/Pipeline.md
 found	Home.md
 reply	5319c70d8d295057a85c3410	{\n  "count": "one",\n  "words": "contact at Nordlicht",\n  "which": "from December",\n  "thing": "item"\n}
+reply	918e48a93870ab1687271fd3	{"named":"contact at Nordlicht"}
 reply	c94e6c05083bf6b4c3cabdad	{\n  "pick": "N2"\n}
 decision	ONE by PICK: People/Hannah Ostrowski.md
 end
@@ -146,6 +151,7 @@ today	2026-11-11
 found	Talks/Nordwind Data Days talk.md
 found	Clients/Müller Logistik contract.md
 found	Talks/Abstract.md
+reply	56ab8ea1a014d1ddda7aa367	{"named":"dataset"}
 reply	ad38d5d74c533eb759a01d60	{\n  "count": "one",\n  "words": "dataset",\n  "which": "for the demo in my talk",\n  "thing": "item"\n}
 decision	ONE by NAMES: Talks/Nordwind Data Days talk.md
 end
@@ -166,6 +172,7 @@ found	Timesheets/2026-W45.md
 found	Finance/Rates.md
 found	Clients/Nordlicht Media.md
 found	Talks/Budget.md
+reply	1b2caad5c3454ceec04c9584	{"named":"Nordlicht"}
 reply	8bc166b69123b71d816bac42	{\n  "pick": "N2"\n}
 reply	e29904ded8b906a82718fadc	{\n  "count": "one",\n  "words": "Nordlicht",\n  "which": "week 45",\n  "thing": "item"\n}
 decision	ONE by PICK: Timesheets/2026-W45.md
@@ -178,6 +185,7 @@ found	Clients/Müller Logistik contract.md
 found	Timesheets/2026-W44.md
 found	Timesheets/2026-W45.md
 reply	707aa7a9fd34e78be622c91c	{\n  "count": "one",\n  "words": "ML-2026-08",\n  "which": "Logistik",\n  "thing": "item"\n}
+reply	e6e799d18b2a70b97764eecf	{"named":"ML-2026-08"}
 decision	ONE by NONE: Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	what's Hannah's phone number?
@@ -187,6 +195,7 @@ found	People/Hannah Ostrowski.md
 found	Clients/Nordlicht Media.md
 found	Clients/Meetings.md
 found	People/Jonas Albrecht.md
+reply	7061f9341f44b86bd83c783e	{"named":"Hannah"}
 reply	af500dba63c8df6747077987	{\n  "count": "one",\n  "words": "Hannah",\n  "which": "",\n  "thing": "item"\n}
 reply	fde823a52b3ac0e527b3d9c0	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -199,6 +208,7 @@ found	Clients/Meetings.md
 found	Clients/Müller Kliniken contract.md
 found	Timesheets/2026-W43.md
 reply	31807f8093953c1d084dfc72	{\n  "count": "one",\n  "words": "MK-2026-03",\n  "which": "Müller Kliniken",\n  "thing": "item"\n}
+reply	8b45bc5afeeee50d1ffe5a28	{"named":"MK-2026-03"}
 decision	ONE by NAMES: Clients/Müller Kliniken.md
 end
 task	how many people came to my first talk rehearsal?
@@ -209,6 +219,7 @@ found	Finance/Budget.md
 found	Talks/Abstract.md
 found	Journal/2026-11-09.md
 reply	6cab56805f0e28d056110b78	{\n  "count": "one",\n  "words": "my first talk rehearsal",\n  "which": "",\n  "thing": "item"\n}
+reply	eb396c087e5e12d768658251	{"named":"my first talk rehearsal"}
 decision	ONE by NAMES: Talks/Nordwind Data Days talk.md
 end
 task	tag every client that still has an unpaid invoice with #unpaid
@@ -230,8 +241,10 @@ found	Finance/Expenses.md
 found	Clients/Müller Kliniken.md
 found	Learning/Bayesian Workflows.md
 found	Learning/Learning plan.md
+reply	04b3d102382b6bc3550bf749	{"named":"my learning plan"}
 reply	b627eb8a5bcdf987c7b8661e	{\n  "count": "one",\n  "words": "my learning plan",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Learning/Learning plan.md
+reply	eec0aac40ea61a06b9d97db3	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Learning/Learning plan.md
 end
 task	set the Bayesian Workflows course to done
 change	true
@@ -241,6 +254,7 @@ found	Learning/Bayesian Workflows.md
 found	Home.md
 reply	1a378186525b40d17bbb20dd	{\n  "pick": "N2"\n}
 reply	3a6c0a381339dcd4a18a046b	{\n  "count": "one",\n  "words": "the Bayesian Workflows course",\n  "which": "",\n  "thing": "item"\n}
+reply	5fe78f4d6ecbac1b22e5b590	{"named":"the Bayesian Workflows course"}
 decision	ONE by PICK: Learning/Learning plan.md { | [[Bayesian Workflows]] (online course) | in progress | 2026-09-01 | 2026-12-15 | }
 end
 task	add a line to yesterday's journal: Kliniken wants a training session in December
@@ -251,6 +265,7 @@ found	Clients/Müller Kliniken contract.md
 found	Journal/2026-11-05.md
 found	Clients/Müller Logistik contract.md
 found	Journal/2026-10-28.md
+reply	20676dceaea8931d1aaee20c	{"named":"yesterday's journal"}
 reply	30feadbf79dcf100b7d3fa08	{\n  "pick": "N1"\n}
 reply	d457e36b5777ba87da0e864d	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -273,6 +288,7 @@ found	Journal/2026-11-05.md
 found	Home.md
 found	Talks/Abstract.md
 reply	7ac4c013845523afc7a9b900	{\n  "pick": "N2"\n}
+reply	d21c368289c099b8ab4a6f56	{"named":"Abstract"}
 reply	da00866035d7ce1e6c84c991	{\n  "count": "one",\n  "words": "the Abstract note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Talks/Nordwind Data Days talk.md
 end
@@ -284,6 +300,7 @@ found	Journal/2026-11-09.md
 found	Timesheets/2026-W46.md
 found	Talks/Nordwind Data Days talk.md
 reply	270b91f6ea54648398d0325b	{\n  "count": "one",\n  "words": "the Logistik sprint demo",\n  "which": "",\n  "thing": "item"\n}
+reply	62e80986cda1ef2fabba2c3a	{"named":"the Logistik sprint demo"}
 decision	ONE by NONE: Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	set Nordlicht Media to paused
@@ -305,6 +322,7 @@ found	Finance/Tax prepayments.md
 found	Home.md
 found	People/Petra Lindqvist.md
 found	Clients/Müller Kliniken.md
+reply	26146690335fbf8a3dae188f	{"named":"tax"}
 reply	577c753480905a8e58cc4c72	{\n  "pick": "N1"\n}
 reply	70fae76b234661736bf3fbb5	{\n  "count": "one",\n  "words": "my tax note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Finance/Tax prepayments.md
@@ -319,6 +337,7 @@ found	Timesheets/2026-W43.md
 found	Clients/Meetings.md
 reply	225cd0adc85c6197c11333fc	{\n  "pick": "N2"\n}
 reply	9cffa2826127723eec198b82	{\n  "count": "one",\n  "words": "Nordlicht",\n  "which": "",\n  "thing": "new"\n}
+reply	f35a6195b8d0dcdd77547431	{"named":"Nordlicht"}
 decision	ONE by PICK: Timesheets/2026-W45.md
 end
 task	mark the Müller invoice as paid
@@ -329,6 +348,7 @@ found	Clients/Müller Logistik.md
 found	Clients/Müller Kliniken.md
 found	Clients/Müller Kliniken contract.md
 found	Clients/Nordlicht Media.md
+reply	9012f3225d73687af52d55f6	{"named":"the Müller invoice"}
 reply	cd7996fe442f804871ebfbdb	{\n  "count": "one",\n  "words": "the Müller invoice",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md ; Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
@@ -341,6 +361,7 @@ found	Clients/Müller Kliniken contract.md
 found	Clients/Müller Logistik contract.md
 found	Timesheets/2026-W45.md
 reply	58ef18af3c342a781e00ac32	{\n  "count": "one",\n  "words": "the Kliniken invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	faaa65a3e83d80697774a254	{"named":"the Kliniken invoice"}
 decision	ONE by NONE: Clients/Müller Kliniken contract.md ; Clients/Müller Kliniken.md
 end
 task	add a task to call Jonas back next week
@@ -352,6 +373,7 @@ found	Clients/Pipeline.md
 found	Clients/Müller Logistik contract.md
 found	Journal/2026-10-28.md
 reply	1c3111c982de0db86041c3d9	{\n  "count": "one",\n  "words": "call Jonas",\n  "which": "",\n  "thing": "new"\n}
+reply	aab0fab3f17f5ad6c96ad42c	{"named":"call Jonas"}
 decision	ONE by NONE: People/Jonas Albrecht.md ; People/Jonas Weber.md
 end
 task	set the budget note to final
@@ -361,6 +383,7 @@ found	Finance/Expenses.md
 found	Talks/Budget.md
 found	Clients/Müller Logistik contract.md
 found	Finance/Budget.md
+reply	0bf7d4a6ba1a5351a629a039	{"named":"the budget"}
 reply	c69ad0767478a5d528d20416	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NONE: Finance/Budget.md ; Talks/Budget.md
 end
@@ -371,6 +394,7 @@ found	Clients/Meetings.md
 found	Timesheets/2026-W43.md
 found	Clients/Müller Logistik contract.md
 found	Clients/Pipeline.md
+reply	27e337824d3043c302d84f66	{"named":"my Müller Logistik call"}
 reply	670cdabb1203f9ae973e6258	{\n  "count": "one",\n  "words": "my Müller Logistik call",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Müller Logistik.md { | M1 | Data audit | 2026-09-15 | done | | | M2 | Baseline model | 2026-10-20 | done | | | M3 | Production pipeline | 2026-12-04 | in progress | | | M4 | Handover and docs | 2027-01-22 | open | | | ML-2026-07 | 2026-09-18 | 7,680 | paid | 2026-10-02 | | | ML-2026-08 | 2026-10-23 | 9,600 | paid | 2026-11-04 | | | ML-2026-09 | 2026-11-06 | 4,320 | unpaid | — | | - [ ] Ask Jonas Weber for the October shipment export | - [ ] Draft the Airflow DAG review for M3 | - [x] Send ML-2026-09 }
 end
@@ -390,7 +414,8 @@ found	Learning/Bayesian Workflows.md
 found	Home.md
 reply	16267d1b41bbb10fb7207af0	{\n  "count": "one",\n  "words": "the course",\n  "which": "",\n  "thing": "item"\n}
 reply	5c2d3b9da0d4f311cea0ec89	{\n  "pick": "N2"\n}
-decision	ONE by PICK: Learning/Learning plan.md { | [[Bayesian Workflows]] (online course) | in progress | 2026-09-01 | 2026-12-15 | | | Causal Inference for Practitioners (online course) | in progress | 2026-10-05 | 2027-01-31 | | | SQL Window Functions Deep Dive | done | 2026-06-01 | 2026-07-15 | }
+reply	5d0b264be25515560b40b3e8	{"named":"the course"}
+decision	ONE by PICK: Learning/Learning plan.md { | [[Bayesian Workflows]] (online course) | in progress | 2026-09-01 | 2026-12-15 | | | Causal Inference for Practitioners (online course) | in progress | 2026-10-05 | 2027-01-31 | }
 end
 task	mark the tax prepayment as paid
 change	true
@@ -398,6 +423,8 @@ today	2026-11-11
 found	Finance/Tax prepayments.md
 found	People/Petra Lindqvist.md
 found	Home.md
+reply	1be36501d0d92a87fd99b131	{\n  "1": "prepayment",\n  "2": "prepayment"\n}
+reply	d9896e7f7eb2ca747877fcc6	{"named":"the tax prepayment"}
 reply	fd97d55ed7c4cd303db119f2	{\n  "count": "one",\n  "words": "the tax prepayment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finance/Tax prepayments.md { | Q1 | 2026-03-10 | 2,350 | paid | | | Q2 | 2026-06-10 | 2,350 | paid | | | Q3 | 2026-09-10 | 2,350 | paid | | | Q4 | 2026-12-10 | 2,350 | open | | | August | 2026-09-10 | 1,412 | paid | | | September | 2026-10-12 | 1,786 | paid | | | October | 2026-11-10 | 2,063 | open | }
 end
@@ -408,8 +435,9 @@ found	Timesheets/2026-W44.md
 found	Timesheets/2026-W45.md
 found	Timesheets/2026-W43.md
 found	Timesheets/2026-W46.md
-found	Clients/Müller Kliniken.md
+found	Clients/Müller Kliniken contract.md
 reply	10e713c6d7e009b07fa236fe	{\n  "pick": "N8"\n}
+reply	625c3cca6744f3a3b7d6d871	{"named":"this week's timesheet"}
 reply	95d730d8e699e3c95cdb1354	{\n  "count": "one",\n  "words": "this week's timesheet",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Timesheets/2026-W46.md
 end
@@ -420,6 +448,7 @@ found	Clients/Müller Logistik contract.md
 found	Clients/Müller Logistik.md
 found	Clients/Müller Kliniken contract.md
 found	Timesheets/2026-W45.md
+reply	11f8c6a40285ac3721897b54	{"named":"the Müller Logistik invoice"}
 reply	91331f9ef4a4f515ee0d0133	{\n  "count": "one",\n  "words": "the Müller Logistik invoice",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Müller Logistik.md { | ML-2026-07 | 2026-09-18 | 7,680 | paid | 2026-10-02 | | | ML-2026-08 | 2026-10-23 | 9,600 | paid | 2026-11-04 | | | ML-2026-09 | 2026-11-06 | 4,320 | unpaid | — | }
 end
@@ -431,6 +460,7 @@ found	Clients/Müller Kliniken.md
 found	People/Jonas Albrecht.md
 found	Clients/Müller Kliniken contract.md
 reply	10f93e2a49c465dcfec7c512	{\n  "count": "one",\n  "words": "a task",\n  "which": "to send Jonas Albrecht the updated DPIA by 2026-11-20",\n  "thing": "new"\n}
+reply	8b92e09da327155bdf19f554	{"named":"a task"}
 decision	ONE by NAMES: People/Jonas Albrecht.md
 end
 task	move the Nordlicht call to 2026-11-20, same time
@@ -442,6 +472,7 @@ found	Journal/2026-11-02.md
 found	Clients/Nordlicht Media.md
 found	Timesheets/2026-W43.md
 reply	0856a49415d197e970a95781	{\n  "pick": "N3"\n}
+reply	29216f1f04025e918dff08b1	{"named":"the Nordlicht call"}
 reply	ecd0b80e89311497f10eacdf	{\n  "count": "one",\n  "words": "the Nordlicht call",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Journal/2026-11-02.md
 end
@@ -453,6 +484,7 @@ found	Finance/Budget.md
 found	Talks/Nordwind Data Days talk.md
 found	Clients/Müller Logistik contract.md
 reply	2e91b02fa5a5b04063b8691a	{\n  "count": "one",\n  "words": "my talk budget",\n  "which": "",\n  "thing": "item"\n}
+reply	9a8585004ef325d18b262c63	{\n  "1": "talk",\n  "2": "talk"\n}
 reply	d23b9a025aed5f2c2de31a48	{\n  "pick": "N3"\n}
 decision	ONE by NAMES: Talks/Budget.md
 end
