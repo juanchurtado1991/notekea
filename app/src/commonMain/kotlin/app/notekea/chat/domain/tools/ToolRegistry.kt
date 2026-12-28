@@ -34,18 +34,15 @@ class ToolRegistry(val tools: List<ChatTool>) {
         val optional = byName[call.name]
             ?.arguments
             .orEmpty()
-            .filterNot { it.isRequired }
+            .filterNot { it.isRequired || it.isNoneSaid }
             .map { it.name }
 
         return call.copy(
             arguments = call.arguments.filterNot { (name, value) ->
-                name in optional && value.trim().equals(NOT_GIVEN, true) && !isInVault(context)
+                name in optional && isNotGiven(value, context)
             }
         )
     }
-
-    private fun isInVault(context: ToolContext): Boolean =
-        context.notes.any { it.hasTag(NOT_GIVEN) } || NamedFolders.holding(NOT_GIVEN, context.notes).isNotEmpty()
 
     fun ends(): ToolRegistry = ToolRegistry(
         tools.filter { it.effect == ToolEffect.ENDS }
@@ -124,11 +121,19 @@ class ToolRegistry(val tools: List<ChatTool>) {
 
         /** The most items a call may list: the grammar lets it write no more. */
         const val MOST_ITEMS = 12
-        private const val NOT_GIVEN = "none"
+
+        /** The word a model writes where it has nothing to say. */
+        const val NOT_GIVEN = "none"
         private val NOTE_ARGUMENTS = setOf(ActionField.NOTE.written, ActionField.NOTES.written)
         private const val TEXT = "{\"type\":\"string\"}"
         private const val REASON = "{\"type\":\"string\",\"maxLength\":240}"
         private const val VALUE = "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}"
         private const val LIST = "{\"type\":\"array\",\"maxItems\":$MOST_ITEMS,\"items\":{\"type\":\"string\"}}"
+
+        /** Whether [value] is [NOT_GIVEN], and no tag or folder of the vault is called so. */
+        fun isNotGiven(value: String, context: ToolContext): Boolean =
+            value.trim().equals(NOT_GIVEN, true) &&
+                context.notes.none { it.hasTag(NOT_GIVEN) } &&
+                NamedFolders.holding(NOT_GIVEN, context.notes).isEmpty()
     }
 }
