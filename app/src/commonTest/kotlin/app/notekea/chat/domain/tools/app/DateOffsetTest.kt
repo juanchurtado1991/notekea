@@ -30,6 +30,57 @@ class DateOffsetTest {
         )
     }
 
+    // The batch of 2026-12-26: "two weeks from today" was today.
+    @Test
+    fun `a span is counted from any day it names`() {
+        assertEquals(
+            listOf(
+                "2026-12-08 (Tuesday)",
+                "2026-11-12 (Thursday)",
+                "2026-12-24 (Thursday)",
+                "2026-11-18 (Wednesday)"
+            ),
+            listOf(
+                "three weeks from today",
+                "5 days before November 17",
+                "dos semanas después del 10 de diciembre",
+                "un día después de hoy"
+            ).map { dayOf(it) }
+        )
+    }
+
+    @Test
+    fun `a phrase that counts beyond what is read names no day for a tool, and one read whole does`() {
+        val counting = listOf(
+            "four weeks from today",
+            "a fortnight after today",
+            "2026-11-17 + 10 days",
+            "today + 10",
+            "cinco semanas desde mañana",
+            "la semana antes del viernes",
+            "the 5th of next month",
+            "el 8 de mayo del próximo año"
+        )
+
+        val whole = listOf(
+            "el día 20 de noviembre",
+            "the day after tomorrow",
+            "end of next month",
+            "fin de año",
+            "el viernes de la próxima semana",
+            "before Friday",
+            "mañana a las 9",
+            "in 2 weeks",
+            "a week after 2026-11-20",
+            "el mes que viene",
+            "3 de marzo de este año"
+        )
+
+        assertEquals(List(counting.size) { null }, counting.map { DatePhrases.whole(it, today) })
+        assertEquals(whole.map { DatePhrases.of(it, today) }, whole.map { DatePhrases.whole(it, today) })
+        assertEquals(false, null in whole.map { DatePhrases.whole(it, today) })
+    }
+
     // T11: today is Tuesday 2026-11-17; these named the day a week on, the coming Friday and this day next month.
     @Test
     fun `a weekday of next week, the last one gone, and the end of next month are those days`() {
