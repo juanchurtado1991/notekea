@@ -917,10 +917,14 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   `DatePhrases` reads, such as "today" or "el 15 de noviembre".
 - **`AnswerFigures`** checks an answer, the one beside the changes too, and a text added to a note. One whose figure
   (two digits or more) is in no tool result and not in the task is held back, twice at most. The model is told to work
-  it out with a tool from the lines it read, or to leave it out. A figure the person said before and the number of rows
-  a tool listed count too. What the chat said or proposed does not. When its conclusion still gives a figure nothing
-  backs and a tool worked one out, it is written from the tool's. When only the final answer has one, the conclusion is
-  given in its place.
+  it out with a tool from the lines it read, or to leave it out. A figure the person said before, the number of rows a
+  tool listed and that of the items the answer lists count too; the ":00" of an hour is no figure. What the chat said or
+  proposed does not. When its conclusion still gives a figure nothing backs and a tool worked one out, it is written
+  from the tool's. The final answer is written from the lines given of related notes too, so there a figure of theirs is
+  backed, and so is the result of a sum it writes out right (`SumsChecked.totalsIn`). When it still has one nothing
+  backs and the conclusion has none, it is asked for once without it (`FoundAnswerPrompt.without`); that second one is
+  given unless it has such a figure too, or loses more facts and notes of the first than the conclusion does
+  (`AnswerFacts`).
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
 - **The question toolset** now holds `tally` and `days` too.
