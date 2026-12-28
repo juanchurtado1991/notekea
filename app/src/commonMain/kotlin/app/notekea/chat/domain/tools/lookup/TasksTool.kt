@@ -97,8 +97,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             "with no from or to lists every one.)"
     }
 
-    // The days as the date tool reads them: written whole, or a phrase counted from today ("tomorrow"). From the week
-    // of a day is from its Monday, and to it is to its Sunday.
+    // The days as the date tool reads them: written whole, or a phrase counted from today ("tomorrow").
     private fun daysOf(from: String, to: String, today: CalendarDate?): List<CalendarDate?> {
         if (today == null) return listOf(from, to).map { DatePhrases.whole(it, null) }
 
@@ -110,10 +109,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             YearlessDay.startOf(from, end, today)
         }
 
-        return listOf(
-            start?.let { DatePhrases.weekOf(from, it, today)?.start ?: it },
-            end?.let { DatePhrases.weekOf(to, it, today)?.endInclusive ?: it }
-        )
+        return listOf(start, end)
     }
 
     companion object {
