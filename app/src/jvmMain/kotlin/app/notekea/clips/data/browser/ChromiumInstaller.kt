@@ -9,10 +9,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
@@ -26,15 +25,17 @@ class ChromiumInstaller internal constructor(
 ) : BrowserInstaller {
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private val job = InstallJob<Unit>(dispatchers, clock)
-    private val found = MutableStateFlow(BrowserState(build.size))
+    private val current = MutableStateFlow(BrowserState(build.size))
 
-    override val state: StateFlow<BrowserState> = combine(found, job.session) { state, session ->
-        state.copy(installation = session)
-    }.stateIn(scope, SharingStarted.Eagerly, found.value)
+    override val state: StateFlow<BrowserState> = current.asStateFlow()
 
     init {
+        scope.launch { job.session.collect { showSession() } }
         check()
     }
+
+    // Read as it is written: a browser just installed is never shown as neither there nor under way.
+    private fun showSession() = current.update { it.copy(installation = job.session.value) }
 
     /** The browser pages are read with now; null when there is none. */
     internal fun browser(): BrowserProgram? = installed.first()
@@ -45,13 +46,15 @@ class ChromiumInstaller internal constructor(
     }
 
     private fun look() {
-        found.value = found.value.copy(
-            installedName = installed.first()?.name,
-            isDownloaded = archives.installed(build.archived) != null
-        )
+        val installedName = installed.first()?.name
+        val isDownloaded = archives.installed(build.archived) != null
+        current.update { it.copy(installedName = installedName, isDownloaded = isDownloaded) }
     }
 
-    override fun start() = job.start(Unit, { archives.install(build.archived) }, ::look)
+    override fun start() {
+        job.start(Unit, { archives.install(build.archived) }, ::look)
+        showSession()
+    }
 
     override fun pause() = job.pause()
 

@@ -6,10 +6,10 @@ import app.notekea.core.web.domain.BrowserState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * The browser web pages are read with, in a case: the [real] one of this computer, until the case takes it away with
@@ -21,17 +21,27 @@ class StandInBrowser(
 ) : BrowserInstaller by real,
     AutoCloseable {
     private val scope = CoroutineScope(dispatchers.default)
-    private val pretended = MutableStateFlow<BrowserState?>(null)
+    private val shown = MutableStateFlow(real.state.value)
 
-    override val state: StateFlow<BrowserState> = combine(real.state, pretended) { found, inItsPlace ->
-        inItsPlace ?: found
-    }.stateIn(scope, SharingStarted.Eagerly, real.state.value)
+    @Volatile
+    private var isPretended = false
+
+    override val state: StateFlow<BrowserState> = shown.asStateFlow()
 
     /** Whether the case took it away and has not downloaded another. */
-    val isMissing: Boolean get() = pretended.value?.isReady == false
+    val isMissing: Boolean get() = isPretended && !shown.value.isReady
+
+    init {
+        scope.launch { real.state.collect { showReal() } }
+    }
+
+    private fun showReal() {
+        if (!isPretended) shown.value = real.state.value
+    }
 
     fun remove() {
-        pretended.value = BrowserState(SIZE)
+        isPretended = true
+        shown.value = BrowserState(SIZE)
     }
 
     override fun start() = pretend(true) { real.start() }
@@ -39,8 +49,9 @@ class StandInBrowser(
     override fun delete() = pretend(false) { real.delete() }
 
     private fun pretend(isDownloaded: Boolean, inTheReal: () -> Unit) {
-        val state = pretended.value ?: return inTheReal()
-        pretended.value = state.copy(isDownloaded = isDownloaded)
+        if (isPretended) return shown.update { it.copy(isDownloaded = isDownloaded) }
+        inTheReal()
+        showReal()
     }
 
     override fun close() = scope.cancel()

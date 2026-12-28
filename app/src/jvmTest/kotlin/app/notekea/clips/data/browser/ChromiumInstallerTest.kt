@@ -115,7 +115,7 @@ class ChromiumInstallerTest {
 
             ZipOutputStream(bytes).use {
                 it.putNextEntry(ZipEntry(program))
-                it.write(Random(seed = 5).nextBytes(300_000))
+                it.write(Random(seed = 5).nextBytes(3_000_000))
             }
 
             return bytes.toByteArray()
