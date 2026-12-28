@@ -6,6 +6,6 @@ data class FoundNotes(
     val rows: List<FoundRow> = emptyList(),
     val query: String? = null,
     val isTasks: Boolean = false,
-    // When a query found nothing: the properties the notes its folder or tag chose do have, most written first.
-    val nearby: List<String> = emptyList()
+    // When a query found nothing, and its folder or tag chose some notes.
+    val nearby: NearbyNotes? = null
 )

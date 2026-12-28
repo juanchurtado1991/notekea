@@ -3,6 +3,7 @@ package app.notekea.shell.data
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.NearbyNotes
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
@@ -192,45 +193,95 @@ class VaultActionFinderTest {
     // The 12B's blind pool, 2026-11-29: "socios con status activo" found none, as no socio's note has status, and
     // the model asked for status again until its steps ran out.
     @Test
-    fun `a query that finds nothing says which properties the notes of its folder do have`() = runTest {
-        engine.reply = {
-            """{"filters":[{"property":"","condition":"in folder","value":"Socios"},""" +
-                """{"property":"status","condition":"is","value":"activo"}]}"""
+    fun `a filter by a property none of a folder's notes has gives those notes, as the filter tells none apart`() =
+        runTest {
+            val nearby = nearbyOf(
+                IN_SOCIOS,
+                """{"property":"status","condition":"is","value":"activo"}""",
+                notes = listOf(
+                    noted("Socios/Aurelio Cruz.md", "socio" to "1", "comunidad" to "1"),
+                    noted("Socios/Bartolo García.md", "socio" to "1", "status" to ""),
+                    noted("Proyectos/Casa.md", "status" to "activo")
+                )
+            )
+
+            assertEquals(
+                NearbyNotes(
+                    listOf("socio", "comunidad", "status"),
+                    listOf("status"),
+                    listOf("Socios/Aurelio Cruz.md", "Socios/Bartolo García.md").map(::RelativePath)
+                ),
+                nearby
+            )
         }
 
-        fun member(path: String, keys: List<String>) = entry(
-            path,
-            metadata = NoteMetadata.NONE.copy(
-                properties = keys.map {
-                    NoteProperty(
-                        it,
-                        PropertyValue.Text("1")
-                    )
-                }
+    @Test
+    fun `the notes given still pass the other filters`() = runTest {
+        val nearby = nearbyOf(
+            IN_SOCIOS,
+            """{"property":"status","condition":"is","value":"activo"}""",
+            """{"property":"ciudad","condition":"is","value":"Lugo"}""",
+            notes = listOf(
+                noted("Socios/Aurelio Cruz.md", "ciudad" to "Lugo"),
+                noted("Socios/Bartolo García.md", "ciudad" to "Vigo"),
+                noted("Proyectos/Casa.md", "status" to "activo")
             )
         )
-
-        val found = finder.find(
-            vaultPath = VAULT,
-            step = ActionStep(
-                ActionKind.FIND_NOTES,
-                request = "socios con status activo"
-            ),
-            notes = listOf(
-                member(
-                    "Socios/Aurelio Cruz.md",
-                    listOf("socio", "comunidad")
-                ),
-                member("Socios/Bartolo García.md", listOf("socio")),
-                member("Proyectos/Casa.md", listOf("status"))
-            )
-        ) as Outcome.Success
 
         assertEquals(
-            listOf("socio", "comunidad"),
-            found.value.nearby
+            listOf("status") to listOf(RelativePath("Socios/Aurelio Cruz.md")),
+            nearby?.let { it.lacking to it.notes }
         )
     }
+
+    @Test
+    fun `a property one of the folder's notes has tells them apart, so none is given`() = runTest {
+        val nearby = nearbyOf(
+            IN_SOCIOS,
+            """{"property":"status","condition":"is","value":"activo"}""",
+            notes = listOf(
+                noted("Socios/Aurelio Cruz.md", "status" to "baja"),
+                noted("Socios/Bartolo García.md", "socio" to "1")
+            )
+        )
+
+        assertEquals(NearbyNotes(listOf("status", "socio")), nearby)
+    }
+
+    @Test
+    fun `with no folder nor tag that chooses notes, none is given`() = runTest {
+        val status = """{"property":"status","condition":"is","value":"activo"}"""
+        val notes = listOf(noted("Proyectos/Casa.md", "status" to "baja"))
+
+        assertEquals(
+            listOf(null, null),
+            listOf(
+                nearbyOf(status, notes = notes),
+                nearbyOf("""{"property":"","condition":"has tag","value":"socio"}""", status, notes = notes)
+            )
+        )
+    }
+
+    // What a query of [filters] that finds nothing among [notes] gives of the notes near it.
+    private suspend fun nearbyOf(vararg filters: String, notes: List<NoteEntry>): NearbyNotes? {
+        engine.reply = { """{"filters":[${filters.joinToString()}]}""" }
+
+        val found = finder.find(
+            VAULT,
+            ActionStep(ActionKind.FIND_NOTES, request = "socios con status activo"),
+            notes
+        ) as Outcome.Success
+
+        assertEquals(emptyList(), found.value.rows)
+        return found.value.nearby
+    }
+
+    private fun noted(path: String, vararg properties: Pair<String, String>): NoteEntry = entry(
+        path,
+        metadata = NoteMetadata.NONE.copy(
+            properties = properties.map { (key, value) -> NoteProperty(key, PropertyValue.Text(value)) }
+        )
+    )
 
     // A7: "call" ticked "Call mom" of "Call mom" and "Call dentist".
     @Test
@@ -369,5 +420,7 @@ class VaultActionFinderTest {
     private companion object {
         const val NO_PRIORITY = """{"filters":[{"property":"","condition":"in folder","value":"Projects"},""" +
             """{"property":"priority","condition":"is empty","value":""}]}"""
+
+        const val IN_SOCIOS = """{"property":"","condition":"in folder","value":"Socios"}"""
     }
 }

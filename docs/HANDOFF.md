@@ -141,31 +141,32 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
 
-**2026-12-25, `refactor/chat-checks-23` (one pull request), the fifth of the developer's goal of taking what is fragile
+**2026-12-25, `refactor/chat-checks-24` (one pull request), the fifth of the developer's goal of taking what is fragile
 out of the chat:** what the tools, the end of a turn and the writers still corrected, guessed or listed in words, one by
 one. Each was prevented (the wrong option is not offered, the code does it, the person is asked), replaced by a small
 question to the model whose answer the code checks, or kept with its reason. It was written over days, language and
 citations said in fixed forms, which are left out (below), and brought here without them: days are read by
 `DatePhrases`, the language of a reply is told by `SpokenLanguage`, and links are written and mended, as in main. No
 other decision of the table rested on those three. What to know to go on: a tool has one name in its call, its result
-and its refusal (with main's names put back, 121 right of 142 against main's 125 on 2026-12-27, no better); the open note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at once,
-its card done with Undo; a turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that no
-longer fits is said; a word only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes
-nor of lines; a topic of the guide is found by its title alone. New short questions to the model: the topics of the
-guide, the country of a search and of each query, the names of a conclusion, which name of the memory a request says,
-whether a value nothing writes is left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words
-alike (`FramePrompts.FORMS`), and which words of a request only say it is a note (`FramePrompts.CALLED`). Open: the
-lines under a request may only say how to write the note ("include the prices"), and nothing tells them from its text,
-so with sources that say nothing the card shows those lines; a word of the thing the line has only in another form
-("Bertas" for Berta) costs one short question to the model before the person is asked, and in a note of one line nothing
-is asked, as there is nothing to choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the
-one at 10" is at 10:00; a figure or a name corrected by a second append leaves both texts on the card, while a second
-list meant beside the first under the same heading takes its place, as that section written again; a property's value in
-another form than the task's ("terminado" for "terminada") is refused when no note has it for that property, with the
-task's own form to be written, and the model may still ask for it: no form of a word is told from another without a list
-of endings. Compiled and tested by CI alone, where only the recorded frames fail (`FrameSnapshotTest`), which are to be
-made again, and **its measurement against main is pending**, with that of the checks marked "to be measured", each
-switched off. The smoke test by hand is not run.
+and its refusal (with main's names put back, 121 right of 142 against main's 125 on 2026-12-27, no better); the open
+note is "this note" in every call (`VaultNames.OPEN_NOTE`); "remember that…" is kept at once, its card done with Undo; a
+turn is given the whole memory, up to 3,000 bytes (`MemoryLines.given`), and one that no longer fits is said; a word
+only alike opens a choice, and the code alone settles none by it (`FrameWords`), of notes nor of lines; a topic of the
+guide is found by its title alone. New short questions to the model: the topics of the guide, the country of a search
+and of each query, the names of a conclusion, which name of the memory a request says, whether a value nothing writes is
+left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words alike (`FramePrompts.FORMS`), and
+which words of a request only say it is a note (`FramePrompts.CALLED`). Open: the lines under a request may only say how
+to write the note ("include the prices"), and nothing tells them from its text, so with sources that say nothing the
+card shows those lines; a word of the thing the line has only in another form ("Bertas" for Berta) costs one short
+question to the model before the person is asked, and in a note of one line nothing is asked, as there is nothing to
+choose, and the card shows it; "the call at 3" may be taken for one at 3:30, as "the one at 10" is at 10:00; a figure or
+a name corrected by a second append leaves both texts on the card, while a second list meant beside the first under the
+same heading takes its place, as that section written again; a property's value in another form than the task's
+("terminado" for "terminada") is refused when no note has it for that property, with the task's own form to be written,
+and the model may still ask for it: no form of a word is told from another without a list of endings. Compiled and
+tested by CI alone. Measured on 2026-12-27, before its last two mends (what the request writes, and the notes a property
+tells nothing of), it had 127 right of 144 and one split, and main 128 and one split; **the measurement of its head is
+pending**, with that of the checks marked "to be measured", each switched off. The smoke test by hand is not run.
 
 | Check or list | Decision | Why, and what prevents its error now |
 |---|---|---|
@@ -514,6 +515,23 @@ What to know to go on:
   pulling together everything my notes say about focus time" was read with "Focus pulling together…" as its place, so a
   folder "Focus" that is not there passed for one the person named, and the chat asked where. Leaving out any folder
   named as the note would lose the one of "a note called Focus in a new Focus folder" without asking, so it stays.
+- **What the request itself writes is no loss of the answer** (2026-12-27): asked what is due "in November of 2026", an
+  answer with the three dates was written again to say "2026", and a false fourth item came in with it. A capital the
+  request says was no loss already; a figure, a date and a task's words go by the same rule now (`AnswerFacts`). The
+  year, the month and the day of a whole date the answer writes are said by it. So "11 tasks" lost from an answer that
+  writes 2026-11-15 is not noticed, as a date was already taken as said by its day alone.
+- **Notes that a property tells nothing of are given, not only their properties** (2026-12-27): when a find by folder or
+  tag finds nothing and none of those notes has a value for the property asked, the reply says so and lists the notes
+  the rest of the query finds, said to be NOT filtered by it (`NearbyNotes`, `FoundRows`). "Ask with one of them", which
+  invited a filter no one asked for, is gone. They are not put in the turn's tables (`ToolContext.tables`): those are
+  shown under the answer as what was found, prove a task's day and back a count of rows. The find is not taken as
+  empty-handed, so the chat may tell of those notes; that it does not call them a match rests on the words of the reply.
+  A property that no note of the whole vault has is still answered as unknown, without the notes.
+- **Looked at and left as it is:** a conclusion with the word "Tasks" as a heading has the note Guides/Tasks read, as it
+  is that note's name (`UnreadConclusion`), and each such read costs a conclusion worked out again. Nothing in the text
+  tells a note named from a word used: capitals do not at the start of a line or in German, and a link or a listing that
+  writes the name would let pass a note the model names from the vault's list. A short question to the model could,
+  asked only when a note unread is about to be read for it. Not built, as it is to be measured first.
 - **A due day no one asked for is not put on the task, whatever day it is** (2026-12-27): only today was taken out, so a
   task for a trip was due the day the trip starts. The day stays when one line of what the turn knows writes it and
   every word of the task. What the chat said proves nothing: its answer before told of a day it had made up, and in the
