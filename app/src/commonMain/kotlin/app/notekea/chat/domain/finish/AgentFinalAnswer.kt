@@ -29,7 +29,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
      * it looked nothing up or the model fails, and with none the model's failure. Of no note ([isOfNoNote]), one
      * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all.
-     * One that gives a figure nothing backs ([isMadeUp]) gives way to a [summary] that gives none.
+     * One that gives figures nothing backs ([madeUpIn]) is asked for once without them ([backedOf]), beside a [summary]
+     * that gives none.
      */
     suspend fun written(
         task: TurnTask,
@@ -43,7 +44,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         isOfNoNote: Boolean = false,
         isOfEach: Boolean = false,
         short: String = "",
-        isMadeUp: (String) -> Boolean = { false }
+        madeUpIn: (String) -> List<String> = { emptyList() }
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { it.isResult }
@@ -112,12 +113,16 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val corrected = SumsChecked.corrected(kept)
 
         // The answer may add what the notes write beside the fact asked, and has added a total no one worked out.
-        val isAdded =
-            summary.isNotBlank() &&
-                isMadeUp(corrected) &&
-                !isMadeUp(summary)
-        if (isAdded) onText(summary)
-        val text = if (isAdded) SumsChecked.corrected(summary) else corrected
+        val isBacked =
+            summary.isBlank() ||
+                madeUpIn(corrected).isEmpty() ||
+                madeUpIn(summary).isNotEmpty()
+
+        val text = if (isBacked) {
+            corrected
+        } else {
+            backedOf(task, corrected, summary, messages, looked, room, onText, madeUpIn)
+        }
 
         val answer = AnswerLinks
             .kept(
@@ -126,6 +131,37 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             ).ifEmpty { summary }
 
         return FoundAnswer(answer, held)
+    }
+
+    // [answer] without the figures nothing backs: asked for once so, or the move's own [summary] when that second one
+    // gives them still or loses more of what was found. A total made up is worse than a detail left out.
+    private suspend fun backedOf(
+        task: TurnTask,
+        answer: String,
+        summary: String,
+        messages: List<ChatMessage>,
+        looked: List<Found>,
+        room: Int,
+        onText: suspend (String) -> Unit,
+        madeUpIn: (String) -> List<String>
+    ): String {
+        val again = try {
+            streamed(messages + FoundAnswerPrompt.without(answer, madeUpIn(answer)), room, onText)
+        } catch (_: LlmException) {
+            ""
+        }
+
+        val second = SumsChecked.corrected(again).takeUnless {
+            it.isBlank() || AnswerPrompt.isNotFoundReply(it) || madeUpIn(it).isNotEmpty()
+        }
+
+        val kept = listOfNotNull(second, SumsChecked.corrected(summary)).minBy { text ->
+            AnswerFacts.lost(answer, looked, text, task.newest.words).size +
+                AnswerFacts.notesLost(answer, looked, text).size
+        }
+
+        onText(kept)
+        return kept
     }
 
     // A model that fails on the answer leaves the move's own [summary]; with none, its [failure] ends the turn: an

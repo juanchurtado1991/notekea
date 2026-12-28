@@ -164,7 +164,7 @@ class AddedFiguresTest {
 
         assertEquals(
             listOf(false, false, false, false, true, true, true),
-            answers.map { AnswerFigures.isMadeUp(it, state) }
+            answers.map { AnswerFigures.madeUpIn(it, state).isNotEmpty() }
         )
     }
 
@@ -180,7 +180,7 @@ class AddedFiguresTest {
 
         assertEquals(
             listOf(false, true, true),
-            figures.map { AnswerFigures.isMadeUp(it, state) }
+            figures.map { AnswerFigures.madeUpIn(it, state).isNotEmpty() }
         )
 
         assertEquals(
@@ -245,6 +245,51 @@ class AddedFiguresTest {
         assertEquals(
             listOf(null, "sums of the columns of the table read: Planned 7050; Spent 760"),
             sums
+        )
+    }
+
+    // The review of 2026-12-27: each of these took the place of a good answer.
+    @Test
+    fun `an hour, a sum written out right and the count of what is listed are no figures made up`() {
+        // Without the table, whose 0 backs the minutes of any hour.
+        val state = stateOf().also {
+            it.found.clear()
+            it.found += foundRead("Reunião", "Às 10 am.\nAluguer 450.\nLuz 320.")
+        }
+
+        val eleven = (1..11).joinToString("\n") { "- Livro" }
+        val four = (1..4).joinToString("\n") { "- Filme" }
+
+        val answers = listOf(
+            "A reunião é às 10:00.",
+            "450 + 320 = 770",
+            "450 + 320 = 780",
+            "11 livros:\n$eleven",
+            "11 livros:\n$eleven\n\n4 filmes:\n$four\n\n15 no total.",
+            "13 livros:\n$eleven"
+        )
+
+        assertEquals(
+            listOf(emptyList(), emptyList(), listOf("780"), emptyList(), emptyList(), listOf("13")),
+            answers.map { AnswerFigures.madeUpIn(it, state) }
+        )
+    }
+
+    // The final answer is written from the lines given of related notes; a total is still not concluded from them, as
+    // they are not the whole of their note.
+    @Test
+    fun `a line of a note not read backs the final answer's figure, and none concluded`() {
+        val line = "Garten: Zaun 640"
+
+        val state = stateOf().also {
+            it.found += Found(ToolResult("read \"Umbau\"\n$line", beside = line), FoundOrigin.RESULT)
+        }
+
+        val held = AnswerFigures.heldOf(ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "Der Zaun: 640.")), state)
+
+        assertEquals(
+            listOf<Any?>(emptyList<String>(), true),
+            listOf(AnswerFigures.madeUpIn("Der Zaun: 640.", state), held != null)
         )
     }
 

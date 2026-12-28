@@ -404,7 +404,7 @@ class FinalAnswerTest {
                 summary,
                 emptyList(),
                 { shown += it },
-                isMadeUp = { "860" in it || "910" in it }
+                madeUpIn = { text -> listOf("860", "910").filter { it in text } }
             )
 
             listOf(answer.text, shown.last())
@@ -417,6 +417,35 @@ class FinalAnswerTest {
             answers
         )
     }
+
+    // The review of 2026-12-27: a good answer gave way whole to a poorer summary for one figure. Asked for once without
+    // it, the second is given unless it loses more of what was found than the summary does.
+    @Test
+    fun `an answer with a figure made up is asked for without it, and gives way to the summary that says more`() =
+        runTest {
+            val seconds = listOf("Bis 2026-11-02 sind 7050 geplant.", "Es gibt einen Plan.")
+
+            val answers = seconds.map { second ->
+                val shown = mutableListOf<String>()
+
+                engine.reply = { messages ->
+                    if ("Your answer says 860" in messages.last().text) second else "Bis 2026-11-02: 860 von 7050."
+                }
+
+                val answer = finalAnswer.written(
+                    TurnTask("wie viel ist geplant?"),
+                    foundOf("tally sum of 4: 7050", "read Umbau: fertig am 2026-11-02"),
+                    "Geplant: 7050.",
+                    emptyList(),
+                    { shown += it },
+                    madeUpIn = { text -> listOf("860").filter { it in text } }
+                )
+
+                listOf(answer.text, shown.last())
+            }
+
+            assertEquals(listOf(List(2) { seconds.first() }, List(2) { "Geplant: 7050." }), answers)
+        }
 
     private companion object {
         const val SUMMARY = "The summary."

@@ -60,6 +60,17 @@ internal object SumsChecked {
         }
     }
 
+    /** The results of the sums [text] writes out that are right: the numbers beside them show where they come from. */
+    fun totalsIn(text: String): List<String> {
+        val after = RESULT_AFTER.findAll(text).map { Triple(it.range, it.groupValues[1], it.groupValues[3]) }
+        val before = RESULT_BEFORE.findAll(text).map { Triple(it.range, it.groupValues[3], it.groupValues[1]) }
+
+        return (after + before)
+            .filter { (at, terms, result) -> !isPartOf(text, at) && isRight(terms, result) }
+            .map { (_, _, result) -> result }
+            .toList()
+    }
+
     // Whether the numbers at [at] of [text] end an expression written before them, or its first or last is part of a
     // figure that goes on: only a whole sum is done again.
     private fun isPartOf(text: String, at: IntRange): Boolean {
@@ -152,10 +163,12 @@ internal object SumsChecked {
     private fun rightResult(terms: String, written: String): String {
         val decimalMarks = decimalMarksOf(numbersOf(terms) + written)
         val total = totalOf(terms, decimalMarks) ?: return written
-        val given = valueOf(written, decimalMarks) ?: return written
-        val isRight = isSame(total, given) || isRightIn(terms, written, EVERY_MARK)
-        return if (isRight) written else writtenOf(total)
+        val isRead = valueOf(written, decimalMarks) != null
+        return if (isRead && !isRight(terms, written)) writtenOf(total) else written
     }
+
+    private fun isRight(terms: String, written: String): Boolean =
+        isRightIn(terms, written, decimalMarksOf(numbersOf(terms) + written)) || isRightIn(terms, written, EVERY_MARK)
 
     private fun numbersOf(terms: String): List<String> = TERM
         .findAll(input = terms)
