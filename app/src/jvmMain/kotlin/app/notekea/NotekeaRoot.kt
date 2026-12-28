@@ -49,6 +49,9 @@ import app.notekea.core.presentation.platform.WindowCloseShortcuts
 import app.notekea.core.presentation.platform.WindowHost
 import app.notekea.core.presentation.platform.WindowsTitleBarTheme
 import app.notekea.core.presentation.platform.awtFileDrop
+import app.notekea.core.web.presentation.LocalWebBrowser
+import app.notekea.core.web.presentation.WebBrowserControls
+import app.notekea.core.web.presentation.WebBrowserViewModel
 import app.notekea.shell.presentation.VaultWindow
 import app.notekea.shell.presentation.onboarding.OnboardingHost
 import app.notekea.shell.presentation.workspace.WindowDialogsHost
@@ -57,6 +60,7 @@ import app.notekea.tree.presentation.view.VaultScope
 import app.notekea.vault.presentation.welcome.WelcomeContent
 import app.notekea.vault.presentation.welcome.WelcomePreviewData
 import app.notekea.vault.presentation.welcome.WelcomeScreen
+import org.koin.compose.viewmodel.koinViewModel
 import java.awt.Cursor
 
 private const val PREVIEW_TEXT = "Every window of the app"
@@ -170,53 +174,62 @@ private fun WindowContent(host: WindowHost) {
 
     App {
         // In the theme, whose colors its banner takes.
-        LinkOpening {
-            WindowsTitleBarTheme()
+        WithWebBrowser {
+            LinkOpening {
+                WindowsTitleBarTheme()
 
-            WelcomeScreen(
-                { host.vaultName = it },
-                { vault, vaultGuard, onSwitchVault ->
-                    DisposableEffect(vault.path) {
-                        openVault = vault.path
+                WelcomeScreen(
+                    { host.vaultName = it },
+                    { vault, vaultGuard, onSwitchVault ->
+                        DisposableEffect(vault.path) {
+                            openVault = vault.path
 
-                        onDispose {
-                            if (openVault == vault.path) openVault = null
+                            onDispose {
+                                if (openVault == vault.path) openVault = null
+                            }
+                        }
+
+                        VaultScope(vault.path, vaultGuard) {
+                            VaultWindow(
+                                vault.path,
+                                vault.name,
+                                onSwitchVault,
+                                onActiveTabChange = { host.activeTabName = it }
+                            )
                         }
                     }
+                )
 
-                    VaultScope(vault.path, vaultGuard) {
-                        VaultWindow(
-                            vault.path,
-                            vault.name,
-                            onSwitchVault,
-                            onActiveTabChange = { host.activeTabName = it }
+                WindowDialogsHost(
+                    host.conventions,
+                    host.dialogs,
+                    vaultPath = openVault,
+                    aiModelSection = { modifier, spotlight ->
+                        ModelManagerScreen(modifier, spotlight)
+                    },
+                    syncSection = { modifier, spotlight ->
+                        SyncSettingsScreen(
+                            openVault,
+                            modifier,
+                            spotlight
                         )
                     }
-                }
-            )
+                )
 
-            WindowDialogsHost(
-                host.conventions,
-                host.dialogs,
-                vaultPath = openVault,
-                aiModelSection = { modifier, spotlight ->
-                    ModelManagerScreen(modifier, spotlight)
-                },
-                syncSection = { modifier, spotlight ->
-                    SyncSettingsScreen(
-                        openVault,
-                        modifier,
-                        spotlight
-                    )
-                }
-            )
+                WindowCloseQuestion(host.closeGuard)
 
-            WindowCloseQuestion(host.closeGuard)
-
-            // The first-run welcome over everything, until it is finished or skipped (5.1).
-            OnboardingHost()
+                // The first-run welcome over everything, until it is finished or skipped (5.1).
+                OnboardingHost()
+            }
         }
     }
+}
+
+// The browser web pages are read with, one for every screen of the window.
+@Composable
+private fun WithWebBrowser(viewModel: WebBrowserViewModel = koinViewModel(), content: @Composable () -> Unit) {
+    val state by viewModel.state.collectAsState()
+    CompositionLocalProvider(LocalWebBrowser provides WebBrowserControls(state, viewModel::onIntent), content)
 }
 
 @Preview
