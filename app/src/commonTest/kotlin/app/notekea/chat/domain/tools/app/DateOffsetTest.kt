@@ -60,7 +60,7 @@ class DateOffsetTest {
             "la semana antes del viernes",
             "the 5th of next month",
             "el 8 de mayo del próximo año",
-            "two weeks after the week of 2026-12-07"
+            "five weeks after the week of 2026-12-07"
         )
 
         val whole = listOf(
