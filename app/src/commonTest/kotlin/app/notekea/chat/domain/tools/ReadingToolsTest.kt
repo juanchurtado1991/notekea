@@ -318,6 +318,36 @@ class ReadingToolsTest {
         )
     }
 
+    // The review of 2026-12-28: a tag beside a folder was left out, and two folders of one name were listed as one.
+    @Test
+    fun `a folder and a tag are listed together, and a folder's name two share is asked`() = runTest {
+        val list = ListTool(FakeActionRunner())
+
+        val books = ToolContext(
+            VAULT,
+            listOf(
+                entry("Boeken/Dune.md", metadata = tags("gelezen")),
+                entry("Boeken/Emma.md"),
+                entry("Werk/Web/Site.md", metadata = tags("gelezen")),
+                entry("Archief/Web/Oud.md")
+            ),
+            TurnTask("welke boeken heb ik gelezen?"),
+            null
+        )
+
+        assertEquals(
+            listOf(
+                "list, 1 notes in \"Boeken\", tagged gelezen:\nBoeken/Dune (#gelezen)",
+                "list: 2 folders are named \"Web\" (Werk/Web, Archief/Web). Call list with the whole path of the " +
+                    "one the task means, or with each when it means them all."
+            ),
+            listOf(
+                replyOf(list, books, "folder" to "Boeken", "tag" to "gelezen"),
+                replyOf(list, books, "folder" to "Web")
+            )
+        )
+    }
+
     private companion object {
         const val LEASE = "Intro line.\n\n# Lease\nSigned in May.\n\n## Rent\nThe rent is 950 euros a month.\n\n" +
             "## Ending it\nEither side may end it with 60 days of notice.\n\n# Contacts\nAna, the landlord."
