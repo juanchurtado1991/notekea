@@ -98,6 +98,10 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
             viewModels.noteRewritten(effect.path)
         }
 
+        SuggestionsEffect.OpenToday -> {
+            viewModels.tree.onIntent(VaultTreeIntent.OnTodayClick)
+        }
+
         is SuggestionsEffect.TryTip, is SuggestionsEffect.MakeCards -> {}
     }
 }
