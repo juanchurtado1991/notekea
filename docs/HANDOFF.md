@@ -133,8 +133,16 @@ is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, 
 whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not
 measured yet:** the last check, sixty new questions, gave main 31 right of 60, so more causes are being mended here, and
 it is done only when it is measured. `FrameSnapshotTest` is red until its frames are recorded again. No smoke test by
-hand is run (new cases 4.7-17 and 4.7-18). To know to go on:
+hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
 
+- `fix/final-which` (one pull request into this branch, not measured) mends five causes of those questions with no new
+  call, and one in the prompt. A web not reached is recorded by `TurnWeb.problem`, told by the app's own line and never
+  offered again; `HeldReader` is told when no change was made (`isUnchanged`), so that an answer claiming one is not
+  shown; `HeldAlready.taskOf` tells of a task to add that is there with no day; `list` takes a folder given as a tag;
+  `TurnSources` takes the note meant as the source of an answer that names none; and `TaskFrame.described` tells a guess
+  as a guess, which changes the prompt. Left open: which of several notes or lines that fit is asked for by no one rule
+  (a bench compares marks on the alikes with the rules of today), and a page that cannot be read
+  (`FetchTool`) is still told by the model alone.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click.

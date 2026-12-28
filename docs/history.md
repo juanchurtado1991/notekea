@@ -329,6 +329,18 @@ of an answer to tell a note from a word were no better, or were worse, and are l
 - **A folder given with a tag left the tag out**, and a count of a place that is not there counted the vault unsaid.
 - **Two notes of one name had one name on the card**: it now names each by its path.
 
+The sixty new questions asked after it showed more, mended in `fix/final-which`:
+
+- **A web not reached was told as "your notes do not hold it".** The search told only the model, and the answer was then
+  looked for in the notes alone; the same search was offered again.
+- **"I have marked it as completed", with nothing changed.** What was found held nothing, so whether the answer settles
+  the question was asked, and a claim does.
+- **A second task was added for "set it for Friday".** The one there was told only when the request was read as adding
+  none.
+- **A folder given to `list` as a tag found nothing**, though a tag given as a folder was understood.
+- **An opinion had no source**, as only the notes an answer names were taken.
+- **A guess was told to the model as the note meant**, and never to be asked about, with other notes fitting as well.
+
 Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
 with no year, which is where the other year's day becomes the closer one.
 
