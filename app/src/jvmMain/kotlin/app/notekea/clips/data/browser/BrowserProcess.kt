@@ -60,9 +60,24 @@ internal class BrowserProcess private constructor(
             // It left before it was told.
         }
 
-        if (!process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)) process.destroyForcibly()
+        val from = System.nanoTime()
+        fun ms() = (System.nanoTime() - from) / 1_000_000
+        val family = process.toHandle().descendants().toList()
+        val isLeft = process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
+        val leftAt = ms()
+        val alive = family.count { it.isAlive }
+        if (!isLeft) process.destroyForcibly()
         windows?.close()
-        process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
+        val isEnded = process.waitFor(LEAVE_SECONDS, TimeUnit.SECONDS)
+        val endedAt = ms()
+        val aliveAfter = family.count { it.isAlive }
+        var tries = 0
+        var last = ""
+        while (tries < 400 && runCatching { profile.deleteRecursively() }.onFailure { last = it.suppressed.joinToString { s -> s.message.orEmpty().substringAfterLast("-") } }.isFailure) {
+            tries += 1
+            Thread.sleep(25)
+        }
+        println("PROOF left=$isLeft at=$leftAt family=${family.size} alive=$alive ended=$isEnded at=$endedAt aliveAfter=$aliveAfter tries=$tries gone=${ms()} familyNow=${family.count { it.isAlive }} code=${runCatching { process.exitValue() }.getOrNull()} last=$last")
 
         try {
             profile.deleteRecursively()
