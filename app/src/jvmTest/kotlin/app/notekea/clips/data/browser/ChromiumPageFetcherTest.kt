@@ -5,6 +5,8 @@ import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
@@ -173,7 +175,13 @@ class ChromiumPageFetcherTest {
     fun `a Notekea that is killed leaves no browser running, and the next one deletes its profile`() {
         val hasEnded = isBrowserGoneAfter { it.destroyForcibly() }
         val left = web.profilesLeft()
-        web.read("/notes.md")
+
+        // Windows holds the files of a program that was killed a moment more: a later one deletes them.
+        for (next in 1..10) {
+            runBlocking { web.fetcherOf { RealBrowser.orSkip() }.fetch(web.addressOf("/notes.md")) }
+            if (web.profilesLeft() == 0) break
+            Thread.sleep(500)
+        }
 
         assertEquals(listOf<Any>(true, 1, 0), listOf(hasEnded, left, web.profilesLeft()))
     }
@@ -184,6 +192,36 @@ class ChromiumPageFetcherTest {
         val hasEnded = isBrowserGoneAfter { it.outputWriter().use { told -> told.write("quit\n") } }
 
         assertEquals(true to 0, hasEnded to web.profilesLeft())
+    }
+
+    // The second look of 2026-12-28: what each part of a close may take was added up while the person waited to quit.
+    @Test
+    fun `a browser that neither leaves nor lets its files go holds the exit five seconds at most`() {
+        if (RealBrowser.system == OperatingSystem.WINDOWS) return
+
+        // It answers the first order alone, and makes a folder nothing can be deleted from.
+        val script = "#!/bin/sh\nheld=\"${'$'}{1#--user-data-dir=}/held\"\nmkdir \"${'$'}held\"\n" +
+            "touch \"${'$'}held/x\"\nchmod 500 \"${'$'}held\"\n" +
+            "printf '{\"id\":1,\"result\":{}}\\000' >&4\nexec sleep 60\n"
+        val program = Files.writeString(Files.createTempFile("browser", ".sh"), script)
+        program.toFile().setExecutable(true)
+        val stuck = web.fetcherOf { BrowserProgram("Stand-in", program) }
+        val reading = CoroutineScope(Dispatchers.IO).launch { stuck.fetch(web.addressOf("/notes.md")) }
+        while (web.profilesLeft() == 0 || !Files.exists(web.onlyProfile().resolve("held/x"))) Thread.sleep(50)
+        Thread.sleep(500)
+
+        val from = System.nanoTime()
+        stuck.close()
+        val took = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - from)
+        web
+            .onlyProfile()
+            .resolve("held")
+            .toFile()
+            .setWritable(true)
+        runBlocking { reading.cancelAndJoin() }
+        Files.delete(program)
+
+        assertEquals(true, took in 2_000..6_000, "$took ms")
     }
 
     // Whether the browser of another Notekea, once it runs, is gone after that one was ended by [end].

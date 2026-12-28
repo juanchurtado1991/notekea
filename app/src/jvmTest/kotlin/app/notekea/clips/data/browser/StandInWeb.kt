@@ -80,6 +80,8 @@ internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable 
 
     fun profilesLeft(): Int = profiles.listDirectoryEntries().size
 
+    fun onlyProfile(): Path = profiles.listDirectoryEntries().single()
+
     /** The programs started since the test began that are still there. */
     fun running(): List<String> = ProcessHandle
         .current()

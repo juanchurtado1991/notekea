@@ -56,8 +56,7 @@ internal class RunningBrowser private constructor(
             }
         } finally {
             pages.values.removeAll { it === events }
-
-            if (!isOver) devTools.tell(DISPOSE_CONTEXT, context)
+            devTools.tell(DISPOSE_CONTEXT, context)
         }
     }
 

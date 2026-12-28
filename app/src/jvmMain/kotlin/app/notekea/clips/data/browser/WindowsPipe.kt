@@ -3,6 +3,7 @@ package app.notekea.clips.data.browser
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.IntByReference
 import com.sun.jna.ptr.PointerByReference
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicBoolean
@@ -15,7 +16,9 @@ internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
     private val given: Pointer
     private val own: Pointer
     private val isGiven = AtomicBoolean()
-    private val isClosed = AtomicBoolean()
+
+    // Read and changed under this pipe's lock, as Windows gives the number of a closed one to the next file opened.
+    private var isClosed = false
 
     init {
         val reading = PointerByReference()
@@ -37,7 +40,8 @@ internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
     fun output(): OutputStream = object : OutputStream() {
         override fun write(byte: Int) = write(byteArrayOf(byte.toByte()))
 
-        override fun write(bytes: ByteArray, offset: Int, length: Int) {
+        override fun write(bytes: ByteArray, offset: Int, length: Int) = synchronized(this@WindowsPipe) {
+            if (isClosed) throw IOException("The pipe is closed")
             var start = offset
             val written = IntByReference()
 
@@ -70,9 +74,12 @@ internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
         override fun close() = this@WindowsPipe.close()
     }
 
+    /** Closes both ends; one being written is closed once that ends. */
+    @Synchronized
     override fun close() {
         give()
-        if (!isClosed.getAndSet(true)) WindowsKernel.close(own)
+        if (!isClosed) WindowsKernel.close(own)
+        isClosed = true
     }
 
     private companion object {

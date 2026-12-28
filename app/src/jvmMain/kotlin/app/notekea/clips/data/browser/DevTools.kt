@@ -6,11 +6,13 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The [orders] a browser takes and its [replies], by its DevTools protocol: JSON messages, each ended by a zero.
- * [onEvent] is told what it says on its own, and is never to wait for a [call]; [onEnd], that it is gone.
+ * [onEvent] is told what it says on its own, and is never to wait for a [call]; [onEnd], that it is gone. Whoever orders
+ * never waits for a browser that stopped reading: one thread alone writes, and one alone reads and closes [replies].
  */
 internal class DevTools(
     private val orders: OutputStream,
@@ -20,6 +22,7 @@ internal class DevTools(
 ) {
     private val lastId = AtomicInteger()
     private val waiting = ConcurrentHashMap<Int, CompletableDeferred<DevToolsData>>()
+    private val unsent = LinkedBlockingQueue<ByteArray>()
 
     @Volatile
     var isOver = false
@@ -27,21 +30,33 @@ internal class DevTools(
 
     /** Listens to the browser from now on, until it ends. */
     fun start() {
-        // Not a virtual thread: a read of a Windows pipe would hold the one that carries it.
-        Thread
-            .ofPlatform()
-            .daemon()
-            .name(THREAD)
-            .start(::listen)
+        // Not virtual threads: a Windows pipe would hold the ones that carry them.
+        val threads = Thread.ofPlatform().daemon().name(THREAD)
+        threads.start(::listen)
+        threads.start(::write)
+    }
+
+    private fun write() {
+        try {
+            while (true) {
+                val message = unsent.take()
+                if (message === NO_MORE) return
+                orders.write(message)
+                orders.flush()
+            }
+        } catch (_: IOException) {
+            // It is gone or being closed: its replies end too, which is what tells it.
+        }
     }
 
     private fun listen() {
         try {
-            messages(::read)
+            replies.use { messages(::read) }
         } catch (_: IOException) {
             // It ended in the middle of something.
         } finally {
             isOver = true
+            unsent += NO_MORE
             waiting.values.forEach { it.completeExceptionally(DevToolsFailure(GONE)) }
             onEnd()
         }
@@ -107,14 +122,7 @@ internal class DevTools(
         val message = mapOf(ID to id, METHOD to method, PARAMETERS to parameters) +
             session?.let { mapOf(SESSION to it) }.orEmpty()
 
-        try {
-            synchronized(orders) {
-                orders.write(DevToolsData.written(message).toByteArray() + MESSAGE_END)
-                orders.flush()
-            }
-        } catch (_: IOException) {
-            throw DevToolsFailure(GONE)
-        }
+        unsent += DevToolsData.written(message).toByteArray() + MESSAGE_END
     }
 
     companion object {
@@ -131,5 +139,6 @@ internal class DevTools(
         private const val THREAD = "DevTools"
         private const val BUFFER_BYTES = 1 shl 16
         private const val MESSAGE_END: Byte = 0
+        private val NO_MORE = ByteArray(0)
     }
 }
