@@ -209,6 +209,7 @@ internal class StepLoop(
         return modelJson
             .fields(json)
             ?.let { ToolCall.of(it) }
+            ?.let { tools.given(it) }
     }
 
     companion object {

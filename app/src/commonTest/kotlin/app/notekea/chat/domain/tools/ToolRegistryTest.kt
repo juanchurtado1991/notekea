@@ -52,6 +52,25 @@ class ToolRegistryTest {
         )
     }
 
+    // The suite of 2026-12-27: `list` with the tag "none" gave the notes with no tag as what the vault holds.
+    @Test
+    fun `an argument that can be left out and is written none is not given, one the tool needs is`() {
+        val calls = listOf(
+            ToolCall("write_note", mapOf("title" to "None", "folder" to " None ", "notes" to "Arepas")),
+            ToolCall("write_note", mapOf("title" to "Soup", "folder" to "Nonesuch", "notes" to "none")),
+            ToolCall("unknown", mapOf("folder" to "none"))
+        )
+
+        assertEquals(
+            listOf(
+                calls[0].copy(arguments = mapOf("title" to "None", "notes" to "Arepas")),
+                calls[1],
+                calls[2]
+            ),
+            calls.map { registry.given(it) }
+        )
+    }
+
     @Test
     fun `the grammar names the tool first and admits only that tool's arguments`() {
         val text = "{\"type\":\"string\"}"
