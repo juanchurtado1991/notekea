@@ -60,7 +60,7 @@ class TurnWeb(val asksFirst: Boolean = false) {
     fun endOf(ticked: List<String>): PageProblem? {
         if (PageProblem.NO_BROWSER in unread.values) return PageProblem.NO_BROWSER
         val reasons = ticked.map { unread[it] }
-        return reasons.firstOrNull().takeIf { null !in reasons }
+        return null
     }
 
     // What is done when the turn ends: what it kept beside itself is let go.

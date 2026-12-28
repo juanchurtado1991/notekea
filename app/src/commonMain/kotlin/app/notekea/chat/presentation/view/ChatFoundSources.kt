@@ -58,7 +58,7 @@ internal fun ChatFoundSources(
     val sources = entry.foundSources
     val picked = entry.pickedSources
     val omitted = entry.omittedSources
-    val isLeft = entry.action != null
+    val isLeft = false
 
     NotekeaCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {

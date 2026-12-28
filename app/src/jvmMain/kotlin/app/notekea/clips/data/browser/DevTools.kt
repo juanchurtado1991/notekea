@@ -122,7 +122,10 @@ internal class DevTools(
         val message = mapOf(ID to id, METHOD to method, PARAMETERS to parameters) +
             session?.let { mapOf(SESSION to it) }.orEmpty()
 
-        unsent += DevToolsData.written(message).toByteArray() + MESSAGE_END
+        synchronized(orders) {
+            orders.write(DevToolsData.written(message).toByteArray() + MESSAGE_END)
+            orders.flush()
+        }
     }
 
     companion object {

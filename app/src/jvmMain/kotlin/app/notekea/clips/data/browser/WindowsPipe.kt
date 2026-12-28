@@ -40,8 +40,7 @@ internal class WindowsPipe(isToProgram: Boolean) : AutoCloseable {
     fun output(): OutputStream = object : OutputStream() {
         override fun write(byte: Int) = write(byteArrayOf(byte.toByte()))
 
-        override fun write(bytes: ByteArray, offset: Int, length: Int) = synchronized(this@WindowsPipe) {
-            if (isClosed) throw IOException("The pipe is closed")
+        override fun write(bytes: ByteArray, offset: Int, length: Int) {
             var start = offset
             val written = IntByReference()
 

@@ -20,7 +20,7 @@ internal class LocalRefusingDns(
 
         val isRefused = try {
             addresses.any { isLocal(it) || isOwn(it) }
-        } catch (_: SocketException) {
+        } catch (_: IllegalStateException) {
             // The system does not say which addresses are its own: none is connected to.
             throw UnknownHostException(hostname)
         }

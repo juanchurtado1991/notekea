@@ -103,7 +103,7 @@ class ChromiumPageFetcher internal constructor(
             .ofPlatform()
             .daemon()
             .start { runBlocking { changing.withLock { closeBrowser() } } }
-            .join(CLOSE_LIMIT)
+            .join()
     }
 
     private companion object {

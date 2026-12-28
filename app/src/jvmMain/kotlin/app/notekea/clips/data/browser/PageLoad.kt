@@ -118,10 +118,6 @@ internal class PageLoad(
                 PageProblem.REFUSED.takeUnless { leadsToPage(held, asked) }
             }
 
-            status == HttpStatusCode.TooManyRequests.value -> {
-                PageProblem.ASKS_LATER
-            }
-
             status !in OK -> {
                 refusalOf(asked) ?: PageProblem.REFUSED
             }
@@ -149,7 +145,7 @@ internal class PageLoad(
         val isPage = kind in DRAWN && !isToKeep
 
         // A file the page starts to download: the page stays as it is, as in any browser. A text it leads to is shown.
-        if (document.isNotEmpty() && (isToKeep || (type != null && !isText(type)))) {
+        if (document.isNotEmpty() && !isPage) {
             devTools.tell(REFUSE, REQUEST to request, WHY to GIVEN_UP)
             isLeaving = false
             return null

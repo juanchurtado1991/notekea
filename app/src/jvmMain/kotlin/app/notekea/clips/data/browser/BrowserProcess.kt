@@ -56,9 +56,10 @@ internal class BrowserProcess private constructor(
      */
     override fun close() {
         // Not waited for: one that stopped reading holds what is being written to it, until it is ended.
-        Thread.ofPlatform().daemon().start {
+        run {
             try {
                 orders.close()
+                replies.close()
             } catch (_: IOException) {
                 // It left before it was told.
             }
@@ -147,7 +148,7 @@ internal class BrowserProcess private constructor(
                 owner == null || ProcessHandle.of(owner).isEmpty
             }
 
-            left.forEach { runCatching { it.toPath().deleteRecursively() } }
+            left.forEach { runCatching { delete(it.toPath()) } }
         }
 
         /** Deletes [profile], waiting for the files the system still holds of a browser that ended. */
