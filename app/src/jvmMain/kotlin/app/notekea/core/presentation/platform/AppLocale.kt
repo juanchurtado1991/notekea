@@ -1,5 +1,6 @@
 package app.notekea.core.presentation.platform
 
+import app.notekea.core.platform.ComputerLocale
 import app.notekea.core.preferences.domain.AppLanguage
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.getSystemResourceEnvironment
@@ -7,10 +8,10 @@ import java.util.Locale
 
 /**
  * The language Notekea's own words are read in: the JVM's default locale, which Compose's resources read. The
- * computer's own locale is kept from startup, so [AppLanguage.SYSTEM] goes back to it.
+ * computer's own is kept from startup ([ComputerLocale]), so [AppLanguage.SYSTEM] goes back to it.
  */
 object AppLocale {
-    private val system: Locale = Locale.getDefault()
+    private val system: Locale = ComputerLocale.value
     private val environments = mutableMapOf<String, ResourceEnvironment>()
 
     @Synchronized
