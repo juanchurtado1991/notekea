@@ -22,7 +22,8 @@ import kotlin.time.Clock
  * named in, its missing folders created too, starting from the settings' template filled in ([TemplateFiller]), or
  * empty when there is none or it cannot be read. A day that has its note, in whatever language it is named, gets no
  * second one; while a note may be the day's and its name cannot be read for certain, none is made
- * ([NotesError.DayUnclear]) unless a new one is wanted all the same.
+ * ([NotesError.DayUnclear]) unless a new one is wanted all the same. The settings are read for it, which lists the
+ * vault, unless they were just `read`.
  */
 class OpenDailyNoteUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
@@ -37,9 +38,10 @@ class OpenDailyNoteUseCase(
     suspend operator fun invoke(
         vaultPath: String,
         date: CalendarDate? = null,
+        read: DailyNoteSettings? = null,
         isNewWanted: Boolean = false
     ): Outcome<FollowedLink, NotesError> {
-        val settings = vaultSettingsReader.dailyNotesForNew(vaultPath)
+        val settings = read ?: vaultSettingsReader.dailyNotesForNew(vaultPath)
 
         val now = localCalendar.momentOf(clock.now())
         val day = date ?: now.date

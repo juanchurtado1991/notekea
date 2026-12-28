@@ -204,6 +204,17 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
         }
 
     @Test
+    fun `today reads the settings of days once, as each reading may list the vault`() = runTest(testDispatcher) {
+        val viewModel = startedViewModel()
+        val before = vaultSettings.dailyReads
+
+        viewModel.onIntent(VaultTreeIntent.OnTodayClick)
+        advanceUntilIdle()
+
+        assertEquals(1 to path(TODAY), vaultSettings.dailyReads - before to viewModel.state.value.selectedPath)
+    }
+
+    @Test
     fun `today asks before it makes a note beside one that may be today's, and makes it only when told to`() =
         runTest(testDispatcher) {
             val unclear = path("journal/27 X 2026.md")

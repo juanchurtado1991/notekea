@@ -12,9 +12,13 @@ class FakeVaultSettingsReader(
 ) : VaultSettingsReader {
     var dailyNotesReady: CompletableDeferred<Unit>? = null
 
+    // How often the settings of days were read: each lists the vault where days are named.
+    var dailyReads = 0
+
     override suspend fun attachmentFolderPath(vaultPath: String): String? = attachmentFolder
 
     override suspend fun dailyNotes(vaultPath: String): DailyNoteSettings? {
+        dailyReads++
         dailyNotesReady?.await()
         return dailyNotes
     }

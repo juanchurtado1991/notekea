@@ -22,8 +22,10 @@ internal class TreeDays(
     // every note name again.
     private var inputs: Triple<Any?, Any?, DailyNoteSettings>? = null
 
-    suspend fun loadSettings() {
-        settings = days.vaultSettings.dailyNotesOrDefault(vaultPath)
+    suspend fun loadSettings() = use(days.vaultSettings.dailyNotesOrDefault(vaultPath))
+
+    private fun use(read: DailyNoteSettings) {
+        settings = read
         host.reduce { it.copy(dailyFolder = settings.folder) }
     }
 
@@ -64,8 +66,10 @@ internal class TreeDays(
         closeQuestion()
 
         host.launch {
-            loadSettings()
-            val outcome = days.openDailyNote(vaultPath, isNewWanted = isNewWanted)
+            // Read once for both: where days are named it lists the vault and tries the calendars' names.
+            val read = days.vaultSettings.dailyNotesForNew(vaultPath)
+            use(read)
+            val outcome = days.openDailyNote(vaultPath, read = read, isNewWanted = isNewWanted)
             host.updateTree { reduceFollowedLink(it, outcome) }
             host.open(outcome.valueOrNull()?.path)
         }
