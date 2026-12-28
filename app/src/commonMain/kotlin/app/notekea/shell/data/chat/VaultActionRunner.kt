@@ -343,7 +343,7 @@ class VaultActionRunner(
 
     // Why today's note could not be had.
     private fun problemOf(error: NotesError): ActionProblem = when (error) {
-        is NotesError.DayUnclear -> ActionProblem.DayUnclear(error.notes)
+        is NotesError.DayUnclear -> ActionProblem.UnknownNote("")
         is NotesError.OperationFailed -> ActionProblem.NotWritten(error.path)
         is NotesError.PermissionDenied -> ActionProblem.NotWritten(error.path)
         else -> ActionProblem.UnknownNote("")

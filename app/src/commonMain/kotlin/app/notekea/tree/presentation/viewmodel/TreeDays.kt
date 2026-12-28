@@ -69,7 +69,7 @@ internal class TreeDays(
             // Read once for both: where days are named it lists the vault and tries the calendars' names.
             val read = days.vaultSettings.dailyNotesForNew(vaultPath)
             use(read)
-            val outcome = days.openDailyNote(vaultPath, read = read, isNewWanted = isNewWanted)
+            val outcome = days.openDailyNote(vaultPath, isNewWanted = isNewWanted)
             host.updateTree { reduceFollowedLink(it, outcome) }
             host.open(outcome.valueOrNull()?.path)
         }
