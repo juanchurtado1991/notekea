@@ -57,14 +57,14 @@ class RunTurnUseCase(
     private val proposal: ProposalCheck,
     private val clock: Clock,
     private val modelJson: ModelJson,
+    private val pageBrowser: PageBrowser,
     private val stepMemory: StepMemory? = null,
     private val sourceSites: SourceSites? = null,
     private val vaultSettings: VaultSettingsReader? = null,
     private val frames: FrameSource = FrameSource.NONE,
     private val helpGuide: HelpGuideSource? = null,
     private val workContext: CoroutineContext = EmptyCoroutineContext,
-    private val replyLines: ReplyLines? = null,
-    private val pageBrowser: PageBrowser? = null
+    private val replyLines: ReplyLines? = null
 ) {
     private val turnEnd = TurnEnd(
         AgentFinalAnswer(llmEngine),
@@ -165,7 +165,7 @@ class RunTurnUseCase(
         // The steps, each call checked before it is made, until one ends the turn.
         try {
             // One browser for every page the turn reads.
-            pageBrowser?.kept { with(steps) { run(state) } } ?: with(steps) { run(state) }
+            pageBrowser.kept { with(steps) { run(state) } }
         } finally {
             withContext(NonCancellable) {
                 state.budget.forget()

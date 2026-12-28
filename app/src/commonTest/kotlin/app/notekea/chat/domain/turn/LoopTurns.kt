@@ -14,6 +14,7 @@ import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.web.domain.FakePageBrowser
 import app.notekea.core.web.domain.PageBrowser
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -34,7 +35,7 @@ fun loopTurn(
     clipper: WebPageClipper? = null,
     helpGuide: HelpGuideSource? = null,
     workContext: CoroutineContext = EmptyCoroutineContext,
-    pageBrowser: PageBrowser? = null
+    pageBrowser: PageBrowser = FakePageBrowser()
 ): RunTurnUseCase = RunTurnUseCase(
     engine,
     toolsets,
@@ -50,10 +51,10 @@ fun loopTurn(
     ),
     Clock.System,
     GhostModelJson(),
+    pageBrowser,
     stepMemory,
     frames = frames,
     helpGuide = helpGuide,
     workContext = workContext,
-    replyLines = FakeReplyLines(),
-    pageBrowser = pageBrowser
+    replyLines = FakeReplyLines()
 )

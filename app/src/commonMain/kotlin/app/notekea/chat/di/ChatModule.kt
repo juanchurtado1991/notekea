@@ -67,6 +67,7 @@ val chatModule = module {
             proposal = get(),
             clock = get(),
             modelJson = get(),
+            pageBrowser = get(),
             // Bound on the desktop (`SqliteStepMemory`); elsewhere the loop drops what does not fit, as before.
             stepMemory = getOrNull(),
             // The vault's own web sources, trusted by definition (`docs/agent-web.md`).
@@ -77,8 +78,7 @@ val chatModule = module {
             // A "how do I" of no topic of the app's guide is a question for the notes, not help with the app.
             helpGuide = get(),
             workContext = get<AppDispatchers>().default,
-            replyLines = get(),
-            pageBrowser = getOrNull()
+            replyLines = get()
         )
     }
 
