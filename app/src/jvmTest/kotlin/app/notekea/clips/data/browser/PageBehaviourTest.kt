@@ -56,6 +56,15 @@ class PageBehaviourTest {
         assertEquals(listOf<Any>(web.addressOf("/late"), true), listOf(page.url, "the other page" in page.html))
     }
 
+    // The second look of 2026-12-28: the text was thrown away as a download, and "one moment" was the page read.
+    @Test
+    fun `a page whose script leads to a text is that text, and one that leads to a PDF stays as it is`() {
+        val read = listOf("/leads-to-text", "/leads-to-json", "/leads-to-pdf").map { web.read(it) }
+
+        assertEquals(listOf("the text ñ", "{\"a\":1}"), read.take(2))
+        assertEquals(true, "the page stays" in read.last())
+    }
+
     @Test
     fun `a page or a file that never ends is too large, as soon as it is, packed or not`() {
         val read = listOf("/endless", "/endless-packed", "/endless.txt").map { web.read(it) }
@@ -102,6 +111,12 @@ class PageBehaviourTest {
             "/leads-to-nothing" to going("http://gone.test/"),
             "/leads-home" to going("http://internal.test/secret"),
             "/leads-on" to going("/late"),
+            "/leads-to-text" to going("/said.txt"),
+            "/leads-to-json" to going("/said.json"),
+            "/leads-to-pdf" to going("/said.pdf"),
+            "/said.txt" to StandInSite.Page("the text ñ", "text/plain; charset=utf-8"),
+            "/said.json" to StandInSite.Page("{\"a\":1}", "application/json"),
+            "/said.pdf" to StandInSite.Page("%PDF-1.7", "application/pdf"),
             "/late" to StandInSite.Page("<p>the other page</p>", waitMillis = LATE_MILLIS),
             "/endless" to StandInSite.Page("<p>on and on</p>", isEndless = true),
             "/endless-packed" to StandInSite.Page(

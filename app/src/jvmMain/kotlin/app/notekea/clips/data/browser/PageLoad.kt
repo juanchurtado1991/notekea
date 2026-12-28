@@ -143,8 +143,8 @@ internal class PageLoad(
         val isToKeep = header(answer, HttpHeaders.ContentDisposition).orEmpty().startsWith(TO_KEEP, true)
         val isPage = kind in DRAWN && !isToKeep
 
-        // A file the page starts to download: the page stays as it is, as in any browser.
-        if (document.isNotEmpty() && !isPage) {
+        // A file the page starts to download: the page stays as it is, as in any browser. A text it leads to is shown.
+        if (document.isNotEmpty() && (isToKeep || (type != null && !isText(type)))) {
             devTools.tell(REFUSE, REQUEST to request, WHY to GIVEN_UP)
             isLeaving = false
             return null
@@ -191,7 +191,7 @@ internal class PageLoad(
                 if (bytes.size() > MAX_BYTES) return null
             } while (!part.isTrue(IS_LAST))
         } finally {
-            if (!devTools.isOver) devTools.tell(CLOSE_BODY, body)
+            devTools.tell(CLOSE_BODY, body)
         }
 
         return bytes.toByteArray()
