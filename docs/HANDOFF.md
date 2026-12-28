@@ -671,8 +671,9 @@ its side; no question is cut otherwise, and only Persian parts a word. Limits th
   `YYYY-MM-DD dddd` a note such as "2026-12-28 Reunión con Ana" is asked about, as nothing says that is no weekday.
 - A new note has the format's own ",", where Obsidian in Arabic, Persian or Kurdish writes "،". Notekea reads both, and
   Obsidian would not find Notekea's.
-- Where today's note is in doubt, the chat's step and the suggestions' Move to today write nothing. The chat says it
-  found no note, without the reason, and the suggestion says nothing: their own words belong to the chat's files.
+- Where today's note is in doubt, a step of the chat that writes in it writes nothing, and says it found no note without
+  saying why: the reason would take a problem of its own in the chat's files. The suggestions' Move to today asks as
+  Today does, and is clicked again once there is a note.
 
 What the Auto-Test proves of the chat's own words since 2026-12-26, not run with a model yet: 3.3-10, 3.3-11 and the
 greeting and the opinion of 3.3-20, that the reply itself is in Spanish (`WrittenLanguage`). Before, the words looked

@@ -32,5 +32,8 @@ sealed interface SuggestionsEffect {
     /** The note at [path] was written: an editor that has it open takes the new text. */
     data class NoteRewritten(val path: RelativePath) : SuggestionsEffect
 
+    /** Today's note could not be had: the sidebar opens it, and asks or says why not. */
+    data object OpenToday : SuggestionsEffect
+
     data class TryTip(val tip: Tip) : SuggestionsEffect
 }
