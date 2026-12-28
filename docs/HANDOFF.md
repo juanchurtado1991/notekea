@@ -128,10 +128,61 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-28, `fix/chat-leftovers` (one pull request, open), the last of the developer's goal of taking what is fragile
-out of the chat:** what the Auto-Test and the batches of the days before left to mend, each at its cause and in a commit
-of its own, so any can be left out if it measures worse. The causes: `docs/history.md`, "What was left of the chat
-2026-12-28". **Not measured yet**, and no smoke test by hand is run. To know to go on:
+**2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what
+is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the final review of the
+whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not
+measured yet:** the last check, sixty new questions, gave main 31 right of 60, so more causes are being mended here, and
+it is done only when it is measured. `FrameSnapshotTest` is red until its frames are recorded again. No smoke test by
+hand is run (new cases 4.7-17 and 4.7-18). To know to go on:
+
+- What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
+  are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
+  request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click.
+- `Namesakes` is the one rule of which note of a shared name a change may be to; `WhichNamesake` asks at once.
+- What a card leaves out or was cut short of is told under it with no question (`ActionProblem.NotesUnasked`,
+  `EndedEarly`), and the figures nothing backs in one place for an answer, its tables or a card (`ChatEntry.unbacked`).
+- An answer is drawn above its tables (`ChatMessages.Written`). It never was: the tables took its place.
+- A note's figures are read by `FigureReader`, one for each note, never by a `Regex` of the tool's own. `Arithmetic`
+  writes 3.734 as 3.7340, so that no result of the app can be read as thousands.
+- `DatePhrases.isCountedOn` says when a phrase counts from the day it names, so `AskedDays` is told by none.
+- `ComposeNotesUseCase` settles all the card shows: a template filled in (`content`), the headings a text goes under
+  (`ActionStep.places`, by `AddedPlace`), the lines a rewrite leaves out (`gone`, by `GoneLines`) and the figures made
+  up (`unbacked`). Where a text goes (`UnderHeadings`, `TaskInserted`, `AppendedText`) is in `chat/domain/writing`, and
+  Do it uses the same.
+- A template that is not read makes no card; one not read at Do it takes the plan back.
+- A history not read is set aside as `<vault>.unread-<n>.json`; a compaction that fails keeps the conversation as it is
+  and is tried again after another memory's worth of it.
+
+Left open:
+
+- Before any note is read, a query that paraphrases or translates a word of a note's name or of the chat is not known
+  as private: only the same words are. Telling it needs a question to the model at every such search.
+- The words of `notekea/Notekea.md` are not looked at in a query, though the model sees them.
+- Once a search was written again, a second one that narrows it with words of the notes is refused, not asked about.
+- The mark of a figure nothing backs is not kept when the app closes, nor in a note saved from the answer: the history
+  would have to hold it. A figure of an earlier answer is marked when no step of this turn gives it.
+- Units written as words are not told apart: a sum of "90 min" and "2 h" is 92, its lines listed beside it. It would
+  take the units of each language, or the model asked for each line.
+- In a note whose only other marked figures are an hour ("10.30") or a version ("2.4"), a "1.250" with no currency is
+  read as 1.25, as they look like decimals. The tally lists the value beside its line.
+- A date in a task's text is its due day (`NoteTaskCollector`), so "send the report of 2026-10-03" is due then. It is
+  what the Tasks view, Today and the search by date were made with (2.11, "dates in the text are understood"), with its
+  own test. To change it, a task would keep whether its day is marked with 📅, and each view would say which it shows.
+- A task due "November 15", asked for in December, gets the November gone and not the one to come, as "it was due
+  November 30" must keep its own. The `date` tool tells both days, and the card shows the one taken.
+- In a language that is not English or Spanish, a span on a whole date ("fünf Wochen nach 2026-04-03") is still read as
+  that date, as its words are not known.
+- Any number of a line that says the task may prove its day (`UnaskedDue.isDayIn`), as decided before.
+- The chat does not say that a history was set aside: that needs a notice, a choice of the developer's.
+- A text for today's note, when the request names no note, has no heading on its card: the note is known at Do it.
+- A line reworded with half its words or more is taken for kept, as only its words are compared.
+- Moving a note's lines by their numbers, for a request that only orders them, would lose none by design. It is a new
+  thing asked of the model: a bench first.
+- An answer given beside a card is not shown, only the card: it is in what the model reads of the chat.
+
+**2026-12-28, `fix/chat-leftovers` (now in `fix/chat-final`):** what the Auto-Test and the batches of the days before
+left to mend, each at its cause and in a commit of its own, so any can be left out if it measures worse. The causes:
+`docs/history.md`, "What was left of the chat 2026-12-28". To know to go on:
 
 - An opinion on a note that was read is told: a conclusion backed by what holds part of the task, or by the very note
   it means, is never replaced by "not found".
@@ -240,7 +291,7 @@ run.
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
 | Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
 | Links the model writes, mended after it: a page's address set back (`PageLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
-| Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search |
+| Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search. Without them (`PluralForms`; the notes that write a word alike told apart), measured on 2026-12-28 and left out (#400): 781 right of 874, main 782; five of 158 conversations differ and are judged the same; 3 to 20 % slower where the word is found |
 | The two examples in the answer's rule on one fact, "the amount planned beside the amount spent in its row, what a state waits for" | Stays | It says a general thing, with two examples of it, and main was measured with it. While they were out, a summary in German left out what the note waits for, which its draft had: they are the likely cause, not a proven one. A rule with no examples is to be measured alone, if ever (`FoundAnswerPrompt`) |
 | Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
 

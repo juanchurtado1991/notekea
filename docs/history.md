@@ -298,6 +298,41 @@ a task had 8 of 8 right in six languages, and the other 8 as before: it stayed. 
 note writes, one that asks for a figure's unit, one that names opinions when asking what the notes hold, and the names
 of an answer to tell a note from a word were no better, or were worse, and are left out (`HANDOFF.md` has the figures).
 
+### The final review 2026-12-28
+
+`fix/chat-final` mends what a review of the whole chat found once its six pull requests were in main. The causes:
+
+- **A search could carry the notes' words to the web.** The model wrote the query with all it had read before it, and
+  only a note's name and a private person were looked at. The web was also open when the reply on the person was unread.
+- **A change to a namesake was held once, and made when repeated.** Three rules looked at shared names, each in some
+  frames only: with no frame, or a task of several, nothing asked.
+- **A turn cut short gave its card as whole.** The steps running out, or a reply that could not be read, was not told.
+- **Notes left out of a card were dropped in silence,** and so was the doubt on a figure held twice.
+- **An answer that quoted NOT_FOUND from a note was told as not found.** The mark was looked for anywhere in the text.
+- **An answer with tables was never drawn.** `ChatMessages` drew an entry's action in place of its answer, and the
+  tables of what was found are kept as an action. The answer was only in the history the model reads. The notice that
+  the memory is full was lost the same way.
+- **One figure was read four ways.** A tally read "1.234" as 1234, a calculation as 1.234, and "0,125" as 125. Minus
+  signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said.
+- **Days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
+  weeks", and "five weeks after January 15" told a meeting by January.
+- **A rewrite lost short lines unsaid.** Only sentences of three words of four letters were looked for, and none in what
+  was taken for a translation: a note of two languages was. The lines are compared now, and told; what is refused is as
+  before.
+- **The card was not what Do it writes.** Where a text goes was settled at Do it, and a template filled in then; study
+  cards were a count, and a changed line was shown without its marks.
+- **A history not read was written over by the next save**, and a compaction that failed dropped the older exchanges.
+- **A page ticked after a question back was read for the answer to it**, as the entry held only that.
+- **A folder given with a tag left the tag out**, and a count of a place that is not there counted the vault unsaid.
+- **Two notes of one name had one name on the card**: it now names each by its path.
+
+Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
+with no year, which is where the other year's day becomes the closer one.
+
+Measured and left out (#400): a search without the plurals of English and Spanish (`PluralForms`), the notes that write a
+word like the one asked told apart in any language. It gave 781 right of 874, main 782; five of 158 conversations differ
+and are judged the same; and a search that finds the word took 3 to 20 % longer.
+
 ### Tests that failed at random 2026-12-26
 
 `fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating
