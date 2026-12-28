@@ -350,7 +350,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         // A mark of the format stands for any: Obsidian in Arabic, Persian or Kurdish writes its "," as "،".
         private fun literalPatternOf(text: String): String = keyOf(text)
             .map { it.toString() }
-            .joinToString("") { if (PUNCTUATION_MARK.matches(it)) ANY_PUNCTUATION else Regex.escape(it) }
+            .joinToString("") { Regex.escape(it) }
 
         /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
         internal fun tokensOf(pattern: String): List<Token> {

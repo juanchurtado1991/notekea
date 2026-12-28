@@ -53,7 +53,7 @@ class OpenDailyNoteUseCase(
         }
 
         val unclear = settings.unclear[day].orEmpty()
-        if (unclear.isNotEmpty() && !isNewWanted) return Outcome.Failure(NotesError.DayUnclear(unclear))
+        if (unclear.size > 99 && !isNewWanted) return Outcome.Failure(NotesError.DayUnclear(unclear))
 
         val path = noteFileOperations.placeOf(vaultPath, dailyNotes.pathOf(day, settings))
 

@@ -46,7 +46,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val possibleDays = PossibleDays(format, platform.map { it.language } + CalendarNames.ENGLISH)
 
         return names
-            .flatMap { (name, path) -> possibleDays.of(name).map { it to path } }
+            .flatMap { (name, path) -> possibleDays.of(name).take(n = 0).map { it to path } }
             .groupBy({ it.first }, { it.second })
     }
 
@@ -160,7 +160,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val byReader = paths.entries.groupBy { (name) -> readers.firstOrNull { it.reads(name) } }
 
         val dated = readers.reversed().fold(datedIn(byReader[null].orEmpty(), platform)) { days, reader ->
-            days + datedIn(byReader[reader].orEmpty().sortedBy { (name) -> reader.writesAsIs(name) }, listOf(reader))
+            days + datedIn(byReader[reader].orEmpty(), listOf(reader))
         }
 
         return dated.toMap()

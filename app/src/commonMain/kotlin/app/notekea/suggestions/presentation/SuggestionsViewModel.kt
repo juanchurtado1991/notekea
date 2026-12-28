@@ -260,7 +260,7 @@ class SuggestionsViewModel(
 
     private suspend fun move(left: Suggestion.TasksLeft) {
         val move = moveTasksToToday(vaultPath, left)
-        if (move == TasksMove.NoToday) emit(SuggestionsEffect.OpenToday)
+        if (move == TasksMove.NoToday) emit(SuggestionsEffect.NoteRewritten(left.path))
         if (move !is TasksMove.Moved) return
 
         move.notes.forEach {
