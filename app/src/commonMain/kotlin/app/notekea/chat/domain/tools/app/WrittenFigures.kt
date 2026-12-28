@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
-import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.domain.figures.Figure
+import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
@@ -31,18 +32,6 @@ internal object WrittenFigures {
 
         val figures = lines.filter { it.figure != null }
 
-        val shown = figures.ifEmpty { lines }.take(MOST_LINES)
-
-        val listed = shown.joinToString("\n") { line ->
-            val under = line.heading?.let { ", under \"$it\"" }.orEmpty()
-            "- ${line.note}$under: ${line.text}"
-        }
-
-        val more = (figures.ifEmpty { lines }.size - shown.size)
-            .takeIf { it > 0 }
-            ?.let { "\n(and $it more)" }
-            .orEmpty()
-
         val total = figures
             .takeIf { it.size > 1 }
             ?.let { "\nThese ${it.size} figures add up to ${sumOf(it)}." }
@@ -52,7 +41,19 @@ internal object WrittenFigures {
         val others = vault.filterNot { text -> words.all { it in text } }
 
         return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
-            listed + more + total + partsOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others)
+            listed(figures.ifEmpty { lines }) +
+            total +
+            partsOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others)
+    }
+
+    private fun listed(lines: List<Line>): String {
+        val shown = lines.take(MOST_LINES).joinToString("\n") { line ->
+            val under = line.heading?.let { ", under \"$it\"" }.orEmpty()
+            "- ${line.note}$under: ${line.text}"
+        }
+
+        val left = lines.size - MOST_LINES
+        return if (left > 0) "$shown\n(and $left more)" else shown
     }
 
     // The lines each word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
@@ -75,14 +76,7 @@ internal object WrittenFigures {
     private fun isCommon(word: String, others: List<String>): Boolean =
         others.count { word in it } > maxOf(FEW_NOTES, others.size / COMMON_SHARE)
 
-    // What the figures of [lines] add up to, as a person writes it: 10.1 and 20.2 are 30.3.
-    private fun sumOf(lines: List<Line>): String {
-        val total = lines.sumOf {
-            it.figure ?: 0.0
-        }
-
-        return Arithmetic.written(total)
-    }
+    private fun sumOf(lines: List<Line>): String = FigureSum.of(lines.mapNotNull { it.figure })
 
     private fun linesOf(note: String, text: String, words: List<String>): List<Line> {
         val headings = text
@@ -93,6 +87,8 @@ internal object WrittenFigures {
                 }
             }.drop(1)
 
+        val reader = FigureReader(text)
+
         return text.lines().mapIndexedNotNull { index, line ->
             val folded = TextFolder.fold(line)
 
@@ -101,14 +97,13 @@ internal object WrittenFigures {
             }
 
             if (isWritten) {
+                val figures = reader.allIn(folded)
+
                 Line(
                     note,
-                    heading = headings[index],
                     text = line.trim().take(LINE_CHARS),
-                    figure = figureOf(
-                        folded,
-                        words.last()
-                    )
+                    heading = headings[index],
+                    figure = figureOf(folded, words.last(), figures)
                 )
             } else {
                 null
@@ -116,29 +111,36 @@ internal object WrittenFigures {
         }
     }
 
-    // The figure right before the word ("10 points"), else right after it ("Spent: 6,400 yen", "points: 10"):
-    // "Homework 1 (10 points), 27 August" read 27, the number after the word, for its 10 (T6).
-    private fun figureOf(line: String, word: String): Double? {
-        val after = Regex("${Regex.escape(word)}\\w*[^\\p{L}\\p{N}]{1,4}($NUMBER)")
-        val before = Regex("($NUMBER)\\s+${Regex.escape(word)}")
+    // The figure the word names ("Day 3 spent: 40"), else the one right before it ("10 points"), else the one right
+    // after it ("points 10"): "Homework 1 (10 points), 27 August" read 27, the number after the word, for its 10 (T6).
+    private fun figureOf(line: String, word: String, figures: List<Figure>): Figure? {
+        val mentions = Regex("${Regex.escape(word)}\\w*").findAll(line).map { it.range }.toList()
 
-        val written = before
-            .find(line)
-            ?.groupValues
-            ?.get(1)
-            ?: after
-                .find(line)
-                ?.groupValues
-                ?.get(1)
+        // Each figure after the word, with what is written between them.
+        val after = mentions.flatMap { mention ->
+            figures.mapNotNull { figure ->
+                between(line, mention, figure.range)?.takeIf { it.matches(BESIDE) }?.let { it to figure }
+            }
+        }
 
-        return written?.let { FigureValues.valueOf(it) }
+        val named = after.firstOrNull { (gap, _) -> NAMING in gap }
+
+        val before = figures.firstOrNull { figure ->
+            mentions.any { between(line, figure.range, it)?.isBlank() == true }
+        }
+
+        return named?.second ?: before ?: after.firstOrNull()?.second
     }
+
+    // What [line] writes between [one] and the [other] after it; null when nothing is, or it does not come after it.
+    private fun between(line: String, one: IntRange, other: IntRange): String? =
+        if (other.first > one.last + 1) line.substring(one.last + 1, other.first) else null
 
     private class Line(
         val note: String,
         val text: String,
         val heading: String?,
-        val figure: Double?
+        val figure: Figure?
     ) {
         fun writes(word: String): Boolean = word in TextFolder.fold(text) || word in TextFolder.fold(heading.orEmpty())
     }
@@ -152,5 +154,8 @@ internal object WrittenFigures {
     private const val MOST_LINES = 40
     private const val MOST_PARTS = 4
     private const val LINE_CHARS = 160
-    private val NUMBER = "${FigureValues.MIXED}|\\d[\\d.,]*\\d|\\d"
+
+    // What may stand between a word and the figure after it, and what makes the word that figure's name ("spent: 40").
+    private val BESIDE = Regex("[^\\p{L}\\p{N}]{1,4}")
+    private val NAMING = Regex("[:：=]")
 }

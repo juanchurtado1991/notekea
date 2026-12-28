@@ -2,8 +2,8 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
-import app.notekea.core.domain.figures.FigureValues
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.figures.FigureReader
+import kotlin.math.abs
 
 /**
  * The sums and differences of two figures written on one line: 180 left of a row that says 300 planned and 120 spent
@@ -17,15 +17,16 @@ internal object LineFigures {
     fun workedOut(found: Found): List<Double> {
         if (!found.isOf(ReadTool.NAME)) return emptyList()
 
+        val reader = FigureReader(found.own)
+
         return found
             .own
             .lines()
             .drop(n = 1)
-            .flatMap { ofLine(it) }
+            .flatMap { line -> ofFigures(reader.allIn(line).map { abs(it.value) }) }
     }
 
-    private fun ofLine(line: String): List<Double> {
-        val figures = FigureValues.allIn(line.replace(CalendarDate.ISO_DAY, " "))
+    private fun ofFigures(figures: List<Double>): List<Double> {
         if (figures.size !in MOST) return emptyList()
 
         return figures.indices.flatMap { at ->

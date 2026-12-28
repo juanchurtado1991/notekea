@@ -88,6 +88,23 @@ class WrittenFiguresTest {
         )
     }
 
+    // The final review of 2026-12-28: "Day 3 spent: 40" read 3, the number before the word.
+    @Test
+    fun `the figure a word names is its own, whatever number is before it`() {
+        val notes = "Tag 3 bezahlt: 40\nTag 4 bezahlt： 25"
+        val paid = WrittenFigures.of("bezahlt", "Reise", listOf("Reise" to notes))
+
+        assertEquals("These 2 figures add up to 65.", paid?.lines()?.last())
+    }
+
+    @Test
+    fun `figures of two currencies are added apart`() {
+        val notes = "bezahlt: 40 €\nbezahlt: $15\nbezahlt: 2,50 €"
+        val paid = WrittenFigures.of("bezahlt", "Reise", listOf("Reise" to notes))
+
+        assertEquals("These 3 figures add up to 42.5 € and 15 $.", paid?.lines()?.last())
+    }
+
     // T5: every day's spending was added, also the days the task did not ask about.
     @Test
     fun `the lines a word of the task picks out are added apart from the others`() {
