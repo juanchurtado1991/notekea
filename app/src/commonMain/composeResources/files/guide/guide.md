@@ -76,7 +76,8 @@ opens the note with it selected. A #tag finds the notes with that tag. Press {fi
 # Today's note
 try: open today's note
 Press {today} or click Today in the sidebar: today's note opens, created if it does not exist yet (in journal, or the
-folder of Obsidian's daily notes settings). {previousDay} and {nextDay} go to the day before and after.
+folder of Obsidian's daily notes settings). If a note may already be today's but its date cannot be read for certain,
+Notekea asks before it creates another. {previousDay} and {nextDay} go to the day before and after.
 
 # Format text: bold, headings, lists, Markdown source
 The toolbar above the note formats without knowing Markdown: Heading, Bold ({bold}), Italic ({italic}), Link to a note,
