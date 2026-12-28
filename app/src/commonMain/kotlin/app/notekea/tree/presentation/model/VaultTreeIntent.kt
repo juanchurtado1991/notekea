@@ -176,6 +176,11 @@ sealed interface VaultTreeIntent {
     /** "Today" or `Mod+D`: today's daily note is selected, created first if needed. */
     data object OnTodayClick : Day
 
+    /** Today's note is made, though one the vault has may be it ([VaultTreeState.unclearToday]). */
+    data object OnTodayCreate : Day
+
+    data object OnTodayCancel : Day
+
     /** The daily note before ([step] -1) or after ([step] 1) the selected one is selected, when there is one. */
     data class OnDayStep(val step: Int) : Day
 }

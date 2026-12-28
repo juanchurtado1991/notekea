@@ -238,6 +238,7 @@
     <string name="error_vault_permission_denied">Notekea no tiene permiso para abrir %1$s. Revisa los permisos de la carpeta e inténtalo de nuevo.</string>
 
     <string name="error_notes_changed_on_disk">“%1$s” cambió fuera de Notekea desde que se abrió.</string>
+    <string name="error_notes_day_unclear">Puede que el día ya tenga su nota: %1$s. Notekea no puede leer esa fecha con certeza, así que no creó otra.</string>
     <string name="error_notes_entry_missing">%1$s se movió o se eliminó fuera de Notekea.</string>
     <string name="error_notes_hidden_name">Los nombres no pueden empezar con un punto, o la nota quedaría oculta.</string>
     <string name="error_notes_invalid_name">Escribe un nombre que no sea demasiado largo y no tenga caracteres como / : * ? o comillas.</string>
@@ -543,6 +544,8 @@
     <string name="tree_new_note">Nueva nota</string>
     <string name="tree_new_note_from_template">Nueva nota desde plantilla</string>
     <string name="tree_notice_dismiss">OK</string>
+    <string name="tree_today_unclear_create">Crear nota</string>
+    <string name="tree_today_unclear_title">¿Crear la nota de hoy?</string>
     <string name="tree_unsaved_draft">No se pudo guardar “%1$s”. Su texto queda guardado aparte y vuelve cuando abras la nota de nuevo.</string>
     <string name="tree_unsaved_kept">No se pudo guardar “%1$s”, así que tu versión está en “%2$s”, a su lado.</string>
     <string name="tree_open_folder">Abrir o cerrar la carpeta</string>

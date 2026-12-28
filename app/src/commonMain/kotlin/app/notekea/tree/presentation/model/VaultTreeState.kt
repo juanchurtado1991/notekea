@@ -11,7 +11,8 @@ import app.notekea.tree.domain.TreeRow
 
 /**
  * [isLoading] covers the first scan only; [rows] are [tree] flattened with the folders and sort of
- * [preferences]; [marked] are entries chosen beside the selected one, acted on together.
+ * [preferences]; [marked] are entries chosen beside the selected one, acted on together; [unclearToday] asks whether to
+ * make today's note beside those that may be it.
  */
 data class VaultTreeState(
     val vaultPath: String,
@@ -29,6 +30,7 @@ data class VaultTreeState(
     val isBookmarksExpanded: Boolean = true,
     val renaming: RenameDraft? = null,
     val pendingDelete: List<RelativePath> = emptyList(),
+    val unclearToday: NotesError.DayUnclear? = null,
     val notice: TreeNotice? = null,
     val loadError: NotesError? = null,
     val actionError: NotesError? = null,

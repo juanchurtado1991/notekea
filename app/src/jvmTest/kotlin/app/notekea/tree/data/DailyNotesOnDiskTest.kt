@@ -16,6 +16,7 @@ import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.data.VaultOnDiskTestBase
 import app.notekea.core.notes.di.jvmCoreNotesModule
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.templates.DailyNoteLanguages
@@ -212,6 +213,47 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
             opened
         )
     }
+
+    // Obsidian in Arabic, Persian or Kurdish writes the comma of the format as "،".
+    @Test
+    fun `a day written with another script's comma gets no second note`() = runTest(testDispatcher) {
+        vault.resolve(".obsidian").createDirectories()
+        vault.resolve(".obsidian/daily-notes.json").writeText("""{"folder":"","format":"dddd, D MMMM YYYY"}""")
+        val monday = RelativePath("الاثنين، ٢٦ أكتوبر ٢٠٢٦.md")
+        vault.resolve(monday.value).writeText("ملاحظات")
+
+        val opened = openDailyNote("UTC")(vaultPath, null)
+
+        assertEquals(Outcome.Success(FollowedLink(monday, false)), opened)
+    }
+
+    @Test
+    fun `a day in a country's own months, or beside text that is no weekday, is asked about before a second note`() =
+        runTest(testDispatcher) {
+            vault.resolve(".obsidian").createDirectories()
+            val openToday = openDailyNote("UTC")
+
+            val opened = listOf(
+                "D MMMM YYYY" to "٢٦ شهر البلد ٢٠٢٦",
+                "YYYY-MM-DD dddd" to "2026-10-26 Reunión con Ana",
+                "YYYY-MM-DD" to "2026-10-26 Reunión con Ana"
+            ).mapIndexed { index, (format, name) ->
+                vault.resolve("$index").createDirectories()
+
+                vault.resolve(".obsidian/daily-notes.json").writeText("""{"folder":"$index","format":"$format"}""")
+                vault.resolve("$index/$name.md").writeText("Mine")
+                openToday(vaultPath, null)
+            }
+
+            assertEquals(
+                listOf(
+                    Outcome.Failure(NotesError.DayUnclear(listOf(RelativePath("0/٢٦ شهر البلد ٢٠٢٦.md")))),
+                    Outcome.Failure(NotesError.DayUnclear(listOf(RelativePath("1/2026-10-26 Reunión con Ana.md")))),
+                    Outcome.Success(FollowedLink(RelativePath("2/2026-10-26.md"), true))
+                ),
+                opened
+            )
+        }
 
     @Test
     fun `the app's own settings reader reads the days in the vault's language`() = runTest(testDispatcher) {

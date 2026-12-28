@@ -112,6 +112,15 @@ fun VaultTreeContent(
 
 @Composable
 private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit) {
+    state.unclearToday?.let {
+        UnclearTodayDialog(
+            it,
+            state.platformConventions,
+            { onIntent(VaultTreeIntent.OnTodayCreate) },
+            { onIntent(VaultTreeIntent.OnTodayCancel) }
+        )
+    }
+
     val asked = state.pendingDelete
     val confirm = { onIntent(VaultTreeIntent.OnDeleteConfirm) }
     val dismiss = { onIntent(VaultTreeIntent.OnDeleteCancel) }

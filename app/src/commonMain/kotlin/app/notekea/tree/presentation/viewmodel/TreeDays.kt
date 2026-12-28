@@ -30,7 +30,9 @@ internal class TreeDays(
     fun onIntent(intent: VaultTreeIntent.Day) {
         when (intent) {
             is VaultTreeIntent.OnDayStep -> step(intent.step)
+            VaultTreeIntent.OnTodayCancel -> closeQuestion()
             VaultTreeIntent.OnTodayClick -> openToday()
+            VaultTreeIntent.OnTodayCreate -> openToday(true)
         }
     }
 
@@ -58,14 +60,18 @@ internal class TreeDays(
     }
 
     /** Today's daily note, with the settings read again: Obsidian may have changed them since the vault opened. */
-    private fun openToday() {
+    private fun openToday(isNewWanted: Boolean = false) {
+        closeQuestion()
+
         host.launch {
             loadSettings()
-            val outcome = days.openDailyNote(vaultPath)
+            val outcome = days.openDailyNote(vaultPath, isNewWanted = isNewWanted)
             host.updateTree { reduceFollowedLink(it, outcome) }
             host.open(outcome.valueOrNull()?.path)
         }
     }
+
+    private fun closeQuestion() = host.reduce { it.copy(unclearToday = null) }
 
     private fun step(step: Int) {
         val neighbors = host.state.value.dayNeighbors ?: return

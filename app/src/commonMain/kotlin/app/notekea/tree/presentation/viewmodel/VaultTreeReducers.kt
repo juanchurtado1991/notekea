@@ -178,7 +178,10 @@ internal fun reduceFollowedLink(
     outcome: Outcome<FollowedLink, NotesError>
 ): VaultTreeState = when (outcome) {
     is Outcome.Failure -> {
-        state.copy(actionError = outcome.error)
+        when (val error = outcome.error) {
+            is NotesError.DayUnclear -> state.copy(unclearToday = error)
+            else -> state.copy(actionError = error)
+        }
     }
 
     is Outcome.Success -> {
