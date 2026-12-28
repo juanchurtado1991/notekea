@@ -1,5 +1,7 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.download.domain.InstallSession
+import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -8,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 interface ModelInstaller {
     /** The installation under way or paused, or the last one that failed; null when there is none. */
-    val session: StateFlow<InstallSession?>
+    val session: StateFlow<InstallSession<ModelSize>?>
 
     /** Starts installing [model], or resumes it from the bytes already downloaded. */
     fun start(model: ChatModel)
