@@ -542,7 +542,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       the card of a change asked with it; and the card shows all it writes, where it goes and what a rewrite leaves
       out. Plurals in a search stay a rule of English and Spanish, as doing without it measured no better. A web not
       reached is told by the app, a change not made is never told as made, and a note guessed is told to the model as a
-      guess (2026-12-28, `fix/final-which`).
+      guess (2026-12-28, `fix/final-which`). A typed answer to which
+      of two notes proves only the one it names (2026-12-28, `fix/last-a`).
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.

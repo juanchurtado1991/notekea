@@ -143,6 +143,12 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   as a guess, which changes the prompt. Left open: which of several notes or lines that fit is asked for by no one rule
   (a bench compares marks on the alikes with the rules of today), and a page that cannot be read
   (`FetchTool`) is still told by the model alone.
+- An independent review of the branch is mended in part by `fix/last-a` (one pull request into this branch, not
+  measured). In `Namesakes` neither the call nor an answer in words proves more than what the person said, and a line
+  settles its note only when no other of the name writes what the request says of it. The cost: an answer that names
+  none ("the second one") is asked once more, and "both leases" is asked about when the frame did not find both. Once a
+  search was written again, a later one loses its harmless words with no call (`SearchedWords`); the first still costs
+  one, as a word the notes do not write may be theirs in another language.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click.
@@ -171,6 +177,7 @@ Left open:
   as private: only the same words are. Telling it needs a question to the model at every such search.
 - The words of `notekea/Notekea.md` are not looked at in a query, though the model sees them.
 - Once a search was written again, a second one that narrows it with words of the notes is refused, not asked about.
+  So is any with words of the model's own after an answer typed to the search shown.
 - The mark of a figure nothing backs is not kept when the app closes, nor in a note saved from the answer: the history
   would have to hold it. A figure of an earlier answer is marked when no step of this turn gives it.
 - Units written as words are not told apart: a sum of "90 min" and "2 h" is 92, its lines listed beside it. It would

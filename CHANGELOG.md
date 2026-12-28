@@ -32,7 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Under a card, the chat says when it ran out of steps before finishing, which notes it left out as you did not ask for
   them, and which figures of its text nothing backs. An answer with such a figure says so too.
 - When two notes share a name, a change to one of them asks which every time, unless your message, your choice or the
-  open note says it. "All of them" changes them all, with no question.
+  open note says it. "All of them" changes them all, with no question. If you type your answer, the change goes to the
+  note you name; when it names none, the chat asks once more and then changes neither.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
 - A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
   address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the
@@ -139,6 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asked to search the web with no connection, or refused by the search engine, the chat says so, instead of only that
   your notes do not hold it, and offers no other search.
 - The chat no longer says a change was made when it made none.
+- Answering "no" to a web search the chat shows you sends no other search.
+- A card says it may not be all you asked for also when the chat stopped as it was repeating itself.
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a
   second one.
 - An opinion on a note shows the note as its source, also when its text does not name it.

@@ -341,6 +341,15 @@ The sixty new questions asked after it showed more, mended in `fix/final-which`:
 - **An opinion had no source**, as only the notes an answer names were taken.
 - **A guess was told to the model as the note meant**, and never to be asked about, with other notes fitting as well.
 
+An independent review of the whole branch then found, mended in `fix/last-a`:
+
+- **The call still proved which namesakes were meant**, when it named them all, when any answer had been typed, or by
+  the line it picked, though a line of the other note fitted the request as well.
+- **"No" to a search shown sent another**, written from the request.
+- **A turn stopped for repeating its calls gave its card as whole**; only the last step was looked at.
+- **"NOT_FOUND. The notes do not say" on one line was shown raw**, as the mark had to be alone on it.
+- **A reply not read on whether a request is of a private person was told as if it were one.**
+
 Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
 with no year, which is where the other year's day becomes the closer one.
 
