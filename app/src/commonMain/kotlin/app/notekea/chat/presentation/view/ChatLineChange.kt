@@ -35,16 +35,20 @@ internal val LINE_CHANGES = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE
 internal fun placeOf(note: String, step: ActionStep): String =
     listOfNotNull(note, step.section?.ifEmpty { null }).joinToString(UNDER)
 
+/** The line [step] changes as the note writes it, and as Do it writes it, its marks too: "- [ ]" may be the change. */
+internal fun linesOf(step: ActionStep): Pair<String, String> {
+    val line = step.line.orEmpty()
+    return line.trim() to LineEdit.written(line, step.text.orEmpty()).trim()
+}
+
 /**
- * A changed line on the card: the line as it is (−) and as it will be (+), without list or heading marks, the changed
- * words struck in one and marked in the other; a removed line is shown alone, struck through.
+ * A changed line on the card: the line as it is (−) and as it will be (+), each as the note writes it, the changed part
+ * struck in one and marked in the other; a removed line is shown alone, struck through.
  */
 @Composable
 internal fun ChatLineChange(step: ActionStep) {
     val note = step.notes.firstOrNull() ?: return
-    val before = LineEdit.textOf(step.line.orEmpty())
-    val after = LineEdit.textOf(step.text.orEmpty())
-
+    val (before, after) = linesOf(step)
     val change = LineDiff.of(before, after)
 
     Column(
