@@ -98,6 +98,16 @@ class TaskFrameTest {
         )
     }
 
+    // The open conversations of 2026-12-28: a guess told as fact was changed, and another note fitted as well.
+    @Test
+    fun `the loop is told a guess as a guess`() {
+        assertEquals(
+            "The task seems to mean Work/Budget, though nothing the person said settles it. Read it, and work on " +
+                "another note if that one fits what they say better.",
+            frame(FrameCount.ONE, FrameTarget(work, isGuessed = true)).described()
+        )
+    }
+
     @Test
     fun `the loop is told the open line the request names, which stays open`() {
         val rows = candidate("Lavori/Preventivi.md", listOf("- Dana Conti, inviato", "- Ugo Rossi, inviato"))

@@ -223,9 +223,16 @@ data class TaskFrame(
         }
 
         meant != null -> {
-            "The task means ${meant.bare()}" + entry?.let { ", its entry \"${it.line}\"" }.orEmpty() +
-                namedLine?.let { ", and names of its lines \"${it.line}\" alone" }.orEmpty() +
-                ". Work on it; never ask which note."
+            val told = meant.bare() + entry?.let { ", its entry \"${it.line}\"" }.orEmpty() +
+                namedLine?.let { ", and names of its lines \"${it.line}\" alone" }.orEmpty()
+
+            // Told as the one meant, a guess was worked on over another that fits what was said as well.
+            if (isGuessed) {
+                "The task seems to mean $told, though nothing the person said settles it. Read it, and work on " +
+                    "another note if that one fits what they say better."
+            } else {
+                "The task means $told. Work on it; never ask which note."
+            }
         }
 
         isSeveralUnpicked -> {
