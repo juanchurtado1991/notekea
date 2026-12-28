@@ -253,17 +253,17 @@ class VaultActionRunnerFixesTest {
         )
     }
 
-    // Review of the fix: a template that cannot be read leaves the new note its title, not an empty note.
+    // The review of 2026-12-28: it left a note with its title alone, said done. The note that was made is taken back.
     @Test
-    fun `a note from a template that cannot be read keeps its title`() = runTest {
-        fixture.run(
+    fun `a note from a template that cannot be read fails, and leaves no note`() = runTest {
+        val made = fixture.run(
             notes,
             ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
         )
 
         assertEquals(
-            "# Standup\n",
-            store.texts[RelativePath("Standup.md")]
+            listOf<Any>(Outcome.Failure(ActionProblem.UnknownNote("Meeting")), true),
+            listOf(made, RelativePath("Standup.md") in fixture.trash.trashed)
         )
     }
 

@@ -284,7 +284,7 @@ private fun StepLine(
             )
         }
 
-        step.content.forEach {
+        draftsOf(step).forEach {
             DraftPreview(
                 it,
                 shownOf(step, it),
