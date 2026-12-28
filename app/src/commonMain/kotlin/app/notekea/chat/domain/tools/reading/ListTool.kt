@@ -16,7 +16,7 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
- * What is in a folder or under a tag, the untagged notes ([NO_TAG]), or the notes changed last when neither is given,
+ * What is in a folder, under a tag or both, the untagged notes ([NO_TAG]), or the notes changed last when neither is given,
  * without reading any note.
  */
 class ListTool(actionRunner: ActionRunner) : ChatTool {
@@ -51,6 +51,8 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
 
         val notes = context.lookedNotes
         val asked = call.text(name = FOLDER).trim('/')
+        val shared = NamedFolders.sharedSaid(NAME, asked, notes)
+        if (shared != null) return ToolResult(shared)
         val folders = NamedFolders.holding(asked, notes)
 
         // A tag written where the folder goes, with its mark or without it.
@@ -66,19 +68,18 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         val tag = if (isTag) named else call.text(TAG)
         val isRecent = folder.isEmpty() && tag.isEmpty()
 
-        val (where, found) = when {
-            folder.isNotEmpty() -> {
-                "in \"$folder\"" to notes.filter { note ->
-                    folders.any { note.file.path.isWithin(it) }
-                }
-            }
+        val where = listOfNotNull(
+            "in \"$folder\"".takeIf { folder.isNotEmpty() },
+            "tagged $tag".takeIf { tag.isNotEmpty() },
+            "changed last".takeIf { isRecent }
+        ).joinToString(", ")
 
-            tag.isNotEmpty() -> {
-                "tagged $tag" to notes.filter { it.hasTag(tag) }
-            }
-
-            else -> {
-                "changed last" to recent(notes)
+        val found = if (isRecent) {
+            recent(notes)
+        } else {
+            notes.filter { note ->
+                val isThere = folder.isEmpty() || folders.any { note.file.path.isWithin(it) }
+                isThere && (tag.isEmpty() || note.hasTag(tag))
             }
         }
 

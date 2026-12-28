@@ -126,7 +126,10 @@ class CodeReviewToolsTest {
         }
 
         assertEquals(
-            listOf("count: 1 notes in the vault.", "count: no folder, tag or note \"tomorrow\"."),
+            listOf(
+                "count: 1 notes in the whole vault, which has no \"none\".",
+                "count: no folder, tag or note \"tomorrow\"."
+            ),
             counted
         )
     }
