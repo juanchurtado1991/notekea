@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.net.UnknownHostException
 
 /**
  * [PageFetcher] with a Chromium browser, the only way Notekea reads a page: one browser for all that is read inside
@@ -49,6 +50,9 @@ class ChromiumPageFetcher internal constructor(
         val address = LinkAddress.encoded(url.trim()).toHttpUrlOrNull()
             ?: return Outcome.Failure(PageProblem.BAD_ADDRESS)
 
+        // Said with no browser needed; the guard refuses it again when the browser connects.
+        if (isLocal(address.host)) return Outcome.Failure(PageProblem.LOCAL_ADDRESS)
+
         return kept {
             withContext(dispatchers.io) {
                 when (val ready = readyBrowser()) {
@@ -56,6 +60,15 @@ class ChromiumPageFetcher internal constructor(
                     is Outcome.Success -> ready.value.read(address).map { page -> page.askedAs(url, address) }
                 }
             }
+        }
+    }
+
+    private suspend fun isLocal(host: String): Boolean = withContext(dispatchers.io) {
+        try {
+            LocalRefusingDns().lookup(host)
+            false
+        } catch (exception: UnknownHostException) {
+            exception is LocalRefusingDns.Refused
         }
     }
 

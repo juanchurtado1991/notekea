@@ -251,6 +251,13 @@ class ChromiumPageFetcherTest {
         )
     }
 
+    @Test
+    fun `an address of this computer is refused as that also where there is no browser`() {
+        val refused = runBlocking { fetcherOf { null }.fetch("http://localhost:8080/secrets") }
+
+        assertEquals(PageProblem.LOCAL_ADDRESS, refused.errorOrNull())
+    }
+
     private fun read(path: String): String = outcomeOf("http://site.test$path")
 
     private fun outcomeOf(address: String): String = runBlocking { textOf(fetcher.fetch(address)) }

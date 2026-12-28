@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /** [BrowserInstaller] of Google's [build], used only where [installed] finds no browser of the system. */
-internal class ChromiumInstaller(
+class ChromiumInstaller internal constructor(
     private val installed: InstalledBrowsers,
     private val build: ChromiumBuild,
     private val archives: ArchiveInstaller,
@@ -37,7 +37,7 @@ internal class ChromiumInstaller(
     }
 
     /** The browser pages are read with now; null when there is none. */
-    fun browser(): BrowserProgram? = installed.first()
+    internal fun browser(): BrowserProgram? = installed.first()
         ?: archives.installed(build.archived)?.let { BrowserProgram(SHELL, it, true) }
 
     override fun check() {
