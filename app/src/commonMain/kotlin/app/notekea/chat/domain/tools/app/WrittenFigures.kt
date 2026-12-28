@@ -44,6 +44,7 @@ internal object WrittenFigures {
             listed(figures.ifEmpty { lines }) +
             total +
             partsOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others) +
+            unreadOf(lines, word) +
             FigureSum.unclearOf(figures.mapNotNull { it.figure })?.let { "\n$it." }.orEmpty()
     }
 
@@ -55,6 +56,15 @@ internal object WrittenFigures {
 
         val left = lines.size - MOST_LINES
         return if (left > 0) "$shown\n(and $left more)" else shown
+    }
+
+    // The lines that write the word and a figure apart from it: whether it is the word's is not known, so it is said.
+    private fun unreadOf(lines: List<Line>, word: String): String {
+        val (added, others) = lines.partition { it.figure != null }
+        val unread = others.filter { it.hasFigures }
+        if (added.isEmpty() || unread.isEmpty()) return ""
+
+        return "\nNot added, as their figure is not beside \"$word\":\n${listed(unread)}"
     }
 
     // The lines each word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
@@ -103,6 +113,7 @@ internal object WrittenFigures {
                 Line(
                     note,
                     text = line.trim().take(LINE_CHARS),
+                    hasFigures = figures.isNotEmpty(),
                     heading = headings[index],
                     figure = figureOf(folded, words.last(), figures)
                 )
@@ -140,6 +151,7 @@ internal object WrittenFigures {
     private class Line(
         val note: String,
         val text: String,
+        val hasFigures: Boolean,
         val heading: String?,
         val figure: Figure?
     ) {
