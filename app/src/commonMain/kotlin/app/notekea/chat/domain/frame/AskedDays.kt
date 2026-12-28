@@ -9,10 +9,14 @@ import app.notekea.core.domain.time.CalendarDate
  * december session". Never those the rest of the request names: "the meeting", moved to Friday, is told by none.
  */
 internal class AskedDays(private val said: String, private val today: String?) {
-    private val spans = DatePhrases.spansOf(said, today?.let { CalendarDate.ofIso(it) })
+    private val day = today?.let { CalendarDate.ofIso(it) }
+
+    // A day counted from one it names ("five weeks after January 15") is not told by that one, nor by its month.
+    private val isCounted = DatePhrases.isCountedOn(said, day)
+    private val spans = if (isCounted) emptyList() else DatePhrases.spansOf(said, day)
 
     // A month alone is any year's: "the december session" of a log that spans two.
-    private val months = if (spans.isEmpty()) DatePhrases.monthsOf(said) else emptySet()
+    private val months = if (isCounted || spans.isNotEmpty()) emptySet() else DatePhrases.monthsOf(said)
 
     private val isTold = spans.isNotEmpty() || months.isNotEmpty()
 

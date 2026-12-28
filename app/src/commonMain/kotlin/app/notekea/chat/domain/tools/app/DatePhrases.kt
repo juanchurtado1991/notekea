@@ -12,7 +12,7 @@ internal object DatePhrases {
     private val ISO = Regex("(\\d{4})-(\\d{1,2})-(\\d{1,2})")
 
     // At most five digits: further than 99,999 days, weeks, months or years is no day on a calendar.
-    private val AHEAD = Regex("(?:in|en|dentro de) (\\d{1,5}) ([a-z]+)")
+    private val AHEAD = Regex("\\b(?:in|en|dentro de) (\\d{1,5}) ([a-z]+)")
     private val BACK = Regex("\\b(\\d{1,5}) ([a-z]+) ago|hace (\\d{1,5}) ([a-z]+)")
 
     private val WEEKDAYS = listOf(
@@ -50,6 +50,7 @@ internal object DatePhrases {
     // today, and "esta mañana" too.
     private val FIXED = listOf(
         "day after tomorrow|pasado manana" to 2L,
+        "day before yesterday|anteayer|antier|antes de ayer" to -2L,
         "tomorrow|(?<!\\b(?:la|una|media|esta|misma) )manana" to 1L,
         "yesterday|ayer" to -1L,
         "today|hoy|tonight|this (?:morning|afternoon|evening)|esta (?:misma )?(?:manana|tarde|noche)" to 0L,
@@ -73,6 +74,12 @@ internal object DatePhrases {
      */
     fun whole(phrase: String, today: CalendarDate?): CalendarDate? =
         of(phrase, today).takeUnless { COUNTING.containsMatchIn(unreadOf(phrase, today)) }
+
+    /**
+     * Whether [phrase] counts from the day it names by a span that is not read: "five weeks after yesterday" tells
+     * another day than yesterday.
+     */
+    fun isCountedOn(phrase: String, today: CalendarDate?): Boolean = SPAN.containsMatchIn(unreadOf(phrase, today))
 
     /** What of [phrase], folded, names no day by itself; each part that does is written [READ]. */
     fun unreadOf(phrase: String, today: CalendarDate?): String {
@@ -373,13 +380,17 @@ internal object DatePhrases {
     private val NEXT_WEEK = listOf("next week", "proxima semana", "semana que viene")
     private val NEXT_MONTH = listOf("next month", "proximo mes", "mes que viene")
     private val NEXT_YEAR = listOf("next year", "proximo ano", "ano que viene")
-    private val LAST = Regex("\\b(last|past|previous|pasado|anterior)\\b")
+
+    // "Half past three" and "pasado mañana" name no day gone.
+    private val LAST = Regex(
+        "\\b(?:last|previous|anterior|pasado(?! manana)|past (?:${WEEKDAYS.flatten().joinToString("|")}))\\b"
+    )
+
     private val NEXT = Regex("\\b(next|proximo|que viene)\\b")
 
-    private val OFFSET = Regex(
-        "\\b(\\d{1,5}|an?|one|two|three|un|una|dos|tres)\\s+" +
-            "(days?|weeks?|months?|years?|dias?|semanas?|mes|meses|anos?)\\s+(before|after|from|antes|despues|desde)\\b"
-    )
+    private const val UNIT = "days?|weeks?|months?|years?|dias?|semanas?|mes|meses|anos?"
+    private const val SIDE = "before|after|from|antes|despues|desde"
+    private val OFFSET = Regex("\\b(\\d{1,5}|an?|one|two|three|un|una|dos|tres)\\s+($UNIT)\\s+($SIDE)\\b")
 
     /** What stands for a part read, in [unreadOf]; [READ_PERIOD] for a month or a year to come. */
     private const val READ = "§"
@@ -389,6 +400,9 @@ internal object DatePhrases {
     private val THIS_YEAR = Regex("\\b(?:this year|este ano)\\b")
     private val WEEKDAY = Regex("\\b(?:${WEEKDAYS.flatten().joinToString("|")})\\b")
     private val END_UNIT = Regex("\\b(?:month|year|mes|ano)\\b")
+
+    // A span on a day read, itself not read: "five weeks after §", "la semana antes del §".
+    private val SPAN = Regex("\\b(?:$UNIT)\\s+(?:$SIDE)\\s+(?:(?:de|del|el|la|the)\\s+)*$READ")
 
     // What counts from a day and was not read: a span ("four weeks", but no "el dia" of the day beside it), a word
     // that counts from another after something else ("a fortnight from"), a sign ("+ 14"), a day of a month or a year
