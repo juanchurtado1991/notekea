@@ -47,7 +47,7 @@ internal class SearchedWords(
         val added = TextFolder.missingIn(said, query)
         val hidden = privateIn(query, added, state)
         val isHarmless = hidden.isEmpty() && (readIn(state).isEmpty() || isOfPages(added, state))
-        if (added.isEmpty() || (!isDeclined && isHarmless)) return Search.Sent(call)
+        if (isHarmless) return Search.Sent(call)
 
         val isAskable =
             hidden.isNotEmpty() && answer == null && state.turn.web.canSearch
