@@ -37,7 +37,7 @@ class UnsettledEndTest {
         state: TurnState,
         rewrites: List<ActionStep> = emptyList(),
         texts: Map<RelativePath, String> = emptyMap()
-    ): List<String> = ChangeMarks(MarkQuestion(FakeLlmEngine(), GhostModelJson())) { _, _ -> texts }
+    ): List<String> = ChangeMarks(MarkQuestion(FakeLlmEngine(), GhostModelJson()), TodayNote(null)) { _, _ -> texts }
         .of(state, rewrites)
         ?.choices
         .orEmpty()
