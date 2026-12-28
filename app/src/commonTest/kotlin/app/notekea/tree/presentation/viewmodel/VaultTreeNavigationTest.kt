@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.days
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
@@ -243,7 +244,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                 shown()
             }
 
-            val question = NotesError.DayUnclear(listOf(unclear))
+            val question = NotesError.DayUnclear(CalendarDate(2026, 10, 27), listOf(unclear))
 
             assertEquals(
                 listOf(
@@ -253,6 +254,32 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                     Triple(null, true, true)
                 ),
                 steps
+            )
+        }
+
+    @Test
+    fun `a new note told to be made after midnight is asked about again when the next day is in doubt too`() =
+        runTest(testDispatcher) {
+            val unclear = path("journal/27 X 2026.md")
+            val today = CalendarDate(2026, 10, 27)
+            val tomorrow = today.plusDays(1)
+
+            vaultSettings.dailyNotes = DailyNoteSettings.DEFAULT.copy(
+                unclear = listOf(today, tomorrow).associateWith { listOf(unclear) }
+            )
+
+            val viewModel = startedViewModel()
+            viewModel.onIntent(VaultTreeIntent.OnTodayClick)
+            advanceUntilIdle()
+            val before = operations.existing.toSet()
+
+            clock.currentTime += 1.days
+            viewModel.onIntent(VaultTreeIntent.OnTodayCreate)
+            advanceUntilIdle()
+
+            assertEquals(
+                NotesError.DayUnclear(tomorrow, listOf(unclear)) to before,
+                viewModel.state.value.unclearToday to operations.existing.toSet()
             )
         }
 

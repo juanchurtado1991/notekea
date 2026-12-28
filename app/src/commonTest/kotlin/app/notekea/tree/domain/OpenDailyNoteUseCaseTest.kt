@@ -195,28 +195,31 @@ class OpenDailyNoteUseCaseTest {
 
     @Test
     fun `a day that a note may already be gets none until a new one is wanted, and is opened then`() = runTest {
+        val day = CalendarDate(2026, 10, 26)
         val unclear = RelativePath("26 تشرين الأول 2026.md")
         settings.dailyNotes = DailyNoteSettings(
             "",
             "D MMMM YYYY",
             null,
-            unclear = mapOf(CalendarDate(2026, 10, 26) to listOf(unclear))
+            unclear = mapOf(day to listOf(unclear))
         )
 
         val asked = openDailyNote(VAULT)
+        val ofYesterday = openDailyNote(VAULT, newDay = day.plusDays(-1))
         val made = operations.existing.toList()
-        val wanted = openDailyNote(VAULT, isNewWanted = true)
+        val wanted = openDailyNote(VAULT, newDay = day)
         val again = openDailyNote(VAULT)
         val today = RelativePath("26 October 2026.md")
 
         assertEquals(
             listOf(
-                Outcome.Failure(NotesError.DayUnclear(listOf(unclear))),
+                Outcome.Failure(NotesError.DayUnclear(day, listOf(unclear))),
+                Outcome.Failure(NotesError.DayUnclear(day, listOf(unclear))),
                 emptyList<RelativePath>(),
                 Outcome.Success(FollowedLink(today, true)),
                 Outcome.Success(FollowedLink(today, false))
             ),
-            listOf(asked, made, wanted, again)
+            listOf(asked, ofYesterday, made, wanted, again)
         )
     }
 

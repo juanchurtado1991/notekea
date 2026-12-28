@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 /** A card that writes in today's note, in a vault where another note may be it: which one is asked, then done once. */
 class ChatTodayUnclearTest {
@@ -43,8 +44,8 @@ class ChatTodayUnclearTest {
         actions.confirm(entry)
 
         assertEquals(
-            listOf(ActionStatus.PROPOSED, ActionProblem.DayUnclear(listOf(UNCLEAR)), listOf(UNCLEAR), ACTIONS),
-            listOf(status, entry.action?.problem, entry.action?.possibleDays, entry.action?.steps)
+            listOf(ActionStatus.PROPOSED, QUESTION, QUESTION, ACTIONS),
+            listOf(status, entry.action?.problem, entry.action?.unclearDay, entry.action?.steps)
         )
 
         assertEquals(mapOf(UNCLEAR to MINE), written())
@@ -86,6 +87,25 @@ class ChatTodayUnclearTest {
         )
     }
 
+    @Test
+    fun `a new note wanted before midnight is asked again when the next day is in doubt too`() = runTest {
+        holdUnclearDay()
+        actions.confirm(entry)
+        fixture.clock.currentTime = Instant.parse("2026-11-11T00:01:00Z")
+
+        actions.confirmOnDay(entry, null)
+        val askedAgain = Triple(status, entry.action?.unclearDay, written())
+        actions.confirmOnDay(entry, null)
+
+        val question = ActionProblem.DayUnclear(NEXT_DAY, listOf(UNCLEAR))
+
+        assertEquals(
+            Triple(ActionStatus.PROPOSED, question, mapOf(UNCLEAR to MINE)) to
+                (ActionStatus.DONE to setOf(UNCLEAR, RelativePath("journal/2026-11-11.md"))),
+            askedAgain to (status to written().keys)
+        )
+    }
+
     private fun written(): Map<RelativePath, String> = store.texts - TEMPLATE
 
     private fun holdUnclearDay() {
@@ -93,7 +113,7 @@ class ChatTodayUnclearTest {
 
         fixture.settings.dailyNotes = DailyNoteSettings.DEFAULT.copy(
             template = "Day",
-            unclear = mapOf(CalendarDate(2026, 11, 10) to listOf(UNCLEAR))
+            unclear = listOf(DAY, NEXT_DAY).associateWith { listOf(UNCLEAR) }
         )
     }
 
@@ -116,6 +136,9 @@ class ChatTodayUnclearTest {
         val TEMPLATE = RelativePath("Day.md")
         val TODAY = RelativePath("journal/2026-11-10.md")
         val UNCLEAR = RelativePath("journal/2026 11 10.md")
+        val DAY = CalendarDate(2026, 11, 10)
+        val NEXT_DAY = CalendarDate(2026, 11, 11)
+        val QUESTION = ActionProblem.DayUnclear(DAY, listOf(UNCLEAR))
 
         val ACTIONS = listOf(
             ActionStep(ActionKind.ADD_TASK, text = "Call Ana"),

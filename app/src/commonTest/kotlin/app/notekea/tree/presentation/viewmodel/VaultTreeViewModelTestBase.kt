@@ -57,6 +57,7 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
     protected val noteTextCache = NoteTextCache(contents)
     protected val opener = FakeFileOpener()
     protected val vaultSettings = FakeVaultSettingsReader()
+    protected val clock = FakeClock(Instant.parse(NOW))
     protected val bookmarkStore = FakeBookmarkStore()
 
     @BeforeTest
@@ -72,7 +73,7 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
                 vaultSettings,
                 contents,
                 FakeLocalCalendar(2),
-                FakeClock(Instant.parse(NOW))
+                clock
             ),
             contents
         ),
@@ -91,7 +92,7 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
             operations,
             contents,
             FakeLocalCalendar(2),
-            FakeClock(Instant.parse(NOW))
+            clock
         )
     )
 
