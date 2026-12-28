@@ -720,6 +720,9 @@
     <string name="chat_memory_full">My memory is now longer than I can read at once, so some of its lines are left out: Settings → Chat memory shows which, and there you can forget what you no longer need.</string>
     <string name="chat_not_found">I couldn't find this in your notes.</string>
     <string name="chat_person_withheld">I don't look up private people on the web.</string>
+    <string name="chat_web_offline">I couldn't reach the web. Check the connection and ask me again.</string>
+    <string name="chat_web_blocked">The search engine refused the search. Ask me again in a few minutes.</string>
+    <string name="chat_web_nothing">The web search found nothing.</string>
     <string name="chat_figures_unbacked">I could not trace these figures to anything I read or worked out: %1$s. Check them.</string>
     <string name="chat_which_one">Which one do you mean?</string>
     <string name="chat_which_one_cut">Which one do you mean? More fit than these: if yours is not here, write its name.</string>

@@ -48,6 +48,8 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
         val searched = provider.search(query, context.country(writtenIn(call))?.code)
 
         if (searched is Outcome.Failure) {
+            context.web.failed(searched.error)
+
             return ToolResult(
                 "$NAME \"$query\": ${saidOf(searched.error)}",
                 searched.error == WebSearchProblem.NOTHING_FOUND
@@ -107,14 +109,15 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
 
     private fun saidOf(problem: WebSearchProblem): String = when (problem) {
         WebSearchProblem.NOTHING_FOUND -> "nothing found; try other words once, or say it was not found."
-        WebSearchProblem.BLOCKED -> "the search engine refused the search; say so, and that a Brave key helps."
-        WebSearchProblem.OFFLINE -> "the web could not be reached; say so."
+        WebSearchProblem.BLOCKED -> "the search engine refused the search. $APP_TELLS"
+        WebSearchProblem.OFFLINE -> "the web could not be reached. $APP_TELLS"
     }
 
     companion object {
         const val NAME = "web_search"
         const val QUERY = "query"
         private const val MOST_QUERY_CHARS = 120
+        private const val APP_TELLS = "The app tells the person so: end with what the notes say, if anything."
         private const val READ_ALL = "fetch reads any of them"
         private const val READ_TRUSTED = "fetch reads only the trusted ones, the person approves the rest"
 

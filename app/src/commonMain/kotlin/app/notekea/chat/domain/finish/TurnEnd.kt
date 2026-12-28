@@ -330,7 +330,13 @@ internal class TurnEnd(
         // ponlo en su nota". Never a note to delete or tag that is not there.
         val kind = state.kind ?: WorkKind.ASK
 
-        val isLacking = pages.isEmpty() && isLacked
+        // A web that gave nothing a moment ago is told of, never offered again.
+        val webProblem = state.turn.web.problem
+
+        val isLacking =
+            pages.isEmpty() &&
+                isLacked &&
+                webProblem == null
 
         val isFactLacked =
             isLacking &&
@@ -366,7 +372,8 @@ internal class TurnEnd(
             isWebOffered,
             state.isPrivate,
             webTopic,
-            AnswerFigures.madeUpIn(text, state)
+            AnswerFigures.madeUpIn(text, state),
+            webProblem
         )
     }
 
@@ -535,8 +542,11 @@ internal class TurnEnd(
                 step.isWebOffered &&
                 (state.isPrivate || isOfPerson(state))
 
+        val webProblem = state.turn.web.problem
+
         return when {
             step is AgentStep.Proposed -> toldOf(step, state).let { it.copy(leftOut = it.leftOut + told) }
+            step is AgentStep.Finished && webProblem != null -> step.copy(isWebOffered = false, webProblem = webProblem)
             step !is AgentStep.Finished || !step.isWebOffered -> step
             isPrivate -> step.copy(isWebOffered = false)
             else -> step.copy(webTopic = webQueryOf(state.task.words))
@@ -555,7 +565,8 @@ internal class TurnEnd(
 
         // The hour left out says already that nothing will alert.
         val alert = hour ?: ActionProblem.NoReminders.takeIf { isReminder && isTask }
-        return step.copy(leftOut = step.leftOut + listOfNotNull(unasked, alert))
+        val leftOut = step.leftOut + listOfNotNull(unasked, alert)
+        return step.copy(leftOut = leftOut, webProblem = state.turn.web.problem)
     }
 
     // The pages the newest message writes that the turn read: what it asks of them is written from them.

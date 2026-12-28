@@ -52,6 +52,8 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
                 appendLine(SHOWN + replyLines.personWithheld(entry.language))
             }
 
+            entry.webProblem?.let { appendLine(SHOWN + replyLines.webProblem(it, entry.language)) }
+
             sources(entry.sources)
             entry.pages.forEach { appendLine("Page: ${it.title} ${it.address}") }
             entry.action?.let { action(it) }

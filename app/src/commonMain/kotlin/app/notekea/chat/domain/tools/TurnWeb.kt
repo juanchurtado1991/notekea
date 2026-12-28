@@ -4,6 +4,7 @@ import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.WebSearchProblem
 import kotlin.random.Random
 
 /**
@@ -44,6 +45,11 @@ class TurnWeb(val asksFirst: Boolean = false) {
     /** The pages kept in that index, by the name each has there. */
     val indexed = mutableMapOf<RelativePath, ReadPage>()
 
+    private val failures = mutableListOf<WebSearchProblem>()
+
+    /** Why the turn's searches gave no page at all, as the last one failed; null when one did, or none was made. */
+    val problem: WebSearchProblem? get() = failures.lastOrNull().takeIf { waiting.isEmpty() }
+
     // What is done when the turn ends: what it kept beside itself is let go.
     private val closing = mutableListOf<suspend () -> Unit>()
 
@@ -66,6 +72,10 @@ class TurnWeb(val asksFirst: Boolean = false) {
 
     fun searched(query: String) {
         searches += query
+    }
+
+    fun failed(problem: WebSearchProblem) {
+        failures += problem
     }
 
     fun read(url: String) {

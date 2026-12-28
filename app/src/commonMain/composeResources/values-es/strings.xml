@@ -720,6 +720,9 @@
     <string name="chat_memory_full">Mi memoria ya es más larga de lo que puedo leer de una vez, así que algunas líneas quedan fuera: Ajustes → Memoria del chat muestra cuáles, y allí puedes olvidar lo que ya no necesites.</string>
     <string name="chat_not_found">No encontré esto en tus notas.</string>
     <string name="chat_person_withheld">No busco a personas particulares en internet.</string>
+    <string name="chat_web_offline">No pude llegar a internet. Revisa la conexión y pídemelo otra vez.</string>
+    <string name="chat_web_blocked">El buscador rechazó la búsqueda. Pídemelo otra vez en unos minutos.</string>
+    <string name="chat_web_nothing">La búsqueda en internet no encontró nada.</string>
     <string name="chat_figures_unbacked">No pude encontrar de dónde salen estas cifras en lo que leí o calculé: %1$s. Revísalas.</string>
     <string name="chat_which_one">¿A cuál te refieres?</string>
     <string name="chat_which_one_cut">¿A cuál te refieres? Hay más que encajan: si no está aquí, escribe su nombre.</string>
