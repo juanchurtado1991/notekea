@@ -165,9 +165,8 @@ class TaskFramer(
         val (fits, reason) = group?.let { settledWithModel(task, reply, it, memory, today) } ?: NOTHING
         if (fits.isNotEmpty()) return targetsOf(task, reply, fits, isPick(reason), candidates, today) to reason
 
-        // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
-        // say it is none of.
-        // Those whose names write some of the words go with them: "my shopping list" is Shopping, not the open Recipes.
+        // Words that name no note ("that note") are asked first of the notes the chat is on, or none of them. Those
+        // whose names write some of the words go with them: "my shopping list" is Shopping, not the open Recipes.
         val isTalkedAsked = group == null && talked.isNotEmpty()
         val named = FrameGroups.writingAnyOf("${reply.name} ${reply.which}", shown - talked.toSet())
         val nearest = talked + named
