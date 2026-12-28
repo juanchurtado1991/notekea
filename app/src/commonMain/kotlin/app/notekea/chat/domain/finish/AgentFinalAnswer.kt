@@ -63,6 +63,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
 
+        // The conclusion's names, read when an answer may have lost one, and once for all of them.
+        val names = mutableMapOf<String, List<String>>()
+
         val written = try {
             streamed(messages, room, onText)
         } catch (failed: LlmException) {
@@ -97,6 +100,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 looked,
                 isBrief,
                 room,
+                names,
                 onText
             )
         }
@@ -121,7 +125,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val text = if (isBacked) {
             corrected
         } else {
-            backedOf(task, corrected, summary, messages, looked, room, onText, madeUpIn)
+            backedOf(task, corrected, summary, messages, looked, room, names.values.flatten(), onText, madeUpIn)
         }
 
         val answer = AnswerLinks
@@ -133,8 +137,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return FoundAnswer(answer, held)
     }
 
-    // [answer] without the figures nothing backs: asked for once so, or the move's own [summary] when that second one
-    // gives them still or loses more of what was found. A total made up is worse than a detail left out.
+    // [answer] without the figures nothing backs: asked for once so, or the move's own [summary] unless that second one
+    // gives none of them and loses less of what both held and was found, the [names] already read included. A total
+    // made up is worse than a detail left out.
     private suspend fun backedOf(
         task: TurnTask,
         answer: String,
@@ -142,6 +147,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         messages: List<ChatMessage>,
         looked: List<Found>,
         room: Int,
+        names: List<String>,
         onText: suspend (String) -> Unit,
         madeUpIn: (String) -> List<String>
     ): String {
@@ -155,9 +161,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             it.isBlank() || AnswerPrompt.isNotFoundReply(it) || madeUpIn(it).isNotEmpty()
         }
 
-        val kept = listOfNotNull(second, SumsChecked.corrected(summary)).minBy { text ->
-            AnswerFacts.lost(answer, looked, text, task.newest.words).size +
-                AnswerFacts.notesLost(answer, looked, text).size
+        val kept = listOfNotNull(SumsChecked.corrected(summary), second).minBy { text ->
+            val lost = listOf(answer, summary).flatMap { draft ->
+                AnswerFacts.lost(draft, looked, text, task.newest.words) + AnswerFacts.notesLost(draft, looked, text)
+            }
+
+            lost.distinct().size + names.count { !AnswerFacts.isNameIn(it, text) }
         }
 
         onText(kept)
@@ -204,11 +213,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         looked: List<Found>,
         isBrief: Boolean,
         room: Int,
+        names: MutableMap<String, List<String>>,
         onText: suspend (String) -> Unit
     ): String {
-        // The conclusion's names, read when an answer may have lost one, and once for both.
-        val names = mutableMapOf<String, List<String>>()
-
         val lost = lostOf(task, first, conclusion, looked, isBrief, names)
         if (lost.isEmpty()) return first
 
