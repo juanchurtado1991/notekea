@@ -14,13 +14,15 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipFile
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 
 /**
  * Installs an [ArchivedProgram] in [root]: its archive is downloaded and checked as any file, and only then unpacked;
- * the program counts as installed once a mark is written after its last file.
+ * the program counts as installed once a mark is written after its last file. [root] is its alone: what another
+ * version left there is deleted when the first program is asked for, as nothing uses it any more.
  */
 class ArchiveInstaller(
     client: HttpClient,
@@ -29,6 +31,7 @@ class ArchiveInstaller(
 ) {
     private val logger = Logger.withTag(LOG_TAG)
     private val folder = DownloadFolder(root)
+    private val isSwept = AtomicBoolean()
     private val storage = NioDownloadStorage(folder, dispatchers)
     private val downloadFiles = DownloadFilesUseCase(
         storage,
@@ -37,8 +40,25 @@ class ArchiveInstaller(
 
     /** Where [program] is installed, or null when it is not. */
     fun installed(program: ArchivedProgram): Path? {
+        sweep(program)
         val home = root.resolve(program.version)
         return home.resolve(program.program).takeIf { Files.isRegularFile(home.resolve(MARK)) }
+    }
+
+    @OptIn(ExperimentalPathApi::class)
+    private fun sweep(program: ArchivedProgram) {
+        if (isSwept.getAndSet(true)) return
+        val archive = program.archive
+        val current = setOf(root.resolve(program.version), folder.installed(archive), folder.partial(archive))
+
+        root
+            .toFile()
+            .listFiles()
+            .orEmpty()
+            .map { it.toPath() }
+            .filter { it !in current }
+            // One a program still holds goes the next time.
+            .forEach { runCatching { it.deleteRecursively() } }
     }
 
     /** Downloads [program] from where it stopped, checks it and unpacks it. */
