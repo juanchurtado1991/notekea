@@ -38,6 +38,8 @@ data class ActionStep(
     val isGiven: Boolean = false,
     // The headings its [line] or task is under, when the note writes it under others too.
     val section: String? = null,
+    // The headings its text goes under in each of its [notes], one for each part that goes apart, shown on the card.
+    val places: Map<RelativePath, List<String>> = emptyMap(),
     // The day the person wants a new note for, though one the vault has may be it.
     val newDay: CalendarDate? = null
 ) {

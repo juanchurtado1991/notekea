@@ -21,8 +21,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 /**
- * A note from a template has the template's text on its card, filled in as Do it fills it; one that cannot be read makes
- * no card (the review of 2026-12-28: it was not shown, and a note with its title alone was said done).
+ * A note from a template has the template's text on its card, filled in as Do it fills it; one that cannot be read
+ * makes no card (the review of 2026-12-28: it was not shown, and a note with its title alone was said done).
  */
 class TemplateDraftTest {
     private val store = FakeNoteContentStore()
