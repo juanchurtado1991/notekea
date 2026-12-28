@@ -275,6 +275,18 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### Last review of a turn 2026-12-28
+
+`fix/final-turn-2`, and the cause of each:
+
+- **A search could carry the notes' words to the web.** The model wrote the query with all it had read before it, and
+  only a note's name and a private person were looked at. The web was also open when the reply on the person was unread.
+- **A change to a namesake was held once, and made when repeated.** Three rules looked at shared names, each in some
+  frames only: with no frame, or a task of several, nothing asked.
+- **A turn cut short gave its card as whole.** The steps running out, or a reply that could not be read, was not told.
+- **Notes left out of a card were dropped in silence,** and so was the doubt on a figure held twice.
+- **An answer that quoted NOT_FOUND from a note was told as not found.** The mark was looked for anywhere in the text.
+
 ### What was left of the chat 2026-12-28
 
 `fix/chat-leftovers`, the last pull request of the developer's goal of taking what is fragile out of the chat. What the

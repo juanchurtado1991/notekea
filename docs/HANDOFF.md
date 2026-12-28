@@ -128,6 +128,26 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-28, `fix/final-turn-2` (one pull request, open, on `fix/chat-leftovers`):** the last review's findings on a turn,
+each in a commit of its own. The causes: `docs/history.md`, "Last review of a turn 2026-12-28". **Not measured yet**, and
+no smoke test by hand is run (new cases 4.7-17 and 4.7-18). To know to go on:
+
+- What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
+  are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
+  request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click.
+- `Namesakes` is the one rule of which note of a shared name a change may be to; `WhichNamesake` asks at once.
+- `ActionProblem` has three more lines, told under the card with no question: `EndedEarly`, `NotesUnasked` and
+  `FiguresUnbacked`. `AgentStep.Finished.unbacked` tells an answer's.
+
+Left open:
+
+- Before any note is read, a query that paraphrases or translates a word of a note's name or of the chat is not known
+  as private: only the same words are. Telling it needs a question to the model at every such search.
+- The words of `notekea/Notekea.md` are not looked at in a query, though the model sees them.
+- Once a search was written again, a second one that narrows it with words of the notes is refused, not asked about.
+- The mark of a figure nothing backs is not kept when the app closes, nor in a note saved from the answer: the history
+  would have to hold it. A figure of an earlier answer is marked when no step of this turn gives it.
+
 **2026-12-28, `fix/chat-leftovers` (one pull request, open), the last of the developer's goal of taking what is fragile
 out of the chat:** what the Auto-Test and the batches of the days before left to mend, each at its cause and in a commit
 of its own, so any can be left out if it measures worse. The causes: `docs/history.md`, "What was left of the chat

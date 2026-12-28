@@ -26,7 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asked to search the web for where to buy something, the chat asks which country to search in when it knows none, with
   an Anywhere button, and again only when your answer names none.
 - An answer to a change you asked for that was not made says that nothing was changed.
-- A web search that names a note of yours is not sent when the chat could not tell whether it is private.
+- A web search says nothing of your notes or of the chat that your message does not say. When what you ask for is only
+  named there ("reviews of the books on my list"), the chat shows you the exact search and sends it only if you click
+  it. The web is not offered when the chat could not tell whether your question is about a private person.
+- Under a card, the chat says when it ran out of steps before finishing, which notes it left out as you did not ask for
+  them, and which figures of its text nothing backs. An answer with such a figure says so too.
+- When two notes share a name, a change to one of them asks which every time, unless your message, your choice or the
+  open note says it. "All of them" changes them all, with no question.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
 - A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
   address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the
