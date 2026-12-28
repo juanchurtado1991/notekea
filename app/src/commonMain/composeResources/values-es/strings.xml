@@ -1133,8 +1133,8 @@
     <string name="chat_page_large">La página es demasiado grande para ser un artículo.</string>
     <string name="chat_page_refused">El sitio rechazó la página: puede pedir iniciar sesión o una suscripción, no existir, o no dejar que programas como Notekea la lean.</string>
     <string name="chat_page_not_article">No encontré un artículo en esa página: puede ser una portada, un inicio de sesión o un archivo.</string>
-    <string name="chat_page_no_browser">Para leer páginas web necesito Chrome, Edge o Chromium, y este computador no tiene ninguno.</string>
-    <string name="chat_page_no_sandbox">Este sistema no deja que el navegador que descargué mantenga las páginas aisladas de tu computador, así que no lo uso. Instala Google Chrome y pídemelo de nuevo.</string>
+    <string name="chat_page_no_browser">Para leer páginas web necesito Chrome, Edge o Chromium, y esta computadora no tiene ninguno.</string>
+    <string name="chat_page_no_sandbox">Este sistema no deja que el navegador que descargué mantenga las páginas aisladas de tu computadora, así que no lo uso. Instala Google Chrome y pídemelo de nuevo.</string>
     <string name="chat_page_browser_failed">El navegador con el que leo páginas no arrancó. Inténtalo de nuevo o instala Google Chrome.</string>
     <string name="chat_section_levels">%1$d niveles</string>
     <string name="chat_step_finding">Siguiendo los enlaces: %1$d páginas hasta ahora…</string>
