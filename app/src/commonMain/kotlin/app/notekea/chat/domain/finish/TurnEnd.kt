@@ -429,14 +429,16 @@ internal class TurnEnd(
             said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
             listOfNotNull(
                 unasked.takeIf { it.isNotEmpty() }?.let { ActionProblem.NotesUnasked(it) },
-                figures.takeIf { it.isNotEmpty() }?.let { ActionProblem.FiguresUnbacked(it) },
                 ActionProblem.EndedEarly.takeIf { isCut }
             ),
             report
         )
 
-        val rewrites = (card as? AgentStep.Proposed)?.steps.orEmpty().filter { it.kind == ActionKind.REWRITE_NOTE }
-        return if (rewrites.isEmpty()) card else whichOf(state, rewrites = rewrites) ?: card
+        if (card !is AgentStep.Proposed) return card
+
+        val told = card.copy(unbacked = figures)
+        val rewrites = card.steps.filter { it.kind == ActionKind.REWRITE_NOTE }
+        return if (rewrites.isEmpty()) told else whichOf(state, rewrites = rewrites) ?: told
     }
 
     // A line told in another language than the person's, the names of the notes it changes aside ("Moved
