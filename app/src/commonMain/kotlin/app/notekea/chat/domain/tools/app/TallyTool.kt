@@ -89,9 +89,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
         val parts = listOf(
             worked,
-            listed("Counted", counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
-            listed("Left out", call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
-            listed("Named twice, counted once", checked.filterIsInstance<Checked.Repeated>().map { it.item }),
+            listed(COUNTED, counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
+            listed(NOT_COUNTED, call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
+            listed(REPEATED, checked.filterIsInstance<Checked.Repeated>().map { it.item }),
             FigureSum.unclearOf(figures)?.let { "$it." },
             FULL.takeIf { items.size == ToolRegistry.MOST_ITEMS }
         )
@@ -251,6 +251,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         const val ITEMS = "items"
         const val LEFT_OUT = "left_out"
         private const val SEPARATOR = "|"
+        private const val COUNTED = "Counted"
+        private const val NOT_COUNTED = "Left out"
+        private const val REPEATED = "Named twice, counted once"
         private const val UNCLEAR =
             "tally: not worked out, a difference is of two figures. For the sum of some less the sum of others, " +
                 "call calculate with the whole expression: (a + b) - (c + d)."
