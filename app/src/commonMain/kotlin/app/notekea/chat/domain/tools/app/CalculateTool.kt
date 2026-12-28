@@ -51,7 +51,8 @@ class CalculateTool : ChatTool {
             )
 
         val worked = "calculate: $expression = ${Arithmetic.written(value)}"
-        return ToolResult(worked, worked = worked)
+        val unclear = FigureSum.unclearOf(copied)?.let { "\n$it." }.orEmpty()
+        return ToolResult(worked + unclear, worked = worked)
     }
 
     // The figures of [expression] that may be read two ways and a note read writes ("1.234"), as that note reads them.

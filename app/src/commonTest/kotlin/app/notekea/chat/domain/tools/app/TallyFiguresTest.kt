@@ -50,6 +50,19 @@ class TallyFiguresTest {
     }
 
     @Test
+    fun `a sum that rests on a figure nothing tells says how it was read`() = runTest {
+        val unclear = tallied("Miete: 1.250\nStrom: 80", listOf("1.250 | Miete", "80 | Strom"))
+        val clear = tallied("Miete: 1.250\nStrom: 80,50", listOf("1.250 | Miete", "80,50 | Strom"))
+
+        assertEquals(
+            listOf("tally sum of 2: 1330", "1.250 read as 1250, as nothing there tells thousands from decimals."),
+            listOf(unclear.first(), unclear.last())
+        )
+
+        assertEquals(listOf("tally sum of 2: 1330.5", "- 80.5: Strom: 80,50"), listOf(clear.first(), clear.last()))
+    }
+
+    @Test
     fun `figures of two currencies make no sum, and are still counted`() = runTest {
         val items = listOf("30 | Hotel", "40 | Taxi")
         val text = "Hotel: 30 €\nTaxi: $40"

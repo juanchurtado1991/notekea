@@ -89,7 +89,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         val parts = listOf(
             worked,
             listed("Counted", counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
-            listed("Left out", call.list(name = LEFT_OUT).filter { it.isNotBlank() })
+            listed("Left out", call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
+            FigureSum.unclearOf(figures)?.let { "$it." }
         )
 
         return ToolResult(parts.filterNotNull().joinToString("\n"), worked = worked)
