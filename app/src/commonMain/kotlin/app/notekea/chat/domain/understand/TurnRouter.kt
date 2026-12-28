@@ -108,11 +108,11 @@ class TurnRouter(
         )
     }
 
-    /** Whether [task] asks to find out about a private person: the web is never searched nor offered for one. */
-    suspend fun isAboutPerson(task: String): Boolean = saysYes(
-        RouterQuestions.personOf(task),
-        PERSON
-    )
+    /**
+     * Whether [task] asks to find out about a private person: the web is never searched nor offered for one. Unread, it
+     * may be one, and the web stays closed.
+     */
+    suspend fun isAboutPerson(task: String): Boolean = saidOf(RouterQuestions.personOf(task), PERSON) != NO
 
     /** Whether [task] asks to keep the chat's last [answer] as a note, word for word: "ok save that", "guárdalo". */
     suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(
