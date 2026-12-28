@@ -108,7 +108,8 @@ internal object Namesakes {
         )
     }
 
-    private fun groupOf(name: String, context: ToolContext): List<RelativePath> {
+    /** The notes of the vault that share the bare [name]; none when only one has it. */
+    fun groupOf(name: String, context: ToolContext): List<RelativePath> {
         val paths = context.sharing(name)
         return context.notes
             .map { it.file.path }
