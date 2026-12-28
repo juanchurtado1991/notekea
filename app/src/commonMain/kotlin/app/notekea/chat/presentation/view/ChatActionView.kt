@@ -26,6 +26,7 @@ import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.web.domain.PageProblem
+import app.notekea.core.web.presentation.BrowserOffer
 import app.notekea.resources.Res
 import app.notekea.resources.chat_found_count
 import app.notekea.resources.chat_found_no_tasks
@@ -126,6 +127,10 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
+        }
+
+        if ((said as? ActionProblem.PageFailed)?.reason == PageProblem.NO_BROWSER) {
+            BrowserOffer({ onIntent(ChatIntent.OnRetry(entryId)) })
         }
 
         if (unclearDay != null) {

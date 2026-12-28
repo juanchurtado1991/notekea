@@ -1,16 +1,26 @@
 package app.notekea.chat.presentation.view
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.web.domain.BrowserState
+import app.notekea.core.web.domain.PageProblem
+import app.notekea.core.web.presentation.LocalWebBrowser
+import app.notekea.core.web.presentation.WebBrowserControls
+import app.notekea.core.web.presentation.WebBrowserIntent
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Why a change could not be proposed, as the chat says it. */
 @OptIn(ExperimentalTestApi::class)
@@ -31,6 +41,32 @@ class ChatActionProblemTest {
 
         onNodeWithText(UNREAD).assertExists()
     }
+
+    @Test
+    fun `a page with no browser to read it offers one with its size, and goes on with the request once it is there`() =
+        runComposeUiTest {
+            val asked = mutableListOf<ChatIntent>()
+            val action =
+                ChatAction(ActionStatus.FAILED, problem = ActionProblem.PageFailed(PageProblem.NO_BROWSER, PAGE))
+
+            // The download ends as soon as it is asked for.
+            val browser = WebBrowserControls(BrowserState(downloadBytes = 132_000_000)) { intent ->
+                (intent as? WebBrowserIntent.OnDownload)?.onReady?.invoke()
+            }
+
+            setContent {
+                NotekeaTheme(false) {
+                    CompositionLocalProvider(
+                        LocalWebBrowser provides browser
+                    ) { ChatActionView(7, action, { asked += it }) }
+                }
+            }
+
+            onNodeWithText("Download the browser", substring = true).assertTextContains("MB", substring = true)
+            onNodeWithText("Download the browser", substring = true).performClick()
+
+            assertEquals(listOf<ChatIntent>(ChatIntent.OnRetry(7)), asked)
+        }
 
     @Test
     fun `each thing left out of the card is said, a due day no line gives too`() = runComposeUiTest {

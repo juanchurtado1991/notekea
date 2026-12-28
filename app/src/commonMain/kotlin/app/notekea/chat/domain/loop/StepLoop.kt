@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.finish.SearchedWords
 import app.notekea.chat.domain.finish.SearchedWords.Search
 import app.notekea.chat.domain.finish.TurnEnd
@@ -29,6 +30,7 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.FlowCollector
 import kotlin.time.Clock
 
@@ -53,6 +55,9 @@ internal class StepLoop(
             val isEnding = state.mustEnd || number == RunTurnUseCase.MAX_STEPS
 
             read(number, MustRead.ahead(state), state)
+
+            // The page read just now, or by the call before.
+            if (state.turn.web.lacksBrowser) return withoutBrowser(state)
 
             val written = callOf(
                 state,
@@ -131,6 +136,13 @@ internal class StepLoop(
     // An end that shows no card keeps the changes the turn added: their card comes in its place ([TurnEnd.cardOr]).
     private suspend fun FlowCollector<AgentStep>.cardOr(step: AgentStep, state: TurnState) =
         emit(turnEnd.cardOr(step, state) { emit(it) })
+
+    // The turn cannot read the page it needs: it says so, beside the card of the changes it already added.
+    private suspend fun FlowCollector<AgentStep>.withoutBrowser(state: TurnState) {
+        val problem = ActionProblem.PageFailed(PageProblem.NO_BROWSER)
+        val end = turnEnd.cardOr(AgentStep.Stopped(problem), state) { emit(it) }
+        emit(if (end is AgentStep.Proposed) end.copy(leftOut = end.leftOut + problem) else end)
+    }
 
     // The turn ended on what it has: the changes it added on their card, else an answer from what it found.
     private suspend fun FlowCollector<AgentStep>.unread(state: TurnState) = emit(turnEnd.unread(state) { emit(it) })
