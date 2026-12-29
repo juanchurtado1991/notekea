@@ -22,10 +22,7 @@ internal class ProposalReview(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
-    /**
-     * Takes out of the turn's changes the notes the task does not ask for, and gives them by their paths; none when the
-     * marks say nothing.
-     */
+    /** Takes out of the turn's changes the notes the task does not ask for, and gives their paths. */
     suspend fun review(state: TurnState, found: List<String>): List<String> {
         val notes = notesOf(state)
         if (notes.size !in MANY..MOST) return emptyList()

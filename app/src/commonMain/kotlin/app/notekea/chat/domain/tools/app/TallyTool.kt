@@ -44,8 +44,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         context: ToolContext
     ): String = "${call.text(HOW)} of ${call.list(ITEMS).size}"
 
-    // Two sums of three lines are two calls: a tally refused, then made again with its figures put right, was told
-    // "its result is above" and never worked out.
+    // Two sums of three lines are two calls, as is a tally made again with its figures put right.
     override suspend fun sameAs(call: ToolCall, context: ToolContext): String =
         "${call.text(HOW)} of ${call.list(name = ITEMS).joinToString(SEPARATOR)}"
 

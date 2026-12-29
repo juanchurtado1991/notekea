@@ -70,8 +70,7 @@ internal object AnswerLinks {
 
     private val BARE = Regex("\\[(https?://[^\\]\\s]+)](?!\\()")
 
-    // Where a link was dropped, so that only what it left behind goes (review 2026-12-11: every "[ ]" and "()" of
-    // the answer went, a task's box and a call's brackets too).
+    // Where a link was dropped, so that only what it left behind goes: a task's box and a call's brackets stay.
     private const val DROPPED = "\uE000"
 
     // "()" and "[]" a dropped link left behind, and the space between it and a full stop.
