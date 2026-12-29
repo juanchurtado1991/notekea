@@ -30,12 +30,9 @@ internal class JGitMerge(
         // What was saved while the remote answered: going back to the last commit would take it away.
         commit(SAVED_MESSAGE)
 
-        val saved = repository.resolve(HEAD)
-        val base = saved?.let { JGitPending.baseOf(git, it, theirs) }
-
-        if (!isCaseTold) CaseTwins.refuse(git, theirs, saved, base)
-
-        val before = repository.resolve(HEAD) ?: return fastForward(theirs)
+        val before = repository.resolve(HEAD)
+        if (!isCaseTold) CaseTwins.refuse(git, theirs, before)
+        if (before == null) return fastForward(theirs)
 
         if (!isRebased(theirs)) merge(before, theirs)
     }
