@@ -1,24 +1,25 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatError
-import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.writing.PageProgress
-import app.notekea.chat.presentation.viewmodel.stopped
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatGoal
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.after
+import app.notekea.chat.presentation.viewmodel.stopped
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.WebSearchProblem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -172,6 +173,20 @@ class AgentEntryStepsTest {
         assertEquals(
             listOf(true, true, false),
             withheld
+        )
+    }
+
+    @Test
+    fun `a turn whose web could not be reached carries that to the chat, however it ends`() {
+        val ends = listOf(
+            AgentStep.Finished(AnswerPrompt.NOT_FOUND, webProblem = WebSearchProblem.OFFLINE),
+            AgentStep.Finished("Un serializador.", webProblem = WebSearchProblem.BLOCKED),
+            AgentStep.Proposed(emptyList(), "", webProblem = WebSearchProblem.OFFLINE)
+        )
+
+        assertEquals(
+            listOf(WebSearchProblem.OFFLINE, WebSearchProblem.BLOCKED, WebSearchProblem.OFFLINE),
+            ends.map { asked.after(it).webProblem }
         )
     }
 }

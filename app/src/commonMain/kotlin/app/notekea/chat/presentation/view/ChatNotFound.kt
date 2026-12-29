@@ -14,6 +14,7 @@ import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
+import app.notekea.chat.presentation.model.line
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
@@ -21,6 +22,7 @@ import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSta
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.resources.Res
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_person_withheld
@@ -44,9 +46,7 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaMutedText(replyString(Res.string.chat_not_found))
 
-        if (entry.isPersonWithheld) {
-            NotekeaMutedText(replyString(Res.string.chat_person_withheld))
-        }
+        ChatWebLines(entry)
 
         when {
             entry.isLookingInSites -> {
@@ -80,6 +80,13 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
             )
         }
     }
+}
+
+/** Why the web asked for gave nothing: a private person's, or a search that failed. */
+@Composable
+internal fun ChatWebLines(entry: ChatEntry) {
+    if (entry.isPersonWithheld) NotekeaMutedText(replyString(Res.string.chat_person_withheld))
+    entry.webProblem?.let { NotekeaMutedText(replyString(it.line)) }
 }
 
 /** A clip stopped before it answered: said so, with the pages it was clipping to clip again. */
@@ -179,6 +186,14 @@ private fun ChatNotFoundPreview() {
                 {}
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun ChatWebLinesPreview() {
+    NotekeaPreviewThemes {
+        ChatWebLines(ChatPreviewData.answered.copy(webProblem = WebSearchProblem.OFFLINE))
     }
 }
 

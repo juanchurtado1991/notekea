@@ -23,6 +23,7 @@ import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.WebSearchProblem
 
 /**
  * A question of the chat and its answer, keyed by [id]: [step] says where it stands, [sources] are the passages its
@@ -67,6 +68,8 @@ data class ChatEntry(
     val webTopic: String? = null,
     // The web asked for was a private person's: the chat says it does not search it.
     val isPersonWithheld: Boolean = false,
+    // Why the web it searched gave nothing, said under it.
+    val webProblem: WebSearchProblem? = null,
     // Whether its [answer] answers a question asked beside the changes of its card, and is shown with it; else it is
     // the model's line on them, which the card says already.
     val isAnswered: Boolean = false,
