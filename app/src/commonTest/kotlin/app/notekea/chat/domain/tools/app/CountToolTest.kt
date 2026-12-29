@@ -152,6 +152,24 @@ class CountToolTest {
         )
     }
 
+    // A price a note writes in words was left out of the sum with no word of it.
+    @Test
+    fun `a note whose property is no figure is said not to be added, and its currency is read`() = runTest {
+        val garden = ToolContext(
+            VAULT,
+            listOf("Erde.md" to "12,50 €", "Zaun.md" to "-2,50 €", "Baum.md" to "etwa 30").map { (name, cost) ->
+                entry(name, metadata = priced(cost))
+            },
+            TurnTask("was kostet der Garten?"),
+            null
+        )
+
+        assertEquals(
+            "count: cost sums 10 over 2 notes (Erde 12.5, Zaun -2.5). Not added, as what they hold is no figure: Baum.",
+            figuresOf("cost", garden)
+        )
+    }
+
     // "open hours" counted the open tasks, and "meeting notes" every note of the vault, each called what was asked.
     @Test
     fun `a property or a thing that holds a word count knows is not taken for it`() = runTest {

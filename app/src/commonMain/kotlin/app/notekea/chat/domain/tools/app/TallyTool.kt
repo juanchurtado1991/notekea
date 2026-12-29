@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
+import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.figures.Figure
 import app.notekea.core.domain.figures.FigureReader
@@ -90,7 +91,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             worked,
             listed("Counted", counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
             listed("Left out", call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
-            FigureSum.unclearOf(figures)?.let { "$it." }
+            listed("Named twice, counted once", checked.filterIsInstance<Checked.Repeated>().map { it.item }),
+            FigureSum.unclearOf(figures)?.let { "$it." },
+            FULL.takeIf { items.size == ToolRegistry.MOST_ITEMS }
         )
 
         return ToolResult(parts.filterNotNull().joinToString("\n"), worked = worked)
@@ -138,6 +141,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             val place: Pair<Int, Int>
         ) : Checked
 
+        class Repeated(val item: String) : Checked
+
         class Refused(val problem: String) : Checked
     }
 
@@ -168,8 +173,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             ?: return Checked.Refused("${amount.written} is not written on such a line of the notes read.")
 
         val line = lines[at]
-        val places = placesOf(amount, lines, at)
-        val place = places.firstOrNull { it !in used } ?: places.first()
+        val place = placesOf(amount, lines, at).firstOrNull { it !in used } ?: return Checked.Repeated(item)
 
         return Checked.Counted(line.text.take(LINE), line.figures[place.second], place)
     }
@@ -250,6 +254,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         private const val UNCLEAR =
             "tally: not worked out, a difference is of two figures. For the sum of some less the sum of others, " +
                 "call calculate with the whole expression: (a + b) - (c + d)."
+        private const val FULL =
+            "These are the ${ToolRegistry.MOST_ITEMS} lines one tally takes. If more count, tally the rest too, then " +
+                "put both together with ${CalculateTool.NAME}."
         private const val LINE = 140
     }
 }

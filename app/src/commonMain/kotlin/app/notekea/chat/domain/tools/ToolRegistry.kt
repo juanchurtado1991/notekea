@@ -121,11 +121,14 @@ class ToolRegistry(val tools: List<ChatTool>) {
     companion object {
         /** The field of a call that names its tool, written first. */
         const val NAMED = "tool"
+
+        /** The most items a call may list: the grammar lets it write no more. */
+        const val MOST_ITEMS = 12
         private const val NOT_GIVEN = "none"
         private val NOTE_ARGUMENTS = setOf(ActionField.NOTE.written, ActionField.NOTES.written)
         private const val TEXT = "{\"type\":\"string\"}"
         private const val REASON = "{\"type\":\"string\",\"maxLength\":240}"
         private const val VALUE = "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}"
-        private const val LIST = "{\"type\":\"array\",\"maxItems\":12,\"items\":{\"type\":\"string\"}}"
+        private const val LIST = "{\"type\":\"array\",\"maxItems\":$MOST_ITEMS,\"items\":{\"type\":\"string\"}}"
     }
 }
