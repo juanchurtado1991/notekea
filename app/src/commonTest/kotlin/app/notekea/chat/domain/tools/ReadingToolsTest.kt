@@ -166,8 +166,9 @@ class ReadingToolsTest {
                 "list, 3 notes changed last:\nHome/Lease (2 open tasks)\nRecipes/Arepas (#latin)\n" +
                     "Recipes/Soup (serves)",
                 "list: no note in \"Trips\".",
-                // A tag asked as a folder.
+                // A tag asked as a folder, and a folder asked as a tag.
                 "list, 1 notes tagged latin:\nRecipes/Arepas (#latin)",
+                "list, 2 notes in \"Recipes\":\nRecipes/Arepas (#latin)\nRecipes/Soup (serves)",
                 "list: no note in \"Tags/latin\"."
             ),
             listOf(
@@ -176,6 +177,7 @@ class ReadingToolsTest {
                 said(list),
                 said(list, "folder" to "Trips"),
                 said(list, "folder" to "#latin"),
+                said(list, "tag" to "Recipes"),
                 said(list, "folder" to "Tags/latin")
             )
         )
@@ -314,6 +316,36 @@ class ReadingToolsTest {
             listOf(
                 replyOf(list, nested, "folder" to "Projects/Web"),
                 replyOf(list, nested, "folder" to "Archive")
+            )
+        )
+    }
+
+    // The review of 2026-12-28: a tag beside a folder was left out, and two folders of one name were listed as one.
+    @Test
+    fun `a folder and a tag are listed together, and a folder's name two share is asked`() = runTest {
+        val list = ListTool(FakeActionRunner())
+
+        val books = ToolContext(
+            VAULT,
+            listOf(
+                entry("Boeken/Dune.md", metadata = tags("gelezen")),
+                entry("Boeken/Emma.md"),
+                entry("Werk/Web/Site.md", metadata = tags("gelezen")),
+                entry("Archief/Web/Oud.md")
+            ),
+            TurnTask("welke boeken heb ik gelezen?"),
+            null
+        )
+
+        assertEquals(
+            listOf(
+                "list, 1 notes in \"Boeken\", tagged gelezen:\nBoeken/Dune (#gelezen)",
+                "list: 2 folders are named \"Web\" (Werk/Web, Archief/Web). Call list with the whole path of the " +
+                    "one the task means, or with each when it means them all."
+            ),
+            listOf(
+                replyOf(list, books, "folder" to "Boeken", "tag" to "gelezen"),
+                replyOf(list, books, "folder" to "Web")
             )
         )
     }
