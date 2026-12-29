@@ -973,6 +973,7 @@
     <string name="chat_action_dropped">Ya no estará en la nota: %1$s</string>
     <string name="chat_action_fewer_lines">Tenía %1$d líneas y tendrá %2$d.</string>
     <string name="chat_action_left_out">No está en las notas: %1$s</string>
+    <string name="chat_action_unsaid">Escrito otra vez sin lo que decía su primer texto: %1$s</string>
     <string name="chat_action_unbacked">No está en lo que leí para escribirla: %1$s</string>
     <string name="chat_shown_open_note">Abrí %1$s</string>
     <string name="chat_shown_open_today">Abrí la nota de hoy</string>

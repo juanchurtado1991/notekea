@@ -54,6 +54,7 @@ import app.notekea.resources.chat_action_template
 import app.notekea.resources.chat_action_today
 import app.notekea.resources.chat_action_trash_note
 import app.notekea.resources.chat_action_unbacked
+import app.notekea.resources.chat_action_unsaid
 import app.notekea.resources.chat_action_undo
 import app.notekea.resources.chat_action_undone
 import app.notekea.resources.chat_action_will
@@ -299,6 +300,10 @@ private fun StepLine(
 
         step.fewerLines?.let { (before, after) ->
             ChatWarningLine(replyString(Res.string.chat_action_fewer_lines, before, after))
+        }
+
+        if (step.unsaid.isNotEmpty()) {
+            ChatWarningLine(replyString(Res.string.chat_action_unsaid, warned(step.unsaid)))
         }
 
         if (step.unbacked.isNotEmpty()) {
