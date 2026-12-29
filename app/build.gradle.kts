@@ -100,7 +100,6 @@ kotlin {
             implementation(libs.jna)
             implementation(libs.jgit)
             implementation(libs.pdfbox)
-            implementation(libs.readability4j)
             implementation(libs.tika.core)
             implementation(libs.tika.parser.html)
             implementation(libs.tika.parser.microsoft)

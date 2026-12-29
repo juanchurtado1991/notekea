@@ -7,7 +7,7 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.clips.data.DuckDuckGoSearch
-import app.notekea.clips.data.ReadabilityArticleExtractor
+import app.notekea.clips.data.HtmlArticleExtractor
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
 import app.notekea.clips.domain.DescribeSectionUseCase
@@ -76,7 +76,7 @@ class RolePlayChatModelTest {
         )
     )
 
-    private val extractor = ReadabilityArticleExtractor()
+    private val extractor = HtmlArticleExtractor()
 
     private val clip = ClipWebPageUseCase(
         pages,
