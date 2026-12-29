@@ -33,7 +33,6 @@ internal object UnreadConclusion {
             .filter {
                 it.isMarkdown &&
                     it !in read &&
-                    it.nameWithoutExtension.length >= MIN_NAME &&
                     // A template holds blanks, no fact to conclude from: one named, unread, turns back no answer.
                     !state.turn.isTemplate(it)
             }.mapNotNull { path ->
@@ -80,6 +79,4 @@ internal object UnreadConclusion {
         .found
         .filter { it.isOf(ReadTool.NAME) }
         .flatMap { it.own.lines() }
-
-    private const val MIN_NAME = 4
 }
