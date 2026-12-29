@@ -47,6 +47,7 @@ import app.notekea.resources.chat_problem_day_unclear
 import app.notekea.resources.chat_problem_exists
 import app.notekea.resources.chat_problem_failed
 import app.notekea.resources.chat_problem_folder
+import app.notekea.resources.chat_problem_hour_unkept
 import app.notekea.resources.chat_problem_line
 import app.notekea.resources.chat_problem_long
 import app.notekea.resources.chat_problem_many
@@ -322,6 +323,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.DayUnasked -> {
         replyString(Res.string.chat_problem_day_unasked, problem.days.joinToString())
+    }
+
+    is ActionProblem.HourUnkept -> {
+        replyString(Res.string.chat_problem_hour_unkept, problem.time)
     }
 
     ActionProblem.NotKept -> {

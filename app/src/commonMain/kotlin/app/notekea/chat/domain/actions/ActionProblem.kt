@@ -82,6 +82,9 @@ sealed interface ActionProblem {
     /** The due [days] the person did not ask for, nor did a line read write beside the task: it is added with none. */
     data class DayUnasked(val days: List<String>) : ActionProblem
 
+    /** The words of the request, [time], give the task an hour: it keeps only its day, and no alert comes at one. */
+    data class HourUnkept(val time: String) : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 
