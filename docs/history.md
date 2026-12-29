@@ -893,12 +893,13 @@ passed with a wrong app, or failed with a right one.
   more: the row of the tree, and the note the graph opens around, passed for the bookmark and the note chosen. Of the
   five, 1.14-02 is the mildest: on an app that saves a number that is not one, that check passed when the save came
   first, and the case failed at its next line all the same.
-- **Cases that failed at random.** On an app made a little slower at one step they showed why. 1.13-04 dragged the
-  tree's folder when the bookmark was not there yet, told apart by its height; 2.7-01 clicked a button that was moving;
-  1.18-04 typed in the open note before the switcher opened; 1.4-04 pressed Enter before the folder's name could be
-  typed, which on macOS is another rename; 2.11-01 went through every list of the window, and on a slow Mac the first
-  ones took the ten seconds. 4.7-01 failed always: it looked for the steps on screen, and they fold when the reply
-  ends. No wait is longer: each looks for what it means, by a tag where the same name shows in two places.
+- **Cases that failed at random.** On an app made a little slower at one step, three showed why. 1.13-04 dragged the
+  tree's folder when the bookmark was not there yet, told apart by its height; 1.18-04 typed in the open note before
+  the switcher opened; 1.4-04 pressed Enter before the folder's name could be typed, which on macOS is another rename.
+  The causes of two are read from the code and CI's logs, not repeated in the app: 2.7-01 clicked a button that was
+  moving; 2.11-01 went through every list of the window, and on a slow Mac the first ones took the ten seconds. 4.7-01
+  failed always: it looked for the steps on screen, and they fold when the reply ends. No wait is longer: each looks
+  for what it means, by a tag where the same name shows in two places.
 - **CI.** Each merge cancelled the checks of main still running, so main's Mac often had no result; a pull request of
   documents alone waited for a Mac and a Windows to do nothing; and a job that hung had six hours to end.
 - **The commit hook** formatted the files and staged them whole, so what a commit had left out went in with it.
