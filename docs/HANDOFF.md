@@ -165,6 +165,7 @@ browser 2026-12-28". To know to go on:
   tried on the saved pages and left out: four starts got much closer to the article, but Britannica's began at a
   section 9,000 characters on. Moving that text after the article glued words and cut dates. The smoke test by hand is
   not run. Two versions of Notekea open at once delete each other's browser and FFmpeg, which is accepted.
+  A clock moved with two Notekeas open can make a living profile look abandoned: the page being read then fails.
 
 **2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what
 is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the final review of the
@@ -179,7 +180,7 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   shown; `HeldAlready.taskOf` tells of a task to add that is there with no day; `list` takes a folder given as a tag;
   and `TurnSources` takes the note meant as the source of an answer that names none. The loop's prompt tells a guess as
   the note meant, in main's words, and `MeantNotes` holds no change to one. Left open: a page that cannot be read
-  (`FetchTool`) is still told by the model alone.
+  (`FetchTool`) and was not ticked by the person is still told by the model alone.
 - The end of a turn is in parts (`fix/chat-final-2`): `TurnEnd` picks how it ends, `EndQuestion` asks, `EndAnswer`
   writes the answer, `AnswerBeside` keeps the one given beside a change, `EndCard` makes the card and `WebOffer` offers
   the web.
