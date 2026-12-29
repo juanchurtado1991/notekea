@@ -292,13 +292,12 @@ Built in #142:
   so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
   ticked in the chat can be read, the app says why and offers the sources left. Cases 4.4-09, 4.4-10, 4.7-20, 5.2-10.
   The chat's boxes show what they tick (`NotekeaLabeledCheckbox`).
-- **No text or file is lost on the way (2026-12-29, `fix/no-lost-text`, #445):** the first of the pull requests that mend
-  what a review of the whole app found. What cannot be saved yet is a draft on the disk at each autosave. A page the
-  browser had not finished loading (`FetchedPage.isWhole`) never replaces a copy. **Revised (4.2):** a synced file past
-  100 MB stays in the repository as it last fitted, marked unchanged in Git's index (`LargeFiles.mark`), where it was
-  taken out and so deleted on the other devices; a pull with two names that differ only in case stops on a disk that
-  does not tell them apart (`CaseTwins`). A note is read and written by its exact name; only the folders of the
-  settings are looked for in another case (`placeOf`). Causes: `docs/history.md`, "Lost text 2026-12-29".
+- **No text or file is lost on the way (2026-12-29, `fix/no-lost-text`, #445):** the first of the pull requests that
+  mend what a review of the whole app found. What cannot be saved yet is a draft on the disk at each autosave. A page the
+  browser had not finished loading (`FetchedPage.isWhole`) never replaces a copy. **Revised (4.2):** a pull with two
+  names that differ only in case stops on a disk that does not tell them apart (`CaseTwins`). A note is read
+  and written by its exact name; only the folders of the settings are looked for in another case (`placeOf`). Causes:
+  `docs/history.md`, "Lost text 2026-12-29".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in

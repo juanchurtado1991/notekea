@@ -128,26 +128,25 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of the
-whole app: twelve points, each with its test. The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
+**2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
+the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is
+`fix/large-files`. The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
 
 - **A draft is kept at each autosave the note could not take** (`EditorUnsaved.keepAsDraft`), over the text it was typed
-  on, and goes when the note is saved. It is not told as kept: nothing left the editor.
+  on, and goes when the note is saved or typed back to what it was. It is not told as kept: nothing left the editor. It
+  follows the note's renames, open or not (`UnsavedDraftStore.move`).
 - **A property's change waits in one place** (`EditorProperties.change`), the form's, the source's and a template's, and
   is written with the text once the question about the note is answered.
-- **`FetchedPage.isWhole` is the browser's word** (its `load` event), never a measure of the text.
-- **A file too large to sync that the repository holds is `assume-valid` in the index** (`LargeFiles.mark`, by its size
-  at each commit), so Git neither commits it nor writes over it. What the remote did to it is settled before anything
-  is brought in (`JGitMerge.keepLargeFiles`): changed there, ours waits as a conflict's copy; deleted there, ours stays
-  and leaves the repository. When our own commits not pushed yet touch it, the pull merges instead of rebasing. One that
-  an older Notekea took out stays only on its computer.
+- **`FetchedPage.isWhole` is the browser's word** (its `load` event), never a measure of the text. A page that fires it
+  and goes on fetching passes for whole.
 - **Reads and writes of a note use its exact name** (`OkioNoteContentStore`): a path from the settings, or one Notekea
   names itself, goes through `NoteFileOperations.placeOf` first.
 - **Left open:** the draft of a note deleted outside is on the disk, but nothing shows it if Notekea dies before it is
   answered, as the note is no longer in the tree. A page that never fires `load` in 20 s is not updated, and counts
   among those that could not be read. The chat does not say that a page it read was half loaded. A repository that
-  already holds two names that differ only in case does not sync on Windows and macOS until one is renamed. The smoke
-  test by hand is not run.
+  already holds two names that differ only in case does not sync on Windows and macOS until one is renamed; the check
+  takes accents written in two forms for one name too, as macOS does, where Windows tells them apart. The smoke test by
+  hand is not run.
 
 **2026-12-28, `feature/web-browser-4` (#441, one pull request into `main`):** pages are read by a
 Chromium browser alone (`ChromiumPageFetcher`). Why, and what was measured: `docs/history.md`, "Web pages read by a
