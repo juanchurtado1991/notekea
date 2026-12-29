@@ -40,17 +40,17 @@ internal object JGitPending {
 
         val remote = repository.resolve("${JGitBranches.REMOTE_REFS}$branch")
 
-        val base = remote?.let {
-            RevWalk(repository).use { walk ->
-                walk.revFilter = RevFilter.MERGE_BASE
-                walk.markStart(walk.parseCommit(head))
-                walk.markStart(walk.parseCommit(it))
-                walk.next()
-            }
-        }
-
-        if (base != null && base.id == head) return emptySet()
+        val base = remote?.let { baseOf(git, head, it) }
+        if (base == head) return emptySet()
         return between(git, head, base)
+    }
+
+    /** The last commit [ours] and [theirs] share; null when they share none. */
+    fun baseOf(git: Git, ours: ObjectId, theirs: ObjectId): ObjectId? = RevWalk(git.repository).use { walk ->
+        walk.revFilter = RevFilter.MERGE_BASE
+        walk.markStart(walk.parseCommit(ours))
+        walk.markStart(walk.parseCommit(theirs))
+        walk.next()?.toObjectId()
     }
 
     /** The files the commit [to] changed since [from], or since nothing. */
