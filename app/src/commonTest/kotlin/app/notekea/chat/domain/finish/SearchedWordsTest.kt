@@ -147,6 +147,30 @@ class SearchedWordsTest {
         )
     }
 
+    // A person who has just said no is not answered by sending a search the chat made for something else.
+    @Test
+    fun `after a no, what the chat searched before is not sent in its place`() = runTest {
+        val words = SaidWords(WordsQuestions.UNNAMED to listOf("i libri della mia lista"))
+        val state = stateOf("cerca in rete i libri della mia lista", searched = listOf(BEFORE), words = words)
+        state.found += foundRead("Lista", "- Dune")
+        val asked = (searched.of(search("recensioni Dune"), state) as Search.Shown).asked
+
+        val declined = RulesOfApp.stateOf(
+            state.task.said,
+            listOf(WebSearchTool { _, _ -> Outcome.Success(emptyList()) }),
+            words = words,
+            searched = listOf(BEFORE),
+            task = state.task.answered(asked.question, "no", asked.options)
+        )
+
+        declined.found += foundRead("Lista", "- Dune")
+
+        assertEquals(
+            listOf(BEFORE, "refused"),
+            listOf(sentOf(BEFORE, state), sentOf(BEFORE, declined))
+        )
+    }
+
     @Test
     fun `with no reading of whether the request names it, the person is asked`() = runTest {
         val state = stateOf("look it up online", words = null).also { it.found += foundRead("Books", "- Dune") }
@@ -177,5 +201,6 @@ class SearchedWordsTest {
 
     private companion object {
         const val REWRITTEN = "the request's own words"
+        const val BEFORE = "semi San Marzano"
     }
 }
