@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain.links
 
 import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -21,7 +22,7 @@ class PlanLinkUpdatesUseCase(
         to: RelativePath,
         settled: Set<RelativePath> = emptySet(),
         placeNow: (RelativePath) -> RelativePath = { it }
-    ): List<NoteRewrite> {
+    ): LinkUpdatePlan {
         // Every attachment of the vault is known, not only the renamed one: a folder of pictures follows its rename,
         // and a bare `![[pic.png]]` that two pictures share leads to neither, so it is never rewritten to one.
         val rename = Rename(
@@ -35,17 +36,27 @@ class PlanLinkUpdatesUseCase(
             attachmentsBefore.isNotEmpty()
         )
 
-        return (notesBefore - settled).mapNotNull { oldSource ->
+        // A moved folder changes which of the notes that share a name is the closest one.
+        val shared = notesBefore.filter {
+            it.isWithin(from) && !rename.before.isUniqueName(it.nameWithoutExtension)
+        }
+
+        val names = (listOf(from, to) + shared).map { it.nameWithoutExtension }.distinct()
+        val unread = mutableListOf<RelativePath>()
+
+        val rewrites = (notesBefore - settled).mapNotNull { oldSource ->
             val source = oldSource.rebased(from, to)
 
             val place = placeNow(source)
-            val text = noteContentStore.read(vaultPath, place)
+            val read = noteContentStore.readText(vaultPath, place)
+            if (read.errorOrNull() is NotesError.Unreadable) unread += place
+            val text = read.valueOrNull()
 
             // A note moved to another folder is read whatever it names: its own relative links may break.
             val isMoved = source.parent != oldSource.parent
 
             val mayLink = text != null &&
-                (isMoved || mayName(text, listOf(from, to).map { it.nameWithoutExtension }))
+                (isMoved || mayName(text, names))
 
             if (mayLink) {
                 rewrite(text, oldSource, source, rename)?.let { NoteRewrite(place, text, it) }
@@ -53,6 +64,8 @@ class PlanLinkUpdatesUseCase(
                 null
             }
         }
+
+        return LinkUpdatePlan(rewrites, unread)
     }
 
     private fun rebased(

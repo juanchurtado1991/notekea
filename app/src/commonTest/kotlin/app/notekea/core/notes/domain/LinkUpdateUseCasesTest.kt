@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 
 class LinkUpdateUseCasesTest {
     private val store = FakeNoteContentStore()
-    private val planLinkUpdates = PlanLinkUpdatesUseCase(
+    private val plan = PlanLinkUpdatesUseCase(
         store,
         JetBrainsMarkdownLinkFinder()
     )
@@ -255,6 +255,14 @@ class LinkUpdateUseCasesTest {
             path(RENAMED)
         )
     }
+
+    private suspend fun planLinkUpdates(
+        vaultPath: String,
+        notes: Set<RelativePath>,
+        attachments: Set<RelativePath>,
+        from: RelativePath,
+        to: RelativePath
+    ): List<NoteRewrite> = plan(vaultPath, notes, attachments, from, to).rewrites
 
     companion object {
         private const val AREPAS = "Recipes/Arepas.md"
