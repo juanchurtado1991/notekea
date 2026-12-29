@@ -1,6 +1,7 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.Outcome
 import app.notekea.editor.domain.CompressError
 import app.notekea.editor.domain.CompressStep
 import app.notekea.editor.domain.VideoCompressor
@@ -61,8 +62,10 @@ class FfmpegVideoCompressor internal constructor(
     }
 
     override fun compress(source: String, maxBytes: Long): Flow<CompressStep> = channelFlow {
-        val program = installer.program { send(CompressStep.Downloading(it)) }
-            ?: return@channelFlow send(CompressStep.Failed(CompressError.ToolUnavailable))
+        val program = when (val installed = installer.program { send(CompressStep.Downloading(it)) }) {
+            is Outcome.Failure -> return@channelFlow send(CompressStep.Failed(installed.error))
+            is Outcome.Success -> installed.value
+        }
 
         val seconds = durationOf(program, source)
             ?: return@channelFlow send(CompressStep.Failed(CompressError.Failed))
