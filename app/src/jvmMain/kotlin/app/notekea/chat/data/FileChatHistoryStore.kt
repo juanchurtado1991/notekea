@@ -17,7 +17,7 @@ import okio.Path
 /**
  * [ChatHistoryStore] as one JSON file per vault in [folder], named by a hash of the vault's path, written whole as a
  * note is ([writeWhole]), so a crash never leaves half a history; writes go one at a time. A file that cannot be read
- * is an empty chat: the chat goes on.
+ * is an empty chat: the chat goes on, and the file is set aside before the next write, never written over.
  */
 class FileChatHistoryStore(
     private val fileSystem: FileSystem,
@@ -26,6 +26,9 @@ class FileChatHistoryStore(
 ) : ChatHistoryStore {
     private val logger = Logger.withTag(LOG_TAG)
     private val writing = Mutex()
+
+    // The files not read, whose turns are still in them.
+    private val unread = mutableSetOf<Path>()
 
     override suspend fun load(vaultPath: String): Conversation = withContext(dispatchers.io) {
         val file = fileOf(vaultPath)
@@ -37,13 +40,17 @@ class FileChatHistoryStore(
             val dto = Ghost.deserialize<ChatHistoryDto>(json)
             ChatHistoryMappers.toDomain(dto)
         } catch (exception: IOException) {
-            logger.w(exception) { READ_FAILED_MESSAGE }
-            Conversation()
+            unreadable(file, exception)
         } catch (exception: RuntimeException) {
-            // A file written by another version or damaged: its turns are lost, not the chat.
-            logger.w(exception) { READ_FAILED_MESSAGE }
-            Conversation()
+            // A file written by another version or damaged.
+            unreadable(file, exception)
         }
+    }
+
+    private suspend fun unreadable(file: Path, exception: Exception): Conversation {
+        logger.w(exception) { READ_FAILED_MESSAGE }
+        writing.withLock { unread += file }
+        return Conversation()
     }
 
     override suspend fun save(
@@ -59,16 +66,37 @@ class FileChatHistoryStore(
 
         try {
             fileSystem.createDirectories(folder)
+            if (file in unread) setAside(file)
             fileSystem.writeWhole(file, json)
         } catch (exception: IOException) {
             logger.w(exception) { WRITE_FAILED_MESSAGE }
         }
     }
 
+    // [file] kept under a name of its own; it throws when it cannot be, and nothing is written over it.
+    private fun setAside(file: Path) {
+        val aside = generateSequence(1) { it + 1 }
+            .map { folder / "${file.name.removeSuffix(JSON_SUFFIX)}$ASIDE$it$JSON_SUFFIX" }
+            .first { !fileSystem.exists(it) }
+
+        if (fileSystem.exists(file)) fileSystem.atomicMove(file, aside)
+        unread -= file
+    }
+
+    /** The history of the vault emptied, with what was set aside of it. */
     override suspend fun clear(vaultPath: String) = withContext(dispatchers.io) {
         writing.withLock {
             try {
-                fileSystem.delete(fileOf(vaultPath), false)
+                val file = fileOf(vaultPath)
+                val own = file.name.removeSuffix(JSON_SUFFIX)
+
+                fileSystem
+                    .listOrNull(folder)
+                    .orEmpty()
+                    .filter { it.name.startsWith(own) }
+                    .forEach { fileSystem.delete(it, false) }
+
+                unread -= file
             } catch (exception: IOException) {
                 logger.w(exception) { WRITE_FAILED_MESSAGE }
             }
@@ -84,6 +112,7 @@ class FileChatHistoryStore(
 
     private companion object {
         const val JSON_SUFFIX = ".json"
+        const val ASIDE = ".unread-"
         const val LOG_TAG = "FileChatHistoryStore"
         const val READ_FAILED_MESSAGE = "A chat history could not be read"
         const val WRITE_FAILED_MESSAGE = "A chat history could not be written"
