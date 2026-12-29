@@ -394,6 +394,9 @@ both languages shared a word the line wrote, that word alone was judged by.
 What was added went where the model said, with nothing asked (`trial/marks-additions`): to a note it picked by itself,
 and at the end of it, so an item was in the last list of a note whatever list it was for.
 
+"The note in the X folder" was read by the frame as every note of it in 12 of 14 requests, so asking to delete one
+proposed them all (`fix/marks-gaps`). Reading each note against the request did not tell the two apart.
+
 ### Tests that failed at random 2026-12-26
 
 `fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating

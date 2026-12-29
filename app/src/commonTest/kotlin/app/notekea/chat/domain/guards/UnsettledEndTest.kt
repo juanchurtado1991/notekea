@@ -37,12 +37,22 @@ class UnsettledEndTest {
         state: TurnState,
         rewrites: List<ActionStep> = emptyList(),
         texts: Map<RelativePath, String> = emptyMap()
-    ): List<String> = ChangeMarks(MarkQuestion(FakeLlmEngine(), GhostModelJson()), TodayNote(null)) { _, _ -> texts }
-        .of(state, rewrites)
-        ?.choices
-        .orEmpty()
-        .keys
-        .toList()
+    ): List<String> {
+        val engine = FakeLlmEngine()
+
+        val marks = ChangeMarks(
+            MarkQuestion(engine, GhostModelJson()),
+            TodayNote(null),
+            OneOrMore(engine, GhostModelJson())
+        ) { _, _ -> texts }
+
+        return marks
+            .of(state, rewrites)
+            ?.choices
+            .orEmpty()
+            .keys
+            .toList()
+    }
 
     private fun stateOf(step: PlannedStep, asked: AskedChange = AskedChange.EDIT_TEXT): TurnState {
         val state = RulesOfApp.stateOf(
