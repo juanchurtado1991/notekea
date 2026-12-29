@@ -214,7 +214,7 @@ class ChangeTool(
     ): ToolResult {
         val replaced = earlier
             ?.let {
-                context.work.replace(it, step)
+                context.work.replace(it, AppendedAgain.inPlaceOf(it, step))
                 " It replaces the earlier ${describedOf(it)}."
             }.orEmpty()
 

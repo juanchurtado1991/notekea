@@ -35,6 +35,8 @@ data class ActionStep(
     // The lines a note written again no longer says, and, when they cannot be compared, how many it had and has.
     val gone: List<String> = emptyList(),
     val fewerLines: Pair<Int, Int>? = null,
+    // The lines of the text it was first to add there that this one no longer says ([PlannedStep.unsaid]).
+    val unsaid: List<String> = emptyList(),
     // The figures of [content] that nothing it was written from holds, shown on the card.
     val unbacked: List<String> = emptyList(),
     // Whether [content] is the person's own text, dictated or pasted, and none of the model's.
