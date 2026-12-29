@@ -295,29 +295,19 @@ private fun StepLine(
         val isMade = step.kind == ActionKind.NOTES_FROM_TEXT
         val leftOut = if (isMade) Res.string.chat_action_left_out else Res.string.chat_action_dropped
 
-        if (step.leftOut.isNotEmpty()) StepWarning(replyString(leftOut, warned(step.leftOut)))
+        if (step.leftOut.isNotEmpty()) ChatWarningLine(replyString(leftOut, warned(step.leftOut)))
 
         step.fewerLines?.let { (before, after) ->
-            StepWarning(replyString(Res.string.chat_action_fewer_lines, before, after))
+            ChatWarningLine(replyString(Res.string.chat_action_fewer_lines, before, after))
         }
 
         if (step.unbacked.isNotEmpty()) {
-            StepWarning(replyString(Res.string.chat_action_unbacked, warned(step.unbacked)))
+            ChatWarningLine(replyString(Res.string.chat_action_unbacked, warned(step.unbacked)))
         }
     }
 }
 
 private fun warned(items: List<String>): String = items.joinToString(limit = WARNED_SHOWN)
-
-/** What the person is told of a step's text before Do it, in the error's color. */
-@Composable
-private fun StepWarning(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error
-    )
-}
 
 /** What a step acts on: notes and folders by path ([RelativePath.bare]), as two may share a name, pages by address. */
 @Composable
