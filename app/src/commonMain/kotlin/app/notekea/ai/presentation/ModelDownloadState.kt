@@ -1,7 +1,7 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
+import app.notekea.core.download.domain.InstallProgress
 
 /** The installation of a chat model as the status bar shows it: the [session] under way, paused or failed, if any. */
 data class ModelDownloadState(val session: InstallSession? = null) {

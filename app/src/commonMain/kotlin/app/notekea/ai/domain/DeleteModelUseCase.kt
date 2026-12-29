@@ -1,6 +1,8 @@
 package app.notekea.ai.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.DownloadStorage
 import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.flow.first
 
@@ -10,14 +12,14 @@ import kotlinx.coroutines.flow.first
  * file cannot be deleted stays as it was.
  */
 class DeleteModelUseCase(
-    private val storage: ModelStorage,
+    private val storage: DownloadStorage,
     private val activeModelStore: ActiveModelStore,
     private val catalogSource: ModelCatalogSource
 ) {
     suspend operator fun invoke(
         size: ModelSize,
         keepsInstalledReranker: Boolean = false
-    ): Outcome<Unit, ModelError> {
+    ): Outcome<Unit, DownloadError> {
         val catalog = catalogSource.load()
 
         val deleted = catalog.modelOf(size)?.let { storage.delete(it.file) }

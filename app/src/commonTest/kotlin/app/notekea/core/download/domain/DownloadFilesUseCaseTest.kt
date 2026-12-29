@@ -1,4 +1,4 @@
-package app.notekea.ai.domain
+package app.notekea.core.download.domain
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -6,19 +6,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The chat model and the reranker install as one, resume, and stop at the first failure. */
-class InstallModelUseCaseTest {
-    private val storage = FakeModelStorage()
-    private val downloader = FakeModelDownloader(storage)
-    private val install = InstallModelUseCase(storage, downloader)
+/** Two files, as a chat model and its reranker, install as one, resume, and stop at the first failure. */
+class DownloadFilesUseCaseTest {
+    private val storage = FakeDownloadStorage()
+    private val downloader = FakeFileDownloader(storage)
+    private val downloadFiles = DownloadFilesUseCase(storage, downloader)
 
     @Test
     fun `the reranker and the model download in turn, counted as one total, and both are installed`() = runTest {
-        val progress = install(
-            ModelCatalogs.medium,
-            ModelCatalogs.reranker,
-            missingOf(ModelCatalogs.medium)
-        ).toList()
+        val progress = downloadFiles(listOf(RERANKER, MEDIUM), missingOf(MEDIUM)).toList()
 
         val done = progress.filterIsInstance<InstallProgress.Downloading>().map {
             it.doneBytes to it.totalBytes
@@ -46,9 +42,9 @@ class InstallModelUseCaseTest {
 
     @Test
     fun `a second model skips the installed reranker`() = runTest {
-        storage.installed += ModelCatalogs.reranker.fileName
+        storage.installed += RERANKER.fileName
 
-        install(ModelCatalogs.small, ModelCatalogs.reranker, missingOf(ModelCatalogs.small)).toList()
+        downloadFiles(listOf(RERANKER, SMALL), missingOf(SMALL)).toList()
 
         assertEquals(
             listOf("compact.gguf" to 0L),
@@ -58,14 +54,10 @@ class InstallModelUseCaseTest {
 
     @Test
     fun `a paused download resumes from the bytes it kept`() = runTest {
-        storage.installed += ModelCatalogs.reranker.fileName
-        storage.partial[ModelCatalogs.small.file.fileName] = 60
+        storage.installed += RERANKER.fileName
+        storage.partial[SMALL.fileName] = 60
 
-        val progress = install(
-            ModelCatalogs.small,
-            ModelCatalogs.reranker,
-            missingOf(ModelCatalogs.small)
-        ).toList()
+        val progress = downloadFiles(listOf(RERANKER, SMALL), missingOf(SMALL)).toList()
 
         assertEquals(
             listOf("compact.gguf" to 60L),
@@ -80,14 +72,10 @@ class InstallModelUseCaseTest {
 
     @Test
     fun `a file that downloaded whole but was never checked is only checked`() = runTest {
-        storage.installed += ModelCatalogs.reranker.fileName
-        storage.partial[ModelCatalogs.small.file.fileName] = 100
+        storage.installed += RERANKER.fileName
+        storage.partial[SMALL.fileName] = 100
 
-        val progress = install(
-            ModelCatalogs.small,
-            ModelCatalogs.reranker,
-            missingOf(ModelCatalogs.small)
-        ).toList()
+        val progress = downloadFiles(listOf(RERANKER, SMALL), missingOf(SMALL)).toList()
 
         assertEquals(emptyList(), downloader.calls)
 
@@ -101,17 +89,13 @@ class InstallModelUseCaseTest {
     fun `too little disk says how much to free, before downloading anything`() = runTest {
         storage.freeSpace = 1_000
 
-        val progress = install(
-            ModelCatalogs.medium,
-            ModelCatalogs.reranker,
-            missingOf(ModelCatalogs.medium)
-        ).toList()
+        val progress = downloadFiles(listOf(RERANKER, MEDIUM), missingOf(MEDIUM)).toList()
 
         val needed = 240L + 500_000_000L - 1_000L
 
         assertEquals(
             listOf(
-                InstallProgress.Failed(ModelError.NotEnoughDisk(needed))
+                InstallProgress.Failed(DownloadError.NotEnoughDisk(needed))
             ),
             progress
         )
@@ -121,22 +105,18 @@ class InstallModelUseCaseTest {
 
     @Test
     fun `a network failure stops before the model, keeping the reranker's bytes`() = runTest {
-        downloader.failing += ModelCatalogs.reranker.fileName
+        downloader.failing += RERANKER.fileName
 
-        val progress = install(
-            ModelCatalogs.medium,
-            ModelCatalogs.reranker,
-            missingOf(ModelCatalogs.medium)
-        ).toList()
+        val progress = downloadFiles(listOf(RERANKER, MEDIUM), missingOf(MEDIUM)).toList()
 
         assertEquals(
-            InstallProgress.Failed(ModelError.Network),
+            InstallProgress.Failed(DownloadError.Network),
             progress.last()
         )
 
         assertEquals(
             20L,
-            storage.partial[ModelCatalogs.reranker.fileName]
+            storage.partial[RERANKER.fileName]
         )
 
         assertEquals(
@@ -147,19 +127,15 @@ class InstallModelUseCaseTest {
 
     @Test
     fun `a damaged file fails its check and nothing is installed`() = runTest {
-        storage.installed += ModelCatalogs.reranker.fileName
-        storage.corrupted += ModelCatalogs.small.file.fileName
+        storage.installed += RERANKER.fileName
+        storage.corrupted += SMALL.fileName
 
-        val progress = install(
-            ModelCatalogs.small,
-            ModelCatalogs.reranker,
-            missingOf(ModelCatalogs.small)
-        ).toList()
+        val progress = downloadFiles(listOf(RERANKER, SMALL), missingOf(SMALL)).toList()
 
         assertEquals(
             listOf(
                 InstallProgress.Verifying,
-                InstallProgress.Failed(ModelError.ChecksumMismatch)
+                InstallProgress.Failed(DownloadError.ChecksumMismatch)
             ),
             progress.takeLast(2)
         )
@@ -169,14 +145,10 @@ class InstallModelUseCaseTest {
 
     @Test
     fun `a resumed installation counts the files it began with, installed ones as done`() = runTest {
-        storage.installed += ModelCatalogs.reranker.fileName
-        storage.partial[ModelCatalogs.small.file.fileName] = 60
+        storage.installed += RERANKER.fileName
+        storage.partial[SMALL.fileName] = 60
 
-        val progress = install(
-            ModelCatalogs.small,
-            ModelCatalogs.reranker,
-            listOf(ModelCatalogs.reranker, ModelCatalogs.small.file)
-        ).toList()
+        val progress = downloadFiles(listOf(RERANKER, SMALL), listOf(RERANKER, SMALL)).toList()
 
         assertEquals(
             InstallProgress.Downloading(100, 140),
@@ -190,6 +162,15 @@ class InstallModelUseCaseTest {
     }
 
     // What a first start counts: the files not installed yet.
-    private suspend fun missingOf(model: ChatModel): List<ModelFile> =
-        ModelFiles.missing(storage, model, ModelCatalogs.reranker)
+    private suspend fun missingOf(file: DownloadFile): List<DownloadFile> = listOf(RERANKER, file).filterNot {
+        storage.isInstalled(it)
+    }
+
+    private companion object {
+        val RERANKER = fileOf("reranker", 40)
+        val SMALL = fileOf("compact", 100)
+        val MEDIUM = fileOf("standard", 200)
+
+        fun fileOf(name: String, bytes: Long) = DownloadFile("$name.gguf", "https://files.test/$name.gguf", bytes, name)
+    }
 }

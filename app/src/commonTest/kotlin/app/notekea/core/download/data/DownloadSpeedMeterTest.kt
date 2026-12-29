@@ -1,4 +1,4 @@
-package app.notekea.ai.data
+package app.notekea.core.download.data
 
 import app.notekea.core.domain.FakeClock
 import kotlin.test.Test

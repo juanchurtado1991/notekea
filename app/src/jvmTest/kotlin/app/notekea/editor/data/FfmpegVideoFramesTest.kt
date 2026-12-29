@@ -1,6 +1,8 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.download.data.ArchiveInstaller
+import app.notekea.core.download.data.KtorFileDownloader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.io.File
@@ -43,8 +45,11 @@ class FfmpegVideoFramesTest {
 
         val frames = FfmpegVideoFrames(
             FfmpegInstaller(
-                FfmpegInstaller.client(),
-                tools,
+                ArchiveInstaller(
+                    KtorFileDownloader.client(),
+                    tools,
+                    FakeAppDispatchers(Dispatchers.IO)
+                ),
                 FfmpegTool("stand-in", "", 0, PROGRAM)
             ),
             FakeAppDispatchers(Dispatchers.IO)
@@ -57,7 +62,7 @@ class FfmpegVideoFramesTest {
         const val PROGRAM = "ffmpeg"
         const val WAIT_SECONDS = 30L
 
-        // The file FfmpegInstaller writes once FFmpeg is unpacked.
+        // The file ArchiveInstaller writes once FFmpeg is unpacked.
         const val INSTALLED_MARK = "installed"
     }
 }

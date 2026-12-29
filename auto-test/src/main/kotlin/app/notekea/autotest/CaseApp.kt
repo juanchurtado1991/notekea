@@ -18,11 +18,11 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.notekea.NotekeaAppLocals
 import app.notekea.NotekeaRoot
-import app.notekea.ai.data.ModelFolder
 import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.clips.data.KtorPageFetcher
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.appearance.domain.Appearance
+import app.notekea.core.download.data.DownloadFolder
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.logging.domain.TextClipboard
@@ -118,7 +118,7 @@ class CaseApp(
 
         ChatModels.install(
             size = size,
-            folder = koin.get<ModelFolder>().root
+            folder = koin.get<DownloadFolder>().root
         )
 
         runBlocking { koin.get<ActiveModelStore>().save(size = size) }
