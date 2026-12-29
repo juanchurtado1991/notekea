@@ -133,7 +133,7 @@ class PlaceMarksTest {
             body = PARTY
             val task = TurnTask("festa notuna iki tane daha ekle")
 
-            val ends = listOf(arrayOf("Yemek", "Misafirler"), emptyArray(), arrayOf("içecek", "ayran")).map { fits ->
+            val ends = listOf(arrayOf("Yemek", "su"), emptyArray(), arrayOf("içecek", "ayran")).map { fits ->
                 mark(*fits)
                 val state = added(task, LIST, "- limonata")
                 askedAt(state) to textIn(state)
@@ -141,16 +141,16 @@ class PlaceMarksTest {
 
             assertEquals(
                 listOf(
-                    listOf("Yemek", "Misafirler") to "- limonata",
-                    listOf("Yemek", "İçecekler", "Misafirler") to "- limonata",
+                    listOf("Yemek", "İçecekler") to "- limonata",
+                    listOf("Yemek", "İçecekler") to "- limonata",
                     emptyList<String>() to "## İçecekler\n- limonata"
                 ),
                 ends
             )
 
             assertEquals(
-                "The lists and tables:\n1: Yemek — - ekmek; - peynir\n2: İçecekler — - su; - ayran\n" +
-                    "3: Misafirler — | Ad | Kişi |; | Ece | 2 |\n\nRequest: ${task.said}",
+                "The lists and tables:\n1: Yemek — - ekmek; - peynir\n2: İçecekler — - su; - ayran\n\n" +
+                    "Request: ${task.said}",
                 firstCall().last().text
             )
 
@@ -180,6 +180,25 @@ class PlaceMarksTest {
         }
 
         assertEquals(List(2) { emptyList<String>() to "## İçecekler\n- limonata" } to 0, texts to engine.calls)
+    }
+
+    @Test
+    fun `marks that cannot be read ask among every list`() = runTest {
+        body = PARTY
+        engine.reply = { "Yemek" }
+        assertEquals(OFFERED, askedAt(added(TurnTask("limonata ekle"), LIST, "- limonata")))
+    }
+
+    @Test
+    fun `a row goes in the only table of a note with lists, with no call`() = runTest {
+        body = PARTY
+        val state = added(TurnTask("Can da geliyor"), LIST, "| Can | 1 |")
+        val asked = askedAt(state)
+
+        assertEquals(
+            Triple(emptyList(), "## Misafirler\n| Can | 1 |", 0),
+            Triple(asked, textIn(state), engine.calls)
+        )
     }
 
     @Test
