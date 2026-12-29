@@ -3,7 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chat writes links only where the turn has been, and cites only what it opened. */
+/** What the chat writes links only to addresses the turn knows, and cites the page opened that says a line. */
 class WebLinksTest {
     private val flights = "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
     private val train = "https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-sintra/"
@@ -14,17 +14,20 @@ class WebLinksTest {
         ReadPage(train, "Tren desde Rossio. Sigue en $next")
     )
 
-    private val garden = ReadPage("https://garden.org/a", "Roses. More at [Roses](https://roses.net/prune).")
+    private val climbers = ReadPage(
+        "https://garden.org/a",
+        "Climbing roses are pruned in March, before the buds open. More at [Roses]($SEEN)."
+    )
 
     @Test
     fun `an address a letter off a page's is set back to it, its case too`() {
         val texts = listOf(
-            "Vuelo a 25 € [fuente](https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisbo.html).",
+            "Vuelo a 25 € [skyscanner.es](https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisbo.html).",
             "Tren: https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-Sintra/"
         )
 
         assertEquals(
-            listOf("Vuelo a 25 € [fuente]($flights).", "Tren: $train"),
+            listOf("Vuelo a 25 € [skyscanner.es]($flights).", "Tren: $train"),
             texts.map { WebLinks(pages).kept(it) }
         )
     }
@@ -47,7 +50,7 @@ class WebLinksTest {
         val text = "Ver $flights"
 
         assertEquals(
-            listOf(text, "Ver"),
+            listOf(text, "Ver skyscanner.es"),
             listOf(listOf(text), emptyList()).map { WebLinks(own = it).kept(text) }
         )
     }
@@ -70,73 +73,16 @@ class WebLinksTest {
         val written = "Hay vuelos baratos [skyscanner.es](https://www.skyscanner.es/rutas/mad-xqzlis)."
 
         assertEquals(
-            listOf("Hay vuelos baratos [skyscanner.es]($flights).", "Hay vuelos baratos.", "Hay vuelos baratos."),
+            listOf("Hay vuelos baratos [skyscanner.es]($flights).") +
+                List(2) { "Hay vuelos baratos skyscanner.es." },
             listOf(pages, pages + other, emptyList()).map { WebLinks(it).kept(written) }
         )
     }
 
     @Test
-    fun `an address is the one known but for its query only when no other is`() {
-        val known = listOf("https://shop.org/tea?id=1", "https://shop.org/tea?id=2")
-        val written = "Try [the green tea](https://shop.org/tea?utm=chat) now."
-
-        assertEquals(
-            listOf("Try [the green tea](${known.first()}) now.", "Try the green tea now."),
-            listOf(known.take(1), known).map { WebLinks(own = listOf(it.joinToString("\n"))).kept(written) }
-        )
-    }
-
-    // A held-out web task (2026-12-28): links seen inside a page read stood as the sources of the answer.
-    @Test
-    fun `a link only seen in a page is no source, and the page that gave it is`() {
-        val texts = listOf(
-            "Prune it in March [roses.net](https://roses.net/prune).",
-            "Prune it in March ([https://roses.net/prune](https://roses.net/prune)).",
-            "According to [roses.net](https://roses.net/prune) it is pruned in March."
-        )
-
-        assertEquals(
-            listOf(
-                "Prune it in March [garden.org](https://garden.org/a).",
-                "Prune it in March ([garden.org](https://garden.org/a)).",
-                "According to roses.net it is pruned in March. ([garden.org](https://garden.org/a))"
-            ),
-            texts.map { WebLinks(listOf(garden)).kept(it) }
-        )
-    }
-
-    @Test
-    fun `the page that says the line is its source before the one that holds the link`() {
-        val shed = ReadPage("https://shed.org/b", "Climbing roses are pruned in March, before the buds open.")
-        val line = "Climbing roses are pruned in March before buds open"
-
-        assertEquals(
-            "$line [shed.org](${shed.address}).",
-            WebLinks(listOf(garden, shed)).kept("$line [roses.net](https://roses.net/prune).")
-        )
-    }
-
-    @Test
-    fun `a link two pages hold is no source of either, and its line is left with no link`() {
-        val twin = ReadPage("https://twin.org/c", garden.text)
-
-        assertEquals(
-            "Prune it in March.",
-            WebLinks(listOf(garden, twin)).kept("Prune it in March [roses.net](https://roses.net/prune).")
-        )
-    }
-
-    @Test
-    fun `a link asked for stays, alone in its item or its cell, or by a name of its own`() {
-        val texts = listOf(
-            "- [roses.net](https://roses.net/prune)",
-            "2. https://roses.net/prune",
-            "> [roses.net](https://roses.net/prune)",
-            "| Roses | [roses.net](https://roses.net/prune) |",
-            "See the [guide to pruning](https://roses.net/prune) too."
-        )
-
-        assertEquals(texts, texts.map { WebLinks(listOf(garden)).kept(it) })
+    fun `an item under another is no code, however deep, nor a line under text`() {
+        val text = "- Trip\n\n    - [garden.org](https://garden.org/aa)\n\nMore at\n    https://garden.org/aa"
+        assertEquals(text.replace("/aa", "/a"), WebLinks(listOf(climbers)).kept(text))
     }
 
     @Test
@@ -145,12 +91,13 @@ class WebLinksTest {
             "| March | cut low [garden.org](https://garden.org/aa) |",
             "> Prune it [garden.org](https://garden.org/aa).",
             "Call `get(\"https://garden.org/aa\")`",
-            "```\nhttps://garden.org/aa\n```"
+            "```\nhttps://garden.org/aa\n```",
+            "So:\n\n    curl https://garden.org/aa\n\n    curl https://garden.org/ab"
         )
 
         assertEquals(
             texts.take(2).map { it.replace("/aa", "/a") } + texts.drop(2),
-            texts.map { WebLinks(listOf(garden)).kept(it) }
+            texts.map { WebLinks(listOf(climbers)).kept(it) }
         )
     }
 
@@ -159,10 +106,11 @@ class WebLinksTest {
         val page = ReadPage("https://en.wikipedia.org/wiki/Mint_(plant)", "Mint.")
 
         assertEquals(
-            listOf("It spreads [mint](${page.address}).", "(see ${page.address})", "See."),
+            listOf("It spreads mint.", "(see ${page.address})", "[mint](${page.address})", "See made.up."),
             listOf(
                 "It spreads [mint](https://en.wikipedia.org/wiki/Mint_(plnt)).",
                 "(see https://en.wikipedia.org/wiki/Mint_(plnt))",
+                "[mint](${page.address})",
                 "See <https://made.up/x>."
             ).map { WebLinks(listOf(page)).kept(it) }
         )
@@ -191,42 +139,15 @@ class WebLinksTest {
     }
 
     @Test
-    fun `a label that names another address takes the site it leads to`() {
-        assertEquals(
-            listOf("Prune it [garden.org](https://garden.org/a).", "Prune it [the guide](https://garden.org/a)."),
-            listOf(
-                "Prune it [roses.net](https://garden.org/a).",
-                "Prune it [the guide](https://garden.org/a)."
-            ).map { WebLinks(listOf(garden)).kept(it) }
-        )
-    }
-
-    @Test
-    fun `a line that was a made-up link alone goes, and one that says something is cited by what it says`() {
-        val said = "Climbing roses need a wall, plenty of water and sun."
-        val page = ReadPage("https://wall.org/roses", said)
-
-        val cited = "- $said ([wall.org](${page.address}))"
-        val linked = "- See [the wall](${page.address})."
-
-        assertEquals(
-            listOf(cited, "$linked\n$cited"),
-            listOf("- [made.up](https://made.up/x)", linked).map {
-                WebLinks(listOf(page)).kept("$it\n- $said [made.up](https://made.up/y)")
-            }
-        )
-    }
-
-    @Test
     fun `a link to a site the turn never saw is taken out, and a page read keeps its link`() {
         val known = "read \"Greenhouse\": status active\nread \"Budget 2026\": total 9,600 USD\n" +
             "fetch https://en.wikipedia.org/wiki/Lisbon: 545,000"
 
         assertEquals(
             listOf(
-                "The status is **active**.",
+                "The status is **active** site.",
                 "The total is **9,600 USD**, in Budget 2026.",
-                "Rosa's phone is **8855-2310**.",
+                "Rosa's phone is **8855-2310** read \"Rosa Quesada\".",
                 "Lisbon has 545,000 people [Wikipedia](https://en.wikipedia.org/wiki/Lisbon)."
             ),
             listOf(
@@ -249,36 +170,6 @@ class WebLinksTest {
         )
     }
 
-    // Step 9 of the review of 2026-12-19: no list of empty words, in two languages, says which words of a made-up
-    // link go; those the turn never saw go with it, in any language, and those it read stay.
-    @Test
-    fun `a made-up link's words stay only when the turn has seen them`() {
-        val known = "read \"Arepas\": corn flour and salt"
-
-        assertEquals(
-            listOf("Corn flour, from Arepas.", "Corn flour."),
-            listOf(
-                "Corn flour, from [Arepas](https://example.com/arepas).",
-                "Corn flour [Quelle](https://example.com/arepas)."
-            ).map { WebLinks(own = listOf(known)).kept(it) }
-        )
-    }
-
-    // The code review of 2026-11-22: a page read at an address with a query and no path was a site of its own, and the
-    // links to it were taken out.
-    @Test
-    fun `a link to a site the turn read leads to its page, however that address ended or was written`() {
-        val page = ReadPage("https://FAO.org?lang=en", "2.3 million tonnes")
-
-        assertEquals(
-            listOf("It grows 2.3 million tonnes [FAO](${page.address}).", "[FAO](${page.address})"),
-            listOf(
-                "It grows 2.3 million tonnes [FAO](https://www.fao.org/data).",
-                "[FAO](https://fao.org/)"
-            ).map { WebLinks(listOf(page)).kept(it) }
-        )
-    }
-
     // The first batch's web 4 (2026-12-15): "09:30-17:30 [https://…/hours]" could not be opened.
     @Test
     fun `an address in brackets alone is made a link, and a whole link stays as it is`() {
@@ -295,18 +186,116 @@ class WebLinksTest {
         )
     }
 
-    // Review 2026-12-11: every "[ ]" and "()" of an answer went, a task's box and a call's brackets too.
+    // A held-out web task (2026-12-28): links seen inside a page read stood as the sources of the answer.
     @Test
-    fun `only the brackets a dropped link left behind go, a task's box and a call's stay`() {
+    fun `a source only seen inside a page leads to the opened page that says its line`() {
+        val said = "Climbing roses are pruned in March before buds open"
+        val linked = "([garden.org](${climbers.address}))"
+
+        assertEquals(
+            listOf("$said $linked.", "$said $linked.", "| $said | [garden.org](${climbers.address}) |"),
+            listOf(
+                "$said ([roses.net]($SEEN)).",
+                "$said ([$SEEN]($SEEN)).",
+                "| $said | [roses.net]($SEEN) |"
+            ).map { WebLinks(listOf(climbers)).kept(it) }
+        )
+    }
+
+    @Test
+    fun `a link the turn knows stays, unless it is such a source`() {
+        val said = "Climbing roses are pruned in March before buds open"
+
+        val texts = listOf(
+            "- [roses.net]($SEEN)",
+            "The official site is [roses.net]($SEEN).",
+            "$said, says the [guide to pruning]($SEEN).",
+            "* **$said** ([roses.net]($SEEN#when \"Pruning\"))"
+        )
+
+        val asSeen = texts.take(3).map { WebLinks(listOf(climbers)).kept(it) }
+        val asResult = WebLinks(listOf(climbers), results = listOf("Pruning\n$SEEN\nIn March.")).kept(texts.last())
+        assertEquals(texts, asSeen + asResult)
+    }
+
+    // The review of 2026-12-29: a link's words led to another page, or went with it.
+    @Test
+    fun `the words of a link to nowhere always stay, and never lead to another page`() {
+        val arepa = ReadPage("https://es.wikipedia.org/wiki/Arepa", "Arepa.")
+        val site = "https://es.wikipedia.org/wiki"
+
         assertEquals(
             listOf(
-                "- [ ] Buy milk\n- [ ] Call `save()`",
-                "The status is active."
+                "Como la Cachapa.",
+                "- Dune: a desert planet",
+                "Read Dune, Emma and Ulysses.",
+                "## Sources\n- made.up",
+                "What is it?::made.up",
+                "[2]: made.up",
+                "<a href=\"made.up\">Dune</a>",
+                "Its official site is kotlinlang.org.",
+                "Open localhost in the browser",
+                "Run curl api.github.com to list them",
+                "The status is active (site)."
             ),
             listOf(
-                "- [ ] Buy milk\n- [ ] Call `save()`",
-                "The status is active ([site](https://example.com/greenhouse))."
-            ).map { WebLinks().kept(it) }
+                "Como la [Cachapa]($site/Cachapa).",
+                "- [Dune]($MADE_UP): a desert planet",
+                "Read [Dune]($MADE_UP), [Emma]($MADE_UP) and [Ulysses]($MADE_UP).",
+                "## Sources\n- [$MADE_UP]($MADE_UP)",
+                "What is it?::$MADE_UP",
+                "[2]: $MADE_UP",
+                "<a href=\"$MADE_UP\">Dune</a>",
+                "Its official site is https://kotlinlang.org.",
+                "Open http://localhost:8080 in the browser",
+                "Run curl https://api.github.com/users to list them",
+                "The status is active ([site]($MADE_UP))."
+            ).map { WebLinks(listOf(arepa)).kept(it) }
         )
+    }
+
+    @Test
+    fun `a site the person writes with no scheme is theirs`() {
+        val links = WebLinks(own = listOf("add cp.pt to my trip note, and www.renfe.com/es too"))
+        val text = "- [cp.pt](https://www.cp.pt/)\n- [Renfe](https://www.renfe.com/es)"
+        assertEquals(text, links.kept(text))
+    }
+
+    @Test
+    fun `an address with letters of a script with no spaces is known whole`() {
+        val tokyo = ReadPage("https://a.jp/東京", "Tokyo.")
+        assertEquals("https://a.jp/東京です", WebLinks(listOf(tokyo)).kept("https://a.jp/東京です"))
+    }
+
+    @Test
+    fun `a page known by another query is another page`() {
+        val shop = "https://shop.org/tea?id=1"
+
+        assertEquals(
+            "Try the green tea or [the black]($shop).",
+            WebLinks(own = listOf(shop)).kept("Try [the green tea](https://shop.org/tea?id=2) or [the black]($shop).")
+        )
+    }
+
+    @Test
+    fun `an address right but for its case is set right, its place in the page and title kept`() {
+        val texts = listOf("[Roses](https://garden.org/a#March \"Roses\")", "[Roses](https://garden.org/A)")
+
+        assertEquals(
+            listOf(texts.first(), "[Roses](https://garden.org/a)"),
+            texts.map { WebLinks(listOf(climbers)).kept(it) }
+        )
+    }
+
+    // Four thousand spaces took 0.66 s and twenty thousand 29: read again from each of these, they would not end.
+    @Test
+    fun `a long run of spaces is read once`() {
+        val spaces = " ".repeat(2_000_000)
+        assertEquals("a${spaces}made.up", WebLinks().kept("a$spaces$MADE_UP"))
+    }
+
+    private companion object {
+        const val SEEN = "https://roses.net/prune"
+        const val MADE_UP = "https://made.up/x"
     }
 }

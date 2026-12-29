@@ -12,8 +12,8 @@ object FoundAnswerPrompt {
     // text, and fills what the notes lack from what the model knows. A page is cited by its link only when one was
     // read: told of links with notes alone, a small model ends its answers with one it made up.
     private const val PAGES =
-        ", and a page's as a Markdown link to its whole address, [site](https://…), never \"page 1\" or a " +
-            "site's name alone"
+        ", and a page's as a Markdown link to its whole address, [${AnswerLinks.LABEL}](https://…), " +
+            "never \"page 1\" or a site's name alone"
 
     private const val NO_PAGES = " by its name, never as a link: no web page was read"
 

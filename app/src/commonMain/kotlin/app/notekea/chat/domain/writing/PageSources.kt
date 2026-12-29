@@ -74,8 +74,8 @@ internal object PageSources {
         return title.ifBlank { page.host }
     }
 
-    // A site's name as an address writes it: "rome2rio.com", "www.cp.pt".
-    private val SITE = Regex(
+    /** A site's name as an address writes it: "rome2rio.com", "www.cp.pt". */
+    val SITE = Regex(
         "(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+${WebAddress.INNER_HOST_PARTS}\\.\\p{L}{2,}\\b"
     )
 

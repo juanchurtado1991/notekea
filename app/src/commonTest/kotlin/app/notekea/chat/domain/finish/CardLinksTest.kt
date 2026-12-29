@@ -6,10 +6,10 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.FakeReplyLines
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.guards.RulesOfApp
+import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.turn.AgentStep
@@ -74,12 +74,16 @@ class CardLinksTest {
     fun `an address altered in text appended is the one an earlier answer linked, also two answers before`() = runTest {
         val line = "El tren sale cada hora"
 
-        val step = stepOf(
-            stepOn(ActionKind.APPEND_TEXT, ActionField.TEXT to "- $line [trenes.es](https://trenes.es/lisboooa)"),
-            answers = listOf("$line [trenes.es]($TRAIN).", "De nada.")
-        )
+        // The site's name, or the word the prompt shows in its place, as the model wrote it that time.
+        val texts = listOf("trenes.es", AnswerLinks.LABEL).map { label ->
+            val step = stepOf(
+                stepOn(ActionKind.APPEND_TEXT, ActionField.TEXT to "- $line [$label](https://trenes.es/lisboooa)"),
+                answers = listOf("$line [$label]($TRAIN).", "De nada.")
+            )
+            only(step).text
+        }
 
-        assertEquals("- $line [trenes.es]($TRAIN)", only(step).text)
+        assertEquals(List<String?>(2) { "- $line [trenes.es]($TRAIN)" }, texts)
     }
 
     @Test
@@ -103,14 +107,16 @@ class CardLinksTest {
         )
     }
 
+    // The review of 2026-12-29: a change of a made-up link alone was refused, and a list's titles went with theirs.
     @Test
-    fun `a change that was a made-up link alone is not proposed, and the card says so`() = runTest {
-        val steps = listOf(
-            stepOn(ActionKind.APPEND_TEXT, ActionField.TEXT to "- [made.up](https://made.up/x)"),
-            stepOn(ActionKind.SET_PROPERTY, ActionField.PROPERTY to "web", ActionField.VALUE to "https://made.up/x")
-        ).map { stepOf(it) }
-
-        assertEquals(List(2) { AgentStep.Stopped(ActionProblem.NotBacked) }, steps)
+    fun `the words of a made-up link are still added`() = runTest {
+        val step = stepOf(
+            stepOn(
+                ActionKind.APPEND_TEXT,
+                ActionField.TEXT to "- [Dune](https://made.up/a): a desert planet"
+            )
+        )
+        assertEquals("- Dune: a desert planet", only(step).text)
     }
 
     // The person's own links are nobody's to check: one that leads nowhere, one never opened, one written by hand.

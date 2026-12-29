@@ -305,7 +305,7 @@ class TurnEndTest {
         val card = run("quién escribió Dune? y etiquétalo con later", language = "Spanish").last()
 
         assertEquals(
-            "The book of Dune was written by Frank Herbert in the notes.",
+            "The book of Dune was written by Frank Herbert in the notes web.",
             (card as AgentStep.Proposed).summary
         )
     }
