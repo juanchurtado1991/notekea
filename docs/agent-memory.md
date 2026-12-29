@@ -144,7 +144,8 @@ would take it as settled. Six layers, each with its test:
    - its words are the person's, but those of the file's own shape for a name (`MemoryLine.isName`); the refusal
      names the ones that are not;
    - a name must point to a note that exists, and a folder to a folder that exists;
-   - no number that looks like an account, a card or an ID;
+   - no number whose check digits say that it is a card's or an account's; any other as long waits on its card
+     (`AccountNumbers`);
    - nothing private (a secret, an illness, what someone earns or owes) and no guess, in any language: a small question
      to the model (`WordsQuestions.UNKEPT`);
    - what the person says of a site is written in the app's own line, "Trusted: x.org" or "Not trusted: x.org"
@@ -153,7 +154,8 @@ would take it as settled. Six layers, each with its test:
    Anything else is refused, and the refusal is said.
 3. **Read word for word once it is kept.** A line the person asked to remember is written at once, through
    `VaultActionRunner`, into the journal; its card shows the line exactly as written, with Undo (the developer,
-   2026-12-10: a card to confirm left what they asked to remember unkept). Every other change waits for Do it.
+   2026-12-10: a card to confirm left what they asked to remember unkept). Every other change waits for Do it, and so
+   does a line with a number as long as an account's (2026-12-29).
 4. **Where it came from, on every line.** The hidden comment says when it was learnt and how (asked back, you
    said, you corrected, you undid).
 5. **Seen whenever it is used.** A turn whose note a line of the memory settled says so in its steps ("From your memory:
