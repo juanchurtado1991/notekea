@@ -11,6 +11,7 @@ import app.notekea.core.web.domain.PageProblem
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.parser.Tag
 
 /**
  * [ArticleExtractor] by what the page itself marks: the text of its main part, or of the whole page without its menus,
@@ -25,8 +26,8 @@ class HtmlArticleExtractor : ArticleExtractor {
         val title = titleOf(document)
         // What the page marks as its main part, unless its heading is elsewhere or it says nothing but links (a menu);
         // else the whole page.
-        val hasHeading = document.selectFirst("h1") != null
-        val marked = document.select(MAIN).firstOrNull { !hasHeading || it.selectFirst("h1") != null }
+        val hasHeading = document.selectFirst(HEADING) != null
+        val marked = document.select(MAIN).firstOrNull { !hasHeading || it.selectFirst(HEADING) != null }
         val main = marked?.let { blocksOf(it, title) }.orEmpty()
         val isMarked = proseOf(main) > 0
         val found = if (isMarked) main else blocksOf(document.body(), title)
@@ -47,7 +48,7 @@ class HtmlArticleExtractor : ArticleExtractor {
         val title = document.title()
 
         return document
-            .select("h1")
+            .select(HEADING)
             .map { it.text() }
             .filter { it.isNotEmpty() && title.startsWith(it, true) }
             .maxByOrNull { it.length }
@@ -73,11 +74,14 @@ class HtmlArticleExtractor : ArticleExtractor {
             .forEach { it.remove() }
 
         val named = title.trim()
+        val above = takenAbove(root)
 
-        val blocks = HtmlMarkdown.blocksOf(root).distinct()
+        // The links above lead elsewhere in the site, as those above an article's first words do.
+        val blocks = ArticleBlocks.cleaned(HtmlMarkdown.blocksOf(root)) +
+            HtmlMarkdown.blocksOf(above).filterNot(ArticleBlocks::isLinks)
 
-        return ArticleBlocks
-            .cleaned(blocks = blocks)
+        return blocks
+            .distinct()
             .filterIndexed { index, block ->
                 val marks = LineMarks.of(block)
 
@@ -88,6 +92,24 @@ class HtmlArticleExtractor : ArticleExtractor {
 
                 !isTitle
             }
+    }
+
+    // What [root] draws above its own heading (a site's top, a search, what else to read), taken out to be said after
+    // the article: one begins at its heading, and what is above may still be its price or its date. Nothing when most
+    // of what the page says is above: that heading comes late.
+    private fun takenAbove(root: Element): Element {
+        val taken = Element(Tag.valueOf(BLOCK), root.baseUri())
+        val heading = root.select(HEADING).firstOrNull { it.hasText() }
+
+        val above = generateSequence(heading) { it.parent() }
+            .takeWhile { it !== root }
+            .flatMap { it.previousElementSiblings() }
+            .toList()
+            .asReversed()
+
+        val said = above.sumOf { wordsSaid(it) }
+        if (said < wordsSaid(root) - said) taken.appendChildren(above)
+        return taken
     }
 
     // The lists that only repeat the page's own headings as links to them: its table of contents, in any language. What
@@ -125,9 +147,13 @@ class HtmlArticleExtractor : ArticleExtractor {
     }
 
     // Something said beside the text that is part of it: it stands among its paragraphs, and says more than links do.
-    private fun isNote(beside: Element): Boolean {
-        val said = beside.clone().also { it.select(LINKS).remove() }.text()
-        return beside.siblingElements().any { it.normalName() == PARAGRAPH } && PageWords.of(said) >= PROSE_WORDS
+    private fun isNote(beside: Element): Boolean =
+        beside.siblingElements().any { it.normalName() == PARAGRAPH } && wordsSaid(beside) >= PROSE_WORDS
+
+    // The words of [part] that are not its links'.
+    private fun wordsSaid(part: Element): Int {
+        val said = part.clone().also { it.select(LINKS).remove() }
+        return PageWords.of(said.text())
     }
 
     private fun saysOnlyLinks(block: Element): Boolean = block
@@ -178,6 +204,8 @@ class HtmlArticleExtractor : ArticleExtractor {
 
         const val ADDRESS_SEPARATOR = '/'
         const val ANY = "*"
+        const val BLOCK = "div"
+        const val HEADING = "h1"
         const val HEADINGS = "h1, h2, h3, h4, h5, h6"
         const val LINKS = "a[href]"
         const val LISTS = "ul, ol"

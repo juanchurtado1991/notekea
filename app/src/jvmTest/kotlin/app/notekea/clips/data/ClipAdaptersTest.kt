@@ -6,6 +6,7 @@ import app.notekea.core.web.domain.PageProblem
 import java.net.InetAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * What a clip keeps of a page, with no network: an article is taken out of its page, a home page is not one.
@@ -248,6 +249,39 @@ class ClipAdaptersTest {
             listOf<Any?>(listOf("93.184.216.34"), true),
             listOf(first, second is LocalRefusingDns.Refused)
         )
+    }
+
+    // The chat gives the model a page's first characters: they were a shop's menu, its search and what else to read.
+    @Test
+    fun `an article begins at its heading, and what the site draws above it is said after`() {
+        val prose = "Basilikum braucht in der Woche etwa vier Zentimeter Wasser, im Topf etwas mehr als im Beet."
+
+        val page = "<html><head><title>Wie oft Basilikum gießen? | Gartenhaus</title></head><body><div>" +
+            "<p>Ab 79 € liefern wir frei Haus.</p><ul><li><a href='/konto'>Mein Konto</a></li></ul>" +
+            "<div><p>Neu: Tomaten im Winter</p></div></div>" +
+            "<div><span>Kräuter</span><h1>Wie oft Basilikum gießen?</h1><p>$prose</p><h2>Im Topf</h2>" +
+            (1..8).joinToString("") { "<p>$it. $prose</p>" } + "</div></body></html>"
+
+        val blocks = textOf(page).split("\n\n")
+
+        assertEquals(listOf(prose, "### Im Topf", "1. $prose"), blocks.take(3))
+        assertEquals(
+            listOf("Ab 79 € liefern wir frei Haus.", "Neu: Tomaten im Winter", "Kräuter"),
+            blocks.takeLast(3)
+        )
+    }
+
+    // A heading of a later part ("Reviews") is not where the article begins.
+    @Test
+    fun `a heading that comes after most of the text leaves the page in its order`() {
+        val page = "<html><head><title>Reise</title></head><body>" +
+            (1..8).joinToString("") { "<p>$it. Am Morgen fahren wir mit dem Schiff durch die erste Schleuse.</p>" } +
+            "<div><h1>Bewertungen</h1><p>Sehr schön war die Fahrt am Morgen.</p></div></body></html>"
+
+        val text = textOf(page)
+
+        assertTrue(text.startsWith("1. Am Morgen"), text)
+        assertTrue(text.endsWith("### Bewertungen\n\nSehr schön war die Fahrt am Morgen."), text)
     }
 
     private fun textOf(page: String): String = (extractor.extract(FetchedPage(URL, page)) as Outcome.Success).value.text
