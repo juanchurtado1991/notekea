@@ -1,10 +1,12 @@
 package app.notekea.autotest.cases.m2
 
+import androidx.compose.ui.test.hasTestTag
 import app.notekea.autotest.cases.m1.SAMPLE
 import app.notekea.autotest.cases.m1.openSample
 import app.notekea.autotest.clickLast
 import app.notekea.autotest.expectLineSelected
 import app.notekea.autotest.expectOrderOnScreen
+import app.notekea.core.presentation.TestTags
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
@@ -13,8 +15,6 @@ import java.nio.file.Files
 private const val TASKS = "Tasks"
 private const val DEMO_TASK = "Record a demo video"
 private const val EDITED_TASK = "Record a short demo video"
-private const val SCROLL_TRIES = 10
-private const val SCROLL_WAIT_MILLIS = 500L
 private const val FLAT_TASK = "Find a flat near the river"
 private const val LAUNCH_FILE = "$SAMPLE/Projects/Notekea launch.md"
 
@@ -34,7 +34,7 @@ private fun SuiteBuilder.tasksTab() {
         clickIcon(TASKS)
         expectText("By note")
         // The notes are cards in a lazy list: the one further down is made once the list is scrolled to it.
-        scrollTo("Record a demo video")
+        scrollToTask("Record a demo video")
         expectText("Record a demo video")
     }
 }
@@ -53,7 +53,7 @@ private fun SuiteBuilder.groupsAndLimits() {
 
         expectNoText("A done task")
         click("Show done")
-        scrollTo("A done task")
+        scrollToTask("A done task")
         expectText("Done")
         click("Folder")
         clickLast("Projects")
@@ -91,14 +91,14 @@ private fun SuiteBuilder.changedOutside() {
     ) {
         openSample()
         clickIcon(TASKS)
-        scrollTo(DEMO_TASK)
+        scrollToTask(DEMO_TASK)
 
         // Another editor saves the note: the tab follows the vault's files without a click.
         val launch = file(LAUNCH_FILE)
         Files.writeString(launch, Files.readString(launch).replace(DEMO_TASK, EDITED_TASK))
 
         // The vault's watcher tells the tab a moment after the file is written.
-        awaitScrolledTo(EDITED_TASK)
+        scrollToTask(EDITED_TASK)
         expectNoText(DEMO_TASK)
     }
 }
@@ -107,7 +107,7 @@ private fun SuiteBuilder.openingATask() {
     automated("2.11-05", "A task's text opens its note at the task") {
         openSample()
         clickIcon(TASKS)
-        scrollTo(FLAT_TASK)
+        scrollToTask(FLAT_TASK)
         click(FLAT_TASK)
         expectLineSelected(FLAT_TASK)
     }
@@ -134,15 +134,7 @@ private fun SuiteBuilder.cardsLook() {
     }
 }
 
-/** Scrolls the tab to [text], trying again while the change that brings it is on its way. */
-private fun CaseScope.awaitScrolledTo(text: String) {
-    repeat(SCROLL_TRIES - 1) {
-        try {
-            return scrollTo(text)
-        } catch (_: AssertionError) {
-            settle(SCROLL_WAIT_MILLIS)
-        }
-    }
-
-    scrollTo(text)
+// The tab's list alone: going through the tree's too takes a slow machine the whole wait.
+private fun CaseScope.scrollToTask(text: String) {
+    scrollTo(text, list = hasTestTag(TestTags.TASKS))
 }

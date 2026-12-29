@@ -3,6 +3,7 @@ package app.notekea.autotest.cases.m1
 import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.notekea
+import app.notekea.autotest.scrollInNote
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -35,7 +36,7 @@ private fun SuiteBuilder.pdfOpens() {
         openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
 
         cursorToNoteStart()
-        scrollTo(MENU_PDF)
+        scrollInNote(MENU_PDF)
         expectText("Opens in a tab")
         click(MENU_PDF)
         expectText(OPEN_WITH_APP)

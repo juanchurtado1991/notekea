@@ -10,6 +10,7 @@ import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.expectOrderOnScreen
 import app.notekea.autotest.openNote
 import app.notekea.autotest.relaunch
+import app.notekea.autotest.scrollInNote
 import app.notekea.autotest.typeAtEnd
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
@@ -158,7 +159,7 @@ private fun SuiteBuilder.queryStates() {
         expectText("Line 1: a query holds only filters, sort and columns.")
         expectText("0 notes")
         // The note is a lazy list: the last block is made once the page is scrolled to it.
-        scrollTo("No note has the property mood.")
+        scrollInNote("No note has the property mood.")
         expectText("No note has the property mood.")
     }
 }

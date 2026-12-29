@@ -9,12 +9,10 @@ import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.editableText
 import app.notekea.autotest.noteText
 import app.notekea.autotest.renameInTree
-import com.testbuddy.CaseScope
+import app.notekea.autotest.scrollInNote
 import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 
-private const val EMBED_TRIES = 10
-private const val EMBED_WAIT_MILLIS = 1_000L
 private const val IMAGES_NOTE = "Images and files"
 private const val IMAGES_FILE = "$PLAYGROUND/Editor/Images and files.md"
 private const val IMAGES_SHOWN = "A picture at its own size"
@@ -96,11 +94,11 @@ private fun SuiteBuilder.embeddedNotes() {
 
         cursorToNoteStart()
 
-        scrollToEmbedded("What the kitchen always needs.")
+        scrollInNote("What the kitchen always needs.", true)
 
         expectText("What the kitchen always needs.", true)
 
-        scrollTo("Shopping basics › Dairy")
+        scrollInNote("Shopping basics › Dairy")
         expectText("Shopping basics › Dairy")
 
         expectNoText("tags: [shopping]", true)
@@ -112,18 +110,4 @@ private fun SuiteBuilder.embeddedNotes() {
             waitMillis
         )
     }
-}
-
-/**
- * Scrolls to [text] of a note embedded in the open one. It is read after the note, and until then no list holds its
- * text: the scroll is tried again for a while.
- */
-internal fun CaseScope.scrollToEmbedded(text: String) {
-    repeat(EMBED_TRIES - 1) {
-        val isFound = runCatching { scrollTo(text, true) }.isSuccess
-        if (isFound) return
-        settle(EMBED_WAIT_MILLIS)
-    }
-
-    scrollTo(text, true)
 }

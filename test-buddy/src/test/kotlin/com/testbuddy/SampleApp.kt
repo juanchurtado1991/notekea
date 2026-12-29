@@ -29,6 +29,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.scrollBy
@@ -150,20 +151,49 @@ internal fun SlowListApp(scrollMillis: Long) {
 
     Column(Modifier.verticalScroll(rememberScrollState())) {
         if (scrolled > 0f) Text("Loaded meanwhile")
-
-        Box(
-            Modifier.size(100.dp).semantics {
-                verticalScrollAxisRange = ScrollAxisRange({ scrolled }, { 1f })
-                scrollToIndex { true }
-
-                scrollBy { _, _ ->
-                    Thread.sleep(scrollMillis)
-                    scrolled = 1f
-                    true
-                }
-            }
-        )
+        SlowList(scrollMillis, { scrolled }) { scrolled = 1f }
     }
+}
+
+/** A list tagged [LATE_LIST] whose hundred rows load after [loadMillis] of the real clock, above a [SlowList]. */
+@Composable
+internal fun LateListApp(loadMillis: Long, scrollMillis: Long) {
+    var rows by remember { mutableStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.Default) { delay(loadMillis) }
+        rows = 100
+    }
+
+    Column {
+        LazyColumn(Modifier.height(200.dp).testTag(LATE_LIST)) {
+            items(rows) { Text("Row $it") }
+        }
+
+        SlowList(scrollMillis, { 0f }) {}
+    }
+}
+
+internal const val LATE_LIST = "late-list"
+
+@Composable
+private fun SlowList(
+    scrollMillis: Long,
+    scrolled: () -> Float,
+    onScroll: () -> Unit
+) {
+    Box(
+        Modifier.size(100.dp).semantics {
+            verticalScrollAxisRange = ScrollAxisRange(scrolled, { 1f })
+            scrollToIndex { true }
+
+            scrollBy { _, _ ->
+                Thread.sleep(scrollMillis)
+                onScroll()
+                true
+            }
+        }
+    )
 }
 
 /** A link inside a sentence, for clickWords, and a text with a right-click menu, for rightClick. */

@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasContentDescription
 import app.notekea.autotest.cursorToNoteStart
+import app.notekea.autotest.scrollInNote
 import app.notekea.autotest.top
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -37,7 +38,7 @@ private fun SuiteBuilder.tasksShowAsCheckboxes() {
 
         // The note is a lazy list: the callout's two tasks are made once the page is scrolled to them.
         expectTasks(listOf(false, true, false, false, true, false, true))
-        scrollTo("A finished task inside a callout", true)
+        scrollInNote("A finished task inside a callout", true)
         expectLastTasks(listOf(false, true))
     }
 }
@@ -92,7 +93,7 @@ private fun SuiteBuilder.calloutFolding() {
 
         // In the cursor's block the words are the editor's text, not a callout.
         cursorToNoteStart()
-        scrollTo("A folded question", true)
+        scrollInNote("A folded question", true)
         expectNoText("This text is hidden until the title is clicked.")
         clickWords("A folded question")
         expectText("This text is hidden until the title is clicked.")

@@ -1,6 +1,7 @@
 package com.testbuddy
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.hasTestTag
 import com.testbuddy.ShortcutModifier.Mod
 import java.nio.file.Files
 import kotlin.test.Test
@@ -122,6 +123,19 @@ class CaseScopeTest {
         }
 
         val result = SuiteRunner(suite, workFolder, waitMillis = 100)
+            .run(suite.automated.single())
+
+        assertIs<CaseResult.Passed>(result)
+    }
+
+    @Test
+    fun `scrolling a named list finds a far row that loads late, whatever another list takes to go through`() {
+        val suite = sampleSuite {
+            launch { LateListApp(loadMillis = 300, scrollMillis = 1_500) }
+            automated("T-1", "A case") { scrollTo("Row 99", list = hasTestTag(LATE_LIST)) }
+        }
+
+        val result = SuiteRunner(suite, workFolder, waitMillis = 1_000)
             .run(suite.automated.single())
 
         assertIs<CaseResult.Passed>(result)

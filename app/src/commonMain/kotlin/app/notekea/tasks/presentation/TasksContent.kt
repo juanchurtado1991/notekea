@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaNotice
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
@@ -238,7 +240,7 @@ private fun TaskGroups(list: TaskList, onIntent: (TasksIntent) -> Unit, modifier
     NotekeaLazyScrollArea(scroll, modifier) {
         LazyColumn(
             state = scroll,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag(TestTags.TASKS),
             contentPadding = PaddingValues(
                 NotekeaDimensions.SpacingXl,
                 NotekeaDimensions.SpacingS
