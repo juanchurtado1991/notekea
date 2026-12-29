@@ -48,6 +48,30 @@ class SearchNoteContentUseCaseTest {
         )
     }
 
+    // A letter with two accents keeps one apart, in the middle of its word.
+    @Test
+    fun `a word is found past an accent that joins no letter, and an emoji's mark alone finds nothing`() = runTest {
+        val notes = notesWith(AREPAS to "Market \u1ECD\u0301j\u1ECD\u0301 today.\n")
+
+        val found = listOf("ojo", "\u1ECD\u0301j\u1ECD\u0301", "\uFE0F").map { query ->
+            search()(VAULT, notes, query).flatMap { it.ranges }
+        }
+
+        assertEquals(listOf(listOf(7..10), listOf(7..10), emptyList()), found)
+    }
+
+    // Cut by Char, the two halves of an emoji or a rare ideograph never matched in a text with an emoji's mark.
+    @Test
+    fun `an emoji or a rare ideograph is found in a text with an emoji's mark`() = runTest {
+        val notes = notesWith(AREPAS to "\u26A0\uFE0F Go \uD83D\uDE80 \uD83C\uDFDD\uFE0F \uD842\uDFB7\u91CE\n")
+
+        val found = listOf("\uD83D\uDE80", "\uD83C\uDFDD\uFE0F", "\uD842\uDFB7").map { query ->
+            search()(VAULT, notes, query).flatMap { it.ranges }
+        }
+
+        assertEquals(listOf(listOf(6..7), listOf(9..10), listOf(13..14)), found)
+    }
+
     @Test
     fun `the snippet is the first matching line with the matches highlighted`() = runTest {
         val notes = notesWith(AREPAS to "# Arepas\n\n  Mix the corn flour, more corn.\n")
