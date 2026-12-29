@@ -31,6 +31,6 @@ enum class PageProblem {
     /** The browser did not start, or ended before the page was read. */
     BROWSER_FAILED;
 
-    /** Whether it is of the browser, so that no other page would be read either. */
-    val isOfBrowser: Boolean get() = this == NO_BROWSER || this == NO_SANDBOX || this == BROWSER_FAILED
+    /** Whether no other page would be read either, as this computer has no browser that can be used. */
+    val isOfComputer: Boolean get() = this == NO_BROWSER || this == NO_SANDBOX
 }

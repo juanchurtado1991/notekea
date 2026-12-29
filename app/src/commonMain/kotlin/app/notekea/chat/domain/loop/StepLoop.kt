@@ -56,8 +56,9 @@ internal class StepLoop(
 
             read(number, MustRead.ahead(state), state)
 
-            // The page read just now, or by the call before.
-            if (state.turn.web.lacksBrowser) return withoutBrowser(state)
+            // The pages read just now, or by the call before.
+            val unread = state.turn.web.endOf(state.task.newest.pages)
+            if (unread != null) return withoutPages(unread, state)
 
             val written = callOf(
                 state,
@@ -137,9 +138,9 @@ internal class StepLoop(
     private suspend fun FlowCollector<AgentStep>.cardOr(step: AgentStep, state: TurnState) =
         emit(turnEnd.cardOr(step, state) { emit(it) })
 
-    // The turn cannot read the page it needs: it says so, beside the card of the changes it already added.
-    private suspend fun FlowCollector<AgentStep>.withoutBrowser(state: TurnState) {
-        val problem = ActionProblem.PageFailed(PageProblem.NO_BROWSER)
+    // The turn cannot read what it needs, for [reason]: it says so, beside the card of the changes it already added.
+    private suspend fun FlowCollector<AgentStep>.withoutPages(reason: PageProblem, state: TurnState) {
+        val problem = ActionProblem.PageFailed(reason)
         val end = turnEnd.cardOr(AgentStep.Stopped(problem), state) { emit(it) }
         emit(if (end is AgentStep.Proposed) end.copy(leftOut = end.leftOut + problem) else end)
     }
