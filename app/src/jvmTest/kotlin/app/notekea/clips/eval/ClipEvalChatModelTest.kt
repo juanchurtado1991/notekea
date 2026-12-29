@@ -4,7 +4,7 @@ import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.EvalModels
-import app.notekea.clips.data.ReadabilityArticleExtractor
+import app.notekea.clips.data.HtmlArticleExtractor
 import app.notekea.clips.domain.ClipStep
 import app.notekea.clips.domain.ClipWebPageUseCase
 import app.notekea.clips.domain.FetchedPage
@@ -101,7 +101,7 @@ class ClipEvalChatModelTest {
 
         val clip = ClipWebPageUseCase(
             { Outcome.Success(page) },
-            ReadabilityArticleExtractor(),
+            HtmlArticleExtractor(),
             engine,
             SupportCheck(engine)
         )

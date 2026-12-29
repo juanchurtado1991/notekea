@@ -1,10 +1,9 @@
 package app.notekea.clips.data
 
-import app.notekea.core.domain.StringPatterns
 import org.jsoup.nodes.Document
 
 /**
- * What a page drawn by JavaScript says of itself, where Readability finds no article; none for a page that shows text
+ * What a page drawn by JavaScript says of itself, where no article is found; none for a page that shows text
  * of its own (a login, a missing page).
  */
 internal object PageDescription {
@@ -25,8 +24,7 @@ internal object PageDescription {
         val shown = document
             .body()
             .text()
-            .split(StringPatterns.WHITESPACE)
-            .count { it.isNotBlank() }
+            .let(PageWords::of)
 
         val isShell = shown < SHELL_WORDS && document.select("form").isEmpty()
         if (!isShell) return emptyList()

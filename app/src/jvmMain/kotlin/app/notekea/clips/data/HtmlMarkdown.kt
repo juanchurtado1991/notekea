@@ -6,9 +6,9 @@ import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 
 /**
- * A page's article as Markdown blocks, so a clip reads well: headings under
- * the note's own, lists with their items and levels, code kept whole in a fence, tables, quotes, and bold, italic,
- * code and links inside a text. What a page draws around its article (menus, forms, hidden parts) is left out.
+ * A page's article as Markdown blocks, so a clip reads well: headings under the note's own, lists with their items and
+ * levels, code kept whole in a fence, tables, quotes, and bold, italic, code and links inside a text. What a page draws
+ * around its article (menus, buttons and fields, hidden parts) is left out.
  */
 internal object HtmlMarkdown {
     fun blocksOf(root: Element): List<String> {
@@ -181,7 +181,8 @@ internal object HtmlMarkdown {
                 element.attr("aria-hidden") == "true" ||
                 HIDDEN.containsMatchIn(element.attr("style"))
 
-        return isHidden || element.normalName() in LEFT_OUT
+        // The panel of a tab not chosen is hidden, and is text.
+        return (isHidden && element.attr("role") != "tabpanel") || element.normalName() in LEFT_OUT
     }
 
     /** Whether [node] is something a page draws around or inside its text that a note does not keep. */
@@ -201,9 +202,7 @@ internal object HtmlMarkdown {
         "svg",
         "canvas",
         "nav",
-        "aside",
         "footer",
-        "form",
         "button",
         "input",
         "select",

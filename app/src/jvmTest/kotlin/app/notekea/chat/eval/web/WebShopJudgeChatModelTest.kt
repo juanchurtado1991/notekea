@@ -8,7 +8,7 @@ import app.notekea.chat.eval.EvalModels
 import app.notekea.chat.eval.LivePages
 import app.notekea.chat.eval.RecordedPageFetcher
 import app.notekea.chat.eval.ReplyCache
-import app.notekea.clips.data.ReadabilityArticleExtractor
+import app.notekea.clips.data.HtmlArticleExtractor
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.ChatMessage
@@ -60,7 +60,7 @@ class WebShopJudgeChatModelTest {
         true
     )
 
-    private val extractor = ReadabilityArticleExtractor()
+    private val extractor = HtmlArticleExtractor()
 
     @AfterTest
     fun tearDown() {
