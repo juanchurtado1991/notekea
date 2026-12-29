@@ -476,7 +476,10 @@ thing is told by is read by `DatePhrases` (`AskedDays`); the language, links and
 What to know to go on:
 
 - The code looks at every note the request names. The model is shown 14 at most (10, and 4 more of the same names), and
-  12 options are offered, the question saying when there are more.
+  12 options are offered, the question saying when there are more. The one the turn was about to change is always one
+  of them (`WhichOpen`).
+- A request in another language than its note is tested through a whole turn in `NoteLanguageTest`: what the model
+  replies there is made up, so it shows what the code does with the marks and not how well they are made.
 - To read the rule, in this order: `CandidateLines` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
   to ask), `ChangeMarks` (what the model marks). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
 - Whether a changed line is asked about is one rule (`CandidateLines`): it is not when some word of the request, or the day

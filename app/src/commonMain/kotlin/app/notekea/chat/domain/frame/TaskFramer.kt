@@ -174,7 +174,7 @@ class TaskFramer(
 
         // The same question is not asked twice when every note was talked about.
         val isAskedOfAll = isTalkedAsked && nearest.size == shown.size
-        val asked = group?.let { FrameOffer.of(it, today, ::nameOf) } ?: shown
+        val asked = group?.let { FrameOffer.of(it, today, textOf = ::nameOf) } ?: shown
         val picked = near ?: if (isAskedOfAll) null else asking.pickOf(task.text, asked, memory, today)
         if (picked == null) return emptyList<FrameTarget>() to FrameReason.PICK
 
@@ -250,7 +250,7 @@ class TaskFramer(
         val shown = if (isWhole) shownOf(candidates) else emptyList()
 
         val others = FrameGroups.othersOf(task.newest.own, before, shown, today)
-        val among = FrameOffer.of(listOf(before) + others, today, ::nameOf)
+        val among = FrameOffer.of(listOf(before) + others, today, textOf = ::nameOf)
         val picked = if (others.isEmpty()) before else asking.pickOf(task.text, among, memory, today)
 
         val reason = when (picked) {
@@ -282,7 +282,7 @@ class TaskFramer(
         if (remembered != null) return listOf(remembered) to FrameReason.MEMORY
 
         val hinted = if (isOpen) FrameSettlers.hintedOf(task, reply, open, today) else null
-        val offered = FrameOffer.of(open, today, ::nameOf)
+        val offered = FrameOffer.of(open, today, textOf = ::nameOf)
         if (hinted == null || hinted !in offered) return settled
 
         val picked = asking.pickOf(task.text, offered, memory, today)
@@ -332,7 +332,7 @@ class TaskFramer(
             return listOf(target.copy(isGuessed = isGuessed))
         }
 
-        val offered = FrameOffer.of(fits, today, ::nameOf)
+        val offered = FrameOffer.of(fits, today, textOf = ::nameOf)
         return offered.map { FrameTarget(it.path, isCut = offered.size < fits.size) }
     }
 
