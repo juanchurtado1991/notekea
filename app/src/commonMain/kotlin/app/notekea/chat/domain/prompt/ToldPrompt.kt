@@ -16,6 +16,10 @@ internal object ToldPrompt {
             "there is none, that nobody has it, that it is not so, or what there is in its place; \"no\" when it " +
             "says that the thing asked is not known, not written or not found in the notes, whatever else it tells."
 
+    // An answer to a change that was not made may say it was, and settles nothing.
+    private const val UNCHANGED = "\n\nThe person asked for a change, and nothing was changed in their notes: an " +
+        "answer that says it was made, or is about to be, is \"no\"."
+
     private val EXAMPLES = listOf(
         Triple(
             "¿Alguno de mis vecinos tiene perro?",
@@ -31,7 +35,8 @@ internal object ToldPrompt {
         Triple("quel âge a Hugo ?", "Je n'ai rien trouvé sur l'âge de Hugo.", "no")
     )
 
-    fun of(task: String, answer: String): List<ChatMessage> {
+    /** The question of the [answer] to [task]; [isUnchanged] when the turn changed nothing of what it was asked to. */
+    fun of(task: String, answer: String, isUnchanged: Boolean = false): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (asked, given, told) ->
             listOf(
                 askedOf(asked, given),
@@ -40,7 +45,7 @@ internal object ToldPrompt {
         }
 
         return listOf(
-            ChatMessage(ChatRole.SYSTEM, SYSTEM)
+            ChatMessage(ChatRole.SYSTEM, if (isUnchanged) SYSTEM + UNCHANGED else SYSTEM)
         ) + shown + askedOf(task, answer)
     }
 

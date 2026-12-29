@@ -173,4 +173,20 @@ private fun SuiteBuilder.placed() {
                 "Con la carpeta dicha no pregunta: la tarjeta cambia Home/Lease."
         )
     }
+
+    manual("4.7-19", ManualReason.SYSTEM) {
+        prepare(PLAYGROUND)
+        title("El chat dice que no pudo llegar a internet")
+
+        steps(
+            "1. Con el modelo Mediano, abre la Playground Vault y apaga la conexión a internet del computador.\n2. " +
+                "En el chat pide: search the web for the opening hours of the Prado museum\n3. Vuelve a encender la " +
+                "conexión."
+        )
+
+        expected(
+            "La respuesta termina con la línea I couldn't reach the web. Check the connection and ask me again. y " +
+                "debajo no hay un botón Search the web."
+        )
+    }
 }

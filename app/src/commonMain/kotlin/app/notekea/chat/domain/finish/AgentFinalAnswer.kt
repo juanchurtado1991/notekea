@@ -29,7 +29,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
      * it looked nothing up or the model fails, and with none the model's failure. Of no note ([isOfNoNote]), one
      * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all. When the
-     * note the task means was read ([isMeantRead]), a conclusion it backs is never told as not found.
+     * note the task means was read ([isMeantRead]), a conclusion it backs is never told as not found; one that
+     * tells of a change is, when none was made ([isUnchanged]).
      * One that gives figures nothing backs ([madeUpIn]) is asked for once without them ([backedOf]), beside a [summary]
      * that gives none.
      */
@@ -46,13 +47,14 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         isOfEach: Boolean = false,
         short: String = "",
         isMeantRead: Boolean = false,
+        isUnchanged: Boolean = false,
         madeUpIn: (String) -> List<String> = { emptyList() }
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { it.isResult }
         if (looked.isEmpty()) return FoundAnswer(summary)
         val found = saidOf(memory = memory) + Found.textsOf(looked)
-        val held = heldOf(task.text, looked, found, conclusion, isMeantRead)
+        val held = heldOf(task.text, looked, found, conclusion, isMeantRead, isUnchanged)
         if (held == Held.NOTHING) return FoundAnswer("", held)
 
         val messages = FoundAnswerPrompt.answer(
@@ -296,7 +298,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         looked: List<Found>,
         found: List<String>,
         summary: String,
-        isMeantRead: Boolean
+        isMeantRead: Boolean,
+        isUnchanged: Boolean
     ): Held? {
         val isEmptyHanded = looked.all {
             it.result.isEmpty
@@ -305,7 +308,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return if (isEmptyHanded) {
             Held.NOTHING
         } else {
-            heldReader.of(task, found, summary, isMeantRead)
+            heldReader.of(task, found, summary, isMeantRead, isUnchanged)
         }
     }
 

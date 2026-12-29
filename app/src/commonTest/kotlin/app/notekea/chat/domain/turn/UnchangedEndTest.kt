@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** A turn that added no change never says it made one. */
 class UnchangedEndTest {
@@ -102,6 +104,37 @@ class UnchangedEndTest {
             listOf(AgentStep.Finished(SAID) to true, AgentStep.Finished(LOWERED) to false),
             listOf(endOf(ANSWER, AskedChange.PROPERTY), endOf(ANSWER))
         )
+    }
+
+    // The open conversations of 2026-12-28: whether "I have lowered it" settles the request was asked with no word that
+    // nothing was changed, and it was shown.
+    @Test
+    fun `an answer that says a change was made when none was is not shown`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                ReadingReply.ASKED in asked -> ReadingReply.of(AskedChange.PROPERTY)
+                asked.startsWith(LOOP_PROMPT) -> ANSWER
+                asked.startsWith("You list the names") -> """{"names":[],"aside":[]}"""
+                asked.startsWith("Say how much") -> """{"holds":"nothing"}"""
+                "nothing was changed in their notes" in asked -> """{"told":"no"}"""
+                asked.startsWith("You are given what") -> """{"told":"yes"}"""
+                else -> LOWERED
+            }
+        }
+
+        val last = runTurn(
+            TurnTask(TASK),
+            VAULT,
+            listOf(entry("Books/Sapiens.md")),
+            ActionContext("2026-12-28", notes = listOf("Books/Sapiens")),
+            null
+        ).toList()
+            .last()
+
+        assertTrue(AnswerPrompt.isNotFoundReply((last as AgentStep.Finished).summary))
     }
 
     // "Créala" was answered "created" with nothing made; and a message after the change was made was told none was.
