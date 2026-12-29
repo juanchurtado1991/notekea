@@ -128,7 +128,7 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-28, `feature/web-browser-4` (one pull request into `main`):** pages are read by a
+**2026-12-28, `feature/web-browser-4` (#441, one pull request into `main`):** pages are read by a
 Chromium browser alone (`ChromiumPageFetcher`). Why, and what was measured: `docs/history.md`, "Web pages read by a
 browser 2026-12-28". To know to go on:
 
@@ -166,6 +166,10 @@ browser 2026-12-28". To know to go on:
   section 9,000 characters on. Moving that text after the article glued words and cut dates. The smoke test by hand is
   not run. Two versions of Notekea open at once delete each other's browser and FFmpeg, which is accepted.
   A clock moved with two Notekeas open can make a living profile look abandoned: the page being read then fails.
+  A link inside a page that was read can be cited as a source though it was not opened. The tests of `app` hold 467 of
+  their 512 MB in main already (191 are Konsist's parsed sources, kept to the end), so one may run out of memory.
+- **Measured against main:** the pools and the conversations without the web are the same, and the web's are a little
+  better, 10 s a question slower: the end of the same section of `docs/history.md`.
 
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the

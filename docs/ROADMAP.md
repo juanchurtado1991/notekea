@@ -285,8 +285,8 @@ Built in #142:
   for certain (`PossibleDays`), as with a month named as only a country does, and so does the chat's card that writes in
   today's note, the answer being for the day it was asked on. Left, with the reasons, in
   `docs/history.md`, "Word lists outside the chat 2026-12-23".
-- **Web pages read by a browser alone (2026-12-28, the developer's decision, `feature/web-browser-4`):** a download of
-  the page gave nothing of those that write themselves with JavaScript. The Chrome, Edge or Chromium of the computer
+- **Web pages read by a browser alone (2026-12-28, the developer's decision, `feature/web-browser-4`, #441):** a
+  download of the page gave nothing of those that write themselves with JavaScript. The Chrome, Edge or Chromium of the computer
   reads them, in the chat and in the clips, or Chrome's headless shell, which the chat, the clip dialog and Settings →
   General offer to download. No second way is kept. The article is taken by what the page marks (`main`, its title),
   so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
