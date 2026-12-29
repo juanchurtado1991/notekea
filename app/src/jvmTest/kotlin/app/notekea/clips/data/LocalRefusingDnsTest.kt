@@ -1,8 +1,11 @@
 package app.notekea.clips.data
 
 import java.net.InetAddress
+import java.net.SocketException
+import java.net.UnknownHostException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /**
  * A page is never fetched from an address that is no public site: a provider's shared space, "this network", the
@@ -30,6 +33,25 @@ class LocalRefusingDnsTest {
             List(size = LOCAL) { true } + List(PUBLIC) { false },
             addresses.map { LocalRefusingDns.isLocal(InetAddress.getByName(it)) }
         )
+    }
+
+    // With IPv6 what a computer serves answers at a public address too: a page's script could reach it there.
+    @Test
+    fun `the computer's own public address is refused, and its neighbour's is not`() {
+        val own = InetAddress.getByName("2001:db8:1::7")
+        val dns = LocalRefusingDns({ listOf(InetAddress.getByName(it)) }, { it == own })
+
+        assertFailsWith<LocalRefusingDns.Refused> { dns.lookup("2001:db8:1::7") }
+        assertEquals(1, dns.lookup("2001:db8:1::8").size)
+    }
+
+    // It was thrown as it came, which nothing that reads a page expects.
+    @Test
+    fun `where the system does not say which addresses are its own, none is reached`() {
+        val dns = LocalRefusingDns({ listOf(InetAddress.getByName("2001:db8:1::8")) }, { throw SocketException() })
+        val refusal = assertFailsWith<UnknownHostException> { dns.lookup("example.com") }
+
+        assertEquals(false, refusal is LocalRefusingDns.Refused)
     }
 
     private companion object {
