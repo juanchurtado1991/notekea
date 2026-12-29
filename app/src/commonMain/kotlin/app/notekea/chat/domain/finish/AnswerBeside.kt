@@ -3,12 +3,13 @@ package app.notekea.chat.domain.finish
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.guards.AnswerFigures
+import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.AnswerCited
 
 /** The answer to a question asked beside a change, which stands whatever becomes of the change. */
-internal class AnswerBeside(private val finalAnswer: AgentFinalAnswer, private val endAnswer: EndAnswer) {
+internal class AnswerBeside(private val endAnswer: EndAnswer) {
     /**
      * The [answer] the model gave, cleaned as any other is: one with a figure no tool gave, beside one a tool did, is
      * written again from what was found, and stands as it was when nothing is written.
@@ -28,10 +29,10 @@ internal class AnswerBeside(private val finalAnswer: AgentFinalAnswer, private v
         }
 
         val text = again
-            .ifEmpty { finalAnswer.cleaned(answer, state.found, state.task) }
+            .ifEmpty { ToolTraces.without(answer) }
             .ifEmpty { answer }
 
-        return AnswerCited.inAnswer(text, state.turn.web.pagesRead)
+        return AnswerCited.inAnswer(text, state.turn.web.pagesRead, state.links)
     }
 
     /**

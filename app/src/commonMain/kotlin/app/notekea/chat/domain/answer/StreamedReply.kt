@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.answer
 
 import app.notekea.chat.domain.ChatError
+import app.notekea.chat.domain.writing.WebLinks
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.flow
 
 /**
  * A reply the model writes from [messages], shown as it comes, with the [sources] it was written from: help, the
- * vault's overview, talk about a note, an answer from clipped pages.
+ * vault's overview, talk about a note, an answer from clipped pages. It links only what they write.
  */
 internal fun streamedReply(
     llmEngine: LlmEngine,
@@ -21,6 +22,8 @@ internal fun streamedReply(
     kept: (String) -> String = { it }
 ): Flow<AnswerStep> = flow {
     val written = StringBuilder()
+    val links = WebLinks(own = messages.map { it.text })
+    val shown = { links.kept(kept(written.toString().trim())).trim() }
 
     try {
         ReplyText.piecesOf(llmEngine, messages, options).collect { piece ->
@@ -28,7 +31,7 @@ internal fun streamedReply(
 
             emit(
                 AnswerStep.Writing(
-                    kept(written.toString().trim()),
+                    shown(),
                     sources
                 )
             )
@@ -40,7 +43,7 @@ internal fun streamedReply(
     emit(
         AnswerStep.Done(
             Answer(
-                kept(written.toString().trim()),
+                shown(),
                 sources
             )
         )

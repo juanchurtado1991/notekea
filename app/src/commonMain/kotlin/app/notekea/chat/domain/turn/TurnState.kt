@@ -6,11 +6,16 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.Move
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolRegistry
+import app.notekea.chat.domain.tools.lookup.FetchTool
+import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.ToldOnce
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
+import app.notekea.chat.domain.writing.AnswerCited
+import app.notekea.chat.domain.writing.WebLinks
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.memory.domain.MemoryLine
 
@@ -47,6 +52,29 @@ internal class TurnState(
 
     val found = mutableListOf<Found>()
     val made = mutableSetOf<String>()
+
+    /**
+     * What the web links the turn writes may lead to: the pages it read or an earlier answer links, what the person
+     * and their notes write, and what only a search or a page showed. An address the model gave a tool is none of them.
+     */
+    val links: WebLinks
+        get() {
+            val looked = found.filter { entry ->
+                entry.call != null &&
+                    tools[entry.call.name]?.effect == ToolEffect.READS &&
+                    !entry.isOf(WebSearchTool.NAME) &&
+                    !entry.isOf(FetchTool.NAME)
+            }
+
+            return WebLinks(
+                AnswerCited.pagesOf(replies.joinToString("\n")) + turn.web.pagesRead,
+                turn.own + task.text + replies + Found.textsOf(looked),
+                turn.web.found.map { "${it.result.title}\n${it.result.url}\n${it.result.snippet}" },
+                Found.textsOf(found)
+            )
+        }
+
+    private val replies: List<String> get() = context.history.map { it.reply }
 
     /** Whether the next call is the turn's first: nothing made or found yet. */
     val isFirst: Boolean get() = made.isEmpty() && found.isEmpty()

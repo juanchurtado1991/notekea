@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.answer.SumsChecked
-import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
@@ -127,14 +126,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             backedOf(task, corrected, summary, messages, looked, room, names.values.flatten(), onText, madeUpIn)
         }
 
-        return FoundAnswer(cleaned(text, looked, task).ifEmpty { summary }, held)
+        return FoundAnswer(ToolTraces.without(text).ifEmpty { summary }, held)
     }
-
-    /** [answer] without the tools' own words, nor a link to where [found] and the [task] never were. */
-    fun cleaned(answer: String, found: List<Found>, task: TurnTask): String = AnswerLinks.kept(
-        ToolTraces.without(answer),
-        (Found.textsOf(found) + task.text).joinToString("\n")
-    )
 
     // Whether the move's own [summary] (never a held draft) stands over a not found reply written from the same
     // results, which said they hold what is asked: all of it, or part, when what was found writes its names and
