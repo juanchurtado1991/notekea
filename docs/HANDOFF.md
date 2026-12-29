@@ -128,7 +128,7 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-29, `fix/no-lost-text` (one pull request into `main`):** what could lose text or files, from a review of the
+**2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of the
 whole app: twelve points, each with its test. The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
 
 - **A draft is kept at each autosave the note could not take** (`EditorUnsaved.keepAsDraft`), over the text it was typed

@@ -292,7 +292,7 @@ Built in #142:
   so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
   ticked in the chat can be read, the app says why and offers the sources left. Cases 4.4-09, 4.4-10, 4.7-20, 5.2-10.
   The chat's boxes show what they tick (`NotekeaLabeledCheckbox`).
-- **No text or file is lost on the way (2026-12-29, `fix/no-lost-text`):** the first of the pull requests that mend
+- **No text or file is lost on the way (2026-12-29, `fix/no-lost-text`, #445):** the first of the pull requests that mend
   what a review of the whole app found. What cannot be saved yet is a draft on the disk at each autosave. A page the
   browser had not finished loading (`FetchedPage.isWhole`) never replaces a copy. **Revised (4.2):** a synced file past
   100 MB stays in the repository as it last fitted, marked unchanged in Git's index (`LargeFiles.mark`), where it was
