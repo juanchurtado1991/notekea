@@ -7,6 +7,7 @@ import app.notekea.core.platform.domain.LinkAddress
 import app.notekea.core.web.domain.PageProblem
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.charset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -115,6 +116,10 @@ internal class PageLoad(
 
             status in REDIRECTS && header(held, HttpHeaders.Location) != null -> {
                 PageProblem.REFUSED.takeUnless { leadsToPage(held, asked) }
+            }
+
+            status == HttpStatusCode.TooManyRequests.value -> {
+                PageProblem.ASKS_LATER
             }
 
             status !in OK -> {
