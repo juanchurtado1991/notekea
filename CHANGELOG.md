@@ -158,7 +158,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search, in
   your notes or in what you wrote. Any other is left out and its words stay; one cited by its site alone leads to the
-  page it read there, when there is only one. A page it only saw linked in another is no longer cited as the source of
+  page it read there, when there is only one, and a source copied wrong to the page it read that says the line. A page it only saw linked in another is no longer cited as the source of
   what the page it read says.
 - What you type while Notekea asks about a note changed outside, or while the disk refuses to save it, is kept on the
   disk at each autosave: after a power cut the note opens with it and the question again, even if

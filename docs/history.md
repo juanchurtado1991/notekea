@@ -972,3 +972,6 @@ The rules taken out, and why they were there:
   link still leads to the root's before those: the resolver is told which of the two it reads.
 - A tag no note has made a query that finds nothing. The person who describes one is now told, with the closest tags.
   The chat's `find` said so too at first, in place of the query it ran, and was put back as it was after the pools.
+- A source the model cites by the word its prompts show, "site", with an address copied wrong, was left as that word
+  alone when no single page was opened on that site. The judges of the measures counted it as an error. It leads now to
+  the opened page that says the line, as a source only seen inside a page does.

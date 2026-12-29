@@ -38,8 +38,8 @@ class WebLinks(
     /**
      * [text] with each link whose address the turn knows as it is, but for one cited as a source of a line an opened
      * page tells, and only seen elsewhere inside a page: it leads to that page. A link to an address it does not know
-     * leads to the one page opened on its site when it names the site alone, else it is its words. Code stays as
-     * written.
+     * leads to the one page opened on its site when it names the site alone, or to the one that tells its line when its
+     * word is the one the prompts show, else it is its words. Code stays as written.
      */
     fun kept(text: String): String {
         if (WEB !in text) return text
@@ -87,7 +87,9 @@ class WebLinks(
             return source?.let(::linkTo) ?: found.value
         }
 
-        return sitePage(label, written)?.let(::linkTo)
+        val source = sitePage(label, written) ?: if (isShown(label)) sourceOf(line, written) else null
+
+        return source?.let(::linkTo)
             ?: WebAddress.BARE.replace(label) { addressOf(it.value, it.value) }
     }
 
@@ -123,15 +125,17 @@ class WebLinks(
         val host = WebHost.of(address)
         val name = nameOf(label)
         val isSite = name.none { it.isWhitespace() } && ReadPage.keyOf(name) == host
-        return if (isSite || name == AnswerLinks.LABEL) pages.singleOrNull { it.host == host } else null
+        return if (isSite || isShown(label)) pages.singleOrNull { it.host == host } else null
     }
 
     // Whether [label] cites [address] as a source: by its site, an address on it, or the word the prompts show.
     private fun isCited(label: String, address: String): Boolean {
         val name = nameOf(label)
         val isOnSite = name.none { it.isWhitespace() } && WebHost.of(name) == WebHost.of(address)
-        return isOnSite || name == AnswerLinks.LABEL
+        return isOnSite || isShown(label)
     }
+
+    private fun isShown(label: String): Boolean = nameOf(label) == AnswerLinks.LABEL
 
     private fun nameOf(label: String): String = label.trim { !it.isLetterOrDigit() }
 
