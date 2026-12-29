@@ -128,6 +128,21 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-29, `fix/large-files` (one pull request into `main`, on #445):** a synced file grown past 100 MB. The cause, and
+the ways tried: `docs/history.md`, "Large files 2026-12-29". To know to go on:
+
+- **One that the repository holds is `assume-valid` in the index** (`LargeFiles.mark`, by its size at each commit, unless
+  the remote took one as large), so Git neither commits it nor writes over it. What the remote did to it is settled
+  before anything is brought in (`JGitMerge.keepLargeFiles`): changed there, ours waits as a conflict's copy; deleted
+  there, ours stays and leaves the repository. When our own commits not pushed yet touch it, the pull merges instead of
+  rebasing.
+- **Gone from here, it comes back as it last fitted** (`LargeFiles.bringBackGone`): a rename and a deletion look the
+  same, and either deleted it on the other devices. That version is synced as any file, so deleting it goes everywhere.
+- **The only copy is never deleted:** Keep theirs moves it to `.trash`, and going back copies there those that Git would
+  write over (`LargeFiles.reachedBy`).
+- **No text of over 100 MB is read** (`OkioNoteContentStore.readText`), so the review of a conflict shows a film blank.
+- **Left open:** one that an older Notekea took out stays only on its computer. The smoke test by hand is not run.
+
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
 the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is
 `fix/large-files`. The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:

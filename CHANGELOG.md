@@ -162,6 +162,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Clipped for the first time, it is kept, and the note says that part of it may be missing until an update reads it
   whole. A page that says it has loaded and goes on bringing its text is still taken as it is.
 - Changing a property no longer deletes the line under it when that line is not written as a property.
+- A synced file that grows past 100 MB stays on your other devices as it last fitted, instead of being deleted there.
+  If another device changes it, yours waits beside it as "(conflict)"; renamed or deleted here, its last version that
+  fitted comes back in its place.
+- Keep theirs on a file over 100 MB moves yours to the vault's trash, as no sync has it.
 - On Windows and macOS, a sync that brings two notes whose names differ only in capitals stops and names them, instead
   of keeping one of the two.
 - Moving a note or a folder no longer makes a link like [[Plan]] open another note of that name.

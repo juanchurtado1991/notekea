@@ -899,3 +899,16 @@ eleven of the twelve that could lose text or files:
   compared with a look from before it.
 - A daily note was made before its template was written, and stayed empty if that failed. One whose template could not
   be read was made empty and told as made.
+
+### Large files 2026-12-29
+
+A synced file grown past 100 MB was taken out of the index, which deletes it on every other device. Three ways were tried
+with JGit 7.8 on two real repositories. Left modified, a rebase refuses it (`UNCOMMITTED_CHANGES`), each pull is a merge
+commit, and going back after a failed one writes the old file over it. Left as it was, the devices lose it. Marked
+`assume-valid`, a rebase, a merge and a hard reset leave it alone, but a change of the remote's is written over it, so
+that is settled first. The mark was chosen.
+
+It came out of `fix/no-lost-text` as it grew, and its review found what was left: Keep theirs deleted the only copy of
+the film, the review of the conflict read it whole into memory, a line the person had written in the exclude file let it
+be committed, renaming it deleted the version of the other devices, going back copied every large file of the vault, and
+one that the host had taken as large was marked too.

@@ -270,7 +270,9 @@ another repository, or cannot write: Contents must be Read and write. Make a new
 GitHub refuses any single file over 100 MB, and asks that a repository stay under about 1 GB (5 GB at most). When a
 vault over 1 GB is synced with GitHub, or its GitHub address is typed in Settings → Sync, Large vault for GitHub says
 how much it takes, since a free account may refuse or slow it. Keep large videos outside the vault, or use another
-Git host. A vault that stays on this computer, or syncs elsewhere, is never warned.
+Git host. A vault that stays on this computer, or syncs elsewhere, is never warned. A synced file that grows past
+100 MB stays here and is no longer synced; your other devices keep its last version that fit. To remove it everywhere,
+delete it here, and delete that version once it comes back.
 
 # Settle a sync conflict
 When a note changed on this computer and on another one, a banner over the notes names it. Review shows both versions
