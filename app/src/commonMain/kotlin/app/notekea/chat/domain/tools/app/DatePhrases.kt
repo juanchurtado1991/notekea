@@ -99,6 +99,14 @@ internal object DatePhrases {
         return if (isEnd(said)) END_UNIT.replace(named, READ) else named
     }
 
+    /** [unreadOf] of [phrase] without the number of one of [days] said as a day: "el lunes 8", "Monday the 8th". */
+    fun restOf(phrase: String, today: CalendarDate?, days: List<CalendarDate>): String =
+        DAY_NUMBER.replace(unreadOf(phrase, today)) { said ->
+            val (beside, ordinal) = said.destructured
+            val number = beside.ifEmpty { ordinal }.toInt()
+            if (days.any { it.day == number }) READ else said.value
+        }
+
     /**
      * The days [phrase] can mean, none when it names none: the one [of] reads; the whole week, month or year to come
      * when it says no other; and of a weekday alone the last one too, as "Friday's meeting" may be over.
@@ -400,6 +408,12 @@ internal object DatePhrases {
     private val THIS_YEAR = Regex("\\b(?:this year|este ano)\\b")
     private val WEEKDAY = Regex("\\b(?:${WEEKDAYS.flatten().joinToString("|")})\\b")
     private val END_UNIT = Regex("\\b(?:month|year|mes|ano)\\b")
+
+    // The number of a day beside it, or said as only a day is; "§ 9:00" and "§ 9 pm" are hours.
+    private val DAY_NUMBER = Regex(
+        "(?:(?:$READ,?|\\b(?:el|the|dia|day))\\s+(\\d{1,2})(?:st|nd|rd|th)?|\\b(\\d{1,2})(?:st|nd|rd|th))\\b" +
+            "(?![:.]\\d|${TimeOfDay.HALF})"
+    )
 
     // A span on a day read, itself not read: "five weeks after §", "la semana antes del §".
     private val SPAN = Regex("\\b(?:$UNIT)\\s+(?:$SIDE)\\s+(?:(?:de|del|el|la|the)\\s+)*$READ")
