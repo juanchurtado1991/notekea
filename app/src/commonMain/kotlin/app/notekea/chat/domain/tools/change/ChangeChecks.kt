@@ -26,9 +26,12 @@ internal object ChangeChecks {
         RegexOption.DOT_MATCHES_ALL
     )
 
+    private val WRAPPERS = listOf('{' to '}', '"' to '"', '\'' to '\'')
+    private val WRAPPING = WRAPPERS.flatMap { listOf(it.first, it.second) } + ' '
+
     /**
-     * A tag, property or value as written, without the braces and quotes of a broken call ("{2}", "}"); an
-     * object-shaped one is its value first.
+     * A tag, property or value as written, without the braces or quotes a broken call puts around it ("{2}"), and
+     * nothing when it is only those ("}"); an object-shaped one is its value first.
      */
     fun writtenOf(text: String): String {
         val inner = OBJECT
@@ -36,7 +39,20 @@ internal object ChangeChecks {
             ?.groupValues
             ?.get(index = 1) ?: text
 
-        return inner.trim('{', '}', '"', '\'', ' ')
+        val written = unwrapped(inner.trim())
+        return if (written.all { it in WRAPPING }) "" else written
+    }
+
+    // [text] out of the pairs around all of it: one mark alone is the person's own (6", rock 'n').
+    private tailrec fun unwrapped(text: String): String {
+        val isWrapped = WRAPPERS.any { (open, close) ->
+            text.length > 1 &&
+                text.first() == open &&
+                text.last() == close &&
+                text.drop(1).dropLast(1).none { it == open || it == close }
+        }
+
+        return if (isWrapped) unwrapped(text.drop(1).dropLast(1).trim()) else text
     }
 
     /** Why a step is not added, in words that name what is wrong rather than a data class's text. */
