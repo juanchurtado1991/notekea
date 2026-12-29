@@ -61,7 +61,6 @@ import app.notekea.resources.chat_failed_search
 import app.notekea.resources.chat_figures_unbacked
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_page_offline
-import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_retry
 import app.notekea.resources.chat_stopped
 
@@ -276,7 +275,8 @@ private fun AnswerContent(
     }
 }
 
-// The answer to a question asked beside the changes of a card, over it, and the figures nothing backs.
+// The answer to a question asked beside the changes of a card, over it, the figures nothing backs, and why the web it
+// searched gave nothing.
 @Composable
 private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     when {
@@ -297,6 +297,7 @@ private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     }
 
     UnbackedFigures(entry)
+    ChatWebLines(entry)
 }
 
 // The figures of what the chat says or adds that nothing backs, above its tables or its card.
@@ -369,9 +370,7 @@ private fun Written(
             ChatSources(entry.sources, entry.pages, onSourceClick)
         }
 
-        if (entry.isPersonWithheld) {
-            NotekeaMutedText(replyString(Res.string.chat_person_withheld))
-        }
+        ChatWebLines(entry)
 
         if (isWebOffered) {
             ChatWebOffer(

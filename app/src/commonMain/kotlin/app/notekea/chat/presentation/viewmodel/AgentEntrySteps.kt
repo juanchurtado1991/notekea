@@ -46,7 +46,8 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
                 leftOut = step.leftOut
             ),
             unbacked = step.unbacked,
-            isAnswered = step.isAnswer
+            isAnswered = step.isAnswer,
+            webProblem = step.webProblem
         )
     }
 
@@ -101,7 +102,8 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
             answer = "",
             canSearchWeb = step.isWebOffered,
             webTopic = step.webTopic,
-            isPersonWithheld = step.isPersonWithheld
+            isPersonWithheld = step.isPersonWithheld,
+            webProblem = step.webProblem
         )
     }
 
@@ -117,6 +119,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         canSearchWeb = step.isWebOffered,
         webTopic = step.webTopic,
         isPersonWithheld = step.isPersonWithheld,
+        webProblem = step.webProblem,
         unbacked = step.unbacked,
         action = found,
         isSaveOffered = step.pages.isNotEmpty()
