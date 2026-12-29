@@ -147,7 +147,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat no longer says a change was made when it made none.
 - The mark NOT_FOUND is no longer shown at the start of an answer that says your notes do not hold it.
 - Asked to change a note or a line that could be one of several, the chat asks which, in any language, also when it had
-  picked a note by itself or the line is in a paragraph, and asks less when your words already tell which one.
+  picked a note by itself or the line is in a paragraph, and asks less when your words already tell which one. A
+  word the note's title has too does not tell which.
 - Asked to add something that could go to several notes, or to several lists or tables of a note, the chat asks where.
 - An item or a row added to a note with several lists or tables goes in the one it is for. It was written at the end of
   the note, so it landed in the last one whatever you had said. When that place has headings under its own, the item

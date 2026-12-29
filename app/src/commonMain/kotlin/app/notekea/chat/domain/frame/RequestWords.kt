@@ -13,9 +13,9 @@ import app.notekea.core.domain.markdown.LineMarks
  *   four letters or more is in both; this one matters for "Ana", and to know which words point to one line.
  * - [days]: the day or the month its thing is told by, known by the date of the line.
  *
- * [thing] holds those of the first two that are of the thing, but for the words of the note's title, which are over
- * every line; the day is always the thing's. [sameWords] are those of [WordsTold], and [request] is each
- * word there is, however short.
+ * None of them is a word of the note's title, nor one alike: it is over every line, so a line that writes it too is not
+ * told by it. [thing] holds those of the first two that are of the thing; the day is always the thing's. [sameWords]
+ * are those of [WordsTold], and [request] is each word there is, however short.
  */
 internal class RequestWords(
     private val inAnyCase: Set<String> = emptySet(),
@@ -87,8 +87,8 @@ internal class RequestWords(
          * day, on [today].
          *
          * For "Move Ana's dentist visit to 11:00 with Luis", its thing "Ana's dentist visit", in the note Dentist: in
-         * any case, dentist, visit and luis; as written, ana, luis and 11:00; of the thing, ana and visit, as the title
-         * writes dentist. "Move" opens the sentence, and "with" is in more lines than any word that names the thing.
+         * any case, visit and luis; as written, ana, luis and 11:00; of the thing, ana and visit. The title writes
+         * dentist. "Move" opens the sentence, and "with" is in more lines than any word that names the thing.
          */
         fun of(
             wording: Wording,
@@ -106,18 +106,16 @@ internal class RequestWords(
             val openers = (FrameWords.namesOf(both) intersect inThing) - longInThing
 
             val names = FrameWords.namesSaidIn(both) + openers.filter { isNameIn(it, note, texts + wording.request) }
-            val ofThing = longInThing + (names intersect inThing)
-
-            val ofLine = ofThing.filterNot { FrameWords.holds(title, it) }.toSet()
+            val telling = { words: Set<String> -> words.filterNot { FrameWords.holds(title, it) }.toSet() }
 
             // A word with a figure may be the new value, and is not looked for in parts: "to 3" is no line at 3:30.
             val rare = rareIn(wording.request, longInThing + title, texts)
             val outside = rare.filterNot { word -> word.any { it.isDigit() } }
 
             return RequestWords(
-                longInThing + outside,
-                names,
-                ofLine,
+                telling(longInThing + outside),
+                telling(names),
+                telling(longInThing + (names intersect inThing)),
                 sameWords,
                 AskedDays(wording.thing, today),
                 FrameWords.everyOf(both)

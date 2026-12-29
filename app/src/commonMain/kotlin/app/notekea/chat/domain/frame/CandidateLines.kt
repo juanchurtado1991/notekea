@@ -81,7 +81,7 @@ class CandidateLines internal constructor(
     private fun writesOfThingBeyond(changed: List<String>, other: LineWords): Boolean =
         !changed.containsAll(other.ofThing)
 
-    // The words of the request that every line writes, of two or more, which tell none: a title is over them all.
+    // The words of the request that every line writes, of two or more, which tell none, as a heading over them all.
     private val writtenByAll: Set<String> by lazy {
         val ofEach = entries.map { wordsIn(it).all }
         if (ofEach.size > 1) ofEach.reduce { one, other -> one intersect other } else emptySet()

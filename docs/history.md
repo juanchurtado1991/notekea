@@ -322,6 +322,8 @@ of an answer to tell a note from a word were no better, or were worse, and are l
   of "120 m2" was the amount added, as the last figure of the item. Counting the figures of a note's
   properties too was tried and taken out: a purchase written in a list and in its own note's properties was added twice,
   and prices were added to areas (`fix/chat-closed-3`).
+- **A line was told by a word of its note's title.** The frame left every line open, as the title is over them all, and
+  the end of the turn took the one that wrote the word as the one meant (`fix/chat-closed-3`).
 - **Days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
   weeks", and "five weeks after January 15" told a meeting by January. "2026-12-26 + 7 days" was read as the 26th with no
   word of it; refused, the model asked it again and guessed the month, so it is read (`fix/chat-closed-2`).
