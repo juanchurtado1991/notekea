@@ -912,3 +912,9 @@ It came out of `fix/no-lost-text` as it grew, and its review found what was left
 the film, the review of the conflict read it whole into memory, a line the person had written in the exclude file let it
 be committed, renaming it deleted the version of the other devices, going back copied every large file of the vault, and
 one that the host had taken as large was marked too.
+
+A second review lost files in five ways, each sync said to be done: a rebase wrote our earlier versions over the film, a
+file named as its old folder was replaced, the folder replaced by a note on the other device was sent back deleted, and
+with its exclude line or the index gone the film was written over or its version deleted. The rule was in five places,
+each trusting the mark or the line. Now one works out from the disk what is large, and Git writes with those files out of
+the vault.

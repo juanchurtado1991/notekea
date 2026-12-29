@@ -163,8 +163,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whole. A page that says it has loaded and goes on bringing its text is still taken as it is.
 - Changing a property no longer deletes the line under it when that line is not written as a property.
 - A synced file that grows past 100 MB stays on your other devices as it last fitted, instead of being deleted there.
-  If another device changes it, yours waits beside it as "(conflict)"; renamed or deleted here, its last version that
-  fitted comes back in its place.
+  If another device changes it, yours waits beside it as "(conflict)"; renamed here, its last version that fitted comes
+  back under the old name; deleted here, it is deleted everywhere.
 - Keep theirs on a file over 100 MB moves yours to the vault's trash, as no sync has it.
 - On Windows and macOS, a sync that brings two notes whose names differ only in capitals stops and names them, instead
   of keeping one of the two.

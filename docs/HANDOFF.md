@@ -131,18 +131,23 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 **2026-12-29, `fix/large-files` (one pull request into `main`, on #445):** a synced file grown past 100 MB. The cause, and
 the ways tried: `docs/history.md`, "Large files 2026-12-29". To know to go on:
 
-- **One that the repository holds is `assume-valid` in the index** (`LargeFiles.mark`, by its size at each commit, unless
-  the remote took one as large), so Git neither commits it nor writes over it. The mark changes with the entry's length
-  cleared, or Git would take the film for the version it holds. What the remote did to it is settled
-  before anything is brought in (`JGitMerge.keepLargeFiles`): changed there, ours waits as a conflict's copy; deleted
-  there, ours stays and leaves the repository. When our own commits not pushed yet touch it, the pull merges instead of
-  rebasing.
-- **Gone from here, it comes back as it last fitted** (`LargeFiles.bringBackGone`): a rename and a deletion look the
-  same, and either deleted it on the other devices. That version is synced as any file, so deleting it goes everywhere.
-- **The only copy is never deleted:** Keep theirs moves it to `.trash`, and going back copies there those that Git would
-  write over (`LargeFiles.reachedBy`).
+- **What is large is worked out at each commit and pull** (`LargeFiles.hold`), from the last commit and the sizes on the
+  disk, never from the index, its flags or the exclude file: those are made to follow, whatever another Git did to them.
+  One that the last commit holds stays in the index as there, `assume-valid`; one that it does not leaves the index. One
+  that the remote took as large is synced as any file.
+- **Whatever has Git write the vault does it with them out of the way** (`LargeFiles.keptAside`: the pull, the repair, going
+  back): they are moved to `.git/notekea-large`, Git finds the versions that fitted, and each goes back to its place, or
+  beside it as a conflict's copy when Git wrote something else there. Moved there by a run that was cut short, they come
+  back with the next one. With any large file in the vault a pull merges and never rebases, as a rebase writes every
+  version of our commits again.
+- **Renamed, it comes back as it last fitted** (`LargeFiles.bringBackRenamed`) under its old name, or the other devices
+  would lose it. Deleted, it is deleted everywhere.
+- **The only copy is never deleted:** Keep theirs moves it to `.trash`.
 - **No text of over 100 MB is read** (`OkioNoteContentStore.readText`), so the review of a conflict shows a film blank.
-- **Left open:** one that an older Notekea took out stays only on its computer. The smoke test by hand is not run.
+- **Left open:** a rename is known by a new large file with the extension of one that is gone, so a film deleted along
+  with a new large one comes back once, and one renamed with another extension is deleted elsewhere, as is one whose
+  folder's name a file took. After trying another remote that fails, and that had changed the same film, ours stays in
+  its conflict's copy. One that an older Notekea took out stays only on its computer. The smoke test by hand is not run.
 
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
 the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is

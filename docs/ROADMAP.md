@@ -299,7 +299,7 @@ Built in #142:
   and written by its exact name; only the folders of the settings are looked for in another case (`placeOf`). Causes:
   `docs/history.md`, "Lost text 2026-12-29".
 - **A synced file past 100 MB (2026-12-29, `fix/large-files`):** **revised (4.2):** it stays in the repository as it last
-  fitted, marked unchanged in Git's index (`LargeFiles.mark`), where it was taken out and so deleted on the other
+  fitted, kept in Git's index by its size at each sync (`LargeFiles.hold`), where it was taken out and so deleted on the other
   devices. Causes: `docs/history.md`, "Large files 2026-12-29".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
