@@ -11,9 +11,9 @@ internal object YearlessDay {
     private const val YEAR_MONTHS = CalendarDate.MONTHS.toLong()
     private val YEAR = Regex("\\b(19|20)\\d{2}\\b")
 
-    /** The day [phrase] names for what is to come. */
+    /** The day [phrase], given to a tool, names for what is to come. */
     fun aheadOf(phrase: String, today: CalendarDate): CalendarDate? = DatePhrases
-        .of(phrase, today)
+        .whole(phrase, today)
         ?.let { ahead(it, phrase, today) }
 
     /** [day], as [said] names it, for what is to come: over half a year past, it is the next year's. */
@@ -24,7 +24,7 @@ internal object YearlessDay {
 
     /** The day [phrase] names as the start of a span up to [end]: the last one that is not after it. */
     fun startOf(phrase: String, end: CalendarDate, today: CalendarDate): CalendarDate? {
-        val day = DatePhrases.of(phrase, today) ?: return null
+        val day = DatePhrases.whole(phrase, today) ?: return null
         if (!isYearless(day, phrase)) return day
 
         val next = day.plusMonths(YEAR_MONTHS)
