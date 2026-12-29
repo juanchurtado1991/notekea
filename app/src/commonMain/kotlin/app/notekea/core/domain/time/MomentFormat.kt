@@ -333,8 +333,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         internal val NAMES = SHORT_NAMES + setOf(MONTH_NAME, WEEKDAY_NAME, WEEKDAY_MIN_NAME, DAY_ORDINAL)
 
         /** What a language counts in its own way. */
-        internal val WEEKS =
-            setOf(WEEK_YEAR, SHORT_WEEK_YEAR, WEEK_PADDED, WEEK, WEEKDAY_OF_WEEK)
+        internal val WEEKS = setOf(WEEK_YEAR, SHORT_WEEK_YEAR, WEEK_PADDED, WEEK, WEEKDAY_OF_WEEK)
 
         /** Whether every token of [pattern] is one Notekea knows how to write. */
         fun canWrite(pattern: String): Boolean = tokensOf(pattern).none { it.isUnwritten }

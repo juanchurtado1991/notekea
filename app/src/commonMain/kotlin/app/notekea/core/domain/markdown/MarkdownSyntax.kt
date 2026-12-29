@@ -38,10 +38,11 @@ object MarkdownSyntax {
 
     const val TAG_NEST = "/"
 
+    private const val NO_EMOJI_MARK = "[^${StringPatterns.EMOJI_MARKS}]"
+
     // Where a word starts that is no tag's name, and where a word ends: no letter, digit, `_` or tag mark before it,
     // no letter, digit or `_` after it.
-    private const val UNTAGGED_WORD_START = 
-        "(?<![\\p{L}\\p{M}\\p{N}_$TAG_MARK&&[^${StringPatterns.EMOJI_MARKS}]])"
+    private const val UNTAGGED_WORD_START = "(?<![\\p{L}\\p{M}\\p{N}_$TAG_MARK&&$NO_EMOJI_MARK])"
     private const val WORD_END = "(?![\\p{L}\\p{M}\\p{N}_])"
     const val WIKI_LINK_OPEN = "[["
     const val WIKI_LINK_CLOSE = "]]"
