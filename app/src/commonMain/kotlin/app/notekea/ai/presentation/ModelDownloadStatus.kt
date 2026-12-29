@@ -3,9 +3,9 @@ package app.notekea.ai.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.ai.domain.InstallSession
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaStatusRing
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusLabel

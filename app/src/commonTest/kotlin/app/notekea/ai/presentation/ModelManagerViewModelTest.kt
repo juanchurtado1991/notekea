@@ -4,10 +4,10 @@ import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeHardwareProbe
 import app.notekea.ai.domain.FakeModelInstaller
 import app.notekea.ai.domain.Hardware
-import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
 import app.notekea.core.download.domain.FakeDownloadStorage
 import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -3,7 +3,6 @@ package app.notekea.ai.data
 import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeModelCatalogSource
-import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
@@ -12,6 +11,7 @@ import app.notekea.core.download.domain.DownloadFilesUseCase
 import app.notekea.core.download.domain.FakeDownloadStorage
 import app.notekea.core.download.domain.FakeFileDownloader
 import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
