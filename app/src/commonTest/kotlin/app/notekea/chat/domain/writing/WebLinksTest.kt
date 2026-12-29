@@ -271,7 +271,8 @@ class WebLinksTest {
                 "Run curl api.github.com to list them",
                 "The status is active (site).",
                 "See Dune (made.up) now",
-                "Cachapa: es.wikipedia.org"
+                "Cachapa: es.wikipedia.org",
+                "See Official site: ${arepa.address}"
             ),
             listOf(
                 "Como la [Cachapa]($site/Cachapa).",
@@ -286,7 +287,8 @@ class WebLinksTest {
                 "Run curl https://api.github.com/users to list them",
                 "The status is active ([site]($MADE_UP)).",
                 "See [Dune ($MADE_UP)]($MADE_UP) now",
-                "Cachapa: $site/Cachapa"
+                "Cachapa: $site/Cachapa",
+                "See [Official site: https://es.wikipedia.org]($site/Cachapa)"
             ).map { WebLinks(listOf(arepa)).kept(it) }
         )
     }
