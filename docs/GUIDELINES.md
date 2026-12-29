@@ -141,7 +141,7 @@ It runs, in this order:
 
 ```bash
 ./gradlew ktlintFormat
-./gradlew ktlintCheck :app:jvmTest :ktlint-rules:test :test-buddy:test :test-buddy-crash:test
+./gradlew ktlintCheck :app:jvmTest :app:architectureTest :ktlint-rules:test :test-buddy:test :test-buddy-crash:test
 ```
 
 `ktlintFormat` applies the standard rules plus Notekea's custom rules (`:ktlint-rules`, listed in §6 *Layout* and in
