@@ -29,8 +29,11 @@ import app.notekea.resources.clip_cancel
 import app.notekea.resources.clip_checking
 import app.notekea.resources.clip_clip
 import app.notekea.resources.clip_error_address
+import app.notekea.resources.clip_error_browser_failed
 import app.notekea.resources.clip_error_large
 import app.notekea.resources.clip_error_local
+import app.notekea.resources.clip_error_no_browser
+import app.notekea.resources.clip_error_no_sandbox
 import app.notekea.resources.clip_error_not_article
 import app.notekea.resources.clip_error_offline
 import app.notekea.resources.clip_error_refused
@@ -192,6 +195,9 @@ private fun messageOf(error: PageProblem): String {
         PageProblem.TOO_LARGE -> Res.string.clip_error_large
         PageProblem.REFUSED -> Res.string.clip_error_refused
         PageProblem.NOT_ARTICLE -> Res.string.clip_error_not_article
+        PageProblem.NO_BROWSER -> Res.string.clip_error_no_browser
+        PageProblem.NO_SANDBOX -> Res.string.clip_error_no_sandbox
+        PageProblem.BROWSER_FAILED -> Res.string.clip_error_browser_failed
     }
 
     return stringResource(resource)

@@ -40,7 +40,11 @@ internal object PageBody {
         // A channel cut by a failure also reads as closed.
         channel.closedCause?.let { throw it }
 
-        val content = bytes.toByteArray()
+        return textOf(bytes.toByteArray(), declaredCharset)
+    }
+
+    /** The text of a whole body, in the charset the response declares, the page names, or UTF-8. */
+    fun textOf(content: ByteArray, declaredCharset: Charset?): String {
         val charset = declaredCharset ?: sniffed(content) ?: Charsets.UTF_8
 
         // One line ending, as a note's text is compared: Windows' would make every update of the page a change.
