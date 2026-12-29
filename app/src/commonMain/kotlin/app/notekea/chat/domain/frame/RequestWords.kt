@@ -14,12 +14,14 @@ import app.notekea.core.domain.markdown.LineMarks
  * - [days]: the day or the month its thing is told by, known by the date of the line.
  *
  * [thing] holds those of the first two that are of the thing, but for the words of the note's title, which are over
- * every line; the day is always the thing's. [request] is each word there is, however short.
+ * every line; the day is always the thing's. [sameWords] are those of [WordsTold], and [request] is each
+ * word there is, however short.
  */
 internal class RequestWords(
     private val inAnyCase: Set<String> = emptySet(),
     private val asWritten: Set<String> = emptySet(),
     private val thing: Set<String> = emptySet(),
+    private val sameWords: SameWords = SameWords.UNKNOWN,
     private val days: AskedDays? = null,
     private val request: Set<String> = emptySet()
 ) {
@@ -27,7 +29,7 @@ internal class RequestWords(
     fun writtenBy(line: FrameEntry): LineWords {
         val every = FrameWords.everyOf(line.label)
 
-        val all = inAnyCase.filter { said -> said in every }.toSet() +
+        val all = inAnyCase.filter { said -> every.any { sameWords.isSame(said, it) } }.toSet() +
             (asWritten intersect FrameWords.namesOf(line.label)) +
             setOfNotNull(DAY.takeIf { days?.isWrittenIn(line.label) == true })
 
@@ -48,14 +50,14 @@ internal class RequestWords(
     fun wholeOf(line: FrameEntry): Set<String> {
         val written = writtenIn(line).filterNot { word -> word.any { it.isDigit() } }.toSet()
         val isLong = FrameWords.of(written.joinToString(" ")).isNotEmpty()
-        val isSaid = written.all { its -> its in request }
+        val isSaid = written.all { its -> request.any { sameWords.isSame(it, its) } }
         return if (isLong && isSaid) written else emptySet()
     }
 
     /** Whether [line] writes each of [words], or one alike that may be the same. */
     fun writesEach(line: FrameEntry, words: Set<String>): Boolean {
         val its = writtenIn(line)
-        return words.all { word -> its.any { it == word || FrameWords.isAlike(it, word) } }
+        return words.all { word -> its.any { sameWords.mayBeSame(word, it) } }
     }
 
     private fun writtenIn(line: FrameEntry): Set<String> = FrameWords.everyOf(LineMarks.of(line.line).text)
@@ -92,7 +94,8 @@ internal class RequestWords(
             wording: Wording,
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
-            today: String?
+            today: String?,
+            sameWords: SameWords = SameWords.UNKNOWN
         ): RequestWords {
             val texts = shown.flatMap { it.body + it.path.bare() }
             val title = FrameWords.of("${note.path.bare()}\n${note.title}")
@@ -115,6 +118,7 @@ internal class RequestWords(
                 longInThing + outside,
                 names,
                 ofLine,
+                sameWords,
                 AskedDays(wording.thing, today),
                 FrameWords.everyOf(both)
             )

@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.turn.Chosen
@@ -23,7 +24,8 @@ class OneOrMoreTest {
     private val marks = ChangeMarks(
         MarkQuestion(engine, GhostModelJson()),
         DailyNoteCheck(null),
-        oneOrMore
+        oneOrMore,
+        FrameQuestions(engine, GhostModelJson())
     ) { _, _ -> emptyMap() }
 
     private fun said(number: String) {
