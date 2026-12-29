@@ -26,6 +26,8 @@ jobs:
   package:
     name: Package (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    # The longest run seen took 15 minutes (macOS, December 2026).
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

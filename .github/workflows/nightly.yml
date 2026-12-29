@@ -13,6 +13,8 @@ jobs:
   nightly:
     name: Nightly (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    # The longest run seen took 41 minutes (macOS, December 2026).
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -53,6 +55,8 @@ jobs:
   packaged:
     name: Packaged app (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    # The longest run seen took 15 minutes (macOS, December 2026).
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
