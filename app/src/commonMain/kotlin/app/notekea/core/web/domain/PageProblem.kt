@@ -16,6 +16,9 @@ enum class PageProblem {
     /** The site refused it: an error page, a login or a paywall. */
     REFUSED,
 
+    /** The site was asked too much, by whoever shares this connection, and says to come back later. */
+    ASKS_LATER,
+
     /** No article in it: a login wall, a home page, a file. */
     NOT_ARTICLE,
 
@@ -26,5 +29,8 @@ enum class PageProblem {
     NO_SANDBOX,
 
     /** The browser did not start, or ended before the page was read. */
-    BROWSER_FAILED
+    BROWSER_FAILED;
+
+    /** Whether it is of the browser, so that no other page would be read either. */
+    val isOfBrowser: Boolean get() = this == NO_BROWSER || this == NO_SANDBOX || this == BROWSER_FAILED
 }
