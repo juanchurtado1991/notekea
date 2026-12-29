@@ -12,9 +12,11 @@ import kotlin.test.assertEquals
 /** Link updates for moved notes, attachments and names a wiki link cannot hold. */
 class LinkUpdateMovesTest {
     private val store = FakeNoteContentStore()
+    private val settings = FakeVaultSettingsReader()
     private val plan = PlanLinkUpdatesUseCase(
         store,
-        JetBrainsMarkdownLinkFinder()
+        JetBrainsMarkdownLinkFinder(),
+        settings
     )
 
     // A4: a moved note's relative links kept pointing from its old folder, and broke.
@@ -135,23 +137,60 @@ class LinkUpdateMovesTest {
         )
     }
 
-    // A5: a bare name two pictures share was rewritten to the renamed one, which it may not have meant.
+    // A5: a bare name two pictures share was rewritten to the renamed one, which it may not have meant; left as
+    // written, it lost the one its note was showing. It is that one's: the closest, by the rule that shows it.
     @Test
-    fun `a bare name two attachments share is not rewritten, a path to the renamed one is`() = runTest {
-        store.texts[path(WELCOME)] = "![[pic.png]] ![[assets/pic.png]]"
+    fun `a bare name two attachments share follows the one its note shows, and stays when the other is renamed`() =
+        runTest {
+            store.texts[path(WELCOME)] = "![[pic.png]] ![[assets/pic.png]]"
 
-        val rewrites = planLinkUpdates(
+            val updated = listOf(PIC to "assets/photo.png", "old/pic.png" to "old/photo.png").map { (from, to) ->
+                planLinkUpdates(
+                    VAULT,
+                    setOf(path(WELCOME)),
+                    setOf(path(PIC), path("old/pic.png")),
+                    path(from),
+                    path(to)
+                ).map { it.updated }
+            }
+
+            assertEquals(listOf(listOf("![[photo.png]] ![[assets/photo.png]]"), emptyList()), updated)
+        }
+
+    @Test
+    fun `of the attachments that share a name, the one in the vault's attachments folder is followed`() = runTest {
+        store.texts[path(WELCOME)] = "![[pic.png]] ![](pic.png)"
+        store.texts[path(AREPAS)] = "![[pic.png]] ![](pic.png)"
+        settings.attachmentFolder = "assets"
+
+        val updated = planLinkUpdates(
             VAULT,
-            setOf(path(WELCOME)),
-            setOf(path(PIC), path("old/pic.png")),
+            setOf(path(WELCOME), path(AREPAS)),
+            setOf(path(PIC), path("pic.png")),
             path(PIC),
             path("assets/photo.png")
-        )
+        ).associate { it.path.value to it.updated }
 
-        assertEquals(
-            "![[pic.png]] ![[assets/photo.png]]",
-            rewrites.single().updated
-        )
+        assertEquals("![[photo.png]] ![](assets/photo.png)", updated[AREPAS])
+        assertEquals(setOf(AREPAS), updated.keys)
+    }
+
+    @Test
+    fun `of two files of a name, a Markdown link follows the root's and an embed the attachments folder's`() = runTest {
+        store.texts[path(AREPAS)] = "[x](pic.png) ![](pic.png)"
+        settings.attachmentFolder = "assets"
+
+        val updated = listOf("pic.png" to "photo.png", PIC to "assets/photo.png").map { (from, to) ->
+            planLinkUpdates(
+                VAULT,
+                setOf(path(AREPAS)),
+                setOf(path(PIC), path("pic.png")),
+                path(from),
+                path(to)
+            ).single().updated
+        }
+
+        assertEquals(listOf("[x](photo.png) ![](pic.png)", "[x](pic.png) ![](assets/photo.png)"), updated)
     }
 
     // G4: `[[C# arepas]]` was written, which leads to the heading "arepas" of a note "C".

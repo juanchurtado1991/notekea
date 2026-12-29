@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
-import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A note read with the documents it attaches (`![[contract.pdf]]`), so the chat works from what a pasted PDF says
@@ -69,7 +68,9 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
     // The files a note embeds or links, as written: `![[a.pdf]]`, `[[Folder/a.pdf|the contract]]`, `[x](a%20b.pdf)`.
     private fun targetsIn(body: String): List<NoteLink> {
         val wiki = MarkdownPatterns.notesLinkedIn(body).map { linkOf(it, LinkKind.WIKI) }
-        val inline = MarkdownPatterns.destinationsIn(text = body).map { linkOf(it, LinkKind.MARKDOWN_ENCODED) }
+        val inline = MarkdownPatterns.destinationsIn(text = body).map { (address, isEmbed) ->
+            linkOf(address, LinkKind.MARKDOWN_ENCODED, isEmbed)
+        }
 
         return (wiki + inline)
             .filter { link ->
@@ -83,9 +84,9 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
             .toList()
     }
 
-    private fun linkOf(written: String, kind: LinkKind): NoteLink {
+    private fun linkOf(written: String, kind: LinkKind, isEmbed: Boolean = false): NoteLink {
         val target = written.trim()
-        return NoteLink(0, target.length, target, kind)
+        return NoteLink(0, target.length, target, kind, isEmbed)
     }
 
     /**
@@ -97,13 +98,17 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         val resolver = LinkResolver.of(byPath.keys)
 
         return { link ->
-            val path = resolver.resolve(link, source)?.target ?: byPath.keys.singleOrNull {
-                it.parent == source.parent && nameKeyOf(it.name) == nameKeyOf(link.target)
-            }
-
-            path?.let { byPath[it] }
+            val path = resolver.resolve(link, source)?.target
+            path?.takeIf { isNamed(it, link, source) || resolver.isUniqueName(it.name) }?.let { byPath[it] }
         }
     }
+
+    // Whether [link] says where [path] is: by its folder, beside [source], or at the root for a Markdown link
+    // that is no embed.
+    private fun isNamed(path: RelativePath, link: NoteLink, source: RelativePath): Boolean =
+        RelativePath.SEPARATOR in link.target ||
+            path.folder == source.folder ||
+            (link.kind != LinkKind.WIKI && !link.isEmbed && path.folder == RelativePath.ROOT)
 
     private companion object {
         const val MARKDOWN = "md"

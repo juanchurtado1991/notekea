@@ -61,7 +61,7 @@ class MarkdownPatternsTest {
             listOf(
                 MarkdownPatterns.withLinksShown(text),
                 MarkdownPatterns.notesLinkedIn(text).toList(),
-                MarkdownPatterns.destinationsIn(text).toList(),
+                MarkdownPatterns.destinationsIn(text).map { it.first }.toList(),
                 MarkdownPatterns.proseOf("a `#x` [[#y|z]] b https://e.f/#g [c](u#v) #d")
             )
         )

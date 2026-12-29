@@ -44,7 +44,7 @@ val coreNotesModule = module {
     factoryOf(::MarkdownLineStripper)
     factoryOf(::NaturalNameComparator)
     singleOf(::NoteTextCache)
-    factoryOf(::PlanLinkUpdatesUseCase)
+    factory { PlanLinkUpdatesUseCase(get(), get(), get()) }
     factoryOf(::FindLinkersUseCase)
     factoryOf(::UpdateLinksAfterRenameUseCase)
     factoryOf(::RenameEntryUseCase)

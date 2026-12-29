@@ -116,7 +116,8 @@ object MarkdownPatterns {
 
     private fun startOf(group: MatchGroup, length: Int): IntRange = group.range.first until group.range.first + length
 
-    private fun isEmbed(link: MatchResult): Boolean = link.groupValues[EMBED_GROUP].isNotEmpty()
+    /** Whether a [WIKI_LINK] or [MARKDOWN_LINK] match shows what it names (`!`) and does not only lead to it. */
+    fun isEmbed(link: MatchResult): Boolean = link.groupValues[EMBED_GROUP].isNotEmpty()
 
     /**
      * The notes [text]'s wiki links name, as written and trimmed, without heading; a link to its own note
@@ -155,10 +156,10 @@ object MarkdownPatterns {
     /** A wiki link's [target] without a table's pipe escape: `A\` of `[[A\|b]]` is `A`. */
     fun withoutTableEscape(target: String): String = target.removeSuffix(TABLE_ESCAPE)
 
-    /** The addresses of [text]'s Markdown links and embeds ([destinationOf]). */
-    fun destinationsIn(text: String): Sequence<String> = MARKDOWN_LINK
+    /** The addresses of [text]'s Markdown links and embeds ([destinationOf]), and whether each is an embed's. */
+    fun destinationsIn(text: String): Sequence<Pair<String, Boolean>> = MARKDOWN_LINK
         .findAll(input = text)
-        .map { destinationOf(it.groupValues[MARKDOWN_TARGET_GROUP]) }
+        .map { destinationOf(it.groupValues[MARKDOWN_TARGET_GROUP]) to isEmbed(it) }
 
     /**
      * [line] with everything but prose blanked in place: inline code, wiki links, a Markdown link's target and web
