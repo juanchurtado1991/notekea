@@ -34,7 +34,6 @@ sealed interface TaskPart {
         private const val ANSWERS = "\nThe person answers: "
 
         /** The [pages] ticked under an answer, as the model reads them under its request. */
-        fun listed(pages: List<String>): String =
-            if (pages.isEmpty()) "" else pages.joinToString("\n", "\n\n")
+        fun listed(pages: List<String>): String = if (pages.isEmpty()) "" else pages.joinToString("\n", "\n\n")
     }
 }

@@ -340,6 +340,10 @@ The sixty new questions asked after it showed more, mended in `fix/final-which`:
 - **A folder given to `list` as a tag found nothing**, though a tag given as a folder was understood.
 - **An opinion had no source**, as only the notes an answer names were taken.
 - **A guess was told to the model as the note meant**, and never to be asked about, with other notes fitting as well.
+- **What a turn tells was lost on some of its ends.** The answer beside a change went with a note that could not be
+  written, or with a question back, and the figures nothing backs with the app closed. The history holds them now.
+- **Sources ticked under a second message made one text of the two**, and the second was read as the note's own.
+- **A compaction that failed waited for a whole memory more**, its middle turns in no summary and not shown.
 
 An independent review of the whole branch then found, mended in `fix/last-a`:
 
