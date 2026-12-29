@@ -149,6 +149,18 @@ class GroundedWorkTest {
         )
     }
 
+    // The review of 2026-12-28: only the first writing was checked, so a figure made up twice went into the note unsaid.
+    @Test
+    fun `a figure made up again in the second writing is told with the note`() = runTest {
+        store.texts[note] = TERMS
+        script(listOf("The deposit is 4500 dollars.", "The deposit is 4700 dollars."))
+        val step = ActionStep(ActionKind.WRITE_FROM_NOTES, listOf(note), title = "Deposit", text = "the deposit")
+
+        val written = compose(step, TurnTask("the deposit of the contract"), VAULT, notes).valueOrNull()
+
+        assertEquals(listOf("4700"), written?.unbacked)
+    }
+
     // Code review, 2026-11-14: thirty long notes asked for 6,600 tokens of digests, and a long source for more
     // output than the 4,096-token context has left.
     @Test

@@ -47,6 +47,26 @@ class NotesFromTextIndexTest {
         )
     }
 
+    // The review of 2026-12-28: nothing said that a year, a price or an address of the text was in none of its notes.
+    @Test
+    fun `the figures and addresses the notes left out of the text are told, and those they made up`() = runTest {
+        engine.reply = { noteOf("Tomaten", "Gepflanzt 2019, 45 Stück.") }
+
+        val pasted = "mach Notizen daraus:\nGepflanzt 2019 für 380 Euro, siehe https://garten.de/tomaten"
+
+        val written = compose(
+            ActionStep(ActionKind.NOTES_FROM_TEXT, folder = RelativePath("Garten")),
+            TurnTask(pasted),
+            VAULT,
+            emptyList()
+        ).valueOrNull()
+
+        assertEquals(
+            listOf(listOf("380", "https://garten.de/tomaten"), listOf("45")),
+            listOf(written?.dropped, written?.unbacked)
+        )
+    }
+
     private suspend fun writtenOf(pasted: String): Any = when (
         val written = compose(
             ActionStep(ActionKind.NOTES_FROM_TEXT, folder = RelativePath("Garden")),

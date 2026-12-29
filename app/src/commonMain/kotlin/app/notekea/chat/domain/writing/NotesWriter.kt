@@ -26,7 +26,7 @@ import kotlinx.coroutines.coroutineScope
 /**
  * The body of a note written from other notes, their attached documents and the pages the turn read: whole when they
  * fit, else digested part by part. With nothing to read it writes nothing ([ActionProblem.NothingToRead]); a body of
- * placeholders is written again, then refused.
+ * placeholders is written again, then refused, and one with figures its sources lack is written again, then told.
  */
 internal class NotesWriter(
     private val llmEngine: LlmEngine,
@@ -36,14 +36,14 @@ internal class NotesWriter(
 
     private val attachedTexts = AttachedTexts(noteTextCache)
 
-    /** The body for [step] and how many notes it was written from. */
+    /** The body for [step], with the figures in it that its sources do not back. */
     suspend fun bodyOf(
         step: ActionStep,
         request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep> = emptyList()
-    ): String {
+    ): WrittenBody {
         val sources = sourcesOf(step, vaultPath, notes, earlier)
         val chars = sources.sumOf { it.second.length }
 
@@ -118,13 +118,15 @@ internal class NotesWriter(
             )
         }
 
-        return finished(
+        val body = finished(
             text,
             sources,
             step.pages,
             request.text,
             isGeneral
         )
+
+        return WrittenBody(body, figuresMade(text, sources, request.text))
     }
 
     // The body written once more, told what was wrong with it; one that still holds placeholders is no note.
@@ -278,22 +280,23 @@ internal class NotesWriter(
         sources: List<Pair<String, String>>,
         request: String
     ): String? {
-        val texts = sources.map { it.second }
-        val (backed, general) = GeneralPart.split(text)
-
-        val figures = BackedFigures.missingIn(
-            backed,
-            sources.map { (cited, read) -> "$cited\n$read" } + request
-        )
-
-        val isFilled = Placeholders.isIn("$backed\n${general.orEmpty()}", texts)
+        val figures = figuresMade(text, sources, request)
 
         return when {
-            isFilled -> WritePrompt.PLACEHOLDERS
+            hasPlaceholders(text, sources) -> WritePrompt.PLACEHOLDERS
             figures.isNotEmpty() -> WritePrompt.FIGURES + figures.joinToString()
             else -> null
         }
     }
+
+    private fun figuresMade(
+        text: String,
+        sources: List<Pair<String, String>>,
+        request: String
+    ): List<String> = BackedFigures.missingIn(
+        GeneralPart.split(text).first,
+        sources.map { (cited, read) -> "$cited\n$read" } + request
+    )
 
     // The body kept, then the pages it was written from that it does not link listed under it by the code.
     private fun finished(

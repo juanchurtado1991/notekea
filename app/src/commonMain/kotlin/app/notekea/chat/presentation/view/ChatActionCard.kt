@@ -47,19 +47,22 @@ import app.notekea.resources.chat_action_confirm
 import app.notekea.resources.chat_action_confirm_some
 import app.notekea.resources.chat_action_done_title
 import app.notekea.resources.chat_action_dropped
+import app.notekea.resources.chat_action_left_out
 import app.notekea.resources.chat_action_replaced
 import app.notekea.resources.chat_action_running
 import app.notekea.resources.chat_action_template
 import app.notekea.resources.chat_action_today
 import app.notekea.resources.chat_action_trash_note
+import app.notekea.resources.chat_action_unbacked
 import app.notekea.resources.chat_action_undo
 import app.notekea.resources.chat_action_undone
 import app.notekea.resources.chat_action_will
+import org.jetbrains.compose.resources.StringResource
 
 private const val ARROW = " → "
 
-// The figures a rewrite left out, the first ones: a long list would push the card's buttons out of sight.
-private const val DROPPED_SHOWN = 12
+// What a step's text left out or made up, the first ones: a long list would push the card's buttons out of sight.
+private const val WARNED_SHOWN = 12
 
 // A change left out of Do it stays on the card, faded.
 private const val LEFT_OUT_ALPHA = 0.45f
@@ -290,17 +293,22 @@ private fun StepLine(
         }
 
         // What a note written again no longer holds, said before Do it: nothing leaves it unseen.
-        if (step.dropped.isNotEmpty()) {
-            Text(
-                replyString(
-                    Res.string.chat_action_dropped,
-                    step.dropped.joinToString(limit = DROPPED_SHOWN)
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
+        val isMade = step.kind == ActionKind.NOTES_FROM_TEXT
+        StepWarning(if (isMade) Res.string.chat_action_left_out else Res.string.chat_action_dropped, step.dropped)
+        StepWarning(Res.string.chat_action_unbacked, step.unbacked)
     }
+}
+
+/** What the person is told of a step's text before Do it, in the error's color; nothing with no [items]. */
+@Composable
+private fun StepWarning(text: StringResource, items: List<String>) {
+    if (items.isEmpty()) return
+
+    Text(
+        replyString(text, items.joinToString(limit = WARNED_SHOWN)),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error
+    )
 }
 
 /** What a step acts on, as the person names it: notes by name, pages read by address, folders by path. */
