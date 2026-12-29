@@ -132,8 +132,8 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To know to go on:
 
 - **What a test reads outside the sources is an input of its task** (`testedFiles` in `auto-test/build.gradle.kts`,
-  `testedSmokeData` in `app/build.gradle.kts`), or the task keeps no result, as `:app:architectureTest`, which reads the whole repository. The nightly build runs with
-  no build cache.
+  `testedSmokeData` in `app/build.gradle.kts`), or the task keeps no result, as `:app:architectureTest`, which reads the
+  whole repository. The nightly build runs with no build cache.
 - **A name shown in two places is told by its tag** (`TestTags`: the bookmarks, the note, the tabs, the tasks, the
   tree), never by where it is on screen. `scrollTo` is given the list that holds the text when the window has long ones.
 - **On main a run of CI always ends.** Merges made meanwhile wait for one run, the newest's: a merge between two others
