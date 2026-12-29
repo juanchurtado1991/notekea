@@ -175,18 +175,29 @@ a commit of its own. The first group is measured whole and the second point by p
 out. The causes: `docs/history.md`, "The chat's fragile code 2026-12-29". No smoke test by hand is run. To know to go
 on:
 
-- A move goes to a folder the vault has or the card makes: the model is told when there is none, and makes it first.
+- A move goes to a folder the vault has or the card makes: the model is told when there is none, and makes it first. A
+  name without its accents finds its folder (`NamedFolders`).
 - Which open task or line is meant asks for words the line holds, all of them: "pay rent and utilities" is not "Pay
   rent", and the person is asked.
 - A line to remember is kept at once, but one with a number as long as an account's waits on its card, however it is
-  spaced (`AccountNumbers`). One whose check digits say a card or an IBAN is refused. **Limit:** one long number in ten
+  spaced (`AccountNumbers`). One whose check digits say a card or an IBAN is refused; in lower case an IBAN is told by
+  them alone. **Limit:** one long number in ten
   passes a card's check by chance, a date or an ISBN too: it is refused, and said.
 - The same words in another order are two lines to remember, as "Laura works for Ana" is not "Ana works for Laura".
   **Limit:** when the second is meant to correct the first, both stay and nothing is told.
 - A rewrite that leaves sentences out twice shows them on its card (`GoneLines`) in place of being refused, so that a
-  note can be made shorter. A figure added, a link, a task or a part lost still refuse it.
-- `notekea/Notekea.md` past 2,000 characters, a skill past 1,200, and the skills past the first twelve by name are not
-  given whole. The chat says which, once a session.
+  note can be made shorter; one in other words says that the old text is replaced whole. A figure added, a link, a task
+  or a part lost still refuse it.
+- A section written again takes the first one's place, and the card lists the lines of it that go (`PlannedStep.unsaid`).
+  **Limit:** a line that another change of the card writes is listed too.
+- Of several items added to a note, each is asked about by itself where it goes (`Chosen.item`).
+- What says how to write a note (`TurnTask.how`) takes out only whole lines under the request's first.
+- A yes typed to a web search is the whole answer and names nothing of the query (`AcceptedAnswer.isOnlyYes`).
+- The start alone of a page or of a note talked about is told under the answer (`AnswerStep.Cut`).
+- How "1.250" was read is told for the sums of `calculate` and `tally`, not for those of `CountTool` nor `TableSums`.
+- **Limits:** a conclusion that writes the word "No" or "10" may ask for a note of that name to be read; "no tag" asked
+  of a folder there is none of, but a tag, lists the untagged notes of the whole vault as "tagged" with it; and a skill
+  of one long line is cut with nothing said.
 - **Left:** the proposal of folders (`LayoutLines`) still drops by likeness the lines that move a note where it is. As
   a list the code writes, it needs another map, with every note numbered, and other prompts: a change of its own.
 
@@ -435,7 +446,7 @@ note ("include the prices") are told from its text by a question of their own (`
 model before the person is asked, and in a note of one line nothing is asked, as there is nothing to choose, and the
 card shows it; "the call at 3" may be taken for one at 3:30, as "the one at 10" is at 10:00; a figure or a name
 corrected by a second append leaves both texts on the card, while a second list meant beside the first under the same
-heading may take its place, as that section written again, once the model is told of the lines that go; a property's
+heading takes its place, as that section written again, and the card lists the lines that go; a property's
 value in another form than the task's ("terminado"
 for "terminada") is refused when no note has it for that property, with the task's own form to be written, and the model
 may still ask for it: no form of a word is told from another without a list of endings. Compiled and tested by CI alone.
@@ -464,7 +475,7 @@ run.
 | A link of little relation | Gone | Judged by a score (0.70) until 2026-12-29 (the developer): the card shows each link, and the person decides. Only a note linked to itself is left out, and said |
 | A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. One the chat proposed in a question is taken only once accepted. "None" as a title or a folder still reaches the card |
 | The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer`) |
-| A sum written wrong | Gone | Never written over since 2026-12-29: a third figure that is no total was "corrected". A figure nothing backs is told under the answer, but not of a sum with a number that cannot be read whole ("1 200", "1.2k"), so a wrong result of one digit, or one written elsewhere in what was read, is told to nobody. Until then it was done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
+| A sum written wrong | Gone | Never written over since 2026-12-29: a third figure that is no total was "corrected". A figure nothing backs is told under the answer, but not of a sum with a number that cannot be read whole ("1 200", "1.2k"), so a wrong result of one digit, or one written elsewhere in what was read, is told to nobody. A result with a letter after it is not read whole either: "450 + 320 = 780kg" is told to nobody (`SumsChecked`). Until then the code did the sum again |
 | A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask. Those the draft only sets aside ("Harrow already has", of who still has to sign) go in a list of their own and are not asked back; what must be in what was found is both (`AnswerNames`), measured below |
 | A move's folder taken as its target | Gone | The grammar cannot write it |
 | The folder "Tags/" | Gone | A tag is read by its mark |
@@ -793,9 +804,8 @@ What to know to go on:
   same one, and lost lines; here only one that writes every line of the other took its place, and in suite 3's web 5 the
   model wrote "## Basil Care" five more times, each reworded, and all six stayed. Now a text that opens with the heading
   an earlier one to that note opens with is that section again, unless the first holds another section that the new one
-  does not write. The reply says that it replaces it. **Since 2026-12-29 (the developer)** it is held once for each
-  note, with the lines it leaves out, and takes the place when sent again: what only the first said was lost with no one told.
-  A section reworded costs one call more, as no line of it is the first one's.
+  does not write. The reply says that it replaces it. **Since 2026-12-29 (the developer)** the card lists the
+  lines only the first said: they were lost with no one told.
 - **A note named as a word its request writes twice may get a needless question** (2026-12-27): "a new note called Focus
   pulling together everything my notes say about focus time" was read with "Focus pulling together…" as its place, so a
   folder "Focus" that is not there passed for one the person named, and the chat asked where. Leaving out any folder

@@ -297,8 +297,10 @@ test before it was mended:
 - **"Yes, go ahead" to a web search was a no.**
 - **"Keep it short" under a request was the note's text.**
 - **"The notes of Recipes with no tag" were those of the whole vault**, and a note just made was not among those near.
-- Four decisions of the developer: a section written again is held once with the lines it drops, a link is no longer
-  judged by a score, a rewrite asked to be shorter shows its card, and how "1.250" was read is told.
+- Four decisions of the developer: the card lists the lines a section written again drops, a link is no longer judged by a
+  score, a rewrite asked to be shorter shows its card, and how "1.250" was read is told.
+- **The review of the round itself** found a list chosen for one item taken for all, a line lost for the words it shared
+  with "put it in the folder Personal", a yes with a condition taken as one, and "CS50 homework goes in" as an account.
 
 ### What was left of the chat 2026-12-28
 
