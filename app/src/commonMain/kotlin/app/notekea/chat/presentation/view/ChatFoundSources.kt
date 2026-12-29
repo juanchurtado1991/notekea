@@ -33,6 +33,8 @@ import app.notekea.core.web.domain.WebResult
 import app.notekea.resources.Res
 import app.notekea.resources.chat_sources_found
 import app.notekea.resources.chat_sources_hint
+import app.notekea.resources.chat_sources_left
+import app.notekea.resources.chat_sources_left_hint
 import app.notekea.resources.chat_sources_never
 import app.notekea.resources.chat_sources_new
 import app.notekea.resources.chat_sources_omitted
@@ -45,7 +47,8 @@ private const val INITIAL_DP = 18
 
 /**
  * The sources a web search found, to approve before any is read: a checkbox row each, trusted ones ticked, new ones
- * with Remember ▾ (always or never trust the site), and the omitted ones counted.
+ * with Remember ▾ (always or never trust the site), and the omitted ones counted. Under an end that read none of those
+ * ticked, the ones left, none ticked.
  */
 @Composable
 internal fun ChatFoundSources(
@@ -55,16 +58,23 @@ internal fun ChatFoundSources(
     val sources = entry.foundSources
     val picked = entry.pickedSources
     val omitted = entry.omittedSources
+    val isLeft = entry.action != null
 
     NotekeaCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             Text(
-                replyString(Res.string.chat_sources_found, sources.size),
+                if (isLeft) {
+                    replyString(Res.string.chat_sources_left)
+                } else {
+                    replyString(Res.string.chat_sources_found, sources.size)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            NotekeaMutedText(replyString(Res.string.chat_sources_hint))
+            NotekeaMutedText(
+                replyString(if (isLeft) Res.string.chat_sources_left_hint else Res.string.chat_sources_hint)
+            )
 
             sources.forEach { source ->
                 SourceRow(
