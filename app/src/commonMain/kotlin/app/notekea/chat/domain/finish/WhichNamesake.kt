@@ -34,7 +34,7 @@ internal class WhichNamesake(
             ?.takeUnless { Namesakes.isAskedEnough(it.group, state.turn) }
             ?: return null
 
-        return turnEnd.askedOf(Namesakes.frameOf(doubt, state.turn), state.task, state.context.language)
+        return turnEnd.question.askedOf(Namesakes.frameOf(doubt, state.turn), state.task, state.context.language)
     }
 
     // Whether the line [call] changes is of the note it names, and of no other of its name.

@@ -125,7 +125,7 @@ internal class StepLoop(
     // What the person is asked in place of [call]: whether its query may be sent, the country, or which note.
     private suspend fun askedOf(call: ToolCall, state: TurnState, tool: ChatTool?, search: Search?): AgentStep.Asked? =
         (search as? Search.Shown)?.asked
-            ?: turnEnd.countryAskedOf(call, state)
+            ?: turnEnd.question.countryAskedOf(call, state)
             ?: whichNamesake.askedOf(call, state, tool)
 
     // An end that shows no card keeps the changes the turn added: their card comes in its place ([TurnEnd.cardOr]).
