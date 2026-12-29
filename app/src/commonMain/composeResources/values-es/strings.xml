@@ -1179,6 +1179,7 @@
     <string name="browser_download">Descargar el navegador · %1$s</string>
     <string name="browser_explain">Notekea puede descargar uno propio desde Google: Chrome sin ventana, usado solo para leer páginas. No instala nada en el sistema, y se elimina en Ajustes → General.</string>
     <string name="browser_go_on">Continuar</string>
+    <string name="browser_to_install">Este sistema no deja que un navegador solo descargado mantenga las páginas aisladas de tu computadora. Instala Google Chrome o Microsoft Edge desde su propio sitio, no como Snap ni Flatpak, y Notekea lo usa.</string>
     <string name="browser_progress_label">Descargando el navegador</string>
     <string name="clip_error_no_browser">Para leer páginas web Notekea necesita Chrome, Edge o Chromium, y esta computadora no tiene ninguno.</string>
     <string name="clip_error_no_sandbox">Este sistema no deja que el navegador que Notekea descargó mantenga las páginas aisladas de tu computadora, así que no se usa. Instala Google Chrome e inténtalo de nuevo.</string>
