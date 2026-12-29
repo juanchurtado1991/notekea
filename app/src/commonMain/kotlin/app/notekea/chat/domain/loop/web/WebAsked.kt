@@ -12,7 +12,7 @@ internal object WebAsked {
      * listed alone. A file attached is not their words, so the addresses it names are not read.
      */
     fun pagesOf(task: TurnTask): List<String> {
-        val newest = task.unanswered.newest
+        val newest = task.newest
         val under = newest.pages.ifEmpty { listedIn(newest.said) }
         return (UrlsNamed.writtenIn(task.words) + under).distinct()
     }

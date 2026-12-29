@@ -129,6 +129,7 @@ class ChatReopenedTest : ViewModelTestBase() {
             val moved = TurnTask("move the visit in the log")
                 .answered("Which one?", "Clinic/Log", listOf("Clinic/Log", "Vet/Log"), Chosen(log))
                 .goingOn("to noon")
+                .reading(listOf("https://clinic.example/hours"))
 
             val kept = ChatTurn(
                 "to noon",

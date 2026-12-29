@@ -15,7 +15,7 @@ internal object TurnAskedMappers {
         asked.task.pages,
         asked.task.after.map { part ->
             when (part) {
-                is TaskPart.GoesOn -> TaskPartDto(part.message)
+                is TaskPart.GoesOn -> TaskPartDto(part.message, pages = part.pages)
 
                 is TaskPart.Answered -> TaskPartDto(
                     null,
@@ -37,7 +37,7 @@ internal object TurnAskedMappers {
             kept = dto.kept,
             pages = dto.pages,
             after = dto.after.map { part ->
-                part.message?.let { TaskPart.GoesOn(it) }
+                part.message?.let { TaskPart.GoesOn(it, part.pages) }
                     ?: TaskPart.Answered(part.question, part.answer, part.options, part.chosen?.let { chosenOf(it) })
             }
         ),
