@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
@@ -26,6 +27,20 @@ class FolderWholeTest {
         "___/One.md",
         "___/Two.md"
     )
+
+    @Test
+    fun `several notes named where one is guessed are told as open, never that it is the one meant`() = runTest {
+        val home = RelativePath("Home.md")
+
+        val told = listOf(false, true).map { isGuessed ->
+            val frame = TaskFrame(listOf(FrameTarget(home, isGuessed = isGuessed)), FrameCount.ONE, listOf(home))
+            val context = ToolContext(VAULT, notes.map { entry(it) }, TurnTask("verschieb sie"), null, frame = frame)
+            val moved = "Home\nIdeas/Local AI"
+            "The task means Home" in replyOf(ChangeTools.move, context, "notes" to moved, "target" to "Projects")
+        }
+
+        assertEquals(listOf(true, false), told)
+    }
 
     private suspend fun said(task: String, moved: String, target: String = "Projects"): String {
         val context = ToolContext(

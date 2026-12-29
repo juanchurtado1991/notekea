@@ -184,6 +184,38 @@ class FinalAnswerTest {
         )
     }
 
+    // The open conversations of 2026-12-28: "I have marked it as completed" was shown over notes left as they were.
+    @Test
+    fun `a change told as made when none was is no answer, though its note was read`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith("You list the names") -> """{"names":[],"aside":[]}"""
+                asked.startsWith("Say how much") -> """{"holds":"nothing"}"""
+                "nothing was changed in their notes" in asked -> """{"told":"no"}"""
+                asked.startsWith("You are given what") -> """{"told":"yes"}"""
+                else -> "J'ai coché la tâche."
+            }
+        }
+
+        val answers = listOf(true, false).map { isUnchanged ->
+            val answer = finalAnswer.written(
+                TurnTask("coche la tâche dans mes notes"),
+                foundOf("read Tâches:\nAcheter du pain."),
+                "J'ai coché la tâche.",
+                emptyList(),
+                {},
+                isMeantRead = true,
+                isUnchanged = isUnchanged
+            )
+
+            answer.held
+        }
+
+        assertEquals(listOf(Held.NOTHING, Held.ALL), answers)
+    }
+
     // The opinions of 2026-12-27: "part" was said of the note asked about, then not found, over a good answer.
     @Test
     fun `an answer over what holds part of the task stands when it is backed, one with a name made up does not`() =
