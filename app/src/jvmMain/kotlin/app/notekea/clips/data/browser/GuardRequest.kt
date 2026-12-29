@@ -21,7 +21,7 @@ internal class GuardRequest private constructor(
     val port: Int get() = portStart?.let { authority.drop(it + 1).toIntOrNull() } ?: HTTP_PORT
 
     private val address: String get() = target.substringAfter(SCHEME_END)
-    private val authority: String get() = address.takeWhile { it !in AUTHORITY_ENDS }
+    private val authority: String get() = address.substringBefore('/').substringBefore('?')
 
     // An IPv6 address holds colons of its own: `[::1]:80`.
     private val portStart: Int? get() = authority.lastIndexOf(':').takeIf { it > authority.lastIndexOf(']') }
@@ -64,7 +64,6 @@ internal class GuardRequest private constructor(
         private const val LINE_END = "\r\n"
         private const val SCHEME_END = "://"
         private const val ROOT = "/"
-        private const val AUTHORITY_ENDS = "/?#"
         private const val HTTP_PORT = 80
         private const val FIRST_LINE_PARTS = 3
 
