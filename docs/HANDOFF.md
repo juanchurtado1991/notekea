@@ -164,7 +164,8 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click. What the chat
-  searched before, and the requests it was for (`ChatEntry.searched`), is no news to the web and goes with no call.
+  searched before, and the requests it was for (`ChatEntry.searched`), is no news to the web and goes with no call;
+  after a no to a search shown, only one in the request's own words goes.
 - **A word of the loop's prompt, or of a tool's description, changes answers that have nothing to do with it.** The
   joined branch lost six of the usual conversations to one against main, and four of the six came from one word of the
   loop's prompt (`list`: "Tag untagged" in place of "Tag none"); with main's words back they were main's again, word
