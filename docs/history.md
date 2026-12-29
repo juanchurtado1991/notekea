@@ -400,6 +400,9 @@ model marks one line where the words fit several, so 19 changes went to the card
 right line, for 7 needless ones gone. `LineDoubts` decides of a line again, and the marks only add a question where it
 has none (`fix/chat-closed-2`).
 
+Of a note too the marks asked what the request had said: a rename that wrote the note's whole name was asked if it was a
+day's note, as the frame reads the month in a name as a day (`SaidNote`, `fix/chat-closed-3`).
+
 What was added went where the model said, with nothing asked (`trial/marks-additions`): to a note it picked by itself,
 and at the end of it, so an item was in the last list of a note whatever list it was for.
 
