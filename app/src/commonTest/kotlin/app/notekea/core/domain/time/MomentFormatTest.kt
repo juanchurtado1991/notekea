@@ -126,4 +126,23 @@ class MomentFormatTest {
             names.map { format.parseDate(it, "YYYY-MM-DD") } to written
         )
     }
+
+    // "gggg-[W]ww", as weekly notes are named, was written "gggg-Www".
+    @Test
+    fun `the weeks of English start on Sunday, the ISO ones on Monday, and hours count from 1 when asked`() {
+        val written = listOf("2026-12-26", "2026-12-27", "2027-01-03", "2028-01-01").map { day ->
+            val date = requireNotNull(CalendarDate.ofIso(day))
+            format.format(LocalMoment(date, 0, 5), "gggg gg ww w e, GGGG GG WW E, k kk")
+        }
+
+        assertEquals(
+            listOf(
+                "2026 26 52 52 6, 2026 26 52 6, 24 24",
+                "2027 27 01 1 0, 2026 26 52 7, 24 24",
+                "2027 27 02 2 0, 2026 26 53 7, 24 24",
+                "2028 28 01 1 6, 2027 27 52 6, 24 24"
+            ),
+            written
+        )
+    }
 }

@@ -6,7 +6,8 @@ import app.notekea.core.domain.time.MomentFormat
 
 /**
  * Fills a template as Obsidian does: `{{date}}`, `{{time}}`, `{{title}}`, and `{{date:FORMAT}}`/`{{time:FORMAT}}` with
- * their own Moment.js format, with the names of `language`. Other text stays.
+ * their own Moment.js format, with the names of `language`. Other text stays, and a variable whose format asks for what
+ * Notekea cannot write.
  */
 class TemplateFiller {
     fun fill(
@@ -17,27 +18,13 @@ class TemplateFiller {
         timeFormat: String = MomentFormat.SHORT_TIME,
         language: CalendarNames = CalendarNames.ENGLISH
     ): String = VARIABLE.replace(template) { match ->
-        val momentFormat = MomentFormat(language)
-        val format = match.groups[FORMAT_GROUP]?.value
+        val name = match.groupValues[NAME_GROUP].lowercase()
+        val format = match.groups[FORMAT_GROUP]?.value ?: if (name == TIME) timeFormat else dateFormat
 
-        when (match.groupValues[NAME_GROUP].lowercase()) {
-            TITLE -> {
-                title
-            }
-
-            TIME -> {
-                momentFormat.format(
-                    moment,
-                    format ?: timeFormat
-                )
-            }
-
-            else -> {
-                momentFormat.format(
-                    moment,
-                    format ?: dateFormat
-                )
-            }
+        when {
+            name == TITLE -> title
+            MomentFormat.canWrite(format) -> MomentFormat(language).format(moment, format)
+            else -> match.value
         }
     }
 
