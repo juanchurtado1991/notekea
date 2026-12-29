@@ -5,9 +5,9 @@ private const val BYTES_PER_MB = 1_000_000L
 private const val BYTES_PER_GB = 1_000_000_000L
 private const val TENTHS = 10
 
-/** Gigabytes of 10⁹ with one decimal ("2.7 GB"), or megabytes under a tenth of a gigabyte. */
+/** Gigabytes of 10⁹ with one decimal ("2.7 GB"), or megabytes under one. */
 fun formatBytes(bytes: Long): String = when {
-    bytes < BYTES_PER_GB / TENTHS -> "${rounded(bytes, BYTES_PER_MB)} MB"
+    bytes < BYTES_PER_GB -> "${rounded(bytes, BYTES_PER_MB)} MB"
     else -> "${oneDecimal(bytes, BYTES_PER_GB)} GB"
 }
 
