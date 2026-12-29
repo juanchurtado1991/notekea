@@ -138,6 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Asked a question and a change in one message, the chat shows its answer over the card, and still when the chat is
   opened again. Only the card was shown.
+- Asked what the notes hold, the chat no longer links a note as if it were a web address, which opened nothing.
 - The chat's card shows all it will write before Do it: a template's text, the study cards, a changed line with its
   marks, and the heading a text or a task goes under, with which one when two are written alike.
 - A note written again tells on its card every line it leaves out, however short; one said in other words tells how many

@@ -26,6 +26,18 @@ class AnswerLinksTest {
         )
     }
 
+    // Case 3.3-10 (2026-12-28): a note's path written as an address, spaces and all, was no link to look at.
+    @Test
+    fun `a note's path written as a web address is its name alone, and a link within the vault stays`() {
+        assertEquals(
+            "Ci sono Recipes/Pasta e fagioli e [Dune](Books/My Dune.md).",
+            AnswerLinks.kept(
+                "Ci sono [Recipes/Pasta e fagioli](https://Recipes/Pasta e fagioli) e [Dune](Books/My Dune.md).",
+                "Recipes: 1 note (Pasta e fagioli)"
+            )
+        )
+    }
+
     // Step 9 of the review of 2026-12-19: no list of empty words, in two languages, says which words of a made-up
     // link go; those the turn never saw go with it, in any language, and those it read stay.
     @Test
