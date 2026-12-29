@@ -31,12 +31,12 @@ internal object HeldAlready {
     }
 
     /**
-     * What the model is told, once, of a task [step] adds whose very text the note has still to do, whatever their
-     * dates, when the request asks for a change of what is there and adds nothing. Not of one marked done [before] it.
+     * What the model is told, once, of a task [step] adds whose very text the note has still to do: whatever its date
+     * when the request adds nothing, and with no day of its own when it does, as "set the call for Friday" may be read
+     * so and gives that one its day; one of another day may be done again. Not of one marked done [before] it.
      */
     fun taskOf(step: ActionStep, before: List<ActionStep>, context: ToolContext): Refusal? {
-        val isOfWritten = context.reading?.let { it.touchesNotes && !it.isToAdd } ?: false
-        if (step.kind != ActionKind.ADD_TASK || !isOfWritten) return null
+        if (step.kind != ActionKind.ADD_TASK) return null
 
         val note = step.notes.singleOrNull() ?: return null
         val text = TaskMatch.plain(step.text.orEmpty())
@@ -47,7 +47,9 @@ internal object HeldAlready {
             .tasksOf(note, context.notes, before.filter { it.kind != ActionKind.ADD_TASK })
             .firstOrNull { !it.isDone && TaskMatch.plain(it.text) == text }
 
-        if (there == null || isDone || !context.work.told.add(Told.TASK_THERE, "${note.value}\n$text")) return null
+        val isOfWritten = context.reading?.let { it.touchesNotes && !it.isToAdd } ?: false
+        val isThatOne = there != null && (isOfWritten || there.date == null)
+        if (!isThatOne || isDone || !context.work.told.add(Told.TASK_THERE, "${note.value}\n$text")) return null
 
         val told = "${note.bare()} has this task still to do: \"- [ ] ${TaskMatch.textOf(there)}\". To change it, " +
             "call ${ChangeTools.changeLine.name} with that line; call ${ChangeTools.addTask.name} again only when " +
