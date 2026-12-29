@@ -94,6 +94,14 @@ class RunQueryUseCase {
             QueryCondition.LESS_THAN, QueryCondition.BEFORE -> {
                 compare(filter, { it < 0 }, value)
             }
+
+            QueryCondition.AT_LEAST -> {
+                compare(filter, { it >= 0 }, value)
+            }
+
+            QueryCondition.AT_MOST -> {
+                compare(filter, { it <= 0 }, value)
+            }
         }
     }
 

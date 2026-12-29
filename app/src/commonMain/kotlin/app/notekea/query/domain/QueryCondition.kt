@@ -15,6 +15,8 @@ enum class QueryCondition(
     CONTAINS("contains"),
     MORE_THAN("more than"),
     LESS_THAN("less than"),
+    AT_LEAST("at least"),
+    AT_MOST("at most"),
     BEFORE("before"),
     AFTER("after"),
     IS_EMPTY("is empty", needsValue = false),

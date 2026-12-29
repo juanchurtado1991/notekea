@@ -19,11 +19,11 @@ object QueryPrompt {
     private const val INSTRUCTIONS =
         """You turn a request for notes into a query of their properties, as JSON.
 Each filter has a property (one of the vault's, or "" for "in folder" and "has tag"), a condition and a value.
-Conditions: is, contains, more than, less than (numbers), before, after (dates YYYY-MM-DD), is empty (value ""),
-in folder (value: a folder), has tag (value: a tag without #). A note that has a property, whatever its value, is
-"is" with the value ""; one that lacks it, or "no X", "without X", is "is empty". "more than" and "less than" are
-strict: "4 or more" is "more than 3", "in 2026" is after 2025-12-31 and before 2027-01-01. A checkbox is "true" or
-"false": notes said to be what its name says are "true".
+Conditions: is, contains, more than, less than, at least, at most (numbers), before, after (dates YYYY-MM-DD),
+is empty (value ""), in folder (value: a folder), has tag (value: a tag without #). A note that has a property,
+whatever its value, is "is" with the value ""; one that lacks it, or "no X", "without X", is "is empty". "4 or more" is
+"at least 4", and "more than 4" leaves 4 out. "before" and "after" leave their day out: "in 2026" is after 2025-12-31
+and before 2027-01-01. A checkbox is "true" or "false": notes said to be what its name says are "true".
 "sort" names a property to order by ("" for none), "descending" true for the highest first. Use only the properties,
 folders and tags listed, never others (there is no property "title" or "name" unless listed); a word that names a
 note or a topic is not a filter. The request may be in another language than the vault: match its words to them by

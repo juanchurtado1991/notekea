@@ -14,6 +14,7 @@ private const val WEEK_TASKS = "¿qué tareas hay esta semana?"
 private const val CALL = "create a note Call with Ana in Projects, status draft"
 private const val CALL_NOTE = "$PLAYGROUND/Projects/Call with Ana.md"
 private const val DESCRIBE = "Describe what you want, like books I rated 4 or more…"
+private const val AT_LEAST = "at least"
 private const val MORE_THAN = "more than"
 private const val RATING_EN = "notes with a rating of 4 or more"
 private const val RATING_ES = "notas con calificación de más de 3"
@@ -39,17 +40,17 @@ private fun SuiteBuilder.describeQuery() {
         openChat(false)
         openQueryTable()
 
-        listOf(RATING_EN, RATING_ES).forEach { request ->
+        listOf(Triple(RATING_EN, AT_LEAST, "4"), Triple(RATING_ES, MORE_THAN, "3")).forEach { (request, test, value) ->
             clickIcon(DESCRIBE)
             clearText()
             type(request)
             press(Key.Enter)
             awaitReply("Filling the rules…")
-            expectText(MORE_THAN)
-            expectText("3")
+            expectText(test)
+            expectText(value)
             expectText("Properties practice")
             clickIcon("Remove filter")
-            expectNoText(MORE_THAN)
+            expectNoText(test)
         }
 
         clickIcon(DESCRIBE)
