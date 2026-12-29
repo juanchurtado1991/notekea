@@ -7,7 +7,6 @@ import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.finish.ProposalCheck
-import app.notekea.chat.domain.finish.RelatedLinkCheck
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.TurnFrames
@@ -44,14 +43,7 @@ val chatModule = module {
     factoryOf(::AnswerFromPagesUseCase)
     factoryOf(::VaultGuide)
 
-    factory {
-        ProposalCheck(
-            checkPlan = get(),
-            composeNotes = get(),
-            // A link only between notes related in meaning, as the Related panel finds them.
-            linkCheck = RelatedLinkCheck(findRelated = get(), noteTextCache = get())
-        )
-    }
+    factoryOf(::ProposalCheck)
 
     singleOf(::PagePassages)
     factoryOf(::LoopTools)

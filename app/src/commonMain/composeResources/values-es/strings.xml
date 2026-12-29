@@ -1241,7 +1241,7 @@
     <string name="chat_problem_no_reminders">el aviso: Notekea no puede avisarte de nada, así que esto es una tarea en tu nota.</string>
     <string name="chat_problem_notes_unasked">%1$s, que tu petición no parece pedir. Si sí la pide, dímelo y lo añado.</string>
     <string name="chat_problem_ended_early">Me detuve antes de terminar, así que puede faltar algo de lo que pediste. Dime que siga para el resto.</string>
-    <string name="chat_problem_unrelated">Dejé fuera los enlaces entre notas cuyo contenido no está relacionado.</string>
+    <string name="chat_problem_link_to_itself">Dejé fuera un enlace de una nota a sí misma.</string>
     <string name="chat_problem_shared">Hay más de una nota o carpeta llamada “%1$s” (%2$s), así que no cambié nada: dime cuál, con su carpeta.</string>
     <string name="rail_study">Tarjetas de estudio</string>
     <string name="chat_step_working">Trabajando en ello, paso a paso…</string>

@@ -14,23 +14,19 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A link the [LinkCheck] finds unrelated is left out, and none joins a note to itself. */
+/** A link the chat proposes is made between any two notes, and none joins a note to itself. */
 class ProposalLinkTest {
-    private val store = FakeNoteContentStore()
-
-    private fun checkWith(linkCheck: LinkCheck) = ProposalCheck(
+    private val check = ProposalCheck(
         CheckPlanUseCase(),
         ComposeNotesUseCase(
             FakeLlmEngine(),
-            NoteTextCache(store),
+            NoteTextCache(FakeNoteContentStore()),
             GhostTextNotesReader()
-        ),
-        linkCheck
+        )
     )
 
     private fun link(note: String, target: String) = PlannedStep(
@@ -38,72 +34,25 @@ class ProposalLinkTest {
         mapOf(ActionField.NOTE to note, ActionField.TARGET to target)
     )
 
-    private suspend fun endOf(
-        linkCheck: LinkCheck,
-        task: String = "linkea notas relacionadas",
-        links: List<PlannedStep> = listOf(
-            link("GPUs", "RAM"),
-            link("iPhone", "RAM"),
-            link("Especies", "Especies")
-        ),
-        openNote: RelativePath? = null
-    ): AgentStep = checkWith(linkCheck = linkCheck).stepOf(
-        AgentProposal(steps = links),
-        emptyList(),
-        TurnTask(task),
-        ProposalVault(
-            VAULT,
-            listOf("GPUs.md", "RAM.md", "iPhone.md", "Especies.md").map {
-                entry(it)
-            },
-            openNote
-        ),
-        {}
-    )
-
+    // Until 2026-12-29 two notes far apart in the index's meaning lost their link: the card shows it, and the person
+    // leaves out the ones they do not want.
     @Test
-    fun `links between unrelated notes and to a note itself are left out`() = runTest {
-        val related = setOf(RelativePath(value = "GPUs.md") to RelativePath("RAM.md"))
-
-        val end = endOf(
-            linkCheck = { vault, note, target ->
-                LinkCheck.NOT_ITSELF.isRelated(vault, note, target) &&
-                    (note to target in related || note.value == "Especies.md")
-            }
+    fun `a link between notes of any two subjects is proposed, and one of a note to itself is left out`() = runTest {
+        val end = check.stepOf(
+            AgentProposal(steps = listOf(link("GPUs", "RAM"), link("iPhone", "RAM"), link("Especies", "Especies"))),
+            emptyList(),
+            TurnTask("linkea notas relacionadas"),
+            ProposalVault(
+                VAULT,
+                listOf("GPUs.md", "RAM.md", "iPhone.md", "Especies.md").map { entry(it) },
+                null
+            ),
+            {}
         ) as AgentStep.Proposed
 
         assertEquals(
-            listOf<Any?>(listOf("GPUs.md" to "RAM.md"), listOf(ActionProblem.Unrelated)),
-            listOf(
-                end.steps.map {
-                    it.notes.single().value to it.target?.value
-                },
-                end.leftOut
-            )
-        )
-    }
-
-    // "Link iPhone with RAM" was left out as unrelated in meaning, though the person names both notes.
-    @Test
-    fun `a link the person asks for by both names is made, one the model chose is still checked`() = runTest {
-        val iPhone = RelativePath("iPhone.md")
-
-        suspend fun isMade(task: String, link: PlannedStep, openNote: RelativePath? = null): Boolean = endOf(
-            linkCheck = { _, _, _ -> false },
-            task = task,
-            links = listOf(link),
-            openNote = openNote
-        ) is AgentStep.Proposed
-
-        assertEquals(
-            listOf(true, true, false, false, false),
-            listOf(
-                isMade("link iphone with \"RAM\"", link("iPhone", "RAM")),
-                isMade("link this note to RAM", link("iPhone", "RAM"), iPhone),
-                isMade("link iPhone to what is related", link("iPhone", "RAM")),
-                isMade("link iPhone to my program notes", link("iPhone", "RAM")),
-                isMade("link RAM to RAM", link("RAM", "RAM"))
-            )
+            listOf("GPUs.md" to "RAM.md", "iPhone.md" to "RAM.md") to listOf<ActionProblem>(ActionProblem.LinkToItself),
+            end.steps.map { it.notes.single().value to it.target?.value } to end.leftOut
         )
     }
 }

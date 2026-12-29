@@ -162,7 +162,7 @@ class UnaskedDueTurnTest {
         val link = """{"tool":"link","note":"Viagem","target":"Viagem"}"""
 
         assertEquals(
-            listOf(null, listOf(ActionProblem.Unrelated, ActionProblem.DayUnasked(listOf(DAY)))),
+            listOf(null, listOf(ActionProblem.LinkToItself, ActionProblem.DayUnasked(listOf(DAY)))),
             cardOf(
                 "Partida: $DAY",
                 listOf(ADD, link),

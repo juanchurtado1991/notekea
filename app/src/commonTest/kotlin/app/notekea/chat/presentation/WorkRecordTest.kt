@@ -56,7 +56,7 @@ class WorkRecordTest {
     @Test
     fun `all that was left out of a card is kept beside its changes`() {
         val task = ActionStep(ActionKind.ADD_TASK, listOf(contract), text = "sign it")
-        val leftOut = listOf(ActionProblem.Unrelated, ActionProblem.DayUnasked(listOf("2027-05-08")))
+        val leftOut = listOf(ActionProblem.LinkToItself, ActionProblem.DayUnasked(listOf("2027-05-08")))
         val action = acted(task).after(AgentStep.Proposed(listOf(task), "", leftOut)).action
 
         assertEquals(ChatAction(ActionStatus.PROPOSED, steps = listOf(task), leftOut = leftOut), action)
