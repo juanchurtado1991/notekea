@@ -91,6 +91,9 @@ sealed interface ActionProblem {
     /** The line is kept, and the memory is now longer than a turn is given: some of its lines are not read. */
     data object MemoryFull : ActionProblem
 
+    /** The turn was cut short with changes added, out of steps or time: there may be more to change. */
+    data object EndedEarly : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 

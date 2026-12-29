@@ -81,11 +81,15 @@ internal class TurnEnd(
         return if (isLeft) question.of(ReplyLanguage.named(state.context.language)) else null
     }
 
-    /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
+    /**
+     * The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. A call the
+     * model had to end on, its steps out or its calls repeated, [isCut] the turn short.
+     */
     suspend fun stepOf(
         call: ToolCall,
         tool: ChatTool,
         state: TurnState,
+        isCut: Boolean,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val isAsking = tool.name == AskUserTool.NAME
@@ -120,7 +124,8 @@ internal class TurnEnd(
                         call.text(ProposeTool.SUMMARY),
                         answer = call.text(ProposeTool.ANSWER),
                         state = state,
-                        report = report
+                        report = report,
+                        isCut = isCut
                     )
                 }
             }
@@ -130,7 +135,7 @@ internal class TurnEnd(
 
                 // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered goes on the
                 // card, not answered. The changes go on the card.
-                if (isEmpty) concluded(state, summary, report) else reviewed(summary, state, report)
+                if (isEmpty) concluded(state, summary, report) else reviewed(summary, state, report, isCut = isCut)
             }
         }
     }
@@ -220,7 +225,7 @@ internal class TurnEnd(
             }
 
             isChanged -> {
-                reviewed("", state, report)
+                reviewed("", state, report, isCut = true)
             }
 
             isIdle -> {
@@ -392,15 +397,16 @@ internal class TurnEnd(
         summary: String,
         state: TurnState,
         report: suspend (AgentStep) -> Unit,
-        answer: String = ""
+        answer: String = "",
+        isCut: Boolean = false
     ): AgentStep {
         val fitted = fittedOf(state)
-        val isCut = review.review(state, Found.textsOf(fitted))
+        val isReduced = review.review(state, Found.textsOf(fitted))
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
         val said = when {
-            answer.isBlank() -> if (isCut) "" else ToolTraces.ofChange(summary)
+            answer.isBlank() -> if (isReduced) "" else ToolTraces.ofChange(summary)
 
             // A figure no tool gave, beside one a tool did: written again from what was found, as any answer is.
             AnswerFigures.workedFor(answer, state) != null -> writtenOf(state, answer, report, fitted).text
@@ -411,6 +417,7 @@ internal class TurnEnd(
         val card = proposed(
             state,
             said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
+            listOfNotNull(ActionProblem.EndedEarly.takeIf { isCut }),
             report
         )
 
@@ -447,12 +454,13 @@ internal class TurnEnd(
     }
 
     /**
-     * The changes the turn added, checked against the vault and written out for the card; the notes it read are
-     * what a note it writes is written from.
+     * The changes the turn added, checked against the vault and written out for the card, with what is [told] under
+     * them; the notes it read are what a note it writes is written from.
      */
     private suspend fun proposed(
         state: TurnState,
         summary: String,
+        told: List<ActionProblem>,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val grounded = GroundedSteps.of(
@@ -492,7 +500,7 @@ internal class TurnEnd(
                 (state.isPrivate || isOfPerson(state))
 
         return when {
-            step is AgentStep.Proposed -> toldOf(step, state)
+            step is AgentStep.Proposed -> toldOf(step, state).let { it.copy(leftOut = it.leftOut + told) }
             step !is AgentStep.Finished || !step.isWebOffered -> step
             isPrivate -> step.copy(isWebOffered = false)
             else -> step.copy(webTopic = webQueryOf(state.task.words))
