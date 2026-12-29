@@ -130,6 +130,14 @@ class PlaceMarksTest {
     }
 
     @Test
+    fun `an addition to the note of the day the request names costs no call`() = runTest {
+        mark("2026")
+        val task = TurnTask("add to yesterday's journal: Kim ran")
+        val asked = askedAt(added(task, RelativePath("Dagbok/15.12.2026.md"), "Kim ran", isGuessed = true))
+        assertEquals(emptyList<String>() to 0, asked to engine.calls)
+    }
+
+    @Test
     fun `an item is asked about when several lists are marked or none is, and goes under the one marked alone`() =
         runTest {
             body = PARTY
