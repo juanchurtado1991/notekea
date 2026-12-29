@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.asFlow
  */
 internal class PlaceMarks(
     private val question: MarkQuestion,
+    private val today: TodayNote,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
     /** What the person is asked to choose between, or null; the item is put under the heading that is settled. */
@@ -30,7 +31,7 @@ internal class PlaceMarks(
 
         val note = step[ActionField.NOTE]?.let { state.turn.noteNamed(it) } ?: return null
         val added = step[ActionField.TEXT].orEmpty()
-        if (AddedNote.isToday(note, state) || !ListPlaces.isJoining(added)) return null
+        if (!ListPlaces.isJoining(added)) return null
 
         val places = placesOf(note, state)
         val heading = ListPlaces.headingOf(added)
@@ -42,6 +43,7 @@ internal class PlaceMarks(
             .choiceIn(note)
             ?.let { choice -> places.firstOrNull { it.heading == choice } }
 
+        if (chosen == null && today.isAt(note, state)) return null
         val open = if (chosen != null) listOf(chosen) else markedOf(places, note, state) ?: return null
         val settled = chosen ?: open.singleOrNull()?.takeIf { said == null }
 
