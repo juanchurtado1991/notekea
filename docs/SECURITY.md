@@ -28,3 +28,4 @@ Reporters are credited in the release notes unless they prefer otherwise.
 ## Supported versions
 
 Until 1.0, only the latest release receives security fixes.
+
