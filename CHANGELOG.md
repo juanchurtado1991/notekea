@@ -154,9 +154,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search, in
-  your notes or in what you wrote. One it copied wrong is set right when a single page it read is on that site; any
-  other is left out and its words stay. A page it only saw linked in another is no longer cited as the source of what
-  the page it read says.
+  your notes or in what you wrote. Any other is left out and its words stay; one cited by its site alone leads to the
+  page it read there, when there is only one. A page it only saw linked in another is no longer cited as the source of
+  what the page it read says.
 - The answer to a question asked with a change is shown too when the notes hold nothing to write, or when the chat asks
   which note you mean.
 - The figures the chat could not trace, and why a web search gave nothing, are still told when the chat is opened again.
