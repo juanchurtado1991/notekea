@@ -2,12 +2,13 @@ package app.notekea.chat.domain.actions
 
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The folders a written name means, by [nameKeyOf]: the one at that whole path, else those whose path ends with its
  * folder names, whole names only. "Projects/Web" is Work/Projects/Web, "Web" both Projects/Web and Archive/Web, "eb"
- * neither.
+ * neither. A name without its accents ("Diseno") is a folder's when none is written so.
  */
 internal object NamedFolders {
     /** One is the folder meant, several share the name, none has it. */
@@ -15,14 +16,22 @@ internal object NamedFolders {
         val wanted = name.trim().trim('/')
         if (wanted.isEmpty()) return emptyList()
 
-        val key = nameKeyOf(wanted)
-        val atPath = folders.filter { nameKeyOf(it.value) == key }
+        return keyed(wanted, folders, ::nameKeyOf).ifEmpty { keyed(wanted, folders, TextFolder::fold) }
+    }
+
+    private fun keyed(
+        wanted: String,
+        folders: Collection<RelativePath>,
+        keyOf: (String) -> String
+    ): List<RelativePath> {
+        val key = keyOf(wanted)
+        val atPath = folders.filter { keyOf(it.value) == key }
 
         // Two folders whose names differ in case alone, or in how an accent is written, are told apart by it.
         val exact = atPath.filter { it.value == wanted }
 
         return exact.ifEmpty { atPath }.ifEmpty {
-            folders.filter { nameKeyOf(it.value).endsWith("/$key") }
+            folders.filter { keyOf(it.value).endsWith("/$key") }
         }
     }
 

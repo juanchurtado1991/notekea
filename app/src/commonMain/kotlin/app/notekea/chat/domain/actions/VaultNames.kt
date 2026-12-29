@@ -67,7 +67,7 @@ internal class VaultNames(
             ActionKind.MOVE -> StepTargets(
                 notes = selected(step, true),
                 folder = folderName?.let { folderOf(it) },
-                target = movedTo(step[ActionField.TARGET].orEmpty())
+                target = folderOf(step[ActionField.TARGET].orEmpty())
             ).also { moved(it) }
 
             ActionKind.RENAME, ActionKind.BOOKMARK, ActionKind.TRASH -> StepTargets(
@@ -337,7 +337,7 @@ internal class VaultNames(
         throw ProblemFound(shared)
     }
 
-    /** Where a move or a new note goes: a folder of the vault, by its path or name, or a new one it makes. */
+    /** Where a new note goes: a folder of the vault, by its path or name, or a new one it makes. */
     private fun movedTo(name: String): RelativePath = runCatching { folderOf(name) }
         .getOrElse {
             val isShared = (it as? ProblemFound)?.problem is ActionProblem.SharedName
