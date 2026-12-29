@@ -5,8 +5,11 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
+import app.notekea.chat.domain.writing.GoneLines
+import app.notekea.chat.domain.writing.LineEdit
+import app.notekea.core.domain.markdown.LineMarks
 
-/** Text appended to a note again in a turn: its lines already in an earlier append, or in that one's place. */
+/** Text appended to a note again in a turn: every line of it already in an earlier append to that note. */
 internal object AppendedAgain {
     /**
      * What [tool] says instead of adding [step], whose text an earlier append holds; null for any other step. One that
@@ -24,15 +27,15 @@ internal object AppendedAgain {
         val lines = AppendedText.linesOf(step)
         if (lines.isEmpty()) return null
 
-        val before = earlier?.let { AppendedText.linesOf(it) }.orEmpty()
-        val left = before - lines
+        val left = earlier
+            ?.let { AppendedText.linesOf(it) }
+            ?.takeIf { it.containsAll(lines) }
+            .orEmpty() - lines
 
         val isShorter = left.isNotEmpty() && context.work.told.add(Told.LINES_LEFT_OUT, note.orEmpty())
 
         if (isShorter) {
-            val place = if (before.containsAll(lines)) SHORTER else REWORDED
-
-            return "$tool: not added yet, $place: " +
+            return "$tool: not added yet, its text is in the proposal already, with more that it leaves out: " +
                 "${left.joinToString("; ")}. To take those lines out, call $tool again with it; else go on."
         }
 
@@ -48,6 +51,18 @@ internal object AppendedAgain {
             "propose."
     }
 
-    private const val SHORTER = "its text is in the proposal already, with more that it leaves out"
-    private const val REWORDED = "it would take the place of the text the proposal has, which also says"
+    /** [step] with the lines it no longer says of [earlier], whose place it takes: the card shows them. */
+    fun inPlaceOf(earlier: PlannedStep, step: PlannedStep): PlannedStep {
+        if (step.kind != ActionKind.APPEND_TEXT) return step
+
+        val said = AppendedText.linesOf(earlier)
+            .filterNot { LineMarks.of(it).isSectionHeading }
+            .map { LineEdit.textOf(it) }
+
+        val before = earlier.unsaid + said
+        val written = step[ActionField.TEXT].orEmpty()
+        val body = before.joinToString("\n")
+        val left = before - written.lines().map { LineEdit.textOf(it) }.toSet()
+        return step.copy(unsaid = if (GoneLines.isReplaced(written, body)) left else GoneLines.of(written, body))
+    }
 }

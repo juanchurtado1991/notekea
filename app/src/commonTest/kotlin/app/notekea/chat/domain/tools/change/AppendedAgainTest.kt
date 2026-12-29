@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
@@ -81,10 +83,9 @@ class AppendedAgainTest {
     }
 
     // Suite 3's web 5 (2026-12-27): one section appended again and again, each time in other words, and all stayed.
-    // Until 2026-12-29 it took the place at once, and what only the earlier one said was lost with no one told: the
-    // model is shown those lines once, and sends its text again when it means it.
+    // Until 2026-12-29 what only the earlier one said was lost with no one told: the card lists it.
     @Test
-    fun `a section written again under its heading is held once with what it drops, then takes its place`() = runTest {
+    fun `a section written again under its heading takes the earlier one's place, and the card lists what goes`() = runTest {
         val sections = listOf(
             "## Mint Care\n\n- Water it when the top of the soil dries.\n- Give it half a day of sun.",
             "## Mint Care ##\n\n- Let the top of the pot dry before watering.\n- Four to six hours of light.",
@@ -101,14 +102,37 @@ class AppendedAgainTest {
         }
 
         assertEquals(
-            listOf(listOf(false, false, true), true, sections.takeLast(1).map { it.trim() }),
+            listOf(
+                listOf(false, true, true),
+                sections.takeLast(1).map { it.trim() },
+                listOf(
+                    "Water it when the top of the soil dries.",
+                    "Give it half a day of sun.",
+                    "Let the top of the pot dry before watering.",
+                    "Four to six hours of light."
+                )
+            ),
             listOf(
                 replies.map { "It replaces the earlier" in it },
-                "- Water it when the top of the soil dries.; - Give it half a day of sun." in replies[1],
-                context.work.changes.map { it[ActionField.TEXT]?.trim() }
+                context.work.changes.map { it[ActionField.TEXT]?.trim() },
+                shown().single().unsaid
             )
         )
     }
+
+    // A line the later text says too, in its words or nearly, is not gone.
+    @Test
+    fun `the card lists only the lines no longer said, and none of a text added beside`() = runTest {
+        appended(MARTA, "## Notes\n\n- Bring the samples\n- Book the small room")
+        appended(MARTA, "## Notes\n\n- Bring the samples and labels\n- Ask for the budget")
+        appended(MARTA, "## Agenda\n\n- Review the layout")
+        appended(MARTA, "## Agenda\n\n- Review the layout\n- Choose colors, icons, fonts, spacing, shadows, borders")
+        assertEquals(listOf(listOf("Book the small room"), emptyList()), shown().map { it.unsaid })
+    }
+
+    // The changes as the card shows them.
+    private fun shown(): List<ActionStep> =
+        CheckPlanUseCase()(context.work.changes, context.notes, null).valueOrNull().orEmpty()
 
     private companion object {
         const val MARTA = "Meetings/Call with Marta"
