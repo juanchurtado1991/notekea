@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -12,7 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A tally counts each figure as its line writes it. */
+/** A tally counts each figure as its line writes it, once, and says what it does not count. */
 class TallyFiguresTest {
     private val note = RelativePath("Ausgaben.md")
 
@@ -70,6 +71,34 @@ class TallyFiguresTest {
         assertEquals(
             listOf("tally: not worked out, the figures are in €, $. Tally each apart.", "tally count of 2: 2"),
             listOf(tallied(text, items).first(), tallied(text, items, "count").first())
+        )
+    }
+
+    @Test
+    fun `a line named twice counts once and is said, two lines alike count both`() = runTest {
+        val items = listOf("50 | Stunde", "50 | Stunde")
+
+        assertEquals(
+            listOf(
+                listOf("tally sum of 1: 50", "Counted:", "- 50: Stunde: 50") +
+                    listOf("Named twice, counted once:", "- 50 | Stunde"),
+                listOf("tally sum of 2: 100", "Counted:", "- 50: Stunde: 50", "- 50: Stunde: 50")
+            ),
+            listOf("Stunde: 50", "Stunde: 50\nStunde: 50").map { tallied(it, items) }
+        )
+    }
+
+    // The grammar lets a call list no more, so the lines past them were left out with no word of it.
+    @Test
+    fun `a tally of as many lines as a call may list says there may be more`() = runTest {
+        val days = (1..ToolRegistry.MOST_ITEMS).map { "Tag $it" }
+        val text = days.joinToString("\n") { "$it: 7 €" }
+
+        assertEquals(
+            listOf(true, false),
+            listOf(days, days.drop(1)).map { named ->
+                "If more count" in tallied(text, named.map { "7 € | $it" }).last()
+            }
         )
     }
 }

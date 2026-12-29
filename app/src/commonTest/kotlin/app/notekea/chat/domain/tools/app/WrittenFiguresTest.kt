@@ -100,6 +100,18 @@ class WrittenFiguresTest {
     }
 
     @Test
+    fun `a line whose figure is not beside the word is said not to be added`() {
+        val notes = "bezahlt: 40\nbezahlt: -15\nbezahlt hat Ana die 30 vom Taxi\nbezahlt ist alles"
+        val paid = WrittenFigures.of("bezahlt", "Reise", listOf("Reise" to notes)).orEmpty()
+
+        assertEquals(
+            "These 2 figures add up to 25.\nNot added, as their figure is not beside \"bezahlt\":\n" +
+                "- Reise: bezahlt hat Ana die 30 vom Taxi",
+            paid.lines().takeLast(3).joinToString("\n")
+        )
+    }
+
+    @Test
     fun `figures of two currencies are added apart`() {
         val notes = "bezahlt: 40 €\nbezahlt: $15\nbezahlt: 2,50 €"
         val paid = WrittenFigures.of("bezahlt", "Reise", listOf("Reise" to notes))
