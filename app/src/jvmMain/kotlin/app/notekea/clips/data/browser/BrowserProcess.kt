@@ -150,10 +150,12 @@ internal class BrowserProcess private constructor(
         }
 
         // Whether the Notekea that made [profile] still runs. Its number is given to another program once it is gone:
-        // that one started after the profile was made.
+        // that one started after the profile was made. One the system does not tell the start of is taken as the owner:
+        // a profile is better left than taken from a browser that reads.
         private fun isOwned(profile: Path): Boolean {
             val number = profile.name.substringBefore(PID_END).toLongOrNull() ?: return false
-            val started = ProcessHandle.of(number).flatMap { it.info().startInstant() }.orElse(null) ?: return false
+            val owner = ProcessHandle.of(number).orElse(null) ?: return false
+            val started = owner.info().startInstant().orElse(null) ?: return true
             val made = Files.readAttributes(profile, BasicFileAttributes::class.java).creationTime()
             return !started.isAfter(made.toInstant())
         }
