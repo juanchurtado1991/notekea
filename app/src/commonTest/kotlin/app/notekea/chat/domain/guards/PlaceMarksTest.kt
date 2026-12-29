@@ -232,11 +232,41 @@ class PlaceMarksTest {
             assertEquals(
                 listOf(
                     emptyList<String>() to listOf("## Yemek\n- simit", "## İçecekler\n- çay", "## Yemek\n- börek"),
-                    OFFERED to listOf("- simit", "## İçecekler\n- çay", "- börek")
+                    listOf("simit (Yemek)", "simit (İçecekler)") to listOf("- simit", "## İçecekler\n- çay", "- börek")
                 ) to 2,
                 ends to engine.calls
             )
         }
+
+    // The review of 2026-12-29: the list chosen for the first item was the second's too, unasked.
+    @Test
+    fun `a list chosen for one of several items is that one's alone, and the next is asked about`() = runTest {
+        body = PARTY
+        mark()
+        var task = TurnTask("simit ve limonata ekle")
+
+        val ends = listOf("simit (Yemek)", "limonata (İçecekler)", null).map { taken ->
+            val state = added(task, LIST, "- simit", "- limonata")
+            val which = marks.of(state, emptyList())
+            val choices = which?.choices.orEmpty()
+
+            taken?.let {
+                val offered = choices.values.toList()
+                task = task.answered("Hangisi?", it, choices.keys.toList(), choices.getValue(it), offered)
+            }
+
+            choices.keys.toList() to state.turn.work.changes.map { it[ActionField.TEXT] }
+        }
+
+        assertEquals(
+            listOf(
+                listOf("simit (Yemek)", "simit (İçecekler)") to listOf("- simit", "- limonata"),
+                listOf("limonata (Yemek)", "limonata (İçecekler)") to listOf("## Yemek\n- simit", "- limonata"),
+                emptyList<String>() to listOf("## Yemek\n- simit", "## İçecekler\n- limonata")
+            ),
+            ends
+        )
+    }
 
     @Test
     fun `lists offered before and answered in words are not asked about again`() = runTest {

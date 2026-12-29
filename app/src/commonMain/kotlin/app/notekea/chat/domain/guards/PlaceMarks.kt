@@ -3,7 +3,9 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.turn.Chosen
+import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.ListPlaces
 import app.notekea.core.notes.domain.NoteEntry
@@ -14,7 +16,8 @@ import kotlinx.coroutines.flow.asFlow
  * Which list of a note an item goes to, or which table a row, when the note has two places or more: the model marks
  * those the request may mean ([MarkQuestion]). One marked, or the only one of its kind, is where it goes, unless the
  * turn itself said another. Several marked, none or marks that cannot be read are a doubt, and the person is asked: an
- * item goes to some list, so "none" says the request does not tell.
+ * item goes to some list, so "none" says the request does not tell. Of several items added to a note each is asked about
+ * by itself, and what is chosen for one says nothing of the others.
  *
  * Left as the turn wrote it: text that is no item nor row, one under a heading that holds none of its kind, be it new
  * or of the note, a table with its own rule, one of several texts added to a note that says its heading, as the
@@ -57,9 +60,10 @@ internal class PlaceMarks(
         val isElsewhere = heading != null && said == null
         if (!isAlone && heading != null) return null
 
-        val chosen = state.task.newest
-            .choiceIn(note)
-            ?.let { choice -> places.firstOrNull { it.heading == choice } }
+        val item = ListPlaces.itemOf(added)
+        val chosen = state.task.newest.choices.firstNotNullOfOrNull { choice ->
+            places.firstOrNull { isOf(choice.chosen, note, it, item) }
+        }
 
         if (chosen == null && (isElsewhere || today.isAt(note, state))) return null
         val open = chosen?.let { listOf(it) } ?: markedOf(places, note, state)
@@ -71,13 +75,27 @@ internal class PlaceMarks(
         }
 
         // Offered before and answered in words: the model worked with the answer.
-        if (state.task.isAnswered(places.map { Chosen(note, it.heading) })) return null
+        val isAnswered = state.task.newest.after
+            .filterIsInstance<TaskPart.Answered>()
+            .any { part -> part.isTyped && part.offered.any { one -> places.any { isOf(one, note, it, item) } } }
 
-        val titles = places.associate { Chosen(note, it.heading) to it.title }
-        val touched = listOfNotNull(said).map { Chosen(note, it.heading) }
-        val asked = open.ifEmpty { places }.map { Chosen(note, it.heading) }
+        if (isAnswered) return null
+
+        val told = item.takeIf { !isAlone }
+        val choices = places.associateWith { Chosen(note, it.heading, told) }
+        val titles = places.associate { choices.getValue(it) to titleOf(it, told) }
+        val touched = listOfNotNull(said).map { choices.getValue(it) }
+        val asked = open.ifEmpty { places }.map { choices.getValue(it) }
         return WhichOpen.of(asked, touched, state.context.today) { titles.getValue(it) }
     }
+
+    // Whether [chosen] is [place] of [note], for [item] or for all that is added.
+    private fun isOf(chosen: Chosen?, note: RelativePath, place: ListPlaces.Place, item: String): Boolean =
+        chosen?.note == note && chosen.entry == place.heading && (chosen.item == null || chosen.item == item)
+
+    // How [place] is offered: with the [item] it is for, when it is one of several.
+    private fun titleOf(place: ListPlaces.Place, item: String?): String =
+        item?.let { FrameEntry(it, place.title).label } ?: place.title
 
     private suspend fun placesOf(note: RelativePath, state: TurnState): List<ListPlaces.Place> {
         val entry = state.turn.notes.filter { it.file.path == note }
