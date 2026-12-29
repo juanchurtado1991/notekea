@@ -89,9 +89,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
         val parts = listOf(
             worked,
-            listed("Counted", counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
-            listed("Left out", call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
-            listed("Named twice, counted once", checked.filterIsInstance<Checked.Repeated>().map { it.item }),
+            listed(COUNTED, counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
+            listed(NOT_COUNTED, call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
+            listed(REPEATED, checked.filterIsInstance<Checked.Repeated>().map { it.item }),
             FigureSum.unclearOf(figures)?.let { "$it." },
             FULL.takeIf { items.size == ToolRegistry.MOST_ITEMS }
         )
@@ -186,10 +186,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         .map { (index, _) -> at to index }
 
     // Whether [one], as its note writes it, may be [other], as the model wrote it: "1250" is "1.250", "45" is "-45".
-    private fun isSame(one: Figure, other: Figure): Boolean {
-        val readings = FigureValues.readingsOf(other.written)
-        return FigureValues.readingsOf(one.written).any { said -> readings.any { FigureValues.isSame(it, said) } }
-    }
+    private fun isSame(one: Figure, other: Figure): Boolean =
+        FigureValues.isAmong(one.written, FigureValues.readingsOf(other.written))
 
     private fun sharedOf(words: Set<String>, line: String): Int {
         val lineWords = FrameWords.of(line)
@@ -251,6 +249,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         const val ITEMS = "items"
         const val LEFT_OUT = "left_out"
         private const val SEPARATOR = "|"
+        private const val COUNTED = "Counted"
+        private const val NOT_COUNTED = "Left out"
+        private const val REPEATED = "Named twice, counted once"
         private const val UNCLEAR =
             "tally: not worked out, a difference is of two figures. For the sum of some less the sum of others, " +
                 "call calculate with the whole expression: (a + b) - (c + d)."

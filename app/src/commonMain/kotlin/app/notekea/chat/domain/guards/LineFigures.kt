@@ -3,6 +3,7 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
 import app.notekea.core.domain.figures.FigureReader
+import app.notekea.core.domain.figures.WorkedFigures
 import kotlin.math.abs
 
 /**
@@ -23,20 +24,9 @@ internal object LineFigures {
             .own
             .lines()
             .drop(n = 1)
-            .flatMap { line -> ofFigures(reader.allIn(line).map { abs(it.value) }) }
-    }
-
-    private fun ofFigures(figures: List<Double>): List<Double> {
-        if (figures.size !in MOST) return emptyList()
-
-        return figures.indices.flatMap { at ->
-            figures
-                .drop(n = at + 1)
-                .flatMap { other ->
-                    val one = figures[at]
-                    listOf(one + other, one - other, other - one)
-                }
-        }
+            .map { line -> reader.allIn(line).map { abs(it.value) } }
+            .filter { it.size in MOST }
+            .flatMap { WorkedFigures.ofPairs(it) }
     }
 
     // A long line holds enough figures to back any other by chance.
