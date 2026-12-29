@@ -36,7 +36,7 @@ class HtmlMarkdownTest {
 
     @Test
     fun `headings, lists, code, a table, a quote and links are written as Markdown, the page's chrome left out`() {
-        val article = ReadabilityArticleExtractor().extract(
+        val article = HtmlArticleExtractor().extract(
             page = FetchedPage("https://x.com/docs/theme", html)
         ) as Outcome.Success
 
@@ -76,7 +76,7 @@ class HtmlMarkdownTest {
             </main></body></html>
             """.trimIndent()
 
-        val article = ReadabilityArticleExtractor().extract(
+        val article = HtmlArticleExtractor().extract(
             page = FetchedPage("https://x.com/docs/layouts", page)
         ) as Outcome.Success
 
@@ -111,7 +111,7 @@ class HtmlMarkdownTest {
             </main></body></html>
             """.trimIndent()
 
-        val article = ReadabilityArticleExtractor().extract(
+        val article = HtmlArticleExtractor().extract(
             page = FetchedPage("https://x.com/recetas/galletas", page)
         ) as Outcome.Success
 
@@ -142,7 +142,7 @@ class HtmlMarkdownTest {
             </main></body></html>
             """.trimIndent()
 
-        val article = ReadabilityArticleExtractor().extract(
+        val article = HtmlArticleExtractor().extract(
             page = FetchedPage("https://x.com/recetas/galletas", page)
         ) as Outcome.Success
 
@@ -169,7 +169,7 @@ class HtmlMarkdownTest {
         val page = "<html><head><title>Galletas de avena</title></head><body><main><ul>$menu</ul></main>" +
             "<div><h1>Galletas de avena</h1>$prose</div></body></html>"
 
-        val article = ReadabilityArticleExtractor().extract(
+        val article = HtmlArticleExtractor().extract(
             page = FetchedPage("https://x.com/recetas/galletas", page)
         ) as Outcome.Success
 

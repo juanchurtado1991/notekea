@@ -1,7 +1,7 @@
 package app.notekea.chat.eval
 
 import app.notekea.clips.data.DuckDuckGoSearch
-import app.notekea.clips.data.ReadabilityArticleExtractor
+import app.notekea.clips.data.HtmlArticleExtractor
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
 import app.notekea.clips.domain.DescribeSectionUseCase
@@ -39,7 +39,7 @@ internal class WebEvalTools(
         planted
     )
 
-    private val extractor = ReadabilityArticleExtractor()
+    private val extractor = HtmlArticleExtractor()
 
     val search = DuckDuckGoSearch(RecordedResults(pages)::at)
 
