@@ -8,8 +8,9 @@ class FenceTracker {
     private var fence: String? = null
     private var fenceIndent = 0
 
-    // Where the text of the list item read last starts: a fence indented up to it is the item's, any deeper is not.
-    private var listContent = 0
+    /** Where the text of the list item read last starts: a fence indented up to it is the item's, any deeper is not. */
+    var listContent = 0
+        private set
 
     val isOpen: Boolean get() = fence != null
 

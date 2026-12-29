@@ -21,29 +21,34 @@ object MarkdownCode {
         return ranges
     }
 
-    /** Which lines of [text] are code: those of a fenced block, and those four spaces in, under no text or list item. */
+    /**
+     * Which lines of [text] are code: those of a fenced block, and those four spaces past where the text of their list
+     * item, or the line, starts, unless they go on a paragraph.
+     */
     fun linesOf(text: String): Set<Int> {
         val fences = FenceTracker()
-        var isUnderText = false
-        var isInItem = false
+        var isInParagraph = false
 
         return text
             .split('\n')
             .withIndex()
             .filter { (_, line) ->
-                val isFenced = fences.read(line)
-                val isIndented = INDENTED.containsMatchIn(line)
+                val isIndented = line.isNotBlank() && indentOf(line) >= fences.listContent + CODE_INDENT
+                val isCode = (isIndented && !isInParagraph && !fences.isOpen) || fences.read(line)
 
-                if (!isIndented) {
-                    isUnderText = line.isNotBlank()
-                    if (isUnderText) isInItem = LineMarks.of(line).isListItem
-                }
-
-                isFenced || (isIndented && !isUnderText && !isInItem)
+                val isApart =
+                    isCode || LineMarks.of(line).isSectionHeading || MarkdownBlocks.isRule(line)
+                isInParagraph = line.isNotBlank() && !isApart
+                isCode
             }.mapTo(HashSet()) { it.index }
     }
 
-    private val INDENTED = Regex("^(?: {4}| {0,3}\\t)\\s*\\S")
+    // A tab goes on to the next place a multiple of four is at.
+    private fun indentOf(line: String): Int = line
+        .takeWhile { it.isWhitespace() }
+        .fold(0) { width, char -> if (char == '\t') width + CODE_INDENT - width % CODE_INDENT else width + 1 }
+
+    private const val CODE_INDENT = 4
 
     /** The inline code of one [line], by its place in it. */
     fun inlineRangesOf(line: String): List<IntRange> = MarkdownPatterns.INLINE_CODE
