@@ -3,6 +3,7 @@ package app.notekea.autotest.cases.m2
 import app.notekea.autotest.cases.m1.SAMPLE
 import app.notekea.autotest.openNote
 import app.notekea.autotest.openVault
+import app.notekea.autotest.scrollInNote
 import app.notekea.autotest.typeAtEnd
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -43,7 +44,7 @@ private fun SuiteBuilder.newLinkLeftOut() {
 
         openNote("Arepas", "pre-cooked corn flour")
 
-        if (runCatching { scrollTo(ALREADY_LINKED) }.isSuccess) {
+        if (runCatching { scrollInNote(ALREADY_LINKED) }.isSuccess) {
             throw CaseFailure("expected no \"$ALREADY_LINKED\" before the note links one")
         }
 
@@ -55,9 +56,7 @@ private fun SuiteBuilder.newLinkLeftOut() {
 
 /** The header sits below Related's rows at the note's foot, made only when it is scrolled to. */
 private fun CaseScope.expectAlreadyLinked() {
-    ui.waitUntil(timeoutMillis = waitMillis) {
-        runCatching { scrollTo(ALREADY_LINKED) }.isSuccess
-    }
+    scrollInNote(ALREADY_LINKED)
 }
 
 private fun SuiteBuilder.byMeaning() {

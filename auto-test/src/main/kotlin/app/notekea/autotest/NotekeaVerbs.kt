@@ -226,6 +226,11 @@ private fun CaseScope.clickUntilEditing(item: String) {
 /** The open note's text field. */
 internal val noteField: SemanticsMatcher = hasSetTextAction() and hasContentDescription("Note text")
 
+/** Scrolls the open note's page to [text], also of a note embedded in it, which is read after the page. */
+internal fun CaseScope.scrollInNote(text: String, substring: Boolean = false) {
+    scrollTo(text, substring, hasTestTag(TestTags.NOTE))
+}
+
 /** The note's text field, found by a part of its text. */
 fun CaseScope.noteText(part: String): SemanticsNodeInteraction {
     expectText(part, true)
