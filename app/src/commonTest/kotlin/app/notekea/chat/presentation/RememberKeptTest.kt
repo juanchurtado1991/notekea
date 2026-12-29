@@ -114,6 +114,29 @@ class RememberKeptTest : ViewModelTestBase() {
         )
     }
 
+    // No check digit tells them from a phone or a date, and kept at once no one would be asked.
+    @Test
+    fun `a line with a number as long as an account's waits for Do it`() = runTest(testDispatcher) {
+        val lines = listOf(
+            "my account is 12345678901234",
+            "my account is 1234 5678 9012",
+            "my card is 4111 1111 1111 1111 123",
+            "my card is 4111 1111 1111 1111 12/27",
+            "my account is ES91 2100 0418 4502 0005 1332 BBVA"
+        )
+
+        val ended = lines.map { statusOf("organize", ACCOUNT.replace(LINE, it), "remember that $it") }
+        assertEquals(List(lines.size) { ActionStatus.PROPOSED } to 0, ended to runner.ran.size)
+    }
+
+    // The review of 2026-12-29: in lower case, words after a code have the shape of an IBAN.
+    @Test
+    fun `a line with a code before its words is kept at once`() = runTest(testDispatcher) {
+        val lines = listOf("CS50 homework goes in Study", "KW12 meetings go in Work")
+        val ended = lines.map { statusOf("organize", ACCOUNT.replace(LINE, it), "remember that $it") }
+        assertEquals(List(lines.size) { ActionStatus.DONE } to lines.size, ended to runner.ran.size)
+    }
+
     @Test
     fun `the card says when the memory is longer than a turn is given`() = runTest(testDispatcher) {
         val long = List(40) { "- The notes of the team number $it go in the folder of the year they were written in" }
@@ -157,6 +180,8 @@ class RememberKeptTest : ViewModelTestBase() {
 
     private companion object {
         const val REMEMBER = """{"tool":"remember","line":"my dentist is Dr. Ruiz","section":"people"}"""
+        const val LINE = "the line"
+        const val ACCOUNT = """{"tool":"remember","line":"$LINE","section":"about"}"""
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
     }

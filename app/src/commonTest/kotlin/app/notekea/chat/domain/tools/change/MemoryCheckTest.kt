@@ -126,6 +126,32 @@ class MemoryCheckTest {
         )
     }
 
+    // The review of 2026-12-28: any run of thirteen digits was taken for a card's number.
+    @Test
+    fun `a number is refused only when its check digits say a card or an account`() = runTest {
+        val lines = listOf(
+            "my phone is 57 300 123 4567",
+            "my holidays are 2026-03-10 - 2026-03-24",
+            "my book is 978-0-13-468599-1",
+            "my card is 4111 1111 1111 1111 123",
+            "my card is 4111 1111 1111 1111 12/27",
+            "my account is ES91 2100 0418 4502 0005 1332 BBVA",
+            "my card is 4111-1111-1111-1111",
+            "my card is 4111 - 1111 - 1111 - 1111",
+            "my card is 4111  1111  1111  1111",
+            "my account is es91 2100 0418 4502 0005 1332",
+            "my account is DE89370400440532013000",
+            "my account is GB29 NWBK 6016 1331 9268 19"
+        )
+
+        val refused = "the memory never holds numbers of accounts, cards or IDs"
+
+        assertEquals(
+            List(6) { null } + List(6) { refused },
+            lines.map { problemOf(it, "remember $it") }
+        )
+    }
+
     @Test
     fun `a card's number, a long line or a missing note is refused`() = runTest {
         val refused = listOf(

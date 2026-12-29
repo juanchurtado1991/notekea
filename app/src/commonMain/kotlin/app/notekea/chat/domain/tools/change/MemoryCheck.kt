@@ -28,7 +28,7 @@ object MemoryCheck {
         return when {
             text.isEmpty() -> "a memory line cannot be empty"
             text.length > MOST_CHARS -> "a memory line is one short fact, $MOST_CHARS characters at most"
-            SECRET.containsMatchIn(text) -> "the memory never holds numbers of accounts, cards or IDs"
+            AccountNumbers.isIn(text) -> "the memory never holds numbers of accounts, cards or IDs"
             unsaid.isNotEmpty() -> "$UNSAID ${unsaid.joinToString { "\"$it\"" }}"
             missing != null -> "no note or folder \"$missing\" is in the vault"
             else -> unkeptOf(text, context)
@@ -88,5 +88,4 @@ object MemoryCheck {
 
     private const val UNSAID = "remember only what the person said, in their own words, which do not have"
     private const val UNREAD = "whether it holds something private could not be checked"
-    private val SECRET = Regex("\\d[\\d -]{11,}\\d|\\b[A-Z]{2}\\d{2}[A-Z0-9]{10,}\\b")
 }
