@@ -34,7 +34,7 @@ class PlaceMarksTest {
 
     private val marks = ChangeMarks(
         MarkQuestion(engine, GhostModelJson()),
-        TodayNote(settings),
+        DailyNoteCheck(settings),
         OneOrMore(engine, GhostModelJson())
     ) { _, notes ->
         notes.associate { it.file.path to body }

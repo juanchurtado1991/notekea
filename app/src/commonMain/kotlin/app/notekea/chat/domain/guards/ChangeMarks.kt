@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.map
  */
 internal class ChangeMarks(
     private val question: MarkQuestion,
-    private val today: TodayNote,
+    private val today: DailyNoteCheck,
     private val oneOrMore: OneOrMore,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {

@@ -4,13 +4,10 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.model.fieldsOf
+import app.notekea.chat.domain.model.YesNoMarks
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.NoteProperties
-import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -55,24 +52,12 @@ internal class ProposalReview(
             .mapIndexed { at, name -> "$ID${at + 1} $name: ${heldBy(name, state)}" }
             .joinToString("\n")
 
-        val ids = notes.indices.map { "\"$ID${it + 1}\"" }
-        val mark = "{\"enum\":[\"${FramePrompts.YES}\",\"${FramePrompts.NO}\"]}"
-
-        return ModelQuestion.fieldsOf(
+        return YesNoMarks.of(
             llmEngine,
             modelJson,
-            listOf(
-                ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
-                ChatMessage(
-                    ChatRole.USER,
-                    "What was found:\n${found.joinToString("\n\n")}\n\n" +
-                        "Request: ${state.task.text}\n\nNotes:\n$listed"
-                )
-            ),
-            TOKENS + MARK_TOKENS * notes.size,
-            "{\"type\":\"object\",\"properties\":{" +
-                ids.joinToString(",") { "$it:$mark" } +
-                "},\"required\":[${ids.joinToString(",")}]}"
+            INSTRUCTIONS,
+            "What was found:\n${found.joinToString("\n\n")}\n\nRequest: ${state.task.text}\n\nNotes:\n$listed",
+            notes.indices.map { "$ID${it + 1}" }
         )
     }
 
@@ -113,8 +98,6 @@ internal class ProposalReview(
         const val ID = "N"
         const val MANY = 2
         const val MOST = 40
-        const val TOKENS = 40
-        const val MARK_TOKENS = 10
 
         const val INSTRUCTIONS =
             """A person's request changes notes of their app. Each note below (N1, N2…) is one a change was prepared

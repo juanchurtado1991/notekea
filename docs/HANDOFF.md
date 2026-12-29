@@ -169,6 +169,11 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   change. Measured in the app (12B, 2026-12-28), of the 40 open requests only the one it was made for changes.
   **Limit:** in a language that marks no plural (Japanese, Chinese) it is read as all of them; the card lists them
   before anything is done.
+- The independent review of those rules is answered in `fix/marks-review`, not measured in the app: what was offered
+  before is told by the thing and not by its label (`TurnTask.answersOn`), an item goes in the chosen heading's own
+  list, only places of its kind are looked at, the same change to several notes asks which, and marks of a list that
+  cannot be read ask. **Limit:** marks of a note that cannot be read still let the change go to its card, as none
+  marked does.
 - `ConditionMembers`, which reads each note of a change to every one that meets a condition, was measured on and off
   (12B, 2026-12-28, 16 requests written for it before any answer): 14 right with it, and 13 or 14 without it, by how
   one is counted, with 142 calls fewer (361 to 219). It stays for that one: it finds a note the request means that is

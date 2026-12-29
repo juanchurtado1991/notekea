@@ -3,13 +3,10 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.model.fieldsOf
+import app.notekea.chat.domain.model.YesNoMarks
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnState
-import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.ModelQuestion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
@@ -56,19 +53,24 @@ one, several or none may be meant. Reply with JSON, every number marked: {"1":"y
         val isOneTooMany = question !in state.marks && state.marks.size >= MOST
         if (isOneTooMany) return null
 
-        val marks = state.marks.getOrPut(question) { marksOf(question, things, shown.size) }
-        val isRead = shown.indices.all { "${it + 1}" in marks }
-        return if (isRead) shown.filterIndexed { at, _ -> marks["${at + 1}"] == FramePrompts.YES } else null
+        val ids = shown.indices.map { "${it + 1}" }
+
+        val marks = state.marks.getOrPut(question) {
+            YesNoMarks.of(llmEngine, modelJson, things.instructions, question, ids).orEmpty()
+        }
+
+        val isRead = marks.keys.containsAll(ids)
+        return if (isRead) shown.filterIndexed { at, _ -> marks[ids[at]] == FramePrompts.YES } else null
     }
 
     /** The first of [alike] that one question has room for, in the vault's order; those past them are not read. */
     suspend fun fitting(alike: Flow<Alike>, things: Things, state: TurnState): List<Alike> {
         val fixed = llmEngine.countTokens(things.instructions + textOf(emptyList(), things, state))
-        var left = ModelProfile.of(llmEngine).contextTokens - fixed - REPLY_TOKENS - MARGIN_TOKENS
+        var left = ModelProfile.of(llmEngine).contextTokens - fixed - YesNoMarks.REPLY_TOKENS - MARGIN_TOKENS
 
         return alike
             .takeWhile { one ->
-                left -= llmEngine.countTokens(one.text) + NUMBER_TOKENS + MARK_TOKENS
+                left -= llmEngine.countTokens(one.text) + NUMBER_TOKENS + YesNoMarks.MARK_TOKENS
                 left >= 0
             }.toList()
             .sortedWith(compareBy({ it.chosen.note.value }, { it.at }))
@@ -79,30 +81,9 @@ one, several or none may be meant. Reply with JSON, every number marked: {"1":"y
         return "The ${things.written}:\n$listed\n\nRequest: ${state.task.text}"
     }
 
-    private suspend fun marksOf(question: String, things: Things, size: Int): Map<String, String> {
-        val ids = (1..size).map { "\"$it\"" }
-        val mark = "{\"enum\":[\"${FramePrompts.YES}\",\"${FramePrompts.NO}\"]}"
-
-        return ModelQuestion
-            .fieldsOf(
-                llmEngine,
-                modelJson,
-                listOf(
-                    ChatMessage(ChatRole.SYSTEM, things.instructions),
-                    ChatMessage(ChatRole.USER, question)
-                ),
-                REPLY_TOKENS + MARK_TOKENS * size,
-                "{\"type\":\"object\",\"properties\":{" +
-                    ids.joinToString(",") { "$it:$mark" } +
-                    "},\"required\":[${ids.joinToString(",")}]}"
-            ).orEmpty()
-    }
-
     companion object {
         /** Of the note a turn changes, and of the line or the list. */
         const val MOST = 2
-        private const val REPLY_TOKENS = 40
-        private const val MARK_TOKENS = 10
 
         // The number before each thing, and what the engine writes around the messages.
         private const val NUMBER_TOKENS = 4
