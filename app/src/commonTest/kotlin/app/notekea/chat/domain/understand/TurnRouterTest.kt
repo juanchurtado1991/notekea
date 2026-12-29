@@ -3,6 +3,7 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
@@ -39,6 +40,36 @@ class TurnRouterTest {
         assertEquals(
             listOf(WorkKind.ASK, WorkKind.ORGANIZE),
             kinds
+        )
+    }
+
+    // The suite of 2026-12-27: "en español" after a long answer worked the whole question again, for over six minutes.
+    @Test
+    fun `the last answer asked again another way is talk, a change or more of the question is not`() = runTest {
+        suspend fun kindOf(newest: String, last: String, vararg changes: AskedChange): WorkKind {
+            engine.reply = { messages ->
+                val shown = messages.last().text
+
+                when {
+                    ReadingReply.ASKED in messages.first().text && newest in shown -> ReadingReply.of(*changes)
+                    ReadingReply.ASKED in messages.first().text -> ReadingReply.of()
+                    "Said after" in shown -> RouteReply.of(last)
+                    else -> ASK
+                }
+            }
+
+            val task = TurnTask("welche Notizen habe ich über den Garten?").goingOn(newest)
+            return TurnRouter(engine, GhostModelJson()).route(task, emptyList()).kind
+        }
+
+        assertEquals(
+            listOf(WorkKind.TALK, WorkKind.ASK, WorkKind.ASK, WorkKind.WRITE),
+            listOf(
+                kindOf("plus court, s'il te plaît", "talk"),
+                kindOf("auch im Ordner Haus", "ask"),
+                kindOf("trag das in Haus ein", "talk", AskedChange.ADD_TEXT),
+                kindOf("übersetz die Notiz Beete ins Spanische", "write", AskedChange.EDIT_TEXT)
+            )
         )
     }
 

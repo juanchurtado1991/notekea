@@ -216,7 +216,8 @@ class TurnRouter(
     // A change the newest message asks for, when the request it goes on with was a question: "ok ponle un total a la
     // tabla" after two questions of the budget, routed with them as one, would be answered. The message is routed
     // with those before it as context ("and in my Recipes folder" alone reads as a move), and a change it asks is
-    // the turn's work, the questions before it read with it.
+    // the turn's work, the questions before it read with it. So is talk that asks no change: "en español" after an
+    // answer says that answer again, and does not look for it all once more.
     private suspend fun changeAskedLast(
         task: TurnTask,
         skills: List<Skill>,
@@ -227,7 +228,8 @@ class TurnRouter(
         if (joined.kind != WorkKind.ASK) return joined
         val newest = "${task.newest.text}\n\n(Said after: ${earlier.text}. Route what this newest message asks.)"
         val last = workOf(TurnTask(newest), skills, asked)
-        return if (last.kind in CHANGES) last else joined
+        val isTalk = last.kind == WorkKind.TALK && asked?.newest?.isEmpty() == true
+        return if (last.kind in CHANGES || isTalk) last else joined
     }
 
     private fun messagesOf(task: TurnTask, skills: List<Skill>): List<ChatMessage> {
