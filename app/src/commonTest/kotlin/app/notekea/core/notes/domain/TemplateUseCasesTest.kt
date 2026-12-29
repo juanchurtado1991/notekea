@@ -3,8 +3,10 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.FakeCalendarLanguages
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.notes.domain.templates.Templates
@@ -216,6 +218,18 @@ class TemplateUseCasesTest {
         assertEquals(
             Outcome.Failure(error = NotesError.OperationFailed(example.value)) to false,
             outcome to (example in operations.existing)
+        )
+    }
+
+    // The same template said "octubre" in the day's note and "October" in any other.
+    @Test
+    fun `a template is filled in the language the vault names its days in`() = runTest {
+        store.texts[meeting] = "{{date:D MMMM}}\n"
+        settings.dailyNotes = DailyNoteSettings("Diario", "D MMMM YYYY", null, listOf(FakeCalendarLanguages.SPANISH))
+
+        assertEquals(
+            Outcome.Success(NoteDocument.fromText("27 octubre\n")),
+            fillTemplate(VAULT, meeting, "Team sync")
         )
     }
 }

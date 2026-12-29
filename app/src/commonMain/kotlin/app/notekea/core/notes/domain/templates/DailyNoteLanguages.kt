@@ -29,7 +29,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val possible = names.filterKeys { anyDay.of(it).isNotEmpty() }
         if (shaped.isEmpty() && possible.isEmpty()) return settings
 
-        val platform = if (MomentFormat.hasNames(format)) platformReaders(format) else emptyList()
+        val platform = if (MomentFormat.isOfLanguage(format)) platformReaders(format) else emptyList()
         val learned = learnedFrom(shaped, settings, platform)
         val certain = learned.days.values.toSet()
 

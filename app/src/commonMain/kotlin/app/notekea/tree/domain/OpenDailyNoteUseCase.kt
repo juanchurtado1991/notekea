@@ -2,9 +2,7 @@ package app.notekea.tree.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
@@ -75,27 +73,14 @@ class OpenDailyNoteUseCase(
             return it
         }
 
-        val text = written?.valueOrNull()?.let { filled(it, now.copy(day), path, settings) }.orEmpty()
+        val text = written
+            ?.valueOrNull()
+            ?.let { template.fillAsDays(it, now.copy(day), path.nameWithoutExtension, settings) }
+            .orEmpty()
+
         val made = createFilled(noteFileOperations, noteContentStore, vaultPath, path, text)
         val isThere = made.errorOrNull() is NotesError.NameTaken
         if (made is Outcome.Failure && !isThere) return made
         return Outcome.Success(FollowedLink(path, !isThere))
-    }
-
-    // In the language of the note's name; in English when several may be it and they fill the template otherwise.
-    private fun filled(
-        text: String,
-        moment: LocalMoment,
-        path: RelativePath,
-        settings: DailyNoteSettings
-    ): String {
-        fun filledIn(language: CalendarNames): String =
-            template.fill(text, moment, path.nameWithoutExtension, settings.format, language = language)
-
-        return dailyNotes
-            .writersOf(moment.date, settings)
-            .map { filledIn(it) }
-            .distinctBy { it.lowercase() }
-            .singleOrNull() ?: filledIn(CalendarNames.ENGLISH)
     }
 }
