@@ -18,6 +18,12 @@ sealed interface QueryTranslation {
         val suggestions: List<String>
     ) : Failure
 
+    /** It names a tag no note has; [suggestions] are the closest tags. */
+    data class UnknownTag(
+        val tag: String,
+        val suggestions: List<String>
+    ) : Failure
+
     /** No chat model is in use to read the request. */
     data object NoModel : Failure
 
