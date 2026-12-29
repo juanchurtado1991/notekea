@@ -49,9 +49,23 @@ class OkioAttachmentStore(
     }
 
     override fun pathInVault(vaultPath: String, absolutePath: String): RelativePath? {
-        val root = vaultPath.toPath().normalized()
-        val file = absolutePath.toPath().normalized()
+        val root = vaultPath.toPath()
+        val file = absolutePath.toPath()
+        insideOf(root.normalized(), file.normalized())?.let { return it }
 
+        val realRoot = realOf(root) ?: return null
+        val realFile = realOf(file) ?: return null
+        return insideOf(realRoot, realFile)
+    }
+
+    // Where the disk has it, whatever links lead there: a vault may be opened through one.
+    private fun realOf(path: Path): Path? = try {
+        fileSystem.canonicalize(path)
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun insideOf(root: Path, file: Path): RelativePath? {
         // Compared by segments: `/home/me/notes-old` starts like `/home/me/notes` but is not inside it.
         val isInside =
             file.root == root.root &&

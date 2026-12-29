@@ -68,6 +68,27 @@ class OkioAttachmentStoreTest {
         )
     }
 
+    // A vault opened through a link to its folder copied into itself every picture picked by its real path.
+    @Test
+    fun `a file is inside the vault by whichever of its paths, the link's or the folder's own`() {
+        val fake = FakeFileSystem().apply { emulateUnix() }
+        fake.createDirectories("/disk/notes/pics".toPath())
+        fake.write("/disk/notes/pics/pic.png".toPath()) { writeUtf8("pic") }
+        fake.createDirectories("/home/me".toPath())
+        fake.createSymlink("/home/me/notes".toPath(), "/disk/notes".toPath())
+        val linked = OkioAttachmentStore(fake, FakeAppDispatchers(StandardTestDispatcher()))
+        val picture = RelativePath("pics/pic.png")
+
+        assertEquals(
+            listOf(picture, picture, null),
+            listOf(
+                linked.pathInVault("/home/me/notes", "/disk/notes/pics/pic.png"),
+                linked.pathInVault("/disk/notes", "/home/me/notes/pics/pic.png"),
+                linked.pathInVault("/home/me/notes", "/disk/other.png")
+            )
+        )
+    }
+
     private companion object {
         const val PICTURE = "Pasted image.png"
         const val THEIRS = "theirs"
