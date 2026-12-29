@@ -68,9 +68,17 @@ private val caseProperties = mapOf(
     "notekea.autotest.chatModels" to chatModels
 ).filterValues { it != null }
 
+// What the consistency and the scenarios tests read outside the sources: a change to it runs them again.
+private val testedFiles = files(
+    rootProject.file("docs/MVP_SMOKE_TEST.md"),
+    rootProject.file("smoke-data/smoke.sh"),
+    "pending-cases.txt"
+)
+
 tasks.test {
     useJUnitPlatform()
     systemProperties(caseProperties)
+    inputs.files(testedFiles).withPropertyName("testedFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 
     // A JVM runs several test classes, and the first runTest fixes the bound of every case's outer runTest (Test
     // Buddy's SuiteRunner raises it too late when another test came first): the cases' own timeouts still apply.
