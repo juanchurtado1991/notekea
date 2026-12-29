@@ -47,17 +47,17 @@ internal object AnswerCited {
     }
 
     /**
-     * An answer from the pages [read] with its links set to their real addresses, since a retyped one leads nowhere;
-     * with no link at all, each line's page is linked after it.
+     * An answer from the pages [read] with its [links] checked; with no link at all, each line's page is linked after
+     * it.
      */
-    fun inAnswer(answer: String, read: List<ReadPage>): String {
-        val linked = PageLinks.kept(answer, read)
+    fun inAnswer(answer: String, read: List<ReadPage>, links: WebLinks = WebLinks(read)): String {
+        val linked = links.kept(answer).trim()
         if ("http" in linked) return linked
         return PageCited.of(linked, read)
     }
 
-    // Each page [answer] links, with the answer's lines that link it, their links taken out, as its text.
-    private fun pagesOf(answer: String): List<ReadPage> {
+    /** Each page [answer] links, with the answer's lines that link it, their links taken out, as its text. */
+    fun pagesOf(answer: String): List<ReadPage> {
         val cited = answer.lines().flatMap { line ->
             val said = LINK.replace(line, "")
 
