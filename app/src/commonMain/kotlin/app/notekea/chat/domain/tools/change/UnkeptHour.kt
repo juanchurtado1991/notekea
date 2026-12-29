@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.chat.domain.tools.app.TimeOfDay
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.core.domain.time.CalendarDate
 
@@ -15,9 +16,6 @@ import app.notekea.core.domain.time.CalendarDate
  * it is not there.
  */
 internal object UnkeptHour {
-    private val NUMBER = Regex("\\d+")
-    private val CLOCK = Regex("\\b\\d{1,2}:\\d{2}\\b")
-
     /** What [tool] is told, once, of a task [step] whose text leaves the request's hour out; null otherwise. */
     fun heldOf(tool: String, step: PlannedStep, context: ToolContext): String? {
         if (step.kind != ActionKind.ADD_TASK) return null
@@ -42,20 +40,18 @@ internal object UnkeptHour {
         return if (isLeftOut) ActionProblem.HourUnkept(time) else null
     }
 
-    // The day itself may be said by its number beside another word for it, "el lunes 8".
     private fun isLeftOut(time: String, dues: List<String>, texts: List<String>, today: CalendarDate?): Boolean {
-        val days = dues.mapNotNull { DatePhrases.of(it, today)?.day }
-        val written = texts.flatMap { numbersIn(it) }
-        return dues.isNotEmpty() && hoursIn(time, today).any { it !in days && it !in written }
+        val days = dues.mapNotNull { DatePhrases.of(it, today) }
+        val written = texts.flatMap { TimeOfDay.allIn(DatePhrases.restOf(it, today, days)) }
+
+        return dues.isNotEmpty() && askedIn(time, today, days).any { asked -> written.none { asked.isKeptBy(it) } }
     }
 
     // The numbers beside a day that is read, "mañana a las 9"; where none is, in a language not read here, only what
     // is written as a clock does, as "8 de maio, 9 de maio" are two days.
-    private fun hoursIn(time: String, today: CalendarDate?): List<Int> {
+    private fun askedIn(time: String, today: CalendarDate?, days: List<CalendarDate>): List<TimeOfDay> {
+        val rest = DatePhrases.restOf(time, today, days)
         val isRead = DatePhrases.of(time, today) != null
-        val said = if (isRead) DatePhrases.unreadOf(time, today) else CLOCK.findAll(time).joinToString(" ") { it.value }
-        return numbersIn(said)
+        return if (isRead) TimeOfDay.allIn(rest) else TimeOfDay.clocksIn(rest)
     }
-
-    private fun numbersIn(text: String): List<Int> = NUMBER.findAll(text).mapNotNull { it.value.toIntOrNull() }.toList()
 }
