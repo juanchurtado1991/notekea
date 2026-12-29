@@ -85,7 +85,7 @@ fun InstallationView(
 @Composable
 private fun Failure(error: DownloadError, onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifier) {
     ErrorBanner(
-        errorMessage(error),
+        downloadErrorMessage(error),
         modifier,
         action = {
             NotekeaButton(textString(Res.string.download_retry), onStart, style = NotekeaButtonStyle.SECONDARY)
@@ -128,8 +128,9 @@ private fun progressText(progress: InstallProgress, isPaused: Boolean): String? 
     }
 }
 
+/** Why a download failed, and what to do. */
 @Composable
-private fun errorMessage(error: DownloadError): String = when (error) {
+fun downloadErrorMessage(error: DownloadError): String = when (error) {
     DownloadError.ChecksumMismatch -> {
         textString(Res.string.download_error_checksum)
     }
@@ -148,6 +149,12 @@ private fun errorMessage(error: DownloadError): String = when (error) {
             formatBytes(error.neededBytes)
         )
     }
+}
+
+@Preview
+@Composable
+private fun downloadErrorMessagePreview() {
+    NotekeaPreviewThemes { NotekeaMutedText(downloadErrorMessage(DownloadError.NotEnoughDisk(PREVIEW_TOTAL))) }
 }
 
 @Preview
