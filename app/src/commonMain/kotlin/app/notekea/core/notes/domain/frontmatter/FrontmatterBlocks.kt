@@ -162,11 +162,12 @@ data class FrontmatterBlocks(
         private fun blocksOf(lines: List<String>): List<Block> {
             val blocks = mutableListOf<Block>()
 
-            lines.forEach { line ->
+            lines.forEachIndexed { index, line ->
                 val key = keyOf(line)
                 val last = blocks.lastOrNull()
+                val isInList = last?.isListOpen == true && isListClosedIn(lines.drop(index))
 
-                if (key == null && last != null && (isUnderKey(line) || last.isListOpen)) {
+                if (key == null && last != null && (isUnderKey(line) || isInList)) {
                     blocks[blocks.lastIndex] = last.copy(last.lines + line)
                 } else {
                     blocks += Block(listOf(line), key)
@@ -175,6 +176,11 @@ data class FrontmatterBlocks(
 
             return blocks.flatMap { withTrailingNotesApart(it) }
         }
+
+        /** Whether a list still open before [lines] ends in them, ahead of the next property. */
+        private fun isListClosedIn(lines: List<String>): Boolean = lines
+            .takeWhile { keyOf(it) == null }
+            .any { YamlValues.withoutComment(it.trim()).endsWith(YamlValues.INLINE_CLOSE) }
 
         /** Whether [line], which has no key of its own, can be of the property above it. */
         fun isUnderKey(line: String): Boolean =
