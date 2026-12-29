@@ -20,7 +20,7 @@ class PointedRewriteTest {
     private suspend fun rewrittenOf(
         note: String,
         others: List<String> = emptyList(),
-        lastNotes: List<String> = listOf("Summary of Dune")
+        lastNotes: List<String> = listOf("Books/Summary of Dune")
     ): Int {
         val dune = RelativePath("Books/Dune.md")
 
@@ -57,16 +57,16 @@ class PointedRewriteTest {
     }
 
     @Test
-    fun `the refusal names no chart, and no path a name two notes share could mean`() = runTest {
+    fun `the refusal names no chart, and the very note written when two share its name`() = runTest {
         rewrittenOf(
             "Books/Dune",
-            lastNotes = listOf("Plan.canvas", "Summary of Dune")
+            lastNotes = listOf("Plan.canvas", "Books/Summary of Dune")
         )
 
         rewrittenOf("Books/Dune", listOf("Archive/Summary of Dune.md"))
 
         assertEquals(
-            listOf("is Books/Summary of Dune:", "is Summary of Dune:"),
+            listOf("is Books/Summary of Dune:", "is Books/Summary of Dune:"),
             told.map { Regex(pattern = "is [^.]+:").find(it)?.value }
         )
     }
