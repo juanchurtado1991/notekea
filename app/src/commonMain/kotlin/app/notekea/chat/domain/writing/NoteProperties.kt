@@ -13,8 +13,9 @@ internal object NoteProperties {
     fun of(note: NoteEntry): List<String> = note.metadata.properties.map { lineOf(it) }
 
     /** What the number [value] is worth: a property writes it one way, "1.250" for 1.25. */
-    fun figureOf(value: PropertyValue.Number): Figure? =
-        value.text.toDoubleOrNull()?.let { Figure.of(value.text, it) }
+    fun figureOf(value: PropertyValue.Number): Figure? = value.text.toDoubleOrNull()?.let {
+        Figure.of(value.text, it)
+    }
 
     fun lineOf(property: NoteProperty): String {
         // An unread value's source already starts with its key: the model was shown "status: status: draft".
