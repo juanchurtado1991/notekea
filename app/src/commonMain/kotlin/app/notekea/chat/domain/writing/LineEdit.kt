@@ -132,7 +132,7 @@ object LineEdit {
 
     /** The open tasks of [body] the words [task] mean ([TaskMatch.openOf]) where it may be ([LinePlace]). */
     fun openIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> =
-        TaskMatch.openOf(tasksIn(body, task, section), task, true, { isOpen(it.value) }) { textOf(it.value) }
+        TaskMatch.openOf(tasksIn(body, task, section), task, { isOpen(it.value) }) { textOf(it.value) }
 
     /** The open tasks of [body] that are [task] itself, a line found already, where it may be ([LinePlace]). */
     fun openWrittenIn(body: List<String>, task: String, section: String?): List<IndexedValue<String>> =
