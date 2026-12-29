@@ -47,9 +47,10 @@ hs_err_pid*
 *.p12
 
 # --- AI coding agents -------------------------------------------------------
-# Committed: AGENTS.md. Each developer's own and ignored: the skills (.agents/), Claude Code's folder and its CLAUDE.md.
+# Each developer's own: the instructions (AGENTS.md, CLAUDE.md), the skills (.agents/) and Claude Code's folder.
 .agents/
 .claude/
+AGENTS.md
 CLAUDE.md
 
 # --- Operating systems -----------------------------------------------------

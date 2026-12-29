@@ -292,7 +292,7 @@ is the last resort (decided with the developer, 2026-12-23).
 - **A mend goes in the code or in the tool's result, not in the words the model is always given.** A word of the loop's
   prompt or of a tool's description changes answers that have nothing to do with it: one word lost four of the usual
   conversations (2026-12-28). A change to those words goes alone and is measured alone.
-- **Never a word list or a case of one task** (`AGENTS.md`, No patches).
+- **Never a word list or a case of one task:** the cause is fixed in the design, not patched for the failure seen.
 - **Two kinds stay whatever they measure:** those that protect the person's notes or data, and those of privacy.
 - `docs/HANDOFF.md` keeps the decision on each check, with its reason and its measurement. A check is removed the same
   way: with what covers its error, or with the measurement that shows it is not needed.

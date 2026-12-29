@@ -240,7 +240,7 @@ to.
   - **Open as a note** for whoever prefers Markdown.
   - The memory switch, and Forget everything.
   - Empty, the screen shows examples of what the chat can learn.
-  - Two or three designs of this screen are shown to the developer first (`AGENTS.md`).
+  - Two or three designs of this screen are shown to the developer first, to choose from.
 - **The instructions** are created from that screen with a template whose commented examples say what each part
   does. They are not made until the person asks.
 - **The guide** (`composeResources/files/guide/guide.md`) says what the memory keeps, what it never keeps, where it
