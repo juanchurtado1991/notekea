@@ -198,6 +198,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "The day before yesterday", "Friday at half past three" and "seen 2 weeks ago" are read as the days they are, and the
   chat no longer takes "the meeting five weeks after January 15" for one of January.
 - "Two weeks from today" is no longer taken for today in the chat, and it says so when it cannot read a day whole.
+  "2026-12-26 + 7 days" is a week after it.
 - An amount written with a fraction ("2 1/2 cups", "2½") is read as one figure, and added as one.
 - "In Spanish" after a long answer says that answer again in Spanish, whole, instead of looking for it all once more.
 - An answer about what your notes hold no longer ends with a list of the notes that have no tag.
