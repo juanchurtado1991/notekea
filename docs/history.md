@@ -353,7 +353,8 @@ An independent review of the whole branch then found, mended in `fix/last-a`:
   the line it picked, though a line of the other note fitted the request as well.
 - **"No" to a search shown sent another**, written from the request.
 - **A turn stopped for repeating its calls gave its card as whole**; only the last step was looked at.
-- **"NOT_FOUND. The notes do not say" on one line was shown raw**, as the mark had to be alone on it.
+- **"NOT_FOUND. The notes do not say" on one line was shown raw**, as the mark had to be alone on it. So was one closed by a
+  semicolon: any punctuation closes it now, and a word right after it does not.
 - **A reply not read on whether a request is of a private person was told as if it were one.**
 
 The joined branch was then measured against main, and lost six of the usual conversations to one:
