@@ -8,9 +8,7 @@ import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitch
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
@@ -48,6 +46,8 @@ internal fun GeneralSettings(
         modifier
     ) {
         WebUpdateSetting(preferences, onIntent)
+
+        BrowserSetting()
 
         NotekeaSettingsGroup(
             header = stringResource(Res.string.settings_language_group),
