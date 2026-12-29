@@ -122,8 +122,11 @@ class SearchedWordsTest {
 
     // "Find reviews of the books on my list": the request does not name them, so the person says what may be sent.
     @Test
-    fun `a request that does not name what it searches shows its exact query, and the button sends it`() = runTest {
-        val words = SaidWords(WordsQuestions.UNNAMED to listOf("los libros de mi lista"))
+    fun `a request that does not name what it searches shows its query, and the button or a yes sends it`() = runTest {
+        val words = SaidWords(
+            WordsQuestions.UNNAMED to listOf("los libros de mi lista"),
+            WordsQuestions.ACCEPTED to listOf("sí, dale")
+        )
         val task = "busca en internet opiniones de los libros de mi lista"
         val state = stateOf(task, words = words).also { it.found += foundRead("Lista", "- Dune") }
         val asked = (searched.of(search("opiniones Dune"), state) as Search.Shown).asked
@@ -137,14 +140,44 @@ class SearchedWordsTest {
         }
 
         assertEquals(
-            listOf("opiniones Dune", "opiniones Dune", "opiniones Dune", "refused", "opiniones Dune Messiah"),
+            List(5) { "opiniones Dune" } + listOf("refused", "opiniones Dune Messiah"),
             asked.options + listOf(
                 sentOf("opiniones Dune", answered("opiniones Dune")),
                 sentOf("reseñas de Dune", answered("opiniones Dune")),
+                sentOf("opiniones Dune", answered("sí, dale")),
+                sentOf("reseñas de Dune", answered("Sí, dale")),
                 sentOf("opiniones Dune", answered("no")),
                 sentOf("opiniones Dune Messiah", answered("no, mejor de Dune Messiah"))
             )
         )
+    }
+
+    // The review of 2026-12-29: "sí, pero sin el nombre de Ana" was a yes, and sent the query with Ana.
+    @Test
+    fun `a yes with a condition sends no query, whichever of its words are read as the yes`() = runTest {
+        val task = "busca un regalo para alguien de mi lista"
+        val answer = "sí, pero sin el nombre de Ana"
+
+        val sent = listOf("sí", answer).map { yes ->
+            val words = SaidWords(
+                WordsQuestions.UNNAMED to listOf("alguien de mi lista"),
+                WordsQuestions.ACCEPTED to listOf(yes)
+            )
+
+            val state = stateOf(task, words = words).also { it.found += foundRead("Lista", "- Ana: velas") }
+            val asked = (searched.of(search("regalo Ana velas"), state) as Search.Shown).asked
+
+            val done = RulesOfApp.stateOf(
+                state.task.answered(asked.question, answer, asked.options),
+                listOf(WebSearchTool { _, _ -> Outcome.Success(emptyList()) }),
+                words
+            )
+
+            done.found += foundRead("Lista", "- Ana: velas")
+            sentOf("regalo Ana velas", done)
+        }
+
+        assertEquals(List(2) { "refused" }, sent)
     }
 
     // A person who has just said no is not answered by sending a search the chat made for something else.
