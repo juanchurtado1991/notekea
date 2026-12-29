@@ -106,6 +106,7 @@ class ChangeTool(
             )?.let { Refusal(it) }
             ?: MeantNotes.heldOf(step, context, name)
             ?: UnwrittenWords.of(name, step, context)?.let { Refusal(it) }
+            ?: UnkeptHour.heldOf(name, step, context)?.let { Refusal(it) }
 
         if (held != null) return toldOf(held, context)
 
