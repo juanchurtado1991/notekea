@@ -29,7 +29,6 @@ import app.notekea.chat.domain.actions.NewNotePlace
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatPreviewData
-import app.notekea.chat.presentation.viewmodel.nameOf
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -320,10 +319,10 @@ private fun StepWarning(text: String) {
     )
 }
 
-/** What a step acts on, as the person names it: notes by name, pages read by address, folders by path. */
+/** What a step acts on: notes and folders by path ([RelativePath.bare]), as two may share a name, pages by address. */
 @Composable
 private fun targetOf(step: ActionStep): String {
-    val sources = step.notes.map { it.nameWithoutExtension } + step.pages.map { it.address }
+    val sources = step.notes.map { it.bare() } + step.pages.map { it.address }
     val notes = sources.joinToString()
     val today = replyString(Res.string.chat_action_today)
     val folder = step.folder?.value
@@ -333,7 +332,7 @@ private fun targetOf(step: ActionStep): String {
             step.content
                 .firstOrNull()
                 ?.path
-                ?.let { nameOf(it) } ?: step.title.orEmpty()
+                ?.bare() ?: step.title.orEmpty()
         }
 
         ActionKind.CREATE_NOTE -> {
@@ -342,16 +341,16 @@ private fun targetOf(step: ActionStep): String {
                     .content
                     .firstOrNull()
                     ?.path
-                    ?.let { nameOf(it) } ?: listOfNotNull(folder, step.title).joinToString("/"),
+                    ?.bare() ?: listOfNotNull(folder, step.title).joinToString("/"),
                 step.template?.let {
-                    replyString(Res.string.chat_action_template, it.nameWithoutExtension)
+                    replyString(Res.string.chat_action_template, it.bare())
                 }
             ).joinToString("\n")
         }
 
         ActionKind.WRITE_FROM_NOTES -> {
             step.content.joinToString {
-                nameOf(it.path)
+                it.path.bare()
             } + "\n← " + notes
         }
 
@@ -371,7 +370,7 @@ private fun targetOf(step: ActionStep): String {
 
         ActionKind.CLIP_URL -> {
             step.content.joinToString {
-                nameOf(it.path)
+                it.path.bare()
             } + "\n← " + step.url.orEmpty()
         }
 
@@ -397,7 +396,7 @@ private fun targetOf(step: ActionStep): String {
         }
 
         ActionKind.LINK_NOTES -> {
-            notes + ARROW + step.target?.nameWithoutExtension.orEmpty()
+            notes + ARROW + step.target?.bare().orEmpty()
         }
 
         ActionKind.RENAME -> {
@@ -414,8 +413,6 @@ private fun targetOf(step: ActionStep): String {
         }
     }
 }
-
-private fun nameOf(path: RelativePath): String = path.bare()
 
 private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
     ActionKind.CREATE_NOTE,
