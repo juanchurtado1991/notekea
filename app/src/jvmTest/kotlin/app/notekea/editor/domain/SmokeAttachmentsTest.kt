@@ -3,6 +3,7 @@ package app.notekea.editor.domain
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.EmbedTarget
+import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.relativeTo
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import java.io.File
@@ -39,10 +40,7 @@ class SmokeAttachmentsTest {
 
     @Test
     fun `1_8-01 and 1_8-10 the note's embeds resolve to the files the guide names, the lost photo is missing`() {
-        val resolver = AttachmentResolver(
-            files,
-            AttachmentFolder(setting = null).folderFor(note)
-        )
+        val resolver = LinkResolver(emptyList(), files)
 
         assertEquals(
             listOf(
@@ -57,7 +55,7 @@ class SmokeAttachmentsTest {
             ),
             fileEmbeds.map {
                 Triple(
-                    resolver.resolve(it, note)?.value,
+                    it.fileAmong(resolver, note)?.value,
                     it.width,
                     it.isOwnLine
                 )

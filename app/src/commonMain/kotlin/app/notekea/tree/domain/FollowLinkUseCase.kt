@@ -2,10 +2,12 @@ package app.notekea.tree.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.CreateNoteUseCase
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkKind
@@ -22,7 +24,8 @@ import app.notekea.core.notes.domain.links.wikiPath
 class FollowLinkUseCase(
     private val createNote: CreateNoteUseCase,
     private val noteFileOperations: NoteFileOperations,
-    private val validateFileName: ValidateFileNameUseCase
+    private val validateFileName: ValidateFileNameUseCase,
+    private val vaultSettingsReader: VaultSettingsReader
 ) {
     suspend operator fun invoke(
         vaultPath: String,
@@ -39,7 +42,8 @@ class FollowLinkUseCase(
             kind
         )
 
-        val resolved = LinkResolver(notes, attachments).closest(link, source)
+        val attachmentFolder = AttachmentFolder(vaultSettingsReader.attachmentFolderPath(vaultPath))
+        val resolved = LinkResolver(notes, attachments, attachmentFolder).closest(link, source)
 
         return when {
             resolved != null -> {

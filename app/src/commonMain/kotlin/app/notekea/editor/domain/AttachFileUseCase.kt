@@ -4,6 +4,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.TitleAsFileName
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteFileOperations

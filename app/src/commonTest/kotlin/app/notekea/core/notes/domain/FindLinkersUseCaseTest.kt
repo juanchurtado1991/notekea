@@ -11,9 +11,11 @@ import kotlin.test.assertEquals
 class FindLinkersUseCaseTest {
     private val store = FakeNoteContentStore()
 
+    private val settings = FakeVaultSettingsReader()
     private val findLinkers = FindLinkersUseCase(
         NoteTextCache(store),
-        JetBrainsMarkdownLinkFinder()
+        JetBrainsMarkdownLinkFinder(),
+        settings
     )
 
     @Test
@@ -39,6 +41,18 @@ class FindLinkersUseCaseTest {
                     listOf(RelativePath("Plan.md"), RelativePath("Shop.md"))
             ),
             linkers
+        )
+    }
+
+    @Test
+    fun `of two charts of a name, a note uses the one in the vault's attachments folder`() = runTest {
+        store.texts[RelativePath("Notes/Shop.md")] = "![[Orders.canvas]]"
+        settings.attachmentFolder = "Files/Media"
+        val charts = listOf("Orders.canvas", "Files/Media/Orders.canvas").map { RelativePath(it) }
+
+        assertEquals(
+            mapOf(charts.last() to listOf(RelativePath("Notes/Shop.md"))),
+            findLinkers(VAULT, listOf(entry("Notes/Shop.md")), charts, charts.toSet())
         )
     }
 }
