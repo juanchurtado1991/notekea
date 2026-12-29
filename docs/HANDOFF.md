@@ -156,16 +156,19 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   `MarkQuestion`). It asks about a note the model picked, which nobody was asked about. Of a line, the words decide
   (`LineDoubts`, `UnsettledEnd`), with the questions on their forms and their language; the marks look only at what the
   words ask nothing of, a paragraph or a task another note has too. With the marks deciding of every line, the pools
-  fell from 782 of 874 to 752 (12B, 2026-12-28), 24 of the 37 lost by it (`fix/chat-closed-2`). Two calls a turn at most, none in an everyday change; an item
-  added to a note with two lists or more costs one. The bench is in `docs/agent-frame.md`, 5. More alikes than one
-  question holds are left out. Where an addition goes follows the same rule (`trial/marks-additions`): the note, and
-  in it the list or table (`PlaceMarks`), where none marked asks too. Measured in the app (12B, 2026-12-28), the 40
-  open requests went up and none of the 158 usual ones was asked about for nothing. **Limit:** which row of a table an
-  amount is added to is not asked. In the bench (12B, 2026-12-28) the best wording missed 3 of 3 requests that fit
-  several rows, with none marked, and none is marked of a new row either (0 of 4 wrong), so the count cannot tell them
-  apart; two other wordings missed 2 and 3 of 3. The card shows what it writes, and where. Nothing checks what an
-  answer claims of a state: a book ticked in a list, whose own property says it is not finished, was told as not
-  ticked.
+  fell from 782 of 874 to 752 (12B, 2026-12-28), 24 of the 37 lost by it (`fix/chat-closed-2`). Two calls a turn at most
+  for each kind of thing, none in an everyday change; an item added to a note with two lists or more costs one. The
+  bench is in `docs/agent-frame.md`, 5. More alikes than one question holds are left out. Where an addition goes follows
+  the same rule (`trial/marks-additions`): the note, and in it the list or table (`PlaceMarks`), where none marked asks
+  too. Measured in the app (12B, 2026-12-28), the 40 open requests went up and none of the 158 usual ones was asked
+  about for nothing. On the pools (12B, 2026-12-28) two were: a rename that writes the note's whole name, asked if it
+  was a day's note, and a line for yesterday's journal, asked if it was for the day before. Reading the name or the day
+  in the request settled some by the wrong words, so it is asked: a needless question is better than a wrong change.
+  **Limit:** which row of a table an amount is added to is not asked. In the bench (12B, 2026-12-28) the best wording
+  missed 3 of 3 requests that fit several rows, with none marked, and none is marked of a new row either (0 of 4 wrong),
+  so the count cannot tell them apart; two other wordings missed 2 and 3 of 3. The card shows what it writes, and where.
+  Nothing checks what an answer claims of a state: a book ticked in a list, whose own property says it is not finished,
+  was told as not ticked.
 - A change to every note where the person speaks of one ("delete the note in the Trips folder") asks which
   (`OneOrMore`, `fix/marks-gaps`), with one call, made only when the frame says every one and two notes or more would
   change. Measured in the app (12B, 2026-12-28), of the 40 open requests only the one it was made for changes.

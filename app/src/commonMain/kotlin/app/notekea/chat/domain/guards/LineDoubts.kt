@@ -23,22 +23,29 @@ internal class LineDoubts(
     private val questions: FrameQuestions,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
+    /** The lines [changed], by all the model told of the words, and the one in [doubt], null when none is. */
+    class Judged(val changed: List<UnsettledEnd.Changed>, val doubt: UnsettledEnd.Doubt?)
+
     /**
-     * The line in doubt, or null when none is, of the changes [state] holds, those of the notes written again by their
-     * [rewrites]; a reply that cannot be read leaves the doubt.
+     * The changes [state] holds judged, those of the notes written again by their [rewrites]; a reply that cannot be
+     * read leaves the doubt.
      */
-    suspend fun of(state: TurnState, rewrites: List<ActionStep>): UnsettledEnd.Doubt? {
+    suspend fun of(state: TurnState, rewrites: List<ActionStep>): Judged {
         val told = mutableMapOf<RelativePath, WordsTold>()
-        var doubt = UnsettledEnd.doubtOf(UnsettledEnd.changedIn(state, rewrites, readOf(state)), state)
+        var judged = judged(UnsettledEnd.changedIn(state, rewrites, readOf(state)), state)
 
         // It ends: a round asks of a note what was not asked of it yet, a pair of words or its language, or returns.
         while (true) {
-            val note = doubt?.changed?.on?.meant ?: return doubt
+            val doubt = judged.doubt ?: return judged
+            val note = doubt.changed.on.meant ?: return judged
             val texts = readOf(state, note)
-            told[note] = askedMore(state, doubt, told[note] ?: WordsTold(), texts[note]) ?: return doubt
-            doubt = UnsettledEnd.doubtOf(UnsettledEnd.changedIn(state, rewrites, texts, told), state)
+            told[note] = askedMore(state, doubt, told[note] ?: WordsTold(), texts[note]) ?: return judged
+            judged = judged(UnsettledEnd.changedIn(state, rewrites, texts, told), state)
         }
     }
+
+    private fun judged(changed: List<UnsettledEnd.Changed>, state: TurnState): Judged =
+        Judged(changed, UnsettledEnd.doubtOf(changed, state))
 
     private suspend fun readOf(state: TurnState, note: RelativePath? = null): Map<RelativePath, String> =
         textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state, note))
