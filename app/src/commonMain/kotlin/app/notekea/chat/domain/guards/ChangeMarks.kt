@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
@@ -30,7 +32,8 @@ import kotlinx.coroutines.flow.map
  * - **A line**: among those of its note that write something; a task marked done, among those open in the vault. None
  *   marked, or the marks unread, the person is asked by the words alone ([UnsettledEnd]).
  *
- * A change to several notes is asked about only when the request speaks of one of them ([OneOrMore]); else
+ * The same change made to several notes is asked about when the request is of one: they are those to choose from, with
+ * nothing asked of the model, but whether it speaks of one when the frame reads every one ([OneOrMore]). Else
  * `ProposalReview` marks them. Of more alikes than one question holds, the last are left out: neither marked nor
  * offered.
  */
@@ -49,41 +52,54 @@ internal class ChangeMarks(
         ?: ofLine(state, rewrites)
 
     // Every note the turn changes stands for the one the request speaks of.
-    private suspend fun ofOneOfAll(state: TurnState): WhichOpen? {
-        val open = oneOrMore.openIn(state).map { Chosen(it) }
-        return WhichOpen.of(open, emptyList(), state.context.today) { labelOf(it.note, state.frame) }
-    }
+    private suspend fun ofOneOfAll(state: TurnState): WhichOpen? =
+        whichOf(oneOrMore.openIn(state).map { Chosen(it) }, emptyList(), state)
 
+    // Each kind of change by itself: what else the turn does says nothing of the note one is to.
     private suspend fun ofNote(state: TurnState): WhichOpen? {
         // With no frame, no name of a note was in the request, and the one changed is the model's own pick.
         val frame = state.frame
         if (frame != null && frame.count != FrameCount.ONE) return null
 
         val isOfLine = frame?.isOfLine == true
-        val changes = state.turn.work.changes
-        val isAdding = !isOfLine && changes.all { it.kind in ActionKind.INTO_TODAY }
 
-        val looked = changes.filter { isAdding || it.kind.isOnNote || (!isOfLine && ChangedLines.isOver(it)) }
-        val note = ChangedNotes.of(looked, state).singleOrNull() ?: return null
+        return state.turn.work.changes
+            .filter { it.kind.isOnNote || (!isOfLine && (it.kind in ActionKind.INTO_TODAY || ChangedLines.isOver(it))) }
+            .groupBy { it.kind }
+            .firstNotNullOfOrNull { (kind, steps) -> ofChange(kind, steps, state) }
+    }
+
+    // Which note is meant by a request of one, when the turn makes the change [kind] by [steps].
+    private suspend fun ofChange(kind: ActionKind, steps: List<PlannedStep>, state: TurnState): WhichOpen? {
+        val frame = state.frame
+        val notes = ChangedNotes.of(steps, state)
 
         // Another note than the one settled is held by `FrameChoice`.
         val isOther =
-            frame?.meant != null && !frame.isGuessed && frame.meant != note
+            frame?.meant != null && !frame.isGuessed && frame.meant !in notes
+        if (notes.isEmpty() || isOther || notes.any { isSettled(it, state, frame) }) return null
 
-        if (isOther || isSettled(note, state, frame)) return null
+        // The same change to several is to one of them, unless a folder is named for them all; with no frame, nothing
+        // says that the request is of one.
+        val changed = notes.map { Chosen(it) }
 
-        val beside = alikeNotes(note, state, frame)
-        if (beside.size < 2 || (isAdding && today.isAt(note, state))) return null
+        if (notes.size > 1) {
+            val isOfFolder = steps.any { it[ActionField.FOLDER] != null }
+            return if (frame == null || isOfFolder) null else whichOf(changed, changed, state)
+        }
+
+        val beside = alikeNotes(notes.single(), state, frame)
+        val isAdding = kind in ActionKind.INTO_TODAY
+        if (beside.size < 2 || (isAdding && today.isAt(notes.single(), state))) return null
 
         val things = if (isAdding) MarkQuestion.Things.NOTES_ADDED_TO else MarkQuestion.Things.NOTES
-        val alike = beside.asFlow().map { noteShown(it, state) }
-        val marked = question
-            .markedOf(alike, things, state)
-            .orEmpty()
-            .map { it.chosen }
-
-        return WhichOpen.of(marked, listOf(Chosen(note)), state.context.today) { labelOf(it.note, frame) }
+        val marked = question.markedOf(beside.asFlow().map { noteShown(it, state) }, things, state).orEmpty()
+        return whichOf(marked.map { it.chosen }, changed, state)
     }
+
+    // Which of the notes [open] is meant, with those [touched] changed.
+    private fun whichOf(open: List<Chosen>, touched: List<Chosen>, state: TurnState): WhichOpen? =
+        WhichOpen.of(open, touched, state.context.today) { labelOf(it.note, state.frame) }
 
     private fun labelOf(note: RelativePath, frame: TaskFrame?): String = frame?.labels?.get(note) ?: note.bare()
 
@@ -239,11 +255,13 @@ internal class ChangeMarks(
     private fun labelOf(chosen: Chosen, open: List<Chosen>): String {
         val entry = chosen.entry ?: return chosen.note.bare()
         val same = open.distinct().filter { it.entry?.line == entry.line }
+        val isAloneInNote = same.count { it.note == chosen.note } == 1
 
         return when {
             same.size < 2 -> entry.line
             same.all { it.note == chosen.note } -> entry.label
-            else -> underNote(chosen).label
+            isAloneInNote -> underNote(chosen).label
+            else -> FrameEntry(entry.line, chosen.note.bare() + NoteEntries.UNDER + entry.section).label
         }
     }
 }

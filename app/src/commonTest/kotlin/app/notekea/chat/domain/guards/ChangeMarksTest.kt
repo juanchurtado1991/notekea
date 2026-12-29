@@ -127,6 +127,50 @@ class ChangeMarksTest {
     }
 
     @Test
+    fun `the same change to several notes asks which when the request is of one, and none of it settled`() = runTest {
+        val fjord = PlannedStep(ActionKind.ADD_TAG, mapOf(ActionField.TAG to "vip"), listOf("Clients/Fjord"))
+
+        suspend fun askedOfTwo(state: TurnState): List<String> {
+            state.turn.work.change(fjord)
+            return askedAt(state)
+        }
+
+        val asked = listOf(
+            tagged(),
+            tagged(isGuessed = false),
+            tagged(count = FrameCount.SEVERAL),
+            tagged(isFramed = false)
+        ).map { askedOfTwo(it) }
+
+        assertEquals(
+            listOf(listOf("Clients/Harbor", "Clients/Fjord")) + List(3) { emptyList() } to 0,
+            asked to engine.generated.size
+        )
+    }
+
+    @Test
+    fun `a note one change is to is looked at whatever else the turn does`() = runTest {
+        mark("Bergen")
+        val state = tagged()
+        state.turn.work.change(PlannedStep(ActionKind.REMEMBER, mapOf(ActionField.TEXT to "I'm vegetarian")))
+        val added = mapOf(ActionField.NOTE to "Clients/Harbor", ActionField.TEXT to "milk")
+        val beside = tagged().also { it.turn.work.remove { true } }
+        beside.turn.work.change(PlannedStep(ActionKind.APPEND_TEXT, added))
+        beside.turn.work.change(PlannedStep(ActionKind.REMEMBER, mapOf(ActionField.TEXT to "I'm vegetarian")))
+
+        assertEquals(
+            List(2) { listOf("Clients/Fjord", "Clients/Harbor") },
+            listOf(state, beside).map { askedAt(it) }
+        )
+
+        // One note added to another and then changed is no doubt of which of the two.
+        mark()
+        val two = tagged()
+        two.turn.work.change(PlannedStep(ActionKind.APPEND_TEXT, added + (ActionField.NOTE to "Clients/Fjord")))
+        assertEquals(emptyList(), askedAt(two))
+    }
+
+    @Test
     fun `the notes are shown as they were measured, each with its properties and its first line`() = runTest {
         texts[harbor] = "# Harbor\nBread by the docks."
         mark()
@@ -334,6 +378,22 @@ class ChangeMarksTest {
             .answered("Welke?", "die van week 40", offered.keys.toList(), offered = offered.values.toList())
 
         assertEquals(emptyList(), askedAt(ticked(DUTCH, "de planten", weeks, task = said)))
+    }
+
+    @Test
+    fun `a task written twice in a note and once in another is told by its note and its headings`() = runTest {
+        val known = NoteMetadata.NONE.copy(tasks = listOf(NoteTask(3, 9, "Call Ana", false)))
+        val home = entry("Journal/Home.md", metadata = known)
+        texts[home.file.path] = "# Monday\n- [ ] Call Ana\n\n# Friday\n- [ ] Call Ana"
+        mark("Call Ana")
+
+        val notes = listOf(home, listOfTasks("Work", "Call Ana"))
+        val asked = askedAt(ticked("la chiamata è fatta", "la chiamata", notes))
+
+        assertEquals(
+            listOf("Journal/Home › Monday", "Journal/Home › Friday", "Journal/Work").map { "- [ ] Call Ana ($it)" },
+            asked
+        )
     }
 
     @Test

@@ -59,7 +59,7 @@ class OneOrMoreTest {
     }
 
     @Test
-    fun `a request whose number cannot be told asks too, and one of several or unread does not`() = runTest {
+    fun `a request whose number cannot be told asks too, and or is not read, and one of several does not`() = runTest {
         val trash = PlannedStep(ActionKind.TRASH, notes = BOTH)
 
         val asked = listOf("unclear", "more", "").map { number ->
@@ -67,7 +67,7 @@ class OneOrMoreTest {
             endOf(trash).first.size
         }
 
-        assertEquals(listOf(2, 0, 0), asked)
+        assertEquals(listOf(2, 0, 2), asked)
 
         assertEquals(
             listOf(OneOrMore.INSTRUCTIONS, "Request: ${TASK.said}\n\nWhat it is about: $WORDS"),
