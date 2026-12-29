@@ -90,7 +90,6 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             worked,
             listed(COUNTED, counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
             listed(NOT_COUNTED, call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
-            FigureSum.unclearOf(figures)?.let { "$it." },
             FULL.takeIf { items.size == ToolRegistry.MOST_ITEMS }
         )
 

@@ -33,7 +33,7 @@ class ArithmeticFiguresTest {
             listOf(
                 "calculate: 1.234 * 12 = 14808",
                 "calculate: 1.234 * 12 = 14.8080",
-                "calculate: 1.234 * 12 = 14808\n1.234 read as 1234, as nothing there tells thousands from decimals.",
+                "calculate: 1.234 * 12 = 14808",
                 "calculate: 1.234 * 12 = 14.8080"
             ),
             listOf("Miete 1.234, Strom 38,50", "Mehl 1.234, Salz 0.5", "Miete 1.234", "Miete 900").map {

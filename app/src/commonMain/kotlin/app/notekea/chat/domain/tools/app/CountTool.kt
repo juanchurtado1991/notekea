@@ -161,9 +161,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ?.joinToString(prefix = " Not added, as what they hold is no figure: ", postfix = ".") { it.first }
             .orEmpty()
 
-        val unclear = FigureSum.unclearOf(figures)?.let { " $it." }.orEmpty()
-
-        return "count: $property sums ${FigureSum.of(figures)} over ${figures.size} notes ($each).$unread$unclear"
+        return "count: $property sums ${FigureSum.of(figures)} over ${figures.size} notes ($each).$unread"
     }
 
     // A number of the properties is written one way, "1.250" for 1.25; a text is read as any other.
