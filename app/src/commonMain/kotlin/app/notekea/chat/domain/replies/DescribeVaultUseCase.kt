@@ -99,7 +99,6 @@ class DescribeVaultUseCase(
     }
 
     private suspend fun foundIn(vaultPath: String, notes: Collection<NoteEntry>): List<String> {
-        if (notes.size > VaultFindings.MOST_NOTES) return emptyList()
         val texts = noteTextCache.textsOf(vaultPath, notes)
         return vaultFindings.of(vaultPath, notes, texts)
     }
