@@ -33,7 +33,8 @@ class DirectoryWatcherFileWatcherTest {
     private val vault: Path = Files.createTempDirectory(TEMP_PREFIX)
     private val watcher = DirectoryWatcherFileWatcher(
         JvmAppDispatchers(),
-        ROOT_CHECK_INTERVAL
+        ROOT_CHECK_INTERVAL,
+        RESCAN_INTERVAL
     )
 
     @AfterTest
@@ -122,8 +123,9 @@ class DirectoryWatcherFileWatcherTest {
         }
     }
 
+    // Asked once, what changed afterwards was never seen while the vault was open.
     @Test
-    fun `a vault that cannot be watched asks for a rescan`() = runBlocking {
+    fun `a vault that cannot be watched asks for a rescan again and again`() = runBlocking {
         val changes = Channel<VaultChange>(Channel.UNLIMITED)
 
         val collection = launch {
@@ -133,8 +135,8 @@ class DirectoryWatcherFileWatcherTest {
         }
 
         assertEquals(
-            VaultChange.Overflow,
-            withTimeout(TIMEOUT) { changes.receive() }
+            List(2) { VaultChange.Overflow },
+            withTimeout(TIMEOUT) { List(2) { changes.receive() } }
         )
 
         collection.cancel()
@@ -189,6 +191,7 @@ class DirectoryWatcherFileWatcherTest {
         private const val NEW_NOTE = "Ideas/New note.md"
         private const val OBSIDIAN = ".obsidian"
         private const val PROBE = "probe.md"
+        private val RESCAN_INTERVAL = 100.milliseconds
         private const val SENTINEL = "sentinel.md"
         private const val TEMP_PREFIX = "notekea-watcher"
         private val PROBE_INTERVAL = 200.milliseconds
