@@ -51,9 +51,10 @@ internal object RulesOfApp {
         tokens: Int = 4_096,
         history: List<ChatExchange> = emptyList(),
         names: List<String> = emptyList(),
+        searched: List<String> = emptyList(),
         task: TurnTask = TurnTask(said)
     ): TurnState = TurnState(
-        ActionContext(today, notes = names, history = history),
+        ActionContext(today, notes = names, history = history, searched = searched),
         "",
         ToolRegistry(tools),
         ToolContext(

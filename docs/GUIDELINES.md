@@ -281,6 +281,9 @@ is the last resort (decided with the developer, 2026-12-23).
   it stops, seen in a real turn.
 - **It brings its measurement:** how often it acts, and the exams with and without it against `main`, the same day.
   One that does not measure better is not added.
+- **A mend goes in the code or in the tool's result, not in the words the model is always given.** A word of the loop's
+  prompt or of a tool's description changes answers that have nothing to do with it: one word lost four of the usual
+  conversations (2026-12-28). A change to those words goes alone and is measured alone.
 - **Never a word list or a case of one task** (`AGENTS.md`, No patches).
 - **Two kinds stay whatever they measure:** those that protect the person's notes or data, and those of privacy.
 - `docs/HANDOFF.md` keeps the decision on each check, with its reason and its measurement. A check is removed the same
