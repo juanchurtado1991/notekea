@@ -733,6 +733,7 @@
     <string name="chat_web_blocked">The search engine refused the search. Ask me again in a few minutes.</string>
     <string name="chat_web_nothing">The web search found nothing.</string>
     <string name="chat_guide_cut">Too long, or too many, for me to follow whole: %1$s. I read the start of each and the first skills by name.</string>
+    <string name="chat_figures_assumed">Nothing in the note tells thousands from decimals, so I read: %1$s. Check it.</string>
     <string name="chat_figures_unbacked">I could not trace these figures to anything I read or worked out: %1$s. Check them.</string>
     <string name="chat_which_one">Which one do you mean?</string>
     <string name="chat_which_one_cut">Which one do you mean? More fit than these: if yours is not here, write its name.</string>

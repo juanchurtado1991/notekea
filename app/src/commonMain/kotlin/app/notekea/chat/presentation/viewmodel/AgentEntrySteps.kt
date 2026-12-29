@@ -124,6 +124,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         isPersonWithheld = step.isPersonWithheld,
         webProblem = step.webProblem,
         unbacked = step.unbacked,
+        assumed = step.assumed,
         action = found,
         isSaveOffered = step.pages.isNotEmpty()
     )

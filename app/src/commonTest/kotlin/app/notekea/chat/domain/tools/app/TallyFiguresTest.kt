@@ -1,8 +1,9 @@
 package app.notekea.chat.domain.tools.app
 
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
-import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -17,16 +18,17 @@ import kotlin.test.assertEquals
 class TallyFiguresTest {
     private val note = RelativePath("Ausgaben.md")
 
-    private suspend fun tallied(text: String, items: List<String>, how: String = "sum"): List<String> {
+    private suspend fun tallied(text: String, items: List<String>, how: String = "sum"): List<String> =
+        resultOf(text, items, how).forModel.lines()
+
+    private suspend fun resultOf(text: String, items: List<String>, how: String = "sum"): ToolResult {
         val store = FakeNoteContentStore()
         store.texts[note] = text
 
-        return replyOf(
-            TallyTool(NoteTextCache(store)),
-            ToolContext(VAULT, listOf(entry(note.value)), TurnTask("wie viel ist das?"), null),
-            "how" to how,
-            "items" to items.joinToString("\n")
-        ).lines()
+        return TallyTool(NoteTextCache(store)).run(
+            ToolCall(TallyTool.NAME, mapOf(TallyTool.HOW to how, TallyTool.ITEMS to items.joinToString("\n"))),
+            ToolContext(VAULT, listOf(entry(note.value)), TurnTask("wie viel ist das?"), null)
+        )
     }
 
     // The final review of 2026-12-28: -45 and 38 gave 83.
@@ -47,6 +49,22 @@ class TallyFiguresTest {
         assertEquals(
             listOf("tally sum of 2: 1.75", "tally sum of 2: 1.75"),
             listOf("1.250 | Mehl", "1.25 | Mehl").map { tallied(text, listOf(it, "0.5 | Salz")).first() }
+        )
+    }
+
+    // The person is told under the answer how such a figure was read: told to the model, it answered worse.
+    @Test
+    fun `a figure whose mark nothing in its note explains is worked with, and said how it was read`() = runTest {
+        val texts = listOf("Dach: 1.250\nBad: 300", "Dach: 1.250\nBad: 300,50")
+        val items = listOf("1.250 | Dach", "300 | Bad")
+
+        assertEquals(
+            listOf(listOf("1.250 = 1250"), emptyList(), emptyList()),
+            listOf(
+                resultOf(texts[0], items).assumed,
+                resultOf(texts[1], listOf(items[0], "300,50 | Bad")).assumed,
+                resultOf(texts[0], items, "count").assumed
+            )
         )
     }
 

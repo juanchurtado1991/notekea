@@ -4,8 +4,8 @@ import com.ghost.serialization.annotations.GhostSerialization
 
 /**
  * One item of a turn as the history keeps it, told apart by [type]: a call ([name], [target]), what was
- * said ([text], [sources], [pages], [unbacked], [webProblem], [isBeside]) or a proposal ([changes], [outcome],
- * [problem]).
+ * said ([text], [sources], [pages], [unbacked], [assumed], [webProblem], [isBeside]) or a proposal ([changes],
+ * [outcome], [problem]).
  */
 @GhostSerialization
 data class TurnItemDto(
@@ -21,5 +21,6 @@ data class TurnItemDto(
     val changes: List<ProposedChangeDto> = emptyList(),
     val unbacked: List<String> = emptyList(),
     val webProblem: String? = null,
-    val isBeside: Boolean = false
+    val isBeside: Boolean = false,
+    val assumed: List<String> = emptyList()
 )
