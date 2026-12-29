@@ -278,11 +278,7 @@ class VaultActionFinder(
         val path = step.notes.firstOrNull()
         val unknown = Outcome.Failure(ActionProblem.UnknownTask(step.text.orEmpty()))
 
-        val match = TaskMatch.of(
-            tasks,
-            step.text.orEmpty(),
-            true
-        )
+        val match = TaskMatch.of(tasks, step.text.orEmpty())
 
         if (path == null || match !is TaskMatch.One) return unknown
 

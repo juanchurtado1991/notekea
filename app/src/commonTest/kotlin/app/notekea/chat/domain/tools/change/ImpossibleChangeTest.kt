@@ -68,12 +68,14 @@ class ImpossibleChangeTest {
                 "create_note: not added",
                 "complete_task: not added",
                 "complete_task: not added",
+                "complete_task: not added",
                 "complete_task: added"
             ),
             listOf(
                 said(ChangeTools.createNote, "create a note Shopping list", SHOPPING),
                 said(ChangeTools.completeTask, "mark call as done", task("call")),
                 said(ChangeTools.completeTask, "mark the gym as done", task(GYM)),
+                said(ChangeTools.completeTask, "mark pay rent and utilities as done", task("pay rent and utilities")),
                 said(ChangeTools.completeTask, "mark pay rent as done", task(RENT))
             )
         )
