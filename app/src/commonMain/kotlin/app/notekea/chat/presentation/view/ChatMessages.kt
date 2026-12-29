@@ -57,6 +57,7 @@ import app.notekea.resources.chat_answer_save_request
 import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
+import app.notekea.resources.chat_figures_unbacked
 import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_retry
@@ -293,6 +294,10 @@ private fun Written(
             isWriting,
             onSourceClick
         )
+
+        if (entry.unbacked.isNotEmpty()) {
+            NotekeaMutedText(replyString(Res.string.chat_figures_unbacked, entry.unbacked.joinToString()))
+        }
 
         if (!entry.isAnswering) {
             entry.action?.let { ChatActionView(entry.id, it, onIntent) }
