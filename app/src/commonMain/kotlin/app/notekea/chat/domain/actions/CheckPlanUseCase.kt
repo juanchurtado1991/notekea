@@ -93,6 +93,7 @@ class CheckPlanUseCase {
                 step[ActionField.REQUEST],
                 step[ActionField.URL],
                 found.pages,
+                unsaid = step.unsaid,
                 section = step.section
             )
         )

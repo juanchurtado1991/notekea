@@ -34,6 +34,10 @@ internal object GoneLines {
         return (before to after).takeIf { after < before && KeptSentences.isInOtherWords(written, body) }
     }
 
+    /** Whether [written] says [body] in other words, and not every line of it stays: nothing tells which are gone. */
+    fun isReplaced(written: String, body: String): Boolean =
+        KeptSentences.isInOtherWords(written, body) && !linesOf(written).containsAll(linesOf(body))
+
     // Whether half the words of [sentence] or more are not in [text].
     private fun isGone(sentence: String, text: String): Boolean {
         val words = TextFolder.missingIn("", sentence)

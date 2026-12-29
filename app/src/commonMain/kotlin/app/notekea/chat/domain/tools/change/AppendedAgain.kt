@@ -5,6 +5,9 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
+import app.notekea.chat.domain.writing.GoneLines
+import app.notekea.chat.domain.writing.LineEdit
+import app.notekea.core.domain.markdown.LineMarks
 
 /** Text appended to a note again in a turn: every line of it already in an earlier append to that note. */
 internal object AppendedAgain {
@@ -46,5 +49,21 @@ internal object AppendedAgain {
         return "$tool: not added, its text is in the proposal already, in the append to $note: " +
             "\"${holder[ActionField.TEXT].orEmpty().trim()}\". Add the next change the task asks for, or call " +
             "propose."
+    }
+
+    /** [step] with the lines it no longer says of [earlier], whose place it takes: the card shows them. */
+    fun inPlaceOf(earlier: PlannedStep, step: PlannedStep): PlannedStep {
+        if (step.kind != ActionKind.APPEND_TEXT) return step
+
+        val said = AppendedText
+            .linesOf(earlier)
+            .filterNot { LineMarks.of(it).isSectionHeading }
+            .map { LineEdit.textOf(it) }
+
+        val before = earlier.unsaid + said
+        val written = step[ActionField.TEXT].orEmpty()
+        val body = before.joinToString("\n")
+        val left = before - written.lines().map { LineEdit.textOf(it) }.toSet()
+        return step.copy(unsaid = if (GoneLines.isReplaced(written, body)) left else GoneLines.of(written, body))
     }
 }
