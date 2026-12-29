@@ -28,8 +28,8 @@ The first build also installs the repository's git hooks (`git config core.hooks
 2. Build the feature in **small, granular commits**, one logical step each, using
    [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`,
    `chore:`). Include unit tests and a `CHANGELOG.md` entry under `[Unreleased]` before opening the pull request.
-3. Every commit must keep the build green: the pre-commit hook runs `ktlintFormat`, then `check` and
-   `koverVerify`, and blocks the commit if they fail.
+3. Every commit must keep the build green: run `./gradlew ktlintFormat` before staging. The pre-commit hook
+   runs lint and the unit tests, changes no file, and blocks the commit if they fail.
 4. **Add the feature's cases to `MVP_SMOKE_TEST.md`** (what to check on each OS before the release), then
    **smoke test the app manually** on at least one OS (every affected OS for platform-specific changes):
    run `./gradlew :app:run`, follow the feature's "Done when" criteria in `ROADMAP.md` and check that
