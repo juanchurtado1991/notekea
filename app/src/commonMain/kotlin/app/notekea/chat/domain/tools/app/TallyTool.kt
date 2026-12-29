@@ -90,7 +90,6 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             worked,
             listed(COUNTED, counted.map { "${Arithmetic.written(it.figure.value)}: ${it.line}" }),
             listed(NOT_COUNTED, call.list(name = LEFT_OUT).filter { it.isNotBlank() }),
-            listed(REPEATED, checked.filterIsInstance<Checked.Repeated>().map { it.item }),
             FigureSum.unclearOf(figures)?.let { "$it." },
             FULL.takeIf { items.size == ToolRegistry.MOST_ITEMS }
         )
@@ -140,8 +139,6 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             val place: Pair<Int, Int>
         ) : Checked
 
-        class Repeated(val item: String) : Checked
-
         class Refused(val problem: String) : Checked
     }
 
@@ -172,7 +169,10 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             ?: return Checked.Refused("${amount.written} is not written on such a line of the notes read.")
 
         val line = lines[at]
-        val place = placesOf(amount, lines, at).firstOrNull { it !in used } ?: return Checked.Repeated(item)
+        val places = placesOf(amount, lines, at)
+
+        // A price written once and paid by several counts each time it is named.
+        val place = places.firstOrNull { it !in used } ?: places.first()
 
         return Checked.Counted(line.text.take(LINE), line.figures[place.second], place)
     }
@@ -250,7 +250,6 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         private const val SEPARATOR = "|"
         private const val COUNTED = "Counted"
         private const val NOT_COUNTED = "Left out"
-        private const val REPEATED = "Named twice, counted once"
         private const val UNCLEAR =
             "tally: not worked out, a difference is of two figures. For the sum of some less the sum of others, " +
                 "call calculate with the whole expression: (a + b) - (c + d)."
