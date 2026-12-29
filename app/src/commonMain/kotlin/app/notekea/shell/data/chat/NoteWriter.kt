@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.writing.AppendedText
 import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate

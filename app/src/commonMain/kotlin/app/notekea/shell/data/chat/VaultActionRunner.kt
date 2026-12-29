@@ -8,6 +8,8 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.DonePlan
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.PlanPaths
+import app.notekea.chat.domain.writing.AppendedText
+import app.notekea.chat.domain.writing.TaskInserted
 import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.ThemeMode

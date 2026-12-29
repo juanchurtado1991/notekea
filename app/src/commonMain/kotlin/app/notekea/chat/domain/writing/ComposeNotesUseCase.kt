@@ -17,6 +17,7 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
@@ -79,9 +80,12 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.APPEND_TEXT -> {
-            Outcome.Success(
-                listed(step, vaultPath, notes, earlier)
-            )
+            val listed = listed(step, vaultPath, notes, earlier)
+            Outcome.Success(placed(listed, vaultPath, notes, earlier))
+        }
+
+        ActionKind.ADD_TASK -> {
+            Outcome.Success(placed(step, vaultPath, notes, earlier))
         }
 
         else -> {
@@ -142,6 +146,35 @@ class ComposeNotesUseCase(
             dropped = drafted.dropped,
             unbacked = drafted.unbacked
         )
+    }
+
+    // [step] with where its text goes in each of its notes the vault has, as they are once the [earlier] steps added
+    // theirs.
+    private suspend fun placed(
+        step: ActionStep,
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>
+    ): ActionStep {
+        val places = step.notes.mapNotNull { path ->
+            val note = PlanPaths.noteAt(path, earlier, notes) ?: return@mapNotNull null
+            val body = noteTextCache.bodyOf(vaultPath, note).orEmpty()
+            val before = PlanPaths.changesOf(path, earlier).fold(body, ::added)
+            path to AddedPlace.of(before, added(before, step))
+        }
+
+        return step.copy(places = places.toMap())
+    }
+
+    // [text] once [step] adds its own to it, where Do it puts it.
+    private fun added(text: String, step: ActionStep): String {
+        val own = step.text.orEmpty()
+
+        return when (step.kind) {
+            ActionKind.APPEND_TEXT, ActionKind.MAKE_CARDS -> AppendedText.of(text, own)
+            ActionKind.ADD_TASK -> TaskInserted.of(text, MarkdownSyntax.BULLET + MarkdownSyntax.TASK_BOX + own)
+            else -> text
+        }
     }
 
     private suspend fun listed(
@@ -237,7 +270,7 @@ class ComposeNotesUseCase(
 
         return maker
             .cardsFor(vaultPath = vaultPath, note = origin.path, studied = attached ?: drafted)
-            .map { step.copy(text = it) }
+            .map { placed(step.copy(text = it), vaultPath, notes, earlier) }
     }
 
     // The text the step that makes a new note writes: a note's own, or for the index of notes from a text all of
@@ -314,8 +347,7 @@ class ComposeNotesUseCase(
         return if (isAlone) asked else asked.copy(true)
     }
 
-    // The template as Do it fills it in: kept as the person wrote it, with none of the model's words. One that cannot be
-    // read makes no note.
+    // The template as Do it fills it in, kept as the person wrote it. One that cannot be read makes no note.
     private suspend fun fromTemplate(
         step: ActionStep,
         template: RelativePath,
