@@ -75,6 +75,27 @@ class ChatActionProblemTest {
             assertEquals(listOf<ChatIntent>(ChatIntent.OnRetry(7)), asked)
         }
 
+    @Test
+    fun `where a downloaded browser would not run, none is offered, and what to install is said`() = runComposeUiTest {
+        val asked = mutableListOf<ChatIntent>()
+        val action = ChatAction(ActionStatus.FAILED, problem = ActionProblem.PageFailed(PageProblem.NO_BROWSER))
+        val browser = WebBrowserControls(BrowserState(downloadBytes = 132_000_000, isDownloadable = false))
+
+        setContent {
+            NotekeaTheme(false) {
+                CompositionLocalProvider(
+                    LocalWebBrowser provides browser
+                ) { ChatActionView(7, action, { asked += it }) }
+            }
+        }
+
+        onNodeWithText("Download the browser", substring = true).assertDoesNotExist()
+        onNodeWithText("Install Google Chrome or Microsoft Edge", substring = true).assertExists()
+        onNodeWithText("Go on").performClick()
+
+        assertEquals(listOf<ChatIntent>(ChatIntent.OnRetry(7)), asked)
+    }
+
     // The app is in English here: the reason came in the question's language and the offer under it in the app's.
     @Test
     fun `a browser is offered in the language of the question, its download too`() = runComposeUiTest {
