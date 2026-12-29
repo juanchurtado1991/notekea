@@ -1,13 +1,16 @@
 package app.notekea.core.notes.domain.links
 
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultSettingsReader
 
 /** For each of [targets], the notes whose links or embeds resolve to it, sorted by path. */
 class FindLinkersUseCase(
     private val noteTextCache: NoteTextCache,
-    private val linkFinder: LinkFinder
+    private val linkFinder: LinkFinder,
+    private val vaultSettingsReader: VaultSettingsReader
 ) {
     suspend operator fun invoke(
         vaultPath: String,
@@ -17,7 +20,8 @@ class FindLinkersUseCase(
     ): Map<RelativePath, List<RelativePath>> {
         val resolver = LinkResolver(
             notes.map { it.file.path },
-            attachments
+            attachments,
+            AttachmentFolder(vaultSettingsReader.attachmentFolderPath(vaultPath))
         )
 
         val pairs = noteTextCache

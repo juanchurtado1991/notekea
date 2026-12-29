@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.NoteScanner
@@ -16,8 +17,6 @@ import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.editor.domain.AttachFileUseCase
-import app.notekea.editor.domain.AttachmentFolder
-import app.notekea.editor.domain.AttachmentResolver
 import app.notekea.editor.domain.AttachmentSource
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.EmbedFinder
@@ -44,7 +43,6 @@ class EditorAttachments(
     private val embedFinder = EmbedFinder()
     private val embeddedNoteText = EmbeddedNoteText()
     private var listed: ListedFiles? = null
-    private var folderSetting: String? = null
     private val images = mutableMapOf<RelativePath, CachedImage>()
 
     // The pictures of the YouTube videos shown, by id: read from the app's data folder, never the network. Like the
@@ -109,14 +107,9 @@ class EditorAttachments(
         note: RelativePath,
         chain: List<RelativePath>
     ): List<AttachmentView> {
-        val resolver = AttachmentResolver(
-            vault.files,
-            AttachmentFolder(setting = folderSetting).folderFor(note)
-        )
-
         return embeds.mapNotNull { embed ->
             val videoId = YouTubeLinks.idOf(embed.target)
-            val file = resolver.resolve(embed, note)
+            val file = embed.fileAmong(vault.attachments, note)
 
             when {
                 videoId != null -> AttachmentView.YouTube(embed, videoId, youTubePictureOf(videoId))
@@ -216,7 +209,7 @@ class EditorAttachments(
             val width = replaced?.width ?: if (withDefaultWidth) defaultWidth(attached.value) else null
 
             Outcome.Success(
-                EmbedText(vaultFiles(true).files).of(
+                vaultFiles(true).embeds.of(
                     attached.value,
                     note,
                     width,
@@ -241,8 +234,7 @@ class EditorAttachments(
 
     /** The embed in [note] of the vault's file [path]: `![[name]]`, or with its path when another file has its name. */
     suspend fun embedOf(path: RelativePath, note: RelativePath): String {
-        val embeds = EmbedText(vaultFiles().files)
-        return embeds.of(path, note)
+        return vaultFiles().embeds.of(path, note)
     }
 
     /** Lists the vault's files again and forgets the pictures, after the vault changed outside Notekea. */
@@ -253,16 +245,16 @@ class EditorAttachments(
 
     private suspend fun vaultFiles(refresh: Boolean = false): ListedFiles {
         if (refresh || listed == null) {
-            folderSetting = vaultSettingsReader.attachmentFolderPath(vaultPath)
+            val attachmentFolder = AttachmentFolder(vaultSettingsReader.attachmentFolderPath(vaultPath))
 
             // A listing that failed says nothing about the vault: the last one stays, and the next reading tries again.
             noteScanner
                 .scan(vaultPath)
                 .valueOrNull()
-                ?.let { listed = ListedFiles(it) }
+                ?.let { listed = ListedFiles(it, attachmentFolder) }
         }
 
-        return listed ?: ListedFiles(VaultListing(emptySet(), emptyList()))
+        return listed ?: ListedFiles(VaultListing(emptySet(), emptyList()), AttachmentFolder())
     }
 
     /**
@@ -341,9 +333,11 @@ class EditorAttachments(
         val image: ImageBitmap?
     )
 
-    /** The vault as last listed: its files that are not notes, and its notes as links resolve them. */
-    private class ListedFiles(listing: VaultListing) {
+    /** The vault as last listed: its [files] that are not notes, and those and its notes as links resolve them. */
+    private class ListedFiles(listing: VaultListing, attachmentFolder: AttachmentFolder) {
         val files = listing.attachments.map { it.path }
+        val attachments by lazy { LinkResolver(emptyList(), files, attachmentFolder) }
+        val embeds by lazy { EmbedText(files, attachmentFolder) }
         val notes by lazy { LinkResolver(listing.files.map { it.path }) }
     }
 

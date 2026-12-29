@@ -28,9 +28,7 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
     private fun linksIn(markdown: String, isWanted: (String) -> Boolean): List<NoteLink> {
         val markdownLinks = MarkdownPatterns.MARKDOWN_LINK
             .findAll(input = markdown)
-            .mapNotNull {
-                it.groups[MarkdownPatterns.MARKDOWN_TARGET_GROUP]
-            }.mapNotNull { markdownLinkOf(it) }
+            .mapNotNull { markdownLinkOf(it) }
             .toList()
 
         // Every Markdown kind is filtered: a web page in angle brackets is no more a note than one without them.
@@ -65,9 +63,9 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
     // part of the target. A link to a heading of its own note ([[#Steps]]) leads to no other.
     private fun wikiLinksIn(markdown: String): List<NoteLink> = MarkdownPatterns.WIKI_LINK
         .findAll(input = markdown)
-        .mapNotNull {
-            it.groups[MarkdownPatterns.TARGET_GROUP]
-        }.mapNotNull { written ->
+        .mapNotNull { link ->
+            val written = link.groups[MarkdownPatterns.TARGET_GROUP] ?: return@mapNotNull null
+
             val name = MarkdownPatterns.withoutTableEscape(
                 MarkdownPatterns.noteOfTarget(
                     written.value,
@@ -75,13 +73,14 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
                 )
             )
 
-            linkOf(written.range.first, name, LinkKind.WIKI)
+            linkOf(written.range.first, name, LinkKind.WIKI, MarkdownPatterns.isEmbed(link))
         }.toList()
 
     // [text](<folder/Note name.md#heading>) or [text](folder/Note%20name.md#heading), with or without a title after
     // it ([text](Note.md "Title")): the address alone, before its heading. The text may hold escaped brackets
     // ([C\[1\]](<C[1].md>)), as the app writes for names a wiki link cannot hold.
-    private fun markdownLinkOf(target: MatchGroup): NoteLink? {
+    private fun markdownLinkOf(link: MatchResult): NoteLink? {
+        val target = link.groups[MarkdownPatterns.MARKDOWN_TARGET_GROUP] ?: return null
         val written = target.value.trim()
         val address = MarkdownPatterns.destinationOf(written)
         val isAngle = written.startsWith(ANGLE_OPEN)
@@ -99,18 +98,20 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         return linkOf(
             start,
             MarkdownPatterns.noteOfTarget(address),
-            if (isAngle) LinkKind.MARKDOWN_ANGLE else LinkKind.MARKDOWN_ENCODED
+            if (isAngle) LinkKind.MARKDOWN_ANGLE else LinkKind.MARKDOWN_ENCODED,
+            MarkdownPatterns.isEmbed(link)
         )
     }
 
-    private fun linkOf(start: Int, target: String, kind: LinkKind): NoteLink? = target
+    private fun linkOf(start: Int, target: String, kind: LinkKind, isEmbed: Boolean): NoteLink? = target
         .takeIf { it.isNotEmpty() }
         ?.let {
             NoteLink(
                 start,
                 start + it.length,
                 it,
-                kind
+                kind,
+                isEmbed
             )
         }
 

@@ -1,11 +1,11 @@
 package app.notekea.shell.domain
 
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
-import app.notekea.editor.domain.AttachmentFolder
-import app.notekea.editor.domain.AttachmentResolver
+import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.editor.domain.EmbedFinder
 
 /**
@@ -29,13 +29,10 @@ class GetNoteCoverUseCase(
         if (embeds.isEmpty()) return null
         val setting = vaultSettingsReader.attachmentFolderPath(vaultPath)
 
-        val resolver = AttachmentResolver(
-            files,
-            AttachmentFolder(setting = setting).folderFor(note)
-        )
+        val resolver = LinkResolver(emptyList(), files, AttachmentFolder(setting))
 
         return embeds.firstNotNullOfOrNull { embed ->
-            resolver.resolve(embed, note)?.takeIf {
+            embed.fileAmong(resolver, note)?.takeIf {
                 AttachmentKind.of(name = it.name) == AttachmentKind.IMAGE
             }
         }

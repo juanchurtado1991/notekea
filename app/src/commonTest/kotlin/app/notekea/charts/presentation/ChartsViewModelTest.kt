@@ -9,6 +9,7 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -45,7 +46,8 @@ class ChartsViewModelTest : ViewModelTestBase() {
             ValidateFileNameUseCase(),
             FindLinkersUseCase(
                 NoteTextCache(store),
-                JetBrainsMarkdownLinkFinder()
+                JetBrainsMarkdownLinkFinder(),
+                FakeVaultSettingsReader()
             )
         )
     }

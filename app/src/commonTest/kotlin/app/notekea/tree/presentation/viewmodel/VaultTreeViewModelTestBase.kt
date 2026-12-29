@@ -142,7 +142,8 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
             followLink = FollowLinkUseCase(
                 CreateNotes.withoutProperties(operations),
                 operations,
-                ValidateFileNameUseCase()
+                ValidateFileNameUseCase(),
+                vaultSettings
             ),
             treePreferencesStore = preferences,
             noteTextCache = noteTextCache

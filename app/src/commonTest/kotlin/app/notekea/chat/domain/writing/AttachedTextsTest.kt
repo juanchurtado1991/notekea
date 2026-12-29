@@ -110,4 +110,29 @@ class AttachedTextsTest {
             listOf("El piso." in read.text, "La oficina." in read.text)
         )
     }
+
+    // A bare Markdown link names the file at the root, where an embed shows the attachments folder's.
+    @Test
+    fun `of two documents of a name, a Markdown link reads the root's and an embed neither`() = runTest {
+        val store = FakeNoteContentStore()
+        val note = entry("Home/Contracts.md")
+        val root = entry("lease.pdf")
+        val attached = entry("attachments/lease.pdf")
+        store.texts[root.file.path] = "The flat."
+        store.texts[attached.file.path] = "The office."
+
+        val read = listOf("[x](lease.pdf)", "![](lease.pdf)").map { link ->
+            store.texts[note.file.path] = "The lease: $link"
+            val text = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, root, attached))
+            listOf("The flat." in text.text, "The office." in text.text, text.unread)
+        }
+
+        assertEquals(
+            listOf(
+                listOf(true, false, emptyList<String>()),
+                listOf(false, false, listOf("lease.pdf"))
+            ),
+            read
+        )
+    }
 }
