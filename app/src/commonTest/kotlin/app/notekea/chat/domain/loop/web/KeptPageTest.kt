@@ -115,8 +115,8 @@ class KeptPageTest {
                     )
                 }
 
-                asked.startsWith("You say whether a request") -> {
-                    """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> {
+                    RouteReply.NO_PERSON
                 }
 
                 !asked.startsWith(LOOP_PROMPT) -> {

@@ -22,6 +22,7 @@ fun FakeLlmEngine.scriptTurn(
             asked.startsWith(ROUTER_PROMPT) -> route
             asked.startsWith(LOOP_PROMPT) -> left.removeFirst()
             asked.startsWith(REVIEW_PROMPT) -> marks
+            asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
             else -> "The rent is **11,400 euros** a year."
         }
     }

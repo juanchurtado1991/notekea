@@ -97,7 +97,7 @@ class TurnRouter(
         val isSearch = route.kind == WorkKind.HELP || (isOffered && route.kind == WorkKind.ASK)
         val kind = if (isSearch) WorkKind.WEB else route.kind
 
-        if (isWeb && aboutPerson != true) {
+        if (isWeb && aboutPerson == false) {
             return route.copy(kind, isWeb = true, aboutPerson = aboutPerson)
         }
 
@@ -108,11 +108,15 @@ class TurnRouter(
         )
     }
 
-    /** Whether [task] asks to find out about a private person: the web is never searched nor offered for one. */
-    suspend fun isAboutPerson(task: String): Boolean = saysYes(
-        RouterQuestions.personOf(task),
-        PERSON
-    )
+    /**
+     * Whether [task] asks to find out about a private person: the web is never searched nor offered for one. Null when
+     * the reply is not read: it may be one, and the web stays closed.
+     */
+    suspend fun isAboutPerson(task: String): Boolean? = when (saidOf(RouterQuestions.personOf(task), PERSON)) {
+        YES -> true
+        NO -> false
+        else -> null
+    }
 
     /** Whether [task] asks to keep the chat's last [answer] as a note, word for word: "ok save that", "guárdalo". */
     suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(
