@@ -143,7 +143,11 @@ final review of the whole chat found, each in a commit of its own. The causes: `
 - The sealed sixty: about 38 right, where main had 31 or 32. 45 answers are main's word for word. Of the 15 that differ,
   11 are right here, with 2 errors and 2 needless questions; main had 4 or 5 right and 6 errors. Two blind judges agree:
   10 better here, 1 better in main (a needless question), 4 the same.
-- The Auto-Test cases with the model: …
+- The 14 conversations where the person types the answer to a question, written for this: 12 differ, and main is wrong
+  in all 12, as it hardly ever asked. Here 7 are right, 4 wrong and one asks a second time for nothing. Two blind judges
+  agree: 9 better here, 2 better in main (here it asks again after a clear answer), 1 the same.
+- The Auto-Test cases that ask the model: of 8, 3.3-10, 3.3-19, 3.3-20, 3.3-21 and 4.7-01 fail, all five the same way
+  in main, and 4.7-03, 4.7-06 and 4.7-16 pass. 3.3-21 takes one step, where main takes ten.
 - The frames of the vaults are recorded again: 28 of 2,130 decide otherwise. In 17 the search now finds other notes, a
   change that was in main already, and in 11 the model is asked something new.
 
@@ -254,11 +258,15 @@ To know to go on:
 
 Left open:
 
+- Case 4.7-01 fails though the chat's card is right: it looks for a step's text on screen, and the steps are folded as
+  soon as the turn ends.
 - A total asked for as a row of a table may come as a new note, without the total.
 - A request that only gives a task its day may tick the task as done.
 - A price per square meter, when only a property writes the area, may name the wrong project: `tally` refuses the area.
 - Two needless questions about a note the request already tells, in the pools: a rename that writes its whole name, and
   a line for yesterday's journal.
+- An answer typed to a question is not always followed: "none of them" gets a reply that does not fit, "both" of two
+  tasks ticks one, and the answer to a card that already named two notes is asked again.
 - An answer on what something cost may add the price of another visit to the one asked about.
 - Before any note is read, a query that paraphrases or translates a word of a note's name or of the chat is not known
   as private: only the same words are. Telling it needs a question to the model at every such search.
@@ -276,6 +284,8 @@ Left open:
   (12B, 2026-12-28), so it is as before (`fix/chat-closed-2`).
 - A figure only a note's properties write is refused by `tally`, which reads the notes' text; `count` adds up a property
   of many notes.
+- When the model gives `tally` a whole line as the figure, an amount of one digit joined to letters after a number is
+  taken for a unit's ("Night 2 EUR5" is 2, and so is "2x4"). The result lists the line beside its value.
 - In a note whose only other marked figures are an hour ("10.30") or a version ("2.4"), a "1.250" with no currency is
   read as 1.25, as they look like decimals. The tally lists the value beside its line.
 - A date in a task's text is its due day (`NoteTaskCollector`), so "send the report of 2026-10-03" is due then. It is
@@ -632,8 +642,9 @@ What to know to go on:
   rivals are another said whole and one that writes all it does ("Garden shed"). A new value that is a word of a line
   ("to 10:00", beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
 - A word of the note's title tells none of its lines, though one alone writes it (`RequestWords.of`, 2026-12-29): of
-  "the drill" in the note Drills it is asked which, also when only one line says drill. A needless question at times,
-  where a line was changed with nothing asked.
+  "the drill" in the note Drills it is asked which, also when only one line says drill. So does a name alike the
+  title's: in the note Luis, "move Luisa's visit" asks. A needless question at times, where a line was changed with
+  nothing asked.
 - What the lines of several notes write settles none of them: "Lena got 76 in the gradebook" asks between the gradebooks
   though one alone writes Lena. A word of the note's name or folder is a hint, as in main.
 - A line changed in a note the frame does not mean is told from the lines of that note, when the request is of one line
