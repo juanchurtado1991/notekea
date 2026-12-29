@@ -10,11 +10,11 @@ import app.notekea.core.download.presentation.InstallationView
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.formatBytes
+import app.notekea.core.presentation.platform.textString
 import app.notekea.core.web.domain.BrowserState
 import app.notekea.resources.Res
 import app.notekea.resources.browser_download
 import app.notekea.resources.browser_progress_label
-import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_BYTES = 131_970_436L
 private const val PREVIEW_WIDTH_DP = 420
@@ -27,7 +27,7 @@ fun BrowserDownload(onDownload: () -> Unit, modifier: Modifier = Modifier) {
 
     if (installation == null) {
         NotekeaButton(
-            stringResource(Res.string.browser_download, formatBytes(browser.state.downloadBytes)),
+            textString(Res.string.browser_download, formatBytes(browser.state.downloadBytes)),
             onDownload,
             modifier
         )
@@ -35,7 +35,7 @@ fun BrowserDownload(onDownload: () -> Unit, modifier: Modifier = Modifier) {
         InstallationView(
             installation.progress,
             installation.isPaused,
-            stringResource(Res.string.browser_progress_label),
+            textString(Res.string.browser_progress_label),
             onDownload,
             { browser.onIntent(WebBrowserIntent.OnPause) },
             { browser.onIntent(WebBrowserIntent.OnCancel) },

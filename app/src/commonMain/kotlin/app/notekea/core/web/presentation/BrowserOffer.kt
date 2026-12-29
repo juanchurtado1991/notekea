@@ -15,11 +15,11 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.textString
 import app.notekea.core.web.domain.BrowserState
 import app.notekea.resources.Res
 import app.notekea.resources.browser_explain
 import app.notekea.resources.browser_go_on
-import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_BYTES = 131_970_436L
 private const val PREVIEW_WIDTH_DP = 420
@@ -36,9 +36,9 @@ fun BrowserOffer(onGoOn: () -> Unit, modifier: Modifier = Modifier) {
 
     Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         if (browser.state.isReady) {
-            NotekeaButton(stringResource(Res.string.browser_go_on), onGoOn)
+            NotekeaButton(textString(Res.string.browser_go_on), onGoOn)
         } else {
-            NotekeaMutedText(stringResource(Res.string.browser_explain))
+            NotekeaMutedText(textString(Res.string.browser_explain))
             BrowserDownload({ browser.onIntent(WebBrowserIntent.OnDownload(onGoOn)) })
         }
     }
