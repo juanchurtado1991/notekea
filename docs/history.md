@@ -887,3 +887,9 @@ each at a part: `AnswerLinks` kept in an answer any address on a site the turn h
 that differed from a page's in a tenth of its letters or fewer, which is a guess and never saw a text added to a note.
 `WebLinks` takes the place of both and asks where an address is from. The model's prompts are the same and no call is
 added.
+
+Its first form did more: it took a line's words away with a made-up link, set queries aside, corrected labels and moved
+links to the only page that held them. Its review found a list's titles lost and a link's words led to another page, and
+the model's run of the 54 open web conversations a list's link moved and another lost. All of that was cut: a known
+address stays, but for a source only seen in a page, and the words of an unknown one always stay. That run also showed
+the altered address labelled "site", the word the prompt shows, so that word cites a page too.
