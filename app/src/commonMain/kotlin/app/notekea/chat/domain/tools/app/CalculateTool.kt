@@ -51,8 +51,7 @@ class CalculateTool : ChatTool {
             )
 
         val worked = "calculate: $expression = ${Arithmetic.written(value)}"
-        val unclear = FigureSum.unclearOf(copied)?.let { "\n$it." }.orEmpty()
-        return ToolResult(worked + unclear, worked = worked)
+        return ToolResult(worked, worked = worked)
     }
 
     // The figures of [expression] that may be read two ways and a note read writes ("1.234"), as that note reads them.
@@ -65,10 +64,10 @@ class CalculateTool : ChatTool {
         return twoWay.mapNotNull { written -> agreedOf(noted.filter { it.written == written }) }
     }
 
-    // One figure as the notes that write it read it: unclear when none of them tells, or two tell otherwise.
+    // One figure as the notes that write it read it: the first of them when none tells, or two tell otherwise.
     private fun agreedOf(noted: List<Figure>): Figure? {
         val clear = noted.filterNot { it.isUnclear }.distinctBy { abs(it.value) }
-        return clear.singleOrNull() ?: noted.firstOrNull()?.copy(isUnclear = true)
+        return clear.singleOrNull() ?: noted.firstOrNull()
     }
 
     companion object {

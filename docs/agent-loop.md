@@ -915,7 +915,7 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   2.500 €. A whole number with its fraction is one figure since 2026-12-28 ("2 1/2", "2½"); "1/2" alone is not, as it
   may be a day. Since `fix/chat-final` (2026-12-28) `FigureReader` reads the figures of a whole note: "1.234" is 1234 or
   1.234 as the note's other figures of the same unit show, a minus and a currency are the figure's own, and a figure
-  nothing tells is read as thousands and said so. `tally`, `count`, `calculate` and the sums of a table use it. A tally
+  nothing tells is read as thousands, which the result does not say: saying it lost more answers than it mended. `tally`, `count`, `calculate` and the sums of a table use it. A tally
   counts a line each time it is named, as a price written once may be paid by several, refuses to add two currencies,
   and says when it took as many lines as a call may list.
 - **`days`** (`DaysTool`) counts the days between two days. Each day can be a date as the notes write it or a phrase
