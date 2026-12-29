@@ -53,9 +53,9 @@ class VaultGuideTest {
             notes.drop(1)
         )
 
-        store.texts[empty] = "  \n"
+        store.texts[instructions] = "  \n"
 
-        val blank = guide.instructionsOf(VAULT, notes, empty)
+        val blank = VaultGuide(NoteTextCache(store)).instructionsOf(VAULT, notes)
 
         assertEquals(
             listOf("New notes go in Inbox. Write in Spanish.", null, null),

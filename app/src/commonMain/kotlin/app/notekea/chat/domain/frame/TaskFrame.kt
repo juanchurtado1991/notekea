@@ -132,22 +132,19 @@ data class TaskFrame(
     )
 
     /**
-     * The frame that asks, on [today], between [line], one of [meant] a change is to, and its rivals, with the lines
-     * [beside] it changed too; null when it has none.
+     * The lines the request does not tell [line], one of [meant] a change is to, from, it among them, when the lines
+     * [beside] it change too; none when it is told from all.
      */
-    fun doubting(line: FrameEntry, beside: List<FrameEntry>, today: String?): TaskFrame? {
-        // Of a task of several things, or of none it knows, no one line is the thing.
-        if (meant == null || lines == null) return null
-
-        // Settled, by the person or by the words, before it was changed.
-        if (line == entry) return null
+    fun doubting(line: FrameEntry, beside: List<FrameEntry>): List<FrameEntry> {
+        // Of a task of several things, or of none it knows, no one line is the thing. The one settled, by the person or
+        // by the words, was so before it was changed.
+        if (meant == null || lines == null || line == entry) return emptyList()
 
         val rivals = lines.rivalsOf(line, beside)
-        if (rivals.isEmpty()) return null
+        if (rivals.isEmpty()) return emptyList()
 
         // In the note's order; a line that is no item, a paragraph, comes last.
-        val open = (lines.entries.filter { it == line || it in rivals } + line).distinct()
-        return openOn(open, lines, today, line)
+        return (lines.entries.filter { it == line || it in rivals } + line).distinct()
     }
 
     /** The request of [task] as the frame's one note was read by it, which after a choice is of the newest alone. */
@@ -176,13 +173,8 @@ data class TaskFrame(
     /** The frame of a request that changes nothing: of the notes left open each is read, for none is at risk. */
     fun ofReading(): TaskFrame = if (openNotes.isEmpty()) this else copy(count = FrameCount.SEVERAL, isRead = true)
 
-    private fun openOn(
-        open: List<FrameEntry>,
-        lines: CandidateLines,
-        today: String?,
-        one: FrameEntry? = null
-    ): TaskFrame =
-        copy(targets = listOf(FrameTarget.openOn(notes.first(), open, lines, today, one).copy(isGuessed = isGuessed)))
+    private fun openOn(open: List<FrameEntry>, lines: CandidateLines, today: String?): TaskFrame =
+        copy(targets = listOf(FrameTarget.openOn(notes.first(), open, lines, today).copy(isGuessed = isGuessed)))
 
     /** The other notes shown for the task, which it does not mean: a change or an answer from one is held back. */
     val others: List<RelativePath> = candidates.filter {

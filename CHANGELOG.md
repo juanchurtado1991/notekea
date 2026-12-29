@@ -155,6 +155,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A card says it may not be all you asked for also when the chat stopped as it was repeating itself.
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a
   second one.
+- After your "no" to a web search the chat shows you, it searches only for what your message says, not for something it
+  searched before.
+- The end of a chat turn is written in smaller parts, and code that nothing used is gone, with no change in what it
+  does.
 - An opinion on a note shows the note as its source, also when its text does not name it.
 - Asked a question and a change in one message, the chat shows its answer over the card, and still when the chat is
   opened again. Only the card was shown.
