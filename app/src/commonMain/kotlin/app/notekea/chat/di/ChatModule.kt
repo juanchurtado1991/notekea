@@ -67,6 +67,7 @@ val chatModule = module {
             proposal = get(),
             clock = get(),
             modelJson = get(),
+            pageBrowser = get(),
             // Bound on the desktop (`SqliteStepMemory`); elsewhere the loop drops what does not fit, as before.
             stepMemory = getOrNull(),
             // The vault's own web sources, trusted by definition (`docs/agent-web.md`).
