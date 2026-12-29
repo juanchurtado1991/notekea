@@ -55,7 +55,8 @@ internal object AppendedAgain {
     fun inPlaceOf(earlier: PlannedStep, step: PlannedStep): PlannedStep {
         if (step.kind != ActionKind.APPEND_TEXT) return step
 
-        val said = AppendedText.linesOf(earlier)
+        val said = AppendedText
+            .linesOf(earlier)
             .filterNot { LineMarks.of(it).isSectionHeading }
             .map { LineEdit.textOf(it) }
 

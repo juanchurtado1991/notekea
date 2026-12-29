@@ -47,8 +47,7 @@ internal object SumsChecked {
         return (after + before)
             .filter { (at, terms, result) ->
                 !isPartOf(text, at) && (isUnread(text, at) || isRight(terms, result))
-            }
-            .map { (_, _, result) -> result }
+            }.map { (_, _, result) -> result }
             .toList()
     }
 

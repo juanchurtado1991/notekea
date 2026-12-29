@@ -89,6 +89,11 @@ class PlaceMarksTest {
     private fun textIn(state: TurnState): String? = state.turn.work.changes
         .single()[ActionField.TEXT]
 
+    private fun textsIn(state: TurnState): List<String?> {
+        val changes = state.turn.work.changes
+        return changes.map { it[ActionField.TEXT] }
+    }
+
     @Test
     fun `an addition to a note the model picked asks which when another is marked, and goes on when it is alone`() =
         runTest {
@@ -226,7 +231,7 @@ class PlaceMarksTest {
             val ends = listOf(arrayOf("peynir"), arrayOf("peynir", "ayran")).map { fits ->
                 mark(*fits)
                 val state = added(task, LIST, "- simit", "## İçecekler\n- çay", "- börek")
-                askedAt(state) to state.turn.work.changes.map { it[ActionField.TEXT] }
+                askedAt(state) to textsIn(state)
             }
 
             assertEquals(
@@ -255,7 +260,7 @@ class PlaceMarksTest {
                 task = task.answered("Hangisi?", it, choices.keys.toList(), choices.getValue(it), offered)
             }
 
-            choices.keys.toList() to state.turn.work.changes.map { it[ActionField.TEXT] }
+            choices.keys.toList() to textsIn(state)
         }
 
         assertEquals(

@@ -62,7 +62,7 @@ internal class PlaceMarks(
 
         val item = ListPlaces.itemOf(added)
         val chosen = state.task.newest.choices.firstNotNullOfOrNull { choice ->
-            places.firstOrNull { isOf(choice.chosen, note, it, item) }
+            places.firstOrNull { isOf(note, it, item, choice.chosen) }
         }
 
         if (chosen == null && (isElsewhere || today.isAt(note, state))) return null
@@ -77,7 +77,7 @@ internal class PlaceMarks(
         // Offered before and answered in words: the model worked with the answer.
         val isAnswered = state.task.newest.after
             .filterIsInstance<TaskPart.Answered>()
-            .any { part -> part.isTyped && part.offered.any { one -> places.any { isOf(one, note, it, item) } } }
+            .any { part -> part.isTyped && part.offered.any { one -> places.any { isOf(note, it, item, one) } } }
 
         if (isAnswered) return null
 
@@ -90,7 +90,7 @@ internal class PlaceMarks(
     }
 
     // Whether [chosen] is [place] of [note], for [item] or for all that is added.
-    private fun isOf(chosen: Chosen?, note: RelativePath, place: ListPlaces.Place, item: String): Boolean =
+    private fun isOf(note: RelativePath, place: ListPlaces.Place, item: String, chosen: Chosen?): Boolean =
         chosen?.note == note && chosen.entry == place.heading && (chosen.item == null || chosen.item == item)
 
     // How [place] is offered: with the [item] it is for, when it is one of several.

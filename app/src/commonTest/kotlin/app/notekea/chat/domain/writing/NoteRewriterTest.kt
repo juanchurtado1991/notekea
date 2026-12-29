@@ -189,7 +189,7 @@ class NoteRewriterTest {
     fun `a note written in other words says it is replaced whole, one that keeps its lines does not`() = runTest {
         val note = "Yesterday we walked along the river until sunset and talked about moving abroad."
         store.texts[cv] = note
-        val longer = "$note\n\nPacking boxes, selling furniture, learning Portuguese, finding schools: everything waits."
+        val longer = "$note\n\nPacking boxes, selling furniture, learning Portuguese: everything waits."
 
         val ends = listOf("A long stroll; perhaps leaving someday.", longer, "$note Again.").map { reply ->
             engine.reply = { reply }
