@@ -116,6 +116,20 @@ class LateTasksTest {
         )
     }
 
+    // The review of 2026-12-28: "week of 2026-12-16" named no day.
+    @Test
+    fun `the week of a day is its seven days`() = runTest {
+        val days = listOf(13, 14, 20, 21).map { CalendarDate(2026, 12, it) }
+        runner.found = FoundNotes(isTasks = true, rows = days.map { row("task of the ${it.day}", it) })
+
+        val kept = listOf("week of 2026-12-16", "la semana del 16 de diciembre").map { week ->
+            val said = saidOf(week, week, "what is due that week?", week)
+            days.map { it.day }.filter { "task of the $it" in said }
+        }
+
+        assertEquals(List(2) { listOf(14, 20) }, kept)
+    }
+
     // The tasks kept from [from] to the end of 2027, none listed when a "no open task" line leads.
     private suspend fun keptOf(from: String): Int {
         val said = saidOf(from, "2027-12-31")
