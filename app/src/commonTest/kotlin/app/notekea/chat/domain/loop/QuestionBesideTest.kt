@@ -41,4 +41,12 @@ class QuestionBesideTest {
             )
         )
     }
+
+    // The 158 conversations of 2026-12-29: a search of the web could be taken for a question beside, and its turn was
+    // given other tools.
+    @Test
+    fun `what is asked of the web is no question beside it, unless a mark says so`() = runTest {
+        val asked = listOf("search the web for how to prune basil", "busca precios de macetas. ¿y cuánta luz quiere?")
+        assertEquals(listOf(false, true), asked.map { isIn(it, it, WorkKind.WEB) })
+    }
 }

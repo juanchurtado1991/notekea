@@ -15,6 +15,14 @@ internal object QuestionBeside {
         val said = context.task.newest.words
             .replace(MarkdownPatterns.WEB_ADDRESS, "")
 
+        // What is asked of the web is itself something to answer: there, and in work that changes no note, only a mark
+        // says that something else is asked.
+        val isChange = context.routed == WorkKind.WRITE || context.routed == WorkKind.ORGANIZE
+        if (!isChange && said.none { it in MARKS }) return false
+
         return !context.wordsFor(WordsQuestions.QUESTION, said).isNullOrEmpty()
     }
+
+    // A question's mark in the scripts that write it otherwise as well.
+    private const val MARKS = "?？؟"
 }
