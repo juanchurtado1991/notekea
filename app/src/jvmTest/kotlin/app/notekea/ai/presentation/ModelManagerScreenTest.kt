@@ -6,12 +6,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeModelInstaller
-import app.notekea.ai.domain.FakeModelStorage
-import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
-import app.notekea.ai.domain.ModelError
 import app.notekea.core.appearance.domain.FakeAppearanceStore
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.FakeDownloadStorage
+import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
 @OptIn(InternalComposeUiApi::class)
 class ModelManagerScreenTest {
     private val clock = SceneClock(8)
-    private val storage = FakeModelStorage()
+    private val storage = FakeDownloadStorage()
     private val activeModelStore = FakeActiveModelStore()
     private val installer = FakeModelInstaller()
 
@@ -113,7 +113,7 @@ class ModelManagerScreenTest {
 
     @Test
     fun `a download that failed can be tried again or given up`() {
-        installer.current.value = InstallSession(ModelSize.STANDARD, InstallProgress.Failed(ModelError.Network))
+        installer.current.value = InstallSession(ModelSize.STANDARD, InstallProgress.Failed(DownloadError.Network))
 
         render { scene ->
             scene.clickText(RETRY) { clock.settle(scene) }

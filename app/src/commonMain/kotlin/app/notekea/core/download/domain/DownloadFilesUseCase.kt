@@ -1,4 +1,4 @@
-package app.notekea.ai.domain
+package app.notekea.core.download.domain
 
 import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.flow.Flow
@@ -6,20 +6,19 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 
 /**
- * Installs [ChatModel] and the catalog's reranker as one: checks the disk has room, downloads each missing file from
- * where it stopped and checks its SHA-256, stopping at the first failure. [counted] are the files the installation
- * counted when it began ([ModelFiles.missing] then), so a resumed one keeps its total.
+ * Installs files as one: checks the disk has room, downloads each missing file from where it stopped and checks its
+ * SHA-256, stopping at the first failure. [counted] are the files the installation counted when it began, so a resumed
+ * one keeps its total.
  */
-class InstallModelUseCase(
-    private val storage: ModelStorage,
-    private val downloader: ModelDownloader
+class DownloadFilesUseCase(
+    private val storage: DownloadStorage,
+    private val downloader: FileDownloader
 ) {
     operator fun invoke(
-        model: ChatModel,
-        reranker: ModelFile,
-        counted: List<ModelFile>
+        files: List<DownloadFile>,
+        counted: List<DownloadFile> = files
     ): Flow<InstallProgress> = flow {
-        val missing = ModelFiles.missing(storage, model, reranker)
+        val missing = files.filterNot { storage.isInstalled(it) }
 
         val partial = missing.associateWith { storage.partialBytes(it) }
 
@@ -53,18 +52,18 @@ class InstallModelUseCase(
         emit(InstallProgress.Installed)
     }
 
-    private suspend fun noRoomFor(bytes: Long): ModelError? = when (val free = storage.freeBytes()) {
+    private suspend fun noRoomFor(bytes: Long): DownloadError? = when (val free = storage.freeBytes()) {
         is Outcome.Failure -> free.error
-        is Outcome.Success -> ModelError.NotEnoughDisk(bytes - free.value).takeIf { free.value < bytes }
+        is Outcome.Success -> DownloadError.NotEnoughDisk(bytes - free.value).takeIf { free.value < bytes }
     }
 
     /** Downloads and verifies one file, reporting its bytes after the [doneBefore] of the files before it. */
     private suspend fun FlowCollector<InstallProgress>.install(
-        file: ModelFile,
+        file: DownloadFile,
         fromByte: Long,
         doneBefore: Long,
         totalBytes: Long
-    ): ModelError? {
+    ): DownloadError? {
         emit(
             InstallProgress.Downloading(
                 doneBefore + fromByte,
@@ -72,7 +71,7 @@ class InstallModelUseCase(
             )
         )
 
-        var failure: ModelError? = null
+        var failure: DownloadError? = null
 
         if (fromByte < file.sizeBytes) {
             downloader.download(file = file, fromByte = fromByte).collect { step ->
@@ -100,7 +99,7 @@ class InstallModelUseCase(
     }
 
     private companion object {
-        /** Room left on the disk after the download, so the models never fill it. */
+        /** Room left on the disk after the download, so the files never fill it. */
         const val SPARE_BYTES = 500_000_000L
     }
 }

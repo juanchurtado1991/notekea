@@ -6,12 +6,12 @@ import app.notekea.ai.data.EngineModelReadinessSource
 import app.notekea.ai.data.SettingsActiveModelStore
 import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.ai.domain.DeleteModelUseCase
-import app.notekea.ai.domain.InstallModelUseCase
 import app.notekea.ai.domain.ModelCatalogSource
 import app.notekea.ai.domain.ModelInstaller
 import app.notekea.ai.domain.RecommendModelUseCase
 import app.notekea.ai.presentation.ModelDownloadViewModel
 import app.notekea.ai.presentation.ModelManagerViewModel
+import app.notekea.core.download.domain.DownloadFilesUseCase
 import app.notekea.core.llm.domain.ModelReadinessSource
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
@@ -34,7 +34,7 @@ val modelsModule = module {
     // Its coroutines are cancelled with Koin (the Auto-Test starts it once per case).
     single {
         CoroutineModelInstaller(
-            install = get(),
+            downloadFiles = get(),
             deleteModel = get(),
             catalogSource = get(),
             storage = get(),
@@ -44,7 +44,7 @@ val modelsModule = module {
         )
     } onClose { it?.close() } bind ModelInstaller::class
 
-    factoryOf(::InstallModelUseCase)
+    factoryOf(::DownloadFilesUseCase)
     factoryOf(::DeleteModelUseCase)
     factoryOf(::RecommendModelUseCase)
     viewModelOf(::ModelManagerViewModel)

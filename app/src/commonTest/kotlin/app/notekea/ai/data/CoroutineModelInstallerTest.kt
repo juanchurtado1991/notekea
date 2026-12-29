@@ -3,16 +3,16 @@ package app.notekea.ai.data
 import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeModelCatalogSource
-import app.notekea.ai.domain.FakeModelDownloader
-import app.notekea.ai.domain.FakeModelStorage
-import app.notekea.ai.domain.InstallModelUseCase
-import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
-import app.notekea.ai.domain.ModelError
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.DownloadFilesUseCase
+import app.notekea.core.download.domain.FakeDownloadStorage
+import app.notekea.core.download.domain.FakeFileDownloader
+import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -29,11 +29,11 @@ import kotlin.time.Instant
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoroutineModelInstallerTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val storage = FakeModelStorage()
-    private val downloader = FakeModelDownloader(storage)
+    private val storage = FakeDownloadStorage()
+    private val downloader = FakeFileDownloader(storage)
     private val activeModelStore = FakeActiveModelStore()
     private val installer = CoroutineModelInstaller(
-        InstallModelUseCase(storage, downloader),
+        DownloadFilesUseCase(storage, downloader),
         DeleteModelUseCase(
             storage,
             activeModelStore,
@@ -154,7 +154,7 @@ class CoroutineModelInstallerTest {
         advanceUntilIdle()
 
         assertEquals(
-            InstallProgress.Failed(ModelError.Network),
+            InstallProgress.Failed(DownloadError.Network),
             failed
         )
 
@@ -169,7 +169,7 @@ class CoroutineModelInstallerTest {
         advanceUntilIdle()
 
         assertEquals(
-            InstallProgress.Failed(ModelError.Storage),
+            InstallProgress.Failed(DownloadError.Storage),
             installer.session.value?.progress
         )
     }
