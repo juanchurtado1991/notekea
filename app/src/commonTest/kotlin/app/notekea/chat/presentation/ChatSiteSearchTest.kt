@@ -1,16 +1,23 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.domain.ChatScope
+import app.notekea.chat.domain.ChatTurn
+import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.conversation.Conversation
+import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.sources.FakeSourceSites
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -101,6 +108,35 @@ class ChatSiteSearchTest : ViewModelTestBase() {
                 )
             )
         }
+
+    // The review of 2026-12-28: after a question back, the site was searched for the answer to it ("web").
+    @Test
+    fun `the site is searched for the request, not for the answer to a question back`() = runTest(testDispatcher) {
+        val history = FakeChatHistoryStore()
+        val request = "hoe open ik een winkel?"
+
+        history.save(
+            VAULT,
+            Conversation(
+                listOf(
+                    ChatTurn(
+                        request,
+                        ChatScope.VAULT,
+                        TurnOutcome.ANSWERED,
+                        "Notities of web?",
+                        emptyList(),
+                        null
+                    ).copy(asked = TurnAsked(TurnTask(request), listOf("notities", "web")))
+                )
+            )
+        )
+
+        val viewModel = ready(chatViewModel(engine, history = history, sourceSites = sites))
+        val answered = ask(viewModel, "web")
+        send(viewModel, ChatIntent.OnSiteSearch(answered.id))
+
+        assertEquals(listOf("$request\nweb"), sites.asked)
+    }
 
     // Review of the thumbs: a not found judged bad, then answered from the site's pages, kept the thumbs down.
     @Test

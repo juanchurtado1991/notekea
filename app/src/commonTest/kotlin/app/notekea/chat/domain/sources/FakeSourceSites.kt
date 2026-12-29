@@ -17,13 +17,19 @@ class FakeSourceSites(
 
     val clipped = mutableListOf<String>()
 
+    /** The questions its pages were looked for with. */
+    val asked = mutableListOf<String>()
+
     override suspend fun sitesOf(vaultPath: String) = sites
 
     override suspend fun pagesFor(
         vaultPath: String,
         question: String,
         onProgress: suspend (PageProgress) -> Unit
-    ) = pages
+    ): List<SourcePage> {
+        asked += question
+        return pages
+    }
 
     override suspend fun clip(
         vaultPath: String,
