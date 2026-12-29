@@ -54,24 +54,24 @@ class SaidNoteTest {
             "add to yesterday's journal: Kim passed" to "Kim passed",
             "add to yesterday's journal: Kim passed" to "- kim passed",
             "add to my journal: Kim passed yesterday" to "Kim passed yesterday",
-            "add to my journal that Kim did pass yesterday" to "Kim passed",
-            "add to last week's journal: Kim passed" to "Kim passed"
+            "add to my journal that Kim did pass yesterday" to "Kim passed"
         )
 
         assertEquals(
-            listOf(true, true, false, false, false),
+            listOf(true, true, false, false),
             asked.map { (request, text) -> isSaid(request, YESTERDAY, ActionKind.APPEND_TEXT, text) }
         )
     }
 
     @Test
-    fun `two notes of the day are a doubt, and so is the day of a task or of another change`() = runTest {
+    fun `two notes of the day are a doubt, and so is a month or the day of a task or of another change`() = runTest {
         val request = "add to yesterday's notes: Kim passed"
         val text = "Kim passed"
 
         assertEquals(
-            listOf(false, false, false),
+            List(4) { false },
             listOf(
+                isSaid("add to november's notes: Kim passed", "Jornales/2026-11-03.md", ActionKind.APPEND_TEXT, text),
                 isSaid(request, YESTERDAY, ActionKind.APPEND_TEXT, text, NOTES + "Jobb/2026-12-15 Styrelsen.md"),
                 isSaid(request, YESTERDAY, ActionKind.ADD_TASK, text),
                 isSaid("set the date of the journal to yesterday", YESTERDAY, ActionKind.SET_PROPERTY)
