@@ -244,6 +244,88 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             )
         }
 
+    // Until 2026-12-29 what was typed under the question was only in memory: a power cut took all of it.
+    @Test
+    fun `text typed while a conflict waits is on the disk at each autosave, and comes back asking again`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            type("Typed here")
+            changeOutside(OUTSIDE)
+            type("Typed here, and an hour more")
+            autosave()
+
+            // Twice, as each run opens the draft over the outside text and keeps it again.
+            repeat(2) {
+                val reopened = fixture.create()
+                reopened.onIntent(EditorIntent.OnOpen(AREPAS))
+                runCurrent()
+                val shown = reopened.buffer.text.toString() to reopened.state.value.hasConflict
+                reopened.viewModelScope.cancel()
+
+                assertEquals("Typed here, and an hour more" to true, shown)
+            }
+
+            assertEquals(Pair(OUTSIDE, null), store.texts[AREPAS] to store.texts[COPY])
+        }
+
+    @Test
+    fun `text the disk refuses is kept as a draft at each autosave, gone once the note is saved`() =
+        runViewModelTest(::viewModel) {
+            val effects = collectVaultEffects()
+            open(AREPAS)
+            store.refused += AREPAS
+            type("Typed here")
+            autosave()
+            val whileRefused = fixture.drafts.drafts[AREPAS]?.text
+            store.refused.clear()
+            type("Typed here, saved")
+            autosave()
+
+            assertEquals(
+                Triple("---\ntags: [recipe]\n---\nTyped here", emptyMap(), emptyList()),
+                Triple(
+                    whileRefused,
+                    fixture.drafts.drafts.toMap(),
+                    effects.filterIsInstance<EditorVaultEffect.UnsavedKept>()
+                )
+            )
+        }
+
+    @Test
+    fun `answering a conflict either way leaves no draft`() = runViewModelTest(::viewModel) {
+        listOf(EditorIntent.OnKeepMine, EditorIntent.OnLoadTheirs).forEach { answer ->
+            open(AREPAS)
+            type("Typed before $answer")
+            changeOutside("Outside, before $answer\n")
+            autosave()
+            val isKept = AREPAS in fixture.drafts.drafts
+
+            viewModel.onIntent(answer)
+            runCurrent()
+
+            assertEquals(true to false, isKept to (AREPAS in fixture.drafts.drafts))
+        }
+    }
+
+    @Test
+    fun `a draft follows its note to where it moved`() = runViewModelTest(::viewModel) {
+        val moved = RelativePath("Recipes/Arepas reina.md")
+        open(AREPAS)
+        store.refused += setOf(AREPAS, moved)
+        type("Typed here")
+        autosave()
+        putOnDisk(moved, AREPAS_TEXT)
+
+        viewModel.onIntent(EditorIntent.OnNoteMoved(AREPAS, moved))
+        type("Typed here, and there")
+        autosave()
+
+        assertEquals(
+            mapOf(moved to "---\ntags: [recipe]\n---\nTyped here, and there"),
+            fixture.drafts.drafts.mapValues { it.value.text }
+        )
+    }
+
     @Test
     fun `leaving a saved note keeps nothing`() = runViewModelTest(::viewModel) {
         val effects = collectVaultEffects()
@@ -272,5 +354,6 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
     private companion object {
         val COPY = RelativePath("Recipes/Arepas (unsaved).md")
+        const val OUTSIDE = "Written by another app\n"
     }
 }

@@ -94,7 +94,7 @@ class EditorViewModel(
         noteInfo,
         dates,
         ::saveAgainSoon,
-        ::forgetSavedDraft
+        ::keepDraftWhileRefused
     )
     private val unsaved = EditorUnsaved(
         host,
@@ -494,18 +494,29 @@ class EditorViewModel(
 
         unsaved.keep(
             path,
-            document.copy(
-                properties.headerWithPending(document),
-                buffer.text.toString()
-            ),
+            unsavedDocument(document),
             saving.onDisk
         )
     }
 
-    // A draft left behind once its note is saved would come back over newer text after a crash.
-    private suspend fun forgetSavedDraft() {
+    private fun unsavedDocument(document: NoteDocument): NoteDocument = document.copy(
+        properties.headerWithPending(document),
+        buffer.text.toString()
+    )
+
+    /**
+     * What the file refuses is on the disk as a draft at the pace of an autosave, in case the app never gets to leave
+     * the note. One left behind once its note is saved would come back over newer text after a crash.
+     */
+    private suspend fun keepDraftWhileRefused() {
+        val path = state.value.notePath ?: return
         val document = saving.opened ?: return
-        if (isSaved(document)) unsaved.forget()
+        val isRefused = state.value.isSaveBlocked || state.value.saveError != null
+
+        when {
+            isSaved(document) -> unsaved.forget()
+            isRefused -> unsaved.keepAsDraft(path, unsavedDocument(document), saving.onDisk)
+        }
     }
 
     private fun isSaved(document: NoteDocument): Boolean =
