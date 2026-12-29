@@ -42,6 +42,12 @@ class LongText private constructor(private val text: String) : AbstractCoroutine
             ?.let { LongText(it) }
             ?: EmptyCoroutineContext
 
+        /** [text] when it has [room] tokens at most, else its start that does, said to be cut. */
+        suspend fun cut(text: String, room: Int, llmEngine: LlmEngine): String {
+            val start = startOf(text, room, llmEngine)
+            return if (start.length < text.length) start + CUT else text
+        }
+
         /** The start of [text] of at most [room] tokens; [text] itself when it has no more. */
         tailrec suspend fun startOf(text: String, room: Int, llmEngine: LlmEngine): String {
             val size = llmEngine.countTokens(text)
