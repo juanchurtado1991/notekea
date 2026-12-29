@@ -1,10 +1,11 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.llm.domain.ModelSize
 
 /** A catalog shaped like the bundled one, with small files so tests can count their bytes. */
 object ModelCatalogs {
-    val reranker = ModelFile(
+    val reranker = DownloadFile(
         "reranker.gguf",
         "https://models.test/reranker.gguf",
         40,
@@ -45,7 +46,7 @@ object ModelCatalogs {
     ) = ChatModel(
         size,
         "Model ${size.id}",
-        ModelFile(
+        DownloadFile(
             "${size.id}.gguf",
             "https://models.test/${size.id}.gguf",
             bytes,

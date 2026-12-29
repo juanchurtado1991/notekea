@@ -1,5 +1,7 @@
 package app.notekea.editor.di
 
+import app.notekea.core.download.data.ArchiveInstaller
+import app.notekea.core.download.data.KtorFileDownloader
 import app.notekea.core.platform.data.readCommand
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.PlatformConventions
@@ -48,11 +50,7 @@ private const val UNSAVED_FOLDER = "unsaved"
 val jvmEditorModule = module {
     single<AttachmentPicker> { FileKitAttachmentPicker() }
 
-    // Each web client closed with Koin, as the models' is.
-    single(qualifier = named<FfmpegInstaller>()) {
-        FfmpegInstaller.client()
-    } onClose { it?.close() }
-
+    // Closed with Koin, as the downloads' client is.
     single(qualifier = named<KtorYouTubeDetails>()) { KtorYouTubeDetails.client() } onClose {
         it?.close()
     }
@@ -67,8 +65,11 @@ val jvmEditorModule = module {
         }
 
         FfmpegInstaller(
-            client = get(qualifier = named<FfmpegInstaller>()),
-            folder = Path.of(appData, FFMPEG_FOLDER),
+            archives = ArchiveInstaller(
+                client = get(qualifier = named<KtorFileDownloader>()),
+                root = Path.of(appData, FFMPEG_FOLDER),
+                dispatchers = get()
+            ),
             tool = FfmpegTool.of(
                 system = system,
                 architecture = System.getProperty("os.arch").orEmpty()

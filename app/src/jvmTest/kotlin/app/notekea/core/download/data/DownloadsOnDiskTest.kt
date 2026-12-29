@@ -1,10 +1,10 @@
-package app.notekea.ai.data
+package app.notekea.core.download.data
 
-import app.notekea.ai.domain.DownloadStep
-import app.notekea.ai.domain.ModelError
-import app.notekea.ai.domain.ModelFile
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.DownloadFile
+import app.notekea.core.download.domain.DownloadStep
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.last
@@ -25,20 +25,20 @@ import kotlin.test.assertTrue
  * a server that ignores it or a dropped connection, and is installed only when its SHA-256 matches.
  */
 @OptIn(ExperimentalPathApi::class)
-class ModelFilesOnDiskTest {
+class DownloadsOnDiskTest {
     private val bytes = Random(seed = 7).nextBytes(300_000)
     private val server = RangeFileServer(bytes)
     private val root = Files.createTempDirectory(TEMP_PREFIX)
-    private val folder = ModelFolder(root.resolve(MODELS))
+    private val folder = DownloadFolder(root.resolve(MODELS))
     private val dispatchers = JvmAppDispatchers()
     private val client = HttpClient(OkHttp) { expectSuccess = false }
-    private val downloader = KtorModelDownloader(
+    private val downloader = KtorFileDownloader(
         client,
         folder,
         dispatchers
     )
-    private val storage = NioModelStorage(folder, dispatchers)
-    private val file = ModelFile(
+    private val storage = NioDownloadStorage(folder, dispatchers)
+    private val file = DownloadFile(
         FILE_NAME,
         server.url,
         bytes.size.toLong(),
@@ -59,7 +59,7 @@ class ModelFilesOnDiskTest {
         Files.createDirectories(kept)
         Files.createFile(kept.resolve("in-use"))
 
-        assertEquals(Outcome.Failure(ModelError.Storage), storage.delete(file))
+        assertEquals(Outcome.Failure(DownloadError.Storage), storage.delete(file))
     }
 
     @Test
@@ -102,7 +102,7 @@ class ModelFilesOnDiskTest {
 
         assertEquals(
             DownloadStep.Finished(
-                Outcome.Failure(ModelError.Network)
+                Outcome.Failure(DownloadError.Network)
             ),
             dropped
         )
@@ -153,7 +153,7 @@ class ModelFilesOnDiskTest {
         val finished = downloader.download(file, 0).last()
 
         assertEquals(
-            DownloadStep.Finished(Outcome.Failure(ModelError.Network)),
+            DownloadStep.Finished(Outcome.Failure(DownloadError.Network)),
             finished
         )
 
@@ -172,7 +172,7 @@ class ModelFilesOnDiskTest {
         val installed = storage.verifyAndInstall(wrong)
 
         assertEquals(
-            Outcome.Failure(ModelError.ChecksumMismatch),
+            Outcome.Failure(DownloadError.ChecksumMismatch),
             installed
         )
 
@@ -209,13 +209,13 @@ class ModelFilesOnDiskTest {
 
         assertEquals(
             DownloadStep.Finished(
-                Outcome.Failure(ModelError.Storage)
+                Outcome.Failure(DownloadError.Storage)
             ),
             finished
         )
 
         assertEquals<Any>(
-            listOf(false, 0L, Outcome.Failure(ModelError.Storage)),
+            listOf(false, 0L, Outcome.Failure(DownloadError.Storage)),
             listOf(storage.isInstalled(file), storage.partialBytes(file), storage.freeBytes())
         )
     }

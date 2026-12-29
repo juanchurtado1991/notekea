@@ -3,16 +3,17 @@ package app.notekea.ai.data
 import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.ai.domain.ChatModel
 import app.notekea.ai.domain.DeleteModelUseCase
-import app.notekea.ai.domain.InstallModelUseCase
-import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogSource
-import app.notekea.ai.domain.ModelFile
 import app.notekea.ai.domain.ModelFiles
 import app.notekea.ai.domain.ModelInstaller
-import app.notekea.core.llm.domain.ModelSize
-import app.notekea.ai.domain.ModelStorage
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.download.data.DownloadSpeedMeter
+import app.notekea.core.download.domain.DownloadFile
+import app.notekea.core.download.domain.DownloadFilesUseCase
+import app.notekea.core.download.domain.DownloadStorage
+import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -34,10 +35,10 @@ import kotlin.time.Clock
  * downloaded bytes, so starting the same model again resumes it.
  */
 class CoroutineModelInstaller(
-    private val install: InstallModelUseCase,
+    private val downloadFiles: DownloadFilesUseCase,
     private val deleteModel: DeleteModelUseCase,
     private val catalogSource: ModelCatalogSource,
-    private val storage: ModelStorage,
+    private val storage: DownloadStorage,
     private val activeModelStore: ActiveModelStore,
     dispatchers: AppDispatchers,
     private val clock: Clock
@@ -76,7 +77,7 @@ class CoroutineModelInstaller(
         current.update { it?.copy(progress = progress) }
     }
 
-    private suspend fun installWithSpeed(model: ChatModel, resumed: List<ModelFile>?) {
+    private suspend fun installWithSpeed(model: ChatModel, resumed: List<DownloadFile>?) {
         val reranker = catalogSource.load().reranker
 
         val files = resumed ?: ModelFiles.missing(storage, model, reranker)
@@ -85,7 +86,7 @@ class CoroutineModelInstaller(
 
         val speed = DownloadSpeedMeter(clock)
 
-        install(model = model, reranker = reranker, counted = files).collect { progress ->
+        downloadFiles(files = ModelFiles.of(model, reranker), counted = files).collect { progress ->
             val measured = (progress as? InstallProgress.Downloading)
                 ?.let { it.copy(bytesPerSecond = speed.measure(it.doneBytes)) }
                 ?: progress
@@ -135,7 +136,7 @@ class CoroutineModelInstaller(
     /** The files an installation of [size] counted when it began, kept while it is paused or failed. */
     private data class Counted(
         val size: ModelSize,
-        val files: List<ModelFile>
+        val files: List<DownloadFile>
     )
 
     /** Stops every download, keeping their bytes; the installer is not used after it. */

@@ -2,18 +2,17 @@ package app.notekea.ai.di
 
 import app.notekea.ai.data.InstalledModelSetupSource
 import app.notekea.ai.data.JvmHardwareProbe
-import app.notekea.ai.data.KtorModelDownloader
 import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.data.ModelFolder
-import app.notekea.ai.data.NioModelStorage
 import app.notekea.ai.domain.HardwareProbe
-import app.notekea.ai.domain.ModelDownloader
 import app.notekea.ai.domain.ModelSetupSource
-import app.notekea.ai.domain.ModelStorage
+import app.notekea.core.download.data.DownloadFolder
+import app.notekea.core.download.data.KtorFileDownloader
+import app.notekea.core.download.data.NioDownloadStorage
+import app.notekea.core.download.domain.DownloadStorage
+import app.notekea.core.download.domain.FileDownloader
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.platform.data.readCommand
 import app.notekea.core.platform.domain.PlatformConventions
-import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -26,19 +25,20 @@ import java.nio.file.Path
  * hardware read from the JVM and the chat model on java-llama.cpp.
  */
 val jvmModelsModule = module {
+    // The models' own folder, the only one Koin gives: what else is downloaded makes its own.
     single {
-        ModelFolder(root = Path.of(get<PlatformConventions>().appDataDirectory, MODELS_FOLDER))
+        DownloadFolder(root = Path.of(get<PlatformConventions>().appDataDirectory, MODELS_FOLDER))
     }
 
-    single(qualifier = named<KtorModelDownloader>()) {
-        HttpClient(engineFactory = OkHttp) { expectSuccess = false }
+    single(qualifier = named<KtorFileDownloader>()) {
+        KtorFileDownloader.client()
     } onClose { it?.close() }
 
-    single<ModelStorage> { NioModelStorage(modelFolder = get(), dispatchers = get()) }
+    single<DownloadStorage> { NioDownloadStorage(folderOnDisk = get(), dispatchers = get()) }
 
-    single<ModelDownloader> {
-        KtorModelDownloader(
-            client = get(qualifier = named<KtorModelDownloader>()),
+    single<FileDownloader> {
+        KtorFileDownloader(
+            client = get(qualifier = named<KtorFileDownloader>()),
             folder = get(),
             dispatchers = get()
         )

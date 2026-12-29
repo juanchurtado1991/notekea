@@ -1,6 +1,8 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.download.data.ArchiveInstaller
+import app.notekea.core.download.data.KtorFileDownloader
 import app.notekea.editor.domain.CompressError
 import app.notekea.editor.domain.CompressStep
 import kotlinx.coroutines.Dispatchers
@@ -122,8 +124,11 @@ class FfmpegVideoCompressorTest {
 
         return FfmpegVideoCompressor(
             FfmpegInstaller(
-                FfmpegInstaller.client(),
-                tools,
+                ArchiveInstaller(
+                    KtorFileDownloader.client(),
+                    tools,
+                    FakeAppDispatchers(Dispatchers.IO)
+                ),
                 FfmpegTool("stand-in", "", 0, PROGRAM)
             ),
             work,
@@ -147,7 +152,7 @@ class FfmpegVideoCompressorTest {
         const val MAX_BYTES = 1_000L
         const val PROGRAM = "ffmpeg"
 
-        // The file FfmpegInstaller writes once FFmpeg is unpacked.
+        // The file ArchiveInstaller writes once FFmpeg is unpacked.
         const val INSTALLED_MARK = "installed"
 
         // The last argument is the copy; "-i" alone asks for the length.

@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.ai.domain.ModelError
+import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
@@ -181,20 +181,20 @@ private fun downloadText(
 }
 
 @Composable
-private fun errorMessage(error: ModelError): String = when (error) {
-    ModelError.ChecksumMismatch -> {
+private fun errorMessage(error: DownloadError): String = when (error) {
+    DownloadError.ChecksumMismatch -> {
         stringResource(Res.string.models_error_checksum)
     }
 
-    ModelError.Network -> {
+    DownloadError.Network -> {
         stringResource(Res.string.models_error_network)
     }
 
-    ModelError.Storage -> {
+    DownloadError.Storage -> {
         stringResource(Res.string.models_error_storage)
     }
 
-    is ModelError.NotEnoughDisk -> {
+    is DownloadError.NotEnoughDisk -> {
         stringResource(
             resource = Res.string.models_error_disk,
             formatBytes(error.neededBytes)
@@ -229,7 +229,7 @@ private fun ModelActionsPreview() {
 
             ModelActions(
                 row,
-                ModelStatus.Failed(ModelError.Network),
+                ModelStatus.Failed(DownloadError.Network),
                 true,
                 {},
                 null
