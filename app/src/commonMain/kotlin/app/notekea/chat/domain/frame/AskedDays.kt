@@ -18,9 +18,6 @@ internal class AskedDays(private val said: String, private val today: String?) {
     // A month alone is any year's: "the december session" of a log that spans two.
     private val months = if (isCounted || spans.isNotEmpty()) emptySet() else DatePhrases.monthsOf(said)
 
-    /** Whether what tells the thing is one day, of a week or of the calendar, and no month nor longer period. */
-    val isOfOneDay: Boolean = spans.isNotEmpty() && spans.all { it.start == it.endInclusive }
-
     private val isTold = spans.isNotEmpty() || months.isNotEmpty()
 
     /** The words that tell the days: those without which others are told, or none ("yesterday's checkup"). */
