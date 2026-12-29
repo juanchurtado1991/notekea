@@ -136,6 +136,34 @@ class TurnNotesTest {
         )
     }
 
+    // The review of 2026-12-28: known by its title, "that note" was the first of the vault with its name.
+    @Test
+    fun `a new note is known by the file it was made in`() {
+        val made = ChatTurn(
+            "save the meeting",
+            ChatScope.VAULT,
+            TurnOutcome.ACTED,
+            listOf(
+                TurnItem.Proposal(
+                    listOf(
+                        ProposedChange(
+                            ActionKind.CREATE_NOTE,
+                            emptyList(),
+                            "",
+                            "Plan",
+                            made = listOf(RelativePath("Work/Plan.md"))
+                        )
+                    ),
+                    ProposalOutcome.DONE,
+                    null
+                )
+            ),
+            null
+        )
+
+        assertEquals(listOf("Work/Plan"), TurnNotes.of(made))
+    }
+
     // Review of #233: "ponle rating 5 a dune", its card still waiting, then "sapiens también", which replaces it.
     @Test
     fun `the properties a proposal sets, its card replaced or not`() {

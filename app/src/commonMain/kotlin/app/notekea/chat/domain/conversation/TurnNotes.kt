@@ -12,15 +12,15 @@ import app.notekea.core.notes.domain.ChartFile
 object TurnNotes {
     private val WRITTEN = setOf(ProposalOutcome.DONE, ProposalOutcome.PROPOSED)
 
-    /** Their paths without extension, or a new note's title; a chart by its file, `.canvas`, so it is told apart. */
+    /** Their paths without extension; a chart by its file, `.canvas`, so it is told apart. */
     fun of(turn: ChatTurn): List<String> {
         val proposal = turn.proposal?.takeIf {
             it.outcome in WRITTEN
         }
 
         // A note written from others is the new one: its sources are what it read, not what it changed ("now format
-        // that note" after a summary of Dune is the summary, not Books/Dune). A new note by its file's name, as its
-        // title is written to the file.
+        // that note" after a summary of Dune is the summary, not Books/Dune). One kept before its file was is known by
+        // its title alone.
         val changed = proposal?.changes.orEmpty().flatMap { change ->
             val title = change
                 .title
@@ -29,7 +29,7 @@ object TurnNotes {
 
             val isFrom = change.kind == ActionKind.WRITE_FROM_NOTES
             val notes = if (isFrom) emptyList() else change.notes.map { it.bare() }
-            notes + listOfNotNull(title)
+            notes + change.made.map { it.bare() }.ifEmpty { listOfNotNull(title) }
         }
 
         // What it wrote or changed is what "that note" means; what it cited only when it changed no note (a chart

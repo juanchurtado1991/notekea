@@ -11,5 +11,6 @@ data class ProposedChangeDto(
     val notes: List<String> = emptyList(),
     val property: String? = null,
     val pages: List<String> = emptyList(),
-    val isGiven: Boolean = false
+    val isGiven: Boolean = false,
+    val made: List<String> = emptyList()
 )
