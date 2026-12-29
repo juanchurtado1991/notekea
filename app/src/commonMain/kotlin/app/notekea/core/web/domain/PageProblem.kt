@@ -16,6 +16,15 @@ enum class PageProblem {
     /** The site refused it: an error page, a login or a paywall. */
     REFUSED,
 
-    /** No article in it: a page that needs JavaScript, a login wall, a home page, a file. */
-    NOT_ARTICLE
+    /** No article in it: a login wall, a home page, a file. */
+    NOT_ARTICLE,
+
+    /** No Chrome, Edge or Chromium here, nor the one Notekea downloads: pages are read with nothing else. */
+    NO_BROWSER,
+
+    /** This system does not let the browser keep pages apart from the computer, and it is never used without it. */
+    NO_SANDBOX,
+
+    /** The browser did not start, or ended before the page was read. */
+    BROWSER_FAILED
 }
