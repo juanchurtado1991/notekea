@@ -152,5 +152,5 @@ internal object WrittenFigures {
     private const val MOST_LINES = 40
     private const val MOST_PARTS = 4
     private const val LINE_CHARS = 160
-    private const val NUMBER = "\\d[\\d.,]*\\d|\\d"
+    private val NUMBER = "${FigureValues.MIXED}|\\d[\\d.,]*\\d|\\d"
 }

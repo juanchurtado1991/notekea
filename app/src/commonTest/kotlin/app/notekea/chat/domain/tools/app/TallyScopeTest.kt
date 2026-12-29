@@ -18,7 +18,7 @@ class TallyScopeTest {
     private val trip = RelativePath("Trip.md")
 
     private val store = FakeNoteContentStore().apply {
-        texts[home] = "Plumber: 120"
+        texts[home] = "Plumber: 120\nPainting: 2 1/2 hours"
         texts[trip] = "Lunch: 45"
     }
 
@@ -42,6 +42,15 @@ class TallyScopeTest {
         assertEquals(
             listOf("tally sum of 1: 120\nCounted:\n- 120: Plumber: 120", "tally: not worked out"),
             listOf(said("120 | Plumber"), said("45 | Lunch"))
+        )
+    }
+
+    // The suite of 2026-12-27: five tallies of a note's "2 1/2" were refused, one after another.
+    @Test
+    fun `a whole number and its fraction are written as decimals too`() = runTest {
+        assertEquals(
+            listOf(true, true, false),
+            listOf("2.5 | Painting", "2½ | Painting", "3.5 | Painting").map { said(it).startsWith("tally sum of 1") }
         )
     }
 

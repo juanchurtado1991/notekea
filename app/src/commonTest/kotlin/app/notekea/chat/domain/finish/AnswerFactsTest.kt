@@ -438,6 +438,14 @@ class AnswerFactsTest {
         assertEquals(emptyList(), lost)
     }
 
+    @Test
+    fun `an amount written with a fraction backs the same amount in decimals, and no other`() {
+        assertEquals(
+            listOf(true, true, false),
+            listOf("1.5 h", "1,5 h", "2.5 h").map { AnswerFacts.isFigured(it, "Backzeit: 1 1/2 h") }
+        )
+    }
+
     // The review of 2026-12-16: a note Ana found by a search was lost from every answer with no "semana" in it.
     @Test
     fun `a note's name inside another word names no note`() {

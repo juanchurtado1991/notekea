@@ -40,6 +40,14 @@ class WrittenFiguresTest {
     }
 
     @Test
+    fun `figures with a fraction are added whole`() {
+        val notes = "Flour: 1 1/2 cups\nSugar: ¾ cups"
+        val cups = WrittenFigures.of("cups", "Scones", listOf("Scones" to notes)).orEmpty()
+
+        assertEquals(true, "These 2 figures add up to 2.25." in cups)
+    }
+
+    @Test
     fun `a figure before the word is its figure too, and a word no line writes gives nothing`() {
         val notes = "Homework 1 (10 points), due 27 August.\nHomework 2 (15 points), due 3 September."
 
