@@ -602,7 +602,8 @@ found that main lets through as well is listed in `docs/HANDOFF.md`, to be measu
 Measured on 2026-12-27, the chat had 125 right of 143 and main 128, with 12 errors against 9. One error had its cause
 here. A task asked for with no day was added for today. The card left the day out, but the reply still told of it. In
 the next message that reply was taken as proof, and the day went into the note. The day is now left out when the task is
-added, and nothing the chat said proves a value.
+added, and nothing the chat said proves a value. The day a note was told by, in an answer to which one, passed as the
+task's until 2026-12-28 (`fix/answer-day`).
 
 Measured again with that mended, it had 127 right of 144 and one split, main 128 and one split, and the pull request
 under it 128, with 11, 9 and 10 errors. Two causes were found in what was left. Asked in Portuguese what was due in
