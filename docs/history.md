@@ -924,3 +924,26 @@ passed with a wrong app, or failed with a right one.
 - **CI.** Each merge cancelled the checks of main still running, so main's Mac often had no result; a pull request of
   documents alone waited for a Mac and a Windows to do nothing; and a job that hung had six hours to end.
 - **The commit hook** formatted the files and staged them whole, so what a commit had left out went in with it.
+
+### Lost text 2026-12-29
+
+A review of the whole app in six parts found 68 fragile points. The first pull request (`fix/no-lost-text`) took the
+twelve that could lose text or files:
+
+- What was typed under the question about a note changed outside, or while the disk refused it, was only in memory; the
+  draft was written on leaving the note. A property's change, and a template's, was dropped without a word there.
+- At 20 seconds the page was taken as it was, and an update wrote that part of it over the whole copy. The browser says
+  whether the page fired `load`; a share of the old text was not used, as pages do get shorter.
+- A frontmatter line that is no YAML was counted as part of the property above it, and went with it.
+- A synced file grown past 100 MB was taken out of the index, which deletes it on every other device. Three ways were
+  tried with JGit 7.8 on two real repositories. Left modified, a rebase refuses it (`UNCOMMITTED_CHANGES`), each pull is a
+  merge commit, and going back after a failed one writes the old file over it. Left as it was, the devices lose it.
+  Marked `assume-valid`, a rebase, a merge and a hard reset leave it alone, but a change of the remote's is written over
+  it, so that is settled first. The mark was chosen.
+- Two names that differ only in case became one file on macOS and Windows, and the next commit lost the other.
+- Only the notes that name a moved folder had their links read, so a name that two notes share came to open the other.
+  A note that could not be read was not counted among those left.
+- A note's path was matched in any case, so on Linux "Keep mine" on a deleted `Ideas.md` wrote over `ideas.md`.
+- A watcher that did not start, or stopped, asked for one last look at the vault. After Restore, the open note's watch
+  compared with a look from before it.
+- A daily note was made before its template was read and written, and stayed empty if that failed.
