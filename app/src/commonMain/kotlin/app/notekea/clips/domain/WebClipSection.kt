@@ -70,7 +70,7 @@ object WebClipSection {
 
             pages.forEachIndexed { index, (_, name, _) ->
                 // Linked by the folder as it is made, in lowercase: "Intro" is in "intro".
-                append("- [[${folder.name}/$name|$name]]")
+                append(ListedPage(folder.name, name, done.pages[index].url).line)
                 purposes[index]?.let { append(" — ").append(it) }
                 append('\n')
             }
