@@ -15,8 +15,10 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.AppendedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,7 +28,11 @@ class PlaceMarksTest {
     private val engine = FakeLlmEngine()
     private var body = ""
 
-    private val marks = ChangeMarks(MarkQuestion(engine, GhostModelJson())) { _, notes ->
+    private val settings = FakeVaultSettingsReader(
+        dailyNotes = DailyNoteSettings("Dagbok", "DD.MM.YYYY", null)
+    )
+
+    private val marks = ChangeMarks(MarkQuestion(engine, GhostModelJson()), TodayNote(settings)) { _, notes ->
         notes.associate { it.file.path to body }
     }
 
@@ -96,12 +102,25 @@ class PlaceMarksTest {
         }
 
     @Test
-    fun `an addition to the note the request names, or to the one of today, costs no call`() = runTest {
+    fun `an addition to the note the request names costs no call, nor a look at which note is today's`() = runTest {
+        mark("Möte")
+        val asked = askedAt(added(TurnTask("lägg kaffe i Möte 1"), MEETING, "kaffe"))
+        assertEquals(listOf(emptyList<String>(), 0, 0), listOf(asked, engine.calls, settings.dailyReads))
+    }
+
+    // The day is 2026-12-16, and the vault names its days DD.MM.YYYY in Dagbok.
+    @Test
+    fun `an addition to today's note costs no call, and one to another day's or folder's is asked about`() = runTest {
         body = PARTY
-        mark("Möte", "2026")
-        val named = added(TurnTask("lägg kaffe i Möte 1"), MEETING, "kaffe")
-        val today = added(TurnTask("skriv att jag sprang"), TODAY, "- sprang", isGuessed = true)
-        assertEquals(List(2) { emptyList<String>() } to 0, listOf(named, today).map { askedAt(it) } to engine.calls)
+        mark("2026")
+
+        val calls = listOf("Dagbok/16.12.2026.md", "Dagbok/15.12.2026.md", "Resor/16.12.2026.md").map { day ->
+            engine.generated.clear()
+            askedAt(added(TurnTask("skriv att jag sprang"), RelativePath(day), "- sprang", isGuessed = true)).size to
+                engine.calls
+        }
+
+        assertEquals(listOf(0 to 0, 2 to 1, 2 to 1), calls)
     }
 
     @Test
@@ -200,11 +219,17 @@ class PlaceMarksTest {
 
     private companion object {
         val MEETING = RelativePath("Jobb/Möte 1.md")
-        val TODAY = RelativePath("Dagbok/2026-12-16.md")
         val LIST = RelativePath("Ev/Parti.md")
 
-        val NOTES = listOf(MEETING.value, "Jobb/Möte 2.md", TODAY.value, "Dagbok/2026-01-02.md", LIST.value)
-            .map { entry(it) }
+        val NOTES = listOf(
+            MEETING.value,
+            "Jobb/Möte 2.md",
+            "Dagbok/15.12.2026.md",
+            "Dagbok/16.12.2026.md",
+            "Resor/15.12.2026.md",
+            "Resor/16.12.2026.md",
+            LIST.value
+        ).map { entry(it) }
 
         val OFFERED = listOf("Yemek", "İçecekler")
 

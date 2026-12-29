@@ -197,7 +197,8 @@ when neither the request's words, a click, the memory nor the open note settled 
   paragraphs too, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is shown
   with every task open in the vault, each with its note.
 - **The note an addition goes to**, a text or a task, that the model picked by itself: it is shown as a changed one is,
-  and asked about in words of its own. A note the request names, a new one and today's cost no call.
+  and asked about in words of its own. A note the request names, a new one and today's,
+  as the vault's settings place and name it (`TodayNote`), cost no call.
 - **The list or table an item or a row goes to** (`PlaceMarks`), when the note has two or more: each is shown by its
   heading and its first three lines. One marked is where the item goes (the code puts it under that heading), and the
   turn that wrote it under another is asked between the two. Two or more marked, or none, asks: an item goes to some
