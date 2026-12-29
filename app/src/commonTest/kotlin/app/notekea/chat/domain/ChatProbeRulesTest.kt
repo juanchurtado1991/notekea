@@ -103,10 +103,12 @@ class ChatProbeRulesTest {
         )
     }
 
+    // Until 2026-12-29 the move alone made the folder, unsaid: a name misheard made a second one beside the vault's.
     @Test
-    fun `a move goes into a new folder, which it makes`() {
+    fun `a move goes into a new folder the plan makes`() {
         val moved = CheckPlanUseCase()(
             steps = listOf(
+                PlannedStep(ActionKind.CREATE_FOLDER, mapOf(ActionField.FOLDER to "Desayunos")),
                 PlannedStep(
                     ActionKind.MOVE,
                     mapOf(ActionField.NOTE to "Pancakes", ActionField.TARGET to "Desayunos")
@@ -119,7 +121,7 @@ class ChatProbeRulesTest {
         assertEquals(
             "desayunos",
             moved.value
-                .single()
+                .last()
                 .target
                 ?.value
         )

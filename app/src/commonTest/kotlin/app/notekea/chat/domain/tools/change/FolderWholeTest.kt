@@ -20,6 +20,7 @@ class FolderWholeTest {
         "Ideas/Related notes.md",
         "Ideas2/Other.md",
         "Home.md",
+        "Projects/Site.md",
         "Diseño/Logo.md",
         "Diseño/Colores.md",
         "Recetas de cocina/Arepas.md",
@@ -87,7 +88,7 @@ class FolderWholeTest {
                     said("mueve lo de diseno a Projects", logo),
                     said("mueve las recetas de cocina a Projects", recipes),
                     said("pon la nota en ideas", both, "Ideas"),
-                    said("pon la nota en diseno", logo, "Diseno"),
+                    said("pon la nota en diseno", logo, "Diseño"),
                     said("mueve las de ___ a Projects", "___/One\n___/Two")
                 )
             )

@@ -311,6 +311,24 @@ class CheckPlanUseCaseTest {
         )
     }
 
+    // The review of 2026-12-28: "mueve la nota a Proyectos" made a second folder beside Projects, and no one was told.
+    @Test
+    fun `a move goes to a folder the vault has or the plan makes, never to one no one asked to make`() {
+        val move = PlannedStep(
+            ActionKind.MOVE,
+            mapOf(ActionField.NOTE to "Retro", ActionField.TARGET to "Proyectos")
+        )
+
+        val folder = PlannedStep(ActionKind.CREATE_FOLDER, mapOf(ActionField.FOLDER to "Proyectos"))
+        val notes = listOf("Projects/Site.md", "Retro.md").map { entry(it) }
+        val made = check(listOf(folder, move), notes, null) as Outcome.Success
+
+        assertEquals(
+            listOf(Outcome.Failure(ActionProblem.UnknownFolder("Proyectos")), RelativePath("proyectos")),
+            listOf(check(listOf(move), notes, null), made.value.last().target)
+        )
+    }
+
     // Counting took "Projects/Web" for Work/Projects/Web, while a move made a second Projects/Web (2026-12-21).
     @Test
     fun `a folder is named by the last names of its path, and one the vault has is never made again`() {
@@ -346,7 +364,7 @@ class CheckPlanUseCaseTest {
         val web = RelativePath("Work/Projects/Web")
 
         assertEquals(
-            listOf(web, RelativePath("jects"), web, web),
+            listOf(web, null, web, web),
             listOf(moved, part, made, shown)
         )
     }
