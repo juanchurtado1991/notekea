@@ -36,11 +36,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.preferences.domain.LineWidth
+import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSkeletonRow
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -56,10 +58,10 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val END_KEY = "end"
 private const val END_ROOM_ABOVE_FOOTER_DP = 40
@@ -155,6 +157,7 @@ internal fun EditorList(
             contentPadding = PaddingValues(vertical = NotekeaDimensions.SpacingXl),
             modifier = modifier
                 .fillMaxSize()
+                .testTag(TestTags.NOTE)
                 .onPlaced { page.listPlace = it }
                 .selectAcrossBlocks(page)
         ) {

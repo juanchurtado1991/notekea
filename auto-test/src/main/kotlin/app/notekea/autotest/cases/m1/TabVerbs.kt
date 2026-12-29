@@ -5,13 +5,16 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.left
+import app.notekea.core.presentation.TestTags
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.HostSystem
@@ -19,10 +22,9 @@ import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.nodes
 import com.testbuddy.shownNodes
 
-private const val TAB_STRIP_BOTTOM = 40f
 private const val DRAG_STEPS = 12
 
-/** The tab showing [name]: of the elements showing it, the one in the tab strip at the window's top. */
+/** The tab showing [name]: of the elements showing it, the one in the tab strip. */
 internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
     var found: SemanticsNodeInteraction? = null
 
@@ -37,8 +39,7 @@ internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
 /** The tabs showing [name], from left to right. */
 internal fun CaseScope.tabsShowing(name: String): List<SemanticsNodeInteraction> {
     return ui
-        .shownNodes(hasText(name))
-        .filter { it.fetchSemanticsNode().boundsInRoot.bottom < TAB_STRIP_BOTTOM }
+        .shownNodes(hasText(name) and hasAnyAncestor(hasTestTag(TestTags.TABS)))
         .sortedBy { it.left() }
 }
 

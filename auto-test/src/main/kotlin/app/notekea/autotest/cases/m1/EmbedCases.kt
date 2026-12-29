@@ -2,9 +2,9 @@ package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -14,6 +14,7 @@ import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.editableText
 import app.notekea.autotest.noteText
 import app.notekea.autotest.top
+import app.notekea.core.presentation.TestTags
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.SuiteBuilder
@@ -220,10 +221,7 @@ private fun CaseScope.placeInNote(text: String): Float {
     return place
 }
 
-private fun CaseScope.noteColumn() = ui.onAllNodes(
-    matcher =
-        hasScrollAction() and hasVerticalScroll and inNote
-)[0]
+private fun CaseScope.noteColumn() = ui.onAllNodes(hasTestTag(TestTags.NOTE))[0]
 
 /**
  * Scrolls the open note, a step at a time from its top, until [text] is drawn on screen in it: the note draws only the
@@ -287,18 +285,11 @@ private fun CaseScope.firstShownTop(text: String): Float? = ui
     .mapNotNull { node -> runCatching { node.top() }.getOrNull() }
     .minOrNull()
 
-private val hasVerticalScroll = SemanticsMatcher.keyIsDefined(
-    SemanticsProperties.VerticalScrollAxisRange
-)
 private const val SCROLL_TOP = 100_000f
 private const val SCROLL_STEP = 300f
 private const val TOP_MARGIN = 40f
 private const val MAX_SCREENS = 40
 private const val SLOW_STEP_MILLIS = 1_000L
 
-// What the note's column holds, between the sidebar and the side panel, not the tree's rows of the same names.
-private val inNote = SemanticsMatcher("in the note") { node ->
-    node.boundsInRoot.center.x in SIDEBAR_RIGHT..SIDE_PANEL_LEFT
-}
-private const val SIDEBAR_RIGHT = 390f
-private const val SIDE_PANEL_LEFT = 930f
+// What the note's page holds, not the tree's rows nor the tabs of the same names.
+private val inNote = hasAnyAncestor(hasTestTag(TestTags.NOTE))

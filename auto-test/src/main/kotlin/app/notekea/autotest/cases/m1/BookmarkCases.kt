@@ -4,20 +4,26 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.rightClick
 import app.notekea.autotest.SmokeScenarios
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.clickLast
+import app.notekea.autotest.expectNotInTree
+import app.notekea.autotest.expectOrderOf
 import app.notekea.autotest.leaveVault
 import app.notekea.autotest.openVault
 import app.notekea.autotest.relaunch
+import app.notekea.autotest.rightClickInTree
 import app.notekea.autotest.titleField
 import app.notekea.autotest.top
+import app.notekea.core.presentation.TestTags
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -64,7 +70,7 @@ private fun SuiteBuilder.menuBookmarks() {
     ) {
         bookmarkFour()
         expectBookmarkOrder(listOf(WELCOME, "Recipes", PLATE, "Ideas"))
-        rightClickLowest("Recipes")
+        rightClickInTree("Recipes")
         expectText("Remove bookmark")
         press(Key.Escape)
     }
@@ -77,25 +83,17 @@ private fun SuiteBuilder.bookmarksOpen() {
     ) {
         bookmarkFour()
         clickIcon("Collapse all folders")
-        highest(PLATE).clickWhenStill()
+        bookmark(PLATE).clickWhenStill()
 
         expectText("Image · 480 × 240", true)
 
         expectText("Weekly menu.pdf")
-        highest("Recipes").clickWhenStill()
+        bookmark("Recipes").clickWhenStill()
         expectText("3 files")
-        // The plate shows twice in the sidebar, as a bookmark and in the tree; folded, only the tree's is left.
         click(BOOKMARKS)
-
-        ui.waitUntil(timeoutMillis = waitMillis) {
-            shownCount(name = PLATE) == 1
-        }
-
+        expectNoBookmark(PLATE)
         click(BOOKMARKS)
-
-        ui.waitUntil(timeoutMillis = waitMillis) {
-            shownCount(name = PLATE) == 2
-        }
+        bookmark(PLATE)
     }
 }
 
@@ -106,9 +104,9 @@ private fun SuiteBuilder.bookmarksReorder() {
     ) {
         bookmarkFour()
 
-        val welcomeTop = highest(WELCOME).top()
+        val welcomeTop = bookmark(WELCOME).top()
 
-        val ideas = highest("Ideas")
+        val ideas = bookmark("Ideas")
 
         val dy = welcomeTop - ideas
             .fetchSemanticsNode()
@@ -145,7 +143,7 @@ private fun SuiteBuilder.bookmarksFollow() {
     automated("1.13-05", "Bookmarks follow renames and go with what is deleted") {
         bookmarkFour()
 
-        rightClickLowest("Recipes")
+        rightClickInTree("Recipes")
 
         click("Rename")
         type("Cooking")
@@ -163,16 +161,14 @@ private fun SuiteBuilder.bookmarksFollow() {
         expectBookmarkOrder(listOf("Start here", "Cooking", PLATE, "Ideas"))
 
         // The tree's menu, not the Delete key: after renaming, the key could still reach the title on a slow runner.
-        rightClickLowest("Ideas")
+        rightClickInTree("Ideas")
 
         clickLast("Delete folder")
         expectText("Delete this folder?")
         clickLast("Delete folder")
 
-        ui.waitUntil(timeoutMillis = waitMillis) {
-            shownCount(name = "Ideas") == 0
-        }
-
+        expectNoBookmark("Ideas")
+        expectNotInTree("Ideas")
         expectBookmarkOrder(listOf("Start here", "Cooking", PLATE))
     }
 }
@@ -225,70 +221,29 @@ private fun CaseScope.bookmarkFour() {
 }
 
 private fun CaseScope.bookmarkFromMenu(name: String) {
-    rightClickLowest(name)
+    rightClickInTree(name)
     click("Bookmark")
 }
 
-/** The bookmarks list sits above the tree, so a bookmark is the highest row showing its name, the tree's the lowest. */
-private fun CaseScope.highest(name: String): SemanticsNodeInteraction = shown(name = name).minBy {
-    it.top()
+/** The bookmark [name], once its row shows. */
+private fun CaseScope.bookmark(name: String): SemanticsNodeInteraction {
+    waitFor("expected the bookmark \"$name\", there is none") { isBookmarked(name) }
+    return ui.onAllNodes(inBookmarks(name)).onFirst()
 }
 
-/**
- * Right-clicks the lowest row that shows [name]. The tree is drawn anew after a rename, and a row found just before is
- * then gone: the row is found again and clicked once more.
- */
-private fun CaseScope.rightClickLowest(name: String) {
-    val isClicked = runCatching {
-        lowest(name = name).performMouseInput { this.rightClick() }
-    }.isSuccess
+/** The row [name] of the bookmarks: the tree below them shows the same names. */
+private fun inBookmarks(name: String): SemanticsMatcher = hasText(name) and hasAnyAncestor(
+    hasTestTag(TestTags.BOOKMARKS)
+)
 
-    if (isClicked) return
-    ui.waitForIdle()
-    lowest(name = name).performMouseInput { this.rightClick() }
+private fun CaseScope.isBookmarked(name: String): Boolean = ui.shownNodes(inBookmarks(name)).isNotEmpty()
+
+private fun CaseScope.expectNoBookmark(name: String) {
+    waitFor("expected no bookmark \"$name\", it stayed") { !isBookmarked(name) }
 }
-
-private fun CaseScope.lowest(name: String): SemanticsNodeInteraction = shown(name = name).maxBy {
-    it.top()
-}
-
-// The tree is drawn anew after a rename, so its rows can be gone for a moment: this waits until they are back.
-private fun CaseScope.shown(name: String): List<SemanticsNodeInteraction> {
-    expectText(name)
-    var rows = emptyList<SemanticsNodeInteraction>()
-
-    ui.waitUntil(timeoutMillis = waitMillis) {
-        rows = shownNow(name)
-        rows.isNotEmpty()
-    }
-
-    return rows
-}
-
-/**
- * What shows [name] in the sidebar. Only the sidebar's nodes are matched, so each one keeps its place among them while
- * the rest of the window changes (the same name in a tab, or in Connections, which loads again after a rename).
- */
-private fun inSidebar(name: String): SemanticsMatcher = hasText(text = name) and SemanticsMatcher("in the sidebar") {
-    it.boundsInRoot.left < SIDEBAR_RIGHT
-}
-
-// No waiting inside: it runs within the waits of expectBookmarkOrder, which cannot hold other waits.
-private fun CaseScope.shownNow(name: String): List<SemanticsNodeInteraction> = ui.shownNodes(inSidebar(name))
-
-private fun CaseScope.shownCount(name: String): Int = shownNow(name).size
 
 private fun CaseScope.expectBookmarkOrder(names: List<String>) {
-    ui.waitUntil(timeoutMillis = waitMillis) {
-        // A row can leave between being found and being measured, while the sidebar is drawn anew: not yet.
-        runCatching {
-            val tops = names.map { name ->
-                shownNow(name = name).minOfOrNull { it.top() } ?: Float.MAX_VALUE
-            }
-
-            tops.none { it == Float.MAX_VALUE } && tops == tops.sorted()
-        }.getOrDefault(false)
-    }
+    expectOrderOf(names) { inBookmarks(it) }
 }
 
 private fun snapshot(folder: Path): Set<String> = Files.walk(folder).use { paths ->
@@ -299,6 +254,4 @@ private fun snapshot(folder: Path): Set<String> = Files.walk(folder).use { paths
         .toSet()
 }
 
-// The sidebar ends near x = 385; the tab strip starts right after it and holds the same names.
-private const val SIDEBAR_RIGHT = 370f
 private const val DRAG_MARGIN = -6f
