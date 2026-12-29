@@ -50,4 +50,12 @@ class TextFolderTest {
             )
         )
     }
+
+    @Test
+    fun `a word in Hindi or Thai keeps its marks`() {
+        assertEquals(
+            listOf("हिन्दी", "ที่นี่"),
+            TextFolder.words("हिन्दी, ที่นี่.")
+        )
+    }
 }
