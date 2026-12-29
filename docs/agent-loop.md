@@ -923,7 +923,8 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
 - **`days`** (`DaysTool`) counts the days between two days. Each day can be a date as the notes write it or a phrase
   `DatePhrases` reads, such as "today" or "el 15 de noviembre". Since 2026-12-28 a phrase given to `days`, `date` or
   `tasks` that says more that counts than what is read ("today + 14", "the 5th of next month") names no day
-  (`DatePhrases.whole`), and `date` answers with the forms it takes.
+  (`DatePhrases.whole`), and `date` answers with the forms it takes. A span written as a sum is read: "2026-12-26 + 7
+  days" is seven days after it.
 - **`AnswerFigures`** checks an answer, the one beside the changes too, and a text added to a note. One whose figure
   (two digits or more) is in no tool result and not in the task is held back, twice at most. The model is told to work
   it out with a tool from the lines it read, or to leave it out. A figure the person said before, the number of rows a
