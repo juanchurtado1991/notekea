@@ -46,12 +46,12 @@ class ProposalReviewTest {
             )
         )
 
-        val isCut = review.review(state, emptyList())
+        val dropped = review.review(state, emptyList())
 
         assertEquals(
-            listOf<Any>(true, listOf("Packing list")),
+            listOf(listOf("Trip ideas"), listOf("Packing list")),
             listOf(
-                isCut,
+                dropped,
                 state.turn.work.changes
                     .single { it.kind == ActionKind.ADD_TAG }
                     .notes
