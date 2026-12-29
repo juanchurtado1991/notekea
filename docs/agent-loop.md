@@ -592,9 +592,7 @@ way (a template written "none") was asked again until the steps ran out, as a re
 again. A change refused twice the same way now counts as made again and is not offered for the next call. A field written
 none, null or n/a was left out by a list of those words; since 2026-12-25 the tools say when to leave an optional field
 out, and a property's value in words that neither the person, the notes nor what was read write is asked for,
-unless the person leaves it to the chat (`UnwrittenValue`). Since 2026-12-28 an optional field written "none" is not
-given, for every tool, in one place (`ToolRegistry.given`). `list`, whose description gives the word a meaning, lists
-what is there and says that the tag "untagged" gives the notes with no tag. A field the tool needs keeps the word.
+unless the person leaves it to the chat (`UnwrittenValue`).
 
 **Measured after the tuning (Medium, 2026-11-14):**
 
