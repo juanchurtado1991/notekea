@@ -15,7 +15,9 @@ data class ToolResult(
     // The names of the notes it shows the text of.
     val notes: List<String> = emptyList(),
     // What it ends on of notes not read: a few lines of each, no proof of what the whole says.
-    val beside: String = ""
+    val beside: String = "",
+    // The figures it worked with whose mark nothing in their note explains, with how it read each: "1.250 = 1250".
+    val assumed: List<String> = emptyList()
 ) {
     /** What it says of what was read alone, without [beside]. */
     val own: String get() = forModel.removeSuffix(beside)

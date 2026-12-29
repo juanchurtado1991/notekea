@@ -18,8 +18,8 @@ sealed interface TurnItem {
 
     /**
      * What the chat said, with the passages its `[n]` cite and the web [pages] it read, apart; the figures nothing
-     * backs ([unbacked]) and why the web gave nothing ([webProblem]), told under it. [isBeside] when it is the answer
-     * to a question asked beside a change.
+     * backs ([unbacked]), those read one of two ways ([assumed]) and why the web gave nothing ([webProblem]), told
+     * under it. [isBeside] when it is the answer to a question asked beside a change.
      */
     data class Text(
         val text: String,
@@ -27,7 +27,8 @@ sealed interface TurnItem {
         val pages: List<ReadPage> = emptyList(),
         val unbacked: List<String> = emptyList(),
         val webProblem: WebSearchProblem? = null,
-        val isBeside: Boolean = false
+        val isBeside: Boolean = false,
+        val assumed: List<String> = emptyList()
     ) : TurnItem
 
     /** The changes put on a card, how that ended, and the [problem] when they were not done. */

@@ -58,9 +58,10 @@ import app.notekea.resources.chat_answer_save_request
 import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
+import app.notekea.resources.chat_figures_assumed
 import app.notekea.resources.chat_figures_unbacked
-import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_guide_cut
+import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_retry
 import app.notekea.resources.chat_stopped
@@ -301,14 +302,20 @@ private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
         }
     }
 
-    UnbackedFigures(entry)
+    FiguresTold(entry)
 }
 
-// The figures of what the chat says or adds that nothing backs, above its tables or its card.
+// The figures of what the chat says or adds that nothing backs, and those read one of two ways, above its tables or
+// its card.
 @Composable
-private fun UnbackedFigures(entry: ChatEntry) {
-    if (entry.unbacked.isEmpty()) return
-    ChatWarningLine(replyString(Res.string.chat_figures_unbacked, entry.unbacked.joinToString()))
+private fun FiguresTold(entry: ChatEntry) {
+    if (entry.unbacked.isNotEmpty()) {
+        ChatWarningLine(replyString(Res.string.chat_figures_unbacked, entry.unbacked.joinToString()))
+    }
+
+    if (entry.assumed.isNotEmpty()) {
+        ChatWarningLine(replyString(Res.string.chat_figures_assumed, entry.assumed.joinToString()))
+    }
 }
 
 @Composable
@@ -335,7 +342,7 @@ private fun Written(
             onSourceClick
         )
 
-        UnbackedFigures(entry)
+        FiguresTold(entry)
 
         if (!entry.isAnswering) {
             entry.action?.let { ChatActionView(entry.id, it, onIntent) }
@@ -376,6 +383,10 @@ private fun Written(
 
         ChatWebLines(entry)
 
+        if (entry.guideCut.isNotEmpty()) {
+            ChatWarningLine(replyString(Res.string.chat_guide_cut, entry.guideCut.joinToString()))
+        }
+
         if (isWebOffered) {
             ChatWebOffer(
                 entry.question,
@@ -383,10 +394,6 @@ private fun Written(
                 entry.webTopic ?: entry.question
             )
         }
-        if (entry.guideCut.isNotEmpty()) {
-            ChatWarningLine(replyString(Res.string.chat_guide_cut, entry.guideCut.joinToString()))
-        }
-
 
         // What the web said, offered to keep as a note: every search asks.
         val isSaveOffered =

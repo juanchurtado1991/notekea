@@ -42,6 +42,11 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
                 appendLine(UNBACKED + entry.unbacked.joinToString())
             }
 
+            if (entry.assumed.isNotEmpty()) {
+                appendLine()
+                appendLine(ASSUMED + entry.assumed.joinToString())
+            }
+
             // The line the chat showed, in its reply's language.
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
                 appendLine()
@@ -161,5 +166,6 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
         const val SNIPPET_CHARS = 200
         const val SHOWN = "Shown: "
         const val UNBACKED = "Figures nothing backs: "
+        const val ASSUMED = "Figures read one of two ways: "
     }
 }

@@ -1,7 +1,8 @@
 package app.notekea.chat.domain.tools.app
 
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.RelativePath
@@ -11,11 +12,13 @@ import kotlin.test.assertEquals
 
 /** The figures of an expression are read as the notes they come from write them. */
 class ArithmeticFiguresTest {
-    private suspend fun calculated(expression: String, read: String): String {
+    private suspend fun calculated(expression: String, read: String): String = resultOf(expression, read).forModel
+
+    private suspend fun resultOf(expression: String, read: String): ToolResult {
         val context = ToolContext(VAULT, emptyList(), TurnTask("was kostet das im Jahr?"), null)
         context.reads.add(RelativePath("Miete.md"), read)
 
-        return replyOf(CalculateTool(), context, "expression" to expression)
+        return CalculateTool().run(ToolCall(CalculateTool.NAME, mapOf(CalculateTool.EXPRESSION to expression)), context)
     }
 
     // The final review of 2026-12-28: "0,125" was read as 125, and "2 1/2" as 21 over 2.
@@ -38,6 +41,16 @@ class ArithmeticFiguresTest {
             ),
             listOf("Miete 1.234, Strom 38,50", "Mehl 1.234, Salz 0.5", "Miete 1.234", "Miete 900").map {
                 calculated("1.234 * 12", it)
+            }
+        )
+    }
+
+    @Test
+    fun `a figure of a note that nothing explains says how it was read`() = runTest {
+        assertEquals(
+            listOf(listOf("1.234 = 1234"), emptyList(), emptyList()),
+            listOf("Miete 1.234", "Miete 1.234, Strom 38,50", "Miete 900").map {
+                resultOf("1.234 * 12", it).assumed
             }
         )
     }

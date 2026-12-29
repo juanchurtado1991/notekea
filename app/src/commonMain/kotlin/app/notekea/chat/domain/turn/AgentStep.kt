@@ -74,7 +74,9 @@ sealed interface AgentStep {
         // Why the web it searched gave nothing: the app says it, and offers no other search.
         val webProblem: WebSearchProblem? = null,
         // The answer to a question asked beside a note to write that the notes hold nothing for.
-        val beside: String = ""
+        val beside: String = "",
+        // The figures worked with whose mark nothing explains, with how each was read: told under it.
+        val assumed: List<String> = emptyList()
     ) : AgentStep
 
     /**
