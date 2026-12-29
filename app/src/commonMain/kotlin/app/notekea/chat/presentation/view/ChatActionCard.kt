@@ -49,14 +49,15 @@ import app.notekea.resources.chat_action_dropped
 import app.notekea.resources.chat_action_fewer_lines
 import app.notekea.resources.chat_action_left_out
 import app.notekea.resources.chat_action_replaced
+import app.notekea.resources.chat_action_reworded
 import app.notekea.resources.chat_action_running
 import app.notekea.resources.chat_action_template
 import app.notekea.resources.chat_action_today
 import app.notekea.resources.chat_action_trash_note
 import app.notekea.resources.chat_action_unbacked
-import app.notekea.resources.chat_action_unsaid
 import app.notekea.resources.chat_action_undo
 import app.notekea.resources.chat_action_undone
+import app.notekea.resources.chat_action_unsaid
 import app.notekea.resources.chat_action_will
 
 private const val ARROW = " → "
@@ -297,6 +298,8 @@ private fun StepLine(
         val leftOut = if (isMade) Res.string.chat_action_left_out else Res.string.chat_action_dropped
 
         if (step.leftOut.isNotEmpty()) ChatWarningLine(replyString(leftOut, warned(step.leftOut)))
+
+        if (step.isReplaced) ChatWarningLine(replyString(Res.string.chat_action_reworded))
 
         step.fewerLines?.let { (before, after) ->
             ChatWarningLine(replyString(Res.string.chat_action_fewer_lines, before, after))
