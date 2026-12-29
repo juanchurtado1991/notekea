@@ -5,20 +5,16 @@ import app.notekea.core.domain.figures.FigureReader
 
 /**
  * The amount a tally item counts: a figure with its currency, else the line's last figure, never a date or a time ("|
- * 2026-08-05 | gas | $38 |" is 38) nor the digit of a unit, whose word comes right after another figure ("120 m2").
+ * 2026-08-05 | gas | $38 |" is 38) nor the one digit joined to a unit after its number ("120 m2").
  */
 internal object LineAmount {
     private val CURRENCY = Regex("\\p{Sc}")
-    private val UNIT = Regex("\\s?\\p{L}+")
+    private val UNIT = Regex("\\d\\s?\\p{L}+\\d$")
 
     fun of(text: String): Figure? {
         val figures = FigureReader(text).allIn(text)
         return figures.firstOrNull { it.unit?.matches(CURRENCY) == true }
-            ?: figures.lastOrNull { figure -> figures.none { isUnitOf(it, figure, text) } }
+            ?: figures.lastOrNull { !UNIT.containsMatchIn(text.take(it.range.last + 1)) }
+            ?: figures.lastOrNull()
     }
-
-    // Whether [digit] is that of the unit [text] writes right after [figure].
-    private fun isUnitOf(figure: Figure, digit: Figure, text: String): Boolean =
-        digit.range.first > figure.range.last &&
-            text.substring(figure.range.last + 1, digit.range.first).matches(UNIT)
 }
