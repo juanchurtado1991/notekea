@@ -332,11 +332,16 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         private val PUNCTUATION_MARK = Regex(ANY_PUNCTUATION)
         internal val NAMES = SHORT_NAMES + setOf(MONTH_NAME, WEEKDAY_NAME, WEEKDAY_MIN_NAME, DAY_ORDINAL)
 
+        /** What a language counts in its own way. */
+        internal val WEEKS =
+            setOf(WEEK_YEAR, SHORT_WEEK_YEAR, WEEK_PADDED, WEEK, WEEKDAY_OF_WEEK)
+
         /** Whether every token of [pattern] is one Notekea knows how to write. */
         fun canWrite(pattern: String): Boolean = tokensOf(pattern).none { it.isUnwritten }
 
         /** Whether [pattern] writes something that changes with the language. */
-        fun hasNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in NAMES }
+        fun isOfLanguage(pattern: String): Boolean =
+            tokensOf(pattern).any { !it.isLiteral && (it.text in NAMES || it.text in WEEKS) }
 
         /** Whether [pattern] writes a month or a weekday shortened, which one language does in several ways. */
         fun hasShortNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in SHORT_NAMES }
