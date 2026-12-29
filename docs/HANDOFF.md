@@ -155,6 +155,9 @@ changes. To know to go on:
   now stable for Compose, as the others were. No domain class holds a `var` (Konsist), so nothing seen changes.
 - The evaluations (`eval/`) keep their packages, which `scripts/loop-eval/measure.sh` names; only their imports change.
 
+**2026-12-29, `chore/ghost-1.3.6` (one pull request into `main`):** Ghost, plugin and runtime together. A member's
+text is `RawJson.asStringOrNull` or `asDisplayString`; the ways round 1.3.5's accents are gone. Nothing left open.
+
 **2026-12-29, `fix/tests-that-check` (one pull request into `main`):** the tests, the build and the CI of the review of
 fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To know to go on:
 
