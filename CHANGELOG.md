@@ -153,12 +153,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The chat no longer writes over a sum in its answer, and a figure that nothing backs is told under it.
+- The chat no longer writes over a sum in its answer, and a figure that nothing backs is told under it. A "1.250" that
+  nothing in its note explains is told too, with how it was read.
 - "Ana owes Luis" and "Luis owes Ana" are two things to remember. A line with a number as long as an account's waits on
   its card instead of being refused, and one that is surely a card's or an account's is still refused.
-- A vault of more than 1,000 notes is checked when you ask how it could be better, and two notes of one name are told
-  apart among the sources of an answer.
+- "Pay rent and utilities" no longer ticks the task "Pay rent": the chat asks which you mean.
+- A note is moved to a folder that exists, or to one the card says it makes, never to a new one made without a word.
+- The chat says when it was given only the start of a page or a note, and which of your instructions and skills are too
+  long or too many to follow whole.
+- Asked to make a note shorter, the chat shows the card with the lines that go, instead of refusing.
+- "Yes, go ahead" sends the web search it shows, as its button does.
+- A line under your request that says how to write the note ("keep it short") is no longer the note's text, and a
+  question beside a change is answered though it has no question mark.
+- A section written twice for the same note no longer drops what only the first one said without the chat looking at it
+  again. A link between two notes is proposed whatever they are about.
+- A vault of more than 1,000 notes is checked when you ask how it could be better. The notes of a folder with no tag are
+  that folder's alone, two notes of one name are told apart among the sources, and the last answer is remembered whole.
 - A Mac is given the models that its memory holds.
+
 - The answer to a question asked with a change is shown too when the notes hold nothing to write, or when the chat asks
   which note you mean.
 - The figures the chat could not trace, and why a web search gave nothing, are still told when the chat is opened again.

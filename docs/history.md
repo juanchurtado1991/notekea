@@ -287,6 +287,18 @@ test before it was mended:
 - **Any long number was an account's**, and refused. A card and an IBAN have check digits; what they do not tell waits
   on its card.
 - **A value lost the quote marks that were its own**, and a Mac was said to have more memory than it has.
+- **"Pay rent and utilities" ticked "Pay rent"**: words the line does not hold were let pass.
+- **The last answer was cut** at 1,500 characters for the next message, though the turn has room for it whole.
+- **An addition was asked about only when one alone was made**, and a third note alike was taken for none.
+- **A move made the folder it did not find**, unsaid, beside the one the person meant.
+- **A long page or note was cut** and answered from as if read whole; so were the person's instructions.
+- **A note of three letters named unread asked for no reading.**
+- **A question with no question mark beside a change was not answered.**
+- **"Yes, go ahead" to a web search was a no.**
+- **"Keep it short" under a request was the note's text.**
+- **"The notes of Recipes with no tag" were those of the whole vault**, and a note just made was not among those near.
+- Four decisions of the developer: a section written again is held once with the lines it drops, a link is no longer
+  judged by a score, a rewrite asked to be shorter shows its card, and how "1.250" was read is told.
 
 ### What was left of the chat 2026-12-28
 

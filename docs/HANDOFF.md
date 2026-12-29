@@ -175,11 +175,20 @@ a commit of its own. The first group is measured whole and the second point by p
 out. The causes: `docs/history.md`, "The chat's fragile code 2026-12-29". No smoke test by hand is run. To know to go
 on:
 
+- A move goes to a folder the vault has or the card makes: the model is told when there is none, and makes it first.
+- Which open task or line is meant asks for words the line holds, all of them: "pay rent and utilities" is not "Pay
+  rent", and the person is asked.
 - A line to remember is kept at once, but one with a number as long as an account's waits on its card, however it is
   spaced (`AccountNumbers`). One whose check digits say a card or an IBAN is refused. **Limit:** one long number in ten
   passes a card's check by chance, a date or an ISBN too: it is refused, and said.
 - The same words in another order are two lines to remember, as "Laura works for Ana" is not "Ana works for Laura".
   **Limit:** when the second is meant to correct the first, both stay and nothing is told.
+- A rewrite that leaves sentences out twice shows them on its card (`GoneLines`) in place of being refused, so that a
+  note can be made shorter. A figure added, a link, a task or a part lost still refuse it.
+- `notekea/Notekea.md` past 2,000 characters, a skill past 1,200, and the skills past the first twelve by name are not
+  given whole. The chat says which, once a session.
+- **Left:** the proposal of folders (`LayoutLines`) still drops by likeness the lines that move a note where it is. As
+  a list the code writes, it needs another map, with every note numbered, and other prompts: a change of its own.
 
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the
@@ -280,7 +289,7 @@ To know to go on:
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click. What the chat
   searched before, and the requests it was for (`ChatEntry.searched`), is no news to the web and goes with no call;
   after a no to a search shown, only one in the request's own words goes, whether a note was read or not.
-  **Limit:** any answer typed there counts as the no, "yes, search it" too: its button is the only yes.
+  A yes typed sends it as its button does (`AcceptedAnswer`, 2026-12-29); any other answer, and one not read, is a no.
 - **A word of the loop's prompt, or of a tool's description, changes answers that have nothing to do with it.** The
   joined branch lost six of the usual conversations to one against main, and four of the six came from one word of the
   loop's prompt (`list`: "Tag untagged" in place of "Tag none"); with main's words back they were main's again, word
@@ -330,8 +339,9 @@ Left open:
   marked when no step of this turn gives it.
 - Units written as words are not told apart: a sum of "90 min" and "2 h" is 92, its lines listed beside it. It would
   take the units of each language, or the model asked for each line.
-- A "1.250" with nothing in its note to tell thousands from decimals is read as thousands, and neither the model nor the
-  person is told. Told in the tool's result, it lost 3 requests of the pools and won none (12B, 2026-12-28).
+- A "1.250" with nothing in its note to tell thousands from decimals is read as thousands, and the person is told so
+  under the answer ("1.250 = 1250", `ToolResult.assumed`, 2026-12-29), not under one beside a card. The model is not:
+  told in the tool's result, it lost 3 requests of the pools and won none (12B, 2026-12-28).
 - A line the model names twice by mistake in a `tally` counts twice; each is listed with the result. Counting it once
   (`fix/chat-closed`) made one payment of a price written once and paid by several, and lost 2 requests of the pools
   (12B, 2026-12-28), so it is as before (`fix/chat-closed-2`).
@@ -418,13 +428,15 @@ and of each query, the names of a conclusion, which name of the memory a request
 left to the chat (`WordsQuestions.LEFT_TO_CHAT`), and the basic form of two words alike (`FramePrompts.FORMS`), and
 which words of a request only say it is a note (`FramePrompts.CALLED`), and whether the person says yes to a day or a
 value the chat put to them (`WordsQuestions.ACCEPTED`), asked only when nothing else proves it: of 47 answers in seven
-languages, 18 of them a yes, the model read every one right. Open: the lines under a request may only say how to write
-the note ("include the prices"), and nothing tells them from its text, so with sources that say nothing the card shows
-those lines; a word of the thing the line has only in another form ("Bertas" for Berta) costs one short question to the
+languages, 18 of them a yes, the model read every one right. The lines under a request that only say how to write the
+note ("include the prices") are told from its text by a question of their own (`WordsQuestions.HOW_WRITTEN`,
+2026-12-29); not read, they are all the text's. Open: a word of the thing the line has only in another form
+("Bertas" for Berta) costs one short question to the
 model before the person is asked, and in a note of one line nothing is asked, as there is nothing to choose, and the
 card shows it; "the call at 3" may be taken for one at 3:30, as "the one at 10" is at 10:00; a figure or a name
 corrected by a second append leaves both texts on the card, while a second list meant beside the first under the same
-heading takes its place, as that section written again; a property's value in another form than the task's ("terminado"
+heading may take its place, as that section written again, once the model is told of the lines that go; a property's
+value in another form than the task's ("terminado"
 for "terminada") is refused when no note has it for that property, with the task's own form to be written, and the model
 may still ask for it: no form of a word is told from another without a list of endings. Compiled and tested by CI alone.
 Four limits more, of the last review: a value of the chat's last answer that the person points at ("ponlo como género")
@@ -449,7 +461,7 @@ run.
 | A text given lost, "not in your notes" | Prevented | The text the request gives is the note when the model repeats it, or its sources give none (`DictatedNote`, `ComposeNotesUseCase`) |
 | A text added again | Stays | Protects notes. It replaces the first only when it holds all of it (`AppendedText`) |
 | Two charts of one name | Asks | The first of them was a guess (`VaultNames`) |
-| A link of little relation | Stays | Never for notes the person names (`RelatedLinkCheck`) |
+| A link of little relation | Gone | Judged by a score (0.70) until 2026-12-29 (the developer): the card shows each link, and the person decides. Only a note linked to itself is left out, and said |
 | A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. One the chat proposed in a question is taken only once accepted. "None" as a title or a folder still reaches the card |
 | The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer`) |
 | A sum written wrong | Gone | Never written over since 2026-12-29: a third figure that is no total was "corrected". A figure nothing backs is told under the answer, but not of a sum with a number that cannot be read whole ("1 200", "1.2k"), so a wrong result of one digit, or one written elsewhere in what was read, is told to nobody. Until then it was done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
@@ -781,9 +793,9 @@ What to know to go on:
   same one, and lost lines; here only one that writes every line of the other took its place, and in suite 3's web 5 the
   model wrote "## Basil Care" five more times, each reworded, and all six stayed. Now a text that opens with the heading
   an earlier one to that note opens with is that section again, unless the first holds another section that the new one
-  does not write. The reply says that it replaces it. The model is not asked first about the lines it leaves out, as a
-  section reworded leaves out nearly all of them. So of two "## Notes" both meant, only the last stays, and only that
-  reply and the card show it.
+  does not write. The reply says that it replaces it. **Since 2026-12-29 (the developer)** it is held once for each
+  note, with the lines it leaves out, and takes the place when sent again: what only the first said was lost with no one told.
+  A section reworded costs one call more, as no line of it is the first one's.
 - **A note named as a word its request writes twice may get a needless question** (2026-12-27): "a new note called Focus
   pulling together everything my notes say about focus time" was read with "Focus pulling together…" as its place, so a
   folder "Focus" that is not there passed for one the person named, and the chat asked where. Leaving out any folder

@@ -319,7 +319,7 @@ your notes first, and the sources are listed under it apart, From your notes and
 - **The search:** each search shows as a step with what was searched. It never carries your notes' text, only your
   words and, when it helps, your country (from the request, or Settings → Chat memory). When what you ask for is only
   named in your notes or earlier in the chat ("reviews of the books on my list"), it shows you the exact search first,
-  and sends it only if you click it. If the web can't be reached, or the search engine refuses, the chat says so.
+  and sends it only if you click it or say yes. If the web can't be reached, or the search engine refuses, the chat says so.
 - **Where to buy:** when the chat knows no country for you, it asks first: Which country shall I search in? Write it,
   or click Anywhere. It asks once for each request; set yours in Settings → Chat memory and it won't ask.
 - **Approving sources:** as you asked for the web, the pages found are read. To choose them first, turn on Settings →
