@@ -6,6 +6,7 @@ import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.tools.change.AccountNumbers
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnSetup
@@ -99,9 +100,7 @@ internal class ChatAgent(
                 return@collect host.follow(id, failed)
             }
 
-            // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to
-            // confirm would leave it unkept. Any other change waits for Do it.
-            val isKept = step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
+            val isKept = step is AgentStep.Proposed && isKeptAtOnce(step)
 
             val shown = shownOf(
                 DoneAgain.of(step, request.done),
@@ -119,6 +118,12 @@ internal class ChatAgent(
         }
 
         return replies.firstOrNull()
+    }
+
+    // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to confirm would
+    // leave it unkept. Any other change waits for Do it, as does a line with what may be an account's number.
+    private fun isKeptAtOnce(card: AgentStep.Proposed): Boolean = card.steps.all {
+        it.kind == ActionKind.REMEMBER && !AccountNumbers.mayBeIn(it.text.orEmpty())
     }
 
     // [notes] as a turn sees them: without the memory's note when the memory is turned off.
@@ -141,7 +146,7 @@ internal class ChatAgent(
             step.copy(remembering = null)
         }
 
-        step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER } -> {
+        step is AgentStep.Proposed && isKeptAtOnce(step) -> {
             rememberedReply.under(step, vaultGuide.memoryOf(vaultPath, host.notes), language)
         }
 

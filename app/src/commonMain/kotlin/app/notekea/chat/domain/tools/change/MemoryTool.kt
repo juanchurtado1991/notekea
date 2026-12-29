@@ -17,8 +17,8 @@ import app.notekea.core.memory.domain.SiteLine
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Proposes a memory line (`remember`, kept at once), checked first by [MemoryCheck], or removes one the memory holds
- * (`forget`, on the card).
+ * Proposes a memory line (`remember`, kept at once unless it writes a number as long as an account's), checked first by
+ * [MemoryCheck], or removes one the memory holds (`forget`, on the card).
  */
 class MemoryTool private constructor(
     override val name: String,
