@@ -335,6 +335,27 @@ class TaskFramerTest {
         assertEquals(dentist.entries[1], frame?.entry)
     }
 
+    // The review of 2026-12-29: the list chosen for the first item was what the whole request meant.
+    @Test
+    fun `what is chosen for one of several items is not what the request means`() = runTest {
+        val task = TurnTask("add nails and paint to the dentist note")
+
+        val frames = listOf(null, "nails").map { item ->
+            val chosen = Chosen(dentist.path, dentist.entries[1], item)
+
+            frameOf(
+                task.answered("Which one?", dentist.entries[1].line, chosen = chosen),
+                listOf(dentist),
+                mapOf(FramePrompts.COUNT to """{"count":"one","words":"the dentist note","thing":"note"}""")
+            )
+        }
+
+        assertEquals(
+            listOf(dentist.path to dentist.entries[1], dentist.path to null),
+            frames.map { it?.meant to it?.entry }
+        )
+    }
+
     // Alike is not the same word: Luisa's note was taken for the one of Luis, chosen before, and no one was asked.
     @Test
     fun `a name alike the one of the choice before is another's, and is asked about, in any language`() = runTest {

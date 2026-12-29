@@ -56,9 +56,10 @@ internal object TurnAskedMappers {
         option,
         chosen.note.value,
         chosen.entry?.line,
-        chosen.entry?.section.orEmpty()
+        chosen.entry?.section.orEmpty(),
+        chosen.item
     )
 
     private fun chosenOf(dto: ChosenDto): Chosen =
-        Chosen(RelativePath(dto.note), dto.line?.let { FrameEntry(it, dto.section) })
+        Chosen(RelativePath(dto.note), dto.line?.let { FrameEntry(it, dto.section) }, dto.item)
 }

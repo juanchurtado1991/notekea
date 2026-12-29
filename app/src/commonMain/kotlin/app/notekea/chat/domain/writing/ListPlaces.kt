@@ -62,6 +62,12 @@ internal object ListPlaces {
     /** [added] to go under the [heading] of the note, in place of the one it opens with. */
     fun under(heading: FrameEntry, added: String): String = "${heading.line}\n${bodyOf(added)}"
 
+    /** What [added] adds, without its marks nor the heading it opens with. */
+    fun itemOf(added: String): String = bodyOf(added)
+        .lines()
+        .filter { it.isNotBlank() }
+        .joinToString("; ") { LineEdit.textOf(it) }
+
     /** Whether two headings read alike, as [UnderHeadings] finds one: whatever the case. */
     fun isSameTitle(one: String, other: String): Boolean = titleOf(one).equals(titleOf(other), ignoreCase = true)
 
