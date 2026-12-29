@@ -300,7 +300,9 @@ of an answer to tell a note from a word were no better, or were worse, and are l
 
 ### The final review 2026-12-28
 
-`fix/chat-final` mends what a review of the whole chat found once its six pull requests were in main. The causes:
+`fix/chat-final` mends what a review of the whole chat found once its six pull requests were in main. Measured, it is as
+good as main in the pools and better in the open requests, which it asks about where main picked (`HANDOFF.md` has the
+figures). The causes:
 
 - **A search could carry the notes' words to the web.** The model wrote the query with all it had read before it, and
   only a note's name and a private person were looked at. The web was also open when the reply on the person was unread.

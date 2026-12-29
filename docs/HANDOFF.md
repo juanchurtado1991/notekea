@@ -128,12 +128,23 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what
-is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the final review of the
-whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not
-measured yet:** the last check, sixty new questions, gave main 31 right of 60, so more causes are being mended here, and
-it is done only when it is measured. `FrameSnapshotTest` is red until its frames are recorded again. No smoke test by
-hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
+**2026-12-29, `fix/chat-final` (one pull request, open, its branch `fix/chat-closed-3`):** the last of the developer's
+goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the
+final review of the whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review
+2026-12-28". No smoke test by hand is run (new cases 4.7-17 to 4.7-19). **Measured against main** (12B, 2026-12-29, on
+`8450036a5`, the last commit that changes code; main is `090f263b9`):
+
+- The pools: 782 right of 874, main 782. Five were lost and five won.
+- The 158 usual conversations: 13 differ. Two blind judges agree on all of them: 5 better here, 1 better in main, 7 the
+  same. About 130 are right with 8 errors, main 129 with 9.
+- The 40 open requests: 12 differ. Five errors of main are right here: in four it asks where main picked by itself, and
+  in one it ticks what main only said it had ticked. Two are wrong in both, and five are ties. The 16 on groups of notes
+  have the same results.
+- The sealed sixty: measured on this head: …
+- The frames of the vaults are recorded again: 28 of 2,130 decide otherwise. In 17 the search now finds other notes, a
+  change that was in main already, and in 11 the model is asked something new.
+
+To know to go on:
 
 - `fix/final-which` (one pull request into this branch, not measured) mends five causes of those questions with no new
   call. A web not reached is recorded by `TurnWeb.problem`, told by the app's own line and never
@@ -240,6 +251,12 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
 
 Left open:
 
+- A total asked for as a row of a table may come as a new note, without the total.
+- A request that only gives a task its day may tick the task as done.
+- A price per square meter, when only a property writes the area, may name the wrong project: `tally` refuses the area.
+- Two needless questions about a note the request already tells, in the pools: a rename that writes its whole name, and
+  a line for yesterday's journal.
+- An answer on what something cost may add the price of another visit to the one asked about.
 - Before any note is read, a query that paraphrases or translates a word of a note's name or of the chat is not known
   as private: only the same words are. Telling it needs a question to the model at every such search.
 - The words of `notekea/Notekea.md` are not looked at in a query, though the model sees them.
