@@ -21,10 +21,10 @@ import kotlin.time.Clock
  * Opens the daily note of `date`, today's where the user is when it is null, creating it when it does not exist yet: in
  * the folder and with the name of the vault's Daily notes settings, in the language and the digits its daily notes are
  * named in, its missing folders created too, starting from the settings' template filled in ([TemplateFiller]), or
- * empty when there is none or it cannot be read. A day that has its note, in whatever language it is named, gets no
- * second one; while a note may be the day's and its name cannot be read for certain, none is made
- * ([NotesError.DayUnclear]) unless a new one is wanted for that day (`newDay`): wanted before midnight, it says nothing
- * of the day after. The settings are read for it, which lists the vault, unless they were just `read`.
+ * empty when there is none; while the template cannot be read, none is made. A day that has its note, in whatever
+ * language it is named, gets no second one; while a note may be the day's and its name cannot be read for certain, none
+ * is made ([NotesError.DayUnclear]) unless a new one is wanted for that day (`newDay`): wanted before midnight, it says
+ * nothing of the day after. The settings are read for it, which lists the vault, unless they were just `read`.
  */
 class OpenDailyNoteUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
@@ -60,6 +60,13 @@ class OpenDailyNoteUseCase(
 
         val path = noteFileOperations.placeOf(vaultPath, dailyNotes.pathOf(day, settings))
 
+        val written = settings.template?.let {
+            val file = RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
+            noteContentStore.readText(vaultPath, noteFileOperations.placeOf(vaultPath, file))
+        }
+
+        if (written is Outcome.Failure && written.error !is NotesError.EntryMissing) return written
+
         createMissingFolders(
             noteFileOperations,
             vaultPath,
@@ -68,14 +75,7 @@ class OpenDailyNoteUseCase(
             return it
         }
 
-        val text = settings
-            .template
-            ?.let {
-                val written = RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
-                noteContentStore.read(vaultPath, noteFileOperations.placeOf(vaultPath, written))
-            }?.let { filled(it, now.copy(day), path, settings) }
-            .orEmpty()
-
+        val text = written?.valueOrNull()?.let { filled(it, now.copy(day), path, settings) }.orEmpty()
         val made = createFilled(noteFileOperations, noteContentStore, vaultPath, path, text)
         val isThere = made.errorOrNull() is NotesError.NameTaken
         if (made is Outcome.Failure && !isThere) return made
