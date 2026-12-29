@@ -196,11 +196,12 @@ class PlanPathsTest {
         assertEquals(
             listOf<Any>(
                 TaskMatch.Several(listOf("Call mom", "Call dentist")),
+                TaskMatch.None,
                 TaskMatch.One(tasks[2]),
                 TaskMatch.One(tasks[4]),
                 TaskMatch.None
             ),
-            listOf("call", "water plants", "Pay rent 📅 2027-01-05", "gym").map {
+            listOf("call", "water plants", "Pay rent 📅 2027-01-05", "pay rent and utilities", "gym").map {
                 TaskMatch.of(tasks, it)
             }
         )
@@ -217,6 +218,7 @@ class PlanPathsTest {
         assertEquals(
             listOf<Any>(
                 TaskMatch.One(tasks[2]),
+                LineMatch.None,
                 TaskMatch.None,
                 LineMatch.One(1, "- Pay rent"),
                 LineMatch.None
@@ -225,7 +227,8 @@ class PlanPathsTest {
                 TaskMatch.of(tasks, "tea"),
                 TaskMatch.of(tasks, "call"),
                 LineMatch.of(lines, "rent"),
-                LineMatch.of(lines, "bal")
+                LineMatch.of(lines, "bal"),
+                LineMatch.of(lines, "Pay rent and utilities")
             )
         )
     }
