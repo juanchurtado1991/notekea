@@ -16,7 +16,6 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.presentation.TestTags
-import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.Shortcut
 import com.testbuddy.ShortcutModifier.Mod
@@ -260,18 +259,24 @@ fun CaseScope.titleField(name: String): SemanticsNodeInteraction {
     return ui.onNode(hasSetTextAction() and hasText(name))
 }
 
-/** Fails unless [texts] show on screen from top to bottom in that order (the first of each that is shown). */
+/** Waits until [texts] show on screen from top to bottom in that order (the first of each that is shown). */
 fun CaseScope.expectOrderOnScreen(texts: List<String>) {
     texts.forEach { expectText(it) }
+    expectOrderOf(texts) { hasText(it) }
+}
 
-    val tops = texts.map { text ->
-        val nodes = ui.nodes(hasText(text))
-        val shown = nodes.firstOrNull { it.isShown() } ?: nodes[0]
-        shown.top()
-    }
+/** Waits until what [matcherOf] finds for each of [texts] is in that order from top to bottom. */
+internal fun CaseScope.expectOrderOf(texts: List<String>, matcherOf: (String) -> SemanticsMatcher) {
+    waitFor("expected ${texts.joinToString()} in that order") {
+        // What is drawn anew can leave between being found and being measured: not yet.
+        runCatching {
+            val tops = texts.map { text ->
+                val nodes = ui.nodes(matcherOf(text))
+                (nodes.firstOrNull { it.isShown() } ?: nodes[0]).top()
+            }
 
-    if (tops != tops.sorted()) {
-        throw CaseFailure("expected ${texts.joinToString()} in that order")
+            tops == tops.sorted()
+        }.getOrDefault(false)
     }
 }
 

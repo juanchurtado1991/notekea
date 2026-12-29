@@ -19,12 +19,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.components.NotekeaTreeItem
@@ -46,8 +48,8 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_WIDTH_DP = 300
 
@@ -64,7 +66,12 @@ internal fun BookmarksSection(
     val paths = state.bookmarks.paths
     if (paths.isEmpty()) return
 
-    Column(modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingXs)) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = NotekeaDimensions.SpacingXs)
+            .testTag(TestTags.BOOKMARKS)
+    ) {
         NotekeaSectionHeader(
             stringResource(Res.string.tree_bookmarks),
             isOpen = state.isBookmarksExpanded,
