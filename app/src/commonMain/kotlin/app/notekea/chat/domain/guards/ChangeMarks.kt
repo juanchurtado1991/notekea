@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCandidates
@@ -36,9 +37,10 @@ import kotlinx.coroutines.flow.map
  */
 internal class ChangeMarks(
     private val question: MarkQuestion,
+    private val today: TodayNote,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
-    private val places = PlaceMarks(question, textsOf)
+    private val places = PlaceMarks(question, today, textsOf)
 
     /** What the person is asked to choose between, or null: of the changes of [state], those of its [rewrites] too. */
     suspend fun of(state: TurnState, rewrites: List<ActionStep>): WhichOpen? = ofNote(state)
@@ -51,9 +53,10 @@ internal class ChangeMarks(
         if (frame != null && frame.count != FrameCount.ONE) return null
 
         val isOfLine = frame?.isOfLine == true
-        val isAdding = !isOfLine && AddedNote.isAll(state)
+        val changes = state.turn.work.changes
+        val isAdding = !isOfLine && changes.all { it.kind in ActionKind.INTO_TODAY }
 
-        val note = state.turn.work.changes
+        val note = changes
             .filter { isAdding || it.kind.isOnNote || (!isOfLine && ChangedLines.isOver(it)) }
             .flatMap { notesOf(it, state) }
             .distinct()
@@ -64,11 +67,13 @@ internal class ChangeMarks(
         val isOther =
             frame?.meant != null && !frame.isGuessed && frame.meant != note
 
-        val isToday = isAdding && AddedNote.isToday(note, state)
-        if (isOther || isToday || isSettled(note, state, frame)) return null
+        if (isOther || isSettled(note, state, frame)) return null
+
+        val beside = alikeNotes(note, state, frame)
+        if (beside.size < 2 || (isAdding && today.isAt(note, state))) return null
 
         val things = if (isAdding) MarkQuestion.Things.NOTES_ADDED_TO else MarkQuestion.Things.NOTES
-        val alike = alikeNotes(note, state, frame).asFlow().map { noteShown(it, state) }
+        val alike = beside.asFlow().map { noteShown(it, state) }
         val marked = question
             .markedOf(alike, things, state)
             .orEmpty()

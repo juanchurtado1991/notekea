@@ -14,6 +14,7 @@ import app.notekea.chat.domain.guards.ChangeMarks
 import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
 import app.notekea.chat.domain.guards.MarkQuestion
+import app.notekea.chat.domain.guards.TodayNote
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
@@ -71,7 +72,7 @@ class RunTurnUseCase(
         { understanding.isAboutPerson(it) },
         { webQuery.of(it) },
         replyLines,
-        ChangeMarks(MarkQuestion(llmEngine, modelJson), vaultGuide::textsOf)::of
+        ChangeMarks(MarkQuestion(llmEngine, modelJson), TodayNote(vaultSettings), vaultGuide::textsOf)::of
     )
 
     private val webQuery = WebQuery(llmEngine, modelJson)
