@@ -90,9 +90,6 @@ data class TurnTask(
     /** What the person wrote in place of taking an option, which says the thing asked about as much as the request. */
     val typedReplies: List<String> get() = typed.map { it.answer }
 
-    /** The options they were offered each time and wrote that instead: none of them is asked about again. */
-    val optionsAnswered: List<String> get() = typed.flatMap { it.options }
-
     private val typed: List<TaskPart.Answered>
         get() = after.filterIsInstance<TaskPart.Answered>().filter { it.isTyped }
 
@@ -105,8 +102,17 @@ data class TurnTask(
         question: String,
         answer: String,
         options: List<String> = emptyList(),
-        chosen: Chosen? = null
-    ): TurnTask = with(TaskPart.Answered(question, answer, options, chosen))
+        chosen: Chosen? = null,
+        offered: List<Chosen> = emptyList()
+    ): TurnTask = with(TaskPart.Answered(question, answer, options, chosen, offered))
+
+    /** What the person answered to the newest message's questions that offered any of [things], the oldest first. */
+    fun answersOn(things: Collection<Chosen>): List<TaskPart.Answered> = newest.after
+        .filterIsInstance<TaskPart.Answered>()
+        .filter { part -> part.offered.any { it in things } }
+
+    /** Whether any of [things] was offered to them and they wrote words of their own: it is not asked about again. */
+    fun isAnswered(things: Collection<Chosen>): Boolean = answersOn(things).any { it.isTyped }
 
     /** Whether the person was asked to choose between [options], in any order, and has said something to it. */
     fun wasAsked(options: List<String>): Boolean = newest.after.any { part ->
@@ -116,7 +122,14 @@ data class TurnTask(
     /** The task with what the person chose as the changes [done] since left it: it goes on being the choice. */
     fun changedBy(done: List<ActionStep>): TurnTask = copy(
         after = after.map { part ->
-            if (part is TaskPart.Answered) part.copy(chosen = part.chosen?.after(done)) else part
+            when (part) {
+                is TaskPart.GoesOn -> part
+
+                is TaskPart.Answered -> part.copy(
+                    chosen = part.chosen?.after(done),
+                    offered = part.offered.map { it.after(done) }
+                )
+            }
         }
     )
 
@@ -134,7 +147,7 @@ data class TurnTask(
     private val answeredAt: Int
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
 
-    private fun with(part: TaskPart): TurnTask = copy(after = after + part)
+    fun with(part: TaskPart): TurnTask = copy(after = after + part)
 
     private fun typedAfter(opening: String): String = after
         .mapNotNull { part ->

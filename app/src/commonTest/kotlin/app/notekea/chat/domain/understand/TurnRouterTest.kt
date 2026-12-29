@@ -2,10 +2,13 @@ package app.notekea.chat.domain.understand
 
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.skill.BuiltInSkills
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,6 +17,14 @@ import kotlin.test.assertTrue
 /** How a request is routed: its kind of work, and whether it needs the web. */
 class TurnRouterTest {
     private val engine = FakeLlmEngine()
+
+    @Test
+    fun `an answer typed keeps what was offered`() = runTest {
+        val offered = listOf(Chosen(RelativePath("Home/Budget.md")))
+        val reply = TaskPart.Answered("Which one?", "the first", listOf("Home/Budget"), offered = offered)
+        val task = TurnRouter(engine, GhostModelJson()).answeredOf(TurnTask("tag the budget"), reply)
+        assertEquals(listOf(reply), task.answersOn(offered))
+    }
 
     // Held-out 2, batch 20k: "ok ponle un total a la tabla" after two questions of the budget was routed with them as
     // one question, and answered; the change the newest message asks is the turn's work.

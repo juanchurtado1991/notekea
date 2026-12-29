@@ -22,7 +22,8 @@ internal object TurnAskedMappers {
                     part.question,
                     part.answer,
                     part.options,
-                    part.chosen?.let { chosenOf(part.answer, it) }
+                    part.chosen?.let { chosenOf(part.answer, it) },
+                    offered = part.offered.map { chosenOf("", it) }
                 )
             }
         },
@@ -37,8 +38,13 @@ internal object TurnAskedMappers {
             kept = dto.kept,
             pages = dto.pages,
             after = dto.after.map { part ->
-                part.message?.let { TaskPart.GoesOn(it, part.pages) }
-                    ?: TaskPart.Answered(part.question, part.answer, part.options, part.chosen?.let { chosenOf(it) })
+                part.message?.let { TaskPart.GoesOn(it, part.pages) } ?: TaskPart.Answered(
+                    part.question,
+                    part.answer,
+                    part.options,
+                    part.chosen?.let { chosenOf(it) },
+                    part.offered.map { chosenOf(it) }
+                )
             }
         ),
         dto.options,

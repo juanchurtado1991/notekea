@@ -53,8 +53,7 @@ internal class PlaceMarks(
         }
 
         // Offered before and answered in words: the model worked with the answer.
-        val answered = state.task.newest.optionsAnswered
-        if (places.any { it.title in answered }) return null
+        if (state.task.isAnswered(places.map { Chosen(note, it.heading) })) return null
 
         val titles = places.associate { Chosen(note, it.heading) to it.title }
         val touched = listOfNotNull(said).map { Chosen(note, it.heading) }

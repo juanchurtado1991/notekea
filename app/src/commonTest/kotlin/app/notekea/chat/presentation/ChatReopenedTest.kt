@@ -127,7 +127,7 @@ class ChatReopenedTest : ViewModelTestBase() {
             val lines = entries.associateWith { Chosen(log, FrameEntry(it, "December")) }
 
             val moved = TurnTask("move the visit in the log")
-                .answered("Which one?", "Clinic/Log", listOf("Clinic/Log", "Vet/Log"), Chosen(log))
+                .answered("Which one?", "Clinic/Log", listOf("Clinic/Log", "Vet/Log"), Chosen(log), listOf(Chosen(log)))
                 .goingOn("to noon")
                 .reading(listOf("https://clinic.example/hours"))
 
@@ -152,7 +152,7 @@ class ChatReopenedTest : ViewModelTestBase() {
             assertEquals(
                 listOf(
                     entries,
-                    moved.answered("Which one?", entries[1], entries, lines[entries[1]]),
+                    moved.answered("Which one?", entries[1], entries, lines[entries[1]], lines.values.toList()),
                     Remembering("the visit", listOf(log, log)),
                     kept
                 ),

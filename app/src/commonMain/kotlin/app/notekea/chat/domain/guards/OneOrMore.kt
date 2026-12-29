@@ -2,6 +2,7 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.model.fieldsOf
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
@@ -22,9 +23,7 @@ internal class OneOrMore(
     suspend fun openIn(state: TurnState): List<RelativePath> {
         val frame = state.frame?.takeIf { it.isEvery } ?: return emptyList()
         val notes = ChangedNotes.of(state.turn.work.changes, state)
-        val answered = state.task.newest.optionsAnswered
-        val isAnswered = notes.any { (frame.labels[it] ?: it.bare()) in answered }
-        if (notes.size < 2 || isAnswered) return emptyList()
+        if (notes.size < 2 || state.task.isAnswered(notes.map { Chosen(it) })) return emptyList()
 
         val question = "Request: ${state.task.text}\n\nWhat it is about: ${frame.words.orEmpty()}"
         val number = state.marks.getOrPut(question) { fieldsOf(question) }[NUMBER]
