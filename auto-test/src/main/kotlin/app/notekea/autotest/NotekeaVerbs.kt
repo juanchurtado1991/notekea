@@ -11,10 +11,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
-import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.presentation.TestTags
@@ -178,7 +176,7 @@ fun CaseScope.clickInTree(text: String) {
 
 /** Right-clicks the row of the tree that shows [text], for its menu. */
 fun CaseScope.rightClickInTree(text: String) {
-    treeRow(text = text).performMouseInput { rightClick() }
+    treeRow(text = text).rightClickWhenStill()
 }
 
 /**
