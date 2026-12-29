@@ -227,7 +227,7 @@ class FrontmatterReader {
                 line++
                 val isKeyLine = index == 0 && block.key != null
                 val isDuplicate = isKeyLine && !keys.add(block.key)
-                val isBadLine = isDuplicate || (!isKeyLine && !isContinuation(text))
+                val isBadLine = isDuplicate || (!isKeyLine && !FrontmatterBlocks.isUnderKey(text))
                 if (isBadLine) return line
             }
         }
@@ -239,12 +239,6 @@ class FrontmatterReader {
         val isComment = YamlValues.isComment(line)
         return line.isNotBlank() && !isComment
     }
-
-    private fun isContinuation(line: String): Boolean =
-        line.isBlank() ||
-            line.first().isWhitespace() ||
-            line.startsWith(YamlValues.ITEM_MARK) ||
-            line.startsWith(YamlValues.COMMENT_MARK)
 
     private companion object {
         const val KEY_PART = ": "
