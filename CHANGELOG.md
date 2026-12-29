@@ -193,8 +193,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An answer of the chat that comes with a table of your notes or tasks is shown above it. Only the table was.
 - The chat says under the card when its memory no longer fits in what it reads at once.
 - The chat reads an amount one way everywhere: "1.250" is 1250 or 1.25 as the rest of its note shows, a minus takes
-  away, and euros and dollars are not added together. It is told what it could not add, what it named twice, and which
-  amounts nothing in the note makes clear.
+  away, and euros and dollars are not added together. It is told what it could not add, and which amounts
+  nothing in the note makes clear.
 - "The day before yesterday", "Friday at half past three" and "seen 2 weeks ago" are read as the days they are, and the
   chat no longer takes "the meeting five weeks after January 15" for one of January.
 - "Two weeks from today" is no longer taken for today in the chat, and it says so when it cannot read a day whole.
