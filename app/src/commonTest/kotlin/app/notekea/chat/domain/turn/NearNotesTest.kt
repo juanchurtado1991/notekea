@@ -28,10 +28,10 @@ class NearNotesTest {
     private val notes = listOf(entry(open.value), entry(written.value), entry(cited.value))
 
     @Test
-    fun `the open note comes first, then the last answer's, found by path or by a new note's title`() {
+    fun `the open note comes first, then the last answer's, found by path alone`() {
         val context = ActionContext(
             "2026-12-08",
-            lastNotes = listOf("Arepas de queso", "Work/Plan", "Home/Budget", "Gone")
+            lastNotes = listOf("Recipes/Arepas de queso", "Work/Plan", "Home/Budget", "Plan", "Gone")
         )
 
         assertEquals(
@@ -70,7 +70,7 @@ class NearNotesTest {
             TurnTask("ahora formatea esa nota"),
             VAULT,
             notes,
-            ActionContext("2026-12-08", lastNotes = listOf("Arepas de queso")),
+            ActionContext("2026-12-08", lastNotes = listOf("Recipes/Arepas de queso")),
             null
         ).toList()
 

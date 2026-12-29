@@ -65,7 +65,8 @@ internal class ChatAgent(
                 openNote = request.openNote
             ).copy(
                 history = request.history,
-                lastNotes = request.lastNotes,
+                lastNotes = request.lastNotes.map { it.path },
+                lastMade = request.lastNotes.filter { it.isMade }.map { it.path },
                 lastProperties = request.lastProperties,
                 searched = request.searched,
                 charts = host.charts.map { it.value }.sorted(),

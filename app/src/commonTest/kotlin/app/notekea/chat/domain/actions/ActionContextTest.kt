@@ -45,6 +45,22 @@ class ActionContextTest {
         )
     }
 
+    // The measure of 2026-12-29: what the model reads of a note just made is what it read before it was kept by path.
+    @Test
+    fun `a note the last answer made is told by its name, one it changed or whose name another has by its path`() {
+        val context = ActionContext(
+            "2026-12-29",
+            notes = listOf("Meetings/Sync", "Home/Plan", "Work/Plan", "Home/Shopping"),
+            lastNotes = listOf("Meetings/Sync", "Work/Plan", "Home/Shopping"),
+            lastMade = listOf("Meetings/Sync", "Work/Plan")
+        )
+
+        assertEquals(
+            listOf("Notes of the last answer: Sync, Work/Plan, Home/Shopping"),
+            context.described().lines().filter { "last answer" in it }
+        )
+    }
+
     // The review of 2026-12-19 (T10): the vault's charts were never told, and the last answer's were told twice.
     @Test
     fun `the vault's charts are told once, apart from the last answer's`() {

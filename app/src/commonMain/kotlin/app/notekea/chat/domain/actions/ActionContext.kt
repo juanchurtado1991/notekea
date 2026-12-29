@@ -21,6 +21,8 @@ data class ActionContext(
     val themes: List<String> = emptyList(),
     val history: List<ChatExchange> = emptyList(),
     val lastNotes: List<String> = emptyList(),
+    // Those of the last answer's notes it made: told by their names, as the person has just read them on the card.
+    val lastMade: List<String> = emptyList(),
     // The properties the last answer set, given to its tools only.
     val lastProperties: List<String> = emptyList(),
     // The chat's earlier searches of the web and the requests they were for, given to its checks only.
@@ -54,7 +56,7 @@ data class ActionContext(
             // task's subject.
             openNote?.takeIf { working == null }?.let { "Open note: $it" },
             latestNote?.let { "Last changed note: $it" },
-            listed("Notes of the last answer", lastOnes),
+            listed("Notes of the last answer", lastOnes.map(::toldOf)),
             listed(CHARTS, chartNames),
             listed(
                 VAULT_CHARTS,
@@ -74,6 +76,14 @@ data class ActionContext(
                 ) { "Q: ${it.question}\nA: ${it.reply}" }
         ).joinToString("\n")
     }
+
+    // A path when another note has the name.
+    private fun toldOf(note: String): String {
+        val name = nameOf(note)
+        return if (note in lastMade && notes.count { nameOf(it) == name } < 2) name else note
+    }
+
+    private fun nameOf(path: String): String = path.substringAfterLast('/')
 
     private fun listed(label: String, names: List<String>): String? = names
         .takeIf { it.isNotEmpty() }

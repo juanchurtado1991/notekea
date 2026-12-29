@@ -4,6 +4,7 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
+import app.notekea.chat.domain.conversation.TurnNote
 import app.notekea.chat.domain.conversation.TurnNotes
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.SpokenLanguage
@@ -72,8 +73,8 @@ internal class ChatKeeping(
     }
 
     /** The notes the last answer before entry [id] wrote, changed or cited: what its "that note" may mean. */
-    fun lastNotesBefore(id: Long): List<String> = lastKeptBefore(id)
-        ?.let { TurnNotes.of(it.toTurn()) }
+    fun lastNotesBefore(id: Long): List<TurnNote> = lastKeptBefore(id)
+        ?.let { entry -> TurnNotes.of(entry.toTurn(), host.notes.map { it.file.path }) }
         .orEmpty()
 
     /** The properties the last answer before entry [id] set: what a follow-up's "also" carries on. */

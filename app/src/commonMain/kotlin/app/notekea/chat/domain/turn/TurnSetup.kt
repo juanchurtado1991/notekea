@@ -100,7 +100,7 @@ internal object TurnSetup {
 
     /**
      * The notes a task may mean without naming them ("format that note"): the open one, then those the chat's last
-     * answer wrote, changed or cited ([ActionContext.lastNotes], by path or a new note's title).
+     * answer wrote, changed or cited ([ActionContext.lastNotes]).
      */
     fun nearOf(
         context: ActionContext,
@@ -113,7 +113,6 @@ internal object TurnSetup {
                     it.file.path.bare() == named
                 }?.file
                 ?.path
-                ?: notes.firstOrNull { it.file.path.nameWithoutExtension == named }?.file?.path
         }
 
         // A few: an answer that cited many notes would push out of the frame a note the next task names.

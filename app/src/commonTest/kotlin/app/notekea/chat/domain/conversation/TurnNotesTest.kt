@@ -53,12 +53,13 @@ class TurnNotesTest {
         null
     )
 
+    private fun pathsOf(turn: ChatTurn): List<String> = TurnNotes.of(turn, emptyList()).map { it.path }
+
     @Test
     fun `changed notes, a chart by its file, and cited ones only when nothing was changed`() {
         assertEquals(
             listOf("Menu", "Menu flow.canvas", "Home/Shopping") to listOf("Recipes/Arepas"),
-            TurnNotes.of(turn = turn(ProposalOutcome.DONE)) to
-                TurnNotes.of(turn(ProposalOutcome.CANCELLED))
+            pathsOf(turn(ProposalOutcome.DONE)) to pathsOf(turn(ProposalOutcome.CANCELLED))
         )
     }
 
@@ -93,7 +94,7 @@ class TurnNotesTest {
 
         assertEquals(
             listOf("Summary of Dune"),
-            TurnNotes.of(summary)
+            pathsOf(summary)
         )
     }
 
@@ -131,9 +132,43 @@ class TurnNotesTest {
 
         assertEquals(
             listOf("Arepas flow.canvas", "Recipes/Arepas") to listOf("Dune summary"),
-            TurnNotes.of(turn = proposed(chart)) to
-                TurnNotes.of(proposed(note))
+            pathsOf(proposed(chart)) to pathsOf(proposed(note))
         )
+    }
+
+    private fun kept(change: ProposedChange, outcome: ProposalOutcome = ProposalOutcome.DONE) = ChatTurn(
+        "save the meeting",
+        ChatScope.VAULT,
+        TurnOutcome.ACTED,
+        listOf(TurnItem.Text("Done [1].", listOf(cited)), TurnItem.Proposal(listOf(change), outcome, null)),
+        null
+    )
+
+    // The review of 2026-12-28: known by its title, "that note" was the first of the vault with its name.
+    @Test
+    fun `a new note is known by the file it was made in, or by its name when it was moved since`() {
+        val made = RelativePath("Work/Plan.md")
+        val twin = RelativePath("Home/Plan.md")
+        val moved = RelativePath("Old/Plan.md")
+        val plan = ProposedChange(ActionKind.CREATE_NOTE, emptyList(), "", "Plan", made = listOf(made))
+        val waiting = kept(plan, ProposalOutcome.PROPOSED)
+
+        assertEquals(
+            listOf("Work/Plan", "Old/Plan", "Work/Plan", "Old/Plan").map { listOf(TurnNote(it, true)) },
+            listOf(
+                TurnNotes.of(kept(plan), listOf(twin, made)),
+                TurnNotes.of(kept(plan), listOf(moved)),
+                TurnNotes.of(waiting, listOf(twin)),
+                TurnNotes.of(kept(plan.copy(made = emptyList())), listOf(moved))
+            )
+        )
+    }
+
+    @Test
+    fun `pages clipped, which are no note of a title, leave the notes cited meant`() {
+        val page = RelativePath("Web/Basil.md")
+        val clip = ProposedChange(ActionKind.CLIP_URL, emptyList(), "", null, made = listOf(page))
+        assertEquals(listOf(TurnNote("Recipes/Arepas")), TurnNotes.of(kept(clip), emptyList()))
     }
 
     // Review of #233: "ponle rating 5 a dune", its card still waiting, then "sapiens también", which replaces it.
