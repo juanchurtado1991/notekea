@@ -24,6 +24,7 @@ import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatu
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.web.domain.PageProblem
+import app.notekea.core.web.presentation.BrowserOffer
 import app.notekea.resources.Res
 import app.notekea.resources.clip_cancel
 import app.notekea.resources.clip_checking
@@ -87,6 +88,10 @@ fun ClipDialog(state: ClipDialogState, onIntent: (ClipIntent) -> Unit) {
         )
 
         state.error?.let { ErrorBanner(messageOf(it)) }
+
+        if (state.error == PageProblem.NO_BROWSER) {
+            BrowserOffer({ onIntent(ClipIntent.OnClip) })
+        }
 
         if (state.hasWriteFailed) {
             ErrorBanner(stringResource(Res.string.clip_error_write))

@@ -12,6 +12,7 @@ import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
+import app.notekea.core.web.domain.PageProblem
 
 /**
  * A proposal as the card shows it: the changes checked against the vault ([CheckPlanUseCase]) and their text written
@@ -129,8 +130,13 @@ class ProposalCheck(
 
             val isLeftOut = isOfSeveral && failure == ActionProblem.NoCards
 
-            // A question to the person (which pages to clip) or the model failing ends the turn, whatever was written.
-            val isTurnEnd = failure is ActionProblem.SectionAsked || failure is ActionProblem.Failed
+            // A question to the person (which pages to clip, a browser to read them) or the model failing ends the
+            // turn, whatever was written.
+            val isTurnEnd =
+                failure is ActionProblem.SectionAsked ||
+                    failure is ActionProblem.Failed ||
+                    (failure as? ActionProblem.PageFailed)?.reason == PageProblem.NO_BROWSER
+
             if (isTurnEnd) return AgentStep.Stopped(failure)
 
             when {
