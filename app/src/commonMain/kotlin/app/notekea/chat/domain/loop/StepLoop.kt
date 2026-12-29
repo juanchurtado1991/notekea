@@ -1,6 +1,9 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.chat.domain.finish.SearchedWords
+import app.notekea.chat.domain.finish.SearchedWords.Search
 import app.notekea.chat.domain.finish.TurnEnd
+import app.notekea.chat.domain.guards.Hold
 import app.notekea.chat.domain.guards.MustRead
 import app.notekea.chat.domain.guards.SharedNames
 import app.notekea.chat.domain.guards.TurnRules
@@ -37,7 +40,8 @@ internal class StepLoop(
     private val clock: Clock,
     private val modelJson: ModelJson,
     private val turnEnd: TurnEnd,
-    private val rules: TurnRules
+    private val rules: TurnRules,
+    private val searchedWords: SearchedWords
 ) {
     suspend fun FlowCollector<AgentStep>.run(state: TurnState) {
         val deadline = clock.now() + RunTurnUseCase.TIME_LIMIT
@@ -48,25 +52,30 @@ internal class StepLoop(
 
             read(number, MustRead.ahead(state), state)
 
-            val call = callOf(
+            val written = callOf(
                 state,
                 RunTurnUseCase.MAX_STEPS - number + 1,
                 isEnding
             ) ?: return unread(state)
 
-            val tool = state.tools[call.name]
-            val draft = call.text(AnswerTool.TEXT)
-            val isDraft = call.name == AnswerTool.NAME && draft.isNotBlank()
+            val tool = state.tools[written.name]
+            val draft = written.text(AnswerTool.TEXT)
+            val isDraft = written.name == AnswerTool.NAME && draft.isNotBlank()
             if (isDraft) state.drafts += draft
 
             // Looping still on a change after it may only end: the turn ends on what it has.
             val isStopped = state.mustStop && tool?.effect != ToolEffect.ENDS
             if (isStopped) return unread(state)
 
-            val held = rules.heldOf(call, state, tool)
+            val isSearch = tool != null && written.name == WebSearchTool.NAME
+            val search = if (isSearch) searchedWords.of(written, state) else null
+            val call = (search as? Search.Sent)?.call ?: written
 
-            val countryAsked = if (held == null) turnEnd.countryAskedOf(call, state) else null
-            if (countryAsked != null) return emit(countryAsked)
+            val held = rules.heldOf(call, state, tool) ?: (search as? Search.Refused)?.let { Hold(it.told) }
+
+            val asked = (search as? Search.Shown)?.asked
+            val asking = if (held == null) asked ?: turnEnd.countryAskedOf(call, state) else null
+            if (asking != null) return emit(asking)
 
             when {
                 held != null -> {
