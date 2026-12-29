@@ -1,7 +1,7 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.InstallProgress
-import app.notekea.ai.domain.ModelError
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.InstallProgress
 
 /** Where one size stands, as its card or row shows it. */
 sealed interface ModelStatus {
@@ -15,7 +15,7 @@ sealed interface ModelStatus {
         val isPaused: Boolean
     ) : ModelStatus
 
-    data class Failed(val error: ModelError) : ModelStatus
+    data class Failed(val error: DownloadError) : ModelStatus
 
     data object Installed : ModelStatus
 

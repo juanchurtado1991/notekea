@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.llm.domain.ModelSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,7 +9,7 @@ class ModelSetupTest {
     private val medium = ChatModel(
         ModelSize.STANDARD,
         "Gemma 4 12B",
-        ModelFile(
+        DownloadFile(
             "m.gguf",
             "https://example.com/m.gguf",
             1,

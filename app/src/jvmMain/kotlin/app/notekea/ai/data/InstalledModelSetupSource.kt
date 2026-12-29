@@ -6,8 +6,9 @@ import app.notekea.ai.domain.ModelCatalogSource
 import app.notekea.ai.domain.ModelFiles
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSetupSource
-import app.notekea.ai.domain.ModelStorage
 import app.notekea.core.domain.Outcome
+import app.notekea.core.download.data.DownloadFolder
+import app.notekea.core.download.domain.DownloadStorage
 import app.notekea.core.llm.domain.LlmError
 import kotlinx.coroutines.flow.first
 
@@ -15,9 +16,9 @@ import kotlinx.coroutines.flow.first
 class InstalledModelSetupSource(
     private val activeModelStore: ActiveModelStore,
     private val catalogSource: ModelCatalogSource,
-    private val storage: ModelStorage,
+    private val storage: DownloadStorage,
     private val hardwareProbe: HardwareProbe,
-    private val folder: ModelFolder
+    private val folder: DownloadFolder
 ) : ModelSetupSource {
     override suspend fun current(): Outcome<ModelSetup, LlmError> {
         val size = activeModelStore.observe().first() ?: return Outcome.Failure(LlmError.NoModel)

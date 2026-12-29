@@ -6,10 +6,10 @@ import app.notekea.ai.domain.HardwareProbe
 import app.notekea.ai.domain.ModelCatalog
 import app.notekea.ai.domain.ModelCatalogSource
 import app.notekea.ai.domain.ModelInstaller
-import app.notekea.core.llm.domain.ModelSize
-import app.notekea.ai.domain.ModelStorage
 import app.notekea.ai.domain.RecommendModelUseCase
 import app.notekea.core.domain.Outcome
+import app.notekea.core.download.domain.DownloadStorage
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.BaseViewModel
 
 /**
@@ -19,7 +19,7 @@ import app.notekea.core.presentation.BaseViewModel
 class ModelManagerViewModel(
     private val catalogSource: ModelCatalogSource,
     private val hardwareProbe: HardwareProbe,
-    private val storage: ModelStorage,
+    private val storage: DownloadStorage,
     private val activeModelStore: ActiveModelStore,
     private val installer: ModelInstaller,
     private val recommendModel: RecommendModelUseCase,

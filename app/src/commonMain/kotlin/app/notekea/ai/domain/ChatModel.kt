@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.llm.domain.ModelSize
 
 /**
@@ -9,7 +10,7 @@ import app.notekea.core.llm.domain.ModelSize
 data class ChatModel(
     val size: ModelSize,
     val name: String,
-    val file: ModelFile,
+    val file: DownloadFile,
     val minimumMemoryGb: Int,
     val minimumMemoryWithGpuGb: Int,
     val minimumVideoMemoryGb: Int,

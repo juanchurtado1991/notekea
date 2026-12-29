@@ -1,4 +1,4 @@
-package app.notekea.ai.domain
+package app.notekea.core.download.domain
 
 sealed interface InstallProgress {
     /** Counts both files; [bytesPerSecond] is null until a second of the download has been measured. */
@@ -17,5 +17,5 @@ sealed interface InstallProgress {
 
     data object Installed : InstallProgress
 
-    data class Failed(val error: ModelError) : InstallProgress
+    data class Failed(val error: DownloadError) : InstallProgress
 }

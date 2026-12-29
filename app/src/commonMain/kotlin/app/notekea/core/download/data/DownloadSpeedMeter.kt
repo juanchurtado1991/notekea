@@ -1,4 +1,4 @@
-package app.notekea.ai.data
+package app.notekea.core.download.data
 
 import kotlin.time.Clock
 import kotlin.time.Instant

@@ -1,5 +1,8 @@
 package app.notekea.editor.data
 
+import app.notekea.core.download.data.ArchivedProgram
+import app.notekea.core.download.domain.DownloadFile
+
 /**
  * The FFmpeg Notekea downloads for a system: bytedeco's LGPL build on Maven Central, its jar's [size] and [sha256], and
  * the folder of its files inside the jar ([folder]).
@@ -10,12 +13,24 @@ internal data class FfmpegTool(
     val size: Long,
     val program: String
 ) {
-    val jarName: String get() = "ffmpeg-$VERSION-$folder.jar"
-    val url: String get() = "$REPOSITORY/$VERSION/$jarName"
+    /** The jar as it is installed: the program and its libraries, without Java's own bindings. */
+    val archived: ArchivedProgram
+        get() {
+            val jar = "ffmpeg-$VERSION-$folder.jar"
+
+            return ArchivedProgram(
+                DownloadFile(jar, "$REPOSITORY/$VERSION/$jar", size, sha256),
+                VERSION,
+                program,
+                "$JAR_ROOT/$folder"
+            ) { JNI !in it }
+        }
 
     companion object {
         const val VERSION = "8.1.2-1.5.14"
         private const val REPOSITORY = "https://repo1.maven.org/maven2/org/bytedeco/ffmpeg"
+        private const val JAR_ROOT = "org/bytedeco/ffmpeg"
+        private const val JNI = "jni"
         private const val PROGRAM = "ffmpeg"
         private const val WINDOWS_PROGRAM = "ffmpeg.exe"
 
