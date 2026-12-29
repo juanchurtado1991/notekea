@@ -16,7 +16,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
@@ -65,7 +65,7 @@ internal fun ChatAskedOptions(
         }
 
         if (remembering != null) {
-            NotekeaCheckbox(
+            NotekeaLabeledCheckbox(
                 isRemembered,
                 { isRemembered = !isRemembered },
                 replyString(Res.string.chat_remember_choice)
