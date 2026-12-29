@@ -293,7 +293,9 @@ test before it was mended:
 - **A move made the folder it did not find**, unsaid, beside the one the person meant.
 - **A long page or note was cut** and answered from as if read whole; so were the person's instructions.
 - **A note of three letters named unread asked for no reading.**
-- **A question with no question mark beside a change was not answered.**
+- **A question with no question mark beside a change was not answered.** Without a mark it is looked for
+  only beside a change of the notes: a request to the web asks something itself, and taken for one its turn got another
+  tool, the likely cause of the web answers that differed from main's.
 - **"Yes, go ahead" to a web search was a no.**
 - **"Keep it short" under a request was the note's text.**
 - **"The notes of Recipes with no tag" were those of the whole vault**, and a note just made was not among those near.
