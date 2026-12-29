@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.asFlow
  * item goes to some list, so "none" says the request does not tell.
  *
  * Left as the turn wrote it: text that is no item nor row, one under a heading that holds none of its kind, be it new
- * or of the note, a table with its own rule, more than one text added, a task, which goes after the last open one, and
- * today's note.
+ * or of the note, a table with its own rule, one of several texts added to a note that says its heading, as the
+ * request then means more than one place, a task, which goes after the last open one, and today's note.
  */
 internal class PlaceMarks(
     private val question: MarkQuestion,
@@ -27,11 +27,24 @@ internal class PlaceMarks(
 ) {
     /** What the person is asked to choose between, or null; the item is put under the heading that is settled. */
     suspend fun of(state: TurnState): WhichOpen? {
-        val step = state.turn.work.changes
-            .singleOrNull { it.kind == ActionKind.APPEND_TEXT }
-            ?: return null
+        val byNote = state.turn.work.changes
+            .filter { it.kind == ActionKind.APPEND_TEXT }
+            .groupBy { noteOf(it, state) }
 
-        val note = step[ActionField.NOTE]?.let { state.turn.noteNamed(it) } ?: return null
+        return byNote.firstNotNullOfOrNull { (note, steps) ->
+            note?.let { steps.firstNotNullOfOrNull { ofStep(it, note, steps.size == 1, state) } }
+        }
+    }
+
+    private fun noteOf(step: PlannedStep, state: TurnState): RelativePath? =
+        step[ActionField.NOTE]?.let { state.turn.noteNamed(it) }
+
+    private suspend fun ofStep(
+        step: PlannedStep,
+        note: RelativePath,
+        isAlone: Boolean,
+        state: TurnState
+    ): WhichOpen? {
         val added = step[ActionField.TEXT].orEmpty()
         if (!ListPlaces.isJoining(added)) return null
 
@@ -42,6 +55,7 @@ internal class PlaceMarks(
         val heading = ListPlaces.headingOf(added)
         val said = places.firstOrNull { heading != null && ListPlaces.isSameTitle(it.heading.line, heading) }
         val isElsewhere = heading != null && said == null
+        if (!isAlone && heading != null) return null
 
         val chosen = state.task.newest
             .choiceIn(note)

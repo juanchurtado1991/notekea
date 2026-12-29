@@ -216,6 +216,28 @@ class PlaceMarksTest {
         assertEquals(texts.map { emptyList<String>() to it } to 0, ends to engine.calls)
     }
 
+    // The review of 2026-12-28: with two texts added, neither was looked at.
+    @Test
+    fun `each of several items goes under the list marked or is asked about, and one that says its list stays`() =
+        runTest {
+            body = PARTY
+            val task = TurnTask("ekmek ve simit ekle")
+
+            val ends = listOf(arrayOf("peynir"), arrayOf("peynir", "ayran")).map { fits ->
+                mark(*fits)
+                val state = added(task, LIST, "- simit", "## İçecekler\n- çay", "- börek")
+                askedAt(state) to state.turn.work.changes.map { it[ActionField.TEXT] }
+            }
+
+            assertEquals(
+                listOf(
+                    emptyList<String>() to listOf("## Yemek\n- simit", "## İçecekler\n- çay", "## Yemek\n- börek"),
+                    OFFERED to listOf("- simit", "## İçecekler\n- çay", "- börek")
+                ) to 2,
+                ends to engine.calls
+            )
+        }
+
     @Test
     fun `lists offered before and answered in words are not asked about again`() = runTest {
         body = PARTY
@@ -238,7 +260,6 @@ class PlaceMarksTest {
 
         body = PARTY
         val apart = texts.map { askedAt(added(task, LIST, it)) }
-        val several = askedAt(added(task, LIST, "- gitar", "- davul"))
         val tasks = askedAt(added(task, LIST, "- gitar", kind = ActionKind.ADD_TASK))
 
         val untold = listOf(
@@ -250,7 +271,7 @@ class PlaceMarksTest {
             askedAt(added(task, LIST, "- gitar"))
         }
 
-        assertEquals(emptyList<String>() to 0, (apart + untold + listOf(several, tasks)).flatten() to engine.calls)
+        assertEquals(emptyList<String>() to 0, (apart + untold + listOf(tasks)).flatten() to engine.calls)
     }
 
     private val FakeLlmEngine.calls: Int get() = generated.size
