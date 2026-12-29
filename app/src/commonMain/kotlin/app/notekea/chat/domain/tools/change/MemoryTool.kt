@@ -140,10 +140,10 @@ class MemoryTool private constructor(
         )
     }
 
-    // One fact however it is written: the same words, case and accents aside.
+    // One fact however it is written: the same words in the same order, case and accents aside.
     private fun sameFact(one: String, other: String): Boolean {
-        val words = TextFolder.words(other).toSet()
-        return words.isNotEmpty() && TextFolder.words(text = one).toSet() == words
+        val words = TextFolder.words(other)
+        return words.isNotEmpty() && TextFolder.words(one) == words
     }
 
     // When and how the line was learnt, kept as its hidden comment: "2026-11-16, chat: you said".
