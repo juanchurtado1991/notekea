@@ -63,7 +63,7 @@ class TallyFiguresTest {
     // The pools of 2026-12-28: an area only a property writes was refused as written on no line. Their review: a rating
     // of 4.5 made the rent of the text, 1.250, one euro and a quarter, and so a rent another property writes.
     @Test
-    fun `a property's figure is one of the note's, and a number tells nothing of how its texts write theirs`() = runTest {
+    fun `a property's figure is one of the note's, and a number says nothing of how its texts write one`() = runTest {
         val area = NoteProperty("Fläche", PropertyValue.Text("120 m2"))
         val rating = NoteProperty("Note", PropertyValue.Number("4.5"))
         val dose = NoteProperty("Dosis", PropertyValue.Number("1.250"))
