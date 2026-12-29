@@ -9,6 +9,7 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeMisuse
 import app.notekea.chat.domain.tools.reading.TextOutline
+import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.figures.Figure
 import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -164,9 +165,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         return "count: $property sums ${FigureSum.of(figures)} over ${figures.size} notes ($each).$unread"
     }
 
-    // A number of the properties is written one way, "1.250" for 1.25; a text is read as any other.
     private fun figureOf(value: PropertyValue, reader: FigureReader): Figure? = when (value) {
-        is PropertyValue.Number -> value.text.toDoubleOrNull()?.let { Figure.of(value.text, it) }
+        is PropertyValue.Number -> NoteProperties.figureOf(value)
         is PropertyValue.Text -> reader.wholeOf(value.text)
         else -> null
     }
