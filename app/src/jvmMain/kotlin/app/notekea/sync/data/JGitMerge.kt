@@ -1,7 +1,5 @@
 package app.notekea.sync.data
 
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.sync.domain.ConflictCopies
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.MergeResult
 import org.eclipse.jgit.api.RebaseCommand
@@ -13,7 +11,6 @@ import org.eclipse.jgit.lib.RepositoryState
 import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
-import java.nio.file.Files
 
 /**
  * Brings the remote's commit [theirs] into the vault: a rebase of ours on it when nothing clashes, so the history
@@ -33,36 +30,13 @@ internal class JGitMerge(
 
         val saved = repository.resolve(HEAD)
         if (!isCaseTold) CaseTwins.refuse(git, theirs, saved)
-        val base = saved?.let { JGitPending.baseOf(git, it, theirs) }
-        keepLargeFiles(theirs, base)
+        if (saved != null && JGitPending.baseOf(git, saved, theirs) == theirs) return
 
-        val before = repository.resolve(HEAD) ?: return fastForward(theirs)
-
-        // A rebase writes again every version of our commits, a merge only what the remote changed.
-        val isRewritten = LargeFiles.leftOut(git).let { large ->
-            large.isNotEmpty() && JGitPending.between(git, before, base).any { it in large }
-        }
-
-        if (isRewritten || !isRebased(theirs)) merge(before, theirs)
-    }
-
-    // A file too large to sync is one Git does not see changed, and what the remote did to it would be done to it here.
-    private fun keepLargeFiles(theirs: ObjectId, base: ObjectId?) {
-        val large = LargeFiles.leftOut(git)
-        if (large.isEmpty()) return
-
-        JGitPending.between(git, theirs, base).filter { it in large }.forEach { path ->
-            if (blobOf(theirs, path) == null) {
-                git
-                    .rm()
-                    .setCached(true)
-                    .addFilepattern(path)
-                    .call()
-
-                commit(SAVED_MESSAGE)
-            } else {
-                Files.move(File(repository.workTree, path).toPath(), freeCopyOf(path).toPath())
-                git.checkout().addPath(path).call()
+        LargeFiles.keptAside(git) { large ->
+            // A rebase writes every version of our commits again, also one of the name of a large file.
+            when {
+                saved == null -> fastForward(theirs)
+                large.isNotEmpty() || !isRebased(theirs) -> merge(saved, theirs)
             }
         }
     }
@@ -159,20 +133,7 @@ internal class JGitMerge(
     /** Our version beside the note, when the note has the remote's. */
     private fun writeCopy(clash: Clash) {
         if (clash.theirs == null || clash.ours == null) return
-        write(clash.ours, freeCopyOf(clash.path))
-    }
-
-    private fun freeCopyOf(path: String): File {
-        val note = RelativePath(path)
-        val copy = File(repository.workTree, ConflictCopies.copyOf(note).value)
-
-        // An older conflict of this note not settled yet, or a note of that name: the person's too, set aside.
-        if (copy.exists()) {
-            val mine = File(repository.workTree, ConflictCopies.mineOf(note).value)
-            FreeFile.moveBeside(copy, mine)
-        }
-
-        return copy
+        write(clash.ours, VaultAside(repository.workTree).freeCopyOf(File(repository.workTree, clash.path)))
     }
 
     // Straight to the file: a video is never whole in memory, which JGit refuses past 50 MB.

@@ -19,17 +19,16 @@ internal object JGitCommit {
 
     fun all(git: Git, message: String) {
         // What nothing keeps out any more (a film compressed, a folder no longer a repository) is synced again.
-        LargeFiles.bringBackGone(git)
-        val large = LargeFiles.mark(git)
-        JGitExclude.review(git) { it in large || NestedRepositories.isNested(File(git.repository.workTree, it)) }
+        val large = LargeFiles.hold(git)
+
+        JGitExclude.review(git) {
+            it in large || LargeFiles.isAside(git, it) || NestedRepositories.isNested(File(git.repository.workTree, it))
+        }
 
         val status = git.status().call()
+        val index = git.repository.readDirCache()
+        val left = LargeFiles.leaveOut(git, status.untracked + large.filter { index.getEntry(it) != null })
         if (status.isClean) return
-
-        LargeFiles.leaveOut(
-            git,
-            status.untracked + status.modified + status.changed + status.added
-        )
 
         NestedRepositories.leaveOut(git, status.untracked)
 
@@ -40,6 +39,9 @@ internal object JGitCommit {
             .setUpdate(true)
             .addFilepattern(ALL)
             .call()
+
+        LargeFiles.bringBackRenamed(git, left.filter { it in status.untracked }, status.missing)
+        LargeFiles.hold(git)
 
         commit(git, message)
     }

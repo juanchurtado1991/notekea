@@ -92,7 +92,7 @@ class JGitRepository(
         val start = JGitStart(git)
         val address = start.address
 
-        locks.moving { start.goBack() }
+        locks.moving { LargeFiles.keptAside(git) { start.goBack() } }
 
         if (address != null && address != addressOf(git)) {
             pointTo(git, address)
@@ -244,6 +244,7 @@ class JGitRepository(
 
         JGitExclude.ensure(it, EXCLUDED)
         keepSyncable(it)
+        LargeFiles.putBack(it, before = null)
         settleAttempt(it, kept)
         block(it)
     }

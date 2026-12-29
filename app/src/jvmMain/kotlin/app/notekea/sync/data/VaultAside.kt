@@ -1,5 +1,7 @@
 package app.notekea.sync.data
 
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.sync.domain.ConflictCopies
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -54,7 +56,15 @@ internal class VaultAside(private val vault: File) {
         Files.copy(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }
 
-    private companion object {
+    /** The name of the conflict copy of [file], free: an earlier copy, or a note of that name, is set aside. */
+    fun freeCopyOf(file: File): File {
+        val note = RelativePath(file.relativeTo(vault).invariantSeparatorsPath)
+        val copy = File(vault, ConflictCopies.copyOf(note).value)
+        if (copy.exists()) FreeFile.moveBeside(copy, File(vault, ConflictCopies.mineOf(note).value))
+        return copy
+    }
+
+    companion object {
         // The vault's trash as the tree keeps it (`.git/info/exclude`).
         const val TRASH = ".trash"
     }

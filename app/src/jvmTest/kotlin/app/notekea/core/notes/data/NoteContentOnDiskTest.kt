@@ -5,18 +5,18 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.FileLimits
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import java.io.RandomAccessFile
-import java.nio.file.FileSystems
-import java.nio.file.Files
-import java.nio.file.attribute.PosixFilePermissions
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
+import java.io.RandomAccessFile
+import java.nio.file.FileSystems
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Notes on real files: what the disk does and the in-memory file system does not. */
 class NoteContentOnDiskTest : VaultOnDiskTestBase() {

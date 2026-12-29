@@ -50,9 +50,11 @@ internal class JGitRepair(private val git: Git) {
     fun repair(choice: RepairChoice) {
         if (!isUnfinished) return
 
-        when (choice) {
-            RepairChoice.KEEP_MINE -> keepMine()
-            RepairChoice.TAKE_REMOTE -> takeRemote()
+        LargeFiles.keptAside(git) {
+            when (choice) {
+                RepairChoice.KEEP_MINE -> keepMine()
+                RepairChoice.TAKE_REMOTE -> takeRemote()
+            }
         }
     }
 
@@ -91,10 +93,9 @@ internal class JGitRepair(private val git: Git) {
     private fun takeRemote() {
         val trash = aside.freeFolder(REPAIR_FOLDER)
         val status = git.status().call()
-        val remote = repository.resolve("${JGitBranches.REMOTE_REFS}$branch")
 
         aside.keep(
-            status.modified + status.untracked + status.conflicting + LargeFiles.reachedBy(git, remote),
+            status.modified + status.untracked + status.conflicting,
             trash
         )
 
@@ -105,7 +106,7 @@ internal class JGitRepair(private val git: Git) {
             trash
         )
 
-        if (remote == null) return
+        val remote = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}") ?: return
 
         git
             .reset()
