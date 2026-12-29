@@ -207,7 +207,8 @@ of, and it is only looked at when neither the request's words, a click, the memo
 - **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself, as it does when no
   name fits and there is no frame: it is shown with those the frame was shown and the rest of its folder, each by its
   path, its properties and its first line. With no frame, the one note of the last answer is the one meant, and is not
-  asked about.
+  asked about; nor is the one whose whole name the request writes, two words or more, when it names no other
+  (`SaidNote`).
 - **A line** the rule above asks nothing of. The marks only add a question to that rule's: they take none away, nor any
   of its options. A paragraph, which that rule tells from the entries of its note alone, is shown with every line there
   that writes something, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is
