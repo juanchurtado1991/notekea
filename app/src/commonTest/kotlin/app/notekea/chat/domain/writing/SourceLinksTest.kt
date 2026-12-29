@@ -52,6 +52,30 @@ class SourceLinksTest {
         )
     }
 
+    // The review of 2026-12-28: left out as read with the note, for the name it shares with what that one attaches.
+    @Test
+    fun `a document named beside a note that attaches another of its name is read too`() = runTest {
+        val old = RelativePath("Old/Contract.pdf")
+        store.texts[contract] = "Sixty days of notice."
+        store.texts[old] = "Thirty days of notice."
+        store.texts[plan] = "It attaches ![[Docs/Contract.pdf]]."
+        engine.reply = { "- Sixty days, and thirty" }
+
+        compose(
+            ActionStep(ActionKind.WRITE_FROM_NOTES, listOf(plan, contract, old), title = "Both"),
+            TurnTask("a note of all"),
+            VAULT,
+            vault
+        )
+
+        val asked = engine.generated.first().joinToString { it.text }
+
+        assertEquals(
+            listOf(1, 1),
+            listOf("Sixty days of notice.", "Thirty days of notice.").map { asked.split(it).size - 1 }
+        )
+    }
+
     @Test
     fun `the index of a pasted text links a note by its path when another has its name`() = runTest {
         engine.reply = { """{"notes":[{"title":"Plan","text":"Beans."},{"title":"Soil","text":"Clay."}]}""" }

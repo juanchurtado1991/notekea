@@ -91,7 +91,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private fun attachedOf(read: ReadNote): String = read
         .attached
         .takeIf { it.isNotEmpty() }
-        ?.let { ", with its attached ${it.joinToString()}" }
+        ?.let { ", with its attached ${it.joinToString { path -> path.name }}" }
         .orEmpty()
 
     // What follows the start of a long note: how much was left out, and its parts closest to the [task].
