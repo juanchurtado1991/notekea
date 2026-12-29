@@ -34,17 +34,11 @@ data class CalendarDate(
     val dayOfYear: Int
         get() = localDate.dayOfYear
 
-    /** The ISO week (1 to 53) and the year it belongs to, which differs from [year] around New Year. */
-    val isoWeek: Pair<Int, Int>
-        get() {
-            val week = (dayOfYear - dayOfWeek + ISO_WEEK_SHIFT) / DAYS_IN_WEEK
-
-            return when {
-                week < 1 -> year - 1 to weeksIn(year - 1)
-                week > weeksIn(year) -> year + 1 to 1
-                else -> year to week
-            }
-        }
+    /** The year the week of this day belongs to, which differs from [year] around New Year, and its number there. */
+    fun weekIn(count: WeekCount): Pair<Int, Int> {
+        val deciding = plusDays(count.decidingDay - count.dayIndexOf(this).toLong())
+        return deciding.year to (deciding.dayOfYear - 1) / DAYS_IN_WEEK + 1
+    }
 
     /** `2026-11-22`, as dates are stored. */
     val iso: String
@@ -92,14 +86,7 @@ data class CalendarDate(
         private const val DATE_PARTS = 3
         private const val YEAR_DIGITS = 4
         private const val DAYS_IN_EVERY_MONTH = 28
-        private const val FEBRUARY = 2
-        private const val FEBRUARY_LEAP_DAYS = 29
         private val DATE_PART = Regex("[0-9]+")
-        private const val ISO_WEEK_SHIFT = 10
-        private const val THURSDAY = 4
-        private const val WEDNESDAY = 3
-        private const val WEEKS_IN_LONG_YEAR = 53
-        private const val WEEKS_IN_YEAR = 52
 
         /** The day it is now by [clock], in [calendar]'s zone. */
         fun today(calendar: LocalCalendar, clock: Clock): CalendarDate = calendar.momentOf(clock.now()).date
@@ -133,13 +120,5 @@ data class CalendarDate(
             date.month.number,
             date.day
         )
-
-        /** 53 when it starts on a Thursday, or on a Wednesday in a leap year. */
-        private fun weeksIn(year: Int): Int {
-            val firstDay = CalendarDate(year, 1, 1).dayOfWeek
-            val isLeap = lengthOfMonth(year = year, month = FEBRUARY) == FEBRUARY_LEAP_DAYS
-            val isLong = firstDay == THURSDAY || (firstDay == WEDNESDAY && isLeap)
-            return if (isLong) WEEKS_IN_LONG_YEAR else WEEKS_IN_YEAR
-        }
     }
 }
