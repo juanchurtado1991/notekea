@@ -326,6 +326,44 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
         )
     }
 
+    // The draft was left behind, and came back over the note once the app died.
+    @Test
+    fun `text the disk refuses leaves no draft once it is typed back to the saved one`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            val saved = viewModel.buffer.text.toString()
+            store.refused += AREPAS
+            type("Typed here")
+            autosave()
+            val isKept = AREPAS in fixture.drafts.drafts
+
+            type(saved)
+            autosave()
+
+            assertEquals(true to emptyMap(), isKept to fixture.drafts.drafts.toMap())
+        }
+
+    @Test
+    fun `a draft left by a crash comes back with its note, renamed before it is opened`() =
+        runViewModelTest(::viewModel) {
+            val moved = RelativePath("Food/Arepas.md")
+            open(AREPAS)
+            store.refused += AREPAS
+            type("Typed here")
+            autosave()
+            store.refused.clear()
+            putOnDisk(moved, AREPAS_TEXT)
+            val reopened = fixture.create()
+
+            reopened.onIntent(EditorIntent.OnNoteMoved(RelativePath("Recipes"), RelativePath("Food")))
+            reopened.onIntent(EditorIntent.OnOpen(moved))
+            runCurrent()
+
+            val shown = reopened.buffer.text.toString()
+            reopened.viewModelScope.cancel()
+            assertEquals("Typed here", shown)
+        }
+
     @Test
     fun `leaving a saved note keeps nothing`() = runViewModelTest(::viewModel) {
         val effects = collectVaultEffects()
