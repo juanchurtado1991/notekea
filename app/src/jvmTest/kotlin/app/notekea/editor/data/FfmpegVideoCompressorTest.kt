@@ -3,6 +3,7 @@ package app.notekea.editor.data
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.download.data.ArchiveInstaller
 import app.notekea.core.download.data.KtorFileDownloader
+import app.notekea.core.download.domain.DownloadError
 import app.notekea.editor.domain.CompressError
 import app.notekea.editor.domain.CompressStep
 import kotlinx.coroutines.Dispatchers
@@ -75,6 +76,19 @@ class FfmpegVideoCompressorTest {
         assertEquals(listOf<CompressStep>(CompressStep.Failed(CompressError.Failed)), steps)
     }
 
+    // The disk was full and the person was told to check the connection.
+    @Test
+    fun `an FFmpeg with no room on the disk says so`() {
+        val steps = runBlocking {
+            compressorOf(FfmpegTool("stand-in", "", Long.MAX_VALUE / 4, PROGRAM))
+                .compress(source.toString(), MAX_BYTES)
+                .toList()
+        }
+
+        val error = (steps.last() as CompressStep.Failed).error as CompressError.ToolUnavailable
+        assertEquals(true, error.reason is DownloadError.NotEnoughDisk)
+    }
+
     @Test
     fun `a cancelled compression stops FFmpeg and leaves no copy`() = whereShellRuns {
         val compressor = compressorWith(SLOW_THEN_WRITES)
@@ -122,19 +136,21 @@ class FfmpegVideoCompressorTest {
         assertTrue(program.toFile().setExecutable(isRunnable))
         Files.writeString(installed.resolve(INSTALLED_MARK), "stand-in")
 
-        return FfmpegVideoCompressor(
-            FfmpegInstaller(
-                ArchiveInstaller(
-                    KtorFileDownloader.client(),
-                    tools,
-                    FakeAppDispatchers(Dispatchers.IO)
-                ),
-                FfmpegTool("stand-in", "", 0, PROGRAM)
-            ),
-            work,
-            FakeAppDispatchers(Dispatchers.IO)
-        )
+        return compressorOf(FfmpegTool("stand-in", "", 0, PROGRAM))
     }
+
+    private fun compressorOf(tool: FfmpegTool) = FfmpegVideoCompressor(
+        FfmpegInstaller(
+            ArchiveInstaller(
+                KtorFileDownloader.client(),
+                root.resolve("tools"),
+                FakeAppDispatchers(Dispatchers.IO)
+            ),
+            tool
+        ),
+        work,
+        FakeAppDispatchers(Dispatchers.IO)
+    )
 
     // One line for each time the stand-in was asked for a copy.
     private fun encodings(): List<String> = Files.readAllLines(
