@@ -7,11 +7,8 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
-import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.frontmatter.NoteProperty
-import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,33 +55,6 @@ class TallyFiguresTest {
     fun `the digit of a unit is no amount beside the one it measures`() = runTest {
         val text = "Küche: 12 m2\nBad: 6 m2"
         assertEquals("tally sum of 2: 18", tallied(text, listOf("12 m2 | Küche: 12 m2", "Bad: 6 m2")).first())
-    }
-
-    // The pools of 2026-12-28: an area only a property writes was refused as written on no line. Their review: a rating
-    // of 4.5 made the rent of the text, 1.250, one euro and a quarter, and so a rent another property writes.
-    @Test
-    fun `a property's figure is one of the note's, and a number says nothing of how its texts write one`() = runTest {
-        val area = NoteProperty("Fläche", PropertyValue.Text("120 m2"))
-        val rating = NoteProperty("Note", PropertyValue.Number("4.5"))
-        val dose = NoteProperty("Dosis", PropertyValue.Number("1.250"))
-        val deposit = NoteProperty("Kaution", PropertyValue.Text("1.250 EUR"))
-        val rent = "1.250 | Miete\n80 | Strom"
-
-        assertEquals(
-            listOf("tally sum of 1: 120", "tally sum of 2: 1330", "tally sum of 1: 1.25", "tally sum of 1: 1250"),
-            listOf(
-                listOf(area) to "120 m2 | Fläche",
-                listOf(rating) to rent,
-                listOf(dose) to "1.250 | Dosis",
-                listOf(rating, deposit) to "1.250 | Kaution"
-            ).map { (properties, items) ->
-                val house = entry(note.value, metadata = NoteMetadata.NONE.copy(properties = properties))
-                val context = ToolContext(VAULT, listOf(house), TurnTask("wie viel ist das?"), null)
-                val store = FakeNoteContentStore()
-                store.texts[note] = "Miete: 1.250\nStrom: 80"
-                replyOf(TallyTool(NoteTextCache(store)), context, "how" to "sum", "items" to items).lines().first()
-            }
-        )
     }
 
     @Test

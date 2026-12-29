@@ -9,13 +9,10 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.figures.Figure
 import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.figures.FigureValues
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
  * Figures from lines of the notes read, worked out by the app: the model names the lines that count and those left out
@@ -111,32 +108,18 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             it.file.path.isMarkdown && (read.isEmpty() || it.file.path in read)
         }
 
-        val texts = noteTextCache.textsOf(vaultPath = context.vaultPath, notes = notes)
+        return noteTextCache
+            .textsOf(vaultPath = context.vaultPath, notes = notes)
+            .flatMap { (path, text) ->
+                val reader = FigureReader(text.body)
 
-        return notes.flatMap { note ->
-            val text = texts[note.file.path]?.body.orEmpty()
-            val reader = FigureReader(text)
-
-            val written = text
-                .lines()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .map { NoteLine(it, note.file.path.bare(), reader.allIn(it)) }
-
-            written + propertiesOf(note)
-        }
-    }
-
-    // The properties of [note], which `read` shows too. How they write a figure says nothing of how its text does.
-    private fun propertiesOf(note: NoteEntry): List<NoteLine> {
-        val (numbers, others) = note.metadata.properties.partition { it.value is PropertyValue.Number }
-        val reader = FigureReader(others.joinToString("\n") { NoteProperties.lineOf(it) })
-
-        return (numbers + others).map { property ->
-            val line = NoteProperties.lineOf(property)
-            val number = (property.value as? PropertyValue.Number)?.let { NoteProperties.figureOf(it) }
-            NoteLine(line, note.file.path.bare(), number?.let { listOf(it) } ?: reader.allIn(line))
-        }
+                text
+                    .body
+                    .lines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .map { NoteLine(it, path.bare(), reader.allIn(it)) }
+            }
     }
 
     // A line of a note read, with the note's name: an item may name the note, not the line's own words, as
