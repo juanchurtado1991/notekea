@@ -10,6 +10,9 @@ sealed interface AnswerStep {
         val read: List<AnswerSource>
     ) : AnswerStep
 
+    /** The pages or the note, by their [names], that it is written from the start of alone, as the rest does not fit. */
+    data class Cut(val names: List<String>) : AnswerStep
+
     /** A request the chat can do for them, offered beside a help answer: "create a note called …". */
     data class Offered(val request: String) : AnswerStep
 
