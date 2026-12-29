@@ -122,7 +122,7 @@ class TaskFramerEntriesTest {
                 )
             )
 
-            return frame?.doubting(calls.entries.first(), emptyList(), null)?.openEntries
+            return frame?.doubting(calls.entries.first(), emptyList())?.ifEmpty { null }
         }
 
         assertEquals(
