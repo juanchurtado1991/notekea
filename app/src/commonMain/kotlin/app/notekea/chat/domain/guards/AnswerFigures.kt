@@ -106,12 +106,9 @@ internal object AnswerFigures {
      */
     fun madeUpIn(answer: String, state: TurnState): List<String> {
         val beside = state.found.filter { it.isResult }.map { it.result.beside }
-        val written = (beside + SumsChecked.totalsIn(answer)).flatMap { FigureValues.allIn(it) }
+        val written = (beside + SumsChecked.totalsIn(answer)).flatMap { FigureValues.readingsIn(it) }
 
-        return unbackedOf(answer, state).filter { figure ->
-            val value = FigureValues.valueOf(figure)
-            value != null && written.none { FigureValues.isSame(it, value) }
-        }
+        return unbackedOf(answer, state).filterNot { FigureValues.isAmong(it, written) }
     }
 
     /** Whether a tool worked a figure out this turn. */
@@ -125,7 +122,7 @@ internal object AnswerFigures {
         val said = state.memory.map { it.text } + state.context.today + state.turn.said
         val results = state.found.filter { it.isResult && !isOfChange(it, state) }
 
-        val backed = (results.map { it.own } + state.task.text + said).flatMap { FigureValues.allIn(it) } +
+        val backed = (results.map { it.own } + state.task.text + said).flatMap { FigureValues.readingsIn(it) } +
             results.flatMap { LineFigures.workedOut(it) } +
             state.turn.tables.map { it.rows.size.toDouble() } +
             itemsOf(text)
@@ -142,9 +139,12 @@ internal object AnswerFigures {
             .filter { written ->
                 written.count { it.isDigit() } >= MIN_DIGITS
             }.filter { written ->
-                val value = FigureValues.valueOf(written) ?: return@filter false
-                val isBacked = backed.any { FigureValues.isSame(it, value) }
-                !isBacked && worked.none { FigureValues.isRounded(it, written) }
+                val isRead = FigureValues.valueOf(written) != null
+                val isBacked = FigureValues.isAmong(written, backed)
+
+                isRead &&
+                    !isBacked &&
+                    worked.none { FigureValues.isRounded(it, written) }
             }.distinct()
     }
 
