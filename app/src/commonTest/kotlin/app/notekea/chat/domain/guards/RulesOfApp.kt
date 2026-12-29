@@ -31,8 +31,15 @@ internal object RulesOfApp {
         ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide)
     )
 
+    fun stateOf(task: TurnTask, tools: List<ChatTool>, words: WordsReader): TurnState = stateOf(
+        task.said,
+        tools,
+        words = words,
+        task = task
+    )
+
     fun stateOf(
-        task: String,
+        said: String,
         tools: List<ChatTool>,
         notes: List<NoteEntry> = emptyList(),
         frame: TaskFrame? = null,
@@ -42,15 +49,17 @@ internal object RulesOfApp {
         reading: Asked? = null,
         today: String = TODAY,
         tokens: Int = 4_096,
-        history: List<ChatExchange> = emptyList()
+        history: List<ChatExchange> = emptyList(),
+        names: List<String> = emptyList(),
+        task: TurnTask = TurnTask(said)
     ): TurnState = TurnState(
-        ActionContext(today, history = history),
+        ActionContext(today, notes = names, history = history),
         "",
         ToolRegistry(tools),
         ToolContext(
             VAULT,
             notes,
-            TurnTask(task),
+            task,
             null,
             CalendarDate.ofIso(today),
             frame = frame,

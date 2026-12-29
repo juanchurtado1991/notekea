@@ -20,6 +20,9 @@ interface ReplyLines {
     /** Before a search for where to buy, when nothing says where the person lives. */
     suspend fun whichCountry(language: ReplyLanguage): String
 
+    /** Over the query of a web search that has words of the notes or of the chat, for the person to send it or not. */
+    suspend fun maySearch(language: ReplyLanguage): String
+
     /** The answer to [whichCountry] that searches with none. */
     suspend fun anywhere(language: ReplyLanguage): String
 }

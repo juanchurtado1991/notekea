@@ -183,6 +183,27 @@ class WebRouteTest {
         )
     }
 
+    // The final review (2026-12-28): what a note read says of the person went out in the query.
+    @Test
+    fun `a search after a note was read says nothing of the note`() = runTest {
+        store.texts[RelativePath("Salud/Rodilla.md")] = "# Rodilla\n\nMenisco roto, operación en marzo."
+        val task = "lee mi nota Rodilla y busca en internet un buen fisioterapeuta"
+
+        run(
+            task,
+            "web",
+            listOf(
+                """{"tool":"web_search","query":"buen fisioterapeuta"}""",
+                """{"tool":"read","note":"Rodilla"}""",
+                """{"tool":"web_search","query":"fisioterapeuta menisco roto operación"}""",
+                """{"tool":"web_search","query":"fisioterapeuta menisco"}"""
+            ),
+            listOf("Salud/Rodilla.md")
+        )
+
+        assertEquals(listOf("buen fisioterapeuta", task), searched)
+    }
+
     // The Costa Rica bug: the question of where the person lives was held as "never searched".
     @Test
     fun `the question of where the person lives is asked before the search`() = runTest {

@@ -1,0 +1,160 @@
+package app.notekea.chat.domain.finish
+
+import app.notekea.chat.domain.ChatExchange
+import app.notekea.chat.domain.FakeReplyLines
+import app.notekea.chat.domain.finish.SearchedWords.Search
+import app.notekea.chat.domain.guards.RulesOfApp
+import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.model.WordsReader
+import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
+import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.foundRead
+import app.notekea.core.domain.Outcome
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** Nothing the model saw in the notes or earlier in the chat is searched on the web unless the person says so. */
+class SearchedWordsTest {
+    private val rewrites = mutableListOf<String>()
+
+    private val searched = SearchedWords(
+        { words ->
+            rewrites += words
+            REWRITTEN
+        },
+        FakeReplyLines()
+    )
+
+    private fun stateOf(
+        task: String,
+        history: List<ChatExchange> = emptyList(),
+        names: List<String> = emptyList(),
+        words: WordsReader? = SaidWords()
+    ): TurnState = RulesOfApp.stateOf(
+        task,
+        listOf(WebSearchTool { _, _ -> Outcome.Success(emptyList()) }),
+        words = words,
+        history = history,
+        names = names
+    )
+
+    private fun search(query: String) = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to query))
+
+    private suspend fun sentOf(query: String, state: TurnState): String =
+        when (val search = searched.of(search(query), state)) {
+            is Search.Sent -> search.call.text(WebSearchTool.QUERY)
+            is Search.Shown -> "asked: ${search.asked.options.single()}"
+            is Search.Refused -> "refused"
+        }
+
+    // An everyday search is sent as the model writes it, in no call more.
+    @Test
+    fun `a query of the request's words or of the model's own is sent as it is`() = runTest {
+        val state = stateOf("suche im Netz nach Wanderwegen im Harz", names = listOf("Reisen/Wanderungen im Allgäu"))
+
+        val sent = listOf("Wanderwegen im Harz", "schöne Wanderungen Harz Karte").map { sentOf(it, state) }
+
+        assertEquals(
+            listOf(listOf("Wanderwegen im Harz", "schöne Wanderungen Harz Karte"), emptyList()),
+            listOf(sent, rewrites)
+        )
+    }
+
+    // The final review (2026-12-28): "look up a good lawyer" was searched with what the diary says of whom and why.
+    @Test
+    fun `a query with words of a note read is written again by a call that never saw it`() = runTest {
+        val task = "cherche en ligne un bon avocat"
+        val state = stateOf(task).also { it.found += foundRead("Journal", "Le divorce avec Paul commence en mars.") }
+
+        assertEquals(
+            listOf(REWRITTEN, listOf(task)),
+            listOf(sentOf("avocat divorce Paul", state), rewrites)
+        )
+    }
+
+    // Its words may be the notes' in others: "Scheidung" read, "divorce" searched.
+    @Test
+    fun `once notes were read, words the request does not say are not sent, though no note writes them`() = runTest {
+        val state = stateOf("find a good lawyer online")
+        state.found += foundRead("Tagebuch", "Die Scheidung beginnt im März.")
+
+        assertEquals(REWRITTEN, sentOf("good lawyer divorce", state))
+    }
+
+    @Test
+    fun `words of the chat before, or a note's whole name, are not sent either`() = runTest {
+        val task = "find a good lawyer online"
+        val chat = stateOf(task, listOf(ChatExchange("how is Paul?", "Your divorce is in March.")))
+        val name = stateOf(task, names = listOf("Personal/Divorce Paul"))
+
+        assertEquals(
+            listOf(REWRITTEN, REWRITTEN),
+            listOf(sentOf("lawyer divorce", chat), sentOf("lawyer divorce Paul", name))
+        )
+    }
+
+    // "Find reviews of the books on my list": the request does not name them, so the person says what may be sent.
+    @Test
+    fun `a request that does not name what it searches shows its exact query, and the button sends it`() = runTest {
+        val words = SaidWords(WordsQuestions.UNNAMED to listOf("los libros de mi lista"))
+        val task = "busca en internet opiniones de los libros de mi lista"
+        val state = stateOf(task, words = words).also { it.found += foundRead("Lista", "- Dune") }
+        val asked = (searched.of(search("opiniones Dune"), state) as Search.Shown).asked
+
+        fun answered(answer: String): TurnState {
+            val done = state.task.answered(asked.question, answer, asked.options)
+
+            return RulesOfApp
+                .stateOf(done, listOf(WebSearchTool { _, _ -> Outcome.Success(emptyList()) }), words)
+                .also { it.found += foundRead("Lista", "- Dune") }
+        }
+
+        assertEquals(
+            listOf("opiniones Dune", "opiniones Dune", "opiniones Dune", "refused", "opiniones Dune Messiah"),
+            asked.options + listOf(
+                sentOf("opiniones Dune", answered("opiniones Dune")),
+                sentOf("reseñas de Dune", answered("opiniones Dune")),
+                sentOf("opiniones Dune", answered("no")),
+                sentOf("opiniones Dune Messiah", answered("no, mejor de Dune Messiah"))
+            )
+        )
+    }
+
+    @Test
+    fun `with no reading of whether the request names it, the person is asked`() = runTest {
+        val state = stateOf("look it up online", words = null).also { it.found += foundRead("Books", "- Dune") }
+        assertEquals("asked: Dune", sentOf("Dune", state))
+    }
+
+    @Test
+    fun `it is written again once, then only loses harmless words, and what the pages say may be searched`() = runTest {
+        val state = stateOf("trova online un buon avvocato").also { it.found += foundRead("Diario", "Divorzio.") }
+
+        state.found += Found(
+            ToolResult("web_search: Studio Bianchi, Roma"),
+            FoundOrigin.RESULT,
+            search("buon avvocato")
+        )
+
+        assertEquals(
+            listOf("avvocato Studio Bianchi", REWRITTEN, "refused", "avvocato", "refused"),
+            listOf(
+                "avvocato Studio Bianchi",
+                "avvocato divorzio",
+                "avvocato Divorzio migliore",
+                "avvocato separazione",
+                "separazione"
+            ).map { sentOf(it, state) }
+        )
+    }
+
+    private companion object {
+        const val REWRITTEN = "the request's own words"
+    }
+}
