@@ -15,7 +15,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** An answer to a question asked beside a change is shown over its card; a line on the change is not. */
+/** An answer to a question asked beside a change is shown over what became of it; a line on the change is not. */
 @OptIn(ExperimentalTestApi::class)
 class ChatAnswerBesideCardTest {
     private val changes = listOf(ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Books/Dune.md")), tag = "später"))
@@ -40,6 +40,16 @@ class ChatAnswerBesideCardTest {
     }
 
     @Test
+    fun `the answer is over the line that says the notes lack what was to be written`() = runComposeUiTest {
+        show(ChatPreviewData.writing.after(AgentStep.Finished("", beside = SAID)))
+
+        val answerBottom = onNodeWithText(SAID).fetchSemanticsNode().boundsInRoot.bottom
+        val lineTop = onNodeWithText(NOT_FOUND).fetchSemanticsNode().boundsInRoot.top
+
+        assertTrue(answerBottom <= lineTop)
+    }
+
+    @Test
     fun `a line on the change is not shown, as the card says it`() = runComposeUiTest {
         show(ChatPreviewData.writing.after(AgentStep.Proposed(changes, SAID)))
 
@@ -60,5 +70,6 @@ class ChatAnswerBesideCardTest {
     private companion object {
         const val SAID = "Frank Herbert hat Dune geschrieben."
         const val DO_IT = "Do it"
+        const val NOT_FOUND = "I couldn't find this in your notes."
     }
 }

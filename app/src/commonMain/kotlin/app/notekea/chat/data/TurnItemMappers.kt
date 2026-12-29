@@ -7,6 +7,7 @@ import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.WebSearchProblem
 
 /** A turn's [TurnItem]s to and from what the history file holds; an item of a kind not known is left out. */
 internal object TurnItemMappers {
@@ -38,7 +39,10 @@ internal object TurnItemMappers {
                         text = source.text
                     )
                 },
-                pages = item.pages.map { ReadPageDto(it.address, it.title) }
+                pages = item.pages.map { ReadPageDto(it.address, it.title) },
+                unbacked = item.unbacked,
+                webProblem = item.webProblem?.name,
+                isBeside = item.isBeside
             )
         }
 
@@ -57,8 +61,7 @@ internal object TurnItemMappers {
                         change.pages,
                         change.isGiven
                     )
-                },
-                isAnswered = item.isAnswered
+                }
             )
         }
     }
@@ -72,7 +75,10 @@ internal object TurnItemMappers {
             TurnItem.Text(
                 dto.text,
                 dto.sources.map { sourceOf(it) },
-                dto.pages.map { ReadPage(it.address, it.title) }
+                dto.pages.map { ReadPage(it.address, it.title) },
+                dto.unbacked,
+                WebSearchProblem.entries.firstOrNull { it.name == dto.webProblem },
+                dto.isBeside
             )
         }
 
@@ -82,8 +88,7 @@ internal object TurnItemMappers {
                 ProposalOutcome.entries.firstOrNull {
                     it.name == dto.outcome
                 } ?: ProposalOutcome.PROPOSED,
-                dto.problem,
-                dto.isAnswered
+                dto.problem
             )
         }
 

@@ -68,14 +68,35 @@ class AgentEntryStepsTest {
         val answered = asked.after(AgentStep.Proposed(changes, "Frank Herbert.", isAnswer = true))
         val summed = asked.after(AgentStep.Proposed(changes, "Tagged Dune."))
         val stopped = asked.after(AgentStep.Stopped(ActionProblem.NoCards, "Frank Herbert."))
-        val entries = listOf(answered, summed, stopped)
+        val lacked = asked.after(AgentStep.Finished("", beside = "Frank Herbert."))
+        val entries = listOf(answered, summed, stopped, lacked)
 
         assertEquals(
-            listOf(true, false, true),
+            listOf(true, false, true, true),
             entries.map { it.isAnswered }
         )
 
         assertEquals(entries.map { it.isAnswered }, entries.map { ChatEntry.of(it.toTurn(), 2).isAnswered })
+    }
+
+    @Test
+    fun `an answer beside a question back is over it, and only the question is what was asked`() {
+        val entry = asked.after(AgentStep.Asked("Welche Notiz?", listOf("Dune"), beside = "Frank Herbert."))
+        assertEquals("Frank Herbert.\n\nWelche Notiz?" to "Welche Notiz?", entry.answer to entry.askedBack)
+    }
+
+    @Test
+    fun `what is told under a reply is still told when the chat is opened again`() {
+        val ends = listOf(
+            AgentStep.Finished("It cost 470.", unbacked = listOf("470")),
+            AgentStep.Finished("", webProblem = WebSearchProblem.OFFLINE),
+            AgentStep.Proposed(emptyList(), "", unbacked = listOf("470"), webProblem = WebSearchProblem.BLOCKED)
+        ).map { asked.after(it) }
+
+        assertEquals(
+            ends.map { it.unbacked to it.webProblem },
+            ends.map { ChatEntry.of(it.toTurn(), 2) }.map { it.unbacked to it.webProblem }
+        )
     }
 
     @Test
