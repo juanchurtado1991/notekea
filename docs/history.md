@@ -275,6 +275,35 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### The chat's fragile code 2026-12-29
+
+`fix/chat-sure` (#444). The review of the whole project (2026-12-28) found these in the chat, and each was shown by a
+test before it was mended:
+
+- **A sum the answer writes was written over** when its third figure was no total of the other two.
+- **"Ana owes Luis" was taken for "Luis owes Ana"**, as words in another order were the same fact to remember.
+- **A source was left out by its name**, which another note may have.
+- **Over 1,000 notes nothing was looked at**, and the model was told that nothing was found.
+- **Any long number was an account's**, and refused. A card and an IBAN have check digits; what they do not tell waits
+  on its card.
+- **A value lost the quote marks that were its own**, and a Mac was said to have more memory than it has.
+- **"Pay rent and utilities" ticked "Pay rent"**: words the line does not hold were let pass.
+- **The last answer was cut** at 1,500 characters for the next message, though the turn has room for it whole.
+- **An addition was asked about only when one alone was made**, and a third note alike was taken for none.
+- **A move made the folder it did not find**, unsaid, beside the one the person meant.
+- **A long page or note was cut** and answered from as if read whole; so were the person's instructions.
+- **A note of three letters named unread asked for no reading.**
+- **A question with no question mark beside a change was not answered.** Without a mark it is looked for
+  only beside a change of the notes: a request to the web asks something itself, and taken for one its turn got another
+  tool, the likely cause of the web answers that differed from main's.
+- **"Yes, go ahead" to a web search was a no.**
+- **"Keep it short" under a request was the note's text.**
+- **"The notes of Recipes with no tag" were those of the whole vault**, and a note just made was not among those near.
+- Four decisions of the developer: the card lists the lines a section written again drops, a link is no longer judged by a
+  score, a rewrite asked to be shorter shows its card, and how "1.250" was read is told.
+- **The review of the round itself** found a list chosen for one item taken for all, a line lost for the words it shared
+  with "put it in the folder Personal", a yes with a condition taken as one, and "CS50 homework goes in" as an account.
+
 ### What was left of the chat 2026-12-28
 
 `fix/chat-leftovers`, the last pull request of the developer's goal of taking what is fragile out of the chat. What the
