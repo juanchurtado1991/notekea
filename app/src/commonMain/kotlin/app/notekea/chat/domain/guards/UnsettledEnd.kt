@@ -71,15 +71,6 @@ internal object UnsettledEnd {
     fun rivalsOf(changed: Changed, beside: List<Changed>): List<FrameEntry> =
         changed.on.doubting(changed.line, beside.map { it.line })
 
-    /**
-     * Whether the line [changed] was offered before, and answered in words: it is the model's to work out with the
-     * answer, and is not asked about again.
-     */
-    fun isAnswered(changed: Changed, state: TurnState): Boolean {
-        val answered = state.task.newest.optionsAnswered
-        return changed.line.line in answered || changed.line.label in answered
-    }
-
     /** The frame of [state] when the lines it left open are still to ask about, with no line changed. */
     fun leftOpenIn(state: TurnState): TaskFrame? = askedFrameOf(state)?.takeIf { isLeftOpen(it, state) }
 

@@ -92,7 +92,7 @@ internal class ChangeMarks(
         note == state.turn.openNote ||
             note in state.turn.work.settled ||
             state.task.choices.any { it.chosen?.note == note } ||
-            labelOf(note, frame) in state.task.newest.optionsAnswered ||
+            state.task.isAnswered(listOf(Chosen(note))) ||
             (frame?.meant == note && !frame.isGuessed)
 
     // The [note] first and then those shown to the frame, as its folder may hold thousands.
@@ -122,9 +122,7 @@ internal class ChangeMarks(
         val changed = UnsettledEnd.changedIn(state, rewrites, texts)
         if (changed.isEmpty()) return UnsettledEnd.leftOpenIn(state)?.let { WhichOpen(it.choices, it.isCut) }
 
-        return changed
-            .filterNot { UnsettledEnd.isAnswered(it, state) }
-            .firstNotNullOfOrNull { ofChanged(it, changed, state) }
+        return changed.firstNotNullOfOrNull { ofChanged(it, changed, state) }
     }
 
     private suspend fun ofChanged(
@@ -134,6 +132,8 @@ internal class ChangeMarks(
     ): WhichOpen? {
         val note = one.on.meant ?: return null
         val candidates = one.on.lines ?: return null
+        if (state.task.isAnswered(listOf(Chosen(note, one.line)))) return null
+
         val lines = (candidates.entries + one.line).distinct()
         val rivals = UnsettledEnd.rivalsOf(one, changed - one).map { Chosen(note, it) }
 

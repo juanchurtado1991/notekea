@@ -333,6 +333,10 @@ class FrameTurnTest {
         return (end as? AgentStep.Asked)?.options.orEmpty()
     }
 
+    // The person's own words where [lines] of the work note were offered.
+    private fun TurnTask.typed(answer: String, lines: List<String> = VISITS): TurnTask =
+        answered("Which one?", answer, lines, offered = lines.map { Chosen(work, FrameEntry(it)) })
+
     // The second measurement, 2026-12-26: one of three visits was moved in the calendar, the frame being of a client.
     @Test
     fun `a line changed in a note the frame is not of is asked about among the lines of that note`() = runTest {
@@ -346,7 +350,7 @@ class FrameTurnTest {
                 endElsewhere(TurnTask("décale le dentiste d'une heure"), "le dentiste", OTHERS.take(1)),
                 endElsewhere(visit, KARIM, count = FrameCount.EVERY),
                 endElsewhere(visit.answered("Which one?", VISITS[0], VISITS, first), KARIM),
-                endElsewhere(visit.answered("Which one?", "la première", VISITS), KARIM)
+                endElsewhere(visit.typed("la première"), KARIM)
             )
         )
     }
@@ -357,15 +361,15 @@ class FrameTurnTest {
     fun `a line answered about in words is not asked again, and another in doubt is`() = runTest {
         val visit = TurnTask("décale la visite de Karim d'une heure")
         val eau = Chosen(home, FrameEntry("- Eau 40"))
-        val answered = visit.answered("Which one?", "la première", VISITS)
+        val answered = visit.typed("la première")
         val clicked = answered.answered("Which one?", "- Eau 40", listOf("- Eau 40", "- Loyer 900"), eau)
 
         assertEquals(
             listOf(emptyList(), emptyList(), emptyList(), VISITS + OTHERS),
             listOf(
-                endElsewhere(visit.answered("Which one?", "la première, pas le dentiste", VISITS), KARIM),
+                endElsewhere(visit.typed("la première, pas le dentiste"), KARIM),
                 endElsewhere(clicked, KARIM),
-                endElsewhere(visit.answered("Which one?", "celle de dix heures", VISITS + OTHERS), KARIM),
+                endElsewhere(visit.typed("celle de dix heures", VISITS + OTHERS), KARIM),
                 endElsewhere(answered, KARIM, listOf(VISITS[0], OTHERS[1]))
             )
         )

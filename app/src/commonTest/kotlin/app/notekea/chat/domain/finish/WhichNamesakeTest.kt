@@ -11,6 +11,7 @@ import app.notekea.chat.domain.guards.RulesOfApp
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTool
 import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
@@ -97,9 +98,10 @@ class WhichNamesakeTest {
     fun `an answer that names none is asked again once, and never a third time`() = runTest {
         val tag = ChangeTools.addTag
         val call = ToolCall(tag.name, mapOf("notes" to "Casa/Compras", "tag" to "feito"))
-        val once = TurnTask("marca Compras com feito").answered("Qual?", "não sei", OPTIONS)
+        val offered = texts.keys.map { Chosen(it) }
+        val once = TurnTask("marca Compras com feito").answered("Qual?", "não sei", OPTIONS, offered = offered)
 
-        val asked = listOf(once, once.answered("Qual?", "tanto faz", OPTIONS)).map { task ->
+        val asked = listOf(once, once.answered("Qual?", "tanto faz", OPTIONS, offered = offered)).map { task ->
             val state = RulesOfApp.stateOf(task.said, listOf(tag), texts.keys.map { entry(it.value) }, task = task)
             which.askedOf(call, state, tag)?.options
         }
