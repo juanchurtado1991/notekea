@@ -5,12 +5,11 @@ import app.notekea.autotest.clickInTree
 import app.notekea.autotest.expectFolder
 import app.notekea.autotest.expectNaming
 import app.notekea.autotest.expectNotInTree
+import app.notekea.autotest.expectOrderInTree
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.renameInTree
 import app.notekea.autotest.rightClickInTree
-import app.notekea.autotest.top
 import app.notekea.autotest.treeRow
-import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.HostSystem
 import com.testbuddy.ShortcutModifier.Mod
@@ -70,12 +69,12 @@ private fun SuiteBuilder.sortByDate() {
         clickInTree(RECIPES)
         clickIcon("Sort notes: name")
         click("Date modified, newest first")
-        expectOrder(listOf("Pasta e fagioli", "Arepas", "Café con leche"))
+        expectOrderInTree(listOf("Pasta e fagioli", "Arepas", "Café con leche"))
         relaunch()
-        expectOrder(listOf("Pasta e fagioli", "Arepas", "Café con leche"))
+        expectOrderInTree(listOf("Pasta e fagioli", "Arepas", "Café con leche"))
         clickIcon("Sort notes: date modified")
         click("Name")
-        expectOrder(listOf("Arepas", "Café con leche", "Pasta e fagioli"))
+        expectOrderInTree(listOf("Arepas", "Café con leche", "Pasta e fagioli"))
     }
 }
 
@@ -172,15 +171,4 @@ private fun CaseScope.refusedName(name: String, message: String) {
     renameInTree("Lisbon trip", name)
     expectText(message, true)
     press(Key.Escape)
-}
-
-/** Fails unless [texts] show from top to bottom in that order. */
-internal fun CaseScope.expectOrder(texts: List<String>) {
-    texts.forEach { expectText(it) }
-
-    val tops = texts.map { text -> treeRow(text).top() }
-
-    if (tops != tops.sorted()) {
-        throw CaseFailure("expected ${texts.joinToString()} in that order")
-    }
 }

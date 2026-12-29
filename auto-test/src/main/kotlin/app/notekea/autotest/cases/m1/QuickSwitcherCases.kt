@@ -4,8 +4,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performTextClearance
+import app.notekea.autotest.openSwitcher
 import app.notekea.autotest.waitForResult
-import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
 
 fun SuiteBuilder.quickSwitcherCases() {
@@ -17,8 +17,7 @@ fun SuiteBuilder.quickSwitcherCases() {
 private fun SuiteBuilder.openByPartOfName() {
     automated("1.6-01", "The quick switcher opens a note by part of its name") {
         openPersonalNotes()
-        press(Mod + Key.P)
-        expectText("Find a note by name or alias")
+        openSwitcher()
         type("are")
         waitForResult("Arepas")
         press(Key.Enter)
@@ -29,7 +28,7 @@ private fun SuiteBuilder.openByPartOfName() {
 private fun SuiteBuilder.aliasesAndAccents() {
     automated("1.6-02", "The quick switcher finds aliases and names with accents") {
         openPersonalNotes()
-        press(Mod + Key.P)
+        openSwitcher()
         type("corn cakes")
         waitForResult("Arepas")
         expectText("Corn cakes")
@@ -42,7 +41,7 @@ private fun SuiteBuilder.aliasesAndAccents() {
 private fun SuiteBuilder.folderPath() {
     automated("1.6-03", "The quick switcher matches a folder path") {
         openPersonalNotes()
-        press(Mod + Key.P)
+        openSwitcher()
         type("gard/tom")
         waitForResult("Tomato plan")
         expectText("Projects/Garden/Tomato plan")
