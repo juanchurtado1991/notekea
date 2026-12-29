@@ -207,10 +207,10 @@ abstract class BaseViewModel<S, I, E>(
 | Integration | The real adapters together, on real files: saving, watching, line endings, links on disk | `jvmTest` with a temporary directory (`EditorOnDiskTest`), every step (`GUIDELINES.md` §10) |
 | Screens | A screen driven through its states, including fast or repeated input | `jvmTest` with `ImageComposeScene` (`NotekeaMarkdownCodeTest`, `QuickSwitcherContentTest`); every scene runs on the AWT event thread (`UiThread.run` in `jvmTest`), as in the app |
 | Smoke cases | Every case of `MVP_SMOKE_TEST.md`, the real app driven through its UI on copies of the smoke data | `AutomatedCase` or `ManualCase` in `:auto-test`, on Test Buddy (`:test-buddy`); automated cases run in CI and on the testers' machines |
-| Architecture | Layer boundaries and conventions in this document | Konsist tests in `jvmTest` |
+| Architecture | Layer boundaries and conventions in this document | Konsist tests in `jvmTest`, run by their own task, `:app:architectureTest`, as Konsist keeps every parsed file in memory |
 | AI quality | Retrieval recall and citation accuracy | Evaluation sets (`ROADMAP.md` 2.8, 3.4), run on demand |
 
-- **Architecture tests** (`app/src/jvmTest/.../architecture/ArchitectureTest.kt`) enforce: domain imports
+- **Architecture tests** (`app/src/jvmTest/.../architecture/ArchitectureTest.kt`, `./gradlew :app:architectureTest`) enforce: domain imports
   no other layer and no framework (Compose, Koin, Okio, Ktor, JGit, Lucene, llama.cpp, `java.io`/`java.nio`);
   presentation does not import data; `<Feature>Error` types are sealed and live in domain; DTOs live in data;
   no `Impl` classes; interfaces have no default bodies and are not extended with extension functions or properties; use cases live in domain with a single `operator fun invoke`; ViewModels extend

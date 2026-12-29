@@ -12,6 +12,7 @@ plugins {
 
 private val modelTestPattern = "*RealModelTest"
 private val chatModelTestPattern = "*ChatModelTest"
+private val architectureTestPattern = "app.notekea.architecture.*"
 private val chatModelsGradleProperty = "chatModels"
 private val chatModelsSystemProperty = "notekea.chat.models"
 private val appPackageName = "Notekea"
@@ -221,6 +222,7 @@ val jvmTest = tasks.named<Test>("jvmTest") {
     filter {
         excludeTestsMatching(modelTestPattern)
         excludeTestsMatching(chatModelTestPattern)
+        excludeTestsMatching(architectureTestPattern)
     }
 }
 // Tests read the English words, whatever language the computer that runs them is in (5.2 added Spanish).
@@ -229,17 +231,29 @@ tasks.withType<Test>().configureEach {
     systemProperty("user.country", "US")
 }
 
-/** Registers a task running only jvmTest's tests named by [pattern], with the bundled embedding model downloaded. */
-fun registerModelTest(name: String, pattern: String, configure: Test.() -> Unit) = tasks.register<Test>(name) {
+/** Registers a task running only jvmTest's tests named by [pattern], in a process of its own. */
+fun registerTestsOf(name: String, pattern: String, configure: Test.() -> Unit) = tasks.register<Test>(name) {
     group = "verification"
     testClassesDirs = jvmTest.get().testClassesDirs
     classpath = jvmTest.get().classpath
     useJUnit()
     filter { includeTestsMatching(pattern) }
+    configure()
+}
+
+/** Registers a task running the tests named by [pattern] with the bundled embedding model downloaded. */
+fun registerModelTest(name: String, pattern: String, configure: Test.() -> Unit) = registerTestsOf(name, pattern) {
     dependsOn(downloadEmbeddingModel)
     systemProperty(EmbeddingModel.TEST_PROPERTY, EmbeddingModel.file(project).asFile.absolutePath)
     configure()
 }
+
+// Konsist keeps every file of the project parsed until its process ends, 191 MB of the 512 the other tests share.
+val architectureTest = registerTestsOf("architectureTest", architectureTestPattern) {
+    description = "Runs the architecture tests"
+}
+
+tasks.named("check") { dependsOn(architectureTest) }
 
 registerModelTest("modelTest", modelTestPattern) {
     description = "Runs the tests that load the bundled embedding model"

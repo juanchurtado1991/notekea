@@ -31,4 +31,4 @@ fi
 # the real app (`:auto-test:test`, about half an hour) and the coverage they complete run in CI and on demand
 # (`./gradlew check koverVerify`): a hook that slow was skipped on every commit (the developer, 2026-11-14).
 echo "pre-commit: running lint and the unit tests"
-gradle ktlintCheck :app:jvmTest :ktlint-rules:test :test-buddy:test :test-buddy-crash:test --quiet
+gradle ktlintCheck :app:jvmTest :app:architectureTest :ktlint-rules:test :test-buddy:test :test-buddy-crash:test --quiet
