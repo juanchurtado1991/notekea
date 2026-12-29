@@ -48,7 +48,7 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
             .read
             .attached
             .takeIf { it.isNotEmpty() }
-            ?.let { ", with its attached ${it.joinToString()}" }
+            ?.let { ", with its attached ${it.joinToString { path -> path.name }}" }
             .orEmpty()
 
         return ToolResult(
