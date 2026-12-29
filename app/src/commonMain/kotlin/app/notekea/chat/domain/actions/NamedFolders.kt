@@ -31,4 +31,18 @@ internal object NamedFolders {
         name,
         notes.flatMapTo(LinkedHashSet()) { it.file.path.ancestors }
     )
+
+    /**
+     * What the tool called [tool] says when several folders of [notes] have [name], which are asked apart, never taken
+     * together: "Web" is Projects/Web and Archive/Web (the code review of 2026-12-11). Null when no two have it.
+     */
+    fun sharedSaid(tool: String, name: String, notes: Collection<NoteEntry>): String? {
+        val shared = holding(name, notes)
+        if (shared.size < 2) return null
+
+        val paths = shared.joinToString { it.value }
+
+        return "$tool: ${shared.size} folders are named \"$name\" ($paths). Call $tool with " +
+            "the whole path of the one the task means, or with each when it means them all."
+    }
 }
