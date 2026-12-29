@@ -269,6 +269,8 @@ class CheckPlanUseCaseTest {
     }
 
     // The code review of 2026-12-01: the card showed the model's words, so Do it could only find the task by them.
+    // Until 2026-12-29 "pay rent and utilities bill" meant this task too; so did "pay rent and utilities" mean "Pay
+    // rent", and nothing in the words tells the two apart: words the task does not hold are of another.
     @Test
     fun `a task to tick is the note's own open task its words mean, or one the plan adds before`() {
         val home = entry(
@@ -286,7 +288,7 @@ class CheckPlanUseCaseTest {
                     ActionKind.COMPLETE_TASK,
                     mapOf(
                         ActionField.NOTE to "Home",
-                        ActionField.TEXT to "pay rent and utilities bill"
+                        ActionField.TEXT to "rent and utilities"
                     )
                 ),
                 PlannedStep(

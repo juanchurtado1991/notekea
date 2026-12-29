@@ -29,8 +29,8 @@ sealed interface LineMatch {
                 TableRow.isDelimiterRow(line, false) ||
                 MarkdownSyntax.RULE_LINE.matches(line)
 
-        /** The line of [lines] [wanted] means; words a card [isShown] are the note's own line ([TaskMatch]). */
-        fun of(lines: List<String>, wanted: String, isShown: Boolean = false): LineMatch {
+        /** The line of [lines] [wanted] means. */
+        fun of(lines: List<String>, wanted: String): LineMatch {
             val changeable = lines.withIndex().filter { (_, line) ->
                 line.isNotBlank() && !isFrame(line)
             }
@@ -40,8 +40,7 @@ sealed interface LineMatch {
 
             val tier = TaskMatch.closest(
                 changeable,
-                LineEdit.textOf(wanted),
-                isShown
+                LineEdit.textOf(wanted)
             ) { LineEdit.textOf(it.value) }
 
             val box = LineEdit.boxOf(wanted)

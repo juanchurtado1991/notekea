@@ -28,8 +28,8 @@ sealed interface TaskMatch {
         private val BLOCK_ID = Regex("\\s\\^[\\w-]+\\s*$")
         private val MARKS = InlineMarks.dropped(true)
 
-        fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
-            val tier = openOf(tasks, wanted, isShown, { !it.isDone }, ::textOf)
+        fun of(tasks: List<NoteTask>, wanted: String): TaskMatch {
+            val tier = openOf(tasks, wanted, { !it.isDone }, ::textOf)
             val texts = tier.map { textOf(it) }.distinct()
 
             return when {
@@ -108,7 +108,6 @@ sealed interface TaskMatch {
         fun <T> openOf(
             items: List<T>,
             wanted: String,
-            isShown: Boolean,
             isOpen: (T) -> Boolean,
             textOf: (T) -> String
         ): List<T> {
@@ -116,17 +115,17 @@ sealed interface TaskMatch {
             val open = written.filter(isOpen)
             val isToldByDate = written.isNotEmpty() && DATE.containsMatchIn(wanted)
             if (open.isNotEmpty() || isToldByDate) return open
-            return closest(items, wanted, isShown, textOf).filter(isOpen)
+            return closest(items, wanted, textOf).filter(isOpen)
         }
 
         /**
-         * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them, else, unless
-         * a card [isShown] them, the longest they hold; none when it has no words. Shared with [LineMatch].
+         * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them; none when it
+         * has no words. One that says less is another ("Pay rent" for "Pay rent and utilities"). Shared with
+         * [LineMatch].
          */
         fun <T> closest(
             items: List<T>,
             wanted: String,
-            isShown: Boolean,
             textOf: (T) -> String
         ): List<T> {
             val words = plain(wanted)
@@ -139,20 +138,9 @@ sealed interface TaskMatch {
 
             val same = plains.filter { (_, text) -> text == words }
 
-            val holding = plains.filter { (_, text) -> holdsWhole(text, words) }
-
-            // A line saying only some of what a card showed is another ("Pay rent" for "Pay rent and utilities").
-            val held = plains.filter { (_, text) ->
-                !isShown && holdsWhole(words, text)
-            }
-
-            val longest = held.maxOfOrNull { (_, text) -> text.length }
-
             return same
-                .ifEmpty { holding }
-                .ifEmpty {
-                    held.filter { (_, text) -> text.length == longest }
-                }.map { (item, _) -> item }
+                .ifEmpty { plains.filter { (_, text) -> holdsWhole(text, words) } }
+                .map { (item, _) -> item }
         }
 
         /**

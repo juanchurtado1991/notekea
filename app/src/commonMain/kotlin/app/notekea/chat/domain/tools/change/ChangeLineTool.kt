@@ -80,7 +80,7 @@ class ChangeLineTool(
         val lines = there.map { it.value }
 
         val found = (listOfNotNull(meant?.line) + said.reversed()).firstNotNullOfOrNull {
-            matchOf(lines = lines, wanted = it, text = text) as? LineMatch.One
+            LineMatch.of(lines, it) as? LineMatch.One
         } ?: return propertyOf(entry, said) ?: unfound(
             path,
             planned,
@@ -134,19 +134,6 @@ class ChangeLineTool(
         )
     }
 
-    // The line of [lines] [wanted] means. The new [text] holds words of the line it changes, so as the line it means
-    // only one written as it, never a line whose words it holds: "Green tea" in a note with no "Coffee" was its
-    // "- Tea", and the card changed it to "- Coffee" (the code review of 2026-12-11).
-    private fun matchOf(
-        lines: List<String>,
-        wanted: String,
-        text: String
-    ): LineMatch = LineMatch.of(
-        lines,
-        wanted,
-        wanted == text
-    )
-
     private fun newOf(
         said: List<String>,
         lines: List<String>,
@@ -156,7 +143,7 @@ class ChangeLineTool(
         // The new line is the one written that does not mean the line found; when both do ("Call mom tonight"
         // holds "Call mom"), the one that does not read as it.
         val meaning = said.filter {
-            val match = matchOf(lines, it, text)
+            val match = LineMatch.of(lines, it)
             (match as? LineMatch.One)?.at == found.at
         }
 
@@ -238,8 +225,7 @@ class ChangeLineTool(
         }.ifEmpty {
             TaskMatch.closest(
                 there.filter { it.value.isNotBlank() },
-                LineEdit.textOf(wanted),
-                true
+                LineEdit.textOf(wanted)
             ) { LineEdit.textOf(it.value) }
         }
 
