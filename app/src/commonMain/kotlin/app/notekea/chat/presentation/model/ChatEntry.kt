@@ -76,6 +76,8 @@ data class ChatEntry(
     val isAnswered: Boolean = false,
     // The figures of the answer nothing backs, said under it.
     val unbacked: List<String> = emptyList(),
+    // The notes of the person for the chat (instructions, skills) that it is not given whole, said once under it.
+    val guideCut: List<String> = emptyList(),
     // The web pages the answer read, shown apart from the notes it cites.
     val pages: List<ReadPage> = emptyList(),
     // Sources a web search found, for the person to approve (docs/agent-web.md): the ticked ones are read.
