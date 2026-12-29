@@ -1,8 +1,6 @@
 package app.notekea.clips.data
 
-import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.domain.Outcome
-import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebHost
 import app.notekea.core.web.domain.WebResult
 import app.notekea.core.web.domain.WebSearchProblem
@@ -19,10 +17,12 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /**
- * Web search with DuckDuckGo's HTML results: nothing to set up, so it may stop working. Read through [fetcher], one
+ * Web search with DuckDuckGo's HTML results: nothing to set up, so it may stop working. Read with [resultsAt], one
  * search at a time and at least [PAUSE] apart; never retried when blocked.
  */
-class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
+class DuckDuckGoSearch(
+    private val resultsAt: suspend (String) -> Outcome<String, WebSearchProblem>
+) : WebSearchProvider {
     private val oneAtATime = Mutex()
 
     // When the last search was sent, as a monotonic mark: the next waits for the pause after it.
@@ -42,9 +42,9 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
         val region = REGIONS[country?.uppercase()]?.let { "&kl=$it" }.orEmpty()
         val url = "$ADDRESS?q=${URLEncoder.encode(query, Charsets.UTF_8)}$region"
 
-        when (val fetched = fetcher.fetch(url)) {
-            is Outcome.Failure -> Outcome.Failure(problemOf(fetched.error))
-            is Outcome.Success -> outcomeOf(fetched.value.html)
+        when (val results = resultsAt(url)) {
+            is Outcome.Failure -> results
+            is Outcome.Success -> outcomeOf(results.value)
         }
     }
 
@@ -101,11 +101,6 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
         return address.takeIf {
             isPage && !isOwn
         }
-    }
-
-    private fun problemOf(error: PageProblem): WebSearchProblem = when (error) {
-        PageProblem.REFUSED -> WebSearchProblem.BLOCKED
-        else -> WebSearchProblem.OFFLINE
     }
 
     private companion object {

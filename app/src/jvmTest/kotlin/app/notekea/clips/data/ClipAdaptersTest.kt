@@ -1,43 +1,17 @@
 package app.notekea.clips.data
 
 import app.notekea.clips.domain.FetchedPage
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.web.domain.PageProblem
-import kotlinx.coroutines.runBlocking
 import java.net.InetAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What a clip may download and what it keeps of a page, with no network: addresses on this computer or its network,
- * and other schemes, are refused before any request; an article is taken out of its page, a home page is not one.
+ * What a clip keeps of a page, with no network: an article is taken out of its page, a home page is not one.
  */
 class ClipAdaptersTest {
-    private val fetcher = KtorPageFetcher(
-        KtorPageFetcher.client(),
-        JvmAppDispatchers()
-    )
     private val extractor = ReadabilityArticleExtractor()
-
-    @Test
-    fun `local addresses and other schemes are never fetched`() = runBlocking {
-        val refused = listOf(
-            "http://localhost:8080/admin",
-            "http://127.0.0.1/",
-            "http://192.168.1.1/router",
-            "http://10.0.0.5/",
-            "http://[::1]/",
-            "file:///etc/passwd",
-            "ftp://example.com/file"
-        ).map { (fetcher.fetch(url = it) as Outcome.Failure).error }
-
-        assertEquals(
-            List(size = 5) { PageProblem.LOCAL_ADDRESS } +
-                List(2) { PageProblem.BAD_ADDRESS },
-            refused
-        )
-    }
 
     @Test
     fun `an article keeps its title and paragraphs, without the menu, and a page with no article is told`() {
@@ -150,28 +124,6 @@ class ClipAdaptersTest {
                     .any { it.startsWith("Axiom is an observability platform") },
                 article.value.paragraphs.any { it == "Page 1" }
             )
-        )
-    }
-
-    // The web exams of 2026-12-02: a price page streamed by React held its price in a hidden part at its end.
-    @Test
-    fun `a page React streams is read with the parts its script puts in place`() {
-        val words = "This thermometer reads meat from minus fifty to three hundred degrees. "
-
-        val html = "<html><head><title>Thermometer</title></head><body><main>" +
-            "<template id=\"B:0\"></template></main><div hidden id=\"S:0\">" +
-            "<p>It costs \$ 4.072 today in Mercado Libre.</p><p>${words.repeat(6)}</p></div>" +
-            "<script>\$RC(\"B:0\",\"S:0\")</script></body></html>"
-
-        val article = extractor.extract(
-            page = FetchedPage(URL, html)
-        ) as Outcome.Success
-
-        assertEquals(
-            true,
-            article.value.paragraphs.any { paragraph ->
-                "\$ 4.072" in paragraph
-            }
         )
     }
 

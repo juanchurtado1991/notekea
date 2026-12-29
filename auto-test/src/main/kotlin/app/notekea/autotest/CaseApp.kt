@@ -19,7 +19,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.notekea.NotekeaAppLocals
 import app.notekea.NotekeaRoot
 import app.notekea.ai.domain.ActiveModelStore
-import app.notekea.clips.data.KtorPageFetcher
+import app.notekea.clips.data.ChromiumPageFetcher
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.download.data.DownloadFolder
@@ -216,7 +216,7 @@ class CaseApp(
         single<FilePosters> { filePosters(withVideos = false) }
         single<FileRevealer> { fileRevealer }
         single<TextClipboard> { clipboard }
-        single<PageFetcher> { StandInDocsSite(real = get<KtorPageFetcher>()) }
+        single<PageFetcher> { StandInDocsSite(real = get<ChromiumPageFetcher>()) }
 
         single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()) }
 
