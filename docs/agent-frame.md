@@ -207,16 +207,13 @@ of, and it is only looked at when neither the request's words, a click, the memo
 - **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself, as it does when no
   name fits and there is no frame: it is shown with those the frame was shown and the rest of its folder, each by its
   path, its properties and its first line. With no frame, the one note of the last answer is the one meant, and is not
-  asked about; nor is the one whose whole name the request writes, two words or more, when it names no other
-  (`SaidNote`).
+  asked about.
 - **A line** the rule above asks nothing of. The marks only add a question to that rule's: they take none away, nor any
   of its options. A paragraph, which that rule tells from the entries of its note alone, is shown with every line there
   that writes something, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is
   shown with every task open in the vault, each with its note. (With the marks deciding of every line, 24 of 874
   requests of the pools lost their question or the right line of it, and 7 lost a needless one: 12B, 2026-12-28.)
-- **The note an addition goes to**, a text or a task, that the model picked by itself: it is not asked about when the
-  request tells it by its day ("add to yesterday's journal") and no other note is of that day, by the words beside the
-  text it adds (`SaidNote`). Else it is shown as a changed one is,
+- **The note an addition goes to**, a text or a task, that the model picked by itself: it is shown as a changed one is,
   and asked about in words of its own. A note the request names, a new one and today's,
   as the vault's settings place and name it (`DailyNoteCheck`), cost no call.
 - **The list or table an item or a row goes to** (`PlaceMarks`), when the note has two or more: each is shown by its

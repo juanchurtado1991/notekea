@@ -28,8 +28,8 @@ import kotlinx.coroutines.flow.map
  * changed: the person is asked which. It is only looked at when neither the request's words, a click, the memory nor
  * the open note settled it.
  *
- * - **A note**, changed or added to: among those of its folder and those the frame was shown, unless the request says
- *   it by itself ([SaidNote]). None marked, or the marks unread, the change goes on.
+ * - **A note**, changed or added to: among those of its folder and those the frame was shown. None marked, or the marks
+ *   unread, the change goes on.
  * - **A list or table** an item or a row is added to: among those of its note, as [PlaceMarks] says.
  * - **A line**: the words decide first ([LineDoubts]), and all they leave open are offered. The marks look only at what
  *   the words ask nothing of: a paragraph, among the lines of its note that write something; and a task marked done that
@@ -47,7 +47,6 @@ internal class ChangeMarks(
     words: FrameQuestions,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
-    private val said = SaidNote(today)
     private val places = PlaceMarks(question, today, textsOf)
     private val doubts = LineDoubts(words, textsOf)
 
@@ -97,7 +96,6 @@ internal class ChangeMarks(
         val beside = alikeNotes(notes.single(), state, frame)
         val isAdding = kind in ActionKind.INTO_TODAY
         if (beside.size < 2 || (isAdding && today.isAt(notes.single(), state))) return null
-        if (said.isSaid(notes.single(), steps, state)) return null
 
         val things = if (isAdding) MarkQuestion.Things.NOTES_ADDED_TO else MarkQuestion.Things.NOTES
         val marked = question.markedOf(beside.asFlow().map { noteShown(it, state) }, things, state).orEmpty()
