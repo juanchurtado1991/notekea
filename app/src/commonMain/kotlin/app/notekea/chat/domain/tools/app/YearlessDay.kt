@@ -37,10 +37,7 @@ internal object YearlessDay {
         }
     }
 
-    /**
-     * The other day [said] may mean, when it names [day] with no year: the next one when it is past, and the last one
-     * when that is closer to [today].
-     */
+    /** The other day [said] may mean, naming [day] with no year: the next one when it is past, else a closer last. */
     fun otherOf(day: CalendarDate, said: String, today: CalendarDate): CalendarDate? = when {
         !isYearless(day, said) -> null
         day < today -> day.plusMonths(YEAR_MONTHS)

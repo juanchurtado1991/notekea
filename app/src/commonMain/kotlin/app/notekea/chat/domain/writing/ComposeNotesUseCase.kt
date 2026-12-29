@@ -35,8 +35,7 @@ import app.notekea.core.web.domain.PageProblem
 /**
  * Writes the text a step will add before its card is shown, so the person confirms the real text: a new note's body, a
  * note written from other notes (long ones digested first), a template filled in, or a pasted text turned into linked
- * notes with an index.
- * Steps that write nothing come back as they were.
+ * notes with an index. Steps that write nothing come back as they were.
  */
 class ComposeNotesUseCase(
     private val llmEngine: LlmEngine,

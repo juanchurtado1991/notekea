@@ -42,7 +42,7 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
                 appendLine(UNBACKED + entry.unbacked.joinToString())
             }
 
-            // The line the chat showed, in its reply's language: without it the turn was read as silent.
+            // The line the chat showed, in its reply's language.
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
                 appendLine()
                 appendLine(SHOWN + replyLines.notFound(entry.language))

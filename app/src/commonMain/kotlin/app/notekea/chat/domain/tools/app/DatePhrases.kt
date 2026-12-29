@@ -68,10 +68,7 @@ internal object DatePhrases {
             ?: today?.let { counted(said, it) }
     }
 
-    /**
-     * The day a [phrase] given to a tool names, as [of] reads it, null when it says more that counts: "a fortnight
-     * after today" is not today, nor "today + 14" either.
-     */
+    /** The day [of] reads in [phrase]; null when it says more that counts: "today + 14" is not today. */
     fun whole(phrase: String, today: CalendarDate?): CalendarDate? =
         of(phrase, today).takeUnless { COUNTING.containsMatchIn(countedIn(phrase, today)) }
 
@@ -87,10 +84,7 @@ internal object DatePhrases {
         return monday..monday.plusDays(WEEK - 1)
     }
 
-    /**
-     * Whether [phrase] counts from the day it names by a span that is not read: "five weeks after yesterday" tells
-     * another day than yesterday.
-     */
+    /** Whether [phrase] counts from the day it names by a span not read: "five weeks after yesterday". */
     fun isCountedOn(phrase: String, today: CalendarDate?): Boolean = SPAN.containsMatchIn(countedIn(phrase, today))
 
     /** What of [phrase], folded, names no day by itself; each part that does is written [READ]. */
@@ -228,8 +222,7 @@ internal object DatePhrases {
         ).takeIf { it.isValid }
     }
 
-    // A day and a month's name, in this year when none is written: the date tool could not say "el 15 de noviembre"
-    // (the loop's fifth run, both models).
+    // A day and a month's name ("el 15 de noviembre"), in this year when none is written.
     private fun named(said: String, today: CalendarDate): CalendarDate? {
         val dayFirst = DAY_MONTH
             .findAll(input = said)
@@ -321,8 +314,7 @@ internal object DatePhrases {
         }
     }
 
-    // A weekday of next week, or the last one gone: "friday next week" was the day a week on, and "last friday"
-    // the coming one (T11). [weekday] is 1 for Monday, 0 for none.
+    // A weekday of next week, or the last one gone. [weekday] is 1 for Monday, 0 for none.
     private fun inWeek(said: String, weekday: Int, today: CalendarDate): CalendarDate? {
         if (weekday < 1) return null
 
@@ -349,7 +341,7 @@ internal object DatePhrases {
         }
     }
 
-    // "end of next month" is the last day of next month, not this day of it (T11).
+    // "end of next month" is the last day of next month, not this day of it.
     private fun ended(said: String, today: CalendarDate): CalendarDate? {
         val isYear = "year" in said || " ano" in said
         val isMonth = "month" in said || "mes" in said
