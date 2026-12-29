@@ -64,8 +64,11 @@ data class TurnTask(
     val choices: List<TaskPart.Answered>
         get() = after.filterIsInstance<TaskPart.Answered>().filter { it.chosen != null }.asReversed()
 
-    /** The line of [note] the person chose last; null when they chose none of it. */
-    fun choiceIn(note: RelativePath): FrameEntry? = choices.firstOrNull { it.chosen?.note == note }?.chosen?.entry
+    /** The line of [note] the person chose last; null when they chose none of it, or only for one of several items. */
+    fun choiceIn(note: RelativePath): FrameEntry? = choices
+        .mapNotNull { it.chosen }
+        .firstOrNull { it.note == note && it.item == null }
+        ?.entry
 
     /** Each message apart, with the answers to what was asked back of it: the oldest first. */
     val messages: List<TurnTask>
