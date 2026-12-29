@@ -173,7 +173,7 @@ class HtmlMarkdownTest {
             page = FetchedPage("https://x.com/recetas/galletas", page)
         ) as Outcome.Success
 
-        assertEquals(listOf(filler.repeat(6).trim()), article.value.paragraphs)
+        assertEquals(List(8) { filler.repeat(6).trim() }, article.value.paragraphs)
     }
 
     // Any short raised text was taken for a footnote: "10<sup>6</sup>" was clipped as "10".
