@@ -107,8 +107,8 @@ class PlanLinkUpdatesUseCase(
     }
 
     /**
-     * Null when [link] stays: a link to what was renamed follows it, unless other notes share its name; any other is
-     * rewritten only when it would open another note than it did.
+     * Null when [link] stays: a link to what was renamed follows it, unless other notes share its old name; any other,
+     * and one to a moved note that shares its name, is rewritten only when it would open another note than it did.
      */
     private fun editOf(
         text: String,
@@ -120,16 +120,16 @@ class PlanLinkUpdatesUseCase(
         val certain = rename.before.resolve(link, oldSource)
         val opened = certain?.target ?: rename.before.closest(link, oldSource) ?: return null
 
-        val stays = if (opened.isWithin(rename.from)) {
-            certain == null
-        } else {
-            rename.after.closest(link, source) == opened
+        val target = opened.rebased(rename.from, rename.to)
+
+        val stays = when {
+            certain != null && opened.isWithin(rename.from) -> false
+            certain == null && target.name != opened.name -> true
+            else -> rename.after.closest(link, source) == target
         }
 
         if (stays) return null
         val resolved = certain ?: ResolvedLink(opened, false)
-
-        val target = resolved.target.rebased(rename.from, rename.to)
 
         val written = newLinkTarget(
             link,
