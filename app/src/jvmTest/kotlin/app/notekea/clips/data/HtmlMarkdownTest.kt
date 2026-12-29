@@ -255,4 +255,23 @@ class HtmlMarkdownTest {
         val text = "Install .NET 8, then the .env file; a gap of .5 mm."
         assertEquals(text, HtmlInline.of(Jsoup.parseBodyFragment(text).body()))
     }
+
+    @Test
+    fun `a cell that reaches down keeps its column past a short row, and ends with its group`() {
+        val table = Jsoup
+            .parseBodyFragment(
+                "<table><thead><tr><th rowspan='3'>A</th><th>B</th><th>C</th></tr></thead><tbody>" +
+                    "<tr><td>a</td><td>b</td><td rowspan='2'>c</td></tr><tr><td>d</td></tr>" +
+                    "<tr><td>e</td><td>f</td><td>g</td></tr><tr><td rowspan='0'>h</td><td>i</td><td>j</td></tr>" +
+                    "<tr><td>k</td><td>l</td></tr></tbody></table>"
+            ).body()
+
+        assertEquals(
+            listOf(
+                "| A | B | C |\n| --- | --- | --- |\n| a | b | c |\n| d |  | c |\n" +
+                    "| e | f | g |\n| h | i | j |\n| h | k | l |"
+            ),
+            HtmlMarkdown.blocksOf(table)
+        )
+    }
 }
