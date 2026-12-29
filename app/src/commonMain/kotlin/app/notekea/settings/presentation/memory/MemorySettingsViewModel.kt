@@ -11,6 +11,7 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.NotesError
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
@@ -118,11 +119,14 @@ class MemorySettingsViewModel(
     // The memory's note, empty when there is none yet. One that cannot be read is null, and said: taken for an empty
     // one, the next change would be written over it.
     private suspend fun read(vault: String): String? {
-        val read = noteContentStore.readText(vault, MemoryNote.PATH)
+        val read = noteContentStore.readText(vault, pathIn(vault))
         if (read.errorOrNull() is NotesError.EntryMissing) return ""
         if (read is Outcome.Failure) reduce { it.copy(hasFailed = true) }
         return read.valueOrNull()
     }
+
+    // An older vault has it in "Notekea".
+    private suspend fun pathIn(vault: String): RelativePath = noteFileOperations.placeOf(vault, MemoryNote.PATH)
 
     private fun show(text: String) {
         val fields = MemoryField.entries.associateWith {
@@ -164,9 +168,9 @@ class MemorySettingsViewModel(
 
                 val written = if (before.isEmpty()) {
                     noteFileOperations.createFolder(vault, MemoryNote.FOLDER)
-                    noteContentStore.write(vault, MemoryNote.PATH, after)
+                    noteContentStore.write(vault, pathIn(vault), after)
                 } else {
-                    noteContentStore.replace(vault, MemoryNote.PATH, before, after)
+                    noteContentStore.replace(vault, pathIn(vault), before, after)
                 }
 
                 reduce { it.copy(hasFailed = written is Outcome.Failure) }
@@ -180,7 +184,7 @@ class MemorySettingsViewModel(
         val vault = vaultPath ?: return
 
         using.withLock {
-            val isTrashed = noteTrash.moveToTrash(vault, MemoryNote.PATH)
+            val isTrashed = noteTrash.moveToTrash(vault, pathIn(vault))
 
             reduce {
                 it.copy(
