@@ -42,6 +42,24 @@ class TurnSourcesTest {
     }
 
     @Test
+    fun `an answer that names no note is from the one it was asked about, when it was read`() {
+        val read = listOf(arepas, lease)
+
+        fun sourcesOf(answer: String, meant: RelativePath?) =
+            TurnSources.of(answer, listOf(passage), read, meant = meant).map { it.note }
+
+        assertEquals(
+            listOf(listOf(lease), listOf(arepas), emptyList(), emptyList()),
+            listOf(
+                sourcesOf("Me parece un buen contrato.", lease),
+                sourcesOf("Arepas は良さそうです。", lease),
+                sourcesOf("Es gefällt mir.", soup),
+                sourcesOf("Es gefällt mir.", null)
+            )
+        )
+    }
+
+    @Test
     fun `a note is named only by its whole name, never inside another word`() {
         val art = RelativePath("Notes/Art.md")
 

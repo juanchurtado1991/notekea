@@ -1,6 +1,10 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameSource
+import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
@@ -15,10 +19,10 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 /**
  * How a loop turn ends: its answer shown as written and ended with the sources of the notes it names, and a model that
@@ -30,20 +34,19 @@ class LoopEndTest {
     private val cache = NoteTextCache(store)
     private val arepas = RelativePath("Recipes/Arepas.md")
 
-    private val runTurn = loopTurn(
-        engine,
-        cache,
-        Toolsets(
-            mapOf(
-                WorkKind.ASK to listOf(
-                    ReadTool(cache),
-                    AnswerTool()
-                )
+    private val toolsets = Toolsets(
+        mapOf(
+            WorkKind.ASK to listOf(
+                ReadTool(cache),
+                AnswerTool()
             )
         )
     )
 
-    private suspend fun stepsOf(task: String): List<AgentStep> = runTurn(
+    private suspend fun stepsOf(
+        task: String,
+        frames: FrameSource = FrameSource.NONE
+    ): List<AgentStep> = loopTurn(engine, cache, toolsets, frames)(
         TurnTask(task),
         VAULT,
         listOf(entry(arepas.value)),
@@ -81,6 +84,34 @@ class LoopEndTest {
                 last.sources.map { it.note }
             )
         )
+    }
+
+    // Auto-Test 3.3-20 (2026-12-28): a good opinion of the trip's note was shown with no source.
+    @Test
+    fun `an opinion that never names the note it was asked of has it as its source`() = runTest {
+        store.texts[arepas] = "Mix 2½ cups of warm water with the flour."
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) && !messages.last().text.contains("warm water") -> READ
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Muy buena."}"""
+                asked.startsWith("Say how much") -> """{"holds":"part"}"""
+                asked.startsWith("Write the answer") -> "Me parece muy buena."
+                else -> ""
+            }
+        }
+
+        val meant = TaskFrame(listOf(FrameTarget(arepas)), FrameCount.ONE, listOf(arepas))
+
+        val sources = listOf(meant, meant.copy(targets = listOf(FrameTarget(arepas, isGuessed = true)))).map { frame ->
+            val steps = stepsOf("¿qué opinas de esta receta?") { _, _, _, _, _, _, _, _ -> frame }
+            (steps.last() as AgentStep.Finished).sources.map { it.note }
+        }
+
+        assertEquals(listOf(listOf(arepas), emptyList()), sources)
     }
 
     @Test
@@ -311,6 +342,7 @@ class LoopEndTest {
         }
 
     private companion object {
+        const val READ = """{"tool":"read","note":"Arepas"}"""
         const val PERSON_ASKED = "You say whether a request asks to find out about a private"
         const val ANSWER = "The Arepas note says 2½ cups of warm water."
     }
