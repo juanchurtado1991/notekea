@@ -251,6 +251,9 @@ fun registerModelTest(name: String, pattern: String, configure: Test.() -> Unit)
 // Konsist keeps every file of the project parsed until its process ends, 191 MB of the 512 the other tests share.
 val architectureTest = registerTestsOf("architectureTest", architectureTestPattern) {
     description = "Runs the architecture tests"
+    // They read the whole repository, more than the task's inputs say.
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf("they read the whole repository") { true }
 }
 
 tasks.named("check") { dependsOn(architectureTest) }
