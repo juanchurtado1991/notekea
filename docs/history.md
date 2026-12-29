@@ -946,3 +946,27 @@ eleven of the twelve that could lose text or files:
   compared with a look from before it.
 - A daily note was made before its template was written, and stayed empty if that failed. One whose template could not
   be read was made empty and told as made.
+
+The twelfth, a synced file grown past 100 MB that leaves the other devices, was tried and left out: to keep there the
+last version that fitted, the large file had to be moved out of Git's way at each pull, and a second Notekea on the
+vault, or one killed midway, could lose it here. A sound way would merge in memory and write only the paths that are not
+large.
+
+### Text kept right 2026-12-29
+
+Points 13 to 32 of a review that looked for fragile code in the whole app. Each was first shown by a test that failed.
+The rules taken out, and why they were there:
+
+- The blocks shared by three in five of a section's pages were deleted, and runs of short lines, since 2026-11-11: the
+  article was then taken by Readability, which read the menu of some documentation (Traceloop's) as text. The extractor
+  now drops what a page marks as around it. The rule took headings and commands several pages have ("Parameters"). What
+  may come back is a menu the site marks in no way.
+- A page's blocks were kept once each (`distinct`), as a selector then gave a list's item and the paragraph inside it as
+  two. Each node is now walked once, so nothing comes twice but what the page says twice.
+- A space before a point was deleted to tidy the pages that leave one there. Such a page keeps it now.
+- An empty list of DuckDuckGo was "nothing found" unless its page held the words of a challenge. Now only its own "no
+  results" is.
+- An embed was resolved by one class and a link by another. For a name two folders share they disagreed, so a rename
+  left the embed alone on purpose ("it may not have meant it"). One rule decides now, and the rename follows it. The
+  order is the one notes were shown by: the note's folder, its attachments folder, the closest to the root. A Markdown
+  link still leads to the root's before those: the resolver is told which of the two it reads.
