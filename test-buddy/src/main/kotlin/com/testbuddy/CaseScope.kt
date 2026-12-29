@@ -238,16 +238,24 @@ public class CaseScope internal constructor(
 
         val drawn = drawing(text, substring)
         val target = if (list == null) drawn else drawn and hasAnyAncestor(list)
+        val lists = list ?: hasScrollToNodeAction()
 
         fun isMade() = ui.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()
 
         // The list may still be loading what it holds. Looked for again after the lists: going through a long one can
         // take a slow machine all the time there is, and what loaded meanwhile was missed.
         waitFor("expected a list holding \"$text\", none had it") {
-            isMade() || scrollLists(target, lists = list ?: hasScrollToNodeAction()) || isMade()
-        }
+            val isFound = isMade() || scrollLists(target, lists = lists) || isMade()
 
-        ui.onAllNodes(target).onFirst().performScrollTo()
+            isFound && try {
+                ui.onAllNodes(target).onFirst().performScrollTo()
+                true
+            } catch (exception: AssertionError) {
+                // A list that loads again drops the row just found: it is looked for again.
+                if (isMade()) throw exception
+                false
+            }
+        }
     }
 
     /** Waits until something shows [text] (or contains it, with [substring]). */
