@@ -151,14 +151,17 @@ browser 2026-12-28". To know to go on:
   by parts, given up over 10 MB and handed back to the browser whole. A body sent with no length and cut halfway cannot
   be told from a whole one: Chromium gives both the same.
 - **`ArticleMark.EXTRACTION` is 3**: raise it whenever the extractor gives other text of the same page.
+- **What a page draws above its `h1` is said after the article** (`HtmlArticleExtractor.takenAbove`), as the chat gives
+  the model a page's first 3 000 characters; its links are left out.
 - **Recorded pages** replay as before; from the extractor's commit on the same page gives other text, so a comparison
   with the same pages is made at the commit before it.
 - **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
   asks for the download again (the older is deleted: `ArchiveInstaller`, FFmpeg's too); where AppArmor's switch keeps a
   downloaded browser out of the sandbox (Ubuntu) none is offered, and Chrome or Edge has to be installed; some sites
   refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5;
-  what a site writes inside a `<button>` is left out (the stops of an Airbnb tour). The smoke test by hand is not run,
-  and the chat has not been measured with it. Two versions of Notekea open at once delete each other's browser and
+  what a site writes inside a `<button>` is left out (the stops of an Airbnb tour); an address the model retypes in a
+  text it appends is not set back to the page's (`PageLinks.kept` sees the answers and the notes written whole, not
+  what `AnswerCited.of` is given). The smoke test by hand is not run. Two versions of Notekea open at once delete each other's browser and
   FFmpeg, which is accepted.
 
 **2026-12-28, `fix/chat-final` (one pull request, open, not finished):** the last of the developer's goal of taking what

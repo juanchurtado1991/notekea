@@ -842,3 +842,10 @@ notes did not hold the answer. Of 65 pages read at the developer's computer 12 w
 that was over minutes later: that has a reason of its own. The pictures of that end showed the sources with no title,
 as three boxes of the chat said theirs to screen readers alone.
 
+Measured with the chat on 54 open web questions against the download, two blind judges had the page questions 11 right
+of 13 instead of 8, and the usual ones alike, though the download's answer was liked better in more of them. The pages
+of those were read again by both readers from the same copies. Most were pages the sites refused the browser, or the
+model's own words over an equal text. The reader's part was one: without a `main`, a site's menu, search and offers
+came before the article, in what the model is given first. They are now said after it, and nothing but links is lost: the
+65 pages give the same facts.
+

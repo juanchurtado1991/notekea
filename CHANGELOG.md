@@ -87,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   installed instead.
 - In the chat, what a box ticks is written beside it, and clicking the text ticks it too: the title of each source
   found, each page of your web sources, and Remember for next time.
+- An article begins at its own heading, in the chat and in the clips: a site's menu, search and offers drawn above it no
+  longer come first.
 - A clip keeps the lists, tables and data of its page that were left out. A clip whose page did not change is not
   written again for it.
 - The FFmpeg download for large videos goes on from where it stopped, says when the disk has no room for it, and gives
