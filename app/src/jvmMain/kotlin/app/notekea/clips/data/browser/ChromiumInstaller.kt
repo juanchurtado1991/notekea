@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.nio.file.Path
 import kotlin.time.Clock
 
 /** [BrowserInstaller] of Google's [build], used only where [installed] finds no browser of the system. */
@@ -21,11 +22,12 @@ class ChromiumInstaller internal constructor(
     private val build: ChromiumBuild,
     private val archives: ArchiveInstaller,
     dispatchers: AppDispatchers,
-    clock: Clock
+    clock: Clock,
+    private val sandboxSwitch: Path = Path.of(SANDBOX_SWITCH)
 ) : BrowserInstaller {
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private val job = InstallJob<Unit>(dispatchers, clock)
-    private val current = MutableStateFlow(BrowserState(build.size))
+    private val current = MutableStateFlow(BrowserState(build.size, isDownloadable = isDownloadable()))
 
     override val state: StateFlow<BrowserState> = current.asStateFlow()
 
@@ -41,6 +43,10 @@ class ChromiumInstaller internal constructor(
     internal fun browser(): BrowserProgram? = installed.first()
         ?: archives.installed(build.archived)?.let { BrowserProgram(SHELL, it, true) }
 
+    // Where AppArmor keeps a program no package installed from closing its pages in a sandbox (Ubuntu does), a browser
+    // that is only downloaded does not start.
+    private fun isDownloadable(): Boolean = sandboxSwitch.toFile().run { !isFile || readText().trim() != RESTRICTED }
+
     override fun check() {
         scope.launch { look() }
     }
@@ -48,7 +54,11 @@ class ChromiumInstaller internal constructor(
     private fun look() {
         val installedName = installed.first()?.name
         val isDownloaded = archives.installed(build.archived) != null
-        current.update { it.copy(installedName = installedName, isDownloaded = isDownloaded) }
+        val isDownloadable = isDownloadable()
+
+        current.update {
+            it.copy(installedName = installedName, isDownloaded = isDownloaded, isDownloadable = isDownloadable)
+        }
     }
 
     override fun start() {
@@ -75,5 +85,7 @@ class ChromiumInstaller internal constructor(
 
     private companion object {
         const val SHELL = "Chrome Headless Shell"
+        const val SANDBOX_SWITCH = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns"
+        const val RESTRICTED = "1"
     }
 }
