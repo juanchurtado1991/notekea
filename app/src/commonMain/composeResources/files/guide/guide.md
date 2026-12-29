@@ -328,7 +328,7 @@ your notes first, and the sources are listed under it apart, From your notes and
   x.com"; a site you name there in other words always waits for you. You can write rules in
   notekea/Notekea.md ("I prefer official sources"). If none of the pages you ticked can be read, the chat says why and
   offers the sources you left, to tick others.
-- **Answers and notes:** answers cite each page's link, and a link to a page the chat never saw is left out. To make notes, the chat clips the pages you approved.
+- **Answers and notes:** answers cite each page's link, and a link to an address the chat never saw is left out, its words kept. To make notes, the chat clips the pages you approved.
 - **Limits:** at most three searches and eight pages a request. Searches go through DuckDuckGo, which may stop
   working. The pages are read with a browser (see Clip a web page), and some sites refuse it.
 
