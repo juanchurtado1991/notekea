@@ -130,6 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An amount written with a fraction ("2 1/2 cups", "2½") is read as one figure, and added as one.
 - "In Spanish" after a long answer says that answer again in Spanish, whole, instead of looking for it all once more.
 - An answer about what your notes hold no longer ends with a list of the notes that have no tag.
 - Asked what it thinks of a note, the chat gives the opinion it formed from it, and no longer says that it is not in the
