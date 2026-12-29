@@ -87,25 +87,31 @@ class CardLinksTest {
     }
 
     @Test
-    fun `an altered address in a task, a property and a changed line is set right too`() = runTest {
-        val read = listOf(ReadPage(TRAIN, "Trenes a Lisboa."))
-        val altered = "https://trenes.es/lisbona"
+    fun `an altered address in a task, a property and a changed line is taken out of it, or set right when cited by its site`() =
+        runTest {
+            val read = listOf(ReadPage(TRAIN, "Trenes a Lisboa."))
+            val altered = "https://trenes.es/lisbona"
+            val cited = "[trenes.es]($TRAIN)"
 
-        val steps = listOf(
-            stepOn(ActionKind.ADD_TASK, ActionField.TEXT to "Comprar en $altered"),
-            stepOn(
-                ActionKind.SET_PROPERTY,
-                ActionField.PROPERTY to "web",
-                ActionField.VALUE to altered
-            ),
-            stepOn(ActionKind.CHANGE_LINE, ActionField.LINE to "- Tren", ActionField.TEXT to "- Tren: $altered")
-        ).map { only(stepOf(it, "# Trip\n\n- Tren\n", read = read)) }
+            val steps = listOf(
+                stepOn(ActionKind.ADD_TASK, ActionField.TEXT to "Comprar en $altered"),
+                stepOn(
+                    ActionKind.SET_PROPERTY,
+                    ActionField.PROPERTY to "web",
+                    ActionField.VALUE to altered
+                ),
+                stepOn(
+                    ActionKind.CHANGE_LINE,
+                    ActionField.LINE to "- Tren",
+                    ActionField.TEXT to "- Tren: [trenes.es]($altered)"
+                )
+            ).map { only(stepOf(it, "# Trip\n\n- Tren\n", read = read)) }
 
-        assertEquals(
-            listOf<String?>("Comprar en $TRAIN", TRAIN, "- Tren: $TRAIN"),
-            listOf(steps[0].text, steps[1].value, steps[2].text)
-        )
-    }
+            assertEquals(
+                listOf<String?>("Comprar en trenes.es", "trenes.es", "- Tren: $cited"),
+                listOf(steps[0].text, steps[1].value, steps[2].text)
+            )
+        }
 
     // The review of 2026-12-29: a change of a made-up link alone was refused, and a list's titles went with theirs.
     @Test

@@ -16,18 +16,18 @@ class WebLinksTest {
 
     private val climbers = ReadPage(
         "https://garden.org/a",
-        "Climbing roses are pruned in March, before the buds open. More at [Roses]($SEEN)."
+        "Climbing roses are pruned in March, before the buds open, says [a club](https://club.org).\n$APART\nMore at [Roses]($SEEN)."
     )
 
     @Test
     fun `an address a letter off a page's is set back to it, its case too`() {
         val texts = listOf(
             "Vuelo a 25 € [skyscanner.es](https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisbo.html).",
-            "Tren: https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-Sintra/"
+            "Tren: [site](https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-Sintra/)"
         )
 
         assertEquals(
-            listOf("Vuelo a 25 € [skyscanner.es]($flights).", "Tren: $train"),
+            listOf("Vuelo a 25 € [skyscanner.es]($flights).", "Tren: [viajeroscallejeros.com]($train)"),
             texts.map { WebLinks(pages).kept(it) }
         )
     }
@@ -81,7 +81,8 @@ class WebLinksTest {
 
     @Test
     fun `an item under another is no code, however deep, nor a line under text`() {
-        val text = "- Trip\n\n    - [garden.org](https://garden.org/aa)\n\nMore at\n    https://garden.org/aa"
+        val link = "[garden.org](https://garden.org/aa)"
+        val text = "- Trip\n\n    - $link\n\nMore at\n    $link"
         assertEquals(text.replace("/aa", "/a"), WebLinks(listOf(climbers)).kept(text))
     }
 
@@ -106,7 +107,7 @@ class WebLinksTest {
         val page = ReadPage("https://en.wikipedia.org/wiki/Mint_(plant)", "Mint.")
 
         assertEquals(
-            listOf("It spreads mint.", "(see ${page.address})", "[mint](${page.address})", "See made.up."),
+            listOf("It spreads mint.", "(see en.wikipedia.org)", "[mint](${page.address})", "See made.up."),
             listOf(
                 "It spreads [mint](https://en.wikipedia.org/wiki/Mint_(plnt)).",
                 "(see https://en.wikipedia.org/wiki/Mint_(plnt))",
@@ -124,7 +125,7 @@ class WebLinksTest {
             listOf(
                 "高さは333メートルです[tower.jp](${tower.address})。",
                 "詳細は${tower.address}です。",
-                "詳細は${tower.address}です。",
+                "詳細はtower.jpです。",
                 "東京タワーは333メートルです。",
                 "高いのは東京タワー。"
             ),
@@ -193,10 +194,11 @@ class WebLinksTest {
         val linked = "([garden.org](${climbers.address}))"
 
         assertEquals(
-            listOf("$said $linked.", "$said $linked.", "| $said | [garden.org](${climbers.address}) |"),
+            List(3) { "$said $linked." } + listOf("| $said | [garden.org](${climbers.address}) |"),
             listOf(
                 "$said ([roses.net]($SEEN)).",
                 "$said ([$SEEN]($SEEN)).",
+                "$said ([site]($SEEN)).",
                 "| $said | [roses.net]($SEEN) |"
             ).map { WebLinks(listOf(climbers)).kept(it) }
         )
@@ -218,6 +220,37 @@ class WebLinksTest {
         assertEquals(texts, asSeen + asResult)
     }
 
+    // The second review of 2026-12-29: what the page tells of is the link itself, and it became the page's own.
+    @Test
+    fun `a link the page gives where it says the line stays`() {
+        val lines = listOf(
+            "The official site of Pena Palace is [parquesdesintra.pt](https://parquesdesintra.pt/en).",
+            "Buy climbing roses and lavender seeds at [roses.net](https://roses.net/shop).",
+            "- The Prado Museum shows Spanish paintings by Goya [museodelprado.es](https://www.museodelprado.es/)",
+            "- The Thyssen Museum shows modern paintings by Hopper [museothyssen.org](https://www.museothyssen.org/)"
+        )
+
+        val blog = ReadPage(
+            "https://blog.org/spain",
+            "The official site of Pena Palace is [Parques de Sintra](https://parquesdesintra.pt/en). $APART\n" +
+                "Buy climbing roses and lavender seeds at [the shop](https://roses.net/shop). $APART\n" +
+                "- [Prado Museum](https://www.museodelprado.es/): Spanish paintings, by Goya\n" +
+                "- [Thyssen Museum](https://www.museothyssen.org/): modern paintings, by Hopper"
+        )
+
+        assertEquals(lines, lines.map { WebLinks(listOf(blog)).kept(it) })
+    }
+
+    @Test
+    fun `an address with no path leads to the one page opened on its site`() {
+        assertEquals(
+            "More at ${climbers.address} or [garden.org](${climbers.address}).",
+            WebLinks(
+                listOf(climbers)
+            ).kept("More at https://garden.org or [https://garden.org/](https://garden.org/b).")
+        )
+    }
+
     // The review of 2026-12-29: a link's words led to another page, or went with it.
     @Test
     fun `the words of a link to nowhere always stay, and never lead to another page`() {
@@ -234,9 +267,11 @@ class WebLinksTest {
                 "[2]: made.up",
                 "<a href=\"made.up\">Dune</a>",
                 "Its official site is kotlinlang.org.",
-                "Open localhost in the browser",
+                "Open localhost:8080 in the browser",
                 "Run curl api.github.com to list them",
-                "The status is active (site)."
+                "The status is active (site).",
+                "See Dune (made.up) now",
+                "Cachapa: es.wikipedia.org"
             ),
             listOf(
                 "Como la [Cachapa]($site/Cachapa).",
@@ -249,7 +284,9 @@ class WebLinksTest {
                 "Its official site is https://kotlinlang.org.",
                 "Open http://localhost:8080 in the browser",
                 "Run curl https://api.github.com/users to list them",
-                "The status is active ([site]($MADE_UP))."
+                "The status is active ([site]($MADE_UP)).",
+                "See [Dune ($MADE_UP)]($MADE_UP) now",
+                "Cachapa: $site/Cachapa"
             ).map { WebLinks(listOf(arepa)).kept(it) }
         )
     }
@@ -278,11 +315,11 @@ class WebLinksTest {
     }
 
     @Test
-    fun `an address right but for its case is set right, its place in the page and title kept`() {
-        val texts = listOf("[Roses](https://garden.org/a#March \"Roses\")", "[Roses](https://garden.org/A)")
+    fun `a known address keeps its place in the page and title, and case counts but in its site`() {
+        val texts = listOf("[Roses](https://Garden.org/a#March \"Roses\")", "[Roses](https://garden.org/A)")
 
         assertEquals(
-            listOf(texts.first(), "[Roses](https://garden.org/a)"),
+            listOf(texts.first(), "Roses"),
             texts.map { WebLinks(listOf(climbers)).kept(it) }
         )
     }
@@ -295,6 +332,9 @@ class WebLinksTest {
     }
 
     private companion object {
+        // More words than one stretch of a page holds.
+        val APART = List(60) { "${1000 + it}" }.joinToString(" ")
+
         const val SEEN = "https://roses.net/prune"
         const val MADE_UP = "https://made.up/x"
     }

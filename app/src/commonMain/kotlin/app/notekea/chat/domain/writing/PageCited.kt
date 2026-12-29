@@ -102,7 +102,7 @@ internal object PageCited {
     fun readOf(pages: List<ReadPage>): List<Pair<ReadPage, List<Set<String>>>> = pages
         .distinctBy { it.address }
         .map { page ->
-            page to windowsOf(page.text)
+            page to windowsOf(wordsOf(page.text))
         }
 
     /**
@@ -228,9 +228,12 @@ internal object PageCited {
             ?.first
     }
 
+    /** The stretches of [text] around the place [at]. */
+    fun windowsAt(text: String, at: Int): List<Set<String>> =
+        windowsOf(wordsOf(text.take(at)).takeLast(WINDOW) + wordsOf(text.drop(at)).take(WINDOW))
+
     // The page's words in stretches of [WINDOW] that overlap by half, so words close together share one.
-    private fun windowsOf(text: String): List<Set<String>> {
-        val words = wordsOf(text)
+    private fun windowsOf(words: List<String>): List<Set<String>> {
         if (words.size <= WINDOW) return listOf(words.toSet())
 
         return (0..words.size - WINDOW step WINDOW / 2).map { start ->
