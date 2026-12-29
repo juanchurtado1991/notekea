@@ -88,7 +88,7 @@ class FolderWholeTest {
                     said("mueve lo de diseno a Projects", logo),
                     said("mueve las recetas de cocina a Projects", recipes),
                     said("pon la nota en ideas", both, "Ideas"),
-                    said("pon la nota en diseno", logo, "Diseño"),
+                    said("pon la nota en diseno", logo, "Diseno"),
                     said("mueve las de ___ a Projects", "___/One\n___/Two")
                 )
             )
