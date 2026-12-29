@@ -20,7 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note read again once its text no longer fits the model's context, or by a section "none", is given whole. */
+/** A note read again once its text no longer fits the model's context is given back whole. */
 class ReadAgainTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -64,27 +64,6 @@ class ReadAgainTest {
             listOf(false, true, true),
             listOf(again in prompts[3], again in prompts[4], "Lease says $HEAVY" in prompts[4].substringAfter(again))
         )
-    }
-
-    // The opinions of 2026-12-27: `read` was given the section "none", which no note has.
-    @Test
-    fun `a section written none is none, and the note is read whole`() = runTest {
-        store.texts[RelativePath("Lease.md")] = "# Lease\n\nTwo months' notice."
-
-        engine.scriptTurn(
-            """{"tool":"read","note":"Lease","section":"none"}""",
-            """{"tool":"answer","text":"Two months."}"""
-        )
-
-        val steps = runTurn(
-            TurnTask("what notice does the lease ask?"),
-            VAULT,
-            listOf(entry("Lease.md")),
-            ActionContext("2026-11-16"),
-            null
-        ).toList()
-
-        assertEquals(listOf("Lease"), steps.filterIsInstance<AgentStep.Moving>().map { it.target })
     }
 
     private companion object {

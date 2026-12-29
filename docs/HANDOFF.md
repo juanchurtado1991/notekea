@@ -273,7 +273,8 @@ left to mend, each at its cause and in a commit of its own, so any can be left o
 
 - An opinion on a note that was read is told: a conclusion backed by what holds part of the task, or by the very note
   it means, is never replaced by "not found".
-- An optional field a tool is given as "none" is not given, for every tool (`ToolRegistry.given`).
+- An optional field a tool is given as "none" is what main makes of it. Taking it for not given, for every tool, lost
+  two answers of the pools and mended none: the note told apart by the word was no longer told apart.
 - "In Spanish" after an answer is talk, which says that answer again whole.
 - `FigureValues` reads "2 1/2" and "2½" as one figure. "1/2" alone is still two, as it may be a day.
 - A day given to `date`, `days` or `tasks` is read whole or not at all (`DatePhrases.whole`).

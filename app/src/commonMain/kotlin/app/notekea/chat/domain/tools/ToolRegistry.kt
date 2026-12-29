@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.tools
 
 import app.notekea.chat.domain.actions.ActionField
-import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.actions.VaultNames
 
 /** The tools one turn is given; their prompt text and call grammar are generated from the tools themselves. */
@@ -23,24 +22,6 @@ class ToolRegistry(val tools: List<ChatTool>) {
         ) ?: tool?.targetOf(call, context)
 
         return "${call.name}:${told.orEmpty()}".lowercase()
-    }
-
-    /**
-     * [call] without the arguments it could leave out and gives as [NOT_GIVEN], the word a model writes where there is
-     * nothing to say; kept when the vault has a tag or a folder of that name.
-     */
-    fun given(call: ToolCall, context: ToolContext): ToolCall {
-        val optional = byName[call.name]
-            ?.arguments
-            .orEmpty()
-            .filterNot { it.isRequired || it.isNoneSaid }
-            .map { it.name }
-
-        return call.copy(
-            arguments = call.arguments.filterNot { (name, value) ->
-                name in optional && isNotGiven(value, context)
-            }
-        )
     }
 
     fun ends(): ToolRegistry = ToolRegistry(
@@ -121,18 +102,10 @@ class ToolRegistry(val tools: List<ChatTool>) {
         /** The most items a call may list: the grammar lets it write no more. */
         const val MOST_ITEMS = 12
 
-        /** The word a model writes where it has nothing to say. */
-        const val NOT_GIVEN = "none"
         private val NOTE_ARGUMENTS = setOf(ActionField.NOTE.written, ActionField.NOTES.written)
         private const val TEXT = "{\"type\":\"string\"}"
         private const val REASON = "{\"type\":\"string\",\"maxLength\":240}"
         private const val VALUE = "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}"
         private const val LIST = "{\"type\":\"array\",\"maxItems\":$MOST_ITEMS,\"items\":{\"type\":\"string\"}}"
-
-        /** Whether [value] is [NOT_GIVEN], and no tag or folder of the vault is called so. */
-        fun isNotGiven(value: String, context: ToolContext): Boolean =
-            value.trim().equals(NOT_GIVEN, true) &&
-                context.notes.none { it.hasTag(NOT_GIVEN) } &&
-                NamedFolders.holding(NOT_GIVEN, context.notes).isEmpty()
     }
 }
