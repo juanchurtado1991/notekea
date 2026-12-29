@@ -15,7 +15,7 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.math.ceil
 
 /**
- * [HardwareProbe] on the JVM: the RAM rounded up to the next usual size, and a GPU's video memory from `nvidia-smi`
+ * [HardwareProbe] on the JVM: the RAM as people know its size, and a GPU's video memory from `nvidia-smi`
  * (NVIDIA, Linux and Windows) or `/sys/class/drm` (AMD, Linux). A Mac (Apple silicon, the only one the natives run
  * on) reports none: its GPU shares the RAM. Other GPUs are not read.
  */
@@ -34,12 +34,16 @@ class JvmHardwareProbe(
             val bean = ManagementFactory.getOperatingSystemMXBean() as OperatingSystemMXBean
 
             Hardware(
-                installedGb(bean.totalMemorySize),
+                memoryGb(bean.totalMemorySize),
                 videoMemoryGb(),
                 operatingSystem == OperatingSystem.MACOS
             )
         }.also { probed = it }
     }
+
+    // A Mac shows all it has, in sizes no other computer comes in (18, 36); the others hide what the system reserves.
+    internal fun memoryGb(visibleBytes: Long): Int =
+        if (operatingSystem == OperatingSystem.MACOS) roundedGb(visibleBytes) else installedGb(visibleBytes)
 
     private fun videoMemoryGb(): Int? = when (operatingSystem) {
         OperatingSystem.MACOS -> null
