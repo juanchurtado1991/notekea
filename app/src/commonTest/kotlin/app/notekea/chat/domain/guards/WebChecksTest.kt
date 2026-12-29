@@ -116,7 +116,7 @@ class WebChecksTest {
 
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
 
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
 
                 asked.startsWith(LOOP_PROMPT) &&
                     isTold &&
@@ -224,7 +224,7 @@ class WebChecksTest {
                 asked == WordsQuestions.CONTACT.system -> """{"contact":""}"""
                 asked == WordsQuestions.OWN_SEARCHED.system -> """{"mine":"my weekly review"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
                 !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "the person's own note" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 messages.any { "Done: 4." in it.text } -> """{"tool":"web_search","query":"weekly review template"}"""
@@ -339,7 +339,7 @@ class WebChecksTest {
                 asked == WordsQuestions.BUYING.system -> """{"buying":"buy"}"""
                 asked == CountryPrompt.SYSTEM -> countryOf(messages.last().text)
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
                 !asked.startsWith(LOOP_PROMPT) -> DONE
                 else -> buy
             }
@@ -385,7 +385,7 @@ class WebChecksTest {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 asked == WordsQuestions.CONTACT.system -> """{"contact":"phone"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
                 !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 messages.any { "8701-9032" in it.text } -> """{"tool":"web_search","query":"Laura Castro phone"}"""
@@ -416,7 +416,7 @@ class WebChecksTest {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 asked == WordsQuestions.CONTACT.system -> """{"contact":"teléfono"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
                 !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 else -> """{"tool":"web_search","query":"teléfono de Hernán Cabrera"}"""
@@ -445,7 +445,7 @@ class WebChecksTest {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
                 !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "write_note: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
                 else -> """{"tool":"write_note","title":"HTTP","notes":["People/Laura Castro"],"text":"Notes."}"""
@@ -478,7 +478,7 @@ class WebChecksTest {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
                 asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"HTTP is a protocol."}"""
                 else -> DONE
             }
