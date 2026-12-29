@@ -57,6 +57,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
+import app.notekea.core.web.domain.FakePageBrowser
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
@@ -426,6 +427,7 @@ class ChatProbeChatModelTest {
             ),
             Clock.System,
             GhostModelJson(),
+            FakePageBrowser(),
             frames = TurnFrames(
                 TaskFramer(calling, GhostModelJson()),
                 answer,

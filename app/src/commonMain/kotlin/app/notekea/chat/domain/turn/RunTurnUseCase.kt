@@ -36,6 +36,7 @@ import app.notekea.core.llm.domain.LongText
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.web.domain.PageBrowser
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -59,6 +60,7 @@ class RunTurnUseCase(
     private val proposal: ProposalCheck,
     private val clock: Clock,
     private val modelJson: ModelJson,
+    private val pageBrowser: PageBrowser,
     private val stepMemory: StepMemory? = null,
     private val sourceSites: SourceSites? = null,
     private val vaultSettings: VaultSettingsReader? = null,
@@ -173,7 +175,8 @@ class RunTurnUseCase(
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {
-            with(steps) { run(state) }
+            // One browser for every page the turn reads.
+            pageBrowser.kept { with(steps) { run(state) } }
         } finally {
             withContext(NonCancellable) {
                 state.budget.forget()

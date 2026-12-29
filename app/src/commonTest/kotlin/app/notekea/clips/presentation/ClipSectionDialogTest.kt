@@ -31,17 +31,18 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.preferences.domain.FakeWebUpdateLog
 import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.core.web.domain.FakePageBrowser
 import app.notekea.core.web.domain.PageProblem
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Duration
-import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration
+import kotlin.time.Instant
 
 /**
  * "Clip a web page" on a docs page asks whether to clip the page alone or its linked pages too, and writes the notes.
@@ -129,6 +130,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             FakeLocalCalendar(),
             Duration.INFINITE
         ),
+        FakePageBrowser(),
         dispatchers
     )
 

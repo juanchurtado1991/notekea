@@ -11,8 +11,9 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
-import kotlin.time.Clock
+import app.notekea.core.web.domain.PageBrowser
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
 /**
  * The chat's [SourceSites]: the sites of the vault's web sources, searched and clipped. The window asks, and pages can
@@ -23,6 +24,7 @@ class SourceSitesForChat(
     private val noteContentStore: NoteContentStore,
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
+    private val pageBrowser: PageBrowser,
     private val dispatchers: AppDispatchers
 ) : SourceSites {
     override suspend fun sitesOf(vaultPath: String): List<String> = search.sites(vaultPath)
@@ -31,7 +33,7 @@ class SourceSitesForChat(
         vaultPath: String,
         question: String,
         onProgress: suspend (PageProgress) -> Unit
-    ): List<SourcePage> = withContext(dispatchers.default) {
+    ): List<SourcePage> = reading {
         search
             .pages(
                 vaultPath = vaultPath,
@@ -55,7 +57,7 @@ class SourceSitesForChat(
             done++
         }
 
-        val written = withContext(dispatchers.default) {
+        val written = reading {
             search.add(
                 vaultPath,
                 pages.map {
@@ -75,5 +77,10 @@ class SourceSitesForChat(
                 .read(vaultPath, path)
                 ?.let { ClippedPage(path, it) }
         }
+    }
+
+    // One browser for every page [block] reads.
+    private suspend fun <T> reading(block: suspend () -> T): T = withContext(dispatchers.default) {
+        pageBrowser.kept(block)
     }
 }
