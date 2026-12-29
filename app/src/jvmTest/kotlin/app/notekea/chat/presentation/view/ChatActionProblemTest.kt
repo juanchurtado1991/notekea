@@ -37,7 +37,11 @@ class ChatActionProblemTest {
         val action = ChatAction(
             ActionStatus.PROPOSED,
             steps = listOf(ActionStep(ActionKind.ADD_TASK, listOf(RelativePath("Trip.md")), text = "book the ferry")),
-            leftOut = listOf(ActionProblem.PageUnread(PAGE), ActionProblem.DayUnasked(listOf("2027-05-08")))
+            leftOut = listOf(
+                ActionProblem.PageUnread(PAGE),
+                ActionProblem.DayUnasked(listOf("2027-05-08")),
+                ActionProblem.NotesUnasked(listOf("Books/Sapiens"))
+            )
         )
 
         setContent {
@@ -48,6 +52,7 @@ class ChatActionProblemTest {
 
         onNodeWithText("Not on the card: $UNREAD").assertExists()
         onNodeWithText(DAY_LEFT_OUT).assertExists()
+        onNodeWithText(NOTE_LEFT_OUT).assertExists()
     }
 
     @Test
@@ -97,6 +102,10 @@ class ChatActionProblemTest {
 
         const val HOUR_LEFT_OUT =
             "Not on the card: the hour in “Sunday at 8”: a task keeps only its day, and Notekea cannot alert you."
+
+        const val NOTE_LEFT_OUT =
+            "Not on the card: Books/Sapiens, which your request does not seem to ask for. If it does, tell me and I " +
+                "will add it."
 
         const val DAY_LEFT_OUT =
             "Not on the card: the due day 2027-05-08, as no line gives it to the task. Tell me the day and I will " +

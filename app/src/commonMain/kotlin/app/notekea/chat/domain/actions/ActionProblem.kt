@@ -91,6 +91,9 @@ sealed interface ActionProblem {
     /** The line is kept, and the memory is now longer than a turn is given: some of its lines are not read. */
     data object MemoryFull : ActionProblem
 
+    /** The notes [names] taken out of the changes, as the request does not seem to ask for them. */
+    data class NotesUnasked(val names: List<String>) : ActionProblem
+
     /** The turn was cut short with changes added, out of steps or time: there may be more to change. */
     data object EndedEarly : ActionProblem
 
