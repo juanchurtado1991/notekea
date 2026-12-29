@@ -78,6 +78,25 @@ class EditorTemplatesTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a template inserted while a conflict waits keeps its text and its properties for Keep mine`() =
+        runViewModelTest(::viewModel) {
+            open(EMPTY)
+            fixture.store.texts[EMPTY] = "Outside\n"
+            viewModel.buffer.edit { append(" ") }
+            sendAndSettle(viewModel, EditorIntent.OnSaveShortcut)
+            val isAsking = viewModel.state.value.hasConflict
+
+            send(EditorIntent.OnTemplateRequest)
+            send(EditorIntent.OnTemplateInsert(TEMPLATE))
+            send(EditorIntent.OnKeepMine)
+
+            assertEquals(
+                true to "---\ntags: [meal]\nsource: Grandma\n---\n## Notes for Meeting, 2026-10-26\n",
+                isAsking to fixture.store.texts[EMPTY]
+            )
+        }
+
+    @Test
     fun `a template that cannot be read says so and leaves the note as it was`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         val missing = RelativePath("Templates/Gone.md")
