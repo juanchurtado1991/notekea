@@ -11,6 +11,7 @@ import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.llm.domain.LlmError
+import app.notekea.core.web.domain.WebSearchProblem
 
 /** Where agent mode stands while it works, as the chat shows it. */
 sealed interface AgentStep {
@@ -48,7 +49,9 @@ sealed interface AgentStep {
         val summary: String,
         val leftOut: List<ActionProblem> = emptyList(),
         val unbacked: List<String> = emptyList(),
-        val isAnswer: Boolean = false
+        val isAnswer: Boolean = false,
+        // Why the web it searched gave nothing: the app says it.
+        val webProblem: WebSearchProblem? = null
     ) : AgentStep
 
     /**
@@ -67,7 +70,9 @@ sealed interface AgentStep {
         // What the web offered would be searched for, in the request's own words ([WebQuery]); null: the request.
         val webTopic: String? = null,
         // The figures it still gives that nothing found or worked out backs: told under it, not as the notes' own.
-        val unbacked: List<String> = emptyList()
+        val unbacked: List<String> = emptyList(),
+        // Why the web it searched gave nothing: the app says it, and offers no other search.
+        val webProblem: WebSearchProblem? = null
     ) : AgentStep
 
     /**

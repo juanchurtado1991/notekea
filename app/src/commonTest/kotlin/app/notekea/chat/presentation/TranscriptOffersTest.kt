@@ -12,10 +12,11 @@ import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.ChatTranscript
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.web.domain.WebSearchProblem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 /** The transcript names the buttons left under an answer. */
 class TranscriptOffersTest {
@@ -98,6 +99,26 @@ class TranscriptOffersTest {
 
         val shown = "Shown: I don't look up private people on the web."
         assertTrue(shown in written)
+    }
+
+    // The sealed conversations of 2026-12-28: with no connection the chat said only that the notes lack it.
+    @Test
+    fun `the transcript writes the line the chat shows for a web that could not be reached`() = runTest {
+        val entry = ChatEntry(
+            1,
+            "schau im Internet nach, wann die Fähre fährt",
+            ChatScope.VAULT,
+            ChatStep.WRITING,
+            "",
+            emptyList(),
+            null,
+            TurnOutcome.NOT_FOUND,
+            null,
+            webProblem = WebSearchProblem.OFFLINE
+        )
+
+        val shown = "Shown: I couldn't reach the web. Check the connection and ask me again."
+        assertTrue(shown in transcript.of(ChatState(listOf(entry))))
     }
 
     // Suite3 16 (batch 17f, 2026-12-12): the cards an action proposed were cut at 200 characters, so a report showed
