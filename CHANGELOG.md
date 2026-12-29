@@ -151,6 +151,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asked to add something that could go to several notes, or to several lists or tables of a note, the chat asks where.
 - An item or a row added to a note with several lists or tables goes in the one it is for. It was written at the end of
   the note, so it landed in the last one whatever you had said.
+- Asked to change or delete "the note" of a folder that has several, the chat asks which one instead of taking them all.
 - Answering "no" to a web search the chat shows you sends no other search.
 - A card says it may not be all you asked for also when the chat stopped as it was repeating itself.
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a

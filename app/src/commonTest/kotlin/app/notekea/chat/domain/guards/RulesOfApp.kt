@@ -28,7 +28,7 @@ internal object RulesOfApp {
     private val guide = VaultGuide(NoteTextCache(FakeNoteContentStore()))
 
     val rules: TurnRules = ChatRules.of(
-        ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide)
+        ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide, OneOrMore(FakeLlmEngine(), GhostModelJson()))
     )
 
     fun stateOf(task: TurnTask, tools: List<ChatTool>, words: WordsReader): TurnState = stateOf(

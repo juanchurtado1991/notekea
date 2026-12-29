@@ -43,24 +43,8 @@ of it, "no" when some of it is not, or when nothing in it shows that it is meant
 not there yet, and is no reason for a "no". The request may be in another language than the lines. Judge each alone:
 one, several or none may be meant. Reply with JSON, every number marked: {"1":"yes","2":"no"}"""
         ),
-        NOTES_ADDED_TO(
-            "notes",
-            """A person asks their notes app to add something. Below are the notes of theirs it could be added to,
-numbered. For each, say whether the request may mean it: "yes" when what the request says of where to add it is true of
-it, "no" when some of it is not, or when nothing in it shows that it is meant. What is to be added is not there yet, and
-is no reason for a "no". When what is added is a new note of its own, every one is "no". The request may be in another
-language than the notes. Judge each alone: one, several or none may be meant. Reply with JSON, every number marked:
-{"1":"yes","2":"no"}"""
-        ),
-        PLACES(
-            "lists and tables",
-            """A person asks their notes app to add something. Below are the lists and tables of theirs it could be added to,
-numbered. For each, say whether the request may mean it: "yes" when what the request says of where to add it is true of
-it, "no" when some of it is not, or when nothing in it shows that it is meant. What is to be added is not there yet, and
-is no reason for a "no". When what is added is a new list or table of its own, every one is "no". The request may be in another
-language than the lists and tables. Judge each alone: one, several or none may be meant. Reply with JSON, every number marked:
-{"1":"yes","2":"no"}"""
-        )
+        NOTES_ADDED_TO("notes", wordsToAdd("notes", "note")),
+        PLACES("lists and tables", wordsToAdd("lists and tables", "list or table"))
     }
 
     /** Those of [alike] the model marks, of as many as are [fitting]; null when it is not asked, or a mark is missing. */
@@ -125,3 +109,12 @@ language than the lists and tables. Judge each alone: one, several or none may b
         private const val MARGIN_TOKENS = 64
     }
 }
+
+// Which of the [things], each a [thing], something new is added to.
+private fun wordsToAdd(things: String, thing: String): String =
+    """A person asks their notes app to add something. Below are the $things of theirs it could be added to,
+numbered. For each, say whether the request may mean it: "yes" when what the request says of where to add it is true of
+it, "no" when some of it is not, or when nothing in it shows that it is meant. What is to be added is not there yet, and
+is no reason for a "no". When what is added is a new $thing of its own, every one is "no". The request may be in another
+language than the $things. Judge each alone: one, several or none may be meant. Reply with JSON, every number marked:
+{"1":"yes","2":"no"}"""
