@@ -7,6 +7,7 @@ package app.notekea.core.domain.markdown
 class FenceTracker {
     private var fence: String? = null
     private var fenceIndent = 0
+    private var fenceQuotes = 0
 
     /** Where the text of the list item read last starts: a fence indented up to it is the item's, any deeper is not. */
     var listContent = 0
@@ -16,11 +17,18 @@ class FenceTracker {
 
     /** Reads the line from [start] to [end] and tells whether it belongs to a code block, fence lines included. */
     fun read(text: CharSequence, start: Int = 0, end: Int = text.length): Boolean {
-        val open = fence
-
         // A fence inside a quote (`> ````) or indented under a list item is code too: its sample tasks and tags
         // counted as the note's own (bug hunt K5). The quote marks and the indentation are read before the fence.
         val quoteEnd = quoteEndOf(text, start, end)
+        val quotes = (start until quoteEnd).count { text[it] == MarkdownSyntax.QUOTE_MARK }
+
+        // A block ends with the quote it was opened in, as the quote is over without its marks.
+        if (quotes < fenceQuotes) {
+            fence = null
+            fenceQuotes = 0
+        }
+
+        val open = fence
 
         val contentStart = (quoteEnd until end).firstOrNull {
             !text[it].isWhitespace()
@@ -54,9 +62,13 @@ class FenceTracker {
         if (open == null) {
             fence = mark?.takeIf { isOpening }
             fenceIndent = indent
+            fenceQuotes = if (fence == null) 0 else quotes
         } else if (mark != null) {
             val isClosing = closes(line, mark, open, indent)
-            if (isClosing) fence = null
+            if (isClosing) {
+                fence = null
+                fenceQuotes = 0
+            }
         }
 
         return open != null || fence != null
