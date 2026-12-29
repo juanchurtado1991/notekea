@@ -22,6 +22,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaListItem
 import app.notekea.core.presentation.designsystem.components.NotekeaTreeItem
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSkeletonRow
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaInlineTextField
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTitleField
@@ -75,6 +76,13 @@ private fun PageInputsSamples() {
         isTaskDone,
         { isTaskDone = !isTaskDone },
         SEARCH_LABEL
+    )
+
+    NotekeaLabeledCheckbox(
+        isTaskDone,
+        { isTaskDone = !isTaskDone },
+        SEARCH_LABEL,
+        supportingText = NOTE_PRICING
     )
 
     val matchLabel = if (findQuery.isEmpty()) "" else FIND_COUNT

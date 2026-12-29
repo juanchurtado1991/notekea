@@ -9,7 +9,6 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasScrollToIndexAction
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -45,7 +44,7 @@ class ChatAskedOptionsTest {
             }
         }
 
-        onNodeWithContentDescription(REMEMBER).performClick()
+        onNodeWithText(REMEMBER).performClick()
         onNodeWithText(CASTRO).performClick()
         onNodeWithText(CASTRO).performClick()
 
@@ -85,11 +84,11 @@ class ChatAskedOptionsTest {
             }
         }
 
-        onNodeWithContentDescription(REMEMBER).performClick()
+        onNodeWithText(REMEMBER).performClick()
         // The person goes on elsewhere, as to the question field: the focus no longer holds the item in the list.
         runOnIdle { focus.clearFocus() }
         onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(FILLERS)
-        onNodeWithContentDescription(REMEMBER).assertDoesNotExist()
+        onNodeWithText(REMEMBER).assertDoesNotExist()
         onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(0)
         onNodeWithText(CASTRO).performClick()
 
