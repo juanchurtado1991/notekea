@@ -172,6 +172,36 @@ class FrameGroupsTest {
         )
     }
 
+    // The batch of 2026-12-26: the task of the trip's note was looked for in the note called Tasks.
+    @Test
+    fun `a line's words that another note writes in one line are not of the note named by the rest of them`() {
+        val tasks = candidate("Guides/Task.md", listOf("- [ ] An open task"))
+        val trip = candidate("Trips/Oaxaca.md", listOf("- [ ] Reserve the ferry", "- [ ] Pack"))
+        val lista = candidate("Lista.md", listOf("- [ ] Llamar al fontanero"))
+        val casa = candidate("Casa.md", listOf("- [ ] Pintar la valla"))
+
+        val sets = listOf(
+            "the reserve the ferry task" to listOf(tasks, trip),
+            "pintar la valla de la lista" to listOf(lista, casa),
+            "llamar al fontanero de la lista" to listOf(lista, casa),
+            "the ferry permit task" to listOf(tasks, trip)
+        )
+
+        assertEquals(
+            listOf(null to null, null to null, listOf(lista) to lista, listOf(tasks) to tasks),
+            sets.map { (said, notes) ->
+                FrameGroups.of(said, notes, isItem = true, isChange = true) to
+                    FrameGroups.aloneOf(said, notes, isLineChange = true)
+            }
+        )
+
+        // A question changes nothing: the note its words name is read.
+        assertEquals(
+            listOf(tasks),
+            FrameGroups.of("the reserve the ferry task", listOf(tasks, trip), isItem = true)
+        )
+    }
+
     // "Plan" is no "planta", and no list of endings tells it so in every language: alike opens, and settles nothing.
     @Test
     fun `names that write the task's word only alike are in the set, and one alone makes none`() {
