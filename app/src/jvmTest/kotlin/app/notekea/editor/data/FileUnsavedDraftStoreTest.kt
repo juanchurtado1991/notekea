@@ -5,9 +5,11 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.UnsavedDraft
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
+import okio.ForwardingFileSystem
 import okio.Path
 import okio.Path.Companion.toOkioPath
 import java.nio.file.Files
+import kotlin.concurrent.thread
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.writeText
@@ -57,6 +59,34 @@ class FileUnsavedDraftStoreTest {
         assertEquals(listOf(null, null, draft, draft), places.map { store.read(VAULT, RelativePath(it)) })
     }
 
+    // Both panes tell the store of a rename: the second could delete what the first had just moved.
+    @Test
+    fun `a rename told twice waits for the first to end`() = runBlocking {
+        val renamed = RelativePath("Recipes/Reina.md")
+        val folder = root.resolve("unsaved").toOkioPath()
+        storeIn(folder).write(VAULT, NOTE, draft)
+
+        lateinit var store: FileUnsavedDraftStore
+        val otherPane = thread(start = false) { runBlocking { store.move(VAULT, NOTE, renamed) } }
+        val hasWaited = mutableListOf<Boolean>()
+        val disk = object : ForwardingFileSystem(SYSTEM) {
+            override fun atomicMove(source: Path, target: Path) {
+                if (otherPane.state == Thread.State.NEW) {
+                    otherPane.start()
+                    otherPane.join(OTHER_PANE_MILLIS)
+                    hasWaited += otherPane.isAlive
+                }
+                super.atomicMove(source, target)
+            }
+        }
+        store = FileUnsavedDraftStore(disk, folder, JvmAppDispatchers())
+
+        store.move(VAULT, NOTE, renamed)
+        otherPane.join()
+
+        assertEquals(listOf(true) to draft, hasWaited.toList() to store.read(VAULT, renamed))
+    }
+
     @Test
     fun `a draft that cannot be written says so`() = runBlocking {
         val taken = root.resolve("unsaved").apply { writeText("a file where the folder goes") }
@@ -68,6 +98,7 @@ class FileUnsavedDraftStoreTest {
 
     private companion object {
         val NOTE = RelativePath("Recipes/Arepas.md")
+        const val OTHER_PANE_MILLIS = 1_000L
         const val VAULT = "/vaults/Personal Notes"
     }
 }

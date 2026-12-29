@@ -158,8 +158,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page it read there, when there is only one. A page it only saw linked in another is no longer cited as the source of
   what the page it read says.
 - What you type while Notekea asks about a note changed outside, or while the disk refuses to save it, is kept on the
-  disk at each autosave: after a power cut the note opens with it and the question again, even
-  renamed.
+  disk at each autosave: after a power cut the note opens with it and the question again,
+  even renamed.
 - A property changed, or a template inserted, while that question waits is no longer lost: it is saved with your text
   when you choose Keep mine.
 - A web page that the browser is still loading after 20 seconds no longer takes the place of your copy on an update.
