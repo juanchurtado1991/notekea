@@ -46,7 +46,7 @@ class LoopSkillsTest {
     )
 
     @Test
-    fun `list with the tag none and links with no note ask the app's own lists, and their tables are kept`() = runTest {
+    fun `list with no tag and links with no note ask the app's own lists, and their tables are kept`() = runTest {
         runner.found = table
         val context = contextOf()
 
@@ -68,6 +68,14 @@ class LoopSkillsTest {
             ),
             listOf(runner.asked.map { it.kind }, context.tables)
         )
+    }
+
+    @Test
+    fun `the notes with no tag are asked for by a word that is not taken for a tag left out`() {
+        val list = ListTool(actionRunner = runner)
+        val call = ToolCall(list.name, mapOf(ListTool.TAG to ListTool.NO_TAG))
+
+        assertEquals(call, ToolRegistry(listOf(list)).given(call, contextOf()))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools
 
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.actions.VaultNames
 
 /** The tools one turn is given; their prompt text and call grammar are generated from the tools themselves. */
@@ -23,6 +24,28 @@ class ToolRegistry(val tools: List<ChatTool>) {
 
         return "${call.name}:${told.orEmpty()}".lowercase()
     }
+
+    /**
+     * [call] without the arguments it could leave out and gives as [NOT_GIVEN]: a model writes the word where there is
+     * nothing to say, and a tag or a section of that name would be looked for. Kept when the vault has a tag or a
+     * folder of that name.
+     */
+    fun given(call: ToolCall, context: ToolContext): ToolCall {
+        val optional = byName[call.name]
+            ?.arguments
+            .orEmpty()
+            .filterNot { it.isRequired }
+            .map { it.name }
+
+        return call.copy(
+            arguments = call.arguments.filterNot { (name, value) ->
+                name in optional && value.trim().equals(NOT_GIVEN, true) && !isInVault(context)
+            }
+        )
+    }
+
+    private fun isInVault(context: ToolContext): Boolean =
+        context.notes.any { it.hasTag(NOT_GIVEN) } || NamedFolders.holding(NOT_GIVEN, context.notes).isNotEmpty()
 
     fun ends(): ToolRegistry = ToolRegistry(
         tools.filter { it.effect == ToolEffect.ENDS }
@@ -98,6 +121,7 @@ class ToolRegistry(val tools: List<ChatTool>) {
     companion object {
         /** The field of a call that names its tool, written first. */
         const val NAMED = "tool"
+        private const val NOT_GIVEN = "none"
         private val NOTE_ARGUMENTS = setOf(ActionField.NOTE.written, ActionField.NOTES.written)
         private const val TEXT = "{\"type\":\"string\"}"
         private const val REASON = "{\"type\":\"string\",\"maxLength\":240}"
