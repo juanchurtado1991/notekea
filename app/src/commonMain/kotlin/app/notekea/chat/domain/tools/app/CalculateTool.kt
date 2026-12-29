@@ -6,6 +6,10 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.core.domain.figures.Figure
+import app.notekea.core.domain.figures.FigureReader
+import app.notekea.core.domain.figures.FigureValues
+import kotlin.math.abs
 
 /** Lets the model compute an expression with the figures it read instead of making the result up. */
 class CalculateTool : ChatTool {
@@ -38,14 +42,33 @@ class CalculateTool : ChatTool {
             )
         }
 
-        val value = Arithmetic.valueOf(expression)
+        val copied = copiedIn(expression, context.reads.texts)
+
+        val value = Arithmetic.valueOf(expression, copied)
             ?: return ToolResult(
                 "calculate \"$expression\": not arithmetic I can do. Write only numbers and " +
                     "+ - * / ( ), with no words or units."
             )
 
         val worked = "calculate: $expression = ${Arithmetic.written(value)}"
-        return ToolResult(worked, worked = worked)
+        val unclear = FigureSum.unclearOf(copied)?.let { "\n$it." }.orEmpty()
+        return ToolResult(worked + unclear, worked = worked)
+    }
+
+    // The figures of [expression] that may be read two ways and a note read writes ("1.234"), as that note reads them.
+    // Any other is the model's own, written as the tool's description writes its figures.
+    private fun copiedIn(expression: String, texts: List<String>): List<Figure> {
+        val twoWay = FigureValues.writtenIn(expression).filter { FigureValues.isTwoWay(it) }.distinct()
+        if (twoWay.isEmpty()) return emptyList()
+
+        val noted = texts.flatMap { FigureReader(it).allIn(it) }
+        return twoWay.mapNotNull { written -> agreedOf(noted.filter { it.written == written }) }
+    }
+
+    // One figure as the notes that write it read it: unclear when none of them tells, or two tell otherwise.
+    private fun agreedOf(noted: List<Figure>): Figure? {
+        val clear = noted.filterNot { it.isUnclear }.distinctBy { abs(it.value) }
+        return clear.singleOrNull() ?: noted.firstOrNull()?.copy(isUnclear = true)
     }
 
     companion object {

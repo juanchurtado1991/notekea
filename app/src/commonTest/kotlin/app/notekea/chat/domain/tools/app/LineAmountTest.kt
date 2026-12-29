@@ -12,7 +12,7 @@ class LineAmountTest {
 
         assertEquals(
             listOf<Double?>(450.0, 1200.0, 80.0, 38.0),
-            lines.map { LineAmount.of(it) }
+            lines.map { LineAmount.of(it)?.value }
         )
     }
 }

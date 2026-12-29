@@ -8,7 +8,7 @@ internal object BackedFigures {
     private const val MIN_DIGITS = 2
 
     fun missingIn(text: String, sources: List<String>): List<String> {
-        val held = sources.flatMap { FigureValues.allIn(it) }
+        val held = sources.flatMap { FigureValues.readingsIn(it) }
 
         return text
             .lines()
