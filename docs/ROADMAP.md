@@ -543,8 +543,10 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       rewrite leaves out. Plurals in a search stay a rule of English and Spanish, as doing without it measured no
       better. A web not reached is told by the app, and a change not made is never told as made (2026-12-28,
       `fix/final-which`). A typed answer to which of two notes proves only the one it names (2026-12-28, `fix/last-a`).
-      What the chat searched on the web before is searched again with no question (2026-12-28, `fix/chat-final`).
-      An hour asked for is compared with the task's as a time of the day (2026-12-28, `fix/last-c`).
+      What the chat searched on the web before is searched again with no question (2026-12-28, `fix/chat-final`), but
+      not after a "no", when only what the request says is (2026-12-28, `fix/last-cuts`).
+      An hour asked for is compared with the task's as a time of the day (2026-12-28, `fix/last-c`). The end of a turn
+      is in parts, by what each decides, with no change in what it does (2026-12-28, `fix/chat-final-2`).
       Which note or line a change is to, when nothing settled it, is marked by the model among those alike, and the
       person is asked when more than one may be meant (2026-12-28, `fix/last-marks`). So is where an addition goes: its
       note, and its list or table (2026-12-28, `trial/marks-additions`). Which row is not (HANDOFF).

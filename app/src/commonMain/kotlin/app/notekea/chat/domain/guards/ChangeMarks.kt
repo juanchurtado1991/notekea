@@ -135,7 +135,7 @@ internal class ChangeMarks(
         val note = one.on.meant ?: return null
         val candidates = one.on.lines ?: return null
         val lines = (candidates.entries + one.line).distinct()
-        val rivals = UnsettledEnd.rivalsOf(one, changed - one, state).map { Chosen(note, it) }
+        val rivals = UnsettledEnd.rivalsOf(one, changed - one).map { Chosen(note, it) }
 
         // The one looked at first, then the others the turn changes.
         val touched = (listOf(one) + (changed - one))

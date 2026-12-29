@@ -68,10 +68,8 @@ internal object UnsettledEnd {
     }
 
     /** The lines the request does not tell the one [changed] from, it among them, with those [beside] it; or none. */
-    fun rivalsOf(changed: Changed, beside: List<Changed>, state: TurnState): List<FrameEntry> = changed.on
-        .doubting(changed.line, beside.map { it.line }, state.context.today)
-        ?.openEntries
-        .orEmpty()
+    fun rivalsOf(changed: Changed, beside: List<Changed>): List<FrameEntry> =
+        changed.on.doubting(changed.line, beside.map { it.line })
 
     /**
      * Whether the line [changed] was offered before, and answered in words: it is the model's to work out with the

@@ -150,7 +150,7 @@ class RequestReaderTest {
             TurnTask("q tareas tengo pendientes?")
         ).map { task ->
             reader.of(task)?.let {
-                it.time to it.isTimed
+                it.time to !it.timed.isNullOrEmpty()
             }
         }
 

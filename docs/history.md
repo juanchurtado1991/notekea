@@ -362,7 +362,14 @@ The joined branch was then measured against main, and lost six of the usual conv
 - **One word of the loop's prompt changed answers that had nothing to do with it.** `list` said "Tag untagged" in place
   of "Tag none", and four of the six came from it. With main's words back they were main's again, word for word.
 - **"Add that to my garden plan" was asked about a search the chat had made already.** The words searched a turn before
-  were taken for the chat's own, so the query was written again and found other pages.
+  were taken for the chat's own, so the query was written again and found other pages. Its mend let a search made
+  before go also after a "no", which answered the person with another search: there only the request's own words count
+  (`fix/last-cuts`).
+
+The mends had been written apart, and some said the same twice (`fix/last-cuts`): the headings a line is under, the
+notes of one name and the sums of two figures each have one reader now. `TurnEnd`, which had grown to 643 lines, was
+split by what each part decides (`fix/chat-final-2`), and what the marks left without use is gone: the frame made only
+to ask about a line in doubt is the list of its rivals.
 
 Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
 with no year, which is where the other year's day becomes the closer one.

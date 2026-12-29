@@ -24,7 +24,6 @@ data class Asked(
     val isMade: Boolean = false
 ) {
     val isWeb: Boolean = web.isNotEmpty()
-    val isTimed: Boolean = !timed.isNullOrEmpty()
 
     /** Whether it asks for a change to a note there is. */
     val touchesNotes: Boolean = changes.any { it != AskedChange.NEW_NOTE }

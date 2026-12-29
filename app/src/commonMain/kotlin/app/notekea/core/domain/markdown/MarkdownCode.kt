@@ -37,8 +37,4 @@ object MarkdownCode {
         val fences = FenceTracker()
         return text.lines().filterNot { fences.read(it) }
     }
-
-    fun withoutCode(text: String): String = rangesOf(text = text)
-        .asReversed()
-        .fold(text) { left, range -> left.removeRange(range) }
 }
