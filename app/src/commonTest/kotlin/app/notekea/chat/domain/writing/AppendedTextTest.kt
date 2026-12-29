@@ -1,4 +1,4 @@
-package app.notekea.shell.data.chat
+package app.notekea.chat.domain.writing
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,4 +1,4 @@
-package app.notekea.shell.data.chat
+package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.markdown.FenceTracker

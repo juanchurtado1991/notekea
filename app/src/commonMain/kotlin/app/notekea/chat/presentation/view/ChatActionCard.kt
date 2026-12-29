@@ -351,7 +351,7 @@ private fun targetOf(step: ActionStep): String {
         }
 
         ActionKind.MAKE_CARDS -> {
-            notes + "\n" + step
+            placesOf(step) + "\n" + step
                 .text
                 .orEmpty()
                 .lines()
@@ -367,7 +367,7 @@ private fun targetOf(step: ActionStep): String {
         }
 
         ActionKind.APPEND_TEXT, ActionKind.ADD_TASK -> {
-            notes.ifEmpty { today } + "\n" + step.text.orEmpty()
+            placesOf(step).ifEmpty { today } + "\n" + step.text.orEmpty()
         }
 
         ActionKind.SET_PROPERTY -> {
