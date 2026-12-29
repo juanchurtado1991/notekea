@@ -247,9 +247,9 @@ public class CaseScope internal constructor(
         waitFor("expected a list holding \"$text\", none had it") {
             val isFound = isMade() || scrollLists(target, lists = lists) || isMade()
 
-            isFound && try {
-                ui.onAllNodes(target).onFirst().performScrollTo()
-                true
+            try {
+                if (isFound) ui.onAllNodes(target).onFirst().performScrollTo()
+                isFound
             } catch (exception: AssertionError) {
                 // A list that loads again drops the row just found: it is looked for again.
                 if (isMade()) throw exception
