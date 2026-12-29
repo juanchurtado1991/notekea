@@ -158,8 +158,8 @@ the whole app: eleven points, each with its test; the twelfth, a synced file gro
   and goes on fetching passes for whole.
 - **Reads and writes of a note use its exact name** (`OkioNoteContentStore`): a path from the settings, or one Notekea
   names itself, goes through `NoteFileOperations.placeOf` first.
-- **Left open:** the draft of a note deleted outside is on the disk, but nothing shows it if Notekea dies before it is
-  answered, as the note is no longer in the tree. A page that never fires `load` in 20 s is not updated, and counts
+- **Left open:** the draft of a note deleted or renamed outside is on the disk, but nothing shows it if Notekea dies
+  before it is answered, as the note is no longer in the tree by that name. A page that never fires `load` in 20 s is not updated, and counts
   among those that could not be read. The chat does not say that a page it read was half loaded. A repository that
   already holds two names that differ only in case does not sync on Windows and macOS until one is renamed; the check
   takes accents written in two forms for one name too, as macOS does, where Windows tells them apart. The smoke test by
