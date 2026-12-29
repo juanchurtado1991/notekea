@@ -1008,6 +1008,8 @@
     <string name="query_describe_unknown_folder_alone">No folder is called “%1$s”.</string>
     <string name="query_describe_no_model">Describing needs a chat model: get one in Settings → AI model, or set the rules below.</string>
     <string name="query_describe_needs_model">Describing filters in words needs an AI model.</string>
+    <string name="query_describe_unknown_tag">No note has the tag “%1$s”. Did you mean %2$s?</string>
+    <string name="query_describe_unknown_tag_alone">No note has the tag “%1$s”.</string>
     <string name="query_describe_failed">That could not be turned into rules. Try other words, or set them below.</string>
     <string name="chat_acted">Done in this vault.</string>
     <string name="chat_action_open">Open</string>

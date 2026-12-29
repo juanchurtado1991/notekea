@@ -1008,6 +1008,8 @@
     <string name="query_describe_unknown_folder_alone">Ninguna carpeta se llama “%1$s”.</string>
     <string name="query_describe_no_model">Para describir hace falta un modelo de chat: consíguelo en Ajustes → Modelo de IA, o pon las reglas abajo.</string>
     <string name="query_describe_needs_model">Describir filtros con palabras necesita un modelo de IA.</string>
+    <string name="query_describe_unknown_tag">Ninguna nota tiene la etiqueta “%1$s”. ¿Quisiste decir %2$s?</string>
+    <string name="query_describe_unknown_tag_alone">Ninguna nota tiene la etiqueta “%1$s”.</string>
     <string name="query_describe_failed">No se pudo convertir eso en reglas. Prueba otras palabras o ponlas abajo.</string>
     <string name="chat_acted">Hecho en este vault.</string>
     <string name="chat_action_open">Abrir</string>
