@@ -15,10 +15,7 @@ import app.notekea.core.platform.composed
  * note read whole opens as its source); and the tables it found that it is from ([tablesOf]).
  */
 internal object TurnSources {
-    /**
-     * The sources of [answer]: of one that names no note, the one it was asked about and read ([meant]), as "what do
-     * you think of this trip?" may be answered with no word of the note's name.
-     */
+    /** The sources of [answer]: of one that names no note, the one it was asked about and read ([meant]). */
     fun of(
         answer: String,
         passages: List<AnswerSource>,

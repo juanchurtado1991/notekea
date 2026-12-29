@@ -32,8 +32,8 @@ internal object HeldAlready {
 
     /**
      * What the model is told, once, of a task [step] adds whose very text the note has still to do: whatever its date
-     * when the request adds nothing, and with no day of its own when it does, as "set the call for Friday" may be read
-     * so and gives that one its day; one of another day may be done again. Not of one marked done [before] it.
+     * when the request adds nothing, and with no day of its own when it does ("set the call for Friday"). Not of one
+     * marked done [before] it.
      */
     fun taskOf(step: ActionStep, before: List<ActionStep>, context: ToolContext): Refusal? {
         if (step.kind != ActionKind.ADD_TASK) return null

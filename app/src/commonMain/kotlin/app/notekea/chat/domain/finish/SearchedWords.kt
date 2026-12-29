@@ -20,10 +20,8 @@ import app.notekea.core.notes.domain.TextFolder
 
 /**
  * What a web search may send: nothing the model saw in the notes or earlier in the chat that neither the request nor an
- * earlier search of the chat says.
- * Such a query is written again from the request alone ([webQueryOf]), and when the request needs those words the
- * person is shown the exact query once, and sends it by its button. Written again once, a later query only loses its
- * words that neither the request nor a page of the web says, when none is the notes'.
+ * earlier search says. When the request needs those words the person is shown the exact query once, and sends it by its
+ * button; else it is written again from the request alone ([webQueryOf]), and a later one only loses the words added.
  */
 internal class SearchedWords(
     private val webQueryOf: suspend (words: String) -> String?,
@@ -57,13 +55,9 @@ internal class SearchedWords(
 
         return when {
             asked != null -> Search.Shown(asked)
-
             isDeclined -> Search.Refused(REFUSED)
-
             state.told.add(Told.SEARCH_REWRITTEN) -> Search.Sent(rewritten(call, state, answer))
-
             hidden.isEmpty() -> withoutAdded(query, said, call, state)
-
             else -> Search.Refused(REFUSED)
         }
     }
@@ -115,8 +109,7 @@ internal class SearchedWords(
         return shown.map { RelativePath.withoutMarkdownExtension(it.substringAfterLast('/')) }.distinct()
     }
 
-    // The person's own text the model was shown this turn: what its calls gave of the notes, and what came with the
-    // request.
+    // The person's own text the model was shown this turn: what its calls gave of the notes, and what was attached.
     private fun readIn(state: TurnState): List<String> {
         val read = state.found.filter { it.isResult && it.call?.name !in OF_NO_NOTE }.map { it.text }
 

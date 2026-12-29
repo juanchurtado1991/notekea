@@ -38,10 +38,9 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
                 conclusion.isNotBlank() &&
                 answerNames.isBacked(task, conclusion, found + task)
 
-        // "No one has a dog, two have cats" is an answer, over many notes that write of no dog: said to be nothing, it
-        // would be thrown away and the web offered in its place. One that names what nothing found writes is made up,
-        // however well it answers. One that tells of the very note asked about may settle nothing, as what is asked is
-        // what the chat thinks of it, and is still from that note.
+        // "No one has a dog, two have cats" is an answer, over many notes that write of no dog. One that names what
+        // nothing found writes is made up, however well it answers. One that tells of the very note asked about may
+        // settle nothing, as when what is asked is what the chat thinks of it.
         return when {
             !isDenied -> held
             isTold(task, conclusion, isUnchanged) -> Held.ALL

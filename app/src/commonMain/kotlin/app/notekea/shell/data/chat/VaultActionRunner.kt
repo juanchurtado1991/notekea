@@ -352,7 +352,7 @@ class VaultActionRunner(
     }
 
     // One task line whatever the model wrote: its own marker ("[ ] x", "- [x] x") left out, its lines joined, and
-    // the due day only when it is a real one (T13).
+    // the due day only when it is a real one.
     private fun taskLine(step: ActionStep): String {
         val due = step
             .due
