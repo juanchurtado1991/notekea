@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.TurnWeb
 import app.notekea.chat.domain.writing.PageReader
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 
 /**
  * A web page's article, only from an address the person's request writes whole: a note or page read on the way cannot
@@ -82,6 +83,8 @@ class FetchTool(
             }
 
             is Outcome.Failure -> {
+                if (page.error == PageProblem.NO_BROWSER) web.unopened(url)
+
                 Outcome.Failure(
                     "fetch \"$url\": could not be read (${page.error.name.lowercase()})."
                 )

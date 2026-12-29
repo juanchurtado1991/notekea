@@ -50,6 +50,11 @@ class TurnWeb(val asksFirst: Boolean = false) {
     /** Why the turn's searches gave no page at all, as the last one failed; null when one did, or none was made. */
     val problem: WebSearchProblem? get() = failures.lastOrNull().takeIf { waiting.isEmpty() }
 
+    private val unopened = mutableListOf<String>()
+
+    /** Whether a page needed a browser and this computer has none: the turn stops, and the person is offered one. */
+    val lacksBrowser: Boolean get() = unopened.isNotEmpty()
+
     // What is done when the turn ends: what it kept beside itself is let go.
     private val closing = mutableListOf<suspend () -> Unit>()
 
@@ -76,6 +81,10 @@ class TurnWeb(val asksFirst: Boolean = false) {
 
     fun failed(problem: WebSearchProblem) {
         failures += problem
+    }
+
+    fun unopened(url: String) {
+        unopened += url
     }
 
     fun read(url: String) {
