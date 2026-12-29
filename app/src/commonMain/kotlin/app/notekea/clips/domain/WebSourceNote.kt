@@ -3,8 +3,6 @@ package app.notekea.clips.domain
 import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
@@ -156,56 +154,37 @@ object WebSourceNote {
     }
 
     /**
-     * The index [text] with [links] ("Folder/Page|Page") added at the end of its list of pages, which is above its
-     * original text: a list inside the article is the page's own and never touched.
+     * The index [text] with [pages] added at the end of its list of pages, which is above its original text: a list
+     * inside the article is the page's own and never touched.
      */
-    fun withPages(text: String, links: List<String>): String {
-        if (links.isEmpty()) return text
+    internal fun withPages(text: String, pages: List<ListedPage>): String {
+        if (pages.isEmpty()) return text
         val head = headOf(text)
         val rest = text.removePrefix(head)
         val ending = LineEnds.of(text)
 
-        val added = links.map {
-            val link = MarkdownSyntax.WIKI_LINK_OPEN + it + MarkdownSyntax.WIKI_LINK_CLOSE
-            MarkdownSyntax.BULLET + link
-        }
-
+        val added = pages.map { it.line }
         val lines = head.split(ending).toMutableList()
 
-        val pages = lines.indexOfFirst {
+        val heading = lines.indexOfFirst {
             LineMarks.isHeadingLine(it, WebClipSection.PAGES)
         }
 
-        if (pages < 0) {
+        if (heading < 0) {
             // An index clipped alone has no list yet: it gets one above its original text.
             val list = (listOf(WebClipSection.PAGES, "") + added + "").joinToString(ending)
 
             return head + list + ending + rest
         }
 
-        val last = lines.indexOfLast(::isPageLine)
-        lines.addAll(if (last > pages) last + 1 else pages + 1, added)
+        val last = lines.indexOfLast { ListedPage.of(it) != null }
+        lines.addAll(if (last > heading) last + 1 else heading + 1, added)
 
         return lines.joinToString(separator = ending) + rest
     }
 
-    /** The names of the pages the index [text] lists, as its links call them ("- [[Docs/Rows|Rows]]" is "Rows"). */
-    fun pagesOf(text: String): List<String> = headOf(text = text)
-        .lines()
-        .filter(::isPageLine)
-        .mapNotNull { LineMarks.of(it).bulletText }
-        .map { item ->
-            MarkdownPatterns
-                .withLinksShown(text = item)
-                .substringAfterLast('/')
-                .trim()
-        }
-
-    // A line of the list of pages: an item that opens with a wiki link ("- [[Docs/Rows|Rows]]").
-    private fun isPageLine(line: String): Boolean = LineMarks
-        .of(line = line)
-        .bulletText
-        ?.let { MarkdownPatterns.WIKI_LINK.matchesAt(it, 0) } == true
+    /** The pages the index [text] lists. */
+    internal fun pagesOf(text: String): List<ListedPage> = headOf(text = text).lines().mapNotNull(ListedPage::of)
 
     // What is above the "Original text" heading; the whole note when it has none.
     private fun headOf(text: String): String {
