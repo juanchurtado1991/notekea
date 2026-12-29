@@ -20,6 +20,12 @@ class FakeUnsavedDraftStore : UnsavedDraftStore {
         return !isFull
     }
 
+    override suspend fun move(vaultPath: String, from: RelativePath, to: RelativePath) {
+        val moved = drafts.filterKeys { it.isWithin(from) }
+        drafts -= moved.keys
+        drafts += moved.mapKeys { it.key.rebased(from, to) }
+    }
+
     override suspend fun delete(vaultPath: String, note: RelativePath) {
         drafts -= note
     }

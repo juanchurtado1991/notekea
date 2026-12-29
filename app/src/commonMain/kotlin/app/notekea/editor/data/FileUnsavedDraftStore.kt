@@ -13,8 +13,8 @@ import okio.IOException
 import okio.Path
 
 /**
- * [UnsavedDraftStore] as two plain files per note in [folder], the draft and the text it was typed over, so the draft
- * can be read without Notekea too.
+ * [UnsavedDraftStore] as plain files per note in [folder], so the draft can be read without Notekea too: the draft, the
+ * text it was typed over and the note's path.
  */
 class FileUnsavedDraftStore(
     private val fileSystem: FileSystem,
@@ -37,6 +37,7 @@ class FileUnsavedDraftStore(
 
         try {
             fileSystem.createDirectories(drafts)
+            fileSystem.writeWhole(drafts / PATH, note.value)
             // An older base beside a new draft only asks before the draft replaces the note.
             fileSystem.writeWhole(drafts / DRAFT, draft.text)
             draft.basedOn?.let { fileSystem.writeWhole(drafts / BASE, it) }
@@ -55,6 +56,27 @@ class FileUnsavedDraftStore(
         }
     }
 
+    override suspend fun move(vaultPath: String, from: RelativePath, to: RelativePath) = withContext(dispatchers.io) {
+        fileSystem.listOrNull(folder / VaultKeyHash.of(vaultPath)).orEmpty().forEach { drafts ->
+            val note = textOf(drafts / PATH)?.let { RelativePath(it) }
+            val isMoved = note != null && from != to && note.isWithin(from)
+            if (isMoved) moveTo(vaultPath, note.rebased(from, to), drafts)
+        }
+    }
+
+    private suspend fun moveTo(vaultPath: String, note: RelativePath, drafts: Path) {
+        val place = folderOf(vaultPath, note)
+
+        try {
+            fileSystem.writeWhole(drafts / PATH, note.value)
+            // What is there is of a note gone before this one took its name.
+            fileSystem.deleteRecursively(place)
+            fileSystem.atomicMove(drafts, place)
+        } catch (exception: IOException) {
+            logger.w(exception) { MOVE_FAILED_MESSAGE }
+        }
+    }
+
     private fun textOf(file: Path): String? = try {
         fileSystem.read(file) { readUtf8() }
     } catch (_: IOException) {
@@ -69,6 +91,8 @@ class FileUnsavedDraftStore(
         const val DELETE_FAILED_MESSAGE = "An unsaved draft could not be deleted"
         const val DRAFT = "unsaved.md"
         const val LOG_TAG = "FileUnsavedDraftStore"
+        const val MOVE_FAILED_MESSAGE = "An unsaved draft could not follow its note"
+        const val PATH = "note.txt"
         const val WRITE_FAILED_MESSAGE = "An unsaved draft could not be written"
     }
 }
