@@ -48,25 +48,16 @@ class DuckDuckGoSearch(
         }
     }
 
-    // A page with no results is either DuckDuckGo's "no results" or its challenge for bots, which a rate-limited search
-    // gets (HTTP 202, its "anomaly" form): that one is a block, not nothing found.
+    // Only a page that says it has no results found nothing: with neither, it is a challenge for bots, which a
+    // rate-limited search gets, or a page drawn in another way, and what the web holds is not known.
     private fun outcomeOf(html: String): Outcome<List<WebResult>, WebSearchProblem> {
         val page = Jsoup.parse(html)
         val results = resultsOf(page)
 
-        val saysBots = page.text().contains(BOTS_TOO, true)
-
-        val isChallenge = page.selectFirst(CHALLENGE) != null || saysBots
-
-        val isBlocked =
-            results.isEmpty() &&
-                page.selectFirst(NO_RESULTS) == null &&
-                isChallenge
-
         return when {
-            isBlocked -> Outcome.Failure(WebSearchProblem.BLOCKED)
-            results.isEmpty() -> Outcome.Failure(WebSearchProblem.NOTHING_FOUND)
-            else -> Outcome.Success(results.take(MOST_RESULTS))
+            results.isNotEmpty() -> Outcome.Success(results.take(MOST_RESULTS))
+            page.selectFirst(NO_RESULTS) != null -> Outcome.Failure(WebSearchProblem.NOTHING_FOUND)
+            else -> Outcome.Failure(WebSearchProblem.BLOCKED)
         }
     }
 
@@ -107,9 +98,7 @@ class DuckDuckGoSearch(
         const val ADDRESS = "https://html.duckduckgo.com/html/"
         const val MOST_RESULTS = 8
         val PAUSE = 2_500.milliseconds
-        const val CHALLENGE = "[class*=anomaly], [id*=anomaly], form[action*=anomaly], #challenge-form"
         const val NO_RESULTS = ".no-results"
-        const val BOTS_TOO = "bots use DuckDuckGo too"
 
         // DuckDuckGo's own regions (its `kl`, a country and a language: "co-es", "uk-en"), by the country's ISO
         // code. A country it has none for is searched with no region: its name in the query says where.

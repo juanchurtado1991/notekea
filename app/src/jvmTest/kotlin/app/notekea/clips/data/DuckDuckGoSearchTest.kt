@@ -76,7 +76,7 @@ class DuckDuckGoSearchTest {
         val refused = DuckDuckGoSearch { Outcome.Failure(WebSearchProblem.BLOCKED) }
 
         val empty = DuckDuckGoSearch {
-            Outcome.Success("<p>no</p>")
+            Outcome.Success("<div class=\"no-results\">No results.</div>")
         }
 
         assertEquals(
@@ -118,5 +118,14 @@ class DuckDuckGoSearchTest {
             ),
             outcomes
         )
+    }
+
+    // A page of no results was a block only by the words of its challenge: any other was told as nothing on the web.
+    @Test
+    fun `a page that gives no results and does not say there are none could not be read`() = runTest {
+        val redrawn = "<div class=\"r2\"><a href=\"https://fao.org\">Tomato</a></div>"
+        val search = DuckDuckGoSearch { Outcome.Success(redrawn) }
+
+        assertEquals<Any>(Outcome.Failure(WebSearchProblem.BLOCKED), search.search("tomato", null))
     }
 }
