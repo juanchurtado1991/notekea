@@ -29,14 +29,14 @@ class DateTool : ChatTool {
 
         val today = context.today ?: return ToolResult("date: today's date is not known here.")
 
-        val date = DatePhrases.of(phrase, today)
+        val date = DatePhrases.whole(phrase, today)
 
         val now = DatePhrases.written(today)
 
         date?.let { context.work.date(phrase, it) }
 
         return if (date == null) {
-            ToolResult("date \"$phrase\": I cannot tell which day that is. Today is $now.")
+            ToolResult("date \"$phrase\": I cannot tell which day that is. $FORMS Today is $now.")
         } else {
             ToolResult("date \"$phrase\": ${DatePhrases.written(date)}.${closerOf(date, phrase, today)} Today is $now.")
         }
@@ -52,6 +52,9 @@ class DateTool : ChatTool {
     companion object {
         const val NAME = "date"
         const val PHRASE = "phrase"
+        private const val FORMS =
+            "Give one it reads whole: 2026-12-06, tomorrow, next Friday, in 3 weeks, 3 days after 2026-12-06, end of " +
+                "month."
         private const val NEXT_ONE = "The next one is"
         private const val LAST_ONE = "The last one was"
     }
