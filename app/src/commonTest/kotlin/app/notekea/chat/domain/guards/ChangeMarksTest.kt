@@ -37,7 +37,7 @@ class ChangeMarksTest {
 
     private val marks = ChangeMarks(
         MarkQuestion(engine, GhostModelJson()),
-        TodayNote(null),
+        DailyNoteCheck(null),
         OneOrMore(engine, GhostModelJson())
     ) { _, notes ->
         val paths = notes.map { it.file.path }

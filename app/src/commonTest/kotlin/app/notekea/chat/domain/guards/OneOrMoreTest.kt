@@ -22,7 +22,7 @@ class OneOrMoreTest {
     private val oneOrMore = OneOrMore(engine, GhostModelJson())
     private val marks = ChangeMarks(
         MarkQuestion(engine, GhostModelJson()),
-        TodayNote(null),
+        DailyNoteCheck(null),
         oneOrMore
     ) { _, _ -> emptyMap() }
 

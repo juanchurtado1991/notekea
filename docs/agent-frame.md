@@ -198,11 +198,17 @@ when neither the request's words, a click, the memory nor the open note settled 
   with every task open in the vault, each with its note.
 - **The note an addition goes to**, a text or a task, that the model picked by itself: it is shown as a changed one is,
   and asked about in words of its own. A note the request names, a new one and today's,
-  as the vault's settings place and name it (`TodayNote`), cost no call.
+  as the vault's settings place and name it (`DailyNoteCheck`), cost no call.
 - **The list or table an item or a row goes to** (`PlaceMarks`), when the note has two or more: each is shown by its
   heading and its first three lines. One marked is where the item goes (the code puts it under that heading), and the
-  turn that wrote it under another is asked between the two. Two or more marked, or none, asks: an item goes to some
-  list, so "none" says the request does not tell which. The one clicked is where it goes, whatever the turn wrote.
+  turn that wrote it under another is asked between the two. Two or more marked, none, or marks that cannot be read,
+  asks: an item goes to some list, so "none" says the request does not tell which. Only the places of its kind are
+  looked at, a list for an item and a table for a row, and the only one is where it goes, with no call. The one clicked
+  is where it goes, whatever the turn wrote. It is put under the heading's own lines, before the headings under it.
+
+Each kind of change is looked at by itself, whatever else the turn does. When a request of one, not settled, gets the
+same change on several notes, they are the ones offered, with no call. An option of a line that another note writes says
+its note, and its headings too when the note writes it twice.
 
 The model marks each "yes" or "no", all in one call (`MarkQuestion`), in whatever language the request and the notes
 are. Two or more marked are the buttons of the question, and so is one marked that is not the one changed; the one the
@@ -215,7 +221,7 @@ note and of the line or the list, and never the same one twice. Several notes ar
 
 **One note read as every one** (`OneOrMore`): the frame reads "delete the note in the Trips folder" as every note there.
 When it says every one, and the changes reach two notes or more, the model is asked by the grammar of the request, once,
-whether the person speaks of one or of more. One, or when it cannot be told, asks which, with those notes as the
+whether the person speaks of one or of more. Any reply but "more", one that cannot be read too, asks which, with those notes as the
 buttons, by the same question; `ConditionMembers` then reads none. In the bench (12B, 2026-12-28) it asked about 12 of
 13 requests of one note, in eight languages, and for nothing about 1 of 19 of all ("borra todo lo que está en la carpeta
 Clients").
