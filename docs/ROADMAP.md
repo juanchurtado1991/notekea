@@ -551,6 +551,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       person is asked when more than one may be meant (2026-12-28, `fix/last-marks`). So is where an addition goes: its
       note, and its list or table (2026-12-28, `trial/marks-additions`). What the turn was about to change is always
       among those offered (2026-12-28, `fix/marks-gaps`). Which row is not (HANDOFF).
+      A request that speaks of one note and would change several asks which (2026-12-28, `fix/marks-gaps`).
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.

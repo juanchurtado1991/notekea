@@ -14,6 +14,7 @@ import app.notekea.chat.domain.guards.ChangeMarks
 import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
 import app.notekea.chat.domain.guards.MarkQuestion
+import app.notekea.chat.domain.guards.OneOrMore
 import app.notekea.chat.domain.guards.TodayNote
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.StepLoop
@@ -65,6 +66,8 @@ class RunTurnUseCase(
     private val workContext: CoroutineContext = EmptyCoroutineContext,
     private val replyLines: ReplyLines? = null
 ) {
+    private val oneOrMore = OneOrMore(llmEngine, modelJson)
+
     private val turnEnd = TurnEnd(
         AgentFinalAnswer(llmEngine),
         proposal,
@@ -72,13 +75,18 @@ class RunTurnUseCase(
         { understanding.isAboutPerson(it) },
         { webQuery.of(it) },
         replyLines,
-        ChangeMarks(MarkQuestion(llmEngine, modelJson), TodayNote(vaultSettings), vaultGuide::textsOf)::of
+        ChangeMarks(
+            MarkQuestion(llmEngine, modelJson),
+            TodayNote(vaultSettings),
+            oneOrMore,
+            vaultGuide::textsOf
+        )::of
     )
 
     private val webQuery = WebQuery(llmEngine, modelJson)
 
     private val rules = ChatRules.of(
-        ConditionMembers(llmEngine, modelJson, vaultGuide)
+        ConditionMembers(llmEngine, modelJson, vaultGuide, oneOrMore)
     )
 
     private val router = TurnRouter(llmEngine, modelJson)

@@ -144,6 +144,21 @@ class ConditionMembersTest {
         )
     }
 
+    @Test
+    fun `a request of one note is asked about, and no note of its folder is read for it`() = runTest {
+        script("""{"tool":"add_tag","notes":["Clients/Ana","Clients/Ben"],"tag":"owes"}""")
+        val scripted = engine.reply
+
+        engine.reply = { messages ->
+            val isNumber = messages.first().text == OneOrMore.INSTRUCTIONS
+            if (isNumber) """{"shown":"klienta","number":"one"}""" else scripted(messages)
+        }
+
+        val asked = (endOf() as? AgentStep.Asked)?.options
+        val reads = engine.generated.count { it.first().text.startsWith(MEETS) }
+        assertEquals(listOf("Clients/Ana", "Clients/Ben") to 0, asked to reads)
+    }
+
     private companion object {
         const val HELD = "(Not proposed"
         const val MEETS = "A request made to a notes app changes every note"

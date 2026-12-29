@@ -152,18 +152,29 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   search was written again, a later one loses its harmless words with no call (`SearchedWords`); the first still costs
   one, as a word the notes do not write may be theirs in another language.
 - Which note or line a change is to, when nothing settled it, is one rule (`fix/last-marks`, one pull request on
-  `fix/last-a`, not measured in the app): what it touches is marked among its alikes by the model and the code counts
-  (`ChangeMarks`, `MarkQuestion`). It takes the place of the questions on the forms and the language of the words, and
-  asks about a note the model picked, which nobody was asked about. Two calls a turn at most, none in an everyday
-  change; an item added to a note with two lists or more costs one. The bench is in `docs/agent-frame.md`, 5. Left
-  open: whether one question could do the work of `ConditionMembers` too, which tells the notes left out of an
-  "every": that needs its own bench. More alikes than one question holds are left out. Where an addition goes follows
-  the same rule (`trial/marks-additions`, not measured in the app): the note, and in it the list or table
-  (`PlaceMarks`), where none marked asks too. **Limit:** which row of a table an amount is added to is not asked. In
-  the bench (12B, 2026-12-28) the best wording missed 3 of 3 requests that fit several rows, with none marked, and
-  none is marked of a new row either (0 of 4 wrong), so the count cannot tell them apart; two other wordings missed 2
-  and 3 of 3. The card shows what it writes, and where. Nothing checks what an answer claims of a state: a book ticked
-  in a list, whose own property says it is not finished, was told as not ticked.
+  `fix/last-a`): what it touches is marked among its alikes by the model and the code counts (`ChangeMarks`,
+  `MarkQuestion`). It takes the place of the questions on the forms and the language of the words, and asks about a
+  note the model picked, which nobody was asked about. Two calls a turn at most, none in an everyday change; an item
+  added to a note with two lists or more costs one. The bench is in `docs/agent-frame.md`, 5. More alikes than one
+  question holds are left out. Where an addition goes follows the same rule (`trial/marks-additions`): the note, and
+  in it the list or table (`PlaceMarks`), where none marked asks too. Measured in the app (12B, 2026-12-28), the 40
+  open requests went up and none of the 158 usual ones was asked about for nothing. **Limit:** which row of a table an
+  amount is added to is not asked. In the bench (12B, 2026-12-28) the best wording missed 3 of 3 requests that fit
+  several rows, with none marked, and none is marked of a new row either (0 of 4 wrong), so the count cannot tell them
+  apart; two other wordings missed 2 and 3 of 3. The card shows what it writes, and where. Nothing checks what an
+  answer claims of a state: a book ticked in a list, whose own property says it is not finished, was told as not
+  ticked.
+- A change to every note where the person speaks of one ("delete the note in the Trips folder") asks which
+  (`OneOrMore`, `fix/marks-gaps`), with one call, made only when the frame says every one and two notes or more would
+  change. Measured in the app (12B, 2026-12-28), of the 40 open requests only the one it was made for changes.
+  **Limit:** in a language that marks no plural (Japanese, Chinese) it is read as all of them; the card lists them
+  before anything is done.
+- `ConditionMembers`, which reads each note of a change to every one that meets a condition, was measured on and off
+  (12B, 2026-12-28, 16 requests written for it before any answer): 14 right with it, and 13 or 14 without it, by how
+  one is counted, with 142 calls fewer (361 to 219). It stays for that one: it finds a note the request means that is
+  lost without it. **Limit:** that request is wrong both ways. With the rule, a note that meets it is dropped; without
+  it, `ProposalReview` sets aside two that do, told on the card: it lists each note by its properties and open tasks
+  alone, so one that meets the request by its text shows it only in what the search found, told apart from the list.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click. What the chat
