@@ -49,12 +49,28 @@ class DateOffsetTest {
         )
     }
 
+    // The measurement of 2026-12-28: refused, "+ 7 days" was asked again and again, and the day guessed wrong.
+    @Test
+    fun `a span added to a day or taken from it is counted, for a tool`() {
+        val asked = listOf(
+            "2026-11-25 + 7 days",
+            "mañana + 8 días",
+            "2026-11-17 - 2 weeks",
+            "20 de noviembre + 1 mes",
+            "the visit + 2 days"
+        )
+
+        assertEquals(
+            listOf("2026-12-02", "2026-11-26", "2026-11-03", "2026-12-20", null),
+            asked.map { DatePhrases.whole(it, today)?.iso }
+        )
+    }
+
     @Test
     fun `a phrase that counts beyond what is read names no day for a tool, and one read whole does`() {
         val counting = listOf(
             "four weeks from today",
             "a fortnight after today",
-            "2026-11-17 + 10 days",
             "today + 10",
             "cinco semanas desde mañana",
             "la semana antes del viernes",

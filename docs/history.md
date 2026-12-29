@@ -319,7 +319,8 @@ of an answer to tell a note from a word were no better, or were worse, and are l
   signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said. A line named twice in
   a tally was counted once for a day, and is counted each time again: a price written once is paid by several.
 - **Days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
-  weeks", and "five weeks after January 15" told a meeting by January.
+  weeks", and "five weeks after January 15" told a meeting by January. "2026-12-26 + 7 days" was read as the 26th with no
+  word of it; refused, the model asked it again and guessed the month, so it is read (`fix/chat-closed-2`).
 - **An hour was compared by its digits.** "Tomorrow at 5 pm" was told as left out of "Call Ana at 17:00", and one equal
   to the day's number was never looked for. Both sides are times of the day now (`fix/last-c`).
 - **A rewrite lost short lines unsaid.** Only sentences of three words of four letters were looked for, and none in what

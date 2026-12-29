@@ -68,9 +68,18 @@ internal object DatePhrases {
             ?: today?.let { counted(said, it) }
     }
 
-    /** The day [of] reads in [phrase]; null when it says more that counts: "today + 14" is not today. */
-    fun whole(phrase: String, today: CalendarDate?): CalendarDate? =
-        of(phrase, today).takeUnless { COUNTING.containsMatchIn(countedIn(phrase, today)) }
+    /**
+     * The day [of] reads in [phrase], a span with a sign too ("2026-12-26 + 7 days"); null when it says more that
+     * counts: "today + 14" is not today.
+     */
+    fun whole(phrase: String, today: CalendarDate?): CalendarDate? {
+        val said = SIGNED.replace(TextFolder.fold(phrase)) { found ->
+            val (day, sign, span) = found.destructured
+            "$span ${if (sign == "+") AFTER else BEFORE} $day"
+        }
+
+        return of(said, today).takeUnless { COUNTING.containsMatchIn(countedIn(said, today)) }
+    }
 
     // The week of a day read is read too: what counts from it is what is left.
     private fun countedIn(phrase: String, today: CalendarDate?): String = WEEK_OF.replace(unreadOf(phrase, today), READ)
@@ -400,8 +409,13 @@ internal object DatePhrases {
     private val NEXT = Regex("\\b(next|proximo|que viene)\\b")
 
     private const val UNIT = "days?|weeks?|months?|years?|dias?|semanas?|mes|meses|anos?"
-    private const val SIDE = "before|after|from|antes|despues|desde"
+    private const val BEFORE = "before"
+    private const val AFTER = "after"
+    private const val SIDE = "$BEFORE|$AFTER|from|antes|despues|desde"
     private val OFFSET = Regex("\\b(\\d{1,5}|an?|one|two|three|un|una|dos|tres)\\s+($UNIT)\\s+($SIDE)\\b")
+
+    // A span added to a day or taken from it, as a sum is written, with nothing after it.
+    private val SIGNED = Regex("^\\s*(\\S.*?)\\s*([+-])\\s*(\\d{1,5}\\s+(?:$UNIT))\\s*$")
 
     /** What stands for a part read, in [unreadOf]; [READ_PERIOD] for a month or a year to come. */
     private const val READ = "§"

@@ -535,8 +535,9 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       means, unless its words, a choice or the open note say which (2026-12-28, `fix/chat-final`).
    2. **Figures worked out by the app** (`docs/agent-loop.md`, "Figures and topics"):
       `tally` over checked lines, `days` between dates, and an answer's figures backed by a tool. **Revised
-      2026-12-28** (`fix/chat-leftovers`): "2 1/2" is one figure, a day is read whole or not at all, an opinion on a
-      note read is not told as not found, and a reminder is told as the task it is, which alerts no one. **Revised
+      2026-12-28** (`fix/chat-leftovers`): "2 1/2" is one figure, a day is read whole, a span added to it
+      too, or not at all, an opinion on a note read is not told as not found, and a reminder is told as the task it is,
+      which alerts no one. **Revised
       2026-12-28** (`fix/chat-final`): every tool reads a figure as its note writes it, sign, currency and decimal mark,
       and says what it did not add; a figure nothing backs is told; an answer is shown above its tables, or over
       what became of a change asked with it, and kept so; and the card shows all it writes, where it goes and what a
