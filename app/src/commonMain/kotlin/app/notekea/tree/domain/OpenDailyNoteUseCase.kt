@@ -2,9 +2,7 @@ package app.notekea.tree.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
@@ -88,7 +86,7 @@ class OpenDailyNoteUseCase(
                     vaultPath,
                     RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
                 )
-            }?.let { filled(it, now.copy(day), path, settings) }
+            }?.let { template.fillAsDays(it, now.copy(day), path.nameWithoutExtension, settings) }
 
         if (!text.isNullOrEmpty()) {
             val written = noteContentStore.write(vaultPath, path, text)
@@ -98,22 +96,5 @@ class OpenDailyNoteUseCase(
         return Outcome.Success(
             FollowedLink(path, true)
         )
-    }
-
-    // In the language of the note's name; in English when several may be it and they fill the template otherwise.
-    private fun filled(
-        text: String,
-        moment: LocalMoment,
-        path: RelativePath,
-        settings: DailyNoteSettings
-    ): String {
-        fun filledIn(language: CalendarNames): String =
-            template.fill(text, moment, path.nameWithoutExtension, settings.format, language = language)
-
-        return dailyNotes
-            .writersOf(moment.date, settings)
-            .map { filledIn(it) }
-            .distinctBy { it.lowercase() }
-            .singleOrNull() ?: filledIn(CalendarNames.ENGLISH)
     }
 }

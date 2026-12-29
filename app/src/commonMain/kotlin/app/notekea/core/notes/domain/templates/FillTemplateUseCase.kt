@@ -11,8 +11,8 @@ import app.notekea.core.notes.domain.VaultSettingsReader
 import kotlin.time.Clock
 
 /**
- * Fills the `template` note for a note named `title` with the vault's Templates formats, split into frontmatter and
- * body. An unreadable template is [NotesError.EntryMissing].
+ * Fills the `template` note for a note named `title` with the vault's Templates formats, in the language its days are
+ * named in, split into frontmatter and body. An unreadable template is [NotesError.EntryMissing].
  */
 class FillTemplateUseCase(
     private val vaultSettingsReader: VaultSettingsReader,
@@ -33,13 +33,14 @@ class FillTemplateUseCase(
 
         val settings = vaultSettingsReader.templatesOrDefault(vaultPath)
 
-        val filled = filler.fill(
+        val filled = filler.fillAsDays(
             text,
             // The day the note is for, when it is not today: a meeting note made for tomorrow is dated tomorrow.
             localCalendar.momentOf(instant = clock.now()).let { now ->
                 on?.let { now.copy(it) } ?: now
             },
             title,
+            vaultSettingsReader.dailyNotesForNew(vaultPath),
             settings.dateFormat,
             settings.timeFormat
         )

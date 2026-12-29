@@ -10,6 +10,29 @@ import app.notekea.core.domain.time.MomentFormat
  * Notekea cannot write.
  */
 class TemplateFiller {
+    private val dailyNotes = DailyNotes()
+
+    /**
+     * [fill] in the language the vault names its days in, as [days] says; in English when several may be it and they
+     * fill the template otherwise.
+     */
+    fun fillAsDays(
+        template: String,
+        moment: LocalMoment,
+        title: String,
+        days: DailyNoteSettings,
+        dateFormat: String = days.format,
+        timeFormat: String = MomentFormat.SHORT_TIME
+    ): String {
+        fun filledIn(language: CalendarNames): String = fill(template, moment, title, dateFormat, timeFormat, language)
+
+        return dailyNotes
+            .writersOf(moment.date, days)
+            .map { filledIn(it) }
+            .distinctBy { it.lowercase() }
+            .singleOrNull() ?: filledIn(CalendarNames.ENGLISH)
+    }
+
     fun fill(
         template: String,
         moment: LocalMoment,
