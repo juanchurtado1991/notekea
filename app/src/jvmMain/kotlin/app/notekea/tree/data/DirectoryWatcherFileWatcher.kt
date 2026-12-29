@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.slf4j.helpers.NOPLogger
 import java.io.IOException
@@ -28,11 +29,13 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * [FileWatcher] on directory-watcher, with native events on every desktop. Collecting the flow returns once every
  * folder is registered. Hidden entries are never reported; lost events report [VaultChange.Overflow]. The vault folder
- * itself is checked every [rootCheckInterval]: native watchers do not see it move.
+ * itself is checked every [rootCheckInterval]: native watchers do not see it move. A vault that is not watched, or no
+ * longer, reports the overflow every [rescanInterval], so what changes in it is still seen.
  */
 class DirectoryWatcherFileWatcher(
     private val dispatchers: AppDispatchers,
-    private val rootCheckInterval: Duration = ROOT_CHECK_INTERVAL
+    private val rootCheckInterval: Duration = ROOT_CHECK_INTERVAL,
+    private val rescanInterval: Duration = RESCAN_INTERVAL
 ) : FileWatcher {
     override fun watch(vaultPath: String): Flow<VaultChange> = callbackFlow {
         val root = Path(vaultPath)
@@ -47,19 +50,16 @@ class DirectoryWatcherFileWatcher(
             Thread(task, THREAD_NAME).apply { isDaemon = true }
         }
 
-        watcher?.watchAsync(eventLoop)?.whenComplete { _, error ->
-            if (error != null) {
-                // Said in the log: the tree is read once more and then follows nothing, which nothing told.
-                logger.w(error) { STOPPED_MESSAGE }
-                trySend(VaultChange.Overflow)
-            }
+        val watching = watcher?.watchAsync(eventLoop)?.whenComplete { _, error ->
+            if (error != null) logger.w(error) { STOPPED_MESSAGE }
         }
-            ?: trySend(VaultChange.Overflow)
 
-        if (watcher != null) {
-            launch {
-                while (root.isDirectory()) delay(rootCheckInterval)
+        launch {
+            while (watching?.isDone == false && root.isDirectory()) delay(rootCheckInterval)
+
+            while (isActive) {
                 trySend(VaultChange.Overflow)
+                delay(rescanInterval)
             }
         }
 
@@ -139,5 +139,8 @@ class DirectoryWatcherFileWatcher(
         private const val STOPPED_MESSAGE = "The vault's folder is no longer watched for changes"
         private val logger = Logger.withTag("FileWatcher")
         private val ROOT_CHECK_INTERVAL = 2.seconds
+
+        // Longer than the pause in the changes that sync waits for, which each one starts again.
+        private val RESCAN_INTERVAL = 30.seconds
     }
 }
