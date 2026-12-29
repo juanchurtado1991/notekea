@@ -598,10 +598,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   act outside the app.
 - A row the chat adds after the table that ends a note joins the table instead of starting a broken one
   after a blank line.
-- Nine cases of the Auto-Test check what they say: five passed with a wrong app, and five failed now and then with a
-  right one. A test runs again when a document or a script it reads changes, and the nightly build runs every test.
+- Nine cases of the Auto-Test check what they say: five passed, or could pass, over something wrong in the app, and
+  five failed now and then with a right one. A test runs again when a document or a script it reads changes, and the
+  nightly build runs every test.
 - CI: a merge no longer cancels the checks of main, a change of documents alone waits for no Mac, and a job that hangs
-  is ended. The commit hook checks and changes no file: run `./gradlew ktlintFormat` before staging.
+  is ended. The commit hook checks the working folder and changes no file: run `./gradlew ktlintFormat` before staging.
 - A build with no video library for its system fails, instead of making an app that plays no video.
 - The Auto-Test tells that the chat answered in Spanish by the language of the reply alone: two cases looked for words
   that were in the question itself, so they always passed.
@@ -1419,10 +1420,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Honey join it) replace the eleven computed ones; whoever had one that is gone gets the closest.
 - The app no longer ships seven libraries nothing uses yet: JGit and its SSH client, Java Keyring, Koog and the Ktor
   client. They come back with the code that needs them (M3 and M4).
-- The agent instructions are in `AGENTS.md`, for any AI coding agent (`CLAUDE.md` only points there), with the
-  working rules that lived in one agent's memory and a table of which skill to read for each kind of work.
-  The skills moved to `.agents/skills` (`.claude/skills` links to it). `docs/HANDOFF.md` says where the project
-  stands and what comes next.
+- The instructions for AI coding agents (`AGENTS.md`) are each developer's own file, no longer in the repository, as
+  the skills in `.agents/skills`; the rules of the code are in `docs/GUIDELINES.md`. `docs/HANDOFF.md` says where
+  the project stands and what comes next.
 - Code cleanup from Android Studio's analyzer: 86 unused imports, unused symbols (`GitSync` and `VectorIndex`, back
   with their features in M3, three Markdown constants, three icons), KDoc links to parameters as code, opt-ins and
   qualified names that were not needed.

@@ -904,12 +904,16 @@ its site, which now loses its link instead; an altered address with no label is 
 `fix/tests-that-check` mends what a review of the whole project found in its tests, its build and its CI: tests that
 passed with a wrong app, or failed with a right one.
 
-- **Results kept from before.** Gradle keeps a test's result while its inputs are the same, and three tests read files
-  no input named: with a case nobody wrote in `MVP_SMOKE_TEST.md`, and a document deleted, both tasks said UP-TO-DATE
-  and passed. The nightly build, which is there to run everything, could take its results from the day before.
+- **Results kept from before.** Gradle keeps a test's result while its inputs are the same, and three tasks read files
+  no input named: `:auto-test:test` the smoke cases, `:app:architectureTest` the documents, and `:app:jvmTest` the
+  sample data of `smoke-data/`. With a case nobody wrote in `MVP_SMOKE_TEST.md`, a document deleted and a smoke note
+  changed, the three said UP-TO-DATE and passed. The nightly build, which is there to run everything, could take its
+  results from the day before.
 - **Cases a wrong app passed.** 1.14-02 and 4.7-01 read the note they compare with after what must not change it, and
   4.2-05 took the word GitHub from the steps beside Sync, there before anything is asked. 1.13-02 and 2.7-01 were two
-  more: the row of the tree, and the note the graph opens around, passed for the bookmark and the note chosen.
+  more: the row of the tree, and the note the graph opens around, passed for the bookmark and the note chosen. Of the
+  five, 1.14-02 is the mildest: on an app that saves a number that is not one, that check passed when the save came
+  first, and the case failed at its next line all the same.
 - **Cases that failed at random.** On an app made a little slower at one step they showed why. 1.13-04 dragged the
   tree's folder when the bookmark was not there yet, told apart by its height; 2.7-01 clicked a button that was moving;
   1.18-04 typed in the open note before the switcher opened; 1.4-04 pressed Enter before the folder's name could be
