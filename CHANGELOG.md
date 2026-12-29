@@ -80,8 +80,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A query can ask for "at least" and "at most", so "4 or more" is no longer "more than 3", which took a 3.5 too.
 - A query described with a tag no note has says so and names the closest, in the Kanban tab and in the chat.
 - In a section of a site clipped with its pages, the list under Pages gives each page's web address beside its note.
-- When several files share a name, a note shows the one in its own folder, then the one closest to the vault's top, as
-  Obsidian does. The attachments folder no longer goes first.
 - Web pages are read with a browser, so a page that writes itself with JavaScript is read too, in the chat and in the
   clips. Notekea uses the Chrome, Edge or Chromium of your computer, with no window and an empty profile. With none,
   it offers to download its own from Google, says its size first, and goes on with what you asked once it is there.
@@ -165,13 +163,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   written, never over a clip you edited.
 - A page you deleted from a clipped section no longer comes back at each update when it shares its title with another,
   or when the list says what it is for. A clip whose address you wrote again in other quotes, or with a comment, is
-  still a clip. The pages of a site that end in .php are offered.
+  still a clip.
 - When DuckDuckGo gives a page Notekea cannot read, the chat says the search did not work, not that the web has nothing.
 - Correcting a study card keeps every `::` of its answer.
 - A task or a heading below a quote is no longer lost when the quote leaves a code block open.
 - Tags and searches in Hindi, Thai and other scripts that write vowels as marks take the whole word.
-- Search finds a word without its accent in every language of the Latin, Greek and Cyrillic alphabets: "bucuresti"
-  finds "București".
+- Search finds a word without its accents in the Latin, Greek and Cyrillic alphabets, not only in a list of letters:
+  "bucuresti" finds "București".
 - The dates of a template know the week and its year (`gggg-[W]ww`), the weekday's number and the hours from 1. One that
   asks for what Notekea cannot write is left as you wrote it. Every template is filled in the language the vault names
   its daily notes in, not only the daily note's.
@@ -180,7 +178,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   emoji, which left a note that could not be saved.
 - A picture of the vault is not copied into it again when the vault was opened through a symbolic link.
 - Deleting no longer says it failed when the system's trash was slow and had taken the note.
-- Renaming a picture whose name another folder has too updates the notes that were showing it.
+- A link to a picture whose name several folders share opens the one the note shows, and renaming that one updates the
+  note.
 - The answer to a question asked with a change is shown too when the notes hold nothing to write, or when the chat asks
   which note you mean.
 - The figures the chat could not trace, and why a web search gave nothing, are still told when the chat is opened again.

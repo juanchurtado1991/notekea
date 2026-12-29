@@ -184,10 +184,13 @@ there: `docs/history.md`, "Text kept right 2026-12-29". To know to go on:
   article, unless a part of it is replaced in its place. A site's menu that its page does not mark as one is no longer
   taken out by being repeated.
 - **`LinkResolver` alone says which file an embed shows**, opens and follows on a rename (`Embed.fileAmong`). A bare
-  name that several files share is the one of the note's folder, then the shallowest, then the first by path, as for notes.
-- **Left open:** the weeks of any language but English are ISO's (`WeekCount`), which is wrong in a few, as Brazilian
-  Portuguese or Japanese. `WholeWord`, `CardPatterns.WORD`, `MentionsFinder` and `PropertyKeys` still end a word at a
-  Hindi or Thai mark. "й" is found by "и". The smoke test by hand is not run.
+  name that several files share is the one of the note's folder, then of its attachments folder, then the shallowest,
+  then the first by path: what notes already showed. The chat still reads none of two documents of a name.
+- **Left open:** a site's pages that end in `.php` are still not offered (point 28): nothing in a link's address tells
+  them from `/wp-login.php`, and an update clips new links without asking. A page that draws a part twice, one of them
+  hidden by its style, keeps both. The weeks of any language but English are ISO's (`WeekCount`), which is wrong in a
+  few, as Brazilian Portuguese or Japanese. `WholeWord`, `CardPatterns.WORD`, `MentionsFinder` and `PropertyKeys`
+  still end a word at a Hindi or Thai mark. "й" is found by "и". The smoke test by hand is not run.
 
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the

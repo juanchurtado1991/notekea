@@ -765,8 +765,7 @@ The rules taken out, and why they were there:
   results" is.
 - An embed was resolved by one class and a link by another. For a name two folders share they disagreed, so a rename
   left the embed alone on purpose ("it may not have meant it"). One rule decides now, and the rename follows it. The
-  attachments folder no longer goes first among the files that share a name: Obsidian does not do it, and the rename
-  could not know it.
+  order is the one notes were shown by: the note's folder, its attachments folder, the closest to the root.
 
 ### Third review of main 2026-12-22
 
