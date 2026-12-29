@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 data class ReadNote(
     val text: String,
-    val attached: List<String> = emptyList(),
+    val attached: List<RelativePath> = emptyList(),
     val unread: List<String> = emptyList()
 ) {
     /**

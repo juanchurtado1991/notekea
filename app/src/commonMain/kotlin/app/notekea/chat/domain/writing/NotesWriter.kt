@@ -221,7 +221,7 @@ internal class NotesWriter(
         val noteSources = known
             .zip(other = read)
             .filter { (path, _) ->
-                path.name !in withNotes
+                path !in withNotes
             }.map { (path, named) ->
                 links.linkTo(path, step.made.firstOrNull() ?: path) to named.second.text
             }
