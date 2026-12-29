@@ -24,11 +24,11 @@ data class ReadPage(
         fun isAddress(source: String): Boolean = UrlsNamed.writtenIn(source).isNotEmpty()
 
         /**
-         * An [address] as it names its page, however it is written: without the place in the page ("#History"), its
-         * last "/", its case, or its letters written as codes ("T%C3%BAnel" is "Túnel").
+         * An [address] as it names its page, however it is written: without how it begins ("https://www."), the place
+         * in the page ("#History"), its last "/", or its letters written as codes ("T%C3%BAnel" is "Túnel").
          */
         fun keyOf(address: String): String = percentDecoded(
             target = WebAddress.withoutFragment(address)
-        ).trimEnd('/').lowercase()
+        ).substringAfter("://").removePrefix("www.").trimEnd('/')
     }
 }

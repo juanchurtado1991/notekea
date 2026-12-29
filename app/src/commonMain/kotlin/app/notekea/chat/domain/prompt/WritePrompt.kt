@@ -34,8 +34,8 @@ object WritePrompt {
             "table asked for is the note, with at most two sentences before it. Write about %d words, with short " +
             "headings and lists where they help, " +
             "in your own words (do not paste whole paragraphs). After each point, name the note or page it comes " +
-            "from as its heading links it, like [[Note name]] or [site](https://…). Do not write a title. " +
-            "$FORMATTING"
+            "from as its heading links it, like [[Note name]] or [${AnswerLinks.LABEL}](https://…). " +
+            "Do not write a title. $FORMATTING"
 
     private const val FROM_REQUEST =
         "You write the body of a Markdown note for a notes app, in the language of the request: useful, concrete " +

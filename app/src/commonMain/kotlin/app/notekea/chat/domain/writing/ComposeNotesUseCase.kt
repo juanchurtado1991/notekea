@@ -81,18 +81,17 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.APPEND_TEXT -> {
-            written {
-                val linked = linked(step, request, vaultPath, notes, earlier, links)
-                placed(listed(linked, vaultPath, notes, earlier), vaultPath, notes, earlier)
-            }
+            val linked = linked(step, request, vaultPath, notes, earlier, links)
+            Outcome.Success(placed(listed(linked, vaultPath, notes, earlier), vaultPath, notes, earlier))
         }
 
         ActionKind.ADD_TASK -> {
-            written { placed(linked(step, request, vaultPath, notes, earlier, links), vaultPath, notes, earlier) }
+            val linked = linked(step, request, vaultPath, notes, earlier, links)
+            Outcome.Success(placed(linked, vaultPath, notes, earlier))
         }
 
         ActionKind.CHANGE_LINE, ActionKind.SET_PROPERTY -> {
-            written { linked(step, request, vaultPath, notes, earlier, links) }
+            Outcome.Success(linked(step, request, vaultPath, notes, earlier, links))
         }
 
         else -> {
@@ -124,17 +123,7 @@ class ComposeNotesUseCase(
 
         val known = links.knowing(step.pages, bodies + request.text)
 
-        return step.copy(
-            text = step.text?.let { linkedText(it, known) },
-            value = step.value?.let { linkedText(it, known) }
-        )
-    }
-
-    // A text that was a link to nowhere, and nothing else, is not written.
-    private fun linkedText(text: String, links: WebLinks): String {
-        val kept = links.kept(text)
-        if (kept.isBlank() && text.isNotBlank()) throw ComposeProblem(ActionProblem.NotBacked)
-        return kept
+        return step.copy(text = step.text?.let(known::kept), value = step.value?.let(known::kept))
     }
 
     private suspend fun composed(
@@ -425,7 +414,7 @@ class ComposeNotesUseCase(
             FREE_TOKENS
         )
 
-        val body = linkedText(written, links.knowing(step.pages, listOf(request.text)))
+        val body = links.knowing(step.pages, listOf(request.text)).kept(written)
 
         val draft = NoteDraft(
             NoteFileName.pathIn(title, step.folder),

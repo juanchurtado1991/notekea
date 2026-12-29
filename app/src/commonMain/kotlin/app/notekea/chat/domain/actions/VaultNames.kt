@@ -315,7 +315,7 @@ internal class VaultNames(
         val wanted = UrlsNamed.writtenIn(address).first()
 
         return pages.firstOrNull {
-            ReadPage.keyOf(it.address) == ReadPage.keyOf(wanted)
+            ReadPage.keyOf(it.address).equals(ReadPage.keyOf(wanted), true)
         } ?: throw ProblemFound(ActionProblem.PageUnread(wanted))
     }
 
