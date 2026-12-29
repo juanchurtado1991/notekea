@@ -11,10 +11,9 @@ import org.jsoup.nodes.TextNode
 internal object HtmlInline {
     fun of(node: Node): String = tidy(written(node))
 
-    /** [text] on one line, its runs of spaces one space, no space before a point or a comma. */
+    /** [text] on one line, its runs of spaces one space. */
     fun tidy(text: String): String = text
         .replace(StringPatterns.WHITESPACE, replacement = " ")
-        .replace(SPACE_BEFORE_MARK, "$1")
         .trim()
 
     /** [node]'s text with the spaces at its ends, which part it from what is beside it in its line. */
@@ -103,7 +102,6 @@ internal object HtmlInline {
         return before + marked + after
     }
 
-    private val SPACE_BEFORE_MARK = Regex(" ([.,;:!?)])")
     private val FOOTNOTE = Regex("\\[[\\w ]{1,12}]")
     private val SUPERSCRIPTS = "0123456789+-−n".zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻ⁿ").toMap()
 }
