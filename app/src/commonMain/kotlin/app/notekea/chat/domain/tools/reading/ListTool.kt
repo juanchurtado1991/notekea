@@ -126,7 +126,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         const val NAME = "list"
         const val FOLDER = "folder"
         const val TAG = "tag"
-        const val NO_TAG = "none"
+        const val NO_TAG = "untagged"
         private const val MAX_NAMES = 60
         private const val RECENT = 20
         private const val TAGS = "tags"
