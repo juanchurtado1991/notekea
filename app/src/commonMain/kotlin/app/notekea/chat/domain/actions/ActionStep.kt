@@ -32,6 +32,9 @@ data class ActionStep(
     val content: List<NoteDraft> = emptyList(),
     // The figures a note written again no longer holds, or the notes made from a text left out, shown on the card.
     val dropped: List<String> = emptyList(),
+    // The lines a note written again no longer says, and, when they cannot be compared, how many it had and has.
+    val gone: List<String> = emptyList(),
+    val fewerLines: Pair<Int, Int>? = null,
     // The figures of [content] that nothing it was written from holds, shown on the card.
     val unbacked: List<String> = emptyList(),
     // Whether [content] is the person's own text, dictated or pasted, and none of the model's.
@@ -61,6 +64,10 @@ data class ActionStep(
      */
     val newNoteFolder: RelativePath?
         get() = folder ?: besideOf(notes = notes).takeIf { kind == ActionKind.WRITE_FROM_NOTES }
+
+    /** What its text leaves out of the one it is made from: the lines, and the figures none of them says. */
+    val leftOut: List<String>
+        get() = gone + dropped.filter { figure -> gone.none { figure in it } }
 
     /** The new files it writes: where its text is written out to, or, with no text, where its title puts its note. */
     val made: List<RelativePath>
