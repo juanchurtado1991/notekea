@@ -114,6 +114,13 @@ class RememberKeptTest : ViewModelTestBase() {
         )
     }
 
+    // No check digit tells it from a phone or a date, and kept at once no one would be asked.
+    @Test
+    fun `a line with a number as long as an account's waits for Do it`() = runTest(testDispatcher) {
+        val status = statusOf("organize", ACCOUNT, "remember that my account is 12345678901234")
+        assertEquals(listOf<Any?>(ActionStatus.PROPOSED, 0), listOf(status, runner.ran.size))
+    }
+
     @Test
     fun `the card says when the memory is longer than a turn is given`() = runTest(testDispatcher) {
         val long = List(40) { "- The notes of the team number $it go in the folder of the year they were written in" }
@@ -157,6 +164,7 @@ class RememberKeptTest : ViewModelTestBase() {
 
     private companion object {
         const val REMEMBER = """{"tool":"remember","line":"my dentist is Dr. Ruiz","section":"people"}"""
+        const val ACCOUNT = """{"tool":"remember","line":"my account is 12345678901234","section":"about"}"""
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
     }
