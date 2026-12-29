@@ -32,13 +32,13 @@ class ModelStatusesTest {
     }
 
     @Test
-    fun `sizes read in gigabytes with one decimal, and small ones in megabytes`() {
+    fun `sizes read in gigabytes with one decimal, and those under one in megabytes`() {
         val texts = listOf(2_740_937_888L, 438_376_864L, 5_680_522_464L, 42_000_000L, 0L).map {
             formatBytes(it)
         }
 
         assertEquals(
-            listOf("2.7 GB", "0.4 GB", "5.7 GB", "42 MB", "0 MB"),
+            listOf("2.7 GB", "438 MB", "5.7 GB", "42 MB", "0 MB"),
             texts
         )
     }
