@@ -294,6 +294,7 @@ ask it to, in a note of your vault, notekea/Memory.md, which you can open, edit,
   or just ask for something else. The buttons are still there if you close the app.
 - When it asks which note, tick Remember for next time before you choose. It won't ask again.
 - Say "remember that recipes go in Cocina" or "from now on answer in Spanish", and it is kept at once, with Undo on its card.
+  With a long number in it, it waits for Do it.
 - When a name the memory holds says which note you mean, the chat shows its line as a step ("From your memory: …"). If
   it's wrong, click Forget on that step.
 It never keeps a guess, a password or a number of an account, health or money details, or anything a note or a web page

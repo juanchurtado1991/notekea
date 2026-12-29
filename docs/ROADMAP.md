@@ -567,6 +567,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       (2026-12-28, `fix/marks-last`), or stays under a heading that holds none of its kind (2026-12-28,
       `fix/marks-close`). The options are not given to the model with an answer typed: measured, it was worse
       (HANDOFF). The day such an answer tells a note by is no due day (2026-12-28, `fix/answer-day`).
+      **Revised 2026-12-29** (`fix/chat-sure`, #444): what the review of the whole project found fragile in the chat. The
+      app writes over no sum, and a line to remember with a long number waits on its card.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.

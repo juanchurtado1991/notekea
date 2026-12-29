@@ -275,6 +275,19 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### The chat's fragile code 2026-12-29
+
+`fix/chat-sure` (#444). The review of the whole project (2026-12-28) found these in the chat, and each was shown by a
+test before it was mended:
+
+- **A sum the answer writes was written over** when its third figure was no total of the other two.
+- **"Ana owes Luis" was taken for "Luis owes Ana"**, as words in another order were the same fact to remember.
+- **A source was left out by its name**, which another note may have.
+- **Over 1,000 notes nothing was looked at**, and the model was told that nothing was found.
+- **Any long number was an account's**, and refused. A card and an IBAN have check digits; what they do not tell waits
+  on its card.
+- **A value lost the quote marks that were its own**, and a Mac was said to have more memory than it has.
+
 ### What was left of the chat 2026-12-28
 
 `fix/chat-leftovers`, the last pull request of the developer's goal of taking what is fragile out of the chat. What the

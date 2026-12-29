@@ -153,6 +153,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat no longer writes over a sum in its answer, and a figure that nothing backs is told under it.
+- "Ana owes Luis" and "Luis owes Ana" are two things to remember. A line with a number as long as an account's waits on
+  its card instead of being refused, and one that is surely a card's or an account's is still refused.
+- A vault of more than 1,000 notes is checked when you ask how it could be better, and two notes of one name are told
+  apart among the sources of an answer.
+- A Mac is given the models that its memory holds.
 - The answer to a question asked with a change is shown too when the notes hold nothing to write, or when the chat asks
   which note you mean.
 - The figures the chat could not trace, and why a web search gave nothing, are still told when the chat is opened again.

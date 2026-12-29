@@ -170,6 +170,17 @@ browser 2026-12-28". To know to go on:
 - **Measured against main:** the pools and the conversations without the web are the same, and the web's are a little
   better, 10 s a question slower: the end of the same section of `docs/history.md`.
 
+**2026-12-29, `fix/chat-sure` (#444, open):** what the review of the whole project found fragile in the chat, each in
+a commit of its own. The first group is measured whole and the second point by point: one that measures worse comes
+out. The causes: `docs/history.md`, "The chat's fragile code 2026-12-29". No smoke test by hand is run. To know to go
+on:
+
+- A line to remember is kept at once, but one with a number as long as an account's waits on its card, however it is
+  spaced (`AccountNumbers`). One whose check digits say a card or an IBAN is refused. **Limit:** one long number in ten
+  passes a card's check by chance, a date or an ISBN too: it is refused, and said.
+- The same words in another order are two lines to remember, as "Laura works for Ana" is not "Ana works for Laura".
+  **Limit:** when the second is meant to correct the first, both stay and nothing is told.
+
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the
 final review of the whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review
@@ -441,7 +452,7 @@ run.
 | A link of little relation | Stays | Never for notes the person names (`RelatedLinkCheck`) |
 | A property's value no one wrote | Asks | Was the list "none, null, n/a" (`UnwrittenValue`). One the person leaves to the chat is taken, as the model reads it, and the card shows it. One the chat proposed in a question is taken only once accepted. "None" as a title or a folder still reaches the card |
 | The first of several notes by a word alike | Asks | One the request names by its folder, its name or its day is meant; with several left the person picks, or the model backs what else the request says (`TaskFramer`) |
-| A sum written wrong | Stays | Done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
+| A sum written wrong | Gone | Never written over since 2026-12-29: a third figure that is no total was "corrected". A figure nothing backs is told under the answer, but not of a sum with a number that cannot be read whole ("1 200", "1.2k"), so a wrong result of one digit, or one written elsewhere in what was read, is told to nobody. Until then it was done again by the code. One whose shape shows quantities of two units ("2 h 15 + 45 = 3 h", "45 + 30 = 1 h 15") is left as written, by no list of units; "90 + 30 = 2 hours" is done again, as its shape is that of "480 euros" (`SumsChecked`) |
 | A name the answer lost | Stays | The model copies the names and the code looks for them; a capital only says when to ask. Those the draft only sets aside ("Harrow already has", of who still has to sign) go in a list of their own and are not asked back; what must be in what was found is both (`AnswerNames`), measured below |
 | A move's folder taken as its target | Gone | The grammar cannot write it |
 | The folder "Tags/" | Gone | A tag is read by its mark |
