@@ -71,10 +71,8 @@ class OpenDailyNoteUseCase(
         val text = settings
             .template
             ?.let {
-                noteContentStore.read(
-                    vaultPath,
-                    RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
-                )
+                val written = RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
+                noteContentStore.read(vaultPath, noteFileOperations.placeOf(vaultPath, written))
             }?.let { filled(it, now.copy(day), path, settings) }
             .orEmpty()
 
