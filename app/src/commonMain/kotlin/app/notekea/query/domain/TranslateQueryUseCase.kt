@@ -69,10 +69,7 @@ class TranslateQueryUseCase(
                 }
 
                 QueryCondition.HAS_TAG -> {
-                    val tag = MarkdownSyntax.tagNameOf(filter.value)
-                    val isKnown = tag.isEmpty() || catalog.tags.any { MarkdownSyntax.isTagUnder(it, tag) }
-                    if (!isKnown) return QueryTranslation.UnknownTag(tag, closest(tag, catalog.tags))
-                    filter.copy(property = "", value = tag)
+                    filter.copy(property = "", value = MarkdownSyntax.tagNameOf(filter.value))
                 }
 
                 // A property no note has is empty in every note: "no priority" with no priority written yet.
@@ -104,9 +101,15 @@ class TranslateQueryUseCase(
             sort.copy(known.name)
         }
 
-        return QueryTranslation.Query(
-            VaultQuery(filters, sort)
-        )
+        val checked = VaultQuery(filters, sort)
+
+        val unknownTag = filters
+            .filter { it.condition == QueryCondition.HAS_TAG }
+            .map { it.value }
+            .firstOrNull { tag -> catalog.tags.none { MarkdownSyntax.isTagUnder(it, tag) } }
+            ?: return QueryTranslation.Query(checked)
+
+        return QueryTranslation.UnknownTag(unknownTag, closest(unknownTag, catalog.tags), checked)
     }
 
     // A folder by its path, or by its own name where one folder alone has it: "Projects" is Work/Projects.

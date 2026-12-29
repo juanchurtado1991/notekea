@@ -249,23 +249,17 @@ class VaultActionFinderTest {
     }
 
     @Test
-    fun `with no folder nor tag in the query, none is given`() = runTest {
+    fun `with no folder nor tag that chooses notes, none is given`() = runTest {
         val status = """{"property":"status","condition":"is","value":"activo"}"""
-        assertEquals(null, nearbyOf(status, notes = listOf(noted("Proyectos/Casa.md", "status" to "baja"))))
-    }
+        val notes = listOf(noted("Proyectos/Casa.md", "status" to "baja"))
 
-    // A tag the vault lacks chose no note, and the answer was told only that nothing matched.
-    @Test
-    fun `a tag no note has is said to be the reason`() = runTest {
-        engine.reply = { """{"filters":[{"property":"","condition":"has tag","value":"socio"}]}""" }
-
-        val found = finder.find(
-            VAULT,
-            ActionStep(ActionKind.FIND_NOTES, request = "notes tagged socio"),
-            listOf(noted("Proyectos/Casa.md", "status" to "baja"))
+        assertEquals(
+            listOf(null, null),
+            listOf(
+                nearbyOf(status, notes = notes),
+                nearbyOf("""{"property":"","condition":"has tag","value":"socio"}""", status, notes = notes)
+            )
         )
-
-        assertEquals<Any>(Outcome.Failure(ActionProblem.UnknownTag("socio")), found)
     }
 
     // What a query of [filters] that finds nothing among [notes] gives of the notes near it.

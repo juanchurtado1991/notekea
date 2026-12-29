@@ -172,10 +172,11 @@ The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
 points 13 to 32 of the review of the whole app, and one resolver for embeds. What each was, and why the old rules were
 there: `docs/history.md`, "Text kept right 2026-12-29". To know to go on:
 
-- **What the chat reads changes in seven commits, each apart so that it can be measured and taken out:** the blocks the
+- **What the chat reads changes in six commits, each apart so that it can be measured and taken out:** the blocks the
   pages of a section share, those a page repeats, its tables and the space before a point; the prompt of a query ("at
-  least", "at most"); a tag no note has, told as such; and the address beside each page of a section's index. None is
-  measured with the model.
+  least", "at most", the rest as it was); and the address beside each page of a section's index. The first pools gave
+  782 of 874 against main's 783, so `find` reads as main's again for a tag no note has: the model is shown the query
+  that found nothing, and only the person is told of the tag, with the closest ones. The pools are to be run again.
 - **At the first start** the notes are read again from disk once (`10.sqm`), as cached tags were cut and tasks lost.
   The search index is not made again: a note with a code block left open in a quote is cut as before until it changes.
 - **At the next update of the web sources** each clip is marked again with `ArticleMark.EXTRACTION` 4 and keeps its

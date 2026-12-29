@@ -18,10 +18,11 @@ sealed interface QueryTranslation {
         val suggestions: List<String>
     ) : Failure
 
-    /** It names a tag no note has; [suggestions] are the closest tags. */
+    /** It names a tag no note has; [suggestions] are the closest tags, and [query] the request read all the same. */
     data class UnknownTag(
         val tag: String,
-        val suggestions: List<String>
+        val suggestions: List<String>,
+        val query: VaultQuery
     ) : Failure
 
     /** No chat model is in use to read the request. */

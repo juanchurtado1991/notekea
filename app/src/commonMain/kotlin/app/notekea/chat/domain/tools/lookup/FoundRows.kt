@@ -132,10 +132,6 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
                     ?: "it is not a choice by properties"
             }
 
-            is ActionProblem.UnknownTag -> {
-                "no note has the tag \"${problem.tag}\""
-            }
-
             else -> {
                 "it could not be run"
             }
