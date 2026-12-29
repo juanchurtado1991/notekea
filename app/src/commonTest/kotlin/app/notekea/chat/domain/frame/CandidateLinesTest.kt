@@ -13,9 +13,8 @@ class CandidateLinesTest {
         thing: String,
         note: FrameCandidates.Candidate,
         rest: String = "",
-        others: List<FrameCandidates.Candidate> = emptyList(),
-        same: Set<Pair<String, String>> = emptySet()
-    ) = CandidateLines.of(Wording(thing, rest), note, others + note, TODAY, sameWords = SameWords.same(same))
+        others: List<FrameCandidates.Candidate> = emptyList()
+    ) = CandidateLines.of(Wording(thing, rest), note, others + note, TODAY)
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -417,32 +416,6 @@ class CandidateLinesTest {
         assertEquals(true, told[1].first.isWhole(oil.entries.first()))
     }
 
-    // The same review: the heading of every appointment was a name written alike in each.
-    @Test
-    fun `a word that is the heading's in another form tells none of its lines apart, in any language`() {
-        val visits = candidate(
-            "Praxis/Woche.md",
-            listOf("- Zahnarzt 10:00", "- Augenarzt 12:00"),
-            mapOf("- Zahnarzt 10:00" to "## Termine", "- Augenarzt 12:00" to "## Termine")
-        )
-
-        val bills = candidate(
-            "Casa/Gastos.md",
-            listOf("- Luz 45", "- Agua 30"),
-            mapOf("- Luz 45" to "## Facturas", "- Agua 30" to "## Facturas")
-        )
-
-        val visit = "den Zahnarzt Termin"
-        val bill = "la Factura de la Luz"
-
-        val asked = listOf(
-            askedOf(visit, visits, "Verschiebe $visit auf 11:00", same = setOf("termin" to "termine")) to visits,
-            askedOf(bill, bills, "Pon $bill en 60", same = setOf("factura" to "facturas")) to bills
-        ).map { (asked, note) -> note.entries.first().let { asked.rivalsOf(it) to asked.isWhole(it) } }
-
-        assertEquals(List(2) { emptyList<FrameEntry>() to true }, asked)
-    }
-
     // "luis", with no capital, was settled on Luisa, and never asked about: in its line alone, or beside another word.
     @Test
     fun `a line that has a word of the thing only alike is told from none, capital or not, in any language`() {
@@ -460,25 +433,6 @@ class CandidateLinesTest {
         assertEquals(
             listOf(moves, payments, calls).map { false to it.entries.drop(1) } + (true to emptyList()),
             asked
-        )
-    }
-
-    // The same review: "- Pan 1" was asked about beside the only line that writes a tomato.
-    @Test
-    fun `a word said to be the line's in another form is written by it as by any that has it, in any language`() {
-        val shop = candidate("Casa/Compra.md", listOf("- Tomate 2 kg", "- Pan 1"))
-        val both = candidate("Casa/Compra.md", listOf("- Tomate 2 kg", "- Pan 1", "- Salsa de tomates 1"))
-        val food = candidate("Home/Food.md", listOf("- tomato, basil", "- tomatoes, mint"))
-        val said = "cambia los tomates a 3 kg"
-        val same = setOf("tomates" to "tomate", "tomatoes" to "tomato")
-
-        assertEquals(
-            listOf(emptyList(), both.entries.drop(2), emptyList()),
-            listOf(
-                askedOf("los tomates", shop, said, same = same).rivalsOf(shop.entries.first()),
-                askedOf("los tomates", both, said, same = same).rivalsOf(both.entries.first()),
-                askedOf("tomatoes with basil plants", food, same = same).rivalsOf(food.entries.first())
-            )
         )
     }
 

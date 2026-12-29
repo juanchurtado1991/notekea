@@ -147,8 +147,8 @@ internal object FrameCandidates {
         headingLevel == 1 && blockStart == 0
     }
 
-    // The first line of what the note says: past its properties, not a heading, a line of tags or a rule.
-    private fun gistOf(text: String): String = NoteDocument
+    /** The first line of what a note says: past its properties, not a heading, a line of tags or a rule. */
+    fun gistOf(text: String): String = NoteDocument
         .fromText(text = text)
         .body
         .lineSequence()

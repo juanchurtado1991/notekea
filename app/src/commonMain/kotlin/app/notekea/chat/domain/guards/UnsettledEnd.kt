@@ -8,7 +8,6 @@ import app.notekea.chat.domain.frame.CandidateLines
 import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.frame.WordsTold
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -28,7 +27,7 @@ import app.notekea.core.notes.domain.RelativePath
  *    the plumber's invoice changed. Not when the changed line points past it, writing each name, code or day of the
  *    thing the other does, and one more; nor while a line is chosen.
  *
- * Before the person is asked, `LineDoubts` asks the model of the words, which may settle it.
+ * Before the person is asked, the model marks which lines the request may mean, which may settle it (`ChangeMarks`).
  *
  * **Not asked**, whatever the lines write:
  * - of a request that is not of one line. The model says so (`FrameCountReply.isItem`): a whole note, a thing to add
@@ -46,73 +45,67 @@ import app.notekea.core.notes.domain.RelativePath
  * left open is asked about, with its options (`TurnEnd`).
  */
 internal object UnsettledEnd {
-    // A line the turn changed, and the request read [on] its note.
-    private class Changed(val on: TaskFrame, val line: FrameEntry)
-
-    /** The [frame] that asks, and the [changed] line it is of; null when the turn changed none. */
-    class Doubt(val frame: TaskFrame, val changed: FrameEntry?)
-
-    /** The frame that asks by the words alone, or null: see [doubtIn]. */
-    fun of(
-        state: TurnState,
-        rewrites: List<ActionStep> = emptyList()
-    ): TaskFrame? = doubtIn(state, emptyMap(), emptyMap(), rewrites)?.frame
+    /** A [line] the turn changed, marked done when [isTicked]; and the request read [on] its note, of any line there. */
+    class Changed(val on: TaskFrame, val line: FrameEntry, val isTicked: Boolean)
 
     /**
-     * What is asked, or null. The turn's [state] says what it changed; a line of a note its frame does not mean is
-     * looked at among the [texts] of [toRead]. [told] is what the model said of the request's words for a note, and
-     * [rewrites] the notes written again, whose changes are known only then.
+     * The lines the turn of [state] changed, those of its [rewrites] too; none for a request that is not of one line,
+     * or once the person chose it. A line of a note its frame does not mean is looked at among the [texts] of [toRead].
      */
-    fun doubtIn(
+    fun changedIn(
         state: TurnState,
-        texts: Map<RelativePath, String>,
-        told: Map<RelativePath, WordsTold>,
-        rewrites: List<ActionStep>
-    ): Doubt? {
-        val newest = state.task.newest
-        val isChosen = newest.choices.any { it.chosen?.entry != null }
-        val frame = state.frame?.takeIf { it.isOfOneLine && !isChosen } ?: return null
-
+        rewrites: List<ActionStep> = emptyList(),
+        texts: Map<RelativePath, String> = emptyMap()
+    ): List<Changed> {
+        val frame = askedFrameOf(state) ?: return emptyList()
         val shown = FrameCandidates.of(state.task.own, texts.keys.toList(), texts)
 
-        val changed = state.turn.work.changes.flatMap { step ->
-            val on = frameOn(step, frame, shown, told, state) ?: return@flatMap emptyList()
-            ChangedLines.of(step, on, rewrites).map { Changed(on, it) }
+        return state.turn.work.changes.flatMap { step ->
+            val on = frameOn(step, frame, shown, state) ?: return@flatMap emptyList()
+            val isTicked = step.kind == ActionKind.COMPLETE_TASK
+            ChangedLines.of(step, on, rewrites).map { Changed(on.ofEveryLine(), it, isTicked) }
         }
-
-        return doubtOf(changed, state) ?: Doubt(frame, null).takeIf { changed.isEmpty() && isLeftOpen(frame, state) }
     }
 
+    /** The lines the request does not tell the one [changed] from, it among them, with those [beside] it; or none. */
+    fun rivalsOf(changed: Changed, beside: List<Changed>, state: TurnState): List<FrameEntry> = changed.on
+        .doubting(changed.line, beside.map { it.line }, state.context.today)
+        ?.openEntries
+        .orEmpty()
+
     /**
-     * The notes [doubtIn] needs the text of: those the turn of [state] changes a line of that are not the one its frame
-     * means, and the one [asked] about, with the frame's, whose words are weighed with theirs. None for a request of
-     * several, or of no line.
+     * Whether the line [changed] was offered before, and answered in words: it is the model's to work out with the
+     * answer, and is not asked about again.
      */
-    fun toRead(state: TurnState, asked: RelativePath? = null): List<NoteEntry> {
-        val frame = state.frame?.takeIf { it.isOfOneLine } ?: return emptyList()
+    fun isAnswered(changed: Changed, state: TurnState): Boolean {
+        val answered = state.task.newest.optionsAnswered
+        return changed.line.line in answered || changed.line.label in answered
+    }
+
+    /** The frame of [state] when the lines it left open are still to ask about, with no line changed. */
+    fun leftOpenIn(state: TurnState): TaskFrame? = askedFrameOf(state)?.takeIf { isLeftOpen(it, state) }
+
+    /**
+     * The notes [changedIn] needs the text of: those the turn of [state] changes a line of that are not the one its
+     * frame means, with the frame's, whose words are weighed with theirs. None for a request of several, or of no line.
+     */
+    fun toRead(state: TurnState): List<NoteEntry> {
+        val frame = askedFrameOf(state) ?: return emptyList()
 
         val others = state.turn.work.changes
             .filter { ChangedLines.lineOf(it) != null }
             .mapNotNull { noteOf(it, state) }
             .filter { it != frame.meant }
 
-        val changed = others + listOfNotNull(asked)
-        val paths = if (changed.isEmpty()) emptySet() else (changed + frame.candidates).toSet()
+        val paths = if (others.isEmpty()) emptySet() else (others + frame.candidates).toSet()
         return state.turn.notes.filter { it.file.path in paths }
     }
 
-    // The first of [changed] the request does not tell from others. One that was offered, and answered in words, is the
-    // model's to work out with the answer: it is not asked about again.
-    private fun doubtOf(changed: List<Changed>, state: TurnState): Doubt? {
-        val answered = state.task.newest.optionsAnswered
-
-        return changed
-            .filterNot { it.line.line in answered || it.line.label in answered }
-            .firstNotNullOfOrNull { one ->
-                one.on
-                    .doubting(one.line, (changed - one).map { it.line }, state.context.today)
-                    ?.let { Doubt(it, one.line) }
-            }
+    // The frame of a request of one line that the person clicked none of.
+    private fun askedFrameOf(state: TurnState): TaskFrame? {
+        val newest = state.task.newest
+        val isChosen = newest.choices.any { it.chosen?.entry != null }
+        return state.frame?.takeIf { it.isOfOneLine && !isChosen }
     }
 
     // Whether the lines [frame] left open are still to ask about, when the turn changed none of them.
@@ -148,23 +141,13 @@ internal object UnsettledEnd {
         step: PlannedStep,
         frame: TaskFrame,
         shown: List<FrameCandidates.Candidate>,
-        told: Map<RelativePath, WordsTold>,
         state: TurnState
     ): TaskFrame? {
         val note = noteOf(step, state) ?: frame.meant
         val read = shown.firstOrNull { it.path == note }
 
-        val on = when {
-            // Its own note, by the person's words alone.
-            note == frame.meant && (read == null || note !in told) -> frame
-
-            // Another note, or its own by what the model told of the words too.
-            read != null -> frame.on(read, shown, state.task, state.context.today, told[note])
-
-            // Another, whose text nobody read.
-            else -> null
-        }
-
+        // One of another note that nobody read is looked at in none.
+        val on = if (note == frame.meant) frame else read?.let { frame.on(it, shown, state.task, state.context.today) }
         return if (step.kind == ActionKind.COMPLETE_TASK) on?.ofUnticked() else on
     }
 
