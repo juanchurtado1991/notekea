@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.app.CalculateTool
@@ -11,6 +12,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
@@ -135,6 +137,48 @@ class TurnEndTest {
                 .single()
                 .notes
                 .map { it.nameWithoutExtension }
+        )
+    }
+
+    // The final review (2026-12-28): six of fourteen recipes tagged, on a card that looked like the whole task.
+    @Test
+    fun `a card of a turn cut short says it may not be all, and one the model ended does not`() = runTest {
+        val dune = """{"tool":"add_tag","notes":["Dune"],"tag":"später"}"""
+
+        val told = listOf("not a call", """{"tool":"propose","summary":""}""").map { last ->
+            script("organize", listOf(dune), last)
+            val card = run("markiere jedes meiner Bücher mit später").last() as AgentStep.Proposed
+            card.leftOut
+        }
+
+        assertEquals(listOf(listOf(ActionProblem.EndedEarly), emptyList()), told)
+    }
+
+    @Test
+    fun `a card proposed because the calls were repeated says it may not be all`() = runTest {
+        val dune = """{"tool":"add_tag","notes":["Dune"],"tag":"später"}"""
+
+        // Made once, then three times more.
+        script("organize", List(4) { dune }, """{"tool":"propose","summary":""}""")
+        val card = run("markiere jedes meiner Bücher mit später").last() as AgentStep.Proposed
+
+        assertEquals(listOf<ActionProblem>(ActionProblem.EndedEarly), card.leftOut)
+    }
+
+    // The steps out, the model is made to end: it proposes what it has.
+    @Test
+    fun `a card proposed because the steps ran out says it may not be all`() = runTest {
+        val tags = List(RunTurnUseCase.MAX_STEPS - 1) { at ->
+            """{"tool":"add_tag","notes":["Dune"],"tag":"shelf$at"}"""
+        }
+
+        script("organize", tags, """{"tool":"propose","summary":""}""")
+        val task = "tag Dune with ${tags.indices.joinToString { "shelf$it" }}"
+        val card = run(task).last() as AgentStep.Proposed
+
+        assertEquals(
+            listOf<Any>(tags.size, listOf(ActionProblem.EndedEarly)),
+            listOf(card.steps.size, card.leftOut)
         )
     }
 

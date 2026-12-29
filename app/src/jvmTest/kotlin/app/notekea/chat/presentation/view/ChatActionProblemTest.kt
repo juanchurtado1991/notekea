@@ -68,9 +68,29 @@ class ChatActionProblemTest {
         onNodeWithText(ALERT_LEFT_OUT).assertExists()
     }
 
+    @Test
+    fun `a card that may not be all is said to be so, as no change left out`() = runComposeUiTest {
+        val action = ChatAction(
+            ActionStatus.PROPOSED,
+            steps = listOf(ActionStep(ActionKind.ADD_TASK, listOf(RelativePath("Trip.md")), text = "book the ferry")),
+            leftOut = listOf(ActionProblem.EndedEarly)
+        )
+
+        setContent {
+            NotekeaTheme(false) {
+                ChatActionView(1, action, {})
+            }
+        }
+
+        onNodeWithText(ENDED_EARLY).assertExists()
+    }
+
     private companion object {
         const val PAGE = "https://es.wikipedia.org/wiki/Arepa"
         const val UNREAD = "The page $PAGE was not read in this turn, so nothing is written from it."
+
+        const val ENDED_EARLY =
+            "I stopped before the end, so this may not be all you asked for. Tell me to go on for the rest."
 
         const val ALERT_LEFT_OUT =
             "Not on the card: the alert: Notekea cannot remind you of anything, so this is a task in your note."
