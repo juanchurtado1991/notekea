@@ -297,11 +297,6 @@ Built in #142:
   added, a task, a changed line, a property or a study card to the addresses the turn knows (`WebLinks`): what it opened
   or saw, and what the person wrote. It decides by where an address is from, never by how alike two are, and takes no
   word away.
-- **Tests that check (2026-12-29, `fix/tests-that-check`):** the cases that passed with a wrong app (1.13-02, 1.14-02,
-  2.7-01, 4.2-05, 4.7-01) and those that failed at random (1.4-04, 1.13-04, 1.18-04, 2.7-01, 2.11-01) look for what they
-  mean, with no longer wait. A test runs again when a file it reads changes, the nightly build keeps no result of the
-  day before, a merge does not cancel main's checks, and the commit hook changes nothing. The agents' instructions left
-  the repository. What each was: `docs/history.md`, "Tests that check 2026-12-29".
 - **Tests that check (2026-12-29, `fix/tests-that-check`):** the cases that passed with a wrong app (1.13-02, 2.7-01,
   4.2-05, 4.7-01), the check of 1.14-02 that did and those that failed at random (1.4-04, 1.13-04, 1.18-04, 2.7-01,
   2.11-01) look for what they mean, with no longer wait. A test runs again when a file it reads changes, the nightly
