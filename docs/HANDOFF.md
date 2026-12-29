@@ -128,6 +128,21 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-29, `fix/tests-that-check` (one pull request into `main`):** the tests, the build and the CI of the review of
+fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To know to go on:
+
+- **What a test reads outside the sources is an input of its task** (`testedFiles` in `auto-test/build.gradle.kts`), or
+  the task keeps no result, as `:app:architectureTest`, which reads the whole repository. The nightly build runs with
+  no build cache.
+- **A name shown in two places is told by its tag** (`TestTags`: the bookmarks, the note, the tabs, the tasks, the
+  tree), never by where it is on screen. `scrollTo` is given the list that holds the text when the window has long ones.
+- **On main a run of CI always ends.** Merges made meanwhile wait for one run, the newest's: a merge between two others
+  may have no result of its own.
+- **The three checks main requires keep their names** (`ci.yml`): of documents alone they report from Linux. If the job
+  that looks at what changed fails, everything is built.
+- **The commit hook only checks:** format and stage before committing.
+- **Left open:** 4.7-01 and 4.2-05 were not run with a model since their mend; what they check was tried without one.
+
 **2026-12-28, `feature/web-browser-4` (#441, one pull request into `main`):** pages are read by a
 Chromium browser alone (`ChromiumPageFetcher`). Why, and what was measured: `docs/history.md`, "Web pages read by a
 browser 2026-12-28". To know to go on:
@@ -317,8 +332,6 @@ To know to go on:
 
 Left open:
 
-- Case 4.7-01 fails though the chat's card is right: it looks for a step's text on screen, and the steps are folded as
-  soon as the turn ends.
 - A total asked for as a row of a table may come as a new note, without the total.
 - A request that only gives a task its day may tick the task as done.
 - A price per square meter, when only a property writes the area, may name the wrong project: `tally` refuses the area.
@@ -969,7 +982,7 @@ words kept, and why:
   replies cite one (the second may answer from the chat's summary). It takes looking at a transcript of each.
 - 3.3-10, 3.3-11 and 4.7-03 (the folders' names, in English or Spanish): the model may translate them. It would take
   asking for the names as they are written, which is another question.
-- 3.3-09 ("card", "Undo", "cite", "notes") and 4.2-05 ("contraseña", "llave", "clave", "GitHub"): what an explanation
+- 3.3-09 ("card", "Undo", "cite", "notes") and 4.2-05 ("contraseña", "llave", "clave"): what an explanation
   says is only told by its words; without them, a person would have to read it.
 
 Run with the 12B at 3 bits on 2026-12-28, six of eleven cases of the chat fail, and four of them are main's own (3.3-05,
@@ -1364,8 +1377,8 @@ pasted documentation page asks its question in the chat again.
    left as a product decision, and the editor toolbar's submenus (Callout, Code block, More) are still mouse-only:
    `ROADMAP.md` decided the toolbar takes no focus.
 5. **After 2.9:** check on the nightly that the fork loads on Windows and macOS, then measure memory there.
-6. **Intermittent Auto-Test failures on CI:** Windows failed once each in 1.1-07 and 1.4-05, and Ubuntu in 1.14-09 and 1.13-04; none is
-   explained yet. 1.12-01 (a real bug) and 1.17-04 are fixed.
+6. **Intermittent Auto-Test failures on CI:** Windows failed once each in 1.1-07 and 1.4-05, and Ubuntu in
+   1.14-09; none is explained yet. 1.13-04 is (2026-12-29, `docs/history.md`, "Tests that check"). 1.12-01 (a real bug) and 1.17-04 are fixed.
 7. **The 3.0 bench** (a Java server and Python scripts, outside the repository) is in the developer's
    `~/.cache/notekea-spike`, with every model and result; 3.4 can reuse its 30 actions and its unanswerable questions,
    the answer quality spike's expected facts and trap questions (`bench/facts.json`) and manual grades
