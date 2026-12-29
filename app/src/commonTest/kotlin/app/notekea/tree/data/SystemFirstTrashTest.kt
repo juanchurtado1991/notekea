@@ -9,6 +9,7 @@ import app.notekea.tree.domain.FakeTrash
 import app.notekea.tree.domain.TrashLocation
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,6 +60,33 @@ class SystemFirstTrashTest {
         FakeAppDispatchers(testDispatcher),
         NoteLocks()
     )
+
+    // A system's trash that answered too late was told as refused, and the vault's found nothing left to move.
+    @Test
+    fun `an entry the system trash took before it was given up on is in the system trash`() = runTest(testDispatcher) {
+        val disk = FakeFileSystem()
+        val note = VAULT.toPath() / NOTE.value
+        note.parent?.let { disk.createDirectories(it) }
+        disk.write(note) { writeUtf8("Arepas") }
+
+        val slow = SystemFirstTrash(
+            {
+                disk.delete(note)
+                false
+            },
+            disk,
+            vaultTrash,
+            FakeAppDispatchers(testDispatcher),
+            NoteLocks()
+        )
+
+        val outcome = slow.moveToTrash(VAULT, NOTE)
+
+        assertEquals(
+            listOf<Any>(Outcome.Success(TrashLocation.SYSTEM_TRASH), emptyList<RelativePath>()),
+            listOf(outcome, vaultTrash.trashed)
+        )
+    }
 
     companion object {
         private const val VAULT = "/home/ana/Notes"
