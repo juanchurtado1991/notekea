@@ -76,6 +76,28 @@ class AddedFiguresTest {
         )
     }
 
+    // The review of 2026-12-29: "1 200 + 300 = 1 500" was read as "200 + 300 = 1", and 500 told as made up.
+    @Test
+    fun `nothing is said of a sum that cannot be read whole, and the wrong total of one that can be is told`() {
+        val state = stateOf().also { it.found += foundOf("read \"Dach\": 1 200, 300, 1 300, 800, 400, 450, 320.") }
+
+        val sums = listOf(
+            "1 200 + 300 = 1 500",
+            "1 200 + 1 300 = 2 500",
+            "300 + 1 200 = 1 500",
+            "1 500 (1 200 + 300)",
+            "800 + 400 = 1.2k",
+            "450 + 320 = 770",
+            "450 + 320 = 780",
+            "450 + 320 = 780 euros"
+        )
+
+        assertEquals(
+            List(6) { emptyList<String>() } + List(2) { listOf("780") },
+            sums.map { AnswerFigures.madeUpIn("It is $it.", state) }
+        )
+    }
+
     // Practice web of 2026-12-17: "Plant in [Sowing Month]" went on the card beside the line that says it.
     @Test
     fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() =

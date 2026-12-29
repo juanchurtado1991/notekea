@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.finish
 
-import app.notekea.chat.domain.answer.SumsChecked
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
@@ -111,19 +110,16 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         if (isShort) onText(summary)
         val kept = if (isShort) summary else told
 
-        // Sums written out are done again: a small model adds badly.
-        val corrected = SumsChecked.corrected(kept)
-
         // The answer may add what the notes write beside the fact asked, and has added a total no one worked out.
         val isBacked =
             summary.isBlank() ||
-                madeUpIn(corrected).isEmpty() ||
+                madeUpIn(kept).isEmpty() ||
                 madeUpIn(summary).isNotEmpty()
 
         val text = if (isBacked) {
-            corrected
+            kept
         } else {
-            backedOf(task, corrected, summary, messages, looked, room, names.values.flatten(), onText, madeUpIn)
+            backedOf(task, kept, summary, messages, looked, room, names.values.flatten(), onText, madeUpIn)
         }
 
         return FoundAnswer(ToolTraces.without(text).ifEmpty { summary }, held)
@@ -158,11 +154,11 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             ""
         }
 
-        val second = SumsChecked.corrected(again).takeUnless {
+        val second = again.takeUnless {
             it.isBlank() || AnswerPrompt.isNotFoundReply(it) || madeUpIn(it).isNotEmpty()
         }
 
-        val kept = listOfNotNull(SumsChecked.corrected(summary), second).minBy { text ->
+        val kept = listOfNotNull(summary, second).minBy { text ->
             val lost = listOf(answer, summary).flatMap { draft ->
                 AnswerFacts.lost(draft, looked, text, task.newest.words) + AnswerFacts.notesLost(draft, looked, text)
             }
