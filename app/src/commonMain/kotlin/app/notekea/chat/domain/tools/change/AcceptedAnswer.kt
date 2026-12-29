@@ -18,8 +18,8 @@ internal object AcceptedAnswer {
             names(asked.answer) || (isPut && isYes(asked, context))
         }
 
-    // Read by the model, in any language, and only of words of the answer: one not read is no yes.
-    private suspend fun isYes(asked: TaskPart.Answered, context: ToolContext): Boolean {
+    /** Whether [asked] was answered with a yes, read by the model in any language, of the answer's own words alone. */
+    suspend fun isYes(asked: TaskPart.Answered, context: ToolContext): Boolean {
         val yes = context.wordsFor(WordsQuestions.ACCEPTED, "${asked.question}\n${asked.answer}")
         return !yes.isNullOrEmpty() && TextFolder.fold(yes) in TextFolder.fold(asked.answer)
     }
