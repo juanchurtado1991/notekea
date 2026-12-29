@@ -1,6 +1,5 @@
 package app.notekea.autotest.cases.m4
 
-import androidx.compose.ui.test.hasText
 import app.notekea.autotest.ChatModels
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m3.MODEL_CASE_TIMEOUT
@@ -14,8 +13,7 @@ import com.testbuddy.SuiteBuilder
 private const val NOTES_ABOUT = "me podes contar de que tratan las notas?"
 private const val TASK = "find my recipe made with corn flour and tag it with latin"
 private const val AREPAS = "$PLAYGROUND/Recipes/Arepas.md"
-private const val STEP_MILLIS = 60_000L
-private val STEPS = listOf("Read Recipes/Arepas", "Searched the notes", "Listed notes")
+private const val STEP = "Step: "
 
 /**
  * The agent cases, with Medium: a task that needs a look-up lists its steps, ends on the card, and changes the note
@@ -37,16 +35,8 @@ private fun SuiteBuilder.agentWorks() {
         val before = file(AREPAS).toFile().readText()
         ask(TASK)
 
-        // Its steps vary (a search, notes listed, the recipe read): one of them is listed before the card.
-        ui.waitUntil(timeoutMillis = STEP_MILLIS) {
-            STEPS.any { step ->
-                ui
-                    .onAllNodes(
-                        hasText(step, true)
-                    ).fetchSemanticsNodes()
-                    .isNotEmpty()
-            }
-        }
+        // The steps are folded once the reply ends, so they are read from the chat copied.
+        expectInChat(replyTo(copiedChat(), TASK), STEP)
 
         expectText("Do it")
 
