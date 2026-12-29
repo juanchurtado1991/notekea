@@ -12,28 +12,32 @@ import kotlin.test.assertEquals
 
 /** A question asked beside a change is answered. */
 class QuestionBesideTest {
-    private suspend fun isIn(task: TurnTask, kind: WorkKind = WorkKind.ORGANIZE): Boolean = QuestionBeside.isIn(
+    // Which words of a message are a question is the model's to read; a test says it.
+    private suspend fun isIn(
+        task: String,
+        question: String,
+        kind: WorkKind = WorkKind.ORGANIZE
+    ): Boolean = QuestionBeside.isIn(
         ToolContext(
             VAULT,
             emptyList(),
-            task,
+            TurnTask(task),
             null,
             routed = kind,
-            words = SaidWords(WordsQuestions.QUESTION to listOf("the question"))
+            words = SaidWords(WordsQuestions.QUESTION to listOf(question))
         )
     )
 
+    // The review of 2026-12-28: one with no question mark was never looked for, and went unanswered.
     @Test
-    fun `a question is looked for where the newest message marks one beside a change`() = runTest {
-        val link = "add https://www.youtube.com/watch?v=abc123 to my videos note"
-
+    fun `a question is looked for beside a change, marked as one or not`() = runTest {
         assertEquals(
-            listOf(true, false, false, false),
+            listOf(true, true, false, false),
             listOf(
-                isIn(TurnTask("cuánta agua llevan? y cambia el reposo")),
-                isIn(TurnTask("cuánto me queda?").goingOn("ponle un total a la tabla")),
-                isIn(TurnTask(link)),
-                isIn(TurnTask("cuánta agua llevan?"), WorkKind.ASK)
+                isIn("cuánta agua llevan? y cambia el reposo", "cuánta agua llevan?"),
+                isIn("add milk to the list and tell me what else is on it", "tell me what else is on it"),
+                isIn("ponle un total a la tabla", ""),
+                isIn("cuánta agua llevan?", "cuánta agua llevan?", WorkKind.ASK)
             )
         )
     }
