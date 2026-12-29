@@ -173,18 +173,20 @@ the chat writes is checked by code (`WebLinks`), which takes the place of `PageL
 `AnswerLinks.kept`. Why: `docs/history.md`, "Web links checked 2026-12-29". To know to go on:
 
 - **Known, it stays as written** (`TurnState.links`): opened now or linked by an earlier answer; in the person's messages
-  (a site with no scheme too, "cp.pt"), in a note read or being changed; in a search's results or inside a page. Only the
-  case of its path is set right. A query is part of an address. One the model gave a tool is known by nobody.
-- **The one exception, sources:** a link cited by its site, its address or the word the prompts show ("site",
+  (a site with no scheme too, "cp.pt"), in a note read or being changed; in a search's results or inside a page. A query
+  and the case of a path are part of an address. One the model gave a tool is known by nobody.
+- **The one exception, sources:** a link cited by its site, an address on it or the word the prompts show ("site",
   `AnswerLinks.LABEL`), to an address only seen inside a page, on a line an opened page tells (`PageCited.backingOf`),
-  leads to that page.
-- **Unknown:** cited so, it leads to the one page opened on its site; any other goes, and its words always stay. An
-  address alone leaves its site's name.
+  leads to that page; never when a page says the line right beside that link (`WebLinks.sourceOf`).
+- **Unknown:** cited by the site alone, or by that word, it leads to the one page opened on its site; any other goes,
+  and its words always stay. An address with a path, written whole, never leads to another page: it leaves its site's
+  name. When unsure, no link is better than a wrong page.
 - **Where:** `AnswerCited.inAnswer`, `streamedReply`, and `ComposeNotesUseCase` for what a card writes. A clip, a rewrite
   (`RewriteKept`), a chart and code are left alone.
-- **Left open:** a false source under words of its own still passes; of two pages opened on one site an altered address
-  is lost, not set right; a reply that is only talk gives no address of the model's own memory, and a command it writes
-  outside code loses its address to the site's name.
+- **Left open:** a false source under words of its own still passes, as does one the page links beside what it says; an
+  address altered while copied is lost when it was written whole, or when two pages are opened on its site; a reply that
+  is only talk gives no address of the model's own memory, and a command it writes outside code loses its address to the
+  site's name; code indented inside a quote is not seen as code.
 
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the

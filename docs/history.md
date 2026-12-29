@@ -893,3 +893,8 @@ links to the only page that held them. Its review found a list's titles lost and
 the model's run of the 54 open web conversations a list's link moved and another lost. All of that was cut: a known
 address stays, but for a source only seen in a page, and the words of an unknown one always stay. That run also showed
 the altered address labelled "site", the word the prompt shows, so that word cites a page too.
+
+A second review found a right link made wrong by what was left: a blog says "the official site is" beside its link, and
+the answer's link to that site became one to the blog. So the page is cited only when it says the line apart from that
+link, as a page does with its list of sources at its end. It also found an address written whole sent to another page of
+its site, which now loses its link instead; an altered address with no label is lost with it, by decision.
