@@ -224,7 +224,8 @@ class TaskFramer(
                 !reply.isPointed &&
                 SaidThing(task, reply, today).isNumberedAs(picked)
 
-        return isNamed && picked == FrameGroups.aloneOf(reply.name, shown, reply.same)
+        val isLineChange = reply.isItem && reply.isChange
+        return isNamed && picked == FrameGroups.aloneOf(reply.name, shown, reply.same, isLineChange)
     }
 
     // The note [before]; or the one the model picks among it and those the newest message may name, open when it picks
@@ -353,8 +354,8 @@ class TaskFramer(
         reply: FrameCountReply,
         candidates: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate>? = FrameGroups
-        .of(words, candidates, isAloneSet = reply.isOfNote, isItem = reply.isItem, same = reply.same)
-        ?: FrameGroups.of("$words ${reply.which}", candidates, reply.isOfNote, reply.isItem, reply.same)
+        .of(words, candidates, reply.isOfNote, reply.isItem, reply.same, reply.isChange)
+        ?: FrameGroups.of("$words ${reply.which}", candidates, reply.isOfNote, reply.isItem, reply.same, reply.isChange)
 
     // The set of notes a name the task writes names: "add to Callum's note that he came to office hours" gives
     // office hours as its words, yet the set is the two notes named Callum.

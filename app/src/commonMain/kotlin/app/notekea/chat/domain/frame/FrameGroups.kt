@@ -19,7 +19,8 @@ internal object FrameGroups {
         candidates: List<FrameCandidates.Candidate>,
         isAloneSet: Boolean = true,
         isItem: Boolean = false,
-        same: SameWords = SameWords.UNKNOWN
+        same: SameWords = SameWords.UNKNOWN,
+        isChange: Boolean = false
     ): List<FrameCandidates.Candidate>? {
         val fit = fitOf(task, candidates, same)
 
@@ -28,27 +29,33 @@ internal object FrameGroups {
         // the model picked. Not a person's name: many notes are about her, as "Dr. Abernathy's letter" is in the
         // recommendation letters, not Ruth Abernathy.
         // Alone it writes all that is said, its folder's words with it: of "focus time vs meetings", Templates/Meeting
-        // writes a word among others. Those said for a line in it ([isItem]) are the line's as well.
+        // writes a word among others. Those said for a line in it ([isItem]) are the line's as well, and a line to
+        // change ([isChange]) is in the note that writes it.
         val said = FrameWords.of(task)
         val isWhole = isItem || fit.holding.any { one -> said.all { mayWrite(titleOf(one), it, same) } }
         val isSet = fit.holding.size >= 2 || (isAloneSet && !fit.isOfName && isWhole)
 
-        return fit.notes.takeIf { isSet && it.isNotEmpty() && !isDoubted(fit, candidates, same) }
+        val isLineChange = isItem && isChange
+        val isOpen = isDoubted(fit, candidates, same) || (isLineChange && isOfAnother(said, fit, candidates, same))
+        return fit.notes.takeIf { isSet && it.isNotEmpty() && !isOpen }
     }
 
     /**
      * The one note whose name writes every word of the task that any name writes, one as it is, though [of] makes no
      * set of it as the task says more. Picked by the model, the task's words bear it out; none do when they hold a
-     * name.
+     * name, nor when they say a line to change ([isLineChange]) that is another note's.
      */
     fun aloneOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
-        same: SameWords = SameWords.UNKNOWN
+        same: SameWords = SameWords.UNKNOWN,
+        isLineChange: Boolean = false
     ): FrameCandidates.Candidate? {
         val isOfName = FrameWords.namesOf(task).any { name -> name.any { it.isLetter() } }
         val fit = fitOf(task, candidates, same)
-        return fit.notes.singleOrNull()?.takeUnless { isOfName || isDoubted(fit, candidates, same) }
+        val said = FrameWords.of(task)
+        val isOpen = isDoubted(fit, candidates, same) || (isLineChange && isOfAnother(said, fit, candidates, same))
+        return fit.notes.singleOrNull()?.takeUnless { isOfName || isOpen }
     }
 
     // The notes whose names write every one of the [words] of the task that any name writes, of those [holding] one;
@@ -78,6 +85,22 @@ internal object FrameGroups {
         val one = fit.notes.singleOrNull() ?: return false
         val sure = fit.words.filter { said -> nameOf(one).any { same.isSame(said, it) } }
         return sure.isEmpty() || candidates.any { other -> other != one && sure.all { isNamed(other, it, same) } }
+    }
+
+    // Whether the words [said] of a line that the one note does not write are all in a line of another: "the 'book the
+    // flights' task" is in the trip's note, and not in the one called Tasks.
+    private fun isOfAnother(
+        said: Set<String>,
+        fit: Fit,
+        candidates: List<FrameCandidates.Candidate>,
+        same: SameWords
+    ): Boolean {
+        val one = fit.notes.singleOrNull() ?: return false
+        val own = titleOf(one) + one.body.flatMap { FrameWords.of(it) }
+        val rest = said.filterNot { mayWrite(own, it, same) }
+
+        return rest.isNotEmpty() &&
+            candidates.any { other -> other != one && other.body.any { FrameWords.of(it).containsAll(rest) } }
     }
 
     /** The words of [said] with those only alike them in the names, the folders and the titles of [candidates]. */
