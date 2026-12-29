@@ -54,6 +54,30 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
         )
     }
 
+    // The old name was taken for gone, as one side has it no more, and its edit was written over the renamed note.
+    @Test
+    fun `where the disk tells no case apart, a note renamed in case on one side and edited on the other stops`() =
+        runBlocking {
+            laptop.write("Ideas.md", UPPER)
+            laptop.write("tasks.md", UPPER)
+            bothConnected()
+            laptop.commitUnchecked("Ideas.md" to LOWER, "Tasks.md" to LOWER, removed = "tasks.md")
+            File(desktop, "Ideas.md").delete()
+            desktop.write("ideas.md", EDITED)
+            desktop.write("tasks.md", EDITED)
+
+            val failure = assertFailsWith<IllegalStateException> { desktop.bring() }
+
+            assertEquals(
+                Triple(true, EDITED, EDITED),
+                Triple(
+                    failure.message.orEmpty().endsWith("Ideas.md, Tasks.md, ideas.md, tasks.md"),
+                    desktop.read("ideas.md"),
+                    desktop.read("tasks.md")
+                )
+            )
+        }
+
     @Test
     fun `where the disk tells no case apart, a note renamed only in case is brought in`() = runBlocking {
         laptop.write("Ideas.md", UPPER)
@@ -83,7 +107,8 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
         Git.open(this).use { opened ->
             val index = opened.repository.lockDirCache()
             val builder = index.builder()
-            val kept = (0 until index.entryCount).map(index::getEntry).filter { it.pathString != removed }
+            val replaced = files.map { it.first } + removed
+            val kept = (0 until index.entryCount).map(index::getEntry).filter { it.pathString !in replaced }
             kept.forEach(builder::add)
 
             opened.repository.newObjectInserter().use { inserter ->
@@ -107,5 +132,6 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
     private companion object {
         const val UPPER = "# The first\n"
         const val LOWER = "# The second\n"
+        const val EDITED = "# Edited here\n"
     }
 }
