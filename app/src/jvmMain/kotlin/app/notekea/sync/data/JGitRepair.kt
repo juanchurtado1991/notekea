@@ -93,7 +93,7 @@ internal class JGitRepair(private val git: Git) {
         val status = git.status().call()
 
         aside.keep(
-            status.modified + status.untracked + status.conflicting,
+            status.modified + status.untracked + status.conflicting + LargeFiles.leftOut(git),
             trash
         )
 
