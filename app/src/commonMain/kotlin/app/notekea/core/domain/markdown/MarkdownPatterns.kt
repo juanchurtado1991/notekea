@@ -23,11 +23,8 @@ object MarkdownPatterns {
     private const val LINK_TARGET = "<[^>\\n]*>$TARGET_PARTS|(?!<)$TARGET_PARTS"
     private const val MARKDOWN_BODY = "$TEXT_BODY\\(($LINK_TARGET)\\)"
 
-    /** What a wiki link's target cannot hold, read as heading, block or label: `#`, `^` and `|`. */
-    const val LINK_BREAKER_CHARS = "#^|"
-    val LINK_BREAKERS = Regex("[$LINK_BREAKER_CHARS]")
-
-    const val LINK_NAME_BREAKERS = "$LINK_BREAKER_CHARS[]"
+    /** What a wiki link's target cannot hold: `#`, `^` and `|`, read as heading, block or label, and brackets. */
+    const val LINK_NAME_BREAKERS = "#^|[]"
 
     /** A scheme opening a link's target (`https:`, `mailto:`, `obsidian:`), which no note's path has. */
     val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
