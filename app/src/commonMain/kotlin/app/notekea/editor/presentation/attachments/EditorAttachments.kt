@@ -10,14 +10,11 @@ import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultListing
-import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.editor.domain.AttachFileUseCase
-import app.notekea.editor.domain.AttachmentFolder
-import app.notekea.editor.domain.AttachmentResolver
 import app.notekea.editor.domain.AttachmentSource
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.EmbedFinder
@@ -35,7 +32,6 @@ class EditorAttachments(
     private val vaultPath: String,
     private val noteScanner: NoteScanner,
     private val attachmentStore: AttachmentStore,
-    private val vaultSettingsReader: VaultSettingsReader,
     private val attachFile: AttachFileUseCase,
     private val youTubeDetails: YouTubeDetails,
     private val dispatchers: AppDispatchers,
@@ -44,7 +40,6 @@ class EditorAttachments(
     private val embedFinder = EmbedFinder()
     private val embeddedNoteText = EmbeddedNoteText()
     private var listed: ListedFiles? = null
-    private var folderSetting: String? = null
     private val images = mutableMapOf<RelativePath, CachedImage>()
 
     // The pictures of the YouTube videos shown, by id: read from the app's data folder, never the network. Like the
@@ -109,14 +104,9 @@ class EditorAttachments(
         note: RelativePath,
         chain: List<RelativePath>
     ): List<AttachmentView> {
-        val resolver = AttachmentResolver(
-            vault.files,
-            AttachmentFolder(setting = folderSetting).folderFor(note)
-        )
-
         return embeds.mapNotNull { embed ->
             val videoId = YouTubeLinks.idOf(embed.target)
-            val file = resolver.resolve(embed, note)
+            val file = embed.fileAmong(vault.attachments, note)
 
             when {
                 videoId != null -> AttachmentView.YouTube(embed, videoId, youTubePictureOf(videoId))
@@ -253,8 +243,6 @@ class EditorAttachments(
 
     private suspend fun vaultFiles(refresh: Boolean = false): ListedFiles {
         if (refresh || listed == null) {
-            folderSetting = vaultSettingsReader.attachmentFolderPath(vaultPath)
-
             // A listing that failed says nothing about the vault: the last one stays, and the next reading tries again.
             noteScanner
                 .scan(vaultPath)
@@ -341,9 +329,10 @@ class EditorAttachments(
         val image: ImageBitmap?
     )
 
-    /** The vault as last listed: its files that are not notes, and its notes as links resolve them. */
+    /** The vault as last listed: its [files] that are not notes, and those and its notes as links resolve them. */
     private class ListedFiles(listing: VaultListing) {
         val files = listing.attachments.map { it.path }
+        val attachments by lazy { LinkResolver(emptyList(), files) }
         val notes by lazy { LinkResolver(listing.files.map { it.path }) }
     }
 

@@ -5,8 +5,9 @@ import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Resolves links as Obsidian does, by [nameKeyOf]. A wiki link with a folder matches a path or its end; a bare name
- * matches one note, the linking note's folder winning; a relative one is first the note at that very place. A Markdown
- * link is read from the linking note's folder (unless it starts with `/`), then the root.
+ * matches one note, the linking note's folder winning, or the closest of the attachments that share it, as the note
+ * shows one of them; a relative one is first the note at that very place. A Markdown link is read from the linking
+ * note's folder (unless it starts with `/`), then the root.
  */
 class LinkResolver(
     notePaths: Collection<RelativePath>,
@@ -66,7 +67,11 @@ class LinkResolver(
             byName[name].orEmpty()
         }
 
-        return candidates.minWithOrNull(
+        return closestOf(candidates, source)
+    }
+
+    private fun closestOf(candidates: List<RelativePath>, source: RelativePath): RelativePath? =
+        candidates.minWithOrNull(
             compareBy<RelativePath>(
                 { it.parent != source.parent },
                 { path ->
@@ -77,7 +82,6 @@ class LinkResolver(
                 { nameKeyOf(it.value) }
             )
         )
-    }
 
     /**
      * The link of [source] to [path]: `[[name]]`, or a Markdown one when a wiki link cannot hold the name (`C# notes`).
@@ -160,7 +164,7 @@ class LinkResolver(
 
     private fun resolveWiki(target: String, source: RelativePath): RelativePath? {
         val name = wikiPath(target, source)?.let { nameKeyOf(it.value) } ?: return null
-        return relativeFile(target, name) ?: resolveWikiNote(name, source) ?: resolveWikiAttachment(name)
+        return relativeFile(target, name) ?: resolveWikiNote(name, source) ?: resolveWikiAttachment(name, source)
     }
 
     /** What is at the very place a relative [target] names, whose path is [key]; null for a target of another kind. */
@@ -187,8 +191,8 @@ class LinkResolver(
     }
 
     /** Its extension written: `![[pic.png]]`, `![[assets/pic.png]]`. */
-    private fun resolveWikiAttachment(name: String): RelativePath? {
-        if (RelativePath.SEPARATOR !in name) return attachmentsByName[name]?.singleOrNull()
+    private fun resolveWikiAttachment(name: String, source: RelativePath): RelativePath? {
+        if (RelativePath.SEPARATOR !in name) return closestOf(attachmentsByName[name].orEmpty(), source)
 
         val suffix = RelativePath.SEPARATOR + name
 

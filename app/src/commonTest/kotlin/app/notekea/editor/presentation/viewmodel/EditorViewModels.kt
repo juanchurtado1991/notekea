@@ -73,7 +73,6 @@ class EditorViewModels(
         AttachmentTools(
             scanner,
             attachmentStore,
-            settings,
             AttachFileUseCase(
                 attachmentStore,
                 settings,

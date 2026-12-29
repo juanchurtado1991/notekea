@@ -105,24 +105,25 @@ class LinkUpdateMovesTest {
         )
     }
 
-    // A5: a bare name two pictures share was rewritten to the renamed one, which it may not have meant.
+    // A5: a bare name two pictures share was rewritten to the renamed one, which it may not have meant; left as
+    // written, it lost the one its note was showing. It is that one's: the closest, by the rule that shows it.
     @Test
-    fun `a bare name two attachments share is not rewritten, a path to the renamed one is`() = runTest {
-        store.texts[path(WELCOME)] = "![[pic.png]] ![[assets/pic.png]]"
+    fun `a bare name two attachments share follows the one its note shows, and stays when the other is renamed`() =
+        runTest {
+            store.texts[path(WELCOME)] = "![[pic.png]] ![[assets/pic.png]]"
 
-        val rewrites = planLinkUpdates(
-            VAULT,
-            setOf(path(WELCOME)),
-            setOf(path(PIC), path("old/pic.png")),
-            path(PIC),
-            path("assets/photo.png")
-        )
+            val updated = listOf(PIC to "assets/photo.png", "old/pic.png" to "old/photo.png").map { (from, to) ->
+                planLinkUpdates(
+                    VAULT,
+                    setOf(path(WELCOME)),
+                    setOf(path(PIC), path("old/pic.png")),
+                    path(from),
+                    path(to)
+                ).map { it.updated }
+            }
 
-        assertEquals(
-            "![[pic.png]] ![[assets/photo.png]]",
-            rewrites.single().updated
-        )
-    }
+            assertEquals(listOf(listOf("![[photo.png]] ![[assets/photo.png]]"), emptyList()), updated)
+        }
 
     // G4: `[[C# arepas]]` was written, which leads to the heading "arepas" of a note "C".
     @Test

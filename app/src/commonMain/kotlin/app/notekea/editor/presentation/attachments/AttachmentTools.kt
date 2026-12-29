@@ -5,7 +5,6 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.FileOpener
 import app.notekea.core.notes.domain.NoteScanner
-import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.AttachmentPicker
 import app.notekea.editor.domain.ClipboardReader
@@ -17,7 +16,6 @@ import app.notekea.editor.domain.YouTubeDetails
 class AttachmentTools(
     val noteScanner: NoteScanner,
     val attachmentStore: AttachmentStore,
-    val vaultSettingsReader: VaultSettingsReader,
     val attachFile: AttachFileUseCase,
     val fileOpener: FileOpener,
     val attachmentPicker: AttachmentPicker,

@@ -23,7 +23,7 @@ class PlanLinkUpdatesUseCase(
         placeNow: (RelativePath) -> RelativePath = { it }
     ): List<NoteRewrite> {
         // Every attachment of the vault is known, not only the renamed one: a folder of pictures follows its rename,
-        // and a bare `![[pic.png]]` that two pictures share leads to neither, so it is never rewritten to one.
+        // and a bare `![[pic.png]]` that two pictures share follows the one its note shows.
         val rename = Rename(
             from,
             to,
