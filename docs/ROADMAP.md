@@ -274,7 +274,7 @@ Built in #142:
 - **No list of words decides outside the chat (2026-12-23, `fix/word-lists`):** a list works only in the languages
   somebody thought of. A daily note's names come from the system's calendar in the languages the vault already uses
   (`DailyNoteLanguages`); a clip's surroundings are told by the page's tags, roles and links
-  (`ReadabilityArticleExtractor`), and a clip says which version of that reading it has (`ArticleMark`); the setting
+  (`HtmlArticleExtractor`), and a clip says which version of that reading it has (`ArticleMark`); the setting
   asked about is chosen by the model (`FindSettingUseCase`); a note's words are read into one field by Lucene's analyzer
   of the note's language (`NoteLanguages`), told by Lucene's own common words; a name joined by an apostrophe is a
   mention; a yes or no is YAML's, or a kind of card the model names (`CardKind.YES_OR_NO`); an amount the chat answers
@@ -285,7 +285,14 @@ Built in #142:
   for certain (`PossibleDays`), as with a month named as only a country does, and so does the chat's card that writes in
   today's note, the answer being for the day it was asked on. Left, with the reasons, in
   `docs/history.md`, "Word lists outside the chat 2026-12-23".
-- **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
+- **Web pages read by a browser alone (2026-12-28, the developer's decision, `feature/web-browser`):** a download of
+  the page gave nothing of those that write themselves with JavaScript. The Chrome, Edge or Chromium of the computer
+  reads them, in the chat and in the clips, or Chrome's headless shell, which the chat, the clip dialog and Settings →
+  General offer to download. No second way is kept. The article is taken by what the page marks (`main`, its title),
+  so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
+  ticked in the chat can be read, the app says why and offers the sources left. Cases 4.4-09, 4.4-10, 4.7-20, 5.2-10.
+  The chat's boxes show what they tick (`NotekeaLabeledCheckbox`).
+- **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 96 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
   `docs/history.md`, "macOS redesign". It covers macOS's type scale, the sidebar's and chrome's colors, the source list,

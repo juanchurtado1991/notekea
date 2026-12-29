@@ -77,6 +77,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Web pages are read with a browser, so a page that writes itself with JavaScript is read too, in the chat and in the
+  clips. Notekea uses the Chrome, Edge or Chromium of your computer, with no window and an empty profile. With none,
+  it offers to download its own from Google, says its size first, and goes on with what you asked once it is there.
+  Settings → General, under Reading web pages, says which one is used, downloads it or deletes it. Some sites refuse
+  this browser; Notekea says so, and tells apart a site that only asks to come back later. When none of the pages you
+  ticked for the chat can be read, it says why and offers the sources you left. Large documentation takes longer to
+  read than before. Where the system would not run a downloaded browser, as Ubuntu, it asks for Chrome or Edge to be
+  installed instead.
+- In the chat, what a box ticks is written beside it, and clicking the text ticks it too: the title of each source
+  found, each page of your web sources, and Remember for next time.
+- A clip keeps the lists, tables and data of its page that were left out. A clip whose page did not change is not
+  written again for it.
+- The FFmpeg download for large videos goes on from where it stopped, says when the disk has no room for it, and gives
+  up on a server that stops answering. What an older version left on the disk is deleted.
+- A size under a gigabyte is written in megabytes: 438 MB, not 0.4 GB.
 - The chat no longer sends an answer back for a note on the topic it did not read. What it adds to a note, and a change
   to several notes, are still checked before the card. A total that nothing it read or worked out gives is still sent
   back, in an answer too, and one that only the final wording adds is left out.
