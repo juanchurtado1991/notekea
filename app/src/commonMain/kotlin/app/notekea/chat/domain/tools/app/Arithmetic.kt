@@ -1,33 +1,41 @@
 package app.notekea.chat.domain.tools.app
 
+import app.notekea.core.domain.figures.Figure
+import app.notekea.core.domain.figures.FigureValues
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.round
 
 /**
  * Arithmetic done by the app, since the model gets sums wrong: `+ - * / ^`, parentheses and percents ("15% of 240"),
- * with the usual precedence.
+ * with the usual precedence. Its figures may be written in English or Spanish style; "1.234", which may be either, is
+ * read in English.
  */
 internal object Arithmetic {
     private val PERCENT_OF = Regex("(\\d+(?:\\.\\d+)?)%\\s*of\\s*")
     private val PERCENT = Regex("(\\d+(?:\\.\\d+)?)%")
-    private val THOUSANDS = Regex("(?<=\\d),(?=\\d{3}(\\D|$))")
+    private val FIGURE = Regex("${FigureValues.MIXED}|\\d+(?:[.,]\\d+)*")
     private val TIMES = Regex("(?<=[\\d)])\\s*[x×·]\\s*(?=[\\d(])")
     private val TOKEN = Regex("\\d+(?:\\.\\d+)?|[-+*/^()]")
     private const val NEGATE = "~"
     private const val DECIMALS = 10_000L
     private const val DECIMAL_PLACES = 4
+    private const val DECIMAL_MARK = '.'
+    private const val THOUSAND = 1_000
     private const val WHOLE_LIMIT = 1e15
 
     // A minus before a number binds less than a power: -2^2 is -(2^2), as it is written by hand.
     private val PRECEDENCE = mapOf("+" to 1, "-" to 1, "*" to 2, "/" to 2, NEGATE to 3, "^" to 4)
     private val RIGHT = setOf("^", NEGATE)
 
-    /** What [expression] comes to; null when it is not arithmetic or divides by zero. */
-    fun valueOf(expression: String): Double? {
+    /**
+     * What [expression] comes to, a figure of [known] worth what it says; null when it is not arithmetic or divides by
+     * zero.
+     */
+    fun valueOf(expression: String, known: List<Figure> = emptyList()): Double? {
         val written = expression
             .lowercase()
-            .replace(regex = THOUSANDS, replacement = "")
+            .replace(FIGURE) { plainOf(it.value, known) }
             .replace(regex = PERCENT_OF, replacement = "($1/100)*")
             .replace(regex = PERCENT, replacement = "($1/100)")
             .replace(regex = TIMES, replacement = "*")
@@ -47,7 +55,15 @@ internal object Arithmetic {
         }
     }
 
-    /** [value] as a person writes it, never in scientific notation: whole when it is, else to four decimals. */
+    private fun plainOf(figure: String, known: List<Figure>): String = known
+        .firstOrNull { it.written == figure }
+        ?.let { written(abs(it.value)) }
+        ?: FigureValues.plainOf(figure, DECIMAL_MARK)
+
+    /**
+     * [value] as a person writes it, never in scientific notation: whole when it is, else to four decimals. Three
+     * decimals that could be read as thousands get a fourth: 1.234 is written 1.2340.
+     */
     fun written(value: Double): String {
         if (abs(value) >= WHOLE_LIMIT) return value.toString()
 
@@ -59,9 +75,12 @@ internal object Arithmetic {
             .padStart(length = DECIMAL_PLACES, padChar = '0')
             .trimEnd('0')
 
+        val isTwoWay = decimals.length == DECIMAL_PLACES - 1 && whole in 1 until THOUSAND
+        val shown = if (isTwoWay) "${decimals}0" else decimals
+
         val sign = if (value < 0 && scaled > 0) "-" else ""
 
-        return if (decimals.isEmpty()) "$sign$whole" else "$sign$whole.$decimals"
+        return if (shown.isEmpty()) "$sign$whole" else "$sign$whole.$shown"
     }
 
     // The shunting yard: operators wait on a stack until one that binds no tighter comes.

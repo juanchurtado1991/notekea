@@ -9,7 +9,8 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeMisuse
 import app.notekea.chat.domain.tools.reading.TextOutline
-import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.domain.figures.Figure
+import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -151,29 +152,32 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     // "How many servings do all the recipes add up to": the property's numbers summed, each note's shown, so the
     // model neither reads every recipe nor adds them up itself (the loop's fifth run answered 10 and 4 for 16).
     private fun summed(property: String, notes: List<NoteEntry>): String? {
-        val values = notes.mapNotNull { note ->
+        val held = notes.mapNotNull { note ->
             note
                 .metadata
                 .propertyNamed(property.trim())
-                ?.let { numberOf(it.value) }
-                ?.let {
-                    note.file.path.nameWithoutExtension to it
-                }
+                ?.let { note.file.path.nameWithoutExtension to it.value }
         }
 
+        val reader = FigureReader(held.flatMap { (_, value) -> value.texts }.joinToString("\n"))
+        val read = held.map { (note, value) -> note to figureOf(value, reader) }
+        val values = read.mapNotNull { (note, figure) -> figure?.let { note to it } }
         if (values.isEmpty()) return null
 
-        val total = Arithmetic.written(values.sumOf { it.second })
-        val each = values.joinToString { "${it.first} ${Arithmetic.written(it.second)}" }
+        val figures = values.map { it.second }
+        val each = values.joinToString { (note, figure) -> "$note ${Arithmetic.written(figure.value)}" }
 
-        return "count: $property sums $total over ${values.size} notes ($each)."
+        val unclear = FigureSum.unclearOf(figures)?.let { " $it." }.orEmpty()
+
+        return "count: $property sums ${FigureSum.of(figures)} over ${figures.size} notes ($each).$unclear"
     }
 
-    private fun numberOf(value: PropertyValue): Double? = when (value) {
-        is PropertyValue.Number -> value.text
-        is PropertyValue.Text -> value.text
+    // A number of the properties is written one way, "1.250" for 1.25; a text is read as any other.
+    private fun figureOf(value: PropertyValue, reader: FigureReader): Figure? = when (value) {
+        is PropertyValue.Number -> value.text.toDoubleOrNull()?.let { Figure.of(value.text, it) }
+        is PropertyValue.Text -> reader.wholeOf(value.text)
         else -> null
-    }?.trim()?.let { FigureValues.valueOf(it) }
+    }
 
     private suspend fun wordsIn(notes: List<NoteEntry>, context: ToolContext): Int = noteTextCache
         .textsOf(vaultPath = context.vaultPath, notes = notes)

@@ -63,6 +63,19 @@ class AddedFiguresTest {
         )
     }
 
+    // The final review of 2026-12-28: "1.250" was only 1250, so the note's own 1.25 passed for made up.
+    @Test
+    fun `a figure is backed by the note's own written with other decimals`() {
+        val state = stateOf().also { it.found += foundOf("read \"Teig\": Mehl 1.250 kg.") }
+
+        assertEquals(
+            listOf(null, true),
+            listOf("Mehl: 1,25 kg", "Mehl: 1,35 kg").map { row ->
+                AnswerFigures.heldOf(appended(row), state)?.told?.contains("1,35")
+            }
+        )
+    }
+
     // Practice web of 2026-12-17: "Plant in [Sowing Month]" went on the card beside the line that says it.
     @Test
     fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() =

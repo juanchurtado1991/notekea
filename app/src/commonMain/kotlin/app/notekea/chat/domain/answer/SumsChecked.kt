@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.answer
 
+import app.notekea.core.domain.figures.FigureValues
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -11,7 +12,7 @@ import kotlin.math.round
  * second one, so "90 + 30 = 2 h" is done again as "480 euros" is.
  */
 internal object SumsChecked {
-    // "4500", "4,500", "1.250.000", "0.25": digits with marks between them, read by [valueOf].
+    // "4500", "4,500", "1.250.000", "0.25": digits with marks between them, read by [FigureValues].
     private const val NUMBER = "\\d+(?:[.,]\\d+)*+"
     private const val TERMS = "$NUMBER(?:\\s*\\+\\s*$NUMBER|\\s+-\\s+$NUMBER)++"
 
@@ -37,10 +38,6 @@ internal object SumsChecked {
     private val UNIT_AFTER = Regex("^$GAP?(\\p{L}+)\\.?(?:$GAP?(?:\\p{L}+$GAP)?($NUMBER))?")
     private const val FEWEST_IN_UNIT = 2.0
 
-    // Groups of three after a mark are thousands ("4,500", "1.250.000"), in English or Spanish; never after a 0.
-    private val THOUSANDS = Regex("^[1-9]\\d{0,2}(?:[.,]\\d{3})+$")
-    private const val MARKS = ".,"
-    private val EVERY_MARK = MARKS.toSet()
     private const val CLOSE = 0.000_001
     private const val DECIMALS = 1_000_000.0
 
@@ -118,10 +115,10 @@ internal object SumsChecked {
         written: String
     ): Boolean {
         val count = COUNT_BEFORE.find(beforeOf(text, at))?.groupValues?.get(1) ?: return false
-        val decimalMarks = decimalMarksOf(numbersOf(terms) + written)
-        val total = totalOf(terms, decimalMarks) ?: return false
-        val result = valueOf(written, decimalMarks) ?: return false
-        val large = valueOf(count, decimalMarks) ?: return false
+        val decimal = FigureValues.decimalMarkOf(numbersOf(terms) + written)
+        val total = totalOf(terms, decimal) ?: return false
+        val result = FigureValues.valueOf(written, decimal) ?: return false
+        val large = FigureValues.valueOf(count, decimal) ?: return false
         val inLarge = (total - result) / large
         return isUnit(inLarge) && result < inLarge
     }
@@ -137,12 +134,12 @@ internal object SumsChecked {
         rest: String?
     ): Boolean {
         val numbers = numbersOf(terms)
-        val decimalMarks = decimalMarksOf(numbers + written)
-        val total = totalOf(terms, decimalMarks) ?: return false
-        val result = valueOf(written, decimalMarks) ?: return false
-        val first = valueOf(numbers.first(), decimalMarks) ?: return false
-        val large = count?.let { valueOf(it, decimalMarks) } ?: 0.0
-        val small = rest?.let { valueOf(it, decimalMarks) } ?: 0.0
+        val decimal = FigureValues.decimalMarkOf(numbers + written)
+        val total = totalOf(terms, decimal) ?: return false
+        val result = FigureValues.valueOf(written, decimal) ?: return false
+        val first = FigureValues.valueOf(numbers.first(), decimal) ?: return false
+        val large = count?.let { FigureValues.valueOf(it, decimal) } ?: 0.0
+        val small = rest?.let { FigureValues.valueOf(it, decimal) } ?: 0.0
 
         // How many of the small unit the large one holds, the result written in the large or in the small one.
         val inLarge = (total - small) / (result - large)
@@ -161,74 +158,43 @@ internal object SumsChecked {
     // Review 2026-12-11: "1.250 + 0.750 = 2" was read in thousands and became 2000. A mark a number of the sum can
     // only use as a decimal ("0.750") is one in the whole sum, and a sum right with its marks as decimals is right.
     private fun rightResult(terms: String, written: String): String {
-        val decimalMarks = decimalMarksOf(numbersOf(terms) + written)
-        val total = totalOf(terms, decimalMarks) ?: return written
-        val isRead = valueOf(written, decimalMarks) != null
+        val decimal = FigureValues.decimalMarkOf(numbersOf(terms) + written)
+        val total = totalOf(terms, decimal) ?: return written
+        val isRead = FigureValues.valueOf(written, decimal) != null
         return if (isRead && !isRight(terms, written)) writtenOf(total) else written
     }
 
-    private fun isRight(terms: String, written: String): Boolean =
-        isRightIn(terms, written, decimalMarksOf(numbersOf(terms) + written)) || isRightIn(terms, written, EVERY_MARK)
+    private fun isRight(terms: String, written: String): Boolean {
+        val decimal = FigureValues.decimalMarkOf(numbersOf(terms) + written)
+
+        return isRightIn(terms, written) { FigureValues.valueOf(it, decimal) } ||
+            isRightIn(terms, written, FigureValues::decimalValueOf)
+    }
 
     private fun numbersOf(terms: String): List<String> = TERM
         .findAll(input = terms)
         .map { it.groupValues[2] }
         .toList()
 
-    private fun isRightIn(terms: String, written: String, decimalMarks: Set<Char>): Boolean {
-        val total = totalOf(terms, decimalMarks) ?: return false
-        val given = valueOf(written, decimalMarks) ?: return false
+    private fun isRightIn(terms: String, written: String, read: (String) -> Double?): Boolean {
+        val total = totalOf(terms, read) ?: return false
+        val given = read(written) ?: return false
         return isSame(total, given)
     }
 
     private fun isSame(total: Double, given: Double): Boolean = abs(x = total - given) < CLOSE
 
-    // The marks [numbers] use as decimals: one mark not before a group of three, or after a 0 ("2.5", "0.750").
-    private fun decimalMarksOf(numbers: List<String>): Set<Char> = numbers
-        .filter { isDecimal(it) }
-        .mapNotNull { number ->
-            number.firstOrNull {
-                it in MARKS
-            }
-        }.toSet()
+    private fun totalOf(terms: String, decimal: Char?): Double? = totalOf(terms) { FigureValues.valueOf(it, decimal) }
 
-    private fun isDecimal(number: String): Boolean {
-        val hasOneMark = number.count {
-            it in MARKS
-        } == 1
-
-        return hasOneMark && !THOUSANDS.matches(number)
-    }
-
-    private fun totalOf(terms: String, decimalMarks: Set<Char>): Double? {
+    private fun totalOf(terms: String, read: (String) -> Double?): Double? {
         val values = TERM
             .findAll(input = terms)
             .map { part ->
-                val value = valueOf(
-                    part.groupValues[2],
-                    decimalMarks
-                )
-
+                val value = read(part.groupValues[2])
                 if (part.groupValues[1] == "-") value?.unaryMinus() else value
             }.toList()
 
         return if (values.any { it == null }) null else values.filterNotNull().sum()
-    }
-
-    private fun valueOf(number: String, decimalMarks: Set<Char>): Double? {
-        val mark = number.firstOrNull {
-            it in MARKS
-        }
-
-        val isThousands = THOUSANDS.matches(number) && mark !in decimalMarks
-
-        val plain = if (isThousands) {
-            number.filter { it.isDigit() }
-        } else {
-            number.replace(',', '.')
-        }
-
-        return plain.toDoubleOrNull()
     }
 
     // 304 for a whole total, 0.3 for 0.1 + 0.2: never the double's own tail of digits.

@@ -70,6 +70,14 @@ class BackedFiguresTest {
         )
     }
 
+    @Test
+    fun `a figure with three decimals backs itself written shorter`() {
+        assertEquals(
+            listOf("1,35"),
+            BackedFigures.missingIn("Farina: 1,25 kg o 1,35 kg", listOf("Farina: 1,250 kg"))
+        )
+    }
+
     private fun missingIn(text: String): List<String> = BackedFigures.missingIn(
         text,
         sources
