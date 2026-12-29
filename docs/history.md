@@ -877,3 +877,13 @@ main, as Konsist keeps every file it parsed until its process ends. The architec
 own (`:app:architectureTest`), which leaves 210 MB, and Kover's line coverage is the same (92.9 %). The app had its part:
 a page given back to the browser was copied once more for each object around it, and the text being read was copied each
 time it grew. The tests of those pages now pass with 40 MB, where they needed 48.
+
+### Web links checked 2026-12-29
+
+Measuring #441 showed two faults the chat had before it. An address copied into a text for a note came out altered in
+one small place, and led nowhere; the page had been read a turn before, so the pages of the turn alone would not have
+told. And an answer gave as its sources six links it had only seen inside the page it read. Two rules looked at links,
+each at a part: `AnswerLinks` kept in an answer any address on a site the turn had seen, and `PageLinks` set back one
+that differed from a page's in a tenth of its letters or fewer, which is a guess and never saw a text added to a note.
+`WebLinks` takes the place of both and asks where an address is from. The model's prompts are the same and no call is
+added.

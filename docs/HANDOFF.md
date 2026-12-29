@@ -157,18 +157,36 @@ browser 2026-12-28". To know to go on:
 - **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
   asks for the download again (the older is deleted: `ArchiveInstaller`, FFmpeg's too); where AppArmor's switch keeps a
   downloaded browser out of the sandbox (Ubuntu) none is offered, and Chrome or Edge has to be installed; some sites
-  refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5;
-  what a site writes inside a `<button>` is left out (the stops of an Airbnb tour); an address the model retypes in a
-  text it appends is not set back to the page's (`PageLinks.kept` sees the answers and the notes written whole, not
-  what `AnswerCited.of` is given); where a page has no `main`, the menu, search and offers above its heading take up
-  part of the 3,000 characters the model is given first. Beginning those at the heading that says the page's title was
-  tried on the saved pages and left out: four starts got much closer to the article, but Britannica's began at a
-  section 9,000 characters on. Moving that text after the article glued words and cut dates. The smoke test by hand is
-  not run. Two versions of Notekea open at once delete each other's browser and FFmpeg, which is accepted.
-  A clock moved with two Notekeas open can make a living profile look abandoned: the page being read then fails.
-  A link inside a page that was read can be cited as a source though it was not opened.
+  refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5; what a
+  site writes inside a `<button>` is left out (the stops of an Airbnb tour); where a page has no `main`, the menu,
+  search and offers above its heading take up part of the 3,000 characters the model is given first. Beginning those at
+  the heading that says the page's title was tried on the saved pages and left out: four starts got much closer to the
+  article, but Britannica's began at a section 9,000 characters on. Moving that text after the article glued words and
+  cut dates. The smoke test by hand is not run. Two versions of Notekea open at once delete each other's browser and
+  FFmpeg, which is accepted. A clock moved with two Notekeas open can make a living profile look abandoned: the page
+  being read then fails.
 - **Measured against main:** the pools and the conversations without the web are the same, and the web's are a little
   better, 10 s a question slower: the end of the same section of `docs/history.md`.
+
+**2026-12-29, `fix/cited-links` (a draft pull request into `main`, not measured with the model yet):** every web link
+the chat writes is checked by code (`WebLinks`), which takes the place of `PageLinks`, its tenth of the letters, and of
+`AnswerLinks.kept`. Why: `docs/history.md`, "Web links checked 2026-12-29". To know to go on:
+
+- **An address is the person's own, opened, only seen, or unknown** (`TurnState.links`). The person's: their messages,
+  their notes read and the note being changed; it stays as written. Opened: read this turn, or linked by an earlier
+  answer. Only seen: in a search's results or in a page. An address the model gave a tool is known by nobody.
+- **Unknown:** it becomes the one page opened on its site; with none or several it goes, and its words stay. A query is
+  left aside only when one known address is left without it.
+- **Only seen, named by its site or its address and beside other words:** it is taken for a source, and becomes the page
+  that says the line (`PageCited`), else the only one that links it. Alone in its line, item or cell, or under words of
+  its own, it stays.
+- **Where:** `AnswerCited.inAnswer`, `streamedReply`, and `ComposeNotesUseCase` for what a card writes. A clip, a rewrite
+  (`RewriteKept`), a chart and the person's own text are left alone. A change left empty is not proposed.
+- **Left open:** the code cannot tell that the person asked for links, so "Official site: [site.org](…)" in a line of
+  words leads to the page that gave it; a false source under words of its own, or alone in a table's column of sources,
+  still passes; of two pages opened on one site an altered address is lost, not set right; a reply that is only talk
+  gives no address of the model's own memory. `AnswerLinks` keeps only its `ADDRESS`, which a judge of the evaluation
+  reads too.
 
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the
@@ -281,8 +299,7 @@ To know to go on:
 - An answer is drawn above its tables (`ChatMessages.Written`). It never was: the tables took its place. One to a
   question asked beside a change is drawn over its card (`AgentStep.Proposed.isAnswer`, told in `EndCard.of`); the
   model's line on the changes is not, as the card says them.
-- `AnswerLinks.kept` is the one rule of which web links an answer keeps, the overview's reply too: those to a site the
-  turn has seen.
+- `WebLinks.kept` is the one rule of which web links the chat writes, in answers, replies and cards (below).
 - A note's figures are read by `FigureReader`, one for each note, never by a `Regex` of the tool's own. `Arithmetic`
   writes 3.734 as 3.7340, so that no result of the app can be read as thousands.
 - `DatePhrases.isCountedOn` says when a phrase counts from the day it names, so `AskedDays` is told by none.
@@ -462,7 +479,7 @@ run.
 | Currency signs, tools' names in an answer, headings not to suggest | Gone | Any currency sign; the heading of a listing as the code writes it; the headings the app itself writes |
 | Words of days (`DatePhrases`) | Stays | Codes said by the model lost when measured (below). English and Spanish only |
 | Words of languages (`SpokenLanguage`) | Stays | A language named by the model lost when measured (below). Six languages; the chat's own lines (a memory kept or full, which note, which country) are in English and Spanish, and in English for the rest |
-| Links the model writes, mended after it: a page's address set back (`PageLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
+| Links the model writes, mended after it: where each may lead (`WebLinks`), a site made a link (`SiteLinks`), each line's page (`PageCited`), the one note cited once (`CitedOnce`), a text added and an answer (`AnswerCited`) | Stays, an exception | Sources cited by number, which took the place of all five, lost when measured (below): 86 right of 108, main 91 |
 | Plurals in a search (`SearchTool`, `LongNote`) | Stays | It only widens a search. Without them (`PluralForms`; the notes that write a word alike told apart), measured on 2026-12-28 and left out (#400): 781 right of 874, main 782; five of 158 conversations differ and are judged the same; 3 to 20 % slower where the word is found |
 | The two examples in the answer's rule on one fact, "the amount planned beside the amount spent in its row, what a state waits for" | Stays | It says a general thing, with two examples of it, and main was measured with it. While they were out, a summary in German left out what the note waits for, which its draft had: they are the likely cause, not a proven one. A rule with no examples is to be measured alone, if ever (`FoundAnswerPrompt`) |
 | Marks of a note in the overview | Stays | Names of properties the app writes, not words of a text |
@@ -888,7 +905,7 @@ a third where they disagree:
   tasks were not finished: the graphics card halted, and the conversations alone had already decided.
 
 So main's lists of words for days (`DatePhrases`) and for the language (`SpokenLanguage`), and the five files that mend
-the links the model writes (`PageLinks`, `SiteLinks`, `CitedOnce`, `PageCited`, `AnswerCited`), stay, as exceptions to
+the links the model writes (`WebLinks`, `SiteLinks`, `CitedOnce`, `PageCited`, `AnswerCited`), stay, as exceptions to
 the rule against word lists and against correcting the model afterwards. To take them out, a model would have to read
 days, name a language and place a mark as well as main does now, which the 12B at 3 bits did not. What stays from that
 work: a note changed on disk right as it opens is noticed, and two races of the Auto-Test are fixed: `CaseScope.scrollTo`
