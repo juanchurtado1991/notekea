@@ -60,6 +60,10 @@ internal object Arithmetic {
         ?.let { written(abs(it.value)) }
         ?: FigureValues.plainOf(figure, DECIMAL_MARK)
 
+    /** Those of [figures] that may be thousands or decimals and nothing told which, with how each was read. */
+    fun assumedIn(figures: List<Figure>): List<String> =
+        figures.filter { it.isUnclear }.map { "${it.written} = ${written(it.value)}" }.distinct()
+
     /**
      * [value] as a person writes it, never in scientific notation: whole when it is, else to four decimals. Three
      * decimals that could be read as thousands get a fourth: 1.234 is written 1.2340.

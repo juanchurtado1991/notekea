@@ -51,7 +51,7 @@ class CalculateTool : ChatTool {
             )
 
         val worked = "calculate: $expression = ${Arithmetic.written(value)}"
-        return ToolResult(worked, worked = worked)
+        return ToolResult(worked, worked = worked, assumed = Arithmetic.assumedIn(copied))
     }
 
     // The figures of [expression] that may be read two ways and a note read writes ("1.234"), as that note reads them.

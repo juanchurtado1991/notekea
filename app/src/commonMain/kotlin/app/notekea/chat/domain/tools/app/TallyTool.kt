@@ -93,7 +93,11 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             FULL.takeIf { items.size == ToolRegistry.MOST_ITEMS }
         )
 
-        return ToolResult(parts.filterNotNull().joinToString("\n"), worked = worked)
+        return ToolResult(
+            parts.filterNotNull().joinToString("\n"),
+            worked = worked,
+            assumed = if (how == Tally.COUNT) emptyList() else Arithmetic.assumedIn(figures)
+        )
     }
 
     private fun listed(title: String, lines: List<String>): String? =
