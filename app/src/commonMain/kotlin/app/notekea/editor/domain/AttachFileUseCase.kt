@@ -56,9 +56,15 @@ class AttachFileUseCase(
             }
         }
 
-        val name = linkable(sourceName)
+        val written = sourceName.substringBeforeLast(EXTENSION_MARK)
+        val stem = linkable(written).ifEmpty { UNNAMED }
 
-        val isChart = name.endsWith(ChartFile.EXTENSION, true)
+        val extension = linkable(sourceName.removePrefix(written))
+            .takeIf { it.isNotEmpty() }
+            ?.let { EXTENSION_MARK + it }
+            .orEmpty()
+
+        val isChart = (stem + extension).endsWith(ChartFile.EXTENSION, true)
 
         val folder = if (isChart) {
             ChartFile.FOLDER
@@ -71,10 +77,8 @@ class AttachFileUseCase(
             noteFileOperations,
             vaultPath,
             folder,
-            name.substringBeforeLast(EXTENSION_MARK),
-            name.removePrefix(
-                name.substringBeforeLast(EXTENSION_MARK)
-            )
+            stem,
+            extension
         ) { path ->
             when (source) {
                 is AttachmentSource.Content -> {
@@ -93,8 +97,8 @@ class AttachFileUseCase(
     }
 
     /**
-     * [name] as every system takes it and an embed can hold it: brackets become parentheses (`]]` would end the embed),
-     * any other character no name takes a space.
+     * [name] without the characters some system or an embed cannot hold: brackets become parentheses (`]]` would end
+     * the embed), any other a space.
      */
     private fun linkable(name: String): String =
         TitleAsFileName.of(name.replace(oldChar = '[', newChar = '(').replace(oldChar = ']', newChar = ')'), GAP)
@@ -111,6 +115,7 @@ class AttachFileUseCase(
         private const val PASTED_IMAGE_PREFIX = "Pasted image "
         private const val PNG_EXTENSION = ".png"
         private const val GAP = " "
+        private const val UNNAMED = "Untitled"
         private const val WINDOWS_SEPARATOR = "\\"
     }
 }
