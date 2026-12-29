@@ -23,6 +23,8 @@ data class ActionContext(
     val lastNotes: List<String> = emptyList(),
     // The properties the last answer set, given to its tools only.
     val lastProperties: List<String> = emptyList(),
+    // The chat's earlier searches of the web and the requests they were for, given to its checks only.
+    val searched: List<String> = emptyList(),
     // The vault's charts by path: files apart from its notes, never among them.
     val charts: List<String> = emptyList(),
     val language: String? = null,

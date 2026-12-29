@@ -35,13 +35,15 @@ class SearchedWordsTest {
         task: String,
         history: List<ChatExchange> = emptyList(),
         names: List<String> = emptyList(),
+        searched: List<String> = emptyList(),
         words: WordsReader? = SaidWords()
     ): TurnState = RulesOfApp.stateOf(
         task,
         listOf(WebSearchTool { _, _ -> Outcome.Success(emptyList()) }),
         words = words,
         history = history,
-        names = names
+        names = names,
+        searched = searched
     )
 
     private fun search(query: String) = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to query))
@@ -96,6 +98,25 @@ class SearchedWordsTest {
         assertEquals(
             listOf(REWRITTEN, REWRITTEN),
             listOf(sentOf("lawyer divorce", chat), sentOf("lawyer divorce Paul", name))
+        )
+    }
+
+    // The conversations of 2026-12-28: "add that to my garden plan" searched the same seeds again, and was asked about.
+    @Test
+    fun `what the chat searched before may be searched again, and nothing else it said`() = runTest {
+        val before = "suche im Netz, wann man San-Marzano-Tomaten aussät"
+
+        val state = stateOf(
+            "schreib das in meinen Gartenplan",
+            listOf(ChatExchange(before, "Im März, wie Paul sagt.")),
+            searched = listOf("San-Marzano Aussaat", before)
+        )
+
+        val queries = listOf("San-Marzano Tomaten Aussaat", "San-Marzano Aussaat Paul")
+
+        assertEquals(
+            listOf("San-Marzano Tomaten Aussaat", REWRITTEN),
+            queries.map { sentOf(it, state) }
         )
     }
 

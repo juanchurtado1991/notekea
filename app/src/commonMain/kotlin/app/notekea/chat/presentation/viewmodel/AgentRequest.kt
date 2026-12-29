@@ -8,7 +8,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * [task] to work on for [entry], with the chat before it: the [lastNotes] and [lastProperties] its last answer was of,
- * and the steps of the card before, already [done] or still [waiting]; [scope] is the notes asked of, null for all.
+ * what it [searched] the web for, and the steps of the card before, already [done] or still [waiting]; [scope] is the
+ * notes asked of, null for all.
  */
 internal class AgentRequest(
     val entry: ChatEntry,
@@ -16,6 +17,7 @@ internal class AgentRequest(
     val history: List<ChatExchange>,
     val lastNotes: List<String>,
     val lastProperties: List<String>,
+    val searched: List<String>,
     val done: List<ActionStep>,
     val waiting: List<ActionStep>,
     val openNote: RelativePath?,
