@@ -140,7 +140,10 @@ final review of the whole chat found, each in a commit of its own. The causes: `
 - The 40 open requests: 12 differ. Five errors of main are right here: in four it asks where main picked by itself, and
   in one it ticks what main only said it had ticked. Two are wrong in both, and five are ties. The 16 on groups of notes
   have the same results.
-- The sealed sixty: measured on this head: …
+- The sealed sixty: about 38 right, where main had 31 or 32. 45 answers are main's word for word. Of the 15 that differ,
+  11 are right here, with 2 errors and 2 needless questions; main had 4 or 5 right and 6 errors. Two blind judges agree:
+  10 better here, 1 better in main (a needless question), 4 the same.
+- The Auto-Test cases with the model: …
 - The frames of the vaults are recorded again: 28 of 2,130 decide otherwise. In 17 the search now finds other notes, a
   change that was in main already, and in 11 the model is asked something new.
 
