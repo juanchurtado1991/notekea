@@ -17,5 +17,6 @@ object TestTags {
     const val PIECE_DIALOG = "piece-dialog"
     const val PIECE_TEXT = "piece-text"
     const val TABS = "tabs"
+    const val TASKS = "tasks"
     const val TREE = "tree"
 }
