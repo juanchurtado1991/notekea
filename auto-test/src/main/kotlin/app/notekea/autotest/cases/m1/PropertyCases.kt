@@ -68,12 +68,9 @@ private fun SuiteBuilder.propertiesEdited() {
         expectFile(PRACTICE_FILE, containing = "status: ready\n")
 
         openProperty("rating")
+        val before = Files.readString(file(PRACTICE_FILE))
         editField("4", "five")
-
-        expectFileStays(
-            PRACTICE_FILE,
-            Files.readString(file(PRACTICE_FILE))
-        )
+        expectFileStays(PRACTICE_FILE, before)
 
         editField("five", "5")
 
