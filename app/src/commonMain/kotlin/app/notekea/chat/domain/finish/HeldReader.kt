@@ -15,13 +15,15 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
 
     /**
      * How much of [task] is in [found], or backs its [conclusion]; null when the model fails or does not say. Never
-     * nothing when the note the task means was read ([isMeantRead]) and what was found backs the conclusion.
+     * nothing when the note the task means was read ([isMeantRead]) and what was found backs the conclusion. One that
+     * says a change was made, when none was ([isUnchanged]), tells nothing.
      */
     suspend fun of(
         task: String,
         found: List<String>,
         conclusion: String = "",
-        isMeantRead: Boolean = false
+        isMeantRead: Boolean = false,
+        isUnchanged: Boolean = false
     ): Held? {
         val reply = replyOf(
             FoundAnswerPrompt.held(task, found, conclusion),
@@ -42,15 +44,15 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
         // what the chat thinks of it, and is still from that note.
         return when {
             !isDenied -> held
-            isTold(task, conclusion) -> Held.ALL
-            isMeantRead -> Held.PART
+            isTold(task, conclusion, isUnchanged) -> Held.ALL
+            isMeantRead && !isUnchanged -> Held.PART
             else -> held
         }
     }
 
-    private suspend fun isTold(task: String, answer: String): Boolean {
+    private suspend fun isTold(task: String, answer: String, isUnchanged: Boolean): Boolean {
         val reply = replyOf(
-            ToldPrompt.of(task, answer),
+            ToldPrompt.of(task, answer, isUnchanged),
             ToldPrompt.SCHEMA
         )
 

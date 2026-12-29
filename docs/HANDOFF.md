@@ -133,8 +133,22 @@ is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, 
 whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review 2026-12-28". **Not
 measured yet:** the last check, sixty new questions, gave main 31 right of 60, so more causes are being mended here, and
 it is done only when it is measured. `FrameSnapshotTest` is red until its frames are recorded again. No smoke test by
-hand is run (new cases 4.7-17 and 4.7-18). To know to go on:
+hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
 
+- `fix/final-which` (one pull request into this branch, not measured) mends five causes of those questions with no new
+  call. A web not reached is recorded by `TurnWeb.problem`, told by the app's own line and never
+  offered again; `HeldReader` is told when no change was made (`isUnchanged`), so that an answer claiming one is not
+  shown; `HeldAlready.taskOf` tells of a task to add that is there with no day; `list` takes a folder given as a tag;
+  and `TurnSources` takes the note meant as the source of an answer that names none. The loop's prompt tells a guess as
+  the note meant, in main's words, and `MeantNotes` holds no change to one. Left open: which of several notes or lines that fit is asked for by no one rule
+  (a bench compares marks on the alikes with the rules of today), and a page that cannot be read
+  (`FetchTool`) is still told by the model alone.
+- An independent review of the branch is mended in part by `fix/last-a` (one pull request into this branch, not
+  measured). In `Namesakes` neither the call nor an answer in words proves more than what the person said, and a line
+  settles its note only when no other of the name writes what the request says of it. The cost: an answer that names
+  none ("the second one") is asked once more, and "both leases" is asked about when the frame did not find both. Once a
+  search was written again, a later one loses its harmless words with no call (`SearchedWords`); the first still costs
+  one, as a word the notes do not write may be theirs in another language.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click.
@@ -163,6 +177,7 @@ Left open:
   as private: only the same words are. Telling it needs a question to the model at every such search.
 - The words of `notekea/Notekea.md` are not looked at in a query, though the model sees them.
 - Once a search was written again, a second one that narrows it with words of the notes is refused, not asked about.
+  So is any with words of the model's own after an answer typed to the search shown.
 - The mark of a figure nothing backs is not kept when the app closes, nor in a note saved from the answer: the history
   would have to hold it. A figure of an earlier answer is marked when no step of this turn gives it.
 - Units written as words are not told apart: a sum of "90 min" and "2 h" is 92, its lines listed beside it. It would

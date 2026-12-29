@@ -39,7 +39,10 @@ internal object MeantNotes {
         val open = "If the task means one of them and does not say which, ask_user with them as the options; if it " +
             "means them all, call $tool again."
 
-        val next = frame.meant?.let { "The task means ${it.bare()}: call $tool again with only that note." } ?: open
+        val next = frame.meant
+            ?.takeUnless { frame.isGuessed }
+            ?.let { "The task means ${it.bare()}: call $tool again with only that note." }
+            ?: open
 
         return Refusal(
             "$tool: not added yet. The task says $one, and this names ${step.notes.size} notes. $next"
