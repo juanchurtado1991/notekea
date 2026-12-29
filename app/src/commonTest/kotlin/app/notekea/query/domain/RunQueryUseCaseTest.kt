@@ -31,6 +31,19 @@ class RunQueryUseCaseTest {
         )
     }
 
+    // "4 or more" was asked as "more than 3", which took a 3.5 too.
+    @Test
+    fun `at least and at most take the number itself, and nothing past it`() {
+        assertEquals(
+            listOf(listOf("Dune", "Sapiens"), listOf("Emma", "Sapiens"), listOf("Dune")),
+            listOf(
+                namesOf(filter(QueryCondition.AT_LEAST, "rating", "9.5")),
+                namesOf(filter(QueryCondition.AT_MOST, "rating", "9.5")),
+                namesOf(filter(QueryCondition.AT_LEAST, "rating", "9.6"))
+            )
+        )
+    }
+
     @Test
     fun `dates compare as days`() {
         assertEquals(

@@ -826,6 +826,8 @@
     <string name="query_chip_tag">Tag is #%1$s</string>
     <string name="query_columns">Columns</string>
     <string name="query_condition_after">after</string>
+    <string name="query_condition_at_least">at least</string>
+    <string name="query_condition_at_most">at most</string>
     <string name="query_condition_before">before</string>
     <string name="query_condition_contains">contains</string>
     <string name="query_condition_is">is</string>
@@ -1006,10 +1008,10 @@
     <string name="query_describe_unknown_alone">No note has a property “%1$s”.</string>
     <string name="query_describe_unknown_folder">No folder is called “%1$s”. Did you mean %2$s?</string>
     <string name="query_describe_unknown_folder_alone">No folder is called “%1$s”.</string>
-    <string name="query_describe_no_model">Describing needs a chat model: get one in Settings → AI model, or set the rules below.</string>
-    <string name="query_describe_needs_model">Describing filters in words needs an AI model.</string>
     <string name="query_describe_unknown_tag">No note has the tag “%1$s”. Did you mean %2$s?</string>
     <string name="query_describe_unknown_tag_alone">No note has the tag “%1$s”.</string>
+    <string name="query_describe_no_model">Describing needs a chat model: get one in Settings → AI model, or set the rules below.</string>
+    <string name="query_describe_needs_model">Describing filters in words needs an AI model.</string>
     <string name="query_describe_failed">That could not be turned into rules. Try other words, or set them below.</string>
     <string name="chat_acted">Done in this vault.</string>
     <string name="chat_action_open">Open</string>

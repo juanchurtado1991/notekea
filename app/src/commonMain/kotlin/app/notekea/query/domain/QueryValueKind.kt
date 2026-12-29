@@ -8,6 +8,8 @@ enum class QueryValueKind(val conditions: List<QueryCondition>) {
             QueryCondition.IS,
             QueryCondition.MORE_THAN,
             QueryCondition.LESS_THAN,
+            QueryCondition.AT_LEAST,
+            QueryCondition.AT_MOST,
             QueryCondition.IS_EMPTY
         )
     ),
