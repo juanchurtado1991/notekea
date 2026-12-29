@@ -5,9 +5,9 @@ import app.notekea.ai.domain.ModelSetup
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.eval.EvalModels
+import app.notekea.chat.eval.LivePages
 import app.notekea.chat.eval.RecordedPageFetcher
 import app.notekea.chat.eval.ReplyCache
-import app.notekea.clips.data.KtorPageFetcher
 import app.notekea.clips.data.ReadabilityArticleExtractor
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
@@ -55,10 +55,7 @@ class WebShopJudgeChatModelTest {
     private val engine: LlmEngine = ReplyCache.around(llama, setup.modelPath)
 
     private val pages = RecordedPageFetcher(
-        KtorPageFetcher(
-            KtorPageFetcher.client(),
-            dispatchers
-        ),
+        LivePages(dispatchers),
         File(System.getProperty("notekea.web.pages").orEmpty()),
         true
     )
