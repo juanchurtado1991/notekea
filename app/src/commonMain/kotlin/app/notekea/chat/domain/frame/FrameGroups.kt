@@ -35,9 +35,7 @@ internal object FrameGroups {
         val isWhole = isItem || fit.holding.any { one -> said.all { mayWrite(titleOf(one), it, same) } }
         val isSet = fit.holding.size >= 2 || (isAloneSet && !fit.isOfName && isWhole)
 
-        val isLineChange = isItem && isChange
-        val isOpen = isDoubted(fit, candidates, same) || (isLineChange && isOfAnother(said, fit, candidates, same))
-        return fit.notes.takeIf { isSet && it.isNotEmpty() && !isOpen }
+        return fit.notes.takeIf { isSet && it.isNotEmpty() && !isOpen(task, fit, candidates, same, isItem && isChange) }
     }
 
     /**
@@ -53,9 +51,7 @@ internal object FrameGroups {
     ): FrameCandidates.Candidate? {
         val isOfName = FrameWords.namesOf(task).any { name -> name.any { it.isLetter() } }
         val fit = fitOf(task, candidates, same)
-        val said = FrameWords.of(task)
-        val isOpen = isDoubted(fit, candidates, same) || (isLineChange && isOfAnother(said, fit, candidates, same))
-        return fit.notes.singleOrNull()?.takeUnless { isOfName || isOpen }
+        return fit.notes.singleOrNull()?.takeUnless { isOfName || isOpen(task, fit, candidates, same, isLineChange) }
     }
 
     // The notes whose names write every one of the [words] of the task that any name writes, of those [holding] one;
@@ -80,27 +76,24 @@ internal object FrameGroups {
     }
 
     // One note told from the others by no word its name writes, itself or one said to be the [same], is for the model
-    // to pick: "planta" for "plan".
-    private fun isDoubted(fit: Fit, candidates: List<FrameCandidates.Candidate>, same: SameWords): Boolean {
-        val one = fit.notes.singleOrNull() ?: return false
-        val sure = fit.words.filter { said -> nameOf(one).any { same.isSame(said, it) } }
-        return sure.isEmpty() || candidates.any { other -> other != one && sure.all { isNamed(other, it, same) } }
-    }
-
-    // Whether the words [said] of a line that the one note does not write are all in a line of another: "the 'book the
-    // flights' task" is in the trip's note, and not in the one called Tasks.
-    private fun isOfAnother(
-        said: Set<String>,
+    // to pick: "planta" for "plan". So is one when the words of a line to change that it does not write are all in a
+    // line of another: "the 'book the flights' task" is in the trip's note, and not in the one called Tasks.
+    private fun isOpen(
+        task: String,
         fit: Fit,
         candidates: List<FrameCandidates.Candidate>,
-        same: SameWords
+        same: SameWords,
+        isLineChange: Boolean
     ): Boolean {
         val one = fit.notes.singleOrNull() ?: return false
-        val own = titleOf(one) + one.body.flatMap { FrameWords.of(it) }
-        val rest = said.filterNot { mayWrite(own, it, same) }
+        val others = candidates.filter { it != one }
+        val sure = fit.words.filter { said -> nameOf(one).any { same.isSame(said, it) } }
+        val isDoubted = sure.isEmpty() || others.any { other -> sure.all { isNamed(other, it, same) } }
+        if (isDoubted || !isLineChange) return isDoubted
 
-        return rest.isNotEmpty() &&
-            candidates.any { other -> other != one && other.body.any { FrameWords.of(it).containsAll(rest) } }
+        val own = titleOf(one) + one.body.flatMap { FrameWords.of(it) }
+        val rest = FrameWords.of(task).filterNot { mayWrite(own, it, same) }
+        return rest.isNotEmpty() && others.any { other -> other.body.any { FrameWords.of(it).containsAll(rest) } }
     }
 
     /** The words of [said] with those only alike them in the names, the folders and the titles of [candidates]. */

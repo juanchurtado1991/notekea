@@ -21,24 +21,16 @@ internal object SharedNames {
         return named
             .filter { it.isNotEmpty() }
             .firstNotNullOfOrNull { name ->
-                val paths = state.turn.sharing(name)
-                val named = namedBy(paths, state)
+                val group = Namesakes.groupOf(name, state.turn)
+                val paths = group.map { it.bare() }
+                val named = if (group.isEmpty()) group else Namesakes.meantOf(group, state.turn)
                 val framed = state.frame?.meant?.bare()
-                val meant = named.singleOrNull() ?: framed?.takeIf { it in paths }
+                val meant = named.singleOrNull()?.bare() ?: framed?.takeIf { it in paths }
                 val offered = meant?.let { listOf(it) } ?: paths
                 val isHeld = paths.isNotEmpty() && !isChosen(name, offered, state)
                 val told = toldOf(name, paths, named.size == paths.size, meant)
                 if (isHeld) ToolResult(told) else null
             }
-    }
-
-    // Those of [paths] the task means ([Namesakes]).
-    private fun namedBy(paths: List<String>, state: TurnState): List<String> {
-        val group = state.turn.notes
-            .map { it.file.path }
-            .filter { it.bare() in paths }
-
-        return if (group.isEmpty()) emptyList() else Namesakes.meantOf(group, state.turn).map { it.bare() }
     }
 
     // Whether [name] is the path of one of the notes [offered], the only one or offered before in the turn.

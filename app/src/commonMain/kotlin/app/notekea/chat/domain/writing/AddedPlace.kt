@@ -28,34 +28,23 @@ internal object AddedPlace {
         return if (alike > 1) "${heading.path} (${heading.nth}/$alike)" else heading.path
     }
 
-    // Each line of [text] with the headings it is under, itself when it is one; a line of code is never one.
+    // Each line of [text] with the headings it is under, itself when it is one ([NoteEntries]).
     private fun placedIn(text: String): List<PlacedLine> {
         val lines = text.lines()
         val isCode = NoteEntries.fencedIn(lines)
         val met = mutableMapOf<String, Int>()
-        var over = emptyList<Heading>()
 
-        return lines.mapIndexed { index, line ->
-            val marks = LineMarks.of(line.trim())
+        return NoteEntries.placedIn(lines).mapIndexed { index, (line, section) ->
+            val isHeading = !isCode[index] && LineMarks.of(line).isSectionHeading
+            if (isHeading) met[section] = met.getOrElse(section) { 0 } + 1
 
-            if (!isCode[index] && marks.isSectionHeading) {
-                val outer = over.filter { it.level < marks.headingLevel }
-                val path = listOfNotNull(outer.lastOrNull()?.path, marks.headingTitle).joinToString(NoteEntries.UNDER)
-                val nth = met.getOrElse(path) { 0 } + 1
-                met[path] = nth
-                over = outer + Heading(path, marks.headingLevel, nth)
-            }
-
-            PlacedLine(line.trim(), over)
+            val paths = section.split(NoteEntries.UNDER).runningReduce { outer, own -> outer + NoteEntries.UNDER + own }
+            PlacedLine(line, paths.mapNotNull { path -> met[path]?.let { Heading(path, it) } })
         }
     }
 
     /** A heading by its [path], the headings it is under before its own; the [nth] of those written alike. */
-    private data class Heading(
-        val path: String,
-        val level: Int,
-        val nth: Int
-    )
+    private data class Heading(val path: String, val nth: Int)
 
     private data class PlacedLine(
         val line: String,
