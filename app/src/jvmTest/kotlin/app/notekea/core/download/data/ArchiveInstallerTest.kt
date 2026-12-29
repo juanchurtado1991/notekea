@@ -7,6 +7,8 @@ import app.notekea.core.download.domain.InstallProgress
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayOutputStream
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.nio.file.Files
 import java.security.MessageDigest
 import java.util.zip.ZipEntry
@@ -74,6 +76,34 @@ class ArchiveInstallerTest {
         )
     }
 
+    // FFmpeg's download, before it was the same as a model's, waited for ever on both.
+    @Test
+    fun `too little disk is said before anything is asked, and a server gone silent is given up`() = runBlocking {
+        val large = programOf(zipOf("tool/run" to "program"), size = Long.MAX_VALUE / 4)
+        val full = installer.install(large).last()
+
+        val silent = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+        val file = DownloadFile("tool.zip", "http://127.0.0.1:${silent.localPort}/", 10, "0")
+        val impatient = KtorFileDownloader.client(silenceMillis = 300)
+
+        val gone = silent.use {
+            impatient.use { client ->
+                ArchiveInstaller(client, root.resolve(FOLDER), JvmAppDispatchers())
+                    .install(ArchivedProgram(file, VERSION, "run", "tool"))
+                    .last()
+            }
+        }
+
+        assertEquals<Any>(
+            listOf(true, 0, InstallProgress.Failed(DownloadError.Network)),
+            listOf(
+                (full as InstallProgress.Failed).error is DownloadError.NotEnoughDisk,
+                servers.single().ranges.size,
+                gone
+            )
+        )
+    }
+
     @Test
     fun `an archive that is not the one expected is never unpacked`() = runBlocking {
         val program = programOf(zipOf("tool/run" to "program"), sha256 = "0")
@@ -98,11 +128,17 @@ class ArchiveInstallerTest {
         )
     }
 
-    private fun programOf(zip: ByteArray, sha256: String = sha256Of(zip)): ArchivedProgram {
+    private fun programOf(
+        zip: ByteArray,
+        sha256: String = sha256Of(
+            zip
+        ),
+        size: Long = zip.size.toLong()
+    ): ArchivedProgram {
         val server = RangeFileServer(zip).also { servers += it }
 
         return ArchivedProgram(
-            DownloadFile("tool.zip", server.url, zip.size.toLong(), sha256),
+            DownloadFile("tool.zip", server.url, size, sha256),
             VERSION,
             "run",
             "tool"

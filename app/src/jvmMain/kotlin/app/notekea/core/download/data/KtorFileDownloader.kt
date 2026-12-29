@@ -120,13 +120,13 @@ class KtorFileDownloader(
     private class DiskWriteFailure(cause: IOException) : IOException(cause)
 
     companion object {
-        /** The client files are downloaded with, which gives up on a server that stops answering. */
-        fun client(): HttpClient = HttpClient(OkHttp) {
+        /** The client files are downloaded with, which gives up on a server silent for [silenceMillis]. */
+        fun client(silenceMillis: Long = SILENCE_MILLIS): HttpClient = HttpClient(OkHttp) {
             expectSuccess = false
 
             install(HttpTimeout) {
                 connectTimeoutMillis = CONNECT_MILLIS
-                socketTimeoutMillis = SOCKET_MILLIS
+                socketTimeoutMillis = silenceMillis
             }
         }
 
@@ -143,6 +143,6 @@ class KtorFileDownloader(
         private const val REPORT_EVERY_BYTES = 4L shl 20
         private const val PERCENT = 100
         private const val CONNECT_MILLIS = 15_000L
-        private const val SOCKET_MILLIS = 30_000L
+        private const val SILENCE_MILLIS = 30_000L
     }
 }
