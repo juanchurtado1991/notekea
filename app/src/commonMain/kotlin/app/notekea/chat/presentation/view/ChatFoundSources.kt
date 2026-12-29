@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,7 +25,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -61,7 +62,10 @@ internal fun ChatFoundSources(
     val isLeft = entry.action != null
 
     NotekeaCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+        Column(
+            Modifier.padding(NotekeaDimensions.SpacingM),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
+        ) {
             Text(
                 if (isLeft) {
                     replyString(Res.string.chat_sources_left)
@@ -123,22 +127,19 @@ private fun SourceRow(
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         Alignment.CenterVertically
     ) {
-        Initial(source.result.domain)
-
-        Column(Modifier.weight(1f)) {
-            NotekeaCheckbox(isPicked, onToggle, source.result.title)
-
-            val site = if (isTrusted) {
-                source.result.domain
-            } else {
-                replyString(Res.string.chat_sources_new, source.result.domain)
-            }
-
-            NotekeaMutedText(
-                site,
-                maxLines = 1
-            )
+        val site = if (isTrusted) {
+            source.result.domain
+        } else {
+            replyString(Res.string.chat_sources_new, source.result.domain)
         }
+
+        NotekeaLabeledCheckbox(
+            isPicked,
+            onToggle,
+            source.result.title,
+            Modifier.weight(1f),
+            site
+        ) { Initial(source.result.domain) }
 
         if (isTrusted) {
             NotekeaChip(replyString(Res.string.chat_sources_trusted))

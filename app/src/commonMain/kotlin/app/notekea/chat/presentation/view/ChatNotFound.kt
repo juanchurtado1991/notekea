@@ -3,10 +3,12 @@ package app.notekea.chat.presentation.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.TurnOutcome
@@ -19,7 +21,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaStatusRing
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.web.domain.WebSearchProblem
@@ -124,14 +126,15 @@ private fun Pages(entry: ChatEntry, pages: List<SourcePage>, onIntent: (ChatInte
 
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         pages.forEach { page ->
-            NotekeaCheckbox(
+            NotekeaLabeledCheckbox(
                 page.url in entry.pickedPages,
                 {
                     onIntent(
                         ChatIntent.OnSitePageToggle(entry.id, page.url)
                     )
                 },
-                page.about
+                page.about,
+                Modifier.fillMaxWidth()
             )
         }
     }
