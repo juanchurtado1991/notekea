@@ -68,6 +68,7 @@ class PlanPathsTest {
             tagged("Ideas"),
             step(ActionKind.WRITE_FROM_NOTES, TITLE to "Summary", ActionField.TEXT to "a summary"),
             tagged("Summary"),
+            step(ActionKind.CREATE_FOLDER, ActionField.FOLDER to "Archive"),
             step(ActionKind.MOVE, ActionField.TARGET to "Archive", notes = RETRO),
             tagged("Retro"),
             step(ActionKind.RENAME, TITLE to "Retro 2026", notes = RETRO),
@@ -81,10 +82,7 @@ class PlanPathsTest {
                 "archive/Retro.md",
                 "archive/Retro 2026.md"
             ),
-            paths
-                .filterIndexed { index, _ ->
-                    index % 2 == 1
-                }.map { it.single() }
+            listOf(1, 3, 6, 8).map { paths[it].single() }
         )
     }
 
@@ -196,9 +194,9 @@ class PlanPathsTest {
         assertEquals(
             listOf<Any>(
                 TaskMatch.Several(listOf("Call mom", "Call dentist")),
-                TaskMatch.None,
                 TaskMatch.One(tasks[2]),
                 TaskMatch.One(tasks[4]),
+                TaskMatch.None,
                 TaskMatch.None
             ),
             listOf("call", "water plants", "Pay rent 📅 2027-01-05", "pay rent and utilities", "gym").map {
@@ -218,9 +216,9 @@ class PlanPathsTest {
         assertEquals(
             listOf<Any>(
                 TaskMatch.One(tasks[2]),
-                LineMatch.None,
                 TaskMatch.None,
                 LineMatch.One(1, "- Pay rent"),
+                LineMatch.None,
                 LineMatch.None
             ),
             listOf(

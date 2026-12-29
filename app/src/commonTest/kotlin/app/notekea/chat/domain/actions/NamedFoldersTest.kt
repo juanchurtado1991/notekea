@@ -43,6 +43,23 @@ class NamedFoldersTest {
         )
     }
 
+    // The review of 2026-12-29: a move to "Diseno" made that folder beside Diseño, and then found none.
+    @Test
+    fun `a folder is named without its accents, unless another is written so`() {
+        val accented = RelativePath("Work/Diseño")
+        val plain = RelativePath("Old/Diseno")
+
+        assertEquals(
+            listOf(listOf(accented), listOf(accented), listOf(plain), emptyList()),
+            listOf(
+                NamedFolders.of("diseno", listOf(accented)),
+                NamedFolders.of("work/Diseno", listOf(accented)),
+                NamedFolders.of("Diseno", listOf(accented, plain)),
+                NamedFolders.of("Disen", listOf(accented))
+            )
+        )
+    }
+
     @Test
     fun `a folder is named whichever way its accents are written, and its twin told apart by them`() {
         val apart = RelativePath("Trips/Me\u0301xico")
