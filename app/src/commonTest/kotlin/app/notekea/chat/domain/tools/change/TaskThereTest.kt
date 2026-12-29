@@ -82,6 +82,24 @@ class TaskThereTest {
         )
     }
 
+    // The open conversations of 2026-12-28: "set find a flat for Friday" is read as a task to add, and was a second one.
+    @Test
+    fun `a task to add that is there with no day is told once, and one there with its day is added`() = runTest {
+        val context = contextOf("航空券を予約するを金曜日に", AskedChange.ADD_TASK)
+        val dated = contextOf("aggiungi: reservar o voo", AskedChange.ADD_TASK)
+
+        val told = listOf(
+            added(context, "航空券を予約する", "2027-01-01"),
+            added(context, "航空券を予約する", "2027-01-01"),
+            added(dated, "Reservar o voo", "2027-02-04")
+        )
+
+        assertEquals(
+            listOf(true, false, false),
+            told.map { "has this task still to do" in it }
+        )
+    }
+
     @Test
     fun `a task asked for, one done, one marked done now and one that only holds its words are added`() = runTest {
         val ticked = contextOf("reservar o voo está feito, e repete em fevereiro")
