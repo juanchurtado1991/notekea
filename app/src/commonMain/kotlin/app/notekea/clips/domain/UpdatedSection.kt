@@ -6,8 +6,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
- * One section of web sources updated: its pages read again, cleaned together of what the site repeats, compared with
- * the notes as they are when each is written, and new pages its index links clipped without the model.
+ * One section of web sources updated: its pages read again, compared with the notes as they are when each is written,
+ * and new pages its index links clipped without the model.
  */
 internal class UpdatedSection(
     private val section: SourceSection,
@@ -27,37 +27,14 @@ internal class UpdatedSection(
             onPage
         )
 
-        val read = clips.values.filterNotNull() + fresh
-
-        // The code review of 2026-12-11: a section cleaned of the site's menus when clipped, with too few of its
-        // pages read now to clean them again, would rewrite each note with the menus. It waits for the next update.
-        val isUncleanable = WebClipSection.isCleanable(section.notes.size) &&
-            !WebClipSection.isCleanable(read.size)
-
-        val cleaned = WebClipSection.cleaned(read).associateBy { it.url }
+        val titled = WebClipSection.withoutSiteName(clips.values.filterNotNull() + fresh).takeLast(fresh.size)
         var result = UpdateStep.Done()
 
         clips.forEach { (note, clip) ->
-            val article = clip
-                ?.takeUnless { isUncleanable }
-                ?.let {
-                    cleaned[it.url] ?: it
-                }?.article
-                ?.text
-
-            result += rewritten(note, article)
+            result += rewritten(note, clip?.article?.text)
         }
 
-        return result.copy(
-            added = added(
-                fresh
-                    .takeUnless { isUncleanable }
-                    .orEmpty()
-                    .map {
-                        cleaned[it.url] ?: it
-                    }
-            )
-        )
+        return result.copy(added = added(titled))
     }
 
     /** The pages at [urls] clipped into the section as new notes, each told to [onPage] first; their paths. */
