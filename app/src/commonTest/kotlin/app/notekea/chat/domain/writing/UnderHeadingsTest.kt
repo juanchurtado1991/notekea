@@ -114,6 +114,27 @@ class UnderHeadingsTest {
         )
     }
 
+    @Test
+    fun `an item or a row joins the list right under its heading, and any other text goes at the section's end`() {
+        val shopping = "# Shopping\n- bread\n\n## Fruit\n- apple\n\n## Cleaning\n- soap\n"
+        val table = "# Gastos\n| Pan | 2 |\n\n## Casa\n- luz\n"
+
+        assertEquals(
+            listOf(
+                shopping.replace("- bread\n", "- bread\n- milk\n"),
+                table.replace("| Pan | 2 |\n", "| Pan | 2 |\n| Té | 3 |\n"),
+                shopping + "Before noon.\n",
+                table + "- agua\n"
+            ),
+            listOf(
+                placed(shopping, "# Shopping\n- milk"),
+                placed(table, "# Gastos\n| Té | 3 |"),
+                placed(shopping, "# Shopping\nBefore noon."),
+                placed(table, "# Gastos\n- agua")
+            )
+        )
+    }
+
     private fun placed(before: String, added: String): String = UnderHeadings.placed(
         before,
         added
