@@ -12,9 +12,9 @@ shows related notes and answers questions citing the exact paragraph. Everything
 
 | Library | Coordinates | Version | Purpose |
 |---|---|---|---|
-| Ghost (plugin) | `com.ghostserializer.ghost` | 1.3.5 | Wires KSP and Ghost automatically |
-| Ghost | `com.ghostserializer:ghost-serialization` | 1.3.5 | JSON: settings, chat history, model catalog, index manifest (frontmatter is read by `FrontmatterReader` since 2026-12-20) |
-| Ghost Ktor | `com.ghostserializer:ghost-ktor` | 1.3.5 | Reads the JSON of the downloadable model catalog |
+| Ghost (plugin) | `com.ghostserializer.ghost` | 1.3.6 | Wires KSP and Ghost automatically |
+| Ghost | `com.ghostserializer:ghost-serialization` | 1.3.6 | JSON: settings, chat history, model catalog, index manifest (frontmatter is read by `FrontmatterReader` since 2026-12-20) |
+| Ghost Ktor | `com.ghostserializer:ghost-ktor` | 1.3.6 | Reads the JSON of the downloadable model catalog |
 | Kotlin | `org.jetbrains.kotlin.multiplatform` | 2.4.21 | Ghost is tested up to 2.4.0; with 2.4.21 its KSP codegen works (checked with the first DTOs, the frontmatter reader of 1.4) |
 | KSP | `com.google.devtools.ksp` | 2.3.12 | Required by Ghost |
 | Coroutines | `org.jetbrains.kotlinx:kotlinx-coroutines-core` / `-swing` | 1.11.0 | Background indexing and streaming chat |

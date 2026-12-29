@@ -128,6 +128,9 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-29, `chore/ghost-1.3.6` (one pull request into `main`):** Ghost, plugin and runtime together. A member's text is
+`RawJson.asStringOrNull` or `asDisplayString`; the ways round 1.3.5's accents are gone. Nothing left open.
+
 **2026-12-29, `fix/tests-that-check` (one pull request into `main`):** the tests, the build and the CI of the review of
 fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To know to go on:
 

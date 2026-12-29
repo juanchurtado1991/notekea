@@ -946,3 +946,9 @@ eleven of the twelve that could lose text or files:
   compared with a look from before it.
 - A daily note was made before its template was written, and stayed empty if that failed. One whose template could not
   be read was made empty and told as made.
+
+### Ghost 1.3.6 2026-12-29
+
+Ghost 1.3.5 read each byte of a letter such as "á" as a letter of its own when the text also held an escape, so three
+readers took the bytes and read them as a text again: `GhostChartCodec`, `GhostModelJson` and `DevToolsData`. 1.3.6 reads
+them right, and their tests, with accents and escapes, pass with Ghost's own functions.

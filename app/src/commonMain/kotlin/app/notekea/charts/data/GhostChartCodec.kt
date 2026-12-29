@@ -9,7 +9,6 @@ import app.notekea.charts.domain.ChartShape
 import app.notekea.core.data.jsonOrNull
 import com.ghost.serialization.Ghost
 import com.ghost.serialization.types.RawJson
-import com.ghost.serialization.types.RawJsonKind
 import kotlin.math.roundToInt
 
 private typealias JsonObject = Map<String, RawJson>
@@ -41,10 +40,10 @@ class GhostChartCodec : ChartCodec {
     )
 
     private fun nodeOf(node: JsonObject): ChartNode? {
-        val type = textOf(node[TYPE])
+        val type = node[TYPE]?.asStringOrNull()
         val kind = ChartNodeKind.of(type)
         val isKnown = type == null || type == kind.written
-        val written = textOf(node[ChartNode.SHAPE])
+        val written = node[ChartNode.SHAPE]?.asStringOrNull()
         val shape = ChartShape.of(written)
         val isShapeKnown = written == null || written == shape.written
 
@@ -57,15 +56,15 @@ class GhostChartCodec : ChartCodec {
         )
 
         return ChartNode(
-            textOf(node[ID]) ?: return null,
-            textOf(node[textMemberOf(kind)]).orEmpty(),
+            node[ID]?.asStringOrNull() ?: return null,
+            node[textMemberOf(kind)]?.asStringOrNull().orEmpty(),
             numberOf(node[X]),
             numberOf(node[Y]),
             numberOf(node[WIDTH]),
             numberOf(node[HEIGHT]),
             shape,
             kind,
-            textOf(node[COLOR]),
+            node[COLOR]?.asStringOrNull(),
             keptOf(node, edited)
         )
     }
@@ -90,12 +89,12 @@ class GhostChartCodec : ChartCodec {
     }
 
     private fun edgeOf(edge: JsonObject): ChartEdge? = ChartEdge(
-        textOf(edge[ID]) ?: return null,
-        textOf(edge[FROM_NODE]) ?: return null,
-        textOf(edge[TO_NODE]) ?: return null,
-        textOf(edge[LABEL]).orEmpty(),
-        textOf(edge[FROM_SIDE]),
-        textOf(edge[TO_SIDE]),
+        edge[ID]?.asStringOrNull() ?: return null,
+        edge[FROM_NODE]?.asStringOrNull() ?: return null,
+        edge[TO_NODE]?.asStringOrNull() ?: return null,
+        edge[LABEL]?.asStringOrNull().orEmpty(),
+        edge[FROM_SIDE]?.asStringOrNull(),
+        edge[TO_SIDE]?.asStringOrNull(),
         keptOf(edge, EDGE_MEMBERS)
     )
 
@@ -116,11 +115,6 @@ class GhostChartCodec : ChartCodec {
     // The members of [json] other than the [edited] ones, each as the JSON text it is.
     private fun keptOf(json: JsonObject, edited: Set<String>): Map<String, String> = (json - edited)
         .mapValues { it.value.decodeToString() }
-
-    // Not RawJson.asStringOrNull: Ghost 1.3.5's garbles the accents of a text that also has an escape.
-    private fun textOf(json: RawJson?): String? = json
-        ?.takeIf { it.kind() == RawJsonKind.STRING }
-        ?.let { Ghost.deserialize<String>(it.bytes) }
 
     private fun numberOf(json: RawJson?): Int = json?.asDoubleOrNull()?.roundToInt() ?: 0
 

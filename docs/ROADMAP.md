@@ -308,6 +308,9 @@ Built in #142:
   names that differ only in case stops on a disk that does not tell them apart (`CaseTwins`). A note is read
   and written by its exact name; only the folders of the settings are looked for in another case (`placeOf`). Causes:
   `docs/history.md`, "Lost text 2026-12-29".
+- **Ghost 1.3.6 (2026-12-29, `chore/ghost-1.3.6`, asked for by the developer):** it reads a text with accents and an
+  escape right by itself, so the three places that went round that fault (charts, the model's replies, the browser's
+  messages) ask Ghost for it.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
