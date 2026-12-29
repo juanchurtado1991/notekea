@@ -111,16 +111,25 @@ internal class ChangeMarks(
             state.task.isAnswered(listOf(Chosen(note))) ||
             (frame?.meant == note && !frame.isGuessed)
 
-    // The [note] first and then those shown to the frame, as its folder may hold thousands.
+    // The [note] first and then those shown to the frame, as its folder may hold thousands; or those asked
+    // about before.
     private fun alikeNotes(note: RelativePath, state: TurnState, frame: TaskFrame?): List<NoteEntry> {
         val near = frame?.candidates.orEmpty().toSet()
         val own = state.turn.notes.filter { it.file.path == note }
+        val asked = notesAskedOf(state)
 
-        val beside = state.turn.lookedNotes.filter {
-            it.file.path != note && (it.file.path in near || it.file.path.parent == note.parent)
+        val beside = (asked ?: state.turn.lookedNotes).filter {
+            it.file.path != note && (asked != null || it.file.path in near || it.file.path.parent == note.parent)
         }
 
         return own + beside.sortedBy { it.file.path !in near }
+    }
+
+    // Those the person was asked to choose between and answered in words: the answer is of them, though the frame reads
+    // it by itself and is shown others. Null when they did not.
+    private fun notesAskedOf(state: TurnState): List<NoteEntry>? {
+        val asked = state.task.notesTypedOn
+        return if (asked.isEmpty()) null else state.turn.lookedNotes.filter { it.file.path in asked }
     }
 
     private suspend fun noteShown(note: NoteEntry, state: TurnState): MarkQuestion.Alike {
@@ -205,7 +214,7 @@ internal class ChangeMarks(
         val near = frame.candidates.toSet()
         tasksOf(note, lines).forEach { emit(it) }
 
-        state.turn.lookedNotes
+        (notesAskedOf(state) ?: state.turn.lookedNotes)
             .filter { other -> other.file.path != note && other.metadata.tasks.any { !it.isDone } }
             .sortedBy { it.file.path !in near }
             .forEach { other ->

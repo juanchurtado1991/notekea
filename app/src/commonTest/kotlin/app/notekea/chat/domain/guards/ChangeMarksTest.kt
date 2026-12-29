@@ -204,6 +204,25 @@ class ChangeMarksTest {
         }
 
     @Test
+    fun `after an answer in words, another note changed is asked about with those offered before, and no other`() =
+        runTest {
+            mark("Bergen", "Oslo")
+            val offered = listOf(Chosen(clients[0].file.path))
+            val task = TurnTask("tag the client").answered("Which?", "the big one", listOf("Fjord"), offered = offered)
+            assertEquals(listOf("Clients/Fjord", "Clients/Harbor"), askedAt(tagged(task)))
+
+            val tasks = listOf("Home", "Work", "Garden").map { listOfTasks(it, "Call Ana") }
+            mark("Call Ana")
+            val home = listOf(Chosen(tasks[0].file.path, FrameEntry("- [ ] Call Ana")))
+            val said = TurnTask(ITALIAN).answered("Quale?", "quella", listOf("- [ ] Call Ana"), offered = home)
+
+            assertEquals(
+                listOf("Journal/Home", "Journal/Work").map { "- [ ] Call Ana ($it)" }.toSet(),
+                askedAt(ticked(ITALIAN, "la chiamata", tasks.drop(1) + tasks.take(1), task = said)).toSet()
+            )
+        }
+
+    @Test
     fun `of a folder of thousands only the notes one question holds are read and shown`() = runTest {
         engine.isBounded = true
         mark("Client 0001", "Harbor")
@@ -418,6 +437,7 @@ class ChangeMarksTest {
     }
 
     private companion object {
+        const val ITALIAN = "la chiamata è fatta"
         const val DUTCH = "de planten hebben water gehad, vink het af"
     }
 }

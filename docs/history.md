@@ -399,7 +399,7 @@ and at the end of it, so an item was in the last list of a note whatever list it
 proposed them all (`fix/marks-gaps`). Reading each note against the request did not tell the two apart.
 
 Whether something was offered before was told in five places by the text of its button, so a note offered by its task,
-or a line by its headings, was not known again (`fix/marks-review`). An item for a heading with others under it went
+or a line by its headings, was not known again (`fix/marks-last`). An item for a heading with others under it went
 after the last of them, in the last list.
 
 ### Tests that failed at random 2026-12-26
