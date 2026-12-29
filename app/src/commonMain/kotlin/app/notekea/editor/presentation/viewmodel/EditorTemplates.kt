@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.notes.domain.templates.TemplateInsertion
 import app.notekea.editor.presentation.model.EditorEffect
+import app.notekea.editor.presentation.properties.EditorProperties
 
 /**
  * Insert template: the picker opens for the open note, and the chosen template is filled in where the selection was,
@@ -15,6 +16,7 @@ internal class EditorTemplates(
     private val vaultPath: String,
     private val fillTemplate: FillTemplateUseCase,
     private val saving: EditorSaving,
+    private val properties: EditorProperties,
     private val textEdits: EditorTextEdits
 ) {
     private val templateInsertion = TemplateInsertion()
@@ -32,7 +34,7 @@ internal class EditorTemplates(
         val path = state.notePath ?: return
         val document = saving.opened ?: return
 
-        if (!state.isEditable || state.isSaveBlocked) return
+        if (!state.isEditable) return
 
         val filled = when (
             val outcome = fillTemplate(
@@ -53,9 +55,12 @@ internal class EditorTemplates(
 
         val selection = textEdits.takePickerSelection()
 
+        val header = properties.headerWithPending(document)
+
         val result = templateInsertion.insert(
             document.copy(
-                body = host.buffer.text.toString()
+                header,
+                host.buffer.text.toString()
             ),
             selection.start,
             selection.end,
@@ -64,14 +69,7 @@ internal class EditorTemplates(
 
         textEdits.apply(result.edit)
 
-        if (result.header != document.header) {
-            val written = document.copy(
-                result.header,
-                host.buffer.text.toString()
-            )
-
-            saving.write(path, written)
-        }
+        if (result.header != header) properties.change(result.header)
 
         host.emit(EditorEffect.FocusText)
     }
