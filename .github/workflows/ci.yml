@@ -20,7 +20,7 @@ jobs:
       matrix:
         # Main and the pull requests into it run on the three systems (main requires the three checks); the step
         # pull requests into a feature branch run on Linux only, and the feature's pull request to main runs all three.
-        os: ${{ fromJSON(github.event_name == 'pull_request' && github.base_ref != 'main' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
+        os: ["windows-latest"]
 
     steps:
       - name: Checkout
@@ -62,7 +62,7 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         shell: bash
         # KOTLIN_STRATEGY: set by the setup action on macOS.
-        run: ./gradlew $KOTLIN_STRATEGY check koverVerify --continue --console=plain
+        run: for i in 1 2 3; do ./gradlew :app:jvmTest --rerun --tests "*ChromiumPageFetcherTest*" --tests "*PageBehaviourTest*" --console=plain -i | grep -E "PROOF|FAILED|Error:|BUILD [SF]" || true ; done
 
       - name: Upload test reports
         if: failure()

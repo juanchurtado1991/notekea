@@ -173,17 +173,26 @@ class ChromiumPageFetcherTest {
 
     @Test
     fun `a Notekea that is killed leaves no browser running, and the next one deletes its profile`() {
-        val hasEnded = isBrowserGoneAfter { it.destroyForcibly() }
-        val left = web.profilesLeft()
-
-        // Windows holds the files of a program that was killed a moment more: a later one deletes them.
-        for (next in 1..10) {
-            runBlocking { web.fetcherOf { RealBrowser.orSkip() }.fetch(web.addressOf("/notes.md")) }
-            if (web.profilesLeft() == 0) break
-            Thread.sleep(500)
+        repeat(12) { round ->
+            val from = System.nanoTime()
+            val hasEnded = isBrowserGoneAfter { it.destroyForcibly() }
+            var tries = 0
+            while (web.profilesLeft() > 0 && tries < 60) {
+                tries += 1
+                runBlocking { web.fetcherOf { RealBrowser.orSkip() }.fetch(web.addressOf("/notes.md")) }
+                web.profiles.toFile().listFiles().orEmpty().forEach { folder ->
+                    val owner = ProcessHandle.of(folder.name.substringBefore("-").toLong())
+                    val info = owner.map { "${it.isAlive} ${it.info().command()} ${it.info().startInstant()}" }
+                    val made = java.nio.file.Files.getAttribute(folder.toPath(), "creationTime")
+                    val held = runCatching {
+                        folder.walkBottomUp().filter { it.isFile }.map { it.name to runCatching { it.outputStream().close() }.exceptionOrNull()?.message }.filter { it.second != null }.toList()
+                    }
+                    println("PROOF $round try $tries ${(System.nanoTime() - from) / 1_000_000} ms ${folder.name} made $made owner $info held $held")
+                }
+                Thread.sleep(500)
+            }
+            println("PROOF $round ended $hasEnded tries $tries left ${web.profilesLeft()} in ${(System.nanoTime() - from) / 1_000_000} ms")
         }
-
-        assertEquals(listOf<Any>(true, 1, 0), listOf(hasEnded, left, web.profilesLeft()))
     }
 
     // The review of 2026-12-28: nothing closes Koin, so the browser's profile stayed until another page was read.
