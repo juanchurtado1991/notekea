@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.download.presentation.downloadErrorMessage
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.platform.domain.PlatformConventions
@@ -91,12 +92,7 @@ internal fun EditorBanners(
         }
 
         state.compressError?.let { error ->
-            val message = when (error) {
-                CompressError.ToolUnavailable -> Res.string.video_compress_tool_unavailable
-                CompressError.Failed -> Res.string.video_compress_failed
-            }
-
-            ErrorBanner(stringResource(message)) {
+            ErrorBanner(compressErrorMessage(error)) {
                 BannerAction(stringResource(Res.string.editor_close)) {
                     onIntent(EditorIntent.OnCompressErrorDismiss)
                 }
@@ -115,6 +111,20 @@ internal fun EditorBanners(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun compressErrorMessage(error: CompressError): String = when (error) {
+    CompressError.Failed -> {
+        stringResource(Res.string.video_compress_failed)
+    }
+
+    is CompressError.ToolUnavailable -> {
+        listOfNotNull(
+            stringResource(Res.string.video_compress_tool_unavailable),
+            error.reason?.let { downloadErrorMessage(it) }
+        ).joinToString(" ")
     }
 }
 
