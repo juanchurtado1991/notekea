@@ -116,8 +116,8 @@ class ChromiumPageFetcherTest {
     @Test
     fun `a refusal, a page cut short and a site that does not answer are told apart`() {
         assertEquals(
-            listOf("REFUSED", "REFUSED", "OFFLINE"),
-            listOf("/missing", "/forbidden", "/cut").map { web.read(it) }
+            listOf("REFUSED", "REFUSED", "ASKS_LATER", "OFFLINE"),
+            listOf("/missing", "/forbidden", "/too-many", "/cut").map { web.read(it) }
         )
     }
 
@@ -349,6 +349,7 @@ class ChromiumPageFetcherTest {
             "/to-file" to StandInSite.Page("", status = 302, location = "file:///etc/passwd"),
             "/secret" to StandInSite.Page("secret"),
             "/forbidden" to StandInSite.Page("no", status = 403),
+            "/too-many" to StandInSite.Page("later", status = 429),
             "/cut" to StandInSite.Page("<p>Half a page</p>", missingBytes = 500),
             "/silent" to StandInSite.Page("late", waitMillis = NEVER),
             "/endless" to StandInSite.Page("<p>shown while it loads</p><script src='/silent'></script>"),
