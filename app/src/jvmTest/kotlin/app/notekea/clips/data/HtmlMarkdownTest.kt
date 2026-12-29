@@ -206,4 +206,25 @@ class HtmlMarkdownTest {
             HtmlMarkdown.blocksOf(list)
         )
     }
+
+    // Whatever a page said twice was kept the first time only: a second method lost its "Parameters" and its code.
+    @Test
+    fun `a heading, a word or a code block said again is kept each time`() {
+        val method = "<h3>Parameters</h3><p>None.</p><pre>run()</pre>"
+
+        val article = HtmlArticleExtractor().extract(
+            FetchedPage(
+                "https://x.com/api",
+                "<title>API</title><main><h1>API</h1><p>${filler.repeat(6)}</p>" +
+                    "<h2>open</h2>$method<h2>close</h2>$method</main>"
+            )
+        ) as Outcome.Success
+
+        val said = listOf("#### Parameters", "None.", "```\nrun()\n```")
+
+        assertEquals(
+            listOf(filler.repeat(6).trim(), "### open") + said + "### close" + said,
+            article.value.paragraphs
+        )
+    }
 }

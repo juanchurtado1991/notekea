@@ -76,7 +76,7 @@ class HtmlArticleExtractor : ArticleExtractor {
 
         val named = title.trim()
 
-        val blocks = HtmlMarkdown.blocksOf(root).distinct()
+        val blocks = HtmlMarkdown.blocksOf(root)
 
         return ArticleBlocks
             .cleaned(blocks = blocks)
