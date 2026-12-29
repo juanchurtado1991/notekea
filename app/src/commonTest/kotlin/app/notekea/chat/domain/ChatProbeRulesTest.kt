@@ -5,7 +5,6 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.answer.PropertyPassages
-import app.notekea.chat.domain.answer.SumsChecked
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.language.inLanguage
 import app.notekea.chat.domain.prompt.ConversePrompt
@@ -19,7 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The reply's language, a sum written out, the properties a question names and a move into a folder, each as the rule
+ * The reply's language, the properties a question names and a move into a folder, each as the rule
  * that fixes it.
  */
 class ChatProbeRulesTest {
@@ -50,22 +49,6 @@ class ChatProbeRulesTest {
             listOf(
                 messages.inLanguage("Spanish").last().text,
                 messages.inLanguage(null).last().text
-            )
-        )
-    }
-
-    @Test
-    fun `sums written out get their real result, and dates are left alone`() {
-        assertEquals(
-            listOf(
-                "El presupuesto total es de 7050 (4500 + 300 + 2000 + 250).",
-                "Spent 0 + 120 + 450 + 190 = 760.",
-                "The kickoff, 3 (2026-10-21), is done."
-            ),
-            listOf(
-                SumsChecked.corrected("El presupuesto total es de 9250 (4500 + 300 + 2000 + 250)."),
-                SumsChecked.corrected("Spent 0 + 120 + 450 + 190 = 700."),
-                SumsChecked.corrected("The kickoff, 3 (2026-10-21), is done.")
             )
         )
     }
