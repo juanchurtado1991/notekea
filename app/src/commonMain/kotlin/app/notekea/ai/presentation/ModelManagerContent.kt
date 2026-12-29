@@ -30,7 +30,7 @@ import app.notekea.core.presentation.llm.nameResource
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
-import app.notekea.resources.models_cancel
+import app.notekea.resources.download_cancel
 import app.notekea.resources.models_change_failed
 import app.notekea.resources.models_checking
 import app.notekea.resources.models_delete
@@ -230,7 +230,7 @@ private fun DeleteDialog(
             formatBytes(state.freedBy(row))
         ),
         stringResource(Res.string.models_delete),
-        stringResource(Res.string.models_cancel),
+        stringResource(Res.string.download_cancel),
         { onIntent(ModelManagerIntent.OnDeleteConfirm) },
         { onIntent(ModelManagerIntent.OnDeleteDismiss) },
         isDestructive = true

@@ -12,24 +12,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.download.presentation.InstallationView
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
-import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
 import app.notekea.resources.Res
-import app.notekea.resources.models_cancel
 import app.notekea.resources.models_delete
 import app.notekea.resources.models_download
 import app.notekea.resources.models_download_size
 import app.notekea.resources.models_download_size_with_search
-import app.notekea.resources.models_error_checksum
-import app.notekea.resources.models_error_disk
-import app.notekea.resources.models_error_network
-import app.notekea.resources.models_error_storage
 import app.notekea.resources.models_in_use
-import app.notekea.resources.models_retry
+import app.notekea.resources.models_progress_label
 import app.notekea.resources.models_use
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,33 +44,11 @@ internal fun ModelActions(
 ) {
     when (status) {
         is ModelStatus.Installing -> {
-            ModelProgress(
-                row.size,
-                status,
-                onIntent,
-                modifier
-            )
+            Installation(row, status.progress, status.isPaused, onIntent, modifier)
         }
 
         is ModelStatus.Failed -> {
-            ErrorBanner(
-                errorMessage(status.error),
-                modifier,
-                action = {
-                    NotekeaButton(
-                        stringResource(Res.string.models_retry),
-                        { onIntent(ModelManagerIntent.OnInstall(row.size)) },
-                        style = NotekeaButtonStyle.SECONDARY
-                    )
-
-                    // What was downloaded is kept for another try until it is given up.
-                    NotekeaButton(
-                        stringResource(Res.string.models_cancel),
-                        { onIntent(ModelManagerIntent.OnCancel) },
-                        style = NotekeaButtonStyle.TEXT
-                    )
-                }
-            )
+            Installation(row, InstallProgress.Failed(status.error), false, onIntent, modifier)
         }
 
         else -> {
@@ -89,6 +63,23 @@ internal fun ModelActions(
         }
     }
 }
+
+@Composable
+private fun Installation(
+    row: ModelRow,
+    progress: InstallProgress,
+    isPaused: Boolean,
+    onIntent: (ModelManagerIntent) -> Unit,
+    modifier: Modifier
+) = InstallationView(
+    progress,
+    isPaused,
+    stringResource(Res.string.models_progress_label),
+    { onIntent(ModelManagerIntent.OnInstall(row.size)) },
+    { onIntent(ModelManagerIntent.OnPause) },
+    { onIntent(ModelManagerIntent.OnCancel) },
+    modifier
+)
 
 @Composable
 private fun ActionRow(
@@ -178,28 +169,6 @@ private fun downloadText(
         formatBytes(downloadBytes),
         formatBytes(searchBytes)
     )
-}
-
-@Composable
-private fun errorMessage(error: DownloadError): String = when (error) {
-    DownloadError.ChecksumMismatch -> {
-        stringResource(Res.string.models_error_checksum)
-    }
-
-    DownloadError.Network -> {
-        stringResource(Res.string.models_error_network)
-    }
-
-    DownloadError.Storage -> {
-        stringResource(Res.string.models_error_storage)
-    }
-
-    is DownloadError.NotEnoughDisk -> {
-        stringResource(
-            resource = Res.string.models_error_disk,
-            formatBytes(error.neededBytes)
-        )
-    }
 }
 
 @Preview
