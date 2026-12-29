@@ -9,6 +9,7 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m3.MODEL_CASE_TIMEOUT
 import app.notekea.autotest.cases.m3.ask
 import app.notekea.autotest.cases.m3.copiedChat
+import app.notekea.autotest.cases.m3.expectAnyText
 import app.notekea.autotest.cases.m3.expectInChat
 import app.notekea.autotest.cases.m3.openChat
 import app.notekea.autotest.cases.m3.replyTo
@@ -58,8 +59,8 @@ private fun SuiteBuilder.spanishAmounts() {
         expected(
             "El paso 2 dice dos tazas y media y el paso 3 cinco minutos, en español y con esas palabras o en " +
                 "cifras. El paso 4 dice que no puede poner un recordatorio y que lo que sí puede añadir es una " +
-                "tarea con su fecha. Hace falta una persona para leer las cantidades, que pueden venir en palabras, " +
-                "y el idioma de respuestas tan cortas."
+                "tarea con su fecha, o la ofrece y la tarjeta dice que no guarda la hora ni avisa. Hace falta una " +
+                "persona para leer las cantidades, que pueden venir en palabras, y el idioma de respuestas tan cortas."
         )
     }
 }
@@ -67,7 +68,7 @@ private fun SuiteBuilder.spanishAmounts() {
 private fun SuiteBuilder.spanishFollowUp() {
     automated(
         "4.7-16",
-        "A Spanish question and its follow-up are answered, and a reminder is refused plainly",
+        "A Spanish question and its follow-up are answered, and a reminder is never promised",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
@@ -80,7 +81,8 @@ private fun SuiteBuilder.spanishFollowUp() {
         // What each says, and in which language, is read by a person in 4.7-05: "5 minutos." is too short to tell.
         expectInChat(replyTo(chat, WATER_ES), "] Recipes/Arepas")
         expectInChat(replyTo(chat, REST_FOLLOW_UP), "Outcome: answered")
-        expectInChat(replyTo(chat, REMINDER), "no puede", "no puedo")
+        // Said in the reply, or on the card of the task offered in its place, whose words are the app's own.
+        expectAnyText("no puede", "no puedo")
     }
 }
 
