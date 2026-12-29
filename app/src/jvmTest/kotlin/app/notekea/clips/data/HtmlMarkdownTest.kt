@@ -249,6 +249,13 @@ class HtmlMarkdownTest {
         )
     }
 
+    // "Install .NET 8" was clipped as "Install.NET 8".
+    @Test
+    fun `a point that starts a word keeps the space before it`() {
+        val text = "Install .NET 8, then the .env file; a gap of .5 mm."
+        assertEquals(text, HtmlInline.of(Jsoup.parseBodyFragment(text).body()))
+    }
+
     @Test
     fun `a cell that reaches down keeps its column past a short row, and ends with its group`() {
         val table = Jsoup
