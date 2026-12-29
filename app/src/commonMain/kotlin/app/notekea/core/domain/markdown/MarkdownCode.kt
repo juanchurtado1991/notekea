@@ -21,6 +21,30 @@ object MarkdownCode {
         return ranges
     }
 
+    /** Which lines of [text] are code: those of a fenced block, and those four spaces in, under no text or list item. */
+    fun linesOf(text: String): Set<Int> {
+        val fences = FenceTracker()
+        var isUnderText = false
+        var isInItem = false
+
+        return text
+            .split('\n')
+            .withIndex()
+            .filter { (_, line) ->
+                val isFenced = fences.read(line)
+                val isIndented = INDENTED.containsMatchIn(line)
+
+                if (!isIndented) {
+                    isUnderText = line.isNotBlank()
+                    if (isUnderText) isInItem = LineMarks.of(line).isListItem
+                }
+
+                isFenced || (isIndented && !isUnderText && !isInItem)
+            }.mapTo(HashSet()) { it.index }
+    }
+
+    private val INDENTED = Regex("^(?: {4}| {0,3}\\t)\\s*\\S")
+
     /** The inline code of one [line], by its place in it. */
     fun inlineRangesOf(line: String): List<IntRange> = MarkdownPatterns.INLINE_CODE
         .findAll(input = line)
