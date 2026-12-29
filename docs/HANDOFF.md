@@ -142,6 +142,26 @@ fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To k
   that looks at what changed fails, everything is built.
 - **The commit hook only checks,** and it checks the working folder: format and stage before committing.
 - **Left open:** 4.7-01 and 4.2-05 were not run with a model since their mend; what they check was tried without one.
+**2026-12-29, `fix/no-lost-text` (one pull request into `main`):** what could lose text or files, from a review of the
+whole app: twelve points, each with its test. The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
+
+- **A draft is kept at each autosave the note could not take** (`EditorUnsaved.keepAsDraft`), over the text it was typed
+  on, and goes when the note is saved. It is not told as kept: nothing left the editor.
+- **A property's change waits in one place** (`EditorProperties.change`), the form's, the source's and a template's, and
+  is written with the text once the question about the note is answered.
+- **`FetchedPage.isWhole` is the browser's word** (its `load` event), never a measure of the text.
+- **A file too large to sync that the repository holds is `assume-valid` in the index** (`LargeFiles.mark`, by its size
+  at each commit), so Git neither commits it nor writes over it. What the remote did to it is settled before anything
+  is brought in (`JGitMerge.keepLargeFiles`): changed there, ours waits as a conflict's copy; deleted there, ours stays
+  and leaves the repository. When our own commits not pushed yet touch it, the pull merges instead of rebasing. One that
+  an older Notekea took out stays only on its computer.
+- **Reads and writes of a note use its exact name** (`OkioNoteContentStore`): a path from the settings, or one Notekea
+  names itself, goes through `NoteFileOperations.placeOf` first.
+- **Left open:** the draft of a note deleted outside is on the disk, but nothing shows it if Notekea dies before it is
+  answered, as the note is no longer in the tree. A page that never fires `load` in 20 s is not updated, and counts
+  among those that could not be read. The chat does not say that a page it read was half loaded. A repository that
+  already holds two names that differ only in case does not sync on Windows and macOS until one is renamed. The smoke
+  test by hand is not run.
 
 **2026-12-28, `feature/web-browser-4` (#441, one pull request into `main`):** pages are read by a
 Chromium browser alone (`ChromiumPageFetcher`). Why, and what was measured: `docs/history.md`, "Web pages read by a
