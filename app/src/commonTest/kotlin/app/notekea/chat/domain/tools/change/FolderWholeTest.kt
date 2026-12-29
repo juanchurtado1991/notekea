@@ -20,6 +20,7 @@ class FolderWholeTest {
         "Ideas/Related notes.md",
         "Ideas2/Other.md",
         "Home.md",
+        "Projects/Site.md",
         "Diseño/Logo.md",
         "Diseño/Colores.md",
         "Recetas de cocina/Arepas.md",
