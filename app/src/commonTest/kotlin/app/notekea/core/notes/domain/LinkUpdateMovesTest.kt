@@ -83,6 +83,20 @@ class LinkUpdateMovesTest {
         assertEquals("[[Work/Plans/Plan]] and [[Arepas]]", rewrites.single().updated)
     }
 
+    @Test
+    fun `a link by name still opens its note when that note or its folder moves further away`() = runTest {
+        store.texts[path("Index.md")] = "[[Plan]]"
+        val notes = listOf("Index.md", "Drafts/Plan.md", "Work/Plans/Plan.md").map { path(it) }.toSet()
+
+        val moves = listOf("Drafts" to "Old/2023/Drafts", "Drafts/Plan.md" to "Old/2023/Drafts/Plan.md")
+
+        val rewrites = moves.map { (from, to) ->
+            planLinkUpdates(VAULT, notes, emptySet(), path(from), path(to)).map { it.updated }
+        }
+
+        assertEquals(List(2) { listOf("[[Old/2023/Drafts/Plan]]") }, rewrites)
+    }
+
     // A5: links and embeds to a renamed picture were left pointing at the old name.
     @Test
     fun `links and embeds to a renamed attachment follow it`() = runTest {
