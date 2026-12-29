@@ -64,23 +64,19 @@ class TallyFiguresTest {
     // of 4.5 made the rent of the text, 1.250, one euro and a quarter.
     @Test
     fun `a figure a property writes is one of the note's, and tells nothing of those of its text`() = runTest {
-        val properties = listOf(
-            NoteProperty("Fläche", PropertyValue.Text("120 m2")),
-            NoteProperty("Note", PropertyValue.Number("4.5")),
-            NoteProperty("Dosis", PropertyValue.Number("1.250"))
-        )
-
-        val store = FakeNoteContentStore()
-        store.texts[note] = "Miete: 1.250\nStrom: 80"
-        val house = entry(note.value, metadata = NoteMetadata.NONE.copy(properties = properties))
-        val context = ToolContext(VAULT, listOf(house), TurnTask("wie viel ist das?"), null)
-
-        val items = listOf("120 m2 | Fläche", "1.250 | Miete\n80 | Strom", "1.250 | Dosis")
+        val area = NoteProperty("Fläche", PropertyValue.Text("120 m2"))
+        val rating = NoteProperty("Note", PropertyValue.Number("4.5"))
+        val dose = NoteProperty("Dosis", PropertyValue.Number("1.250"))
+        val rent = "1.250 | Miete\n80 | Strom"
 
         assertEquals(
             listOf("tally sum of 1: 120", "tally sum of 2: 1330", "tally sum of 1: 1.25"),
-            items.map {
-                replyOf(TallyTool(NoteTextCache(store)), context, "how" to "sum", "items" to it).lines().first()
+            listOf(area to "120 m2 | Fläche", rating to rent, dose to "1.250 | Dosis").map { (property, items) ->
+                val house = entry(note.value, metadata = NoteMetadata.NONE.copy(properties = listOf(property)))
+                val context = ToolContext(VAULT, listOf(house), TurnTask("wie viel ist das?"), null)
+                val store = FakeNoteContentStore()
+                store.texts[note] = "Miete: 1.250\nStrom: 80"
+                replyOf(TallyTool(NoteTextCache(store)), context, "how" to "sum", "items" to items).lines().first()
             }
         )
     }

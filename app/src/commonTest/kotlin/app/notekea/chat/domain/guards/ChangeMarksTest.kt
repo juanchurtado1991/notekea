@@ -450,6 +450,8 @@ class ChangeMarksTest {
             listOfTasks("Week 40", "Water the plants", "Buy paint")
         )
 
+        // The frame took another line of the note as the one meant.
+        texts[weeks[0].file.path] = "- Keys\n" + texts.getValue(weeks[0].file.path)
         translated = Wording("the drill", "i returned the drill, tick it off")
         mark("drill", "plants")
 
