@@ -226,7 +226,7 @@ class UpdateWebSourcesTest {
 
         val runs = listOf(true, false).map { isMarked ->
             note(path.value, url, "Sleep matters.\n\nIt heals.", isMarked = isMarked)
-            contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"")
+            contents.texts[path] = textOf(path.value).replace("hash: \"${ArticleMark.EXTRACTION}-", "hash: \"")
 
             val steps = listOf(
                 "Sleep matters.\n\nA part left out before.\n\nIt heals.",
@@ -264,7 +264,7 @@ class UpdateWebSourcesTest {
             articles["https://y.com/sleep"] = article
             note(path.value, "https://y.com/sleep", article, isMarked = isMarked)
             val current = WebSourceNote.marked(textOf(path.value))
-            contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"")
+            contents.texts[path] = textOf(path.value).replace("hash: \"${ArticleMark.EXTRACTION}-", "hash: \"")
 
             val unchanged = update("/vault", path, "2026-11-13").toList().last()
             val isUpToDate = textOf(path.value) == current
@@ -282,7 +282,8 @@ class UpdateWebSourcesTest {
     fun `a page read another way whose article was replaced is changed, unless the person edited the note`() = runTest {
         val found = listOf("matters", "is good").map { written ->
             val path = clippedSleep("Sleep matters.\n\nIt heals.")
-            contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"").replace("matters", written)
+            contents.texts[path] =
+                textOf(path.value).replace("hash: \"${ArticleMark.EXTRACTION}-", "hash: \"").replace("matters", written)
 
             listOf("Sleep sorts.\n\nMore.\n\nIt heals.", "Sleep sorts.\n\nMore.\n\nIt heals us.").map { article ->
                 articles["https://y.com/sleep"] = article
