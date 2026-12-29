@@ -10,8 +10,8 @@ package app.notekea.chat.domain.frame
  * that one. The lines left **open** are those the person must choose between.
  *
  * A line writes a word as it is, or does not write it. One **alike**, beginning the same ([FrameWords.isAlike]) as
- * "tomato" for "tomatoes" but "Luisa" for "Luis" too, is not written until both have one basic form, as the
- * model writes it (`LineDoubts`). Until then it is enough to offer the line, and never to settle it.
+ * "tomato" for "tomatoes" but "Luisa" for "Luis" too, is not written: it is enough to offer the line, and never to
+ * settle it.
  *
  * The words come from the [wording] of the request. The lines the person has [chosen] are kept, and [everyLine] of the
  * note, a paragraph as much as an entry.
@@ -98,14 +98,14 @@ class CandidateLines internal constructor(
     /** The one line that writes a name the request does, when it is told from the others; null when none is. */
     fun named(): FrameEntry? = entries.singleOrNull(words::isNamedIn)?.takeIf { rivalsOf(it).isEmpty() }
 
-    /** The words of the thing with those of the lines alike them ([LineWords.alike]). */
-    internal fun alikeWords(): Set<Pair<String, String>> = entries.flatMap { wordsIn(it).alike }.toSet()
-
     /** What [line] writes of the request. */
     internal fun wordsIn(line: FrameEntry): LineWords = words.writtenBy(line)
 
     /** Whether [word] is one of the thing's, or alike. */
     internal fun isOfThing(word: String): Boolean = words.isOfThing(word)
+
+    /** The same request, of the lines [others]. */
+    fun among(others: List<FrameEntry>): CandidateLines = CandidateLines(others, everyLine, words, chosen, wording)
 
     /** The same request, of those lines alone that are [kept]. */
     fun only(kept: (FrameEntry) -> Boolean): CandidateLines =
@@ -118,12 +118,11 @@ class CandidateLines internal constructor(
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
             today: String?,
-            chosen: Set<FrameEntry> = emptySet(),
-            sameWords: SameWords = SameWords.UNKNOWN
+            chosen: Set<FrameEntry> = emptySet()
         ): CandidateLines = CandidateLines(
             note.entries,
             NoteEntries.placedIn(note.body),
-            RequestWords.of(wording, note, shown, today, sameWords),
+            RequestWords.of(wording, note, shown, today),
             chosen,
             wording
         )

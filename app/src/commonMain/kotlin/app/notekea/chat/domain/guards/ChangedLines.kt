@@ -24,6 +24,9 @@ internal object ChangedLines {
         return rewordedBy(rewrite)
     }
 
+    /** Whether [step] writes over what a note says. */
+    fun isOver(step: PlannedStep): Boolean = step.kind == ActionKind.REWRITE_NOTE || lineOf(step) != null
+
     /** The line [step] changes, as it says it; null when it changes none. */
     fun lineOf(step: PlannedStep): String? = when (step.kind) {
         ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> step[ActionField.LINE]

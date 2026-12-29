@@ -10,7 +10,7 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
 import app.notekea.chat.domain.guards.NeedlessEnd
-import app.notekea.chat.domain.guards.UnsettledEnd
+import app.notekea.chat.domain.guards.WhichOpen
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
@@ -49,15 +49,13 @@ internal class TurnEnd(
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null,
-    private val doubtOf: suspend (state: TurnState, rewrites: List<ActionStep>) -> TaskFrame? = { state, rewrites ->
-        UnsettledEnd.of(state, rewrites)
-    }
+    private val openOf: suspend (state: TurnState, rewrites: List<ActionStep>) -> WhichOpen? = { _, _ -> null }
 ) {
     private val countryQuestion = replyLines?.let { CountryQuestion(it) }
 
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
     suspend fun askedOf(frame: TaskFrame, task: TurnTask, language: String?): AgentStep.Asked = AgentStep.Asked(
-        replyLines?.whichOne(ReplyLanguage.named(language), frame.isCut).orEmpty(),
+        whichOne(frame.isCut, language),
         frame.options,
         frame.rememberingOf(task.own),
         frame.choices
@@ -178,10 +176,28 @@ internal class TurnEnd(
         isAsking: Boolean = false,
         rewrites: List<ActionStep> = emptyList()
     ): AgentStep? {
-        val frame = state.frame ?: return null
-        val open = doubtOf(state, rewrites) ?: frame.takeIf { isAsking && it.isOpen && !it.isAsked }
-        return open?.let { askedOf(it, state.task, state.context.language) }
+        val frame = state.frame
+        val language = state.context.language
+        val which = openOf(state, rewrites)
+
+        return when {
+            which != null -> {
+                val question = whichOne(which.isCut, language)
+                AgentStep.Asked(question, which.choices.keys.toList(), choices = which.choices)
+            }
+
+            isAsking && frame != null && frame.isOpen && !frame.isAsked -> {
+                askedOf(frame, state.task, language)
+            }
+
+            else -> {
+                null
+            }
+        }
     }
+
+    private suspend fun whichOne(isCut: Boolean, language: String?): String =
+        replyLines?.whichOne(ReplyLanguage.named(language), isCut).orEmpty()
 
     // Those of [options] that are lines the model was told to ask about, with what each stands for.
     private fun linesOf(options: List<String>, state: TurnState): Map<String, Chosen> {
