@@ -1,5 +1,7 @@
 package app.notekea.core.domain.markdown
 
+import app.notekea.core.domain.StringPatterns
+
 /** Markdown and Obsidian marks, named once so every reader and writer agrees on them. */
 object MarkdownSyntax {
     const val HEADING_MARK = "#"
@@ -38,7 +40,8 @@ object MarkdownSyntax {
 
     // Where a word starts that is no tag's name, and where a word ends: no letter, digit, `_` or tag mark before it,
     // no letter, digit or `_` after it.
-    private const val UNTAGGED_WORD_START = "(?<![\\p{L}\\p{M}\\p{N}_$TAG_MARK])"
+    private const val UNTAGGED_WORD_START = 
+        "(?<![\\p{L}\\p{M}\\p{N}_$TAG_MARK&&[^${StringPatterns.EMOJI_MARKS}]])"
     private const val WORD_END = "(?![\\p{L}\\p{M}\\p{N}_])"
     const val WIKI_LINK_OPEN = "[["
     const val WIKI_LINK_CLOSE = "]]"
@@ -119,7 +122,7 @@ object MarkdownSyntax {
     val FENCE_LINE = Regex("^\\s{0,3}(`{3,}(?![^`]*`)|~{3,})")
 
     /** Letters with their marks (the vowels of Hindi or Thai), digits, `_`, `-` and `/`, not only digits. */
-    const val TAG_NAME_PATTERN = "[\\p{L}\\p{M}\\p{N}_/-]*[\\p{L}_/-][\\p{L}\\p{M}\\p{N}_/-]*"
+    const val TAG_NAME_PATTERN = "(?!\\p{M})[\\p{L}\\p{M}\\p{N}_/-]*[\\p{L}_/-][\\p{L}\\p{M}\\p{N}_/-]*"
     val TAG_NAME = Regex(TAG_NAME_PATTERN)
 
     /**

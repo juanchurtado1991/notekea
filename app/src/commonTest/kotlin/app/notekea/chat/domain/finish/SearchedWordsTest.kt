@@ -221,6 +221,18 @@ class SearchedWordsTest {
         )
     }
 
+    // The mark that draws "⚠️" in color was a word of its own, which the query did not say: the name seemed unsaid.
+    @Test
+    fun `the name of a note is kept from the web also when it starts with an emoji`() = runTest {
+        val names = listOf("Ana Ruiz", "\u26A0\uFE0F Ana Ruiz")
+
+        val sent = names.map { name ->
+            sentOf("good dentist Ana Ruiz", stateOf("find a good dentist online", names = listOf(name)))
+        }
+
+        assertEquals(List(2) { REWRITTEN }, sent)
+    }
+
     private companion object {
         const val REWRITTEN = "the request's own words"
         const val BEFORE = "semi San Marzano"

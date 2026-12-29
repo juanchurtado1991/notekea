@@ -68,4 +68,14 @@ class TextFolderTest {
             TextFolder.words("हिन्दी, ที่นี่.")
         )
     }
+
+    // "⚠️ Avisos" was three words, the first of them the mark that draws the emoji in color: no request said it.
+    @Test
+    fun `a mark alone is no word, and an accent over another folds too`() {
+        assertEquals(
+            listOf(listOf("avisos"), listOf("1", "plan"), listOf("ojo"), emptyList()),
+            listOf("\u26A0\uFE0F Avisos", "1\uFE0F\u20E3 Plan", "\u1ECDj\u1ECD\u0301", "\u2764\uFE0F")
+                .map { TextFolder.words(it) }
+        )
+    }
 }

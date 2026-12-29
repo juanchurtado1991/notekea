@@ -20,11 +20,18 @@ object TextFolder {
         .filter { (accented, plain) -> accented != plain }
 
     /** A run of letters, with their marks (the vowels of Hindi or Thai), and digits. */
-    val WORD = Regex("[\\p{L}\\p{M}\\p{N}]+")
-    private val LETTERS = Regex("[\\p{L}\\p{M}]+")
+    val WORD = Regex("[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}]*")
+    private val LETTERS = Regex("\\p{L}[\\p{L}\\p{M}]*")
+
+    /** The accents that joined no letter ("ọ́" has two), and the marks that dress an emoji. */
+    const val LOOSE_MARKS = "[\\u0300-\\u036F${StringPatterns.EMOJI_MARKS}]"
+    private val LOOSE_MARK = Regex(LOOSE_MARKS)
     private val MARKS = Regex("[¿?¡!.,:;\"'()]")
 
-    fun fold(text: String): String = foldInPlace(text.composed())
+    fun fold(text: String): String = foldInPlace(text.composed()).replace(LOOSE_MARK, "")
+
+    /** Whether [text], folded in place, holds marks that [fold] drops. */
+    fun hasLooseMarks(text: String): Boolean = LOOSE_MARK.containsMatchIn(text)
 
     /**
      * [fold] character for character, so positions in the folded text match the original: an accent written apart from
