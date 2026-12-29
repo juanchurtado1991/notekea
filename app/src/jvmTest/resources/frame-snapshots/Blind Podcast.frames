@@ -155,9 +155,9 @@ today	2026-11-11
 found	Gear/Equipment.md
 found	Gear/Repairs.md
 found	Sponsors/Ad Reads Log.md
-found	Home.md
+found	Team/Rates.md
+reply	d3b78f16234b7f39e016ed2d	{\n  "picks": [\n    "N2"\n  ]\n}
 reply	dee8d8262b5bf670dc3c92b8	{\n  "count": "several",\n  "words": "my gear, the acoustic panels",\n  "which": "",\n  "thing": "item"\n}
-reply	e1d0a8bc3cffd1a0aa0df6d7	{\n  "picks": [\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Gear/Equipment.md
 end
 task	which days of the week is Dev free to record?
@@ -166,9 +166,9 @@ today	2026-11-11
 found	Guests/Dev Raman.md
 found	Episodes/Recording Schedule.md
 found	Guests/Priya Desai.md
+found	Episodes/Pipeline.md
 found	Episodes/Checklist.md
-found	Guests/Lucia Ferraro.md
-reply	7781a953032b6af691553f03	{\n  "pick": "N1"\n}
+reply	45ad9fe401713e6699f62e76	{\n  "pick": "N1"\n}
 reply	c6728adce1a850853ae91657	{\n  "count": "one",\n  "words": "Dev",\n  "which": "",\n  "thing": "item"\n}
 reply	f2149a4ed95b20c5e1aa779f	{"named":"Dev"}
 decision	ONE by PICK: Guests/Dev Raman.md
@@ -179,7 +179,7 @@ today	2026-11-11
 found	Guests/Guest Wishlist.md
 found	Episodes/Ep 145 - Lucia Ferraro.md
 found	Episodes/Pipeline.md
-found	Episodes/Recording Schedule.md
+found	Guests/Dev Raman.md
 reply	34c718d1ad4b9d5fa351c0b6	{\n  "count": "every",\n  "words": "guests",\n  "which": "booked but not recorded",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -252,8 +252,8 @@ task	add a task to Lucia's guest note: send her the studio address
 change	true
 today	2026-11-11
 found	Guests/Lucia Ferraro.md
+found	Home.md
 found	Episodes/Ep 145 - Lucia Ferraro.md
-found	Episodes/Recording Schedule.md
 reply	8712f787a069275e40b286f5	{"named":"Lucia's guest"}
 reply	9a78de8cf5b2530542e94363	{\n  "1": "guest",\n  "2": "note",\n  "3": "guest",\n  "4": "note"\n}
 reply	ceb1f3c813d3488f29f04fee	{\n  "count": "one",\n  "words": "Lucia's guest note",\n  "which": "",\n  "thing": "new"\n}
@@ -264,6 +264,7 @@ change	true
 today	2026-11-11
 found	Guests/Dev Raman.md
 found	Home.md
+found	Guests/Okonkwo Adeyemi.md
 found	Episodes/Pipeline.md
 reply	79595a854c4cffc8ae11eb2e	{\n  "count": "several",\n  "words": "Dev's guest note and the pipeline",\n  "which": "",\n  "thing": "note"\n}
 reply	b097ad6c25e199222c23f232	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
@@ -353,8 +354,8 @@ change	true
 today	2026-11-11
 found	Sponsors/Ad Reads Log.md
 found	Sponsors/Northfield Coffee.md
+found	Home.md
 found	Episodes/Checklist.md
-found	Sponsors/Northfield Sponsorship Agreement.md
 reply	f5889444e6f6affdf7598dd2	{\n  "count": "every",\n  "words": "what each sponsor still owes me from the ad reads log",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -409,8 +410,8 @@ change	true
 today	2026-11-11
 found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Gear/Checklist.md
+found	Sponsors/Northfield Sponsorship Agreement.md
 found	Stats/Listener Survey.md
-found	Episodes/Recording Schedule.md
 reply	9a3aa1e97255f51bbcd7fa0e	{"named":"call Sam"}
 reply	cad0819e6e85c43eb3ae81c2	{\n  "count": "one",\n  "words": "call Sam",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Team/Sam Osei.md ; Team/Sam Whitford.md
@@ -432,18 +433,18 @@ found	Guests/Guest Wishlist.md
 found	Guests/Priya Nair.md
 found	Episodes/Ep 143 - Priya Desai.md
 found	Stats/Listener Survey.md
-found	Guests/Dev Raman.md
+found	Gear/Checklist.md
 reply	b07546c2fb64a8bf47b75d36	{\n  "count": "every",\n  "words": "the guest who never replied",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	add 'review these in January' to my rates note
 change	true
 today	2026-11-11
-found	Stats/Listener Survey.md
 found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Rates.md
 found	Journal/2026-11-10.md
 found	Episodes/Checklist.md
+found	Stats/Download Notes.md
 reply	0133b17222361fdbffabd2d9	{"named":"my rates"}
 reply	83f8177620730a8b3af62198	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Sponsors/Rates.md ; Team/Rates.md
@@ -475,8 +476,8 @@ change	true
 today	2026-11-11
 found	Team/Sam Osei.md
 found	Episodes/Recording Schedule.md
-found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Home.md
+found	Episodes/Ep 142 - Tomas Lindqvist.md
 reply	359ef518d7896d3aeb210969	{\n  "count": "one",\n  "words": "Sam Osei's note",\n  "which": "",\n  "thing": "new"\n}
 reply	426f55ca558d50e0851222c8	{"named":"Sam Osei"}
 decision	ONE by NAMES: Team/Sam Osei.md

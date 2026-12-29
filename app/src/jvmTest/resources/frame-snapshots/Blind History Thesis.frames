@@ -123,7 +123,7 @@ found	Thesis/Writing log.md
 found	Thesis/Thesis plan.md
 found	Supervision/2026-11-03 meeting.md
 found	Teaching/Tutorials.md
-found	Home.md
+found	Thesis/Chapter 4 Flax and linen.md
 reply	221d55d14fd05e4735105ba1	{\n  "count": "every",\n  "words": "writing log for november",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -144,7 +144,6 @@ today	2026-11-11
 found	Reading/Reading list.md
 found	Teaching/Reading list.md
 found	Reading/Merchants of the Northern Sea.md
-found	Reading/Ports and Paperwork.md
 reply	f183b4846e854be3b9ff57c5	{\n  "count": "every",\n  "words": "books I've taken notes on",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -230,9 +229,10 @@ today	2026-11-11
 found	Funding/Expenses.md
 found	Funding/Economic History Forum Utrecht.md
 found	Funding/Conference travel.md
+found	Supervision/2026-09-15 meeting.md
 found	Supervision/Annual review.md
+reply	1c0240549b6879b18e0bf358	{\n  "pick": "not said"\n}
 reply	1c5cd3b5747712e43a177010	{"named":"my hotel in Utrecht"}
-reply	8beeebd110653b7504af49e7	{\n  "pick": "not said"\n}
 reply	a3b1fb8962d45f3409855f2f	{\n  "count": "one",\n  "words": "my hotel in Utrecht",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
@@ -276,10 +276,10 @@ today	2026-11-11
 found	Thesis/Chapter 4 Flax and linen.md
 found	Thesis/Writing log.md
 found	Thesis/Thesis plan.md
-found	Reading/Merchants of the Northern Sea.md
-reply	4bfe6a2becf948c7c0e926c4	{\n  "pick": "N5"\n}
+found	Supervision/Annual review.md
 reply	4e1fa9b17313d06ab80e94a5	{\n  "count": "one",\n  "words": "my writing log",\n  "which": "",\n  "thing": "new"\n}
 reply	86d1c4c42cc8a194b70e5df9	{"named":"my writing log"}
+reply	a9c61a5e75b7f437b4e67917	{\n  "pick": "N5"\n}
 decision	ONE by PICK: Thesis/Writing log.md
 end
 task	make a note called Pending claims listing the expense claims I'm still waiting on
@@ -335,8 +335,8 @@ today	2026-11-11
 found	Teaching/Reading list.md
 found	Thesis/Chapter 4 Flax and linen.md
 found	Reading/Merchants of the Northern Sea.md
-found	Reading/Reading list.md
 found	Archives/Leith customs ledgers.md
+found	Reading/Reading list.md
 reply	f5f7b10ef9c1a0db2d608323	{\n  "count": "every",\n  "words": "book note I rated 4 or more",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -387,6 +387,7 @@ task	rename my reading list note to Reading list 2026-27
 change	true
 today	2026-11-11
 found	Reading/Reading list.md
+found	Reading/Merchants of the Northern Sea.md
 found	Teaching/Tutorials.md
 found	Teaching/Reading list.md
 reply	5c211fb40c510525d616fe17	{\n  "count": "one",\n  "words": "my reading list note",\n  "which": "",\n  "thing": "note"\n}
@@ -396,23 +397,24 @@ end
 task	move my NRS visit to the 26th
 change	true
 today	2026-11-11
-found	People/Callum Reid.md
 found	Supervision/Annual review.md
-found	Funding/North Sea Trade Workshop Bergen.md
 found	Archives/Archive requests.md
 found	Archives/Leith customs ledgers.md
+found	Funding/Lisbon Maritime History Conference.md
+found	Archives/National Records of Scotland.md
+reply	58370e11654c2068e40fa774	{\n  "pick": "N5"\n}
 reply	7ff6262d6c072fb6113b052d	{"named":"my NRS visit"}
 reply	bc1c845c2fa36055270d83b2	{\n  "count": "one",\n  "words": "my NRS visit",\n  "which": "",\n  "thing": "item"\n}
-reply	e2fcd320b3ce06a4989a476f	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+decision	ONE by PICK: Archives/National Records of Scotland.md { | 2026-03-18 | Leith collector's quarterly accounts | E504/22/9 | first look, ~120 photos | | | 2026-04-22 | Leith collector's quarterly accounts | E504/22/11 | timber entries 1834–36 | | | 2026-06-09 | Court of Session papers, Ord v. Ramsay | CS96/2/77 | bankruptcy inventory | | | 2026-08-26 | Leith collector's quarterly accounts | E504/22/14 | flax entries 1841–44 | | | 2026-10-28 | Edinburgh Chamber of Commerce minutes | GD1/402/5 | petition on timber duties | | - 2026-11-19, 10:00 — Leith customs letter book 1836–40 (CE57/1/12) | - 2026-12-03, 09:30 — Kirkcaldy flax letters (RH15/88/3) | - 2026-12-10, 13:00 — Board of Trade returns on timber duties (BT6/231) }
 end
 task	add to Callum's note that he came to office hours today
 change	true
 today	2026-11-11
+found	Teaching/Marking.md
+found	Teaching/Tutorials.md
 found	People/Callum Reid.md
 found	People/Callum Baird.md
 found	Thesis/Chapter 1 Introduction.md
-found	Reading/Merchants of the Northern Sea.md
 reply	2e3dcd0d1dfc8d30b1c7a7fb	{\n  "count": "one",\n  "words": "Callum's note",\n  "which": "",\n  "thing": "new"\n}
 reply	db18a6aa4de5803199cf347a	{"named":"Callum"}
 decision	ONE by NONE: People/Callum Baird.md ; People/Callum Reid.md
@@ -433,7 +435,6 @@ found	Teaching/Tutorials.md
 found	Reading/Merchants of the Northern Sea.md
 found	People/Callum Reid.md
 found	Teaching/Reading list.md
-found	Thesis/Chapter 2 Leith merchants.md
 reply	1619168dd140d8afc6af44df	{\n  "1": "tutorial",\n  "2": "tutorial"\n}
 reply	fe5bab7c907304640f88f7d2	{\n  "count": "one",\n  "words": "my tutorial",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Teaching/Tutorials.md { | Group A | Tuesday | 11:10–12:00 | Room 2.18 | 9 | | | Group B | Thursday | 15:10–16:00 | Room 1.06 | 8 | | - [x] Week 2 — introductions and the essay question list | - [x] Week 3 — the Union and trade | - [x] Week 4 — tobacco lords | - [x] Week 5 — linen and the Board of Trustees | - [x] Week 6 — slavery and Scottish wealth | - [x] Week 7 — essay clinic | - [x] Week 8 — emigration and empire | - [ ] Week 9 — free trade and the Corn Laws | - [ ] Week 10 — jute and Dundee | - [ ] Week 11 — revision }
@@ -441,8 +442,8 @@ end
 task	add a task to my conference note: book flights
 change	true
 today	2026-11-11
+found	Funding/Economic History Forum Utrecht.md
 found	Supervision/Annual review.md
-found	Supervision/2026-10-13 meeting.md
 found	Reading/Merchants of the Northern Sea.md
 found	Funding/Lisbon Maritime History Conference.md
 found	Funding/Conference travel.md
@@ -509,9 +510,9 @@ task	add a task to both Grants' notes: sign the annual review form
 change	true
 today	2026-11-11
 found	Supervision/Annual review.md
+found	Home.md
 found	Supervision/2026-11-03 meeting.md
-found	People/Helen Grant.md
-reply	41a1f2de67267a45b747ab30	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	86fd20f31888967968521152	{\n  "count": "several",\n  "words": "both Grants' notes",\n  "which": "",\n  "thing": "new"\n}
+reply	d991770025e8b136c480c001	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: People/Alasdair Grant.md ; People/Helen Grant.md
 end

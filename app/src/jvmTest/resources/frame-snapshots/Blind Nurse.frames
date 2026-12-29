@@ -162,11 +162,11 @@ today	2026-11-11
 found	Work/Rota Swaps.md
 found	People/Chris Doyle.md
 found	Journal/2026-11-02.md
+found	Home.md
 found	Courses/Critical Care Module.md
-found	Work/Shift Roster November.md
 reply	0a01fa1d9fa27b0b518aed81	{\n  "count": "one",\n  "words": "my long day on the 21st",\n  "which": "",\n  "thing": "item"\n}
 reply	14a0a01a3c0389d1b6eaff41	{"named":"my long day on the 21st"}
-reply	a0ed60a51b18a96d8d2cf529	{\n  "pick": "N1"\n}
+reply	1be55afaee9d047a81d4471f	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Work/Rota Swaps.md
 end
 task	how many hours of nights am I rostered for in november?
@@ -182,10 +182,10 @@ change	false
 today	2026-11-11
 found	Work/Annual Leave.md
 found	Courses/Critical Care Module.md
-found	Home.md
 found	Work/Meeting Notes.md
+found	Work/Shift Roster November.md
 reply	207eb4870b706eb9da5c7b21	{\n  "count": "several",\n  "words": "the december week, the february request",\n  "which": "",\n  "thing": "item"\n}
-reply	b1a4dd4183467a96a1445719	{\n  "picks": [\n    "N2"\n  ]\n}
+reply	882e5b36532c22c865ea9c03	{\n  "picks": [\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Work/Annual Leave.md
 end
 task	what did Tom want me to talk about at the branch meeting?
@@ -299,9 +299,10 @@ task	rename my study days note to Study Days 2026-27
 change	true
 today	2026-11-11
 found	Courses/Study Days.md
+found	Courses/CPD Log.md
 found	Work/Shift Roster November.md
 found	Work/Annual Leave.md
-found	Union/Pay Claim.md
+found	Work/Overtime Log.md
 reply	c73a5f41e0f1caf04a68d0fb	{\n  "count": "one",\n  "words": "my study days note",\n  "which": "",\n  "thing": "note"\n}
 reply	ea1bf77b47961ec62732ce87	{"named":"my study days"}
 decision	ONE by NAMES: Courses/Study Days.md
@@ -312,6 +313,7 @@ today	2026-11-11
 found	Personal/Appointments.md
 found	Journal/2026-11-06.md
 found	Work/Shift Roster November.md
+found	Work/Overtime Log.md
 reply	6476b0bf196ef5b30f5c7620	{\n  "1": "appointment",\n  "2": "appointment"\n}
 reply	8d6b3cdfd9b9510ab783db9d	{\n  "count": "one",\n  "words": "the GP appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Appointments.md { - 2026-11-19 16:40 — GP, blood test results }
@@ -364,8 +366,8 @@ change	true
 today	2026-11-11
 found	Work/Meeting Notes.md
 found	Union/Meeting Notes.md
-found	Union/Pay Claim.md
 found	Home.md
+found	Union/Pay Claim.md
 reply	4e19520a9c0f1972a08accff	{"named":"the meeting"}
 reply	797cb0b6d45466d7394bfddd	{\n  "count": "one",\n  "words": "the meeting notes",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Union/Meeting Notes.md ; Work/Meeting Notes.md
@@ -396,9 +398,9 @@ task	move my appointment to the 20th, same time
 change	true
 today	2026-11-11
 found	Journal/2026-11-06.md
+found	Personal/Appointments.md
 found	Work/Annual Leave.md
 found	Work/Rota Swaps.md
-found	Work/Shift Roster November.md
 reply	515a4e7ec24590f09f59daed	{\n  "1": "appointment",\n  "2": "appointment"\n}
 reply	fecaaafefe76da44fbc71214	{\n  "count": "one",\n  "words": "my appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Appointments.md { - 2026-11-14 10:15 — Dentist, check-up, Wilmslow Road Dental Practice | - 2026-11-19 16:40 — GP, blood test results | - 2026-11-26 09:00 — Optician, eye test }
@@ -479,10 +481,10 @@ task	push both my dentist and optician appointments back a week, same times
 change	true
 today	2026-11-11
 found	Personal/Appointments.md
+found	Work/Shift Roster November.md
+found	Work/Overtime Log.md
 found	Journal/2026-11-02.md
-found	Journal/2026-11-06.md
-found	Personal/House Move.md
-reply	c378d6a978a483423bf429de	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	a5abfe8c71dabf13d9be462f	{\n  "picks": [\n    "N1"\n  ]\n}
 reply	e4cd929b3349382964167131	{\n  "count": "several",\n  "words": "my dentist and optician appointments",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Personal/Appointments.md
 end

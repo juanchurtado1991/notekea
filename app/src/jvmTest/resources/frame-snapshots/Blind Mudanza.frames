@@ -60,11 +60,11 @@ today	2026-11-11
 found	Trámites/Documentos.md
 found	Colegio/Inscripción escolar.md
 found	Mudanza/Cotizaciones mudanza.md
+found	Finanzas/Gastos trámites.md
 found	Diario/2026-10-30.md
-found	Trámites/Checklist.md
 reply	9568a706721bd1e684c57992	{"named":"el pasaporte de Martina"}
 reply	d6ac239216a882f7b49e7f29	{\n  "count": "one",\n  "words": "el pasaporte de Martina",\n  "which": "",\n  "thing": "item"\n}
-reply	e1febfd0a736647e1c1bb678	{\n  "pick": "not said"\n}
+reply	ddb1fd22360eef79c194dcf2	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
 task	how many days until our flight?
@@ -388,6 +388,7 @@ today	2026-11-11
 found	Pisos/Visitas.md
 found	Pisos/Checklist.md
 found	Trámites/Citas.md
+found	Finanzas/Gastos trámites.md
 found	Mudanza/Cotizaciones mudanza.md
 reply	092f7cb5dc4567b74fceb310	{\n  "count": "one",\n  "words": "la visita",\n  "which": "del 14",\n  "thing": "item"\n}
 reply	955bd2b5c67f2d00b9e31b7d	{\n  "1": "visita",\n  "2": "visita"\n}

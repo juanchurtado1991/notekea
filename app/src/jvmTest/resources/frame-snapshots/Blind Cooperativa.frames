@@ -394,7 +394,6 @@ found	Bitácora/Pendientes de la semana.md
 found	Compradores/Contrato de agave 2026-2027.md
 reply	591a6e3b77fed91db8bb2caf	{"named":"la cita con la destilería"}
 reply	597d71aade77071233c9d001	{\n  "count": "one",\n  "words": "la cita con la destilería",\n  "which": "",\n  "thing": "item"\n}
-reply	5b1db9605eaee39198492b76	{\n  "1": "cita",\n  "2": "cita"\n}
 reply	e3f3c96bab088a67f26fe99b	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Bitácora/Pendientes de la semana.md { - [ ] Llamar a la destilería para confirmar la cita del viernes }
 end
@@ -429,9 +428,10 @@ found	Bitácora/2026-11-10.md
 found	Entregas/Cosecha de maíz 2026.md
 found	Compradores/Contrato de agave 2026-2027.md
 found	Compradores/Contrato de maíz.md
+reply	3d67739241b9b4d1c4fb361c	{\n  "pick": "N8"\n}
 reply	57dacbdfb8392285ea2b8928	{\n  "count": "one",\n  "words": "la entrega a la tortillería",\n  "which": "",\n  "thing": "item"\n}
 reply	aea0b44dabf66b9ee7ef9b3c	{"named":"la entrega a la tortillería"}
-decision	ONE by NAMES: Compradores/Tortillería La Espiga.md { - Contrato de este año: [[Contrato de maíz]]. | - Exige maíz seco y limpio, sin gorgojo. | - Le gusta mucho el maíz de [[Rosa Méndez]]. | - Citas: ver [[Citas con compradores]]. }
+decision	ONE by PICK: Compradores/Contrato de maíz.md { - Precio: $8 por kg, puesto en la tortillería. | - Pago: contra entrega, en efectivo o transferencia. }
 end
 task	cancela la entrega del 28
 change	true

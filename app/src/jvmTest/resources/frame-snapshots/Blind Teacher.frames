@@ -79,8 +79,8 @@ today	2026-11-11
 found	People/Helen Ward.md
 found	Lessons/Curriculum Guide.md
 found	Field Trip/Permission Slips.md
+found	Lessons/Reconstruction Unit.md
 found	Field Trip/Labor History Museum Trip.md
-found	Department/Department Meetings.md
 reply	6d757346ae878e5e445a0ee6	{\n  "count": "one",\n  "words": "the field trip",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
 end
@@ -89,9 +89,9 @@ change	false
 today	2026-11-11
 found	Lessons/Reconstruction Unit.md
 found	Lessons/Curriculum Guide.md
-found	Classes/Period 7 Gradebook.md
+found	People/Parent Emails.md
 reply	1e7961569a62c5f65d817f9f	{"named":"the APUSH exam"}
-reply	3eca74289943e5c5a21134b9	{"pick": "N2"}
+reply	6f0778ca3f51760ac0bca39f	{"pick": "N2"}
 reply	b81ccb298a93e8be3ff954b6	{\n  "count": "one",\n  "words": "the APUSH exam",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Lessons/Curriculum Guide.md
 end
@@ -168,7 +168,6 @@ end
 task	which of my classes has the most students?
 change	false
 today	2026-11-11
-found	Classes/Period 7 - Civics.md
 found	Lessons/Curriculum Guide.md
 found	Classes/Period 3 - World History.md
 reply	3eb1f5a3536ab0942ed296a9	{\n  "count": "every",\n  "words": "my classes",\n  "which": "",\n  "thing": "item"\n}
@@ -224,6 +223,7 @@ today	2026-11-11
 found	Journal/2026-11-06.md
 found	Department/Department Meetings.md
 found	Field Trip/Labor History Museum Trip.md
+found	Classes/Period 3 - World History.md
 found	Classes/Period 1 - US History.md
 reply	6a57d1fd164cfbaf73c751d6	{\n  "count": "one",\n  "words": "the museum",\n  "which": "",\n  "thing": "item"\n}
 reply	bf0f43483243b167957e5968	{"named":"the museum"}
@@ -361,6 +361,7 @@ today	2026-11-11
 found	Classes/Period 3 Gradebook.md
 found	Lessons/Curriculum Guide.md
 found	Classes/Period 1 Gradebook.md
+found	Classes/Period 7 Gradebook.md
 found	Classes/Period 5 Gradebook.md
 reply	62cc781b7ecf89ef7102fba0	{\n  "count": "one",\n  "words": "the gradebook",\n  "which": "",\n  "thing": "new"\n}
 reply	77da052e2335b629251dd86c	{"named":"the gradebook"}
@@ -371,9 +372,9 @@ change	true
 today	2026-11-11
 found	Field Trip/Labor History Museum Trip.md
 found	Department/Budget.md
-found	Classes/Period 1 Gradebook.md
 found	Lessons/Reconstruction Unit.md
 found	Lessons/Industrial Revolution Lesson.md
+found	Field Trip/Budget.md
 reply	6a3bd920b4dba08149ad5ef6	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Department/Budget.md ; Field Trip/Budget.md
 end
@@ -402,6 +403,7 @@ found	Department/Department Meetings.md
 found	People/Helen Ward.md
 found	Field Trip/Labor History Museum Trip.md
 found	Lessons/Reconstruction Unit.md
+reply	298b5c82a2584ed6690e6ce5	{\n  "1": "meeting",\n  "2": "meeting"\n}
 reply	8e1b4bc7147cf00d15d2cc36	{\n  "count": "one",\n  "words": "the department meeting",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Department/Department Meetings.md { - All AP sections score DBQs with the 7-point rubric. | - Scored three sample essays together; we agreed on 4, 5 and 2. | - Helen approved the [[Labor History Museum Trip]]; slips due 2026-11-20. | - Everyone logs semester 1 PD hours in the district portal by 2026-12-15. | - Common Reconstruction test for every US History section on 2026-11-24. | - Museum guide fee approved from the [[Department/Budget]]. | - [ ] Daniel: share the test bank with [[Victor Chen]] | - 2026-11-18 15:00 — Curriculum review, Room 210 | - 2026-12-02 15:00 — Budget planning, Room 210 | - 2026-12-16 15:00 — Semester exam review, Library }
 end
@@ -419,10 +421,10 @@ task	add a line to Jayden's note: great participation today
 change	true
 today	2026-11-11
 found	People/Jayden Morales.md
+found	Classes/Period 1 - US History.md
 found	People/Jayden Price.md
 found	Field Trip/Permission Slips.md
-found	Journal/2026-11-02.md
-found	Journal/2026-11-06.md
+found	Classes/Period 5 - AP US History.md
 reply	4c14db97100f75a3275ba500	{"named":"Jayden"}
 reply	5216b0d9977f904acac97b09	{\n  "count": "one",\n  "words": "Jayden's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: People/Jayden Morales.md ; People/Jayden Price.md
@@ -477,8 +479,8 @@ change	true
 today	2026-11-11
 found	People/Jayden Price.md
 found	Journal/2026-11-06.md
+found	Classes/Period 5 - AP US History.md
 found	Field Trip/Permission Slips.md
-found	People/Marcus Price.md
 reply	a09987cf82ddfa954d4a43ab	{"named":"Jayden Price"}
 reply	eb70e1cec8a05d2ecb326b1e	{\n  "count": "one",\n  "words": "Jayden Price's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: People/Jayden Price.md

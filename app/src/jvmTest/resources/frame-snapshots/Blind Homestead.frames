@@ -223,10 +223,10 @@ today	2026-11-11
 found	People/Tom Harlan.md
 found	Animals/Vet Visits.md
 found	Animals/Rufus.md
+found	Animals/Daisy (Alpine).md
 found	People/June Okafor.md
-found	Home.md
 reply	32bb0aaf39de4e68e7621c98	{"named":"Dr. Harlan"}
-reply	a13111775bfbf927ffcb52eb	{\n  "pick": "not said"\n}
+reply	b59cb9dbcad9f0eb99388bdc	{\n  "pick": "not said"\n}
 reply	ba61b392d6510451b6d2311b	{\n  "count": "one",\n  "words": "Dr. Harlan",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
@@ -236,11 +236,11 @@ today	2026-11-11
 found	House/Chores Rota.md
 found	Animals/Clover.md
 found	Animals/Daisy (Alpine).md
+found	Home.md
 found	Animals/Rufus.md
-found	Animals/Kidding Plan 2027.md
 reply	4e084f2c5cadd91b4aef8148	{"named":"Rufus"}
 reply	a3f1b6b3487f4d24297bded1	{\n  "count": "one",\n  "words": "Rufus's note",\n  "which": "",\n  "thing": "new"\n}
-reply	f8d498f5ebd868294dddacb5	{\n  "pick": "N1"\n}
+reply	cf77f5c9af1b2ada15212dd1	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Animals/Rufus.md
 end
 task	Clover's bred now, set her status to bred
@@ -324,8 +324,8 @@ change	true
 today	2026-11-11
 found	Animals/Kidding Plan 2027.md
 found	Animals/Vet Visits.md
+found	Animals/Clover.md
 found	House/Chores Rota.md
-found	Animals/Daisy (Alpine).md
 reply	135ef081afbe798309738826	{\n  "count": "every",\n  "words": "goat that's due to kid before April",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -365,9 +365,9 @@ change	true
 today	2026-11-11
 found	Animals/Daisy (Alpine).md
 found	Animals/Daisy (Nubian).md
+found	Animals/Vet Visits.md
 found	Logs/Journal 2026-11-09.md
 found	Logs/Milk Log - October 2026.md
-found	Animals/Kidding Plan 2027.md
 reply	289062cdbe79d76b7f1208cd	{\n  "count": "one",\n  "words": "Daisy",\n  "which": "",\n  "thing": "item"\n}
 reply	ed31570a11d968b3d1ac0aab	{"named":"Daisy"}
 decision	ONE by NONE: Animals/Daisy (Alpine).md ; Animals/Daisy (Nubian).md
@@ -375,10 +375,11 @@ end
 task	add to Tom's note that he prefers texts after 6pm
 change	true
 today	2026-11-11
+found	Animals/Daisy (Alpine).md
 found	People/Tom Briggs.md
 found	Animals/Kidding Plan 2027.md
+found	Animals/Vet Visits.md
 found	House/Chores Rota.md
-found	People/Tom Harlan.md
 reply	7c8e0e243b12b3d982a26aab	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
 reply	afdb1704a175751d40cc26bc	{"named":"Tom"}
 decision	ONE by NONE: People/Tom Briggs.md ; People/Tom Harlan.md
@@ -388,10 +389,10 @@ change	true
 today	2026-11-11
 found	Garden/Supplies.md
 found	Animals/Supplies.md
-found	Home.md
+found	Garden/Seed Orders.md
 reply	0c8e44cb09cef7768e0fcc42	{"named":"my supplies list"}
 reply	1819dcd116cc789e8d1ccd52	{\n  "count": "one",\n  "words": "my supplies list",\n  "which": "",\n  "thing": "new"\n}
-reply	3b8670bda1c62eb416915e0a	{\n  "pick": "N2"\n}
+reply	c80e6d2ad97f5ee18a55c8f3	{\n  "pick": "N2"\n}
 decision	ONE by NONE: Animals/Supplies.md ; Garden/Supplies.md
 end
 task	move the vet appointment to the 20th
@@ -429,9 +430,9 @@ end
 task	mark the IOU as paid
 change	true
 today	2026-11-11
+found	Market/Market Sales - November 2026.md
 found	Logs/Feed Purchases.md
 found	House/Chores Rota.md
-found	Market/Holiday Market.md
 reply	1bef983f34e34bdb5ce0103a	{\n  "pick": "N2"\n}
 reply	240ab531a358a8df0bc89ea6	{"named":"the IOU"}
 reply	71537eb5972abebee6eb81a5	{\n  "count": "one",\n  "words": "the IOU",\n  "which": "",\n  "thing": "item"\n}

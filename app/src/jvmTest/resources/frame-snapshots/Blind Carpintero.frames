@@ -198,10 +198,10 @@ task	¿cuánto cobro yo por hora?
 change	false
 today	2026-11-11
 found	Personal/Formación.md
+found	Encargos/Barra Txoko Berria.md
 found	Personal/Gastos casa noviembre.md
 found	Compras/Facturas de compra 2026.md
 found	Taller/Registro de horas noviembre.md
-found	Compras/Pedido herrajes noviembre.md
 reply	7d8a8d1b8fe1e503c02db0fb	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
@@ -285,13 +285,12 @@ task	hazme una nota Entregas diciembre con los encargos que entrego en diciembre
 change	true
 today	2026-11-11
 found	Encargos/Mesa comedor Zubiaurre.md
-found	Encargos/Barra Txoko Berria.md
-found	Diario/2026-11-10.md
-found	Clientes/Iñaki Zubiaurre.md
+found	Encargos/Banco jardín Arrieta.md
+found	Encargos/Armario empotrado Uriarte.md
 reply	a853a42dbf86d539d26de1ae	{\n  "count": "one",\n  "words": "Entregas diciembre",\n  "which": "",\n  "thing": "note"\n}
 reply	df57698a5fab0b7456863bef	{"named":"Entregas diciembre"}
-reply	e3c9c843343d259906d15af6	{\n  "pick": "N3"\n}
-decision	ONE by PICK: Encargos/Barra Txoko Berria.md
+reply	f15c438c3a94e39469817255	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Encargos/Cuna Sáez.md
 end
 task	mueve Ideas de diseño a una carpeta nueva que se llame Ideas
 change	true
