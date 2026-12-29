@@ -855,3 +855,19 @@ of 13 instead of 8, and the usual ones alike, though the download's answer was l
 of those were read again by both readers from the same copies. They were pages the sites refused the browser, or the
 model's own words. The reader had one part in its text, and it stays: without a `main`, a site's menu, search and offers
 come before the article in what the model is given first.
+
+The chat was measured again on the finished branch (12B, 2026-12-29), two blind judges reading what differs; where they
+disagree both numbers are given:
+
+- The pools: 782 right of 874, as main, with no verdict moved. The 133 usual conversations without the web are the same
+  word for word, and so are 25 of 25 recorded web conversations given the same pages.
+- 54 live web conversations, both sides on the same night: 12 the same and 42 different. The browser's answer is better
+  in 13 / 11, the download's in 6 / 4, and 23 / 27 are ties. Right 31 / 30 against 28 / 28, wrong 2 / 4 against 4 / 6,
+  false facts 3 / 2 against 9 / 8. 14 of the questions were chosen knowing which pages need JavaScript. In the round
+  before, at another hour, the usual questions went slightly to the download: the live web moves it.
+- The 25 usual web conversations, the browser on the live web and main on its saved pages: 16 differ, 7 better with the
+  browser, 5 in main and 4 ties. Right 12 / 13 against 13 / 14 and none wrong. False facts 7 against 1: six are links of
+  one answer to pages it cites without having opened them, real links inside a page it read.
+- Of the 58 that differ in both, the browser is right in 43 / 43 and main in 41 / 42.
+- A question takes 40 s instead of 30. The browser takes 390 MiB in the middle and 1,722 at most, and at least 6,990 MiB
+  stayed free with the model loaded. 37 pages were not read: 36 refused by the site and one too slow.
