@@ -61,18 +61,24 @@ class TallyFiguresTest {
     }
 
     // The pools of 2026-12-28: an area only a property writes was refused as written on no line. Their review: a rating
-    // of 4.5 made the rent of the text, 1.250, one euro and a quarter.
+    // of 4.5 made the rent of the text, 1.250, one euro and a quarter, and so a rent another property writes.
     @Test
-    fun `a figure a property writes is one of the note's, and tells nothing of those of its text`() = runTest {
+    fun `a property's figure is one of the note's, and a number tells nothing of how its texts write theirs`() = runTest {
         val area = NoteProperty("Fläche", PropertyValue.Text("120 m2"))
         val rating = NoteProperty("Note", PropertyValue.Number("4.5"))
         val dose = NoteProperty("Dosis", PropertyValue.Number("1.250"))
+        val deposit = NoteProperty("Kaution", PropertyValue.Text("1.250 EUR"))
         val rent = "1.250 | Miete\n80 | Strom"
 
         assertEquals(
-            listOf("tally sum of 1: 120", "tally sum of 2: 1330", "tally sum of 1: 1.25"),
-            listOf(area to "120 m2 | Fläche", rating to rent, dose to "1.250 | Dosis").map { (property, items) ->
-                val house = entry(note.value, metadata = NoteMetadata.NONE.copy(properties = listOf(property)))
+            listOf("tally sum of 1: 120", "tally sum of 2: 1330", "tally sum of 1: 1.25", "tally sum of 1: 1250"),
+            listOf(
+                listOf(area) to "120 m2 | Fläche",
+                listOf(rating) to rent,
+                listOf(dose) to "1.250 | Dosis",
+                listOf(rating, deposit) to "1.250 | Kaution"
+            ).map { (properties, items) ->
+                val house = entry(note.value, metadata = NoteMetadata.NONE.copy(properties = properties))
                 val context = ToolContext(VAULT, listOf(house), TurnTask("wie viel ist das?"), null)
                 val store = FakeNoteContentStore()
                 store.texts[note] = "Miete: 1.250\nStrom: 80"
