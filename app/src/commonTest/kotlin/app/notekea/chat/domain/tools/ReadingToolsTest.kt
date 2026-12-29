@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools
 
 import app.notekea.chat.domain.FakeActionRunner
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.reading.DigestTool
 import app.notekea.chat.domain.tools.reading.LinksTool
@@ -347,6 +348,30 @@ class ReadingToolsTest {
                 replyOf(list, books, "folder" to "Boeken", "tag" to "gelezen"),
                 replyOf(list, books, "folder" to "Web")
             )
+        )
+    }
+
+    // The review of 2026-12-28: with a folder too, the untagged notes of the whole vault were given.
+    @Test
+    fun `the notes with no tag of a folder are those of it alone`() = runTest {
+        val runner = FakeActionRunner()
+
+        val books = ToolContext(
+            VAULT,
+            listOf(
+                entry("Boeken/Dune.md", metadata = tags("gelezen")),
+                entry("Boeken/Emma.md"),
+                entry("Werk/Site.md")
+            ),
+            TurnTask("welke boeken hebben geen tag?"),
+            null
+        )
+
+        val said = replyOf(ListTool(runner), books, "folder" to "Boeken", "tag" to ListTool.NO_TAG)
+
+        assertEquals(
+            "list, 1 notes in \"Boeken\", with no tag:\nBoeken/Emma" to emptyList<ActionStep>(),
+            said to runner.asked
         )
     }
 
