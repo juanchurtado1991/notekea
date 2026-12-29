@@ -316,7 +316,8 @@ of an answer to tell a note from a word were no better, or were worse, and are l
 - **A note linked as a web address** (`https://Recipes/Pasta e fagioli`, case 3.3-10) stayed. The rule on made-up links
   knew only addresses with no space, and the overview's reply never passed by it. Both do now.
 - **One figure was read four ways.** A tally read "1.234" as 1234, a calculation as 1.234, and "0,125" as 125. Minus
-  signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said. A line named twice in
+  signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said. That a figure could be
+  read two ways was said too, and taken out again: it lost more answers than it mended. A line named twice in
   a tally was counted once for a day, and is counted each time again: a price written once is paid by several.
 - **Days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
   weeks", and "five weeks after January 15" told a meeting by January. "2026-12-26 + 7 days" was read as the 26th with no

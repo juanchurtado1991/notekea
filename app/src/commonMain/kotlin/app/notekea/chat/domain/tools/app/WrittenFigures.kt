@@ -44,8 +44,7 @@ internal object WrittenFigures {
             listed(figures.ifEmpty { lines }) +
             total +
             partsOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others) +
-            unreadOf(lines, word) +
-            FigureSum.unclearOf(figures.mapNotNull { it.figure })?.let { "\n$it." }.orEmpty()
+            unreadOf(lines, word)
     }
 
     private fun listed(lines: List<Line>): String {

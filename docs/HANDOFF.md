@@ -246,6 +246,8 @@ Left open:
   marked when no step of this turn gives it.
 - Units written as words are not told apart: a sum of "90 min" and "2 h" is 92, its lines listed beside it. It would
   take the units of each language, or the model asked for each line.
+- A "1.250" with nothing in its note to tell thousands from decimals is read as thousands, and neither the model nor the
+  person is told. Told in the tool's result, it lost 3 requests of the pools and won none (12B, 2026-12-28).
 - A line the model names twice by mistake in a `tally` counts twice; each is listed with the result. Counting it once
   (`fix/chat-closed`) made one payment of a price written once and paid by several, and lost 2 requests of the pools
   (12B, 2026-12-28), so it is as before (`fix/chat-closed-2`).
