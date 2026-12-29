@@ -35,7 +35,8 @@ import app.notekea.core.web.domain.PageProblem
 /**
  * Writes the text a step will add before its card is shown, so the person confirms the real text: a new note's body, a
  * note written from other notes (long ones digested first), a template filled in, or a pasted text turned into linked
- * notes with an index. Steps that write nothing come back as they were.
+ * notes with an index. Steps that write nothing come back as they were. The web links of what the model writes are
+ * checked ([WebLinks]); a page clipped, a note written again and the person's own text keep theirs.
  */
 class ComposeNotesUseCase(
     private val llmEngine: LlmEngine,
@@ -59,6 +60,7 @@ class ComposeNotesUseCase(
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep> = emptyList(),
         drawn: Set<RelativePath> = emptySet(),
+        links: WebLinks = WebLinks(),
         onProgress: suspend (PageProgress) -> Unit = {}
     ): Outcome<ActionStep, ActionProblem> = when (step.kind) {
         ActionKind.CLIP_URL -> {
@@ -70,7 +72,7 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.MAKE_CARDS -> {
-            withCards(step, vaultPath, notes, earlier)
+            withCards(step, vaultPath, notes, earlier, links)
         }
 
         // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
@@ -79,16 +81,22 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.APPEND_TEXT -> {
-            val listed = listed(step, vaultPath, notes, earlier)
-            Outcome.Success(placed(listed, vaultPath, notes, earlier))
+            written {
+                val linked = linked(step, request, vaultPath, notes, earlier, links)
+                placed(listed(linked, vaultPath, notes, earlier), vaultPath, notes, earlier)
+            }
         }
 
         ActionKind.ADD_TASK -> {
-            Outcome.Success(placed(step, vaultPath, notes, earlier))
+            written { placed(linked(step, request, vaultPath, notes, earlier, links), vaultPath, notes, earlier) }
+        }
+
+        ActionKind.CHANGE_LINE, ActionKind.SET_PROPERTY -> {
+            written { linked(step, request, vaultPath, notes, earlier, links) }
         }
 
         else -> {
-            written { composed(step, request, vaultPath, notes, earlier) }
+            written { composed(step, request, vaultPath, notes, earlier, links) }
         }
     }
 
@@ -101,24 +109,53 @@ class ComposeNotesUseCase(
         Outcome.Failure(problem.problem)
     }
 
+    // [step] with the web links of what it adds checked, those of the notes it changes known as the person's own.
+    private suspend fun linked(
+        step: ActionStep,
+        request: TurnTask,
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>,
+        links: WebLinks
+    ): ActionStep {
+        val bodies = step.notes
+            .mapNotNull { PlanPaths.noteAt(it, earlier, notes) }
+            .map { noteTextCache.bodyOf(vaultPath, it).orEmpty() }
+
+        val known = links.knowing(step.pages, bodies + request.text)
+
+        return step.copy(
+            text = step.text?.let { linkedText(it, known) },
+            value = step.value?.let { linkedText(it, known) }
+        )
+    }
+
+    // A text that was a link to nowhere, and nothing else, is not written.
+    private fun linkedText(text: String, links: WebLinks): String {
+        val kept = links.kept(text)
+        if (kept.isBlank() && text.isNotBlank()) throw ComposeProblem(ActionProblem.NotBacked)
+        return kept
+    }
+
     private suspend fun composed(
         step: ActionStep,
         request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        earlier: List<ActionStep>
+        earlier: List<ActionStep>,
+        links: WebLinks
     ): ActionStep {
         val drafted = when (step.kind) {
             ActionKind.CREATE_NOTE -> {
-                step.template?.let { fromTemplate(step, it, vaultPath) } ?: newNote(step, request)
+                step.template?.let { fromTemplate(step, it, vaultPath) } ?: newNote(step, request, links)
             }
 
             ActionKind.WRITE_FROM_NOTES -> {
-                fromNotes(step, request, vaultPath, notes, earlier)
+                fromNotes(step, request, vaultPath, notes, earlier, links)
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
-                fromText(step, request, notes)
+                fromText(step, request, notes, links)
             }
 
             else -> {
@@ -249,7 +286,8 @@ class ComposeNotesUseCase(
         step: ActionStep,
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        earlier: List<ActionStep>
+        earlier: List<ActionStep>,
+        links: WebLinks
     ): Outcome<ActionStep, ActionProblem> {
         val note = step.notes.firstOrNull() ?: return problem(ActionProblem.UnknownNote(""))
 
@@ -267,9 +305,11 @@ class ComposeNotesUseCase(
             entry == null && origin.maker != null && drafted == null
         if (isUnwritten) return problem(ActionProblem.UnknownNote(note.nameWithoutExtension))
 
+        val known = links.knowing(emptyList(), listOfNotNull(read?.text, drafted))
+
         return maker
             .cardsFor(vaultPath = vaultPath, note = origin.path, studied = attached ?: drafted)
-            .map { placed(step.copy(text = it), vaultPath, notes, earlier) }
+            .map { placed(step.copy(text = known.kept(it)), vaultPath, notes, earlier) }
     }
 
     // The text the step that makes a new note writes: a note's own, or for the index of notes from a text all of
@@ -361,7 +401,7 @@ class ComposeNotesUseCase(
         return Drafted(listOf(NoteDraft(path, text)), true)
     }
 
-    private suspend fun newNote(step: ActionStep, request: TurnTask): Drafted {
+    private suspend fun newNote(step: ActionStep, request: TurnTask, links: WebLinks): Drafted {
         val title = step.title.orEmpty()
         val what = step.text
 
@@ -379,11 +419,13 @@ class ComposeNotesUseCase(
 
         if (what == null) return Drafted(emptyList())
 
-        val body = WrittenReply.of(
+        val written = WrittenReply.of(
             llmEngine,
             WritePrompt.fromRequest(request.text, what),
             FREE_TOKENS
         )
+
+        val body = linkedText(written, links.knowing(step.pages, listOf(request.text)))
 
         val draft = NoteDraft(
             NoteFileName.pathIn(title, step.folder),
@@ -397,9 +439,15 @@ class ComposeNotesUseCase(
     private suspend fun fromText(
         step: ActionStep,
         request: TurnTask,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        links: WebLinks
     ): Drafted {
-        val drafts = textNotes.of(step, request.text, notes.map { it.file.path })
+        val known = links.knowing(emptyList(), listOf(request.text))
+
+        val drafts = textNotes
+            .of(step, request.text, notes.map { it.file.path })
+            .map { it.copy(text = known.kept(it.text)) }
+
         val written = drafts.joinToString("\n") { it.text }
         val pasted = request.given ?: request.text
 
@@ -416,7 +464,8 @@ class ComposeNotesUseCase(
         request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        earlier: List<ActionStep>
+        earlier: List<ActionStep>,
+        links: WebLinks
     ): Drafted {
         // What the person dictated is the note, as they said it.
         val dictated = DictatedNote.textOf(step, request)
@@ -430,7 +479,8 @@ class ComposeNotesUseCase(
                     request,
                     vaultPath,
                     notes,
-                    earlier
+                    earlier,
+                    links
                 )
             }
         }

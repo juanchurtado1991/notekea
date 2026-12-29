@@ -15,10 +15,7 @@ internal object PageSources {
      * sources heading the text ends with, if it has one, else under a new one.
      */
     fun listed(text: String, pages: List<ReadPage>, request: String): String {
-        val linked = PageLinks.ADDRESS
-            .findAll(input = text)
-            .map { it.value }
-            .toSet()
+        val linked = WebLinks.addressesIn(text).toSet()
 
         val unlinked = pages
             .distinctBy { it.address }
@@ -58,7 +55,7 @@ internal object PageSources {
                 ?.ifEmpty { null }
 
             val isSite = item != null && SITE.containsMatchIn(item)
-            item != null && (PageLinks.ADDRESS.containsMatchIn(item) || isSite)
+            item != null && (WebLinks.addressesIn(item).isNotEmpty() || isSite)
         }
     }
 
