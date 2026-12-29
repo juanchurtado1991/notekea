@@ -1,8 +1,10 @@
 package app.notekea.autotest.cases.m4
 
+import app.notekea.autotest.StandInBrowser
 import app.notekea.autotest.StandInDocsSite
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlayground
+import app.notekea.autotest.notekea
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
@@ -26,6 +28,8 @@ fun SuiteBuilder.sourceCases() {
     clipOfPage()
     clipOfSection()
     allOfSection()
+    clipWithNoBrowser()
+    clipWithBrowser()
     review()
     madeCards()
     studyChoiceCases()
@@ -184,6 +188,45 @@ private fun SuiteBuilder.allOfSection() {
         expectFile(
             "$PLAYGROUND/web sources/Intro.md",
             containing = "[[intro/Page ${StandInDocsSite.PAGES}|Page ${StandInDocsSite.PAGES}]]"
+        )
+    }
+}
+
+private fun SuiteBuilder.clipWithNoBrowser() {
+    automated(
+        "4.4-09",
+        "With no browser a clip offers to download one, with its size, and goes on by itself once it is there"
+    ) {
+        openPlayground()
+        notekea().removeBrowser()
+
+        click("Clip a web page")
+        click("https://example.com/an-article")
+        type("${StandInDocsSite.ADDRESS.substringBeforeLast('/')}/page-4")
+        click("Clip")
+        expectText("To read web pages Notekea needs", true)
+        click(StandInBrowser.DOWNLOAD)
+        expectFile("$PLAYGROUND/web sources/Page 4.md", containing = "Page 4 explains one part of the guide")
+    }
+}
+
+private fun SuiteBuilder.clipWithBrowser() {
+    manual("4.4-10", ManualReason.SYSTEM) {
+        prepare(PLAYGROUND)
+        title("Una página se lee con el navegador de la computadora, sin ventana y sin tocar el tuyo")
+
+        steps(
+            "1. Necesitas Google Chrome o Microsoft Edge instalado.\n2. Abre la Playground Vault, cierra todas las " +
+                "notas, haz clic en Recortar una página web y pega la dirección de una página que cargue su texto " +
+                "poco a poco (una tienda, por ejemplo); haz clic en Recortar.\n3. Hazlo de nuevo con una página que " +
+                "pida iniciar sesión.\n4. Recorta otra página y cierra Notekea mientras la lee; mira en el monitor " +
+                "del sistema si quedó un Chrome o Edge que no abriste tú."
+        )
+
+        expected(
+            "Nunca aparece una ventana del navegador, y en el tuyo no cambia nada. La nota del paso 2 tiene el texto " +
+                "de la página. El paso 3 dice que el sitio la rechazó o que no hay un artículo, y no escribe nada. " +
+                "Tras el paso 4 no queda ningún navegador abierto por Notekea."
         )
     }
 }
