@@ -94,6 +94,8 @@ class KtorFileDownloader(
                 writing({ output.write(buffer, 0, read) })
 
                 onDisk += read
+                // More than the file has: it is another, and the disk is not filled with it.
+                if (onDisk > file.sizeBytes) break
 
                 if (onDisk - reported >= reportEvery) {
                     reported = onDisk
