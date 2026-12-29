@@ -216,9 +216,14 @@ compose.desktop {
 // The bundled embedding model: downloaded once (checked by its SHA-256).
 val downloadEmbeddingModel = EmbeddingModel.registerDownload(project)
 
+// The sample data the tests read, without the folders the smoke scripts build.
+private val testedSmokeData = fileTree(rootProject.file("smoke-data")) { exclude("scratch*/**") }
+
 // The tests that load the real model (named *RealModelTest) stay out of check, which every pull request runs: they run in
 // `./gradlew :app:modelTest`, in the nightly build (ARCHITECTURE.md, testing).
 val jvmTest = tasks.named<Test>("jvmTest") {
+    inputs.files(testedSmokeData).withPropertyName("testedSmokeData").withPathSensitivity(PathSensitivity.RELATIVE)
+
     filter {
         excludeTestsMatching(modelTestPattern)
         excludeTestsMatching(chatModelTestPattern)
