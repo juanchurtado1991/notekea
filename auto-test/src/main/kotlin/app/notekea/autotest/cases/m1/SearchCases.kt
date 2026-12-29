@@ -5,6 +5,7 @@ import app.notekea.autotest.SmokeScenarios
 import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
+import app.notekea.autotest.openSwitcher
 import app.notekea.autotest.openVault
 import app.notekea.autotest.waitForResult
 import com.testbuddy.CaseScope
@@ -54,7 +55,7 @@ private fun SuiteBuilder.tagSearch() {
 private fun SuiteBuilder.paletteKeyboard() {
     automated("1.6-06", "Tab switches the palette's search, Esc closes it") {
         openPersonalNotes()
-        press(Mod + Key.P)
+        openSwitcher()
         type("a")
         press(Key.Tab)
         expectText("a")
@@ -85,7 +86,7 @@ private fun SuiteBuilder.tagLink() {
 private fun SuiteBuilder.emptyResults() {
     automated("1.6-08", "No match, and an empty Content search, explain themselves") {
         openPersonalNotes()
-        press(Mod + Key.P)
+        openSwitcher()
         type("zzz")
         expectText("No notes match")
         expectText("Try fewer letters, or press Tab to search inside notes.")
@@ -110,7 +111,7 @@ private fun SuiteBuilder.outsideEditFound() {
 private fun SuiteBuilder.largeVaultSearch() {
     automated("1.6-10", "Searching the large vault by name and by text") {
         openVault("Ghost Serializer", "ghost-compiler", false)
-        press(Mod + Key.P)
+        openSwitcher()
         type("flatreader")
         waitForResult("GhostJsonFlatReader")
         press(Key.Escape)
@@ -124,10 +125,10 @@ private fun SuiteBuilder.typingAfterThePalette() {
     automated("1.6-11", "After the palette, typing goes on in the note") {
         openPlaygroundNote("Arepas", AREPAS_FLOUR)
         noteText(AREPAS_FLOUR).clickWhenStill()
-        press(Mod + Key.P)
+        openSwitcher()
         press(Key.Escape)
         type("First")
-        press(Mod + Key.P)
+        openSwitcher()
         type("pasta")
         waitForResult("Pasta e fagioli")
         press(Key.Enter)

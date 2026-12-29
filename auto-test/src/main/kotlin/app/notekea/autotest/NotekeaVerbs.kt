@@ -107,12 +107,17 @@ private fun CaseScope.awaitIndex() {
 
 /** Opens the note [name] with the quick switcher (Mod+P) as a person who knows its name, until [shownText] shows. */
 fun CaseScope.openNote(name: String, shownText: String) {
-    press(Mod + Key.P)
-    expectText(FIND_NOTE)
+    openSwitcher()
     type(name)
     waitForResult(name)
     press(Key.Enter)
     expectText(shownText, true)
+}
+
+/** Opens the quick switcher with Mod+P, once it is there to type in: until then the keys go to the open note. */
+fun CaseScope.openSwitcher() {
+    press(Mod + Key.P)
+    expectText(FIND_NOTE)
 }
 
 /** Waits until the open palette (the quick switcher, a picker) lists [name] among its results. */
@@ -263,6 +268,11 @@ fun CaseScope.titleField(name: String): SemanticsNodeInteraction {
 fun CaseScope.expectOrderOnScreen(texts: List<String>) {
     texts.forEach { expectText(it) }
     expectOrderOf(texts) { hasText(it) }
+}
+
+/** Waits until the tree's rows [texts] are in that order from top to bottom. */
+fun CaseScope.expectOrderInTree(texts: List<String>) {
+    expectOrderOf(texts) { inTree(it) }
 }
 
 /** Waits until what [matcherOf] finds for each of [texts] is in that order from top to bottom. */
