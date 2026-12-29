@@ -40,6 +40,29 @@ class DictatedTextTest {
         )
     }
 
+    // The review of 2026-12-29: a line was left out when what says how to write only held its words.
+    @Test
+    fun `a line whose words are also said of how to write, and one of the file sent, are kept`() = runTest {
+        suspend fun givenOf(said: String, how: String, file: String? = null): String? =
+            DictatedText(SaidWords(WordsQuestions.HOW_WRITTEN to listOf(how))).of(TurnTask(said, file)).given
+
+        assertEquals(
+            listOf("Vuelo a las 9\nPersonal", "Compras\nLeche", "it\nten\nkeep it under ten lines"),
+            listOf(
+                givenOf(
+                    "crea la nota Viaje\nVuelo a las 9\nPersonal\nponla en la carpeta Personal",
+                    "ponla en la carpeta Personal"
+                ),
+                givenOf("nota nueva\nCompras\nLeche\nguárdala en Compras", "guárdala en Compras"),
+                givenOf(
+                    "write a note\nkeep it under ten lines",
+                    "keep it under ten lines",
+                    "it\nten\nkeep it under ten lines"
+                )
+            )
+        )
+    }
+
     @Test
     fun `what a request dictates after a colon is its note's text, as the person said it`() = runTest {
         val long = "el dentista me dijo q vuelva en marzo y que use hilo"

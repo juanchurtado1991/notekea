@@ -26,11 +26,9 @@ data class TurnTask(
      * ticked under the newest; null for none.
      */
     val given: String?
-        get() = openedWith("\n")
+        get() = copy(said = withoutHow())
+            .openedWith("\n")
             .trim()
-            .lines()
-            .filterNot { it.isNotBlank() && it.trim() in how }
-            .joinToString("\n")
             .substringAfter('\n', "")
             .trim()
             .ifEmpty { TaskPart.listed(newest.pages).trim() }
@@ -160,6 +158,13 @@ data class TurnTask(
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
 
     fun with(part: TaskPart): TurnTask = copy(after = after + part)
+
+    // [said] without the lines under its first that are, whole, one of [how]: a word one shares with them is text.
+    private fun withoutHow(): String {
+        val lines = said.trim().lines()
+        val told = how.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        return (lines.take(1) + lines.drop(1).filterNot { it.trim() in told }).joinToString("\n")
+    }
 
     private fun typedAfter(opening: String): String = after
         .mapNotNull { part ->
