@@ -1,7 +1,7 @@
 package app.notekea.clips.data.browser
 
 import kotlinx.coroutines.CompletableDeferred
-import java.io.ByteArrayOutputStream
+import okio.Buffer
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -42,6 +42,7 @@ internal class DevTools(
                 val message = unsent.take()
                 if (message === NO_MORE) return
                 orders.write(message)
+                orders.write(MESSAGE_END.toInt())
                 orders.flush()
             }
         } catch (_: IOException) {
@@ -64,7 +65,7 @@ internal class DevTools(
 
     private fun messages(onMessage: (DevToolsData) -> Unit) {
         val buffer = ByteArray(BUFFER_BYTES)
-        var message = ByteArrayOutputStream()
+        val message = Buffer()
 
         while (true) {
             val size = replies.read(buffer)
@@ -74,8 +75,7 @@ internal class DevTools(
             for (end in 0 until size) {
                 if (buffer[end] != MESSAGE_END) continue
                 message.write(buffer, start, end - start)
-                onMessage(DevToolsData.of(message.toString(Charsets.UTF_8)))
-                message = ByteArrayOutputStream()
+                onMessage(DevToolsData.of(message.readByteArray()))
                 start = end + 1
             }
 
@@ -122,7 +122,7 @@ internal class DevTools(
         val message = mapOf(ID to id, METHOD to method, PARAMETERS to parameters) +
             session?.let { mapOf(SESSION to it) }.orEmpty()
 
-        unsent += DevToolsData.written(message).toByteArray() + MESSAGE_END
+        unsent += DevToolsData.written(message).toByteArray()
     }
 
     companion object {

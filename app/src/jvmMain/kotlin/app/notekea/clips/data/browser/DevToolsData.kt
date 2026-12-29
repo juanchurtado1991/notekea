@@ -28,19 +28,37 @@ internal class DevToolsData(private val members: Map<String, RawJson>) {
     companion object {
         val NOTHING = DevToolsData(emptyMap())
 
-        fun of(json: String): DevToolsData =
-            DevToolsData(Ghost.deserialize<Map<String, RawJson>>(json.encodeToByteArray()))
+        fun of(json: ByteArray): DevToolsData = DevToolsData(Ghost.deserialize<Map<String, RawJson>>(json))
 
         /** [members] as a JSON object; a value is text, a number, a yes or no, an object or a list of them. */
-        fun written(members: Map<String, Any>): String = Ghost.serialize<Map<String, RawJson>>(
-            members.mapValues { RawJson.fromString(jsonOf(it.value)) }
-        )
+        fun written(members: Map<String, Any>): String = buildString { write(members) }
 
-        private fun jsonOf(value: Any): String = when (value) {
-            is String -> Ghost.serialize(value)
-            is Map<*, *> -> written(value.entries.associate { "${it.key}" to requireNotNull(it.value) })
-            is List<*> -> value.joinToString(",", "[", "]") { jsonOf(requireNotNull(it)) }
-            else -> value.toString()
+        // Into the same text at every depth: a whole page goes in one, and each object of its own would copy it.
+        private fun StringBuilder.write(value: Any?) {
+            when (value) {
+                is String -> append(Ghost.serialize(value))
+
+                is Map<*, *> -> writeAll(value.entries, '{', '}') { (name, member) ->
+                    write(name)
+                    append(':')
+                    write(member)
+                }
+
+                is List<*> -> writeAll(value, '[', ']') { write(it) }
+
+                else -> append(value)
+            }
+        }
+
+        private fun <T> StringBuilder.writeAll(all: Collection<T>, opening: Char, closing: Char, one: (T) -> Unit) {
+            append(opening)
+
+            all.forEachIndexed { index, item ->
+                if (index > 0) append(',')
+                one(item)
+            }
+
+            append(closing)
         }
     }
 }
