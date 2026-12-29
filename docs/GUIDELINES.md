@@ -210,6 +210,13 @@ Notekea's core promise is that notes never leave the user's computer. Every chan
       go one at a time, 2 to 3 seconds apart, with Notekea's own user agent; at most three searches and eight
       pages a request.
 
+  - The browser that reads pages (2026-12-28): a Chrome, Edge or Chromium of the computer, or Chrome's headless shell,
+    downloaded from Google once the person says so and verified with a checksum. A page's scripts make requests of
+    their own while it is read: each goes through a proxy of the app (`PageGuard`) that lets out only `http` and
+    `https` and no address on the local network; pictures, sound, video and fonts are not asked for. The profile is
+    new and empty, and is deleted; the sandbox is always on; nothing is downloaded, and only Notekea can give it orders.
+    No wall or CAPTCHA is got round.
+
   Showing a note never goes on the network. All of them: only `http` and `https`, no address on the local network,
   with limits on size and time; a URL found in a note or a page is never followed, and a page's text is data, never
   instructions. Each network call is visible in the UI. Any new kind of network access needs an issue and an update

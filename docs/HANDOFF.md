@@ -128,6 +128,44 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-28, `feature/web-browser-4` (one pull request into `main`):** pages are read by a
+Chromium browser alone (`ChromiumPageFetcher`). Why, and what was measured: `docs/history.md`, "Web pages read by a
+browser 2026-12-28". To know to go on:
+
+- **The guard is what keeps the local network out** (`PageGuard`): a proxy on 127.0.0.1, with a password for each
+  browser, that looks up every name itself and connects to the address it judged, so a name cannot change under it.
+  Chromium is told to look up nothing. Never give the browser a way round it (a bypass list, QUIC, WebRTC).
+- **One browser is kept** for all read inside `PageBrowser.kept`: a turn, a clip, a search in a site. It ends with it,
+  on cancel and on quitting (`BrowserWithApp`, as nothing closes Koin). It takes its orders by two pipes and no port,
+  which any program of the computer could use, and leaves when they close, so also if Notekea dies; Windows gives them
+  by inherited handles (`WindowsPipe`) and ends with a job whatever the browser started. Killed, Notekea leaves the
+  empty profile, deleted when the next Notekea or browser starts, or a later one if Windows still holds its files; it
+  is its owner's only while that process started before the profile was made, as the system gives its number again.
+- **Who orders the browser never waits for it to read** (`DevTools`: one thread alone writes, one reads and closes the
+  replies), and `BrowserProcess.close` never waits for its pipes: one that hangs is ended in 2 s. Quitting takes 5 s.
+- **Pages the person ticked and none of them read** end the turn by code (`TurnWeb.endOf`), with the first one's reason
+  and the sources not ticked. Of pages read without asking (the setting as it comes) or written in the request, the
+  model is still the one that tells it.
+- **A checkbox with its text is `NotekeaLabeledCheckbox`:** `NotekeaCheckbox` draws no label, it only says it to screen
+  readers. Three lists of the chat used it as if it did, so the sources had no title.
+- **Every document of the tab is judged** (`PageLoad`), the first and those its scripts lead to, and its body is taken
+  by parts, given up over 10 MB and handed back to the browser whole. A body sent with no length and cut halfway cannot
+  be told from a whole one: Chromium gives both the same.
+- **`ArticleMark.EXTRACTION` is 3**: raise it whenever the extractor gives other text of the same page.
+- **Recorded pages** replay as before; from the extractor's commit on the same page gives other text, so a comparison
+  with the same pages is made at the commit before it.
+- **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
+  asks for the download again (the older is deleted: `ArchiveInstaller`, FFmpeg's too); where AppArmor's switch keeps a
+  downloaded browser out of the sandbox (Ubuntu) none is offered, and Chrome or Edge has to be installed; some sites
+  refuse the browser; pages take longer than a plain download; a redirect is followed up to Chromium's 20, not 5;
+  what a site writes inside a `<button>` is left out (the stops of an Airbnb tour); an address the model retypes in a
+  text it appends is not set back to the page's (`PageLinks.kept` sees the answers and the notes written whole, not
+  what `AnswerCited.of` is given); where a page has no `main`, the menu, search and offers above its heading take up
+  part of the 3,000 characters the model is given first. Beginning those at the heading that says the page's title was
+  tried on the saved pages and left out: four starts got much closer to the article, but Britannica's began at a
+  section 9,000 characters on. Moving that text after the article glued words and cut dates. The smoke test by hand is
+  not run. Two versions of Notekea open at once delete each other's browser and FFmpeg, which is accepted.
+
 **2026-12-29, `fix/chat-final` (one pull request, open, its branch `fix/chat-closed-3`):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the
 final review of the whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review

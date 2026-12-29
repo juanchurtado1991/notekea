@@ -326,10 +326,11 @@ your notes first, and the sources are listed under it apart, From your notes and
   Sites you trust come ticked; the new ones wait for you, with Remember ▾ to always or never trust their site. Sites you marked as not trusted are
   left out and counted. Your trust is kept in notekea/Memory.md under Sources, as "Trusted: fao.org" or "Not trusted:
   x.com"; a site you name there in other words always waits for you. You can write rules in
-  notekea/Notekea.md ("I prefer official sources").
+  notekea/Notekea.md ("I prefer official sources"). If none of the pages you ticked can be read, the chat says why and
+  offers the sources you left, to tick others.
 - **Answers and notes:** answers cite each page's link. To make notes, the chat clips the pages you approved.
 - **Limits:** at most three searches and eight pages a request. Searches go through DuckDuckGo, which may stop
-  working.
+  working. The pages are read with a browser (see Clip a web page), and some sites refuse it.
 
 # Clip a web page
 try: clip …
@@ -343,7 +344,15 @@ links; the pages beside a dated article are never its section. The 30 closest to
 one. With them, each becomes a note in a folder named after the page, and the page's note lists them under Pages with
 what each is for. A page the site also serves as Markdown (page.md) is read from it. Say "with its linked pages",
 "all its pages" or "only" in the chat to answer before it asks. A page's YouTube videos are kept under Videos, as
-cards that play. Pages that need a login or JavaScript cannot be clipped.
+cards that play. Pages that need a login cannot be clipped.
+- **The browser:** pages are read with the Chrome, Edge or Chromium of your computer, with no window and an empty
+  profile: never yours, nor your sessions. With none, Notekea offers to download its own from Google, says its size
+  first, and goes on with what you asked. Settings → General, under Reading web pages, says which one is used, downloads
+  it or deletes it. A Chromium from a Snap or a Flatpak is not used. Ubuntu does not let a downloaded browser keep pages
+  apart from your computer: there Notekea asks you to install Google Chrome or Microsoft Edge from its own site.
+- **Sites that refuse it:** some sites refuse this browser or ask it to prove it is a person. Notekea says so and does
+  not get round it: open the page yourself and paste its text in a note.
+
 Right-click a clipped note or its folder and choose Update from the web to read its pages again: a note whose
 original text you changed is named and left as it is.
 
