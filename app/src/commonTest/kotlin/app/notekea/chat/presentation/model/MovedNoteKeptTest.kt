@@ -4,6 +4,7 @@ import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,7 +19,9 @@ class MovedNoteKeptTest {
         ActionStep(ActionKind.MOVE, folder = RelativePath("Archive"), target = RelativePath("Old"))
     )
 
-    private fun notesOf(status: ActionStatus): List<List<RelativePath>> {
+    private fun notesOf(status: ActionStatus): List<List<RelativePath>> = changesOf(status, steps).map { it.notes }
+
+    private fun changesOf(status: ActionStatus, steps: List<ActionStep>): List<ProposedChange> {
         val entry = ChatEntry(
             1,
             "tag my ideas and archive them",
@@ -37,7 +40,6 @@ class MovedNoteKeptTest {
             .proposal
             ?.changes
             .orEmpty()
-            .map { it.notes }
     }
 
     @Test
@@ -52,5 +54,18 @@ class MovedNoteKeptTest {
 
         val kept = listOf(ActionStatus.PROPOSED, ActionStatus.CANCELLED, ActionStatus.UNDONE).map { notesOf(it) }
         assertEquals(List(kept.size) { before }, kept)
+    }
+
+    @Test
+    fun `a note made is kept by its file, where the plan left it`() {
+        val made = listOf(
+            ActionStep(ActionKind.CREATE_NOTE, title = "Plan: May", folder = RelativePath("Work")),
+            ActionStep(ActionKind.MOVE, folder = RelativePath("Work"), target = RelativePath("Old"))
+        )
+
+        assertEquals(
+            listOf(RelativePath("Work/Plan May.md"), RelativePath("Old/Work/Plan May.md")),
+            listOf(ActionStatus.PROPOSED, ActionStatus.DONE).map { changesOf(it, made).first().made.single() }
+        )
     }
 }
