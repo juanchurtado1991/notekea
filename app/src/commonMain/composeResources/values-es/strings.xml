@@ -973,6 +973,7 @@
     <string name="chat_action_today">la nota de hoy</string>
     <string name="chat_action_template">con la plantilla %1$s</string>
     <string name="chat_action_dropped">Ya no estará en la nota: %1$s</string>
+    <string name="chat_action_reworded">El texto anterior se reemplaza entero, con otras palabras.</string>
     <string name="chat_action_fewer_lines">Tenía %1$d líneas y tendrá %2$d.</string>
     <string name="chat_action_left_out">No está en las notas: %1$s</string>
     <string name="chat_action_unsaid">Escrito otra vez sin lo que decía su primer texto: %1$s</string>
