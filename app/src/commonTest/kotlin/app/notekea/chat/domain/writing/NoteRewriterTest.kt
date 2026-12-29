@@ -184,6 +184,21 @@ class NoteRewriterTest {
         )
     }
 
+    // The review of 2026-12-29: a paragraph made shorter in other words showed no warning at all.
+    @Test
+    fun `a note written in other words says it is replaced whole, one that keeps its lines does not`() = runTest {
+        val note = "Yesterday we walked along the river until sunset and talked about moving abroad."
+        store.texts[cv] = note
+        val longer = "$note\n\nPacking boxes, selling furniture, learning Portuguese, finding schools: everything waits."
+
+        val ends = listOf("A long stroll; perhaps leaving someday.", longer, "$note Again.").map { reply ->
+            engine.reply = { reply }
+            rewriter.of(step, VAULT, listOf(entry(cv.value))).isReplaced
+        }
+
+        assertEquals(listOf(true, false, false), ends)
+    }
+
     @Test
     fun `a rewrite that only ticked a task is refused, never shown with the tick undone`() = runTest {
         store.texts[cv] = "- [ ] Milk\n- [ ] Bread"

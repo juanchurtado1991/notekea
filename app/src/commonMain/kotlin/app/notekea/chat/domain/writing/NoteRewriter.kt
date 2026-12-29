@@ -84,6 +84,7 @@ internal class NoteRewriter(
             dropped = BackedFigures.missingIn(body, listOf(written)),
             gone = GoneLines.of(written, body),
             fewerLines = GoneLines.fewerIn(written, body),
+            isReplaced = GoneLines.isReplaced(written, body),
             line = body,
             content = listOf(
                 NoteDraft(
@@ -111,7 +112,7 @@ internal class NoteRewriter(
     }
 
     // A part's text written again, and once more when it left sentences out, named this time. Left out again, they may
-    // be what was asked ("make it shorter"): the card lists them ([GoneLines]) and the person decides.
+    // be what was asked ("make it shorter"): the card says so ([GoneLines]) and the person decides.
     private suspend fun keptOf(text: String, what: String, place: Pair<Int, Int>?): String {
         val first = rewrittenOf(text, what, place)
 

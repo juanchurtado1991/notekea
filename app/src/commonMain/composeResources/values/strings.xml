@@ -972,6 +972,7 @@
     <string name="chat_action_today">today's note</string>
     <string name="chat_action_template">from the template %1$s</string>
     <string name="chat_action_dropped">No longer in the note: %1$s</string>
+    <string name="chat_action_reworded">The old text is replaced whole, in other words.</string>
     <string name="chat_action_fewer_lines">It had %1$d lines and will have %2$d.</string>
     <string name="chat_action_left_out">Not in the notes: %1$s</string>
     <string name="chat_action_unsaid">Written again without what its first text said: %1$s</string>
