@@ -52,7 +52,7 @@ today	2026-11-11
 found	Rides/Group rides 2026.md
 found	Rentals/Bookings November.md
 found	Shop/Warranty policy.md
-found	Log/2026-11-09.md
+found	Shop/Shop handbook.md
 reply	398aca57a2ea5ae11e2bf86e	{\n  "count": "one",\n  "words": "the christmas ride",\n  "which": "",\n  "thing": "item"\n}
 reply	52b73902d4fc4a4ed3c59f39	{"named":"the christmas ride"}
 reply	c44a436d5d320f16dc836d5f	{\n  "1": "ride",\n  "2": "ride"\n}
@@ -75,7 +75,7 @@ today	2026-11-11
 found	Shop/Invoices.md
 found	Tickets/T-1036 Lars de Wit.md
 found	Tickets/T-1043 Femke Jansen.md
-found	Shop/Shop handbook.md
+found	Rentals/Bookings November.md
 reply	f35fdf3de77a32f1cc852eab	{\n  "count": "every",\n  "words": "invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -84,7 +84,7 @@ change	false
 today	2026-11-11
 found	Rides/Ride members.md
 found	Rides/Group rides 2026.md
-found	Customers/Femke Jansen.md
+found	Home.md
 reply	25ad6633d445118eea195720	{\n  "count": "one",\n  "words": "the ride group",\n  "which": "",\n  "thing": "item"\n}
 reply	6a48cb34e0228805faf3a700	{\n  "1": "ride",\n  "2": "ride"\n}
 decision	ONE by NAMES: Rides/Group rides 2026.md
@@ -122,7 +122,8 @@ found	Shop/Shop handbook.md
 found	Parts/Velo Noord.md
 found	Parts/Suppliers.md
 found	Customers/Lars Bakker.md
-reply	8b3e9fe2fa69644196fcf760	{\n  "pick": "N1"\n}
+found	Tickets/T-1031 Lars Bakker.md
+reply	4235b5cba16d4ff8323773bd	{\n  "pick": "N1"\n}
 reply	bb1c9e5a5edc700609bcb871	{"named":"the old tyres"}
 reply	df141ad284fed1d7acf03d30	{\n  "count": "one",\n  "words": "the old tyres",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Shop/Shop handbook.md
@@ -133,7 +134,7 @@ today	2026-11-11
 found	Log/2026-11-09.md
 found	Rides/Gooi ride.md
 found	Rides/Group rides 2026.md
-found	Shop/Shop handbook.md
+found	Home.md
 reply	b836f631d7999a7aaedce4d2	{\n  "count": "one",\n  "words": "the gooi ride",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Rides/Gooi ride.md
 end
@@ -213,7 +214,6 @@ today	2026-11-11
 found	Rides/Group rides 2026.md
 found	Log/2026-11-09.md
 found	Rides/Gooi ride.md
-found	Shop/Shop handbook.md
 found	Customers/Femke Jansen.md
 reply	2dec3f3b0db9e3da9f0fb3cc	{"named":"the christmas ride"}
 reply	5c9cfa13bb06cb16afd30660	{\n  "count": "one",\n  "words": "the christmas ride",\n  "which": "",\n  "thing": "item"\n}
@@ -247,9 +247,9 @@ end
 task	tag every repair ticket that has an unpaid invoice with #unpaid
 change	true
 today	2026-11-11
+found	Tickets/T-1036 Lars de Wit.md
 found	Shop/Invoices.md
 found	Tickets/T-1043 Femke Jansen.md
-found	Shop/Warranty policy.md
 reply	2eae9fc3bb9c70ce4275da4f	{\n  "count": "every",\n  "words": "repair ticket that has an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -335,7 +335,7 @@ change	true
 today	2026-11-11
 found	Tickets/T-1052 Pieter Mol.md
 found	Shop/Shop handbook.md
-found	Tickets/T-1038 Lars de Wit.md
+found	Customers/Pieter Mol.md
 found	Rides/Ride members.md
 found	Shop/Warranty policy.md
 reply	97d5446bd4797fc88bd283bb	{\n  "count": "every",\n  "words": "customers who ride an e-bike",\n  "which": "",\n  "thing": "note"\n}
@@ -347,10 +347,10 @@ today	2026-11-11
 found	Shop/Tools wishlist.md
 found	Shop/Shop handbook.md
 found	Home.md
-found	Shop/Warranty policy.md
+found	Log/2026-11-04.md
 reply	10d85502d8e9ef469dc1a722	{\n  "count": "one",\n  "words": "the tools wishlist",\n  "which": "",\n  "thing": "new"\n}
+reply	3bbe2ae2d70c901ffbe35747	{\n  "pick": "N3"\n}
 reply	a529b2929e951353623f0321	{"named":"the tools wishlist"}
-reply	e23bfeb37c0cb20e708eb38a	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Home.md
 end
 task	Lars Bakker just paid INV-304, mark it paid
@@ -370,9 +370,9 @@ change	true
 today	2026-11-11
 found	Customers/Lars de Wit.md
 found	Customers/Lars Bakker.md
+found	Tickets/T-1038 Lars de Wit.md
 found	Tickets/T-1036 Lars de Wit.md
 found	Log/2026-11-04.md
-found	Tickets/T-1031 Lars Bakker.md
 reply	5abf3a54caff0f461d629c03	{"named":"Lars's phone number"}
 reply	9e352ef7a0f0045e85b98ade	{\n  "count": "one",\n  "words": "Lars's phone number",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Customers/Lars Bakker.md ; Customers/Lars de Wit.md ; Tickets/T-1031 Lars Bakker.md ; Tickets/T-1036 Lars de Wit.md ; Tickets/T-1038 Lars de Wit.md ; Tickets/T-1047 Lars Bakker.md

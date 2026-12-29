@@ -352,6 +352,7 @@ change	true
 today	2026-11-11
 found	Owners/Dana Whitcomb.md
 found	Owners/Dana Pruitt.md
+found	Patients/Max Hollins.md
 found	Conference/Schedule.md
 reply	58cd2ed4856d72cc08337fa6	{\n  "count": "one",\n  "words": "Dana",\n  "which": "",\n  "thing": "item"\n}
 reply	e6dabf57b8ba141d2c76208f	{"named":"Dana"}
@@ -361,7 +362,9 @@ task	mark the schedule as final
 change	true
 today	2026-11-11
 found	Clinic/Schedule.md
+found	Patients/Biscuit Pruitt.md
 found	Home.md
+found	Clinic/Surgeries.md
 found	Conference/Schedule.md
 reply	57540368875dbc03cc83efa8	{\n  "count": "one",\n  "words": "the schedule",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Clinic/Schedule.md ; Conference/Schedule.md
@@ -424,7 +427,7 @@ change	true
 today	2026-11-11
 found	Patients/Max Thibault.md
 found	Patients/Max Hollins.md
-found	Home.md
+found	Clinic/Surgeries.md
 reply	6536a82eae9f9b7259462d16	{\n  "count": "one",\n  "words": "Max's note",\n  "which": "",\n  "thing": "note"\n}
 reply	ee140c38b720c8bbb7bf5bf9	{"named":"Max"}
 decision	ONE by NONE: Patients/Max Hollins.md ; Patients/Max Thibault.md

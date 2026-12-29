@@ -71,8 +71,8 @@ today	2026-11-11
 found	Projects/Ledger Migration.md
 found	People/Priya Raman.md
 found	Projects/Payouts v2.md
-found	Decisions/ADR-013 Idempotency keys.md
 found	People/Omar Haddad.md
+found	Projects/Sprint 46.md
 reply	71e925fd72c166676d72dabf	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
@@ -330,7 +330,6 @@ found	Decisions/ADR-015 Postgres partitioning.md
 found	Decisions/ADR-016 Rate limiter for card API.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	Decisions/Open questions.md
-found	Projects/Ledger Migration.md
 reply	b8506de4c57a08e44ab14caf	{\n  "count": "every",\n  "words": "ADR that's still proposed",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
@@ -379,10 +378,10 @@ task	reschedule Leo's interview to Monday at 10
 change	true
 today	2026-11-11
 found	Hiring/Leo Ferraz.md
+found	Hiring/Pipeline.md
 found	Hiring/Leo Brandt.md
 found	Incidents/On-call rota.md
 found	Incidents/2026-09-18 Duplicate payouts.md
-found	People/Omar Haddad.md
 reply	a3825ecc54466d5612c63ec6	{\n  "count": "one",\n  "words": "Leo's interview",\n  "which": "",\n  "thing": "item"\n}
 reply	ea83c54989efb2bc39e77d40	{"named":"Leo's interview"}
 decision	ONE by NONE: Hiring/Leo Brandt.md ; Hiring/Leo Ferraz.md
@@ -392,7 +391,8 @@ change	true
 today	2026-11-11
 found	Projects/Ledger Migration.md
 found	Admin/Vendor renewals.md
-found	Incidents/2026-09-18 Duplicate payouts.md
+found	Admin/Budget.md
+found	Home.md
 reply	b4594ec19ce509fc819a9fa3	{\n  "count": "one",\n  "words": "the renewal",\n  "which": "",\n  "thing": "item"\n}
 reply	bf2d5150934194d76345aefb	{\n  "1": "renewal",\n  "2": "renewal"\n}
 reply	f3a5194339c5d57e3b11f506	{"named":"the renewal"}
@@ -416,7 +416,6 @@ found	Projects/Ledger Migration.md
 found	Projects/Payouts v2.md
 found	People/Jonas Weller.md
 found	Incidents/2026-09-18 Duplicate payouts.md
-found	People/Omar Haddad.md
 reply	a3bce0d908fb857cb53f1854	{"named":"the payouts milestone"}
 reply	e6ea594bab7e943dacdc09fe	{\n  "count": "one",\n  "words": "the payouts milestone",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Projects/Payouts v2.md { | M1 Design review | Architecture sign-off with Platform | 2026-09-15 | done | | | M2 Sandbox launch | Sandbox API open to partners | 2026-10-30 | done | | | M3 Beta | Live with 5 pilot merchants | 2026-12-04 | planned | | | M4 GA | General availability | 2027-02-15 | planned | }
@@ -446,10 +445,10 @@ task	add a task for Priya Castell: review the rollback plan by 2026-11-20
 change	true
 today	2026-11-11
 found	People/Priya Castell.md
-found	Projects/Ledger Migration.md
 found	People/Priya Raman.md
-found	Incidents/On-call rota.md
 found	Incidents/2026-11-06 Card auth timeout.md
+found	Admin/Budget.md
+found	Projects/Payouts v2.md
 reply	8d8e196d60bb27562ef47dbc	{\n  "count": "one",\n  "words": "Priya Castell",\n  "which": "",\n  "thing": "new"\n}
 reply	c57e79cb2a6fcadd0d23e342	{"named":"Priya Castell"}
 decision	ONE by NAMES: People/Priya Castell.md
@@ -495,8 +494,9 @@ today	2026-11-11
 found	People/Priya Castell.md
 found	People/Priya Raman.md
 found	Projects/Ledger Migration.md
+found	People/Jonas Weller.md
 found	Projects/Payouts v2.md
-reply	5190d5f75d6d2a7403adcbee	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	49971b29bf882e2e2f3deb04	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	66a1eb6c795cb107d96783cb	{\n  "count": "several",\n  "words": "Priyas' notes",\n  "which": "",\n  "thing": "note"\n}
 decision	SEVERAL by NONE: People/Priya Castell.md ; People/Priya Raman.md
 end

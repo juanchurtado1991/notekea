@@ -274,9 +274,9 @@ task	make a note November donors so far, each donor and their pounds this month
 change	true
 today	2026-11-11
 found	Donations/Donation log November.md
-found	Home.md
 found	Grants/Grant report draft.md
 found	Donations/Donation log October.md
+found	Distribution/Thanksgiving plan.md
 reply	36e8e9a20133be929a778968	{\n  "count": "one",\n  "words": "November donors",\n  "which": "",\n  "thing": "note"\n}
 reply	59ee869bffdaefe48b68b856	{"pick": "N2"}
 reply	b127bdb43c24f2ddc30fbcfa	{"named":"November donors"}
@@ -317,9 +317,9 @@ end
 task	tag volunteers whose food handler cert runs out this year with #cert-renewal
 change	true
 today	2026-11-11
+found	Volunteers/Grace Kim.md
 found	Volunteers/Marcus Bell.md
-found	Journal/2026-11-10.md
-found	Operations/Food safety policy.md
+found	Volunteers/Orientation.md
 reply	17ff19dab6116cb0938ee1f1	{\n  "count": "every",\n  "words": "volunteers whose food handler cert runs out this year",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -477,9 +477,10 @@ today	2026-11-11
 found	Operations/Budget.md
 found	Grants/Budget.md
 found	Grants/Schuylkill Hunger Relief Fund.md
-reply	44f4cdf54ea8385cba0c2ee5	{\n  "picks": [\n    "N1",\n    "N3"\n  ]\n}
+found	Donations/Donation log October.md
+reply	10b1595bc108524f1610cdf5	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	b03af2d1f4494dd28b2189f4	{\n  "count": "several",\n  "words": "both budgets",\n  "which": "",\n  "thing": "item"\n}
-decision	SEVERAL by NONE: Grants/Budget.md ; Grants/Schuylkill Hunger Relief Fund.md
+decision	SEVERAL by NONE: Grants/Budget.md ; Operations/Budget.md
 end
 task	tag both Graces with #saturday-crew
 change	true

@@ -150,12 +150,11 @@ change	false
 today	2026-11-11
 found	Bodas/Paz-Gómez/Cronograma.md
 found	Diario/2026-11-10.md
-found	Administración/Facturas emitidas.md
 found	Bodas/Paz-Gómez/Martina y Tomás.md
 found	Diario/2026-10-28.md
+reply	9661d49c5b60da44e53eb8ed	{\n  "picks": [\n    "N3",\n    "N5"\n  ]\n}
 reply	cdd32ebd007c03c2ebbde49f	{\n  "count": "several",\n  "words": "Martina y Tomás",\n  "which": "",\n  "thing": "item"\n}
-reply	eb1104624c90caad76537b5d	{\n  "picks": [\n    "N3",\n    "N5"\n  ]\n}
-decision	SEVERAL by NONE: Bodas/Paz-Gómez/Cronograma.md ; Administración/Facturas emitidas.md
+decision	SEVERAL by NONE: Bodas/Paz-Gómez/Cronograma.md ; Diario/2026-10-28.md
 end
 task	qué tema eligieron Sofía y Federico para el vals?
 change	false
@@ -227,9 +226,9 @@ today	2026-11-11
 found	Bodas/Paz-Gómez/Cronograma.md
 found	Agenda/Degustación Paz-Gómez 2026-10-14.md
 found	Bodas/Paz-Gómez/Invitados.md
-found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Diario/2026-11-10.md
+reply	46e5f359e8c9f86418d31f0b	{\n  "picks": [\n    "N3"\n  ]\n}
 reply	94415e03bcf41997ae79a68e	{\n  "count": "several",\n  "words": "el cronograma de Martina y Tomás",\n  "which": "",\n  "thing": "new"\n}
-reply	a9ef55bd71bae95b926eaab4	{\n  "picks": [\n    "N3"\n  ]\n}
 decision	SEVERAL by NONE: Bodas/Paz-Gómez/Cronograma.md
 end
 task	Camila y Diego ya eligieron El Ombú Viejo, poné la propiedad salon en su nota

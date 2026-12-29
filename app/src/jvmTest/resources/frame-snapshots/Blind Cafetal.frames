@@ -255,13 +255,12 @@ change	true
 today	2026-11-11
 found	Bitácora/2026-10-27.md
 found	Cosecha/Lote El Higuerón.md
-found	Finca/Fertilización 2026.md
 found	Finca/Certificación Café Verde.md
-found	Finca/Vivero.md
-reply	c44eec6619face0ffceca68d	{\n  "pick": "N1"\n}
+found	Finca/Fertilización 2026.md
+reply	ba6b9c7d02b596c37c671489	{\n  "pick": "N2"\n}
 reply	ce029beac8810cfef5be7233	{\n  "count": "one",\n  "words": "El Higuerón",\n  "which": "",\n  "thing": "new"\n}
 reply	d110adb407c6505fb240f033	{"named":"El Higuerón"}
-decision	ONE by PICK: Cosecha/Lote El Higuerón.md
+decision	ONE by PICK: Bitácora/2026-10-27.md
 end
 task	poné el status de Alto Palmira como en cosecha
 change	true

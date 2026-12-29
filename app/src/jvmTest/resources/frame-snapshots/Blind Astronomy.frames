@@ -139,7 +139,6 @@ change	false
 today	2026-11-11
 found	Gear/Dobsonian Manual.md
 found	Observing/2026-09-14 Ortiz Ranch.md
-found	Observing/Messier Marathon 2026.md
 reply	0143b4a4d70a6a60a11b53b2	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
@@ -317,7 +316,6 @@ task	tag every observing log with seeing 4 or better #steady
 change	true
 today	2026-11-11
 found	Observing/2026-11-07 Backyard.md
-found	Observing/2026-09-14 Ortiz Ranch.md
 found	Observing/Observing Goals.md
 found	Observing/2026-10-24 Ortiz Ranch.md
 found	Observing/2026-10-17 Saguaro Flats.md
@@ -353,8 +351,8 @@ change	true
 today	2026-11-11
 found	Club/Budget.md
 found	Gear/Budget.md
-found	Home.md
 found	Club/Expenses 2026.md
+found	Club/Dues 2026.md
 reply	4335fedc32bb739414425f8d	{"named":"Budget"}
 reply	9f7e69a73bfe0b571adc0e3e	{\n  "count": "one",\n  "words": "the Budget note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NONE: Club/Budget.md ; Gear/Budget.md
@@ -394,9 +392,9 @@ task	mark the Night Sky Supply order as cancelled
 change	true
 today	2026-11-11
 found	Gear/Orders.md
+found	Home.md
+found	Gear/Budget.md
 found	Gear/Eyepieces.md
-found	Observing/Messier Marathon 2026.md
-found	Events/Outreach.md
 reply	1af50ef76f831f799e57f690	{"named":"the Night Sky Supply order"}
 reply	7fdba7bdb480c95fcc24141c	{\n  "count": "one",\n  "words": "the Night Sky Supply order",\n  "which": "",\n  "thing": "item"\n}
 reply	8852a58f3e9e9f8e91887ae2	{\n  "1": "order",\n  "2": "order"\n}
@@ -438,10 +436,10 @@ task	the eyepiece order slipped, set its expected date to 2026-12-09
 change	true
 today	2026-11-11
 found	Gear/Orders.md
+found	Home.md
 found	Gear/Budget.md
 found	Observing/Observing Goals.md
-found	Gear/Eyepieces.md
-found	Club/Expenses 2026.md
+found	Gear/Dobsonian CD-10.md
 reply	0fe22c17806293622543faaf	{\n  "pick": "N8"\n}
 reply	2d97e1fef66d07399ea482ca	{"named":"the eyepiece order"}
 reply	9719346450376125eef64ebf	{\n  "count": "one",\n  "words": "the eyepiece order",\n  "which": "",\n  "thing": "item"\n}
@@ -453,7 +451,7 @@ today	2026-11-11
 found	People/Dave Lindqvist.md
 found	Club/Expenses 2026.md
 found	Club/Dues 2026.md
-found	Club/Meeting 2026-10-08.md
+found	Events/Star Parties.md
 reply	111d5490b8d85d45a5e9c546	{\n  "count": "one",\n  "words": "Dave Lindqvist",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Dave Lindqvist.md
 end

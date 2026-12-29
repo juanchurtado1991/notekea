@@ -38,15 +38,16 @@ task	how much have i paid in app fees so far
 change	false
 today	2026-11-11
 found	Applications/Application List.md
-found	Financial Aid/Sound Valley Offer.md
 found	Applications/Northbridge Institute of Technology.md
 found	Financial Aid/Budget.md
+found	Applications/Checklist.md
 reply	551fb2c10459ab3c30cd09a0	{\n  "count": "none",\n  "words": "app fees",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	how much do I still owe in application fees?
 change	false
 today	2026-11-11
+found	Applications/Rainier State University.md
 found	Applications/Application List.md
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Financial Aid/Sound Valley Offer.md
@@ -162,13 +163,13 @@ task	what's our SAI?
 change	false
 today	2026-11-11
 found	Financial Aid/FAFSA and CSS Profile.md
-found	Scholarships/Lakeview PTSA Senior Award.md
 found	Essays/Personal Statement.md
 found	Home.md
+found	Financial Aid/Budget.md
 found	Applications/Test Scores.md
 reply	28d77d0b2db0ed8502f41003	{"named":"our SAI"}
-reply	84bfa6855ac4d4f764eca3c0	{"pick": "N1"}
 reply	d06eac1244f946bf19483d8d	{\n  "count": "one",\n  "words": "our SAI",\n  "which": "",\n  "thing": "item"\n}
+reply	d51fc89ce448669576c52001	{"pick": "N1"}
 decision	ONE by PICK: Financial Aid/FAFSA and CSS Profile.md
 end
 task	who's interviewing me for northbridge?
@@ -176,7 +177,7 @@ change	false
 today	2026-11-11
 found	Applications/Interviews.md
 found	Journal/2026-11-10.md
-found	Journal/2026-10-21.md
+found	People/Hannah Lee.md
 found	Applications/Northbridge Institute of Technology.md
 found	Essays/Feedback Log.md
 reply	3fb719428c9cc7ced6bcf743	{\n  "count": "one",\n  "words": "northbridge",\n  "which": "",\n  "thing": "item"\n}
@@ -286,11 +287,11 @@ change	true
 today	2026-11-11
 found	People/Hannah Lee.md
 found	Applications/Application List.md
+found	Applications/Rainier State University.md
 found	Applications/Checklist.md
-found	Visits/Budget.md
 reply	004871acd070bf883ccb69b9	{"named":"Fees Paid"}
 reply	839c9973ff8229d1688c9852	{\n  "count": "one",\n  "words": "Fees Paid",\n  "which": "",\n  "thing": "note"\n}
-reply	ec211e5f3a3a0474a3799f5c	{\n  "pick": "N1"\n}
+reply	a22e9577ab770fb4570dbaeb	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Applications/Application List.md
 end
 task	move the PTSA senior award note into the financial aid folder
@@ -331,7 +332,7 @@ change	true
 today	2026-11-11
 found	Applications/Recommendation Letters.md
 found	People/Daniel Ortiz.md
-found	People/Grace Lee.md
+found	Home.md
 reply	5b8e53bb7748539cd8161f5f	{\n  "count": "every",\n  "words": "recommender whose letter is already submitted",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
@@ -361,11 +362,10 @@ today	2026-11-11
 found	Financial Aid/Net Price Estimates.md
 found	Journal/2026-11-08.md
 found	Financial Aid/Sound Valley Offer.md
-found	Applications/Application List.md
 found	Visits/Budget.md
 reply	01338556b36a4e746a3050c9	{\n  "count": "several",\n  "words": "the sound valley offer, rainier state's estimate",\n  "which": "",\n  "thing": "note"\n}
-reply	67faba6024f6d9ef2d9d9822	{\n  "picks": [\n    "N5",\n    "N4",\n    "N7"\n  ]\n}
-decision	SEVERAL by NONE: Financial Aid/Sound Valley Offer.md ; Financial Aid/Net Price Estimates.md ; Journal/2026-11-08.md
+reply	b62b4da15af45377853964e5	{\n  "picks": [\n    "N5",\n    "N4"\n  ]\n}
+decision	SEVERAL by NONE: Financial Aid/Sound Valley Offer.md ; Financial Aid/Net Price Estimates.md
 end
 task	Dr. Abernathy's letter is in, mark it submitted in my rec letters
 change	true
@@ -427,10 +427,10 @@ task	add to Ms. Lee's note that she's out sick next week
 change	true
 today	2026-11-11
 found	Journal/2026-10-21.md
+found	Applications/Application List.md
 found	People/Grace Lee.md
 found	People/Hannah Lee.md
 found	Journal/2026-11-08.md
-found	Applications/Recommendation Letters.md
 reply	d51175a91ab076203ed6d241	{\n  "count": "one",\n  "words": "Ms. Lee's note",\n  "which": "",\n  "thing": "new"\n}
 reply	f56e317d2936b19f3b1c0e34	{"named":"Ms. Lee"}
 decision	ONE by NONE: People/Grace Lee.md ; People/Hannah Lee.md
@@ -472,7 +472,7 @@ today	2026-11-11
 found	Applications/Checklist.md
 found	Scholarships/Checklist.md
 found	Home.md
-found	Applications/Application List.md
+found	Applications/Northbridge Institute of Technology.md
 reply	8a774de8b907b50f6c28cc40	{\n  "1": "application",\n  "2": "application"\n}
 reply	beb193c256b13c859b10f566	{\n  "pick": "N3"\n}
 reply	cc3bb60559c4da840bfe1d3d	{\n  "count": "one",\n  "words": "my applications checklist",\n  "which": "",\n  "thing": "new"\n}
@@ -513,7 +513,8 @@ found	Applications/Interviews.md
 found	Essays/Personal Statement.md
 reply	23afb492c9a1db46df714f69	{\n  "count": "one",\n  "words": "my session with hannah lee",\n  "which": "",\n  "thing": "item"\n}
 reply	35d983a85528136f4af1e6ca	{"named":"my session with hannah lee"}
-decision	ONE by NAMES: People/Hannah Lee.md { - 2026-06-24 — #1 school list | - 2026-07-20 — #2 personal statement topic | - 2026-08-12 — #3 activities list | - 2026-09-16 — #4 ED or not | - 2026-10-15 — #5 Why Northbridge | - 2026-10-27 — #6 interview practice | - 2026-11-04 — #7 Harbor Bay community essay | - **Next: 2026-11-16, 17:00** — #8 Why Olympic Coast and Why Evergreen Ridge outlines (Zoom) | - On early decision: ED at Cascade Pacific is a real boost, their ED admit rate was 41% against 23% | - Treat Northbridge as a reach and keep the regular list strong. }
+reply	d5e613454174dab513f6fbb4	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
 end
 task	what did ms lee, my counselor at lakeview, say about ED?
 change	false

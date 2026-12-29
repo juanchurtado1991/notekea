@@ -361,7 +361,6 @@ found	Clientes/Escritos presentados.md
 found	Bitácora/2026-11-05.md
 found	Honorarios/Facturas 2026.md
 found	Clientes/Mario Fernández.md
-found	Home.md
 reply	2fbff7f92f39590e9fc8672e	{\n  "count": "one",\n  "words": "la nota de Fernández",\n  "which": "",\n  "thing": "note"\n}
 reply	a1e3f24c8e497bbb1ae269ba	{"named":"Fernández"}
 decision	ONE by NONE: Clientes/Lucía Fernández.md ; Clientes/Mario Fernández.md

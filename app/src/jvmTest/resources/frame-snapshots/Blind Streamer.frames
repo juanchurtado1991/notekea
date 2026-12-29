@@ -435,10 +435,10 @@ found	Contenido/Serie Hollow Lantern.md
 found	Colaboraciones/Collabs pendientes.md
 found	Finanzas/Facturas patrocinadores.md
 found	Finanzas/Donaciones noviembre.md
-reply	2c88a8a07539e7c59da248c3	{\n  "1": "pendiente",\n  "2": "pendiente"\n}
+reply	300a7ab790a82b4fc8de53df	{\n  "pick": "N2"\n}
 reply	43670b0357a3c229f01cb317	{"named":"el video pendiente"}
 reply	9698868129208bde1ad63401	{\n  "count": "one",\n  "words": "el video pendiente",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Colaboraciones/Collabs pendientes.md { - Hora: 20:00 | - Juego: Casa Ceniza, parte 2 (cooperativo de terror) | - Cada uno en su canal, chat compartido. | - Hora: 16:00 | - Juego: por definir | - En su casa, él pone el PC. | - Hora: 19:30 | - Juego: por definir | - Primera vez que hacemos algo juntas. }
+decision	ONE by PICK: Contenido/Calendario de contenido.md { | Top 5 sustos de Hollow Lantern | 2026-11-15 | pendiente | | | Reseña Orbe K7 versión larga | 2026-11-18 | pendiente | | | Cómo armé mi setup con poco presupuesto | 2026-11-29 | pendiente | }
 end
 task	mark the pending invoice as paid
 change	true

@@ -65,7 +65,7 @@ task	how much am I owed in unpaid invoices?
 change	false
 today	2026-11-11
 found	Jobs/Invoices.md
-found	Journal/2026-11-09.md
+found	Jobs/Strata stairwell lighting.md
 reply	c7b57c68a5d30f31435f40f8	{\n  "count": "every",\n  "words": "unpaid invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -80,6 +80,7 @@ today	2026-11-11
 found	Journal/2026-11-05.md
 found	Customers/Kelly Fraser.md
 found	Jobs/Fraser switchboard upgrade.md
+found	Apprentice/Hours.md
 reply	3280919b42529320040104b6	{"named":"the Fraser job"}
 reply	8d3d1fd8d6f9e5c833f042bf	{"pick": "N2"}
 reply	9ff151b64abbfccc944a9f77	{\n  "count": "one",\n  "words": "the Fraser job",\n  "which": "",\n  "thing": "item"\n}

@@ -188,10 +188,9 @@ change	false
 today	2026-11-11
 found	Health/Lab Results.md
 found	Health/Sleep Log.md
-found	Training/Training Log - October 2026.md
 found	Health/Supplements.md
 found	Health/Physio Sessions.md
-reply	06df08a40ad3e8483a6deb16	{\n  "pick": "N1"\n}
+reply	2622e1805e13c22eb64d4c16	{\n  "pick": "N1"\n}
 reply	3485ed3332b2458a253b88cf	{\n  "count": "one",\n  "words": "the last bloodwork",\n  "which": "",\n  "thing": "item"\n}
 reply	d15eb4f1be04f324676ee785	{"named":"the last bloodwork"}
 decision	ONE by PICK: Health/Lab Results.md
@@ -341,11 +340,11 @@ change	true
 today	2026-11-11
 found	Gear/Pending Orders.md
 found	Gear/Purchases 2026.md
-found	Gear/Shoe Rotation.md
+found	Training/Training Log - October 2026.md
 reply	2330b1b1b69d3cc1227d75cb	{"named":"that order"}
-reply	4564017fe05ad7ff9e61962a	{\n  "1": "order",\n  "2": "order"\n}
+reply	6519d72132f2abc059017e6b	{\n  "pick": "N1"\n}
 reply	e2c4302f766db422b933e6c7	{\n  "count": "one",\n  "words": "that order",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Gear/Pending Orders.md { - Order #4471 — Kestrel Glide 12 road shoes — $165 — ordered 2026-11-03 — expected 2026-11-14 — status: shipped | - Order #4480 — winter running tights — $72 — ordered 2026-11-05 — expected 2026-11-18 — status: processing | - Order #4492 — knee sleeve, size M — $34 — ordered 2026-11-06 — expected 2026-11-15 — status: shipped | - Order #4503 — reflective vest — $25 — ordered 2026-11-09 — expected 2026-11-21 — status: processing }
+decision	ONE by PICK: Gear/Pending Orders.md { - Order #4471 — Kestrel Glide 12 road shoes — $165 — ordered 2026-11-03 — expected 2026-11-14 — status: shipped | - Order #4480 — winter running tights — $72 — ordered 2026-11-05 — expected 2026-11-18 — status: processing | - Order #4492 — knee sleeve, size M — $34 — ordered 2026-11-06 — expected 2026-11-15 — status: shipped | - Order #4503 — reflective vest — $25 — ordered 2026-11-09 — expected 2026-11-21 — status: processing }
 end
 task	add sunscreen to my checklist
 change	true
@@ -473,6 +472,7 @@ found	Health/Doctor Visits.md
 found	Training/Training Log - October 2026.md
 found	Health/Injury History.md
 found	Training/Weekly Plan.md
+found	People/Sarah Whitlock.md
 reply	9f810ce731dc77f878846272	{\n  "count": "one",\n  "words": "my next physio session",\n  "which": "",\n  "thing": "item"\n}
 reply	c642881a4bdbebd716b52653	{"named":"my next physio session"}
 decision	ONE by NAMES: Health/Physio Sessions.md

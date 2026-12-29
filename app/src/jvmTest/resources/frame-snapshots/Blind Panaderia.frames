@@ -264,7 +264,6 @@ found	Pedidos/Historial octubre.md
 found	Clientes/Facturas noviembre.md
 found	Clientes/Pendientes.md
 found	Personal/Reglamento interno.md
-found	Clientes/Hostal Los Tunales.md
 reply	c34b6bbf599eaa91a7c36cf6	{\n  "count": "every",\n  "words": "cada cliente",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -331,6 +330,7 @@ found	Recetas/Pan francés.md
 found	Produccion/2026-11-10.md
 found	Equipos/Horno rotativo.md
 reply	e52bba9974c6f684af459b87	{\n  "count": "one",\n  "words": "la receta de pan de tres puntas",\n  "which": "",\n  "thing": "item"\n}
+reply	ee8e27002db9973ae77812a5	{\n  "1": "receta",\n  "2": "receta"\n}
 decision	ONE by NAMES: Recetas/Pan de tres puntas.md { - Harina panadera: 8 kg | - Manteca: 600 g | - Azúcar: 400 g | - Anís en grano: 60 g | - Levadura fresca: 250 g | - Sal: 150 g | - Agua: 4.2 litros | 1. Amasar hasta que la masa esté lisa. | 2. Formar los panes doblando tres lados para que queden las tres puntas. | 3. Fermentar 70 minutos. | 4. Hornear a 190 °C por 20 minutos. | - Costo por pan: S/ 0.22 | - Precio al público: S/ 0.50 }
 end
 task	enlaza la nota de Marleny Quispe con Rutas de reparto
@@ -375,8 +375,10 @@ found	Pedidos/Historial octubre.md
 found	Pedidos/Proveedores.md
 found	Clientes/Facturas noviembre.md
 reply	33490ae355f8309e1f7cd661	{"named":"el pedido de Valle Sur"}
+reply	8c93e4980b57c114e460a01a	{\n  "pick": "N3"\n}
 reply	a357e94facc81a29b012c41c	{\n  "count": "one",\n  "words": "el pedido de Valle Sur",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Pedidos/Pedido harina noviembre.md { - Desde el 2026-11-01 el saco de 50 kg de harina panadera sube a S/ 115 (antes S/ 112). | - Pedido P-118: 20 sacos, llegan el viernes 2026-11-13 temprano. | - Si pago al contado me hacen 2% de descuento; si no, crédito como siempre. | - La harina pastelera para panetón la piden aparte, todavía no la encargo. }
+reply	d44b0b18e2f2a23cbc42a816	{\n  "1": "pedido",\n  "2": "pedido"\n}
+decision	ONE by NAMES: Pedidos/Pendientes.md { | P-119 | Distribuidora Valle Sur | Mantequilla | 25 kg | 2026-11-12 | 775 | por llegar | | | P-120 | Distribuidora Valle Sur | Azúcar rubia | 10 sacos de 50 kg | 2026-11-14 | 1450 | por llegar | }
 end
 task	pasa la cita del sábado con Saúl a las 11
 change	true
@@ -429,7 +431,6 @@ found	Pedidos/Pedido harina noviembre.md
 found	Clientes/Pendientes.md
 found	Pedidos/Proveedores.md
 reply	5d737d7d1e2c86edb780eec5	{\n  "pick": "N3"\n}
-reply	7652fdc5a39d2b990ea62c26	{\n  "1": "pendiente",\n  "2": "pedido",\n  "3": "pendiente",\n  "4": "pedido"\n}
 reply	a62ca3a28c293fc245abe55b	{\n  "count": "one",\n  "words": "el pedido pendiente",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Pedidos/Pedido harina noviembre.md { - Desde el 2026-11-01 el saco de 50 kg de harina panadera sube a S/ 115 (antes S/ 112). | - Pedido P-118: 20 sacos, llegan el viernes 2026-11-13 temprano. | - Si pago al contado me hacen 2% de descuento; si no, crédito como siempre. | - La harina pastelera para panetón la piden aparte, todavía no la encargo. }
 end
@@ -460,10 +461,11 @@ task	pasa la entrega de la mantequilla al viernes
 change	true
 today	2026-11-11
 found	Produccion/Rutas de reparto.md
+found	Pedidos/Proveedores.md
 found	Pedidos/Historial octubre.md
 found	Pedidos/Pendientes.md
 found	Pedidos/Pedido harina noviembre.md
-reply	592fe54f7d2e548f98dc64e4	{\n  "pick": "N3"\n}
+reply	263201871d8f722a72585d8f	{\n  "pick": "N4"\n}
 reply	6a5d95c9c87cbd2f8a5a00ef	{"named":"la entrega de la mantequilla"}
 reply	bcc17d196c8ca421a8d6980c	{\n  "count": "one",\n  "words": "la entrega de la mantequilla",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Pedidos/Pendientes.md ; Clientes/Pendientes.md

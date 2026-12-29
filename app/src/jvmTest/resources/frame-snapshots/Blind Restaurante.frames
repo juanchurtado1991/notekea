@@ -431,7 +431,6 @@ found	Ventas/Bitácora noviembre.md
 found	Eventos/Posada Despacho Contable Arreola.md
 found	Proveedores/Pedidos pendientes.md
 reply	34c93a3191db9f20496b50d6	{\n  "count": "one",\n  "words": "la factura pendiente de la carnicería",\n  "which": "",\n  "thing": "item"\n}
-reply	5439fc209da70e0bb1c0f5d7	{\n  "1": "factura",\n  "2": "pendiente",\n  "3": "factura",\n  "4": "pendiente"\n}
 reply	9063d52c692b1abb115d545a	{\n  "pick": "N2"\n}
 reply	b4b39ee380a5012bc14eaeab	{"named":"la factura pendiente de la carnicería"}
 decision	ONE by PICK: Proveedores/Facturas octubre.md { | F-1034 | Carnicería Hermanos Ibarra | 2026-10-17 | $6,920 | Pendiente | | | F-1047 | Carnicería Hermanos Ibarra | 2026-10-29 | $5,380 | Pendiente | }
@@ -474,6 +473,7 @@ found	Eventos/Bautizo Sofía Treviño.md
 found	Eventos/Calendario de eventos.md
 found	Ventas/Bitácora noviembre.md
 found	Eventos/XV años Sofía Márquez.md
+reply	3c01ccee0d4f92e351385f03	{\n  "1": "evento",\n  "2": "evento"\n}
 reply	56cb3ec838830d0506e8af5c	{\n  "count": "one",\n  "words": "el evento de Sofía Treviño",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Eventos/Bautizo Sofía Treviño.md { - Taquiza de pastor con el food truck, de 14:00 a 18:00. | - Total: $21,000. Anticipo de $6,000 todavía no lo deposita; quedó de mandarlo esta semana. | - [ ] Recordarle el anticipo }
 end

@@ -39,8 +39,9 @@ task	what's the total of my unpaid invoices?
 change	false
 today	2026-11-11
 found	Business/Invoices.md
-found	Clients/Jordan Pike.md
+found	Clients/Jordan Ellis.md
 found	Business/Bookings 2026.md
+found	Business/Client Contract.md
 reply	1be63a8032c5eca3a94508a2	{\n  "count": "every",\n  "words": "unpaid invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -49,11 +50,12 @@ change	false
 today	2026-11-11
 found	Business/Invoices.md
 found	Clients/Calder Reyes.md
+found	Business/Bookings 2026.md
 found	Clients/Jordan Ellis.md
 found	Journal/2026-10-19.md
+reply	7d2bb340e7598108cfe0ea20	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3",\n    "N4",\n    "N5"\n  ]\n}
 reply	b041502b510fd8d580e5e344	{\n  "count": "several",\n  "words": "the paid invoices, the Calder refund",\n  "which": "",\n  "thing": "item"\n}
-reply	e9747dc52988de65675990fc	{\n  "picks": [\n    "N1",\n    "N2",\n    "N4"\n  ]\n}
-decision	SEVERAL by NONE: Clients/Calder Reyes.md ; Business/Invoices.md ; Journal/2026-10-19.md
+decision	SEVERAL by NONE: Clients/Calder Reyes.md ; Business/Invoices.md ; Business/Bookings 2026.md ; Clients/Jordan Ellis.md ; Journal/2026-10-19.md
 end
 task	what did the business spend in october? skip the personal stuff
 change	false
@@ -113,8 +115,9 @@ change	false
 today	2026-11-11
 found	Shoots/Magnolia Hall.md
 found	Shoots/Shoot Schedule.md
-found	Home.md
 found	Shoots/Ellis Wedding Timeline.md
+found	Clients/Jordan Ellis.md
+found	Home.md
 reply	3c807e679c2273a9b5d4b05a	{\n  "count": "one",\n  "words": "vendors",\n  "which": "for the ellis wedding",\n  "thing": "item"\n}
 reply	cee718d3403da0349b8c3504	{"named":"vendors"}
 decision	ONE by NAMES: Shoots/Ellis Wedding Timeline.md
@@ -175,9 +178,9 @@ change	false
 today	2026-11-11
 found	Journal/2026-11-08.md
 found	Clients/Jordan Ellis.md
+found	Home.md
+found	Shoots/Magnolia Hall.md
 found	Clients/Hollis Family.md
-found	Shoots/Shoot Schedule.md
-found	Shoots/Ellis Wedding Timeline.md
 reply	1a86ca778ce912c9af09add8	{\n  "count": "one",\n  "words": "the ellis mom",\n  "which": "",\n  "thing": "item"\n}
 reply	69dd8588f977f515b61e6f58	{"pick": "not said"}
 reply	b935ff75b25c60c8ef7b6fea	{"named":"the ellis mom"}
@@ -268,6 +271,7 @@ today	2026-11-11
 found	Business/Bookings 2026.md
 found	Clients/Jordan Pike.md
 found	Shoots/Ellis Wedding Timeline.md
+found	Team/Marcus Bell.md
 reply	2117d8da3ca1d08ded5d624d	{"named":"jordan pike"}
 reply	76fdcb200ce212746fdc8f90	{\n  "count": "one",\n  "words": "jordan pike's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Clients/Jordan Pike.md
@@ -321,8 +325,8 @@ found	Gear/Packing List.md
 found	Shoots/Shoot Day Checklist.md
 found	Home.md
 found	Gear/Gear Inventory.md
-found	Gear/Wishlist.md
-reply	1e780af9db6928807cdfe57c	{\n  "pick": "N1"\n}
+found	Business/Expenses October 2026.md
+reply	8388450dc6979a55444ba4e3	{\n  "pick": "N1"\n}
 reply	a3396c61ef8a6563333681d6	{\n  "count": "one",\n  "words": "my packing list",\n  "which": "",\n  "thing": "new"\n}
 reply	ffb49a28336bdf43fdffa37b	{"named":"my packing list"}
 decision	ONE by PICK: Gear/Packing List.md
@@ -333,6 +337,7 @@ today	2026-11-11
 found	Business/Invoices.md
 found	Clients/Teresa Vance.md
 found	Journal/2026-11-10.md
+found	Clients/Jordan Ellis.md
 reply	f48365ead3830118b82f1a3a	{\n  "count": "one",\n  "words": "my invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Business/Invoices.md { - INV-2026-031 — [[Priya Raman]] — balance $1,260 — sent 2026-10-18 — paid 2026-10-20 | - INV-2026-032 — [[Hollis Family]] — balance $1,435 — sent 2026-11-02 — unpaid, due 2026-11-16 | - INV-2026-033 — [[Jordan Ellis]] — balance $2,730 — sent 2026-10-22 — unpaid, due 2026-11-21 | - INV-2026-034 — [[Jordan Pike]] — deposit $490 — sent 2026-10-01 — paid 2026-10-05 | - INV-2026-035 — [[Brightline Dental]] — deposit $400 — sent 2026-10-20 — paid 2026-10-28 | - INV-2026-036 — [[Teresa Vance]] — deposit $870 — sent 2026-11-03 — unpaid, due 2026-11-17 | - INV-2026-037 — [[Calder Reyes]] — deposit $135 — sent 2026-09-28 — paid 2026-10-01 — refunded 2026-10-12 }
 end
@@ -373,7 +378,7 @@ found	Team/Rates.md
 found	Business/Rates.md
 found	Business/Client Contract.md
 found	Journal/2026-11-10.md
-found	Business/Bookings 2026.md
+found	Business/Expenses October 2026.md
 reply	33589c5667d669a774e16707	{"named":"my rates"}
 reply	8424285b679d394650223a06	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Business/Rates.md ; Team/Rates.md
@@ -385,6 +390,7 @@ found	Clients/Jordan Pike.md
 found	Clients/Jordan Ellis.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Journal/2026-11-08.md
+found	Business/Bookings 2026.md
 reply	627678bc30175c72bd8536d6	{\n  "count": "one",\n  "words": "jordan's note",\n  "which": "",\n  "thing": "new"\n}
 reply	f7304ec926379e0cb4e47728	{"named":"jordan's"}
 decision	ONE by NONE: Clients/Jordan Ellis.md ; Clients/Jordan Pike.md
@@ -393,8 +399,8 @@ task	change jordan's start time to 7pm on the schedule
 change	true
 today	2026-11-11
 found	Shoots/Shoot Schedule.md
+found	Clients/Jordan Pike.md
 found	Shoots/Ellis Wedding Timeline.md
-found	Clients/Jordan Ellis.md
 reply	a0e6d05f55902caba8fe3993	{"named":"jordan's start time"}
 reply	f856a821a6234176f542d724	{\n  "count": "one",\n  "words": "jordan's start time",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Clients/Jordan Ellis.md ; Clients/Jordan Pike.md
@@ -482,8 +488,8 @@ change	true
 today	2026-11-11
 found	Journal/2026-11-10.md
 found	Gear/Repairs.md
+found	Gear/Gear Inventory.md
 found	Journal/2026-11-02.md
-found	Home.md
 reply	04729622e1cd4433d23b6c91	{\n  "1": "repair",\n  "2": "repair"\n}
 reply	7ee99dba78e0b170f45c7b27	{"named":"the flash repair"}
 reply	df72658b7da8178ac14ee524	{\n  "count": "one",\n  "words": "the flash repair",\n  "which": "",\n  "thing": "item"\n}

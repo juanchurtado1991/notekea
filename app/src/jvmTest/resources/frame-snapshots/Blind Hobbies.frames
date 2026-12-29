@@ -273,10 +273,10 @@ today	2026-11-11
 found	Travel/Scotland 2027/Bookings.md
 found	Travel/Kyoto 2025/Costs.md
 found	Travel/Azores 2026/Trip log.md
-found	Travel/Packing list.md
+found	Home.md
 reply	0b962b45e9f44366787a2eed	{\n  "count": "several",\n  "words": "two past trips",\n  "which": "",\n  "thing": "note"\n}
-reply	e69f4119393f03257e720c64	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
-decision	SEVERAL by NONE: Travel/Azores 2026/Trip log.md ; Travel/Kyoto 2025/Costs.md
+reply	118bf3f14c5db909d25f5d4f	{\n  "picks": [\n    "N3",\n    "N5"\n  ]\n}
+decision	SEVERAL by NONE: Travel/Kyoto 2025/Costs.md ; Home.md
 end
 task	move the packing list into the scotland 2027 folder
 change	true
@@ -294,11 +294,11 @@ today	2026-11-11
 found	Hobbies/Seed orders.md
 found	Hobbies/Garden log 2026.md
 found	Hobbies/Food bank shifts.md
-found	Travel/Azores 2026/Trip log.md
+found	Japanese/Lesson notes.md
+reply	5ce7fb44446833a48448272a	{\n  "pick": "N1"\n}
 reply	7db74f1603214f74b8dbe26e	{"named":"that order"}
 reply	7f291ddcacbeba72d50004c9	{\n  "count": "one",\n  "words": "that order",\n  "which": "",\n  "thing": "item"\n}
-reply	fa32497781a33af5adaa020b	{\n  "1": "order",\n  "2": "order"\n}
-decision	ONE by NAMES: Hobbies/Seed orders.md { | GS-2210 | 2026-02-14 | Tomato and pepper seeds | 18.40 | delivered | | | GS-2291 | 2026-09-30 | Garlic bulbs and broad beans | 24.90 | delivered | | | GS-2305 | 2026-10-22 | Onion sets | 9.75 | pending | | | GS-2312 | 2026-10-29 | Early seed potatoes | 12.00 | cancelled, refunded | | | GS-2318 | 2026-11-02 | Winter lettuce mix | 6.30 | pending | | | GS-2320 | 2026-11-06 | Garden fleece, 10 m | 21.00 | pending | }
+decision	ONE by PICK: Hobbies/Seed orders.md { | GS-2210 | 2026-02-14 | Tomato and pepper seeds | 18.40 | delivered | | | GS-2291 | 2026-09-30 | Garlic bulbs and broad beans | 24.90 | delivered | | | GS-2305 | 2026-10-22 | Onion sets | 9.75 | pending | | | GS-2312 | 2026-10-29 | Early seed potatoes | 12.00 | cancelled, refunded | | | GS-2318 | 2026-11-02 | Winter lettuce mix | 6.30 | pending | | | GS-2320 | 2026-11-06 | Garden fleece, 10 m | 21.00 | pending | }
 end
 task	tag every friend who is in the book club with #bookclub
 change	true

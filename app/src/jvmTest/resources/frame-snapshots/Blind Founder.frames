@@ -37,6 +37,7 @@ change	false
 today	2026-11-11
 found	Fundraising/Term Sheet.md
 found	Fundraising/Pipeline.md
+found	Fundraising/Priya Nair.md
 found	Company/Board Meeting 2026-10-15.md
 reply	b3f1e5595406dc0ac9280a42	{\n  "count": "one",\n  "words": "the investor pipeline",\n  "which": "not counting caliche",\n  "thing": "item"\n}
 decision	ONE by NAMES: Fundraising/Pipeline.md
@@ -102,7 +103,7 @@ today	2026-11-11
 found	Customers/Call Log.md
 found	Customers/Lonestar Freight.md
 found	Fundraising/Rachel Kim.md
-found	Fundraising/Rachel Duarte.md
+found	Fundraising/Term Sheet.md
 reply	271a9c29b3c2ba9c23f10257	{\n  "count": "one",\n  "words": "lonestar",\n  "which": "",\n  "thing": "item"\n}
 reply	826b364dba4608201c909045	{"named":"lonestar"}
 decision	ONE by NAMES: Customers/Lonestar Freight.md
@@ -133,7 +134,7 @@ change	false
 today	2026-11-11
 found	Customers/Pipeline.md
 found	Company/Board Meeting 2026-08-20.md
-found	Metrics/Churn Notes.md
+found	Customers/Call Log.md
 reply	e7a0ef7552ac5f8bef1ba2b6	{"named":"the august board meeting"}
 reply	fd1cd003270d8e9323fe62ea	{\n  "count": "one",\n  "words": "the august board meeting",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Company/Board Meeting 2026-08-20.md
@@ -174,11 +175,11 @@ end
 task	how much are customers still owing us in total?
 change	false
 today	2026-11-11
+found	Customers/Pecan Street Distribution.md
 found	Metrics/KPI Definitions.md
 found	Company/Cap Table.md
 found	Metrics/Monthly Metrics 2026.md
 found	Customers/Lonestar Freight.md
-found	Fundraising/Term Sheet.md
 reply	3e8b7e133539943a91176f1f	{\n  "count": "every",\n  "words": "customers",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -221,10 +222,10 @@ change	false
 today	2026-11-11
 found	Team/Candidates.md
 found	Journal/2026-11-10.md
+found	Fundraising/Rachel Duarte.md
 found	Team/Hiring Plan.md
-found	Company/Board Meeting 2026-08-20.md
 found	Fundraising/Term Sheet.md
-reply	a4ee7d11253a914f0ed477dc	{\n  "pick": "not said"\n}
+reply	2544fa2d7ae62055c3c71dd5	{\n  "pick": "not said"\n}
 reply	a993adb12f006f75e29b6dab	{"named":"ben achebe"}
 reply	bb45e4dc97a14d480f4500f8	{\n  "count": "one",\n  "words": "ben achebe",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
@@ -258,8 +259,8 @@ today	2026-11-11
 found	Customers/Pecan Street Distribution.md
 found	Customers/Lonestar Freight.md
 found	Customers/Brazos Supply.md
+found	Company/Burn and Runway.md
 found	Customers/Call Log.md
-found	Home.md
 reply	e15b5d5110b5f6e818a482ce	{\n  "count": "every",\n  "words": "customer note that has an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -270,6 +271,7 @@ found	Journal/2026-10-28.md
 found	Journal/2026-11-03.md
 found	Journal/2026-11-07.md
 found	Journal/2026-11-10.md
+found	Home.md
 reply	7c33d96f9bdce7bfada135ff	{\n  "count": "every",\n  "words": "that day",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -287,9 +289,9 @@ task	move the Legal note into the Fundraising folder
 change	true
 today	2026-11-11
 found	Home.md
+found	Fundraising/Checklist.md
 found	Fundraising/Pipeline.md
 found	Fundraising/Term Sheet.md
-found	Fundraising/Pitch Deck Feedback.md
 reply	0c00479f909e97b5c3e1a109	{\n  "count": "one",\n  "words": "the Legal note",\n  "which": "",\n  "thing": "note"\n}
 reply	2dd0de75c0f64c07cf56992a	{\n  "pick": "N1"\n}
 reply	636036bb093059b2cdeaf293	{"named":"Legal"}
@@ -328,9 +330,9 @@ found	Metrics/Monthly Metrics 2026.md
 found	Company/Board Meeting 2026-10-15.md
 found	Metrics/KPI Definitions.md
 found	Company/Burn and Runway.md
-found	Metrics/Churn Notes.md
+found	Home.md
+reply	6dcadd3f5b842615fa82166d	{\n  "pick": "N5"\n}
 reply	90952c245fb9407bb1a2f21e	{"named":"November Investor Update"}
-reply	9b2ebb38f5ff11b2d1cab3b3	{\n  "pick": "N5"\n}
 reply	af8b80c5a51fe948cdbdf160	{\n  "count": "one",\n  "words": "November Investor Update",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Company/Burn and Runway.md
 end
@@ -348,11 +350,11 @@ task	elliot's phone screen got pushed to 17:00 same day, change it
 change	true
 today	2026-11-11
 found	Team/Candidates.md
+found	Journal/2026-11-03.md
 found	Team/Hiring Plan.md
 found	Customers/Call Log.md
-found	Company/Board Meeting 2026-10-15.md
 reply	325cefbf483f84d63a8a7eaf	{"named":"elliot's phone screen"}
-reply	90a010c535a22eafcdd9d92f	{\n  "pick": "N1"\n}
+reply	c85e148832c9bad95862a2c1	{\n  "pick": "N1"\n}
 reply	f201d3b057122866d50d9a5e	{\n  "count": "one",\n  "words": "elliot's phone screen",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Team/Candidates.md { - **Elliot Shaw**: phone screen 2026-11-13 16:30. }
 end
@@ -404,7 +406,7 @@ change	true
 today	2026-11-11
 found	Team/Checklist.md
 found	Fundraising/Checklist.md
-found	Fundraising/Term Sheet.md
+found	Company/Board Meeting 2026-10-15.md
 reply	75e92c8f9550568f3bdb874f	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NONE: Fundraising/Checklist.md ; Team/Checklist.md
 end
@@ -414,11 +416,11 @@ today	2026-11-11
 found	Journal/2026-11-03.md
 found	Journal/2026-11-10.md
 found	Team/Hiring Plan.md
-found	Team/Candidates.md
-reply	65afddd84a8a573395c47627	{\n  "pick": "N4"\n}
+found	Company/Board Meeting 2026-08-20.md
 reply	ded36686955e506cce18ac0d	{\n  "count": "one",\n  "words": "the onsite",\n  "which": "",\n  "thing": "item"\n}
 reply	eb41f9d6bc654d23e21c1b5f	{"named":"the onsite"}
-decision	ONE by PICK: Team/Candidates.md { - **Kai Thornton**: onsite 2026-11-16 11:00. Built EDI integrations at a freight broker. | - **Nadia Petrov**: onsite 2026-11-17 13:00. Her work sample was the best so far. }
+reply	fa6ac4c3876544c7adbef647	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Team/Hiring Plan.md { - Two steps: one paid work sample, then a half-day onsite with Dana and Marcus. | - Process: phone screen, work sample (an onboarding plan for a made-up distributor), onsite. | | Onsite | Dana and Marcus | half day | }
 end
 task	move the pecan street call to monday
 change	true
@@ -436,10 +438,10 @@ task	append 'minutes sent to the board' to the board meeting note
 change	true
 today	2026-11-11
 found	Fundraising/Pipeline.md
-found	Fundraising/Term Sheet.md
 found	Company/Board Meeting 2026-10-15.md
 found	Company/Board Meeting 2026-08-20.md
-found	Customers/Pipeline.md
+found	Metrics/Churn Notes.md
+found	Company/Cap Table.md
 reply	351aa6ba9471c4f4673fb053	{"named":"the board meeting"}
 reply	a4509f9303b307b67b8a021e	{\n  "count": "one",\n  "words": "the board meeting note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: Company/Board Meeting 2026-08-20.md ; Company/Board Meeting 2026-10-15.md
@@ -472,10 +474,10 @@ change	false
 today	2026-11-11
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Rachel Duarte.md
+found	Fundraising/Pipeline.md
 found	Journal/2026-10-28.md
 found	Journal/2026-11-07.md
-found	Fundraising/Pipeline.md
-reply	32e9b9aeba33acccd72a2f8f	{\n  "picks": [\n    "N6"\n  ]\n}
+reply	07edf9cd553f931adbb65719	{\n  "picks": [\n    "N4"\n  ]\n}
 reply	f2cb9ca2ae7d1f8f1083341c	{\n  "count": "several",\n  "words": "the two rachels",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Fundraising/Pipeline.md
 end

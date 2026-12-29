@@ -54,7 +54,7 @@ today	2026-11-11
 found	Clients/Northlight Localization.md
 found	Invoices/Invoices 2026.md
 found	Jobs/Northlight game dialogue.md
-found	Admin/NDA Northlight.md
+found	Journal/2026-10-28.md
 reply	07919543d44900ae84800ddf	{\n  "count": "one",\n  "words": "the Northlight invoice",\n  "which": "",\n  "thing": "item"\n}
 reply	1f4f210cc50159b9ea98ff58	{"named":"the Northlight invoice"}
 reply	bac32ff5d77de62e95bc7ca9	{\n  "pick": "N3"\n}
@@ -71,7 +71,7 @@ end
 task	how much will the leaflet job pay me?
 change	false
 today	2026-11-11
-found	Invoices/Invoices 2026.md
+found	Clients/Verba Translations.md
 found	Jobs/VT-2026-041 Patient leaflet.md
 found	Clients/Northlight Localization.md
 found	Journal/2026-11-10.md
@@ -126,9 +126,9 @@ change	false
 today	2026-11-11
 found	People/Sofia Brandt.md
 found	Clients/Verba Global.md
+found	Journal/2026-10-28.md
 found	Clients/Verba Translations.md
 found	Invoices/Invoices 2026.md
-found	Admin/Checklist.md
 reply	1e9a5a7ec95f6596c47e3073	{"named":"the Verba Global invoices"}
 reply	ac1135e7d563874127e6558c	{\n  "count": "one",\n  "words": "the Verba Global invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Verba Global.md
@@ -207,9 +207,9 @@ found	Jobs/Northlight game dialogue.md
 found	Admin/Calendar.md
 found	People/Sofia Brandt.md
 found	People/Tom Hartley.md
-found	Admin/NDA Northlight.md
+found	Clients/Verba Global.md
+reply	44571e2a2d52d365cdbcc634	{\n  "pick": "not said"\n}
 reply	d61782ed52f09c7dc45e9990	{"named":"my call with Sofia"}
-reply	e99631189640a87888bfd463	{\n  "pick": "not said"\n}
 reply	fb841b8de06a719e16de7386	{\n  "count": "one",\n  "words": "my call with Sofia",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
@@ -264,10 +264,10 @@ change	true
 today	2026-11-11
 found	Invoices/Invoices 2026.md
 found	Admin/Checklist.md
-found	Clients/Verba Global.md
+found	Admin/NDA Northlight.md
 reply	0c65908647182aed3b684299	{\n  "count": "one",\n  "words": "Overdue invoices",\n  "which": "",\n  "thing": "note"\n}
-reply	248ff2ede20eee53ac177148	{\n  "pick": "N7"\n}
 reply	5c7421759472a32fa3ab38e1	{"named":"Overdue invoices"}
+reply	8d8db158d23afbf26b9db727	{\n  "pick": "N7"\n}
 decision	ONE by PICK: Invoices/Invoices 2026.md
 end
 task	move the 2026-10-28 journal note into a new Archive folder
@@ -319,7 +319,7 @@ found	Admin/Calendar.md
 found	Jobs/Northlight game dialogue.md
 found	Invoices/Invoices 2026.md
 found	Jobs/Checklist.md
-found	Admin/Checklist.md
+found	Journal/2026-11-10.md
 reply	7675ea1434b45a041631da0a	{\n  "count": "every",\n  "words": "job due before 2026-11-21",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -340,7 +340,7 @@ found	Clients/Okafor Studio.md
 found	Clients/Verba Global.md
 found	Clients/Quinta do Vale Azul.md
 found	Clients/Verba Translations.md
-found	Clients/Northlight Localization.md
+found	Jobs/Vale Azul wine labels.md
 reply	e1e6a5da7c2c0868d0b8a8db	{\n  "count": "every",\n  "words": "client's per-word rate",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -408,9 +408,9 @@ today	2026-11-11
 found	Home.md
 found	Jobs/Checklist.md
 found	Jobs/Okafor museum brochure.md
-found	Journal/2026-11-03.md
+found	Admin/NDA Northlight.md
+reply	0b9c92b81f77ef8d02dc9498	{\n  "pick": "N2"\n}
 reply	3dbbc9d201ddcbb0a8613124	{"named":"the glossary"}
-reply	4e383881b8459d937738dd56	{\n  "pick": "N2"\n}
 reply	be1be2565a7c693ac0fe04bc	{\n  "count": "one",\n  "words": "the glossary",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NONE: Jobs/Checklist.md ; Admin/Checklist.md
 end
@@ -464,9 +464,10 @@ found	Admin/Calendar.md
 found	Jobs/Okafor museum brochure.md
 found	People/Tom Okafor.md
 found	Invoices/Invoices 2026.md
+reply	58d8c956c416a8ec2d79be89	{\n  "pick": "N4"\n}
 reply	cf49e703cc314ed79e68c758	{\n  "count": "one",\n  "words": "my call with Tom Okafor",\n  "which": "",\n  "thing": "item"\n}
 reply	f7a4961ee1af40d7b1fdf34c	{"named":"my call with Tom Okafor"}
-decision	ONE by NAMES: People/Tom Okafor.md { - Phone: +351 912 000 377 | - Email: tom@okaforstudio.example | - Prefers calls in the afternoon | - Reads the Portuguese himself before it goes to the museum }
+decision	ONE by PICK: People/Tom Okafor.md { - Phone: +351 912 000 377 | - Email: tom@okaforstudio.example | - Prefers calls in the afternoon | - Reads the Portuguese himself before it goes to the museum }
 end
 task	add 'double-check the dates' to the Admin checklist
 change	true
