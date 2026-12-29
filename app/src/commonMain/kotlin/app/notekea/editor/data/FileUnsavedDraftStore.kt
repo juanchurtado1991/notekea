@@ -7,6 +7,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.UnsavedDraft
 import app.notekea.editor.domain.UnsavedDraftStore
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException
@@ -23,6 +25,9 @@ class FileUnsavedDraftStore(
 ) : UnsavedDraftStore {
     private val logger = Logger.withTag(LOG_TAG)
 
+    // Both panes tell of the same rename: the second must find the draft moved, not half way.
+    private val changes = Mutex()
+
     override suspend fun read(vaultPath: String, note: RelativePath): UnsavedDraft? = withContext(dispatchers.io) {
         val drafts = folderOf(vaultPath, note)
         textOf(drafts / DRAFT)?.let { UnsavedDraft(it, textOf(drafts / BASE)) }
@@ -32,7 +37,7 @@ class FileUnsavedDraftStore(
         vaultPath: String,
         note: RelativePath,
         draft: UnsavedDraft
-    ): Boolean = withContext(dispatchers.io) {
+    ): Boolean = changing {
         val drafts = folderOf(vaultPath, note)
 
         try {
@@ -48,7 +53,7 @@ class FileUnsavedDraftStore(
         }
     }
 
-    override suspend fun delete(vaultPath: String, note: RelativePath) = withContext(dispatchers.io) {
+    override suspend fun delete(vaultPath: String, note: RelativePath) = changing {
         try {
             fileSystem.deleteRecursively(folderOf(vaultPath, note))
         } catch (exception: IOException) {
@@ -56,12 +61,16 @@ class FileUnsavedDraftStore(
         }
     }
 
-    override suspend fun move(vaultPath: String, from: RelativePath, to: RelativePath) = withContext(dispatchers.io) {
+    override suspend fun move(vaultPath: String, from: RelativePath, to: RelativePath) = changing {
         fileSystem.listOrNull(folder / VaultKeyHash.of(vaultPath)).orEmpty().forEach { drafts ->
             val note = textOf(drafts / PATH)?.let { RelativePath(it) } ?: return@forEach
             val moved = note.rebased(from, to)
             if (moved != note) moveTo(vaultPath, moved, drafts)
         }
+    }
+
+    private suspend fun <T> changing(change: suspend () -> T): T = withContext(dispatchers.io) {
+        changes.withLock { change() }
     }
 
     private suspend fun moveTo(vaultPath: String, note: RelativePath, drafts: Path) {
