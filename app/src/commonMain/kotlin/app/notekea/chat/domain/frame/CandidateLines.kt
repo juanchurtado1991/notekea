@@ -10,8 +10,8 @@ package app.notekea.chat.domain.frame
  * that one. The lines left **open** are those the person must choose between.
  *
  * A line writes a word as it is, or does not write it. One **alike**, beginning the same ([FrameWords.isAlike]) as
- * "tomato" for "tomatoes" but "Luisa" for "Luis" too, is not written: it is enough to offer the line, and never to
- * settle it.
+ * "tomato" for "tomatoes" but "Luisa" for "Luis" too, is not written until both have one basic form, as the model
+ * writes it (`LineDoubts`). Until then it is enough to offer the line, and never to settle it.
  *
  * The words come from the [wording] of the request. The lines the person has [chosen] are kept, and [everyLine] of the
  * note, a paragraph as much as an entry.
@@ -98,6 +98,9 @@ class CandidateLines internal constructor(
     /** The one line that writes a name the request does, when it is told from the others; null when none is. */
     fun named(): FrameEntry? = entries.singleOrNull(words::isNamedIn)?.takeIf { rivalsOf(it).isEmpty() }
 
+    /** The words of the thing with those of the lines alike them ([LineWords.alike]). */
+    internal fun alikeWords(): Set<Pair<String, String>> = entries.flatMap { wordsIn(it).alike }.toSet()
+
     /** What [line] writes of the request. */
     internal fun wordsIn(line: FrameEntry): LineWords = words.writtenBy(line)
 
@@ -118,11 +121,12 @@ class CandidateLines internal constructor(
             note: FrameCandidates.Candidate,
             shown: List<FrameCandidates.Candidate>,
             today: String?,
-            chosen: Set<FrameEntry> = emptySet()
+            chosen: Set<FrameEntry> = emptySet(),
+            sameWords: SameWords = SameWords.UNKNOWN
         ): CandidateLines = CandidateLines(
             note.entries,
             NoteEntries.placedIn(note.body),
-            RequestWords.of(wording, note, shown, today),
+            RequestWords.of(wording, note, shown, today, sameWords),
             chosen,
             wording
         )

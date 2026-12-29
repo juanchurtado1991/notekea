@@ -9,6 +9,7 @@ import app.notekea.chat.domain.finish.SearchedWords
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.finish.WebQuery
 import app.notekea.chat.domain.finish.WhichNamesake
+import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.guards.ChangeMarks
 import app.notekea.chat.domain.guards.ChatRules
@@ -79,6 +80,7 @@ class RunTurnUseCase(
             MarkQuestion(llmEngine, modelJson),
             DailyNoteCheck(vaultSettings),
             oneOrMore,
+            FrameQuestions(llmEngine, modelJson),
             vaultGuide::textsOf
         )::of
     )

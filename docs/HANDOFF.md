@@ -153,8 +153,10 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   one, as a word the notes do not write may be theirs in another language.
 - Which note or line a change is to, when nothing settled it, is one rule (`fix/last-marks`, one pull request on
   `fix/last-a`): what it touches is marked among its alikes by the model and the code counts (`ChangeMarks`,
-  `MarkQuestion`). It takes the place of the questions on the forms and the language of the words, and asks about a
-  note the model picked, which nobody was asked about. Two calls a turn at most, none in an everyday change; an item
+  `MarkQuestion`). It asks about a note the model picked, which nobody was asked about. Of a line, the words decide
+  (`LineDoubts`, `UnsettledEnd`), with the questions on their forms and their language; the marks look only at what the
+  words ask nothing of, a paragraph or a task another note has too. With the marks deciding of every line, the pools
+  fell from 782 of 874 to 752 (12B, 2026-12-28), 24 of the 37 lost by it (`fix/chat-closed-2`). Two calls a turn at most, none in an everyday change; an item
   added to a note with two lists or more costs one. The bench is in `docs/agent-frame.md`, 5. More alikes than one
   question holds are left out. Where an addition goes follows the same rule (`trial/marks-additions`): the note, and
   in it the list or table (`PlaceMarks`), where none marked asks too. Measured in the app (12B, 2026-12-28), the 40
@@ -515,9 +517,9 @@ What to know to go on:
   12 options are offered, the question saying when there are more. The one the turn was about to change is always one
   of them (`WhichOpen`).
 - A request in another language than its note is tested through a whole turn in `NoteLanguageTest`: what the model
-  replies there is made up, so it shows what the code does with the marks and not how well they are made.
+  replies there is made up, so it shows what the code does with a translation and not how good one is.
 - To read the rule, in this order: `CandidateLines` (which lines fit, and which one is not told from), `UnsettledEnd` (whether
-  to ask), `ChangeMarks` (what the model marks). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
+  to ask), `LineDoubts` (what the model is asked of the words), `ChangeMarks` (what it marks). What matches words is apart: `RequestWords`, `LineWords`, `ChangedLines`.
 - Whether a changed line is asked about is one rule (`CandidateLines`): it is not when some word of the request, or the day
   its thing is told by, is written by it, and no other line writes all of those too, nor a word of the thing it does not. Each change of a
   turn is looked at; with one in doubt nothing goes on the card, and the whole request is worked on with the answer. The model is no longer asked which

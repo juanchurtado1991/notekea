@@ -374,7 +374,7 @@ to ask about a line in doubt is the list of its rivals.
 
 Two things had gone with the marks and are back (`fix/marks-gaps`): the line the turn was about to change could be
 missing from the buttons when more than 12 were in doubt, and the tests of a request in another language than its note,
-deleted with the translation they were written for, are written again for the marks.
+deleted with the translation they were written for, were written again for the marks.
 
 Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
 with no year, which is where the other year's day becomes the closer one.
@@ -391,6 +391,11 @@ itself was changed with nobody asked. A bench of 54 changes had those rules miss
 14 lines that several fitted, and ask about 4 of 14 that one did. One question took their place: each alike marked as one
 the request may mean, or not. The translation was made without showing the note, or the model copied a line of it; when
 both languages shared a word the line wrote, that word alone was judged by.
+
+On the pools (12B, 2026-12-28) that one question lost more lines than it won: 752 of 874 right against main's 782. The
+model marks one line where the words fit several, so 19 changes went to the card unasked and 5 questions lacked the
+right line, for 7 needless ones gone. `LineDoubts` decides of a line again, and the marks only add a question where it
+has none (`fix/chat-closed-2`).
 
 What was added went where the model said, with nothing asked (`trial/marks-additions`): to a note it picked by itself,
 and at the end of it, so an item was in the last list of a note whatever list it was for.

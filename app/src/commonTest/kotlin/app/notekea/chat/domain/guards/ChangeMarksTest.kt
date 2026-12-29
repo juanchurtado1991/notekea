@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.CandidateLines
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.frame.TaskFrame
@@ -38,7 +39,8 @@ class ChangeMarksTest {
     private val marks = ChangeMarks(
         MarkQuestion(engine, GhostModelJson()),
         DailyNoteCheck(null),
-        OneOrMore(engine, GhostModelJson())
+        OneOrMore(engine, GhostModelJson()),
+        FrameQuestions(engine, GhostModelJson())
     ) { _, notes ->
         val paths = notes.map { it.file.path }
         read += paths
@@ -279,47 +281,37 @@ class ChangeMarksTest {
         return state
     }
 
+    // The measurement of 2026-12-28: of several lines that fit, the model marked the one changed, and 24 of 874
+    // requests lost their question or the right line of it.
     @Test
-    fun `a line of a note in another language is not asked about when it alone is marked, and is when two are`() =
-        runTest {
-            val menu = "# Menu\n- Monday: omelette\n- Thursday: lentil soup\n- Friday: fish soup"
-            val soup = "maak van de soep op donderdag een stoofpot"
-            val steps = "- Mezclar la harina\n- Hornear la masa\n- Dejar enfriar"
+    fun `lines the words do not tell apart are all offered, with no marks that could take one away`() = runTest {
+        val menu = "# Menu\n- Monday: omelette\n- Thursday: lentil soup\n- Friday: fish soup"
+        mark("Thursday")
 
-            mark("Thursday", "Hornear")
-            val told = listOf(
-                askedAt(changed(soup, "de soep", menu, "- Thursday: lentil soup")),
-                askedAt(changed("cut the baking to twenty minutes", "the baking", steps, "- Hornear la masa"))
-            )
-
-            mark("soup")
-            val asked = askedAt(changed("maak van de soep een stoofpot", "de soep", menu, "- Thursday: lentil soup"))
-
-            assertEquals(
-                listOf(List(2) { emptyList<String>() }, listOf("- Thursday: lentil soup", "- Friday: fish soup")),
-                listOf(told, asked)
-            )
-        }
-
-    @Test
-    fun `the line the turn was about to change is always offered, far from today or not marked`() = runTest {
-        val days = (1..28).map { "- 2026-11-${it.toString().padStart(2, '0')} session" }
-        val menu = listOf("- Monday: omelette", "- Thursday: lentil soup", "- Friday: fish soup")
-
-        mark("session", "soup")
-        val far = marks.of(changed("cancel the session", "the session", days.joinToString("\n"), days[0]), emptyList())
-        val unmarked = askedAt(changed("maak van de soep een stoofpot", "de soep", menu.joinToString("\n"), menu[0]))
+        val asked = askedAt(changed("make a stew of the soup", "the soup", menu, "- Thursday: lentil soup"))
 
         assertEquals(
-            listOf(listOf(days[0]) + days.takeLast(11), true, menu.drop(1) + menu[0]),
-            listOf(far?.choices?.keys?.toList(), far?.isCut, unmarked)
+            listOf("- Thursday: lentil soup", "- Friday: fish soup") to 0,
+            asked to engine.generated.size
+        )
+    }
+
+    @Test
+    fun `the line the turn was about to change is always offered, however far from today`() = runTest {
+        val days = (1..28).map { "- 2026-11-${it.toString().padStart(2, '0')} session" }
+        val far = marks.of(changed("cancel the session", "the session", days.joinToString("\n"), days[0]), emptyList())
+
+        assertEquals(
+            listOf(listOf(days[0]) + days.takeLast(11), true),
+            listOf(far?.choices?.keys?.toList(), far?.isCut)
         )
     }
 
     // The bench of 2026-12-28: two paragraphs of a note fitted, and one was changed with nobody asked.
     @Test
     fun `a paragraph is told from the others of its note, whose headings and rules are no lines to choose`() = runTest {
-        val body = "# Umzug\n\nDer Transporter kommt um neun Uhr.\n\n---\n\nDie Helfer kommen um neun Uhr."
+        val table = "| Was | Wann |\n|---|---|\n| Ofen | 10 |"
+        val body = "# Umzug\n\nDer Transporter kommt um neun Uhr.\n\n---\n\nDie Helfer kommen um neun Uhr.\n\n$table"
         mark("neun")
 
         val asked = askedAt(
@@ -329,30 +321,25 @@ class ChangeMarksTest {
         assertEquals(
             listOf(
                 listOf("Der Transporter kommt um neun Uhr.", "Die Helfer kommen um neun Uhr."),
-                "The lines:\n1: Der Transporter kommt um neun Uhr. (Umzug)\n2: Die Helfer kommen um neun Uhr. (Umzug)"
+                "The lines:\n1: Der Transporter kommt um neun Uhr. (Umzug)\n" +
+                    "2: Die Helfer kommen um neun Uhr. (Umzug)\n3: | Ofen | 10 | (Umzug)"
             ),
             listOf(asked, question().substringBefore("\n\n"))
         )
     }
 
     @Test
-    fun `no line is marked when the request's words tell it, and one changed beside the one marked asks nothing`() =
-        runTest {
-            val table = "| Item | Cost |\n|---|---|\n| Curtain | 35 |\n| Lamp | 9 |\n| Total | 44 |"
-            mark("Curtain")
-
-            val told = askedAt(changed("the curtain was 40", "the curtain", table, "| Curtain | 35 |"))
-            val calls = engine.generated.size
-            val both = changed("la cortina costó 40", "la cortina", table, "| Total | 44 |", "| Curtain | 35 |")
-
-            assertEquals(listOf(emptyList<String>(), 0, emptyList<String>()), listOf(told, calls, askedAt(both)))
-            assertEquals(false, "Item" in question())
-        }
+    fun `no line is marked when the request's words tell it`() = runTest {
+        val table = "| Item | Cost |\n|---|---|\n| Curtain | 35 |\n| Lamp | 9 |\n| Total | 44 |"
+        mark("Lamp")
+        val asked = askedAt(changed("the curtain was 40", "the curtain", table, "| Curtain | 35 |"))
+        assertEquals(emptyList<String>() to 0, asked to engine.generated.size)
+    }
 
     @Test
     fun `the same question is asked once, and a turn asks two of lines at most`() = runTest {
         engine.reply = { "" }
-        val state = changed("quita lo de la sopa", "lo de la sopa", "- Rice\n- Soup\n- Fish", "- Soup", "- Fish")
+        val state = changed("quita lo de la sopa", "lo de la sopa", "Rice\n\nSoup\n\nFish", "Soup", "Fish")
         repeat(2) { askedAt(state) }
         val once = engine.generated.size
 
@@ -423,7 +410,7 @@ class ChangeMarksTest {
         )
 
         mark("plants")
-        val asked = marks.of(ticked(DUTCH, "de planten", weeks), emptyList())
+        val asked = marks.of(ticked(WATERED, "the plants", weeks), emptyList())
         val line = "- [ ] Water the plants"
 
         assertEquals(
@@ -435,20 +422,20 @@ class ChangeMarksTest {
 
         // Offered by its note, it is the same task once the person answers in words.
         val offered = asked?.choices.orEmpty()
-        val said = TurnTask(DUTCH)
-            .answered("Welke?", "die van week 40", offered.keys.toList(), offered = offered.values.toList())
+        val said = TurnTask(WATERED)
+            .answered("Which one?", "the one of week 40", offered.keys.toList(), offered = offered.values.toList())
 
-        assertEquals(emptyList(), askedAt(ticked(DUTCH, "de planten", weeks, task = said)))
+        assertEquals(emptyList(), askedAt(ticked(WATERED, "the plants", weeks, task = said)))
     }
 
     @Test
-    fun `a task written twice in a note and once in another is told by its note and its headings`() = runTest {
+    fun `a task another note has twice is told by its note and its headings`() = runTest {
         val known = NoteMetadata.NONE.copy(tasks = listOf(NoteTask(3, 9, "Call Ana", false)))
         val home = entry("Journal/Home.md", metadata = known)
         texts[home.file.path] = "- [ ] Call Ana\n\n# Friday\n- [ ] Call Ana"
         mark("Call Ana")
 
-        val notes = listOf(home, listOfTasks("Work", "Call Ana"))
+        val notes = listOf(listOfTasks("Work", "Call Ana"), home)
         val asked = askedAt(ticked("la chiamata è fatta", "la chiamata", notes))
 
         assertEquals(
@@ -465,9 +452,9 @@ class ChangeMarksTest {
         assertEquals(emptyList<String>() to 0, asked to engine.generated.size)
     }
 
-    // The measure of 2026-12-28: "the lisbon task is done" had both its tasks marked done, as the model marked one.
+    // The measure of 2026-12-28: "the lisbon task is done" had both its tasks marked done.
     @Test
-    fun `of one task to mark done, two marked done are asked about, whichever the model marks`() = runTest {
+    fun `of one task to mark done, two marked done are asked about, whatever the model replies`() = runTest {
         val trip = listOf(listOfTasks("Lisbon", "Book the flights", "Find a flat"))
 
         val asked = listOf("flights", "none of them").map { fits ->
@@ -480,6 +467,6 @@ class ChangeMarksTest {
 
     private companion object {
         const val ITALIAN = "la chiamata è fatta"
-        const val DUTCH = "de planten hebben water gehad, vink het af"
+        const val WATERED = "i watered the plants, tick it off"
     }
 }
