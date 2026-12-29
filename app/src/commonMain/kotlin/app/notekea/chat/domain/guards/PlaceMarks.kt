@@ -16,8 +16,9 @@ import kotlinx.coroutines.flow.asFlow
  * turn itself said another. Several marked, none or marks that cannot be read are a doubt, and the person is asked: an
  * item goes to some list, so "none" says the request does not tell.
  *
- * Not looked at: text that is no item nor row, a list with a heading of its own, a table with its own rule, more than
- * one text added, a task, which goes after the last open one, and today's note.
+ * Left as the turn wrote it: text that is no item nor row, one under a heading that holds none of its kind, be it new
+ * or of the note, a table with its own rule, more than one text added, a task, which goes after the last open one, and
+ * today's note.
  */
 internal class PlaceMarks(
     private val question: MarkQuestion,
@@ -35,18 +36,18 @@ internal class PlaceMarks(
         if (!ListPlaces.isJoining(added)) return null
 
         val every = placesOf(note, state)
-        val heading = ListPlaces.headingOf(added)
-        val named = every.firstOrNull { heading != null && ListPlaces.isSameTitle(it.heading.line, heading) }
-        val isOfItsOwn = heading != null && named == null
         val places = every.filter { ListPlaces.isHeldBy(it.lines, added) }
-        if (every.size < 2 || places.isEmpty() || isOfItsOwn) return null
-        val said = named?.takeIf { it in places }
+        if (every.size < 2 || places.isEmpty()) return null
+
+        val heading = ListPlaces.headingOf(added)
+        val said = places.firstOrNull { heading != null && ListPlaces.isSameTitle(it.heading.line, heading) }
+        val isElsewhere = heading != null && said == null
 
         val chosen = state.task.newest
             .choiceIn(note)
             ?.let { choice -> places.firstOrNull { it.heading == choice } }
 
-        if (chosen == null && today.isAt(note, state)) return null
+        if (chosen == null && (isElsewhere || today.isAt(note, state))) return null
         val open = chosen?.let { listOf(it) } ?: markedOf(places, note, state)
         val settled = chosen ?: open.singleOrNull()?.takeIf { said == null }
 

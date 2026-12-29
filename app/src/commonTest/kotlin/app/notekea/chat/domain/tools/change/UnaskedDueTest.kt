@@ -41,7 +41,10 @@ class UnaskedDueTest {
 
     // The due day left to [task] when the request names a day in the words [time] and the turn read [read].
     private fun dueOf(task: PlannedStep, time: String = "", read: List<String> = emptyList()): String? =
-        UnaskedDue(time, read, TODAY).of(task)[ActionField.DUE]
+        dayOf(time, read).of(task)[ActionField.DUE]
+
+    private fun dayOf(time: String, read: List<String>) =
+        UnaskedDue(time, read, emptyList(), UnaskedDue.NoteTold("", "", ""), TODAY)
 
     private fun taskOf(text: String, due: String) = PlannedStep(
         ActionKind.ADD_TASK,
@@ -275,9 +278,9 @@ class UnaskedDueTest {
         assertEquals(
             listOf(listOf("2027-05-08"), listOf("2026-12-13", "2027-05-08"), emptyList()),
             listOf(
-                UnaskedDue("", listOf("Partida: 8 de maio"), TODAY),
-                UnaskedDue("", listOf("Auftakt am 13. Dezember"), TODAY),
-                UnaskedDue("hoje", emptyList(), TODAY)
+                dayOf("", listOf("Partida: 8 de maio")),
+                dayOf("", listOf("Auftakt am 13. Dezember")),
+                dayOf("hoje", emptyList())
             ).map { due -> steps.mapNotNull { due.toldOf(it) } }
         )
     }

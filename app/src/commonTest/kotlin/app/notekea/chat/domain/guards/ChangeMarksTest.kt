@@ -81,11 +81,13 @@ class ChangeMarksTest {
         isGuessed: Boolean = true,
         count: FrameCount = FrameCount.ONE,
         notes: List<NoteEntry> = clients,
-        isFramed: Boolean = true
+        isFramed: Boolean = true,
+        lastNotes: List<String> = emptyList()
     ): TurnState {
         val target = FrameTarget(harbor, isGuessed = isGuessed)
         val frame = if (isFramed) TaskFrame(listOf(target), count, listOf(harbor)) else null
-        val state = RulesOfApp.stateOf(task.said, listOf(ProposeTool()), notes, frame, task = task)
+        val tools = listOf(ProposeTool())
+        val state = RulesOfApp.stateOf(task.said, tools, notes, frame, task = task, lastNotes = lastNotes)
         val fields = mapOf(ActionField.TAG to "vip")
         state.turn.work.change(PlannedStep(ActionKind.ADD_TAG, fields, listOf("Clients/Harbor")))
         return state
@@ -125,6 +127,23 @@ class ChangeMarksTest {
         mark("Bergen")
         assertEquals(listOf("Clients/Fjord", "Clients/Harbor"), askedAt(tagged(isFramed = false)))
     }
+
+    @Test
+    fun `with no frame the only note of the last answer is the one meant, and one of several is asked about`() =
+        runTest {
+            mark("Bergen")
+            val last = listOf("Clients/Harbor", "Clients/Fjord")
+            val task = TurnTask("ponle la etiqueta vip")
+
+            val asked = listOf(
+                tagged(task, isFramed = false, lastNotes = last.take(1)),
+                tagged(task, isFramed = false, lastNotes = last),
+                tagged(task, isFramed = false, lastNotes = last.drop(1)),
+                tagged(task, lastNotes = last.take(1))
+            ).map { askedAt(it) }
+
+            assertEquals(listOf(emptyList<String>()) + List(3) { last.reversed() }, asked)
+        }
 
     @Test
     fun `the same change to several notes asks which when the request is of one, and none of it settled`() = runTest {
@@ -204,12 +223,17 @@ class ChangeMarksTest {
         }
 
     @Test
-    fun `after an answer in words, another note changed is asked about with those offered before, and no other`() =
+    fun `after an answer in words, another note changed is asked about with those offered before and the rest`() =
         runTest {
-            mark("Bergen", "Oslo")
-            val offered = listOf(Chosen(clients[0].file.path))
-            val task = TurnTask("tag the client").answered("Which?", "the big one", listOf("Fjord"), offered = offered)
-            assertEquals(listOf("Clients/Fjord", "Clients/Harbor"), askedAt(tagged(task)))
+            mark("Suppliers", "Oslo")
+            val berg = entry("Suppliers/Berg.md")
+            val offered = listOf(Chosen(berg.file.path))
+            val task = TurnTask("tag the client").answered("Which?", "Oslo's", listOf("Berg"), offered = offered)
+
+            assertEquals(
+                listOf("Clients/Nilsson", "Suppliers/Berg", "Clients/Harbor"),
+                askedAt(tagged(task, notes = clients + berg))
+            )
 
             val tasks = listOf("Home", "Work", "Garden").map { listOfTasks(it, "Call Ana") }
             mark("Call Ana")
@@ -217,7 +241,7 @@ class ChangeMarksTest {
             val said = TurnTask(ITALIAN).answered("Quale?", "quella", listOf("- [ ] Call Ana"), offered = home)
 
             assertEquals(
-                listOf("Journal/Home", "Journal/Work").map { "- [ ] Call Ana ($it)" }.toSet(),
+                listOf("Home", "Work", "Garden").map { "- [ ] Call Ana (Journal/$it)" }.toSet(),
                 askedAt(ticked(ITALIAN, "la chiamata", tasks.drop(1) + tasks.take(1), task = said)).toSet()
             )
         }
@@ -326,17 +350,35 @@ class ChangeMarksTest {
         }
 
     @Test
-    fun `the same question is asked once, and a turn asks two at most`() = runTest {
+    fun `the same question is asked once, and a turn asks two of lines at most`() = runTest {
         engine.reply = { "" }
         val state = changed("quita lo de la sopa", "lo de la sopa", "- Rice\n- Soup\n- Fish", "- Soup", "- Fish")
         repeat(2) { askedAt(state) }
         val once = engine.generated.size
 
-        (1..MarkQuestion.MOST).forEach { state.marks["another $it"] = emptyMap() }
-        state.marks.keys.removeAll { it.startsWith("The lines") }
+        state.marks.clear()
+        (1..MarkQuestion.MOST).forEach { state.marks["${MarkQuestion.Things.LINES.name}\n$it"] = emptyMap() }
         askedAt(state)
 
         assertEquals(listOf(1, 1), listOf(once, engine.generated.size))
+    }
+
+    @Test
+    fun `the list an item goes to is marked however many calls the notes used`() = runTest {
+        texts[harbor] = "# Harbor\n\n## Bread\n- rye\n\n## Drinks\n- water"
+        mark("Harbor", "Drinks")
+        val state = tagged()
+        val added = mapOf(ActionField.NOTE to "Clients/Harbor", ActionField.TEXT to "- lemonade")
+        state.turn.work.change(PlannedStep(ActionKind.APPEND_TEXT, added))
+
+        val asked = askedAt(state)
+        val item = state.turn.work.changes
+            .last()
+
+        assertEquals(
+            listOf(emptyList<String>(), "## Drinks\n- lemonade", 3),
+            listOf(asked, item[ActionField.TEXT], engine.generated.size)
+        )
     }
 
     // A note of open [tasks], as the vault knows it.
@@ -403,14 +445,14 @@ class ChangeMarksTest {
     fun `a task written twice in a note and once in another is told by its note and its headings`() = runTest {
         val known = NoteMetadata.NONE.copy(tasks = listOf(NoteTask(3, 9, "Call Ana", false)))
         val home = entry("Journal/Home.md", metadata = known)
-        texts[home.file.path] = "# Monday\n- [ ] Call Ana\n\n# Friday\n- [ ] Call Ana"
+        texts[home.file.path] = "- [ ] Call Ana\n\n# Friday\n- [ ] Call Ana"
         mark("Call Ana")
 
         val notes = listOf(home, listOfTasks("Work", "Call Ana"))
         val asked = askedAt(ticked("la chiamata è fatta", "la chiamata", notes))
 
         assertEquals(
-            listOf("Journal/Home › Monday", "Journal/Home › Friday", "Journal/Work").map { "- [ ] Call Ana ($it)" },
+            listOf("Journal/Home", "Journal/Home › Friday", "Journal/Work").map { "- [ ] Call Ana ($it)" },
             asked
         )
     }

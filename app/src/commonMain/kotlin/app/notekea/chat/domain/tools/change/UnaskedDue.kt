@@ -23,10 +23,10 @@ internal class UnaskedDue(
     // The words of the request that name a day; empty when none do.
     private val time: String,
     known: List<String>,
-    private val today: CalendarDate?,
     // The tasks of the vault, a line each with its day.
-    private val tasks: List<String> = emptyList(),
-    private val noteTold: NoteTold? = null
+    private val tasks: List<String>,
+    private val noteTold: NoteTold,
+    private val today: CalendarDate?
 ) {
     private val lines = known.flatMap { it.lines() }
 
@@ -57,8 +57,7 @@ internal class UnaskedDue(
     private fun isOfNote(step: PlannedStep): Boolean {
         val due = step[ActionField.DUE].orEmpty()
         val text = step[ActionField.TEXT].orEmpty()
-        val told = noteTold?.takeIf { due in it.notes } ?: return false
-        return isDayIn(told.answer, due, text) && !isDayIn(told.rest, due, text)
+        return due in noteTold.notes && isDayIn(noteTold.answer, due, text) && !isDayIn(noteTold.rest, due, text)
     }
 
     // By its number too, as a month's name is read in English and Spanish alone: "15. April", "4月15日". Never by a
@@ -135,7 +134,7 @@ internal class UnaskedDue(
                 .map { "${it.text.orEmpty()} ${it.due.orEmpty()}" }
 
             val known = context.known + context.task.own + rows
-            return UnaskedDue(timeOf(context), known, context.today, tasks + waiting, noteToldIn(context))
+            return UnaskedDue(timeOf(context), known, tasks + waiting, noteToldIn(context), context.today)
         }
 
         private fun noteToldIn(context: ToolContext): NoteTold {

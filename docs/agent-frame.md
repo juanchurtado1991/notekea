@@ -191,8 +191,10 @@ What a change touches is marked among its alikes, and the code counts (`ChangeMa
 one thing at the end of a turn, for a note as much as for a line or the place of an addition, and it is only looked at
 when neither the request's words, a click, the memory nor the open note settled it, so an everyday change costs no call:
 
-- **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself, as it does when no name
-  fits and there is no frame: it is shown with those the frame was shown and the rest of its folder, each by its path, its properties and its first line.
+- **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself, as it does when no
+  name fits and there is no frame: it is shown with those the frame was shown and the rest of its folder, each by its
+  path, its properties and its first line. With no frame, the one note of the last answer is the one meant, and is not
+  asked about.
 - **A line** the rule above tells from no other: it is shown with every line of its note that writes something,
   paragraphs too, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is shown
   with every task open in the vault, each with its note.
@@ -203,8 +205,9 @@ when neither the request's words, a click, the memory nor the open note settled 
   heading and its first three lines. One marked is where the item goes (the code puts it under that heading), and the
   turn that wrote it under another is asked between the two. Two or more marked, none, or marks that cannot be read,
   asks: an item goes to some list, so "none" says the request does not tell which. Only the places of its kind are
-  looked at, a list for an item and a table for a row, and the only one is where it goes, with no call. The one clicked
-  is where it goes, whatever the turn wrote. It is put under the heading's own lines, before the headings under it.
+  looked at, a list for an item and a table for a row, and with no heading written the only one is where it goes, with
+  no call. Written under a heading that holds none of its kind, it stays there. The one clicked is where it goes,
+  whatever the turn wrote. It is put under the heading's own lines, before the headings under it.
 
 Each kind of change is looked at by itself, whatever else the turn does. When a request of one, not settled, gets the
 same change on several notes, they are the ones offered, with no call. An option of a line that another note writes says
@@ -213,11 +216,11 @@ its note, and its headings too when the note writes it twice.
 The model marks each "yes" or "no", all in one call (`MarkQuestion`), in whatever language the request and the notes
 are. Two or more marked are the buttons of the question, and so is one marked that is not the one changed; the one the
 turn was about to change is always among them, marked or not, however many there are. The one changed alone asks
-nothing. When the request is of one task and the turn marked several done, each of them is
-offered, whichever the model marks. With no line marked, or a reply that cannot be read, the lines are asked about by
-their words alone, as listed above; with no note marked, the change goes to its card. A turn asks two of these at most, of the
-note and of the line or the list, and never the same one twice. Several notes are not marked here: the card marks them
-(`ProposalReview`) and `ConditionMembers` looks at them.
+nothing. When the request is of one task and the turn marked several done, each of them is offered, whichever the model
+marks. With no line marked, or a reply that cannot be read, the lines are asked about by their words alone, as listed
+above; with no note marked, the change goes to its card. A turn asks each kind in this list twice at most, so that the
+calls of one never leave another unasked, and never the same one twice. Several notes are not marked here: the card
+marks them (`ProposalReview`) and `ConditionMembers` looks at them.
 
 **One note read as every one** (`OneOrMore`): the frame reads "delete the note in the Trips folder" as every note there.
 When it says every one, and the changes reach two notes or more, the model is asked by the grammar of the request, once,
@@ -250,7 +253,7 @@ What each option stands for is kept with it (`Chosen`: the note's path, the line
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
 answer typed instead ("the second") that settles nothing is not asked the same again: the loop is told what was offered,
 in order, and works with the answer (`TaskFrame.isAsked`). If it then changes a note that was not offered, that one is
-marked among those that were, not among what the frame reads in the answer alone. Whether what is typed is an answer at
+marked among those that were too, beside what the frame reads in the answer alone. Whether what is typed is an answer at
 all, or a request of its own to work on alone, the model says (`TurnRouter.answeredOf`). The question, its options, what
 they stand for and its request are kept in the chat's history (`TurnAsked`), so it can be answered, and gone on with,
 when the chat is opened again. For notes, the task's words are offered to the memory with the note chosen
