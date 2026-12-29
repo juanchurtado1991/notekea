@@ -135,11 +135,12 @@ class ChatMemoryTest {
     }
 
     // Suite3 web 5 of 2026-12-13: "add it to my garden plan" of a web answer of five tips had its first 400
-    // characters, one tip and no link; the answer before it may stay cut.
+    // characters, one tip and no link; the answer before it may stay cut. The review of 2026-12-28: of a long one its
+    // first 1,500 were.
     @Test
     fun `the last answer is given whole, the ones before it cut`() {
         val memory = ConversationMemory(CompactChatUseCase(engine))
-        val answer = "A tip with its page ([site.org](https://site.org/tip)). ".repeat(15)
+        val answer = "A tip with its page ([site.org](https://site.org/tip)). ".repeat(60)
 
         val history = memory.historyOf(chatOf(2, answer))
 
