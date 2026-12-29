@@ -167,7 +167,7 @@ internal object PageCited {
     // The words of [text] with a space at each side, so a run of them is found whole in another; the marks and emoji
     // around them are no word's.
     private fun runOf(text: String): String = RUN_WORD
-        .findAll(input = EMOJI_FORM.replace(TextFolder.fold(text), ""))
+        .findAll(input = TextFolder.fold(EMOJI_FORM.replace(text, "")))
         .joinToString(" ", " ", " ") { it.value }
 
     private fun figuresOf(text: String): Set<String> = FIGURE
@@ -260,8 +260,8 @@ internal object PageCited {
     private val STRIPPER = MarkdownLineStripper()
     private const val NAME_WORDS = 2
 
-    // A keycap (`1️⃣`) whole, no digit, and the selectors that say how the sign before them is drawn.
-    private val EMOJI_FORM = Regex("[0-9#*]\uFE0F?\u20E3|[\uFE0E\uFE0F]")
+    // A keycap (`1️⃣`) whole, no digit: taken out before folding, which drops its mark and would leave the digit.
+    private val EMOJI_FORM = Regex("[0-9#*]\uFE0F?\u20E3")
 
     // Scripts whose words are written together, or with their particles (Korean): each character is a word.
     private const val UNSPACED =
