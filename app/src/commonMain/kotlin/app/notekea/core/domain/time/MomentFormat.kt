@@ -8,6 +8,9 @@ import app.notekea.core.platform.composed
  * as they are, but for their digits, as Moment.js does.
  */
 class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
+    // Moment.js counts the weeks of English in its own way, those of most other languages as ISO does.
+    private val weeks = if (names.months == CalendarNames.ENGLISH.months) WeekCount.ENGLISH else WeekCount.ISO
+
     // Daily notes read every note name with the same pattern: its tokens and regular expression are built once.
     private val readers = mutableMapOf<String, Reader>()
 
@@ -158,8 +161,10 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
     }
 
     private fun writeWeekOrTime(token: String, moment: LocalMoment): String {
-        val (weekYear, week) = moment.date.isoWeek
+        val (isoYear, isoWeek) = moment.date.weekIn(WeekCount.ISO)
+        val (weekYear, week) = moment.date.weekIn(weeks)
         val weekday = names.weekdays[moment.date.dayOfWeek - 1]
+        val hourFromOne = (moment.hour + HOURS_IN_DAY - 1) % HOURS_IN_DAY + 1
         val twelveHour = (moment.hour + HOURS_IN_HALF_DAY - 1) % HOURS_IN_HALF_DAY + 1
 
         return when (token) {
@@ -167,9 +172,18 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             WEEKDAY_SHORT_NAME -> names.shortWeekdays[moment.date.dayOfWeek - 1]
             WEEKDAY_MIN_NAME -> weekday.take(MIN_NAME_LENGTH)
             WEEKDAY_NUMBER -> (moment.date.dayOfWeek % CalendarDate.DAYS_IN_WEEK).toString()
-            ISO_WEEK_YEAR -> weekYear.toString()
-            ISO_WEEK_PADDED -> week.twoDigits()
-            ISO_WEEK -> week.toString()
+            WEEKDAY_OF_WEEK -> weeks.dayIndexOf(moment.date).toString()
+            ISO_WEEKDAY -> moment.date.dayOfWeek.toString()
+            WEEK_YEAR -> weekYear.toString()
+            SHORT_WEEK_YEAR -> weekYear.mod(CENTURY).twoDigits()
+            WEEK_PADDED -> week.twoDigits()
+            WEEK -> week.toString()
+            ISO_WEEK_YEAR -> isoYear.toString()
+            SHORT_ISO_WEEK_YEAR -> isoYear.mod(CENTURY).twoDigits()
+            ISO_WEEK_PADDED -> isoWeek.twoDigits()
+            ISO_WEEK -> isoWeek.toString()
+            HOUR_FROM_ONE_PADDED -> hourFromOne.twoDigits()
+            HOUR_FROM_ONE -> hourFromOne.toString()
             HOUR_PADDED -> moment.hour.twoDigits()
             HOUR -> moment.hour.toString()
             TWELVE_HOUR_PADDED -> twelveHour.twoDigits()
@@ -201,9 +215,11 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         val captured: List<String>
     )
 
+    /** [isUnwritten]: Moment.js writes something for it, and Notekea its own text. */
     internal data class Token(
         val text: String,
-        val isLiteral: Boolean
+        val isLiteral: Boolean,
+        val isUnwritten: Boolean = false
     )
 
     companion object {
@@ -228,10 +244,14 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         private const val ESCAPE_OPEN = '['
         private const val HOUR = "H"
         private const val HOUR_PADDED = "HH"
+        private const val HOUR_FROM_ONE = "k"
+        private const val HOUR_FROM_ONE_PADDED = "kk"
+        private const val HOURS_IN_DAY = 24
         private const val HOURS_IN_HALF_DAY = 12
         private const val ISO_WEEK = "W"
         private const val ISO_WEEK_PADDED = "WW"
         private const val ISO_WEEK_YEAR = "GGGG"
+        private const val ISO_WEEKDAY = "E"
         private const val MERIDIEM_LOWER = "a"
         private const val MERIDIEM_UPPER = "A"
         private const val MIN_NAME_LENGTH = 2
@@ -248,12 +268,18 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         private const val QUARTER = "Q"
         private const val SECOND = "s"
         private const val SECOND_PADDED = "ss"
+        private const val SHORT_ISO_WEEK_YEAR = "GG"
+        private const val SHORT_WEEK_YEAR = "gg"
         internal const val SHORT_YEAR = "YY"
         private const val TWELVE_HOUR = "h"
         private const val TWELVE_HOUR_PADDED = "hh"
+        private const val WEEK = "w"
+        private const val WEEK_PADDED = "ww"
+        private const val WEEK_YEAR = "gggg"
         private const val WEEKDAY_MIN_NAME = "dd"
         private const val WEEKDAY_NAME = "dddd"
         private const val WEEKDAY_NUMBER = "d"
+        private const val WEEKDAY_OF_WEEK = "e"
         private const val WEEKDAY_SHORT_NAME = "ddd"
         internal const val YEAR = "YYYY"
         private const val YEAR_DIGITS = 4
@@ -275,9 +301,18 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             WEEKDAY_SHORT_NAME,
             WEEKDAY_MIN_NAME,
             WEEKDAY_NUMBER,
+            WEEKDAY_OF_WEEK,
+            ISO_WEEKDAY,
+            WEEK_YEAR,
+            SHORT_WEEK_YEAR,
+            WEEK_PADDED,
+            WEEK,
             ISO_WEEK_YEAR,
+            SHORT_ISO_WEEK_YEAR,
             ISO_WEEK_PADDED,
             ISO_WEEK,
+            HOUR_FROM_ONE_PADDED,
+            HOUR_FROM_ONE,
             HOUR_PADDED,
             HOUR,
             TWELVE_HOUR_PADDED,
@@ -289,9 +324,16 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
             MERIDIEM_UPPER,
             MERIDIEM_LOWER
         )
+
+        // Moment.js's other tokens: ordinals but the day's, whole dates (`LL`), zones, eras and fractions of a second.
+        private val UNWRITTEN =
+            Regex("[MQwW]o|DDDo|do|Y{5,6}|yo|y{1,4}|g{5}|G{5}|N{1,5}|S{1,9}|[xX]|z{1,2}|Z{1,2}|LTS?|L{1,4}|l{1,4}")
         private val SHORT_NAMES = setOf(MONTH_SHORT_NAME, WEEKDAY_SHORT_NAME)
         private val PUNCTUATION_MARK = Regex(ANY_PUNCTUATION)
         internal val NAMES = SHORT_NAMES + setOf(MONTH_NAME, WEEKDAY_NAME, WEEKDAY_MIN_NAME, DAY_ORDINAL)
+
+        /** Whether every token of [pattern] is one Notekea knows how to write. */
+        fun canWrite(pattern: String): Boolean = tokensOf(pattern).none { it.isUnwritten }
 
         /** Whether [pattern] writes something that changes with the language. */
         fun hasNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in NAMES }
@@ -377,14 +419,11 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
                     continue
                 }
 
-                val token = TOKENS.firstOrNull { pattern.startsWith(it, index) }
-
-                tokens += Token(
-                    token ?: pattern[index].toString(),
-                    token == null
-                )
-
-                index += token?.length ?: 1
+                val unwritten = UNWRITTEN.matchAt(pattern, index)?.value
+                val token = TOKENS.firstOrNull { unwritten == null && pattern.startsWith(it, index) }
+                val text = unwritten ?: token ?: pattern[index].toString()
+                tokens += Token(text, token == null, unwritten != null)
+                index += text.length
             }
 
             return tokens
