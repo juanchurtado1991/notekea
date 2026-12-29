@@ -244,8 +244,6 @@ class LargeFileSyncTest : TwoComputers("notekea-large-files") {
     @Test
     fun `once the host holds a version as large, it is synced as any other file`() = runBlocking {
         bothWithFilm()
-        }
-
         desktop.grow()
         sync(desktop)
         laptop.grow(extra = 2)
