@@ -12,75 +12,19 @@ object WebClipSection {
     const val PAGES = WebSourcesFolder.PAGES_HEADING
     private const val SKIPPED = "Not clipped (no article found):"
 
-    // Three pages at least, a paragraph on three in five of them is the site's, not the page's.
-    private const val MIN_SHARED = 3
-    private const val MENU_WORDS = 4
-    private const val MENU_RUN = 8
-    private const val SHARED_SHARE = 3
-    private const val SHARED_SHARE_DIVISOR = 5
     private val SITE_SUFFIX = Regex("\\s[-|–—]\\s[^-|–—]+$")
 
-    /** Whether a section of [pages] pages, its index included, is enough to tell the site's repeated text apart. */
-    fun isCleanable(pages: Int): Boolean = pages >= MIN_SHARED
-
-    /**
-     * A section's [clips], its index first, without what every page repeats (the site's menu, read as text on some
-     * sites) and without the site's name after each title ("Axiom - traceloop").
-     */
-    fun cleaned(clips: List<WebClip>): List<WebClip> {
-        if (!isCleanable(clips.size)) return clips
-
-        val shared = clips
-            .flatMap { it.article.paragraphs.distinct() }
-            .groupingBy { it }
-            .eachCount()
-            .filterValues {
-                it * SHARED_SHARE_DIVISOR >= clips.size * SHARED_SHARE
-            }.keys
-
+    /** A section's [clips], its index first, without the site's name after each title ("Axiom - traceloop"). */
+    fun withoutSiteName(clips: List<WebClip>): List<WebClip> {
         val suffix = SITE_SUFFIX
-            .find(clips.first().title)
+            .find(clips.firstOrNull()?.title.orEmpty())
             ?.value
             ?.takeIf { suffix ->
                 clips.drop(1).any { it.title.endsWith(suffix) }
-            }.orEmpty()
+            } ?: return clips
 
-        return clips.map { clip ->
-            val article = clip.article
-            val own = withoutMenus(article.paragraphs.filterNot { it in shared })
-
-            clip.copy(
-                title = clip.title.removeSuffix(suffix),
-                article = article.copy(paragraphs = own.ifEmpty { article.paragraphs })
-            )
-        }
+        return clips.map { it.copy(title = it.title.removeSuffix(suffix)) }
     }
-
-    // A run of many lines of a few words each is a menu read as text ("Community", "Support", "Start now", …).
-    private fun withoutMenus(paragraphs: List<String>): List<String> {
-        val isShort = paragraphs.map {
-            it.split(' ').size <= MENU_WORDS
-        }
-
-        val kept = mutableListOf<String>()
-        var start = 0
-
-        while (start < paragraphs.size) {
-            var end = start
-            while (isSameRun(isShort, start, end)) end++
-            val isMenu = isShort[start] && end - start >= MENU_RUN
-            if (!isMenu) kept += paragraphs.subList(start, end)
-            start = end
-        }
-
-        return kept
-    }
-
-    private fun isSameRun(
-        isShort: List<Boolean>,
-        start: Int,
-        end: Int
-    ): Boolean = end < isShort.size && isShort[end] == isShort[start]
 
     /**
      * Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). The index and the folder of its

@@ -173,6 +173,23 @@ class ClipSectionTest {
         )
     }
 
+    // Two pages of three with the same heading or the same command lost it, as the site's menu.
+    @Test
+    fun `what several pages say stays in each, and only the site's name leaves their titles`() {
+        val pages = listOf("Docs", "Axiom", "Datadog").map { name ->
+            val steps = (1..9).map { "Step $it" }
+            val said = listOf("About $name.", "### Parameters", "```\nnpm install traces\n```") + steps
+            WebClip("https://x.com/$name", "$name - Traces", "", Article(name, said))
+        }
+
+        val titled = WebClipSection.withoutSiteName(pages)
+
+        assertEquals(
+            listOf("Docs", "Axiom", "Datadog") to pages.map { it.article },
+            titled.map { it.title } to titled.map { it.article }
+        )
+    }
+
     // The PHP manual's pages end in .php, and none was offered.
     @Test
     fun `the pages of a site written in PHP count, what its software serves to programs does not`() {
