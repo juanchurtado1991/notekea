@@ -115,6 +115,16 @@ class ChangeArgumentsTest {
         )
     }
 
+    // The review of 2026-12-28: every mark at an end was taken off, so 6" was written as 6.
+    @Test
+    fun `a value keeps the marks that are its own, and loses the pair a broken call puts around it`() {
+        assertEquals(
+            listOf("6\"", "rock 'n'", "\"Dune\" and \"Emma\"", "2", "high", "high", ""),
+            listOf("6\"", "rock 'n'", "\"Dune\" and \"Emma\"", "{2}", "\"high\"", "{ \"high\" }", "\"}")
+                .map(ChangeChecks::writtenOf)
+        )
+    }
+
     // Suite3 3, batches 18u and 18w: the person's words written as a new note's template were refused as no note,
     // then as no template, and create_note was called again the same five times. A template no note is, is none.
     @Test
