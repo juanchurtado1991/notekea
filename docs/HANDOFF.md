@@ -166,8 +166,7 @@ browser 2026-12-28". To know to go on:
   section 9,000 characters on. Moving that text after the article glued words and cut dates. The smoke test by hand is
   not run. Two versions of Notekea open at once delete each other's browser and FFmpeg, which is accepted.
   A clock moved with two Notekeas open can make a living profile look abandoned: the page being read then fails.
-  A link inside a page that was read can be cited as a source though it was not opened. The tests of `app` hold 467 of
-  their 512 MB in main already (191 are Konsist's parsed sources, kept to the end), so one may run out of memory.
+  A link inside a page that was read can be cited as a source though it was not opened.
 - **Measured against main:** the pools and the conversations without the web are the same, and the web's are a little
   better, 10 s a question slower: the end of the same section of `docs/history.md`.
 

@@ -871,3 +871,9 @@ disagree both numbers are given:
 - Of the 58 that differ in both, the browser is right in 43 / 43 and main in 41 / 42.
 - A question takes 40 s instead of 30. The browser takes 390 MiB in the middle and 1,722 at most, and at least 6,990 MiB
   stayed free with the model loaded. 37 pages were not read: 36 refused by the site and one too slow.
+
+Twice in CI a test that reads a page with no end ran out of memory. The tests of `app` held 484 of their 512 MB, 467 in
+main, as Konsist keeps every file it parsed until its process ends. The architecture tests now run in a process of their
+own (`:app:architectureTest`), which leaves 210 MB, and Kover's line coverage is the same (92.9 %). The app had its part:
+a page given back to the browser was copied once more for each object around it, and the text being read was copied each
+time it grew. The tests of those pages now pass with 40 MB, where they needed 48.
