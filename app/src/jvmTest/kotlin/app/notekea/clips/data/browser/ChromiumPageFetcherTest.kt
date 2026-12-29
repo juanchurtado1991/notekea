@@ -177,9 +177,9 @@ class ChromiumPageFetcherTest {
         val left = web.profilesLeft()
 
         // Windows holds the files of a program that was killed a moment more: a later one deletes them.
-        for (next in 1..10) {
-            runBlocking { web.fetcherOf { RealBrowser.orSkip() }.fetch(web.addressOf("/notes.md")) }
-            if (web.profilesLeft() == 0) break
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(LET_GO_SECONDS)
+        while (web.profilesLeft() > 0 && System.nanoTime() < until) {
+            web.read("/notes.md")
             Thread.sleep(500)
         }
 
@@ -295,6 +295,7 @@ class ChromiumPageFetcherTest {
 
     private companion object {
         const val ENDS_SECONDS = 15L
+        const val LET_GO_SECONDS = 60L
         const val NEVER = 60_000L
 
         // Tries each address, and says how many it tried once every one has ended.

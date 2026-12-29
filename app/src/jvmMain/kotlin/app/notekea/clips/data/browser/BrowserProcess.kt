@@ -8,10 +8,12 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
+import kotlin.io.path.name
 
 /**
  * A browser started for reading pages, with an empty [profile] of its own that goes with it. It takes its [orders] and
@@ -142,12 +144,18 @@ internal class BrowserProcess private constructor(
         /** Deletes the profiles in [profiles] of a Notekea that is gone without closing its browser, those it can. */
         @OptIn(ExperimentalPathApi::class)
         fun sweep(profiles: Path) {
-            val left = profiles.toFile().listFiles().orEmpty().filter { folder ->
-                val owner = folder.name.substringBefore(PID_END).toLongOrNull()
-                owner == null || ProcessHandle.of(owner).isEmpty
+            profiles.toFile().listFiles().orEmpty().forEach { folder ->
+                runCatching { if (!isOwned(folder.toPath())) folder.toPath().deleteRecursively() }
             }
+        }
 
-            left.forEach { runCatching { it.toPath().deleteRecursively() } }
+        // Whether the Notekea that made [profile] still runs. Its number is given to another program once it is gone:
+        // that one started after the profile was made.
+        private fun isOwned(profile: Path): Boolean {
+            val number = profile.name.substringBefore(PID_END).toLongOrNull() ?: return false
+            val started = ProcessHandle.of(number).flatMap { it.info().startInstant() }.orElse(null) ?: return false
+            val made = Files.readAttributes(profile, BasicFileAttributes::class.java).creationTime()
+            return !started.isAfter(made.toInstant())
         }
 
         /** Deletes [profile], waiting for the files the system still holds of a browser that ended. */
