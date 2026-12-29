@@ -933,6 +933,8 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
 - **A not found reply is a slip** when what was found was said to hold all that is asked and the conclusion answers it:
   the conclusion stands. Since 2026-12-28 so it is when it was said to hold part, if what was found writes every name
   and figure of the conclusion (`AgentFinalAnswer.isStanding`): no note writes the opinion asked of it.
+  Said to hold nothing, it counts as part when the note the task means was read, by its words, the person's choice or
+  as the open one, and what was found backs the conclusion (`HeldReader`).
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
 - **The question toolset** now holds `tally` and `days` too.

@@ -274,8 +274,17 @@ internal class TurnEnd(
             isOfNoNote(state),
             state.frame?.count == FrameCount.EVERY,
             state.short,
+            isMeantRead(state),
             { AnswerFigures.madeUpIn(it, state) }
         )
+    }
+
+    // Whether the note the task means was read: the one its words or the person settled, or the open one it points at.
+    // Any other pick of the model's may be the wrong note, which the notes' own silence then tells.
+    private fun isMeantRead(state: TurnState): Boolean {
+        val frame = state.frame ?: return false
+        val isSure = !frame.isGuessed || frame.meant == state.turn.openNote
+        return isSure && frame.meant in state.turn.reads.opened
     }
 
     /**
