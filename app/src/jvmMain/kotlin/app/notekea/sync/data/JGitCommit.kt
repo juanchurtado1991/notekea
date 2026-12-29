@@ -18,6 +18,7 @@ internal object JGitCommit {
 
     fun all(git: Git, message: String) {
         // What nothing keeps out any more (a film compressed, a folder no longer a repository) is synced again.
+        LargeFiles.mark(git)
         JGitExclude.review(git) { LargeFiles.isOver(it) || NestedRepositories.isNested(it) }
 
         val status = git.status().call()
