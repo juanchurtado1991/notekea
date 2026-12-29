@@ -76,8 +76,8 @@ sealed interface ActionProblem {
      */
     data object NotInNotes : ActionProblem
 
-    /** A link between notes whose meaning is not related: left out of the card. */
-    data object Unrelated : ActionProblem
+    /** A link of a note to itself: left out of the card. */
+    data object LinkToItself : ActionProblem
 
     /** The due [days] the person did not ask for, nor did a line read write beside the task: it is added with none. */
     data class DayUnasked(val days: List<String>) : ActionProblem

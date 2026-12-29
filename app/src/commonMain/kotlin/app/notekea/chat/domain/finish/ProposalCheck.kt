@@ -10,8 +10,6 @@ import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.web.domain.PageProblem
 
 /**
@@ -20,8 +18,7 @@ import app.notekea.core.web.domain.PageProblem
  */
 class ProposalCheck(
     private val checkPlan: CheckPlanUseCase,
-    private val composeNotes: ComposeNotesUseCase,
-    private val linkCheck: LinkCheck = LinkCheck.NOT_ITSELF
+    private val composeNotes: ComposeNotesUseCase
 ) {
     /** How the turn ends on [proposal]'s steps: proposed, finished when the notes hold nothing for them, or stopped. */
     suspend fun stepOf(
@@ -109,9 +106,9 @@ class ProposalCheck(
             val isOrphaned = failures.isNotEmpty() && isOrphan
             if (isOrphaned) return@forEach
 
-            // A link between notes unrelated in meaning is left out, said under the card.
-            if (!isLinkable(step, task, vault)) {
-                failures += ActionProblem.Unrelated
+            val isToItself = step.kind == ActionKind.LINK_NOTES && step.notes.singleOrNull() == step.target
+            if (isToItself) {
+                failures += ActionProblem.LinkToItself
                 return@forEach
             }
 
@@ -166,45 +163,6 @@ class ProposalCheck(
             failures.distinct()
         )
     }
-
-    private suspend fun isLinkable(
-        step: ActionStep,
-        task: TurnTask,
-        vault: ProposalVault
-    ): Boolean {
-        val note = step.notes.singleOrNull()
-        val target = step.target
-
-        val isLink =
-            step.kind == ActionKind.LINK_NOTES &&
-                note != null &&
-                target != null
-
-        if (!isLink) return true
-
-        // The two notes the person names are linked however far apart in meaning: the check is of the model's choice.
-        val check = if (isNamed(note, target, task, vault.openNote)) LinkCheck.NOT_ITSELF else linkCheck
-        return check.isRelated(vault, note, target)
-    }
-
-    // Whether the person's words write the names of both notes, or of one that is linked with the open note.
-    private fun isNamed(
-        note: RelativePath,
-        target: RelativePath,
-        task: TurnTask,
-        openNote: RelativePath?
-    ): Boolean {
-        val said = phraseOf(task.words)
-
-        val (written, unwritten) = listOf(note, target).partition {
-            phraseOf(it.nameWithoutExtension) in said
-        }
-
-        return written.isNotEmpty() && unwritten.all { it == openNote }
-    }
-
-    // Its words with a space around each, so a name is found only whole: "RAM" is not in "program".
-    private fun phraseOf(text: String): String = TextFolder.words(text).joinToString(" ", " ", " ")
 
     private fun oneNoteEach(step: ActionStep): List<ActionStep> {
         if (step.kind != ActionKind.MAKE_CARDS) return listOf(step)
