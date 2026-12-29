@@ -144,7 +144,7 @@ fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To k
 - **Left open:** 4.7-01 and 4.2-05 were not run with a model since their mend; what they check was tried without one.
 
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
-the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is `fix/large-files`.
+the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is left out (below).
 The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
 
 - **A draft is kept at each autosave the note could not take** (`EditorUnsaved.keepAsDraft`), over the text it was typed
@@ -162,6 +162,35 @@ The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
   loaded. A repository that already holds two names that differ only in case does not sync on Windows and macOS until one is renamed; the check
   takes accents written in two forms for one name too, as macOS does, where Windows tells them apart. The smoke test by
   hand is not run.
+- **Left out, a synced file grown past 100 MB:** it still leaves the repository, and so the other devices. To keep there
+  the last version that fitted, the large file had to be moved out of Git's way at each pull, and a second Notekea on
+  the vault, or one killed midway, could lose it here. A sound way: merge in memory and write only the paths that are
+  not large. Open too: when another device puts such a file back, JGit's checkout may write over the ignored one here
+  (read in the code, not tried).
+
+**2026-12-29, `fix/text-kept-right` (one pull request into `main`, the second of four that take out fragile code):**
+points 13 to 32 of the review of the whole app, and one resolver for embeds. What each was, and why the old rules were
+there: `docs/history.md`, "Text kept right 2026-12-29". To know to go on:
+
+- **What the chat reads changes in seven commits, each apart so that it can be measured and taken out:** the blocks the
+  pages of a section share, those a page repeats, its tables and the space before a point; the prompt of a query ("at
+  least", "at most"); a tag no note has, told as such; and the address beside each page of a section's index. None is
+  measured with the model.
+- **At the first start** the notes are read again from disk once (`10.sqm`), as cached tags were cut and tasks lost.
+  The search index is not made again: a note with a code block left open in a quote is cut as before until it changes.
+- **At the next update of the web sources** each clip is marked again with `ArticleMark.EXTRACTION` 4 and keeps its
+  article, unless a part of it is replaced in its place. A site's menu that its page does not mark as one is no longer
+  taken out by being repeated.
+- **`LinkResolver` alone says which file an embed shows**, opens and follows on a rename (`Embed.fileAmong`). A bare
+  name that several files share is the one of the note's folder, then of its attachments folder, then the shallowest,
+  then the first by path: what notes already showed. A Markdown link that is no embed (`NoteLink.isEmbed`) leads, after
+  the note's folder, to the root's, as it did. The chat still reads none of two documents of a name, unless the link's
+  folder, the note's or a Markdown link to the root says which.
+- **Left open:** a site's pages that end in `.php` are still not offered (point 28): nothing in a link's address tells
+  them from `/wp-login.php`, and an update clips new links without asking. A page that draws a part twice, one of them
+  hidden by its style, keeps both. The weeks of any language but English are ISO's (`WeekCount`), which is wrong in a
+  few, as Brazilian Portuguese or Japanese. `WholeWord`, `CardPatterns.WORD`, `MentionsFinder` and `PropertyKeys`
+  still end a word at a Hindi or Thai mark. "й" is found by "и". The smoke test by hand is not run.
 
 **2026-12-28, `feature/web-browser-4` (#441, one pull request into `main`):** pages are read by a
 Chromium browser alone (`ChromiumPageFetcher`). Why, and what was measured: `docs/history.md`, "Web pages read by a
@@ -186,7 +215,7 @@ browser 2026-12-28". To know to go on:
 - **Every document of the tab is judged** (`PageLoad`), the first and those its scripts lead to, and its body is taken
   by parts, given up over 10 MB and handed back to the browser whole. A body sent with no length and cut halfway cannot
   be told from a whole one: Chromium gives both the same.
-- **`ArticleMark.EXTRACTION` is 3**: raise it whenever the extractor gives other text of the same page.
+- **`ArticleMark.EXTRACTION` is 4**: raise it whenever the extractor gives other text of the same page.
 - **Recorded pages** replay as before; from the extractor's commit on the same page gives other text, so a comparison
   with the same pages is made at the commit before it.
 - **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
