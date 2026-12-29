@@ -13,7 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A tally counts each figure as its line writes it, once, and says what it does not count. */
+/** A tally counts each figure as its line writes it, and says what it does not count. */
 class TallyFiguresTest {
     private val note = RelativePath("Ausgaben.md")
 
@@ -74,17 +74,16 @@ class TallyFiguresTest {
         )
     }
 
+    // The measurement of 2026-12-28: seven who paid the one price a note writes were counted as one.
     @Test
-    fun `a line named twice counts once and is said, two lines alike count both`() = runTest {
-        val items = listOf("50 | Stunde", "50 | Stunde")
+    fun `a price written once counts each time it is named, and two lines alike count both`() = runTest {
+        val text = "Frühbucher: 50 €\n- Ana, bezahlt\n- Uwe, bezahlt"
+        val paid = listOf("50 | Frühbucher, Ana", "50 | Frühbucher, Uwe")
+        val hours = listOf("50 | Stunde", "50 | Stunde")
 
         assertEquals(
-            listOf(
-                listOf("tally sum of 1: 50", "Counted:", "- 50: Stunde: 50") +
-                    listOf("Named twice, counted once:", "- 50 | Stunde"),
-                listOf("tally sum of 2: 100", "Counted:", "- 50: Stunde: 50", "- 50: Stunde: 50")
-            ),
-            listOf("Stunde: 50", "Stunde: 50\nStunde: 50").map { tallied(it, items) }
+            List(2) { "tally sum of 2: 100" },
+            listOf(tallied(text, paid), tallied("Stunde: 50\nStunde: 50", hours)).map { it.first() }
         )
     }
 
