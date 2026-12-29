@@ -12,6 +12,7 @@ import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownCode
@@ -110,7 +111,7 @@ class ComposeNotesUseCase(
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
-                Drafted(textNotes.of(step, request.text, notes.map { it.file.path }))
+                fromText(step, request, notes)
             }
 
             else -> {
@@ -133,7 +134,9 @@ class ComposeNotesUseCase(
         return step.copy(
             pages = step.pages.map { it.named() },
             content = written,
-            isGiven = drafted.isGiven
+            isGiven = drafted.isGiven,
+            dropped = drafted.dropped,
+            unbacked = drafted.unbacked
         )
     }
 
@@ -339,6 +342,24 @@ class ComposeNotesUseCase(
         return Drafted(listOf(draft))
     }
 
+    // The notes are in the model's own words, so of the text they keep only its figures and addresses can be compared.
+    private suspend fun fromText(
+        step: ActionStep,
+        request: TurnTask,
+        notes: Collection<NoteEntry>
+    ): Drafted {
+        val drafts = textNotes.of(step, request.text, notes.map { it.file.path })
+        val written = drafts.joinToString("\n") { it.text }
+        val pasted = request.given ?: request.text
+
+        return Drafted(
+            drafts,
+            dropped = BackedFigures.missingIn(pasted, listOf(written)) +
+                UrlsNamed.writtenIn(pasted).filter { it !in written },
+            unbacked = BackedFigures.missingIn(written, listOf(request.text))
+        )
+    }
+
     private suspend fun fromNotes(
         step: ActionStep,
         request: TurnTask,
@@ -349,8 +370,8 @@ class ComposeNotesUseCase(
         // What the person dictated is the note, as they said it.
         val dictated = DictatedNote.textOf(step, request)
 
-        val (body, isKept) = if (dictated != null) {
-            dictated to (dictated == request.given)
+        val (written, isKept) = if (dictated != null) {
+            WrittenBody(dictated) to (dictated == request.given)
         } else {
             givenOr(request) {
                 notesWriter.bodyOf(
@@ -367,10 +388,15 @@ class ComposeNotesUseCase(
 
         val draft = NoteDraft(
             NoteFileName.pathIn(title, step.newNoteFolder),
-            "# $title\n\n$body\n"
+            "# $title\n\n${written.text}\n"
         )
 
-        return Drafted(listOf(draft), isKept, isKept || dictated != null)
+        return Drafted(
+            listOf(draft),
+            isKept,
+            isKept || dictated != null,
+            unbacked = written.unbacked
+        )
     }
 
     /**
@@ -411,22 +437,25 @@ class ComposeNotesUseCase(
     // addresses of the pages to write it from are no text of it.
     private suspend fun givenOr(
         request: TurnTask,
-        write: suspend () -> String
-    ): Pair<String, Boolean> = try {
+        write: suspend () -> WrittenBody
+    ): Pair<WrittenBody, Boolean> = try {
         write() to false
     } catch (problem: ComposeProblem) {
         val given = request.given?.takeUnless { UrlsNamed.isOnlyIn(it) }
-        (given ?: throw problem) to true
+        WrittenBody(given ?: throw problem) to true
     }
 
     /**
      * The notes a step writes; [isGiven] when their text is the person's own, and [isKept] when it was pasted, and so
-     * is never cleaned.
+     * is never cleaned; [dropped] is what they left out of the text they are made of, and [unbacked] what they hold
+     * that it does not.
      */
     private class Drafted(
         val drafts: List<NoteDraft>,
         val isKept: Boolean = false,
-        val isGiven: Boolean = false
+        val isGiven: Boolean = false,
+        val dropped: List<String> = emptyList(),
+        val unbacked: List<String> = emptyList()
     )
 
     private companion object {
