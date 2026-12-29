@@ -13,7 +13,7 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * Whether the person speaks of one note where the frame reads every one and the turn changes several: "delete the note
  * in the Trips folder" is one, whichever of its notes it is. It is asked by the grammar of the request, once a turn,
- * and only of such a change.
+ * and only of such a change. A reply that cannot be read, or cannot tell, is no word for several.
  */
 internal class OneOrMore(
     private val llmEngine: LlmEngine,
@@ -27,7 +27,7 @@ internal class OneOrMore(
 
         val question = "Request: ${state.task.text}\n\nWhat it is about: ${frame.words.orEmpty()}"
         val number = state.marks.getOrPut(question) { fieldsOf(question) }[NUMBER]
-        return if (number == ONE || number == UNCLEAR) notes else emptyList()
+        return if (number == MORE) emptyList() else notes
     }
 
     private suspend fun fieldsOf(question: String): Map<String, String> = ModelQuestion

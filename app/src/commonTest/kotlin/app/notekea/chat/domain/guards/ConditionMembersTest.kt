@@ -58,6 +58,7 @@ class ConditionMembersTest {
 
             when {
                 asked.startsWith(ROUTER_PROMPT) -> ROUTE
+                asked == OneOrMore.INSTRUCTIONS -> """{"shown":"clients","number":"more"}"""
                 asked.startsWith(MEETS) && OWES in shown -> """{"meets":"yes"}"""
                 asked.startsWith(MEETS) -> """{"meets":"no"}"""
                 asked.startsWith(LOOP_PROMPT) && HELD in shown -> PROPOSE
