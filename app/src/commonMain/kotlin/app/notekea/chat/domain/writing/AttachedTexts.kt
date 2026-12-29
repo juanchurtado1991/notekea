@@ -35,7 +35,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
             .distinct()
 
         val read = documents.map {
-            it.file.path.name to noteTextCache.bodyOf(vaultPath, it).orEmpty()
+            it.file.path to noteTextCache.bodyOf(vaultPath, it).orEmpty()
         }
 
         // A document attached that is not in the vault, or one with no text in it. A link to a note whose name has
@@ -44,7 +44,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
             .filter { found[it] == null }
             .map { it.target.substringAfterLast('/') }
             .filter { DocumentFormat.of(RelativePath(it)) != null } +
-            read.filter { it.second.isBlank() }.map { it.first }
+            read.filter { it.second.isBlank() }.map { it.first.name }
 
         val attached = read.filter { it.second.isNotBlank() }
 
@@ -54,8 +54,8 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
                 MarkdownPatterns.LINK.replace(it, "").isNotBlank()
             }.orEmpty()
 
-        val text = own.trim() + attached.joinToString("") { (name, text) ->
-            "\n\n## Attached document: $name\n\n${text.trim()}"
+        val text = own.trim() + attached.joinToString("") { (path, text) ->
+            "\n\n## Attached document: ${path.name}\n\n${text.trim()}"
         }
 
         return ReadNote(

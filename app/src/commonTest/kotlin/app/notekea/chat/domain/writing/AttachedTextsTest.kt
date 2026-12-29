@@ -25,7 +25,7 @@ class AttachedTextsTest {
         val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, document))
 
         assertEquals(
-            listOf(listOf("Garantía del año.pdf"), emptyList()),
+            listOf(listOf(document.file.path), emptyList<String>()),
             listOf(read.attached, read.unread)
         )
     }
@@ -41,7 +41,7 @@ class AttachedTextsTest {
         val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, document))
 
         assertEquals(
-            listOf(listOf("Garanti\u0301a.pdf"), emptyList()),
+            listOf(listOf(document.file.path), emptyList<String>()),
             listOf(read.attached, read.unread)
         )
     }
