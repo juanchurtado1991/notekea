@@ -129,6 +129,14 @@ class RememberKeptTest : ViewModelTestBase() {
         assertEquals(List(lines.size) { ActionStatus.PROPOSED } to 0, ended to runner.ran.size)
     }
 
+    // The review of 2026-12-29: in lower case, words after a code have the shape of an IBAN.
+    @Test
+    fun `a line with a code before its words is kept at once`() = runTest(testDispatcher) {
+        val lines = listOf("CS50 homework goes in Study", "KW12 meetings go in Work")
+        val ended = lines.map { statusOf("organize", ACCOUNT.replace(LINE, it), "remember that $it") }
+        assertEquals(List(lines.size) { ActionStatus.DONE } to lines.size, ended to runner.ran.size)
+    }
+
     @Test
     fun `the card says when the memory is longer than a turn is given`() = runTest(testDispatcher) {
         val long = List(40) { "- The notes of the team number $it go in the folder of the year they were written in" }

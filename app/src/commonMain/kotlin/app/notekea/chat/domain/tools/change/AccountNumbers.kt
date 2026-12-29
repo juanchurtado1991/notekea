@@ -7,10 +7,11 @@ package app.notekea.chat.domain.tools.change
 internal object AccountNumbers {
     private val LONG = Regex("\\d[\\d -]{11,}\\d")
 
-    private val IBAN = Regex(
-        "\\b[A-Z]{2}\\d{2}(?:[ -]*[A-Z0-9]{4}){2,7}(?:[ -]*[A-Z0-9]{1,3})?\\b",
-        RegexOption.IGNORE_CASE
-    )
+    private const val IBAN = "\\b[A-Z]{2}\\d{2}(?:[ -]*[A-Z0-9]{4}){2,7}(?:[ -]*[A-Z0-9]{1,3})?\\b"
+    private val IN_CAPITALS = Regex(IBAN)
+
+    // In lower case its shape is that of words, "CS50 homework goes in": only its check digits tell it.
+    private val IN_ANY_CASE = Regex(IBAN, RegexOption.IGNORE_CASE)
 
     private val CARD_DIGITS = 13..19
     private const val TEN = 10
@@ -20,11 +21,11 @@ internal object AccountNumbers {
     private const val IBAN_DIVISOR = 97
 
     /** Whether [text] writes a number that long, whatever it is: the person says whether to keep it. */
-    fun mayBeIn(text: String): Boolean = LONG.containsMatchIn(text) || IBAN.containsMatchIn(text)
+    fun mayBeIn(text: String): Boolean = LONG.containsMatchIn(text) || IN_CAPITALS.containsMatchIn(text)
 
     /** Whether [text] writes one by its check digits, with nothing beside it that is read as more of it. */
     fun isIn(text: String): Boolean =
-        LONG.findAll(text).any { isCard(it.value) } || IBAN.findAll(text).any { isIban(it.value) }
+        LONG.findAll(text).any { isCard(it.value) } || IN_ANY_CASE.findAll(text).any { isIban(it.value) }
 
     // The Luhn sum: from the last digit, every second one doubled and its digits added.
     private fun isCard(written: String): Boolean {
