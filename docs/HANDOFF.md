@@ -131,8 +131,8 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 **2026-12-29, `fix/tests-that-check` (one pull request into `main`):** the tests, the build and the CI of the review of
 fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To know to go on:
 
-- **What a test reads outside the sources is an input of its task** (`testedFiles` in `auto-test/build.gradle.kts`), or
-  the task keeps no result, as `:app:architectureTest`, which reads the whole repository. The nightly build runs with
+- **What a test reads outside the sources is an input of its task** (`testedFiles` in `auto-test/build.gradle.kts`,
+  `testedSmokeData` in `app/build.gradle.kts`), or the task keeps no result, as `:app:architectureTest`, which reads the whole repository. The nightly build runs with
   no build cache.
 - **A name shown in two places is told by its tag** (`TestTags`: the bookmarks, the note, the tabs, the tasks, the
   tree), never by where it is on screen. `scrollTo` is given the list that holds the text when the window has long ones.
@@ -140,7 +140,7 @@ fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To k
   may have no result of its own.
 - **The three checks main requires keep their names** (`ci.yml`): of documents alone they report from Linux. If the job
   that looks at what changed fails, everything is built.
-- **The commit hook only checks:** format and stage before committing.
+- **The commit hook only checks,** and it checks the working folder: format and stage before committing.
 - **Left open:** 4.7-01 and 4.2-05 were not run with a model since their mend; what they check was tried without one.
 
 **2026-12-28, `feature/web-browser-4` (#441, one pull request into `main`):** pages are read by a
@@ -1109,7 +1109,8 @@ cards show as text with the pictures under it; code and files inside a list or a
 Mermaid and comments show as written.
 
 The state of the work for the next agent, whichever it is (the rules are in `GUIDELINES.md`). Update this file
-whenever a milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
+whenever a milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be
+understood.
 
 Last updated: 2026-12-08 (**kotlinx-datetime** counts `CalendarDate`'s days, `chore/kotlinx-datetime`, see "Decisions to
 keep"); before that 2026-12-06 (**suggestions with the model, PR D**: names written without a link, notes with no cards,
@@ -1361,7 +1362,8 @@ pasted documentation page asks its question in the chat again.
    `ROADMAP.md` decided the toolbar takes no focus.
 5. **After 2.9:** check on the nightly that the fork loads on Windows and macOS, then measure memory there.
 6. **Intermittent Auto-Test failures on CI:** Windows failed once each in 1.1-07 and 1.4-05, and Ubuntu in
-   1.14-09; none is explained yet. 1.13-04 is (2026-12-29, `docs/history.md`, "Tests that check"). 1.12-01 (a real bug) and 1.17-04 are fixed.
+   1.14-09; none is explained yet. 1.13-04 is (2026-12-29, `docs/history.md`, "Tests that check"). 1.12-01
+   (a real bug) and 1.17-04 are fixed.
 7. **The 3.0 bench** (a Java server and Python scripts, outside the repository) is in the developer's
    `~/.cache/notekea-spike`, with every model and result; 3.4 can reuse its 30 actions and its unanswerable questions,
    the answer quality spike's expected facts and trap questions (`bench/facts.json`) and manual grades

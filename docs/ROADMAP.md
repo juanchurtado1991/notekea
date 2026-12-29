@@ -292,11 +292,11 @@ Built in #142:
   so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
   ticked in the chat can be read, the app says why and offers the sources left. Cases 4.4-09, 4.4-10, 4.7-20, 5.2-10.
   The chat's boxes show what they tick (`NotekeaLabeledCheckbox`).
-- **Tests that check (2026-12-29, `fix/tests-that-check`):** the cases that passed with a wrong app (1.13-02, 1.14-02,
-  2.7-01, 4.2-05, 4.7-01) and those that failed at random (1.4-04, 1.13-04, 1.18-04, 2.7-01, 2.11-01) look for what they
-  mean, with no longer wait. A test runs again when a file it reads changes, the nightly build keeps no result of the
-  day before, a merge does not cancel main's checks, and the commit hook changes nothing. The agents' instructions left
-  the repository. What each was: `docs/history.md`, "Tests that check 2026-12-29".
+- **Tests that check (2026-12-29, `fix/tests-that-check`):** the cases that passed with a wrong app (1.13-02, 2.7-01,
+  4.2-05, 4.7-01), the check of 1.14-02 that did and those that failed at random (1.4-04, 1.13-04, 1.18-04, 2.7-01,
+  2.11-01) look for what they mean, with no longer wait. A test runs again when a file it reads changes, the nightly
+  build keeps no result of the day before, a merge does not cancel main's checks, and the commit hook changes nothing.
+  The agents' instructions left the repository. What each was: `docs/history.md`, "Tests that check 2026-12-29".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
