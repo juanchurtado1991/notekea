@@ -270,13 +270,14 @@ theme tokens of `core.presentation.designsystem.theme`. Screens compose these co
 themselves.
 
 - **Use before you write.** Buttons and compact icon buttons, text fields and inline text fields, list items, tree
-  items (with or without an icon) and skeleton rows, tabs with a count and document tab strips (closable,
-  draggable, with a menu), tool rails, grid cards with a picture, toolbar capsules, chips, property fields edited in
-  place, date fields with a compact month calendar, tooltips that name shortcuts, segmented controls, dialogs, keycaps, coming-soon notices, the logo, badges, cards,
+  items (with or without an icon) and skeleton rows, tabs with a count and document tab strips (closable, draggable,
+  with a menu), check boxes (alone, or with their text: `NotekeaLabeledCheckbox`), tool rails, grid cards with a
+  picture, toolbar capsules, chips, property fields edited in place, date fields with a compact month calendar,
+  tooltips that name shortcuts, segmented controls, dialogs, keycaps, coming-soon notices, the logo, badges, cards,
   section headers (small capitals, folding, with a count) and the animated fold under them, a status bar with
-  clickable labels, separators and a progress item, a progress bar, scroll areas with a desktop scrollbar (`NotekeaScrollArea`,
-  `NotekeaLazyScrollArea`), action rows with keycaps (an empty pane's start actions),
-  empty states, error banners, context menus (nestable, with checked choices, explained options and submenus) and menu
+  clickable labels, separators and a progress item, a progress bar, scroll areas with a desktop scrollbar
+  (`NotekeaScrollArea`, `NotekeaLazyScrollArea`), action rows with keycaps (an empty pane's start actions), empty
+  states, error banners, context menus (nestable, with checked choices, explained options and submenus) and menu
   buttons, a grid size picker, attachments (image, file chip, missing file, embedded note), confirmation dialogs and a
   resizable split pane (its panel at the start or the end, floating over the content when there is no room) already
   exist (see the gallery: `./gradlew :app:run -Pgallery`).
