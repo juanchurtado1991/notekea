@@ -114,11 +114,19 @@ class RememberKeptTest : ViewModelTestBase() {
         )
     }
 
-    // No check digit tells it from a phone or a date, and kept at once no one would be asked.
+    // No check digit tells them from a phone or a date, and kept at once no one would be asked.
     @Test
     fun `a line with a number as long as an account's waits for Do it`() = runTest(testDispatcher) {
-        val status = statusOf("organize", ACCOUNT, "remember that my account is 12345678901234")
-        assertEquals(listOf<Any?>(ActionStatus.PROPOSED, 0), listOf(status, runner.ran.size))
+        val lines = listOf(
+            "my account is 12345678901234",
+            "my account is 1234 5678 9012",
+            "my card is 4111 1111 1111 1111 123",
+            "my card is 4111 1111 1111 1111 12/27",
+            "my account is ES91 2100 0418 4502 0005 1332 BBVA"
+        )
+
+        val ended = lines.map { statusOf("organize", ACCOUNT.replace(LINE, it), "remember that $it") }
+        assertEquals(List(lines.size) { ActionStatus.PROPOSED } to 0, ended to runner.ran.size)
     }
 
     @Test
@@ -164,7 +172,8 @@ class RememberKeptTest : ViewModelTestBase() {
 
     private companion object {
         const val REMEMBER = """{"tool":"remember","line":"my dentist is Dr. Ruiz","section":"people"}"""
-        const val ACCOUNT = """{"tool":"remember","line":"my account is 12345678901234","section":"about"}"""
+        const val LINE = "the line"
+        const val ACCOUNT = """{"tool":"remember","line":"$LINE","section":"about"}"""
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
     }
