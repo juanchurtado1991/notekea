@@ -524,7 +524,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from writes it. Several tasks asked at once keep each its day. It no longer puts on it today, nor another day of the
   note, and the card says which day was left out, with anything else left out of it. Its reply no longer tells of a day
   the task does not have, and a day, a property's value or a figure that only the chat's own answer wrote is no longer
-  taken as given.
+  taken as given. The day you tell a note by when the chat asks which ("the one of the 23rd") is no due day either.
 - Asked for what is due in a month, the chat no longer adds a wrong item to an answer that was right.
 - Asked for notes by a property none of them has, the chat says so and tells which notes there are, instead of trying
   another filter or asking you for one.

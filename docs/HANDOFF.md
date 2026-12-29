@@ -169,18 +169,21 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   change. Measured in the app (12B, 2026-12-28), of the 40 open requests only the one it was made for changes.
   **Limit:** in a language that marks no plural (Japanese, Chinese) it is read as all of them; the card lists them
   before anything is done.
-- The independent review of those rules is answered in `fix/marks-last`: what was offered before is told by
-  the thing and not by its label (`TurnTask.answersOn`), an item goes in the chosen heading's own list, only places of
-  its kind are looked at, the same change to several notes asks which, and marks of a list that cannot be read ask.
-  Measured in the app (12B, 2026-12-28), the 40 open requests and the 16 of `ConditionMembers` end as before it. After
-  an answer in words, a change to a note that was not offered is asked about among those that were, and no others; this
-  came after the measurement. **Limit:** marks of a note that cannot be read still let the change go to its card, as
-  none marked does. **Limit:** an answer by place ("the second one") is read by the model by the order it has itself,
-  not by that of the buttons, and any answer in words settles the notes that were offered, whichever the turn then
-  changes. **Left out:** giving the model the options with the answer, and looking at the change once more after it. In
-  14 conversations answered in words, and the 40 open ones (12B, 2026-12-28), it mended none and four were worse: three
-  asked again after the right change, and one ticked a single task of "las dos". **Limit:** the frame reads the answer
-  by itself, so when its words fit several other notes it may ask about those before any step.
+- The independent review of those rules is answered in `fix/marks-last`: what was offered before is told by the thing
+  and not by its label (`TurnTask.answersOn`), an item goes in the chosen heading's own list, only places of its kind
+  are looked at, the same change to several notes asks which, and marks of a list that cannot be read ask. Measured in
+  the app (12B, 2026-12-28), the 40 open requests and the 16 of `ConditionMembers` end as before it. After an answer in
+  words, a change to a note that was not offered is asked about among those that were, and no others; this came after
+  the measurement. **Limit:** marks of a note that cannot be read still let the change go to its card, as none marked
+  does. **Limit:** an answer by place ("the second one") is read by the model by the order it has itself, not by that of
+  the buttons, and any answer in words settles the notes that were offered, whichever the turn then changes. **Left
+  out:** giving the model the options with the answer, and looking at the change once more after it. In 14 conversations
+  answered in words, and the 40 open ones (12B, 2026-12-28), it mended none and four were worse: three asked again after
+  the right change, and one ticked a single task of "las dos". **Left out too:** looking at a note changed by a request
+  that the frame reads as of no note, as is done with no frame. It changed nothing in 70 conversations, and in one of
+  158 (12B, 2026-12-28) it asked which note when the request pointed back to the one the answer before rested on.
+  **Limit:** the frame reads the answer by itself, so when its words fit several other notes it may ask about those
+  before any step.
 - `ConditionMembers`, which reads each note of a change to every one that meets a condition, was measured on and off
   (12B, 2026-12-28, 16 requests written for it before any answer): 14 right with it, and 13 or 14 without it, by how
   one is counted, with 142 calls fewer (361 to 219). It stays for that one: it finds a note the request means that is
@@ -693,6 +696,13 @@ What to know to go on:
   tells a note named from a word used: capitals do not at the start of a line or in German, and a link or a listing that
   writes the name would let pass a note the model names from the vault's list. A short question to the model could,
   asked only when a note unread is about to be read for it. Not built, as it is to be measured first.
+- **The day a note is told by is no due day** (`fix/answer-day`, 2026-12-28, not measured in the app): "la del 23",
+  typed when the chat asked which meeting, was read as a day the request names, and any day passes once it names one. A
+  day that an offered note writes in its name or its properties, that the answer writes and the rest of the request does
+  not, is left out and told (`UnaskedDue`); "la del 23, para mañana" keeps tomorrow. **Limits:** a due day that is the
+  note's own and is said only in the answer is left out too, and told; a day the answer says with no number, in a
+  language other than English and Spanish, is not known in it; and once a request names any day, another that the model
+  makes up still passes.
 - **A due day no one asked for is not put on the task, whatever day it is** (2026-12-27): only today was taken out, so a
   task for a trip was due the day the trip starts. The day stays when one line of what the turn knows writes it and
   every word of the task. What the chat said proves nothing: its answer before told of a day it had made up, and in the
