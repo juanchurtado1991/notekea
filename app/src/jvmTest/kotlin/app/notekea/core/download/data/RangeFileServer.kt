@@ -1,4 +1,4 @@
-package app.notekea.ai.data
+package app.notekea.core.download.data
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer

@@ -1,6 +1,8 @@
 package app.notekea.ai.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.download.domain.DownloadError
+import app.notekea.core.download.domain.FakeDownloadStorage
 import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -8,7 +10,7 @@ import kotlin.test.assertEquals
 
 /** A chat model's files deleted by one rule, for Settings' Delete and a cancelled installation alike. */
 class DeleteModelUseCaseTest {
-    private val storage = FakeModelStorage()
+    private val storage = FakeDownloadStorage()
     private val activeModelStore = FakeActiveModelStore()
 
     private val deleteModel = DeleteModelUseCase(
@@ -39,7 +41,7 @@ class DeleteModelUseCaseTest {
         val deleted = deleteModel(ModelSize.COMPACT)
 
         assertEquals(
-            listOf(Outcome.Failure(ModelError.Storage), emptyList<String>(), ModelSize.COMPACT),
+            listOf(Outcome.Failure(DownloadError.Storage), emptyList<String>(), ModelSize.COMPACT),
             listOf(deleted, storage.deleted, activeModelStore.kept.value)
         )
     }

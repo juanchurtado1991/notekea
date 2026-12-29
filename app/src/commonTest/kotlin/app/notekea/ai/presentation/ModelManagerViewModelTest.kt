@@ -3,11 +3,11 @@ package app.notekea.ai.presentation
 import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeHardwareProbe
 import app.notekea.ai.domain.FakeModelInstaller
-import app.notekea.ai.domain.FakeModelStorage
 import app.notekea.ai.domain.Hardware
-import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
+import app.notekea.core.download.domain.FakeDownloadStorage
+import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 /** Settings → AI model: the recommended size first, then what the person does with each size. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ModelManagerViewModelTest : ViewModelTestBase() {
-    private val storage = FakeModelStorage()
+    private val storage = FakeDownloadStorage()
     private val hardware = FakeHardwareProbe()
     private val activeModelStore = FakeActiveModelStore()
     private val installer = FakeModelInstaller()

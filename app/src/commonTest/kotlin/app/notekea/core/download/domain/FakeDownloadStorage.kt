@@ -1,4 +1,4 @@
-package app.notekea.ai.domain
+package app.notekea.core.download.domain
 
 import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.Job
@@ -6,12 +6,12 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
- * [ModelStorage] in memory: [partial] holds the downloaded bytes of each file and [installed] the verified ones;
+ * [DownloadStorage] in memory: [partial] holds the downloaded bytes of each file and [installed] the verified ones;
  * [corrupted] files fail their checksum, as a damaged download does, and are deleted; [locked] ones cannot be deleted;
  * [isBroken] makes reading the free space fail, as a folder that cannot be written does, once [diskWait] ends: the disk
  * does not hear a cancellation.
  */
-class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage {
+class FakeDownloadStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : DownloadStorage {
     val partial = mutableMapOf<String, Long>()
     val installed = mutableSetOf<String>()
     val corrupted = mutableSetOf<String>()
@@ -22,26 +22,26 @@ class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage 
 
     override val folder: String = "/data/notekea/models"
 
-    override suspend fun isInstalled(file: ModelFile): Boolean = file.fileName in installed
+    override suspend fun isInstalled(file: DownloadFile): Boolean = file.fileName in installed
 
-    override suspend fun partialBytes(file: ModelFile): Long = partial[file.fileName] ?: 0
+    override suspend fun partialBytes(file: DownloadFile): Long = partial[file.fileName] ?: 0
 
-    override suspend fun freeBytes(): Outcome<Long, ModelError> {
+    override suspend fun freeBytes(): Outcome<Long, DownloadError> {
         val hasFailed = isBroken
         withContext(NonCancellable) { diskWait?.join() }
 
-        return if (hasFailed) Outcome.Failure(ModelError.Storage) else Outcome.Success(freeSpace)
+        return if (hasFailed) Outcome.Failure(DownloadError.Storage) else Outcome.Success(freeSpace)
     }
 
-    override suspend fun verifyAndInstall(file: ModelFile): Outcome<Unit, ModelError> {
+    override suspend fun verifyAndInstall(file: DownloadFile): Outcome<Unit, DownloadError> {
         partial.remove(file.fileName)
-        if (file.fileName in corrupted) return Outcome.Failure(ModelError.ChecksumMismatch)
+        if (file.fileName in corrupted) return Outcome.Failure(DownloadError.ChecksumMismatch)
         installed += file.fileName
         return Outcome.Success(Unit)
     }
 
-    override suspend fun delete(file: ModelFile): Outcome<Unit, ModelError> {
-        if (file.fileName in locked) return Outcome.Failure(ModelError.Storage)
+    override suspend fun delete(file: DownloadFile): Outcome<Unit, DownloadError> {
+        if (file.fileName in locked) return Outcome.Failure(DownloadError.Storage)
         deleted += file.fileName
         installed -= file.fileName
         partial.remove(file.fileName)

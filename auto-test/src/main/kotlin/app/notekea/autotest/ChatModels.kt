@@ -2,9 +2,9 @@ package app.notekea.autotest
 
 import app.notekea.ai.data.BundledModelCatalogSource
 import app.notekea.ai.domain.ModelCatalog
-import app.notekea.ai.domain.ModelFile
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.data.JvmAppDispatchers
+import app.notekea.core.download.domain.DownloadFile
+import app.notekea.core.llm.domain.ModelSize
 import com.testbuddy.Precondition
 import kotlinx.coroutines.runBlocking
 import java.io.IOException
@@ -44,7 +44,7 @@ object ChatModels {
         Files.isRegularFile(path) && Files.size(path) == file.sizeBytes
     }
 
-    private fun filesOf(size: ModelSize): List<ModelFile> = catalog
+    private fun filesOf(size: ModelSize): List<DownloadFile> = catalog
         .models
         .filter { it.size == size }
         .map { it.file } + catalog.reranker
@@ -53,7 +53,7 @@ object ChatModels {
         ?: QaAppData.current().resolve(QA_MODELS)
 
     // A hard link where the file system allows it, a symbolic one where not, and a copy as the last resort.
-    private fun link(file: ModelFile, folder: Path) {
+    private fun link(file: DownloadFile, folder: Path) {
         val from = source().resolve(file.fileName)
         val to = folder.resolve(file.fileName)
         if (Files.exists(to)) return
