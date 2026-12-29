@@ -95,7 +95,7 @@ data class SectionLinks(
         private val NAMESPACE = Regex("(^|/)[A-Z][A-Za-z_]*:")
 
         private val MACHINE = Regex(
-            "/(feed|wp-json|wp-includes|wp-content|wp-admin|xmlrpc\\.php|cdn-cgi)(/|$)|\\.php$",
+            "/(feed|wp-json|wp-includes|wp-content|wp-admin|xmlrpc\\.php|cdn-cgi)(/|$)",
             RegexOption.IGNORE_CASE
         )
 
