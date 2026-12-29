@@ -135,8 +135,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings → Properties is a card for each property (design E): a switch puts it in every new note (by hand or by
   the chat) and the card shows the value it starts at; tags too have a switch. The page scrolls as cards grow.
 - Each change on a chat card has a box: unchecked, Do it leaves it out ("Do 3 of 4").
-- The chat links only notes related in meaning, as the Related panel finds them (0.70 or closer), never a note to
-  itself; the others are left out and said so.
+- The chat never links a note to itself, and says so.
 - The web offer names what it would search for, as the model reads the request in its own words: "crea una nota
   sobre ranas" offers "ranas", "investiga sobre X" offers "X", and a question is offered whole.
 - A note the notes hold nothing for is no longer written, whatever words the model would use: the writer replies
@@ -203,6 +202,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deleting no longer says it failed when the system's trash was slow and had taken the note.
 - A link to a picture whose name several folders share opens the one the note shows. Renaming that one, or moving a
   folder that holds another, updates the note so that it still shows it.
+- The chat no longer writes over a sum in its answer, and a figure that nothing backs is told under it. A "1.250" that
+  nothing in its note explains is told too, with how it was read.
+- "Ana owes Luis" and "Luis owes Ana" are two things to remember. A line with a number as long as an account's waits on
+  its card instead of being refused, and one that is surely a card's or an account's is still refused.
+- "Pay rent and utilities" no longer ticks the task "Pay rent": the chat asks which you mean.
+- A note is moved to a folder that exists, or to one the card says it makes, never to a new one made without a word.
+- The chat says when it answered from only the start of a page or a note, and which of your instructions and skills are
+  too long or too many to follow whole.
+- Asked to make a note shorter, the chat shows the card with the lines that go, instead of refusing, or says that the
+  old text is replaced whole when it is in other words.
+- "Yes, go ahead" sends the web search it shows, as its button does; "yes, but without the name" sends nothing.
+- A line under your request that says how to write the note ("keep it short") is no longer the note's text, and a
+  question beside a change is answered though it has no question mark, unless it is what the web is asked for the
+  change.
+- Of several items added to a note, where each one goes is asked by itself.
+- A folder is found when you write its name without accents.
+- When the chat writes a section again for the same note, the card lists what only the first one said. A link between
+  two notes is proposed whatever they are about.
+- A vault of more than 1,000 notes is checked when you ask how it could be better. The notes of a folder with no tag are
+  that folder's alone, two notes of one name are told apart among the sources, and the last answer is remembered whole.
+- A Mac is given the models that its memory holds.
 - The answer to a question asked with a change is shown too when the notes hold nothing to write, or when the chat asks
   which note you mean.
 - The figures the chat could not trace, and why a web search gave nothing, are still told when the chat is opened again.
