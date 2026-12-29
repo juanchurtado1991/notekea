@@ -42,9 +42,15 @@ internal class NotesWriter(
         request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        earlier: List<ActionStep> = emptyList()
+        earlier: List<ActionStep> = emptyList(),
+        links: WebLinks = WebLinks()
     ): WrittenBody {
         val sources = sourcesOf(step, vaultPath, notes, earlier)
+
+        // What the notes write is the person's; what the pages write is only seen.
+        val pageTexts = step.pages.map { it.text }
+        val own = sources.map { it.second }.filterNot { it in pageTexts } + request.text
+        val known = links.knowing(step.pages, own)
         val chars = sources.sumOf { it.second.length }
 
         // Counted in the model's own tokens, against the context this machine gives it (`docs/agent-loop.md`,
@@ -92,11 +98,8 @@ internal class NotesWriter(
         val linksTokens = step.pages.size * LINKS_TOKENS
         val maxTokens = (words * TOKENS_PER_WORD + linksTokens).coerceAtMost(room)
 
-        // Its pages linked by their own address before it is checked: a retyped one is no figure to write again.
-        val first = PageLinks.kept(
-            WrittenReply.of(llmEngine, messages, maxTokens),
-            step.pages
-        )
+        // Its links checked before its figures: those of an address retyped are none to write again.
+        val first = known.kept(WrittenReply.of(llmEngine, messages, maxTokens))
 
         // A body the notes hold nothing for is no note: the turn says so instead and offers the web.
         if (isNotInNotes(first, request.text, given)) {
@@ -113,7 +116,7 @@ internal class NotesWriter(
             writtenAgain(
                 messages + WritePrompt.again(wrong),
                 maxTokens,
-                step.pages,
+                known,
                 sources
             )
         }
@@ -133,13 +136,10 @@ internal class NotesWriter(
     private suspend fun writtenAgain(
         messages: List<ChatMessage>,
         maxTokens: Int,
-        pages: List<ReadPage>,
+        links: WebLinks,
         sources: List<Pair<String, String>>
     ): String {
-        val again = PageLinks.kept(
-            WrittenReply.of(llmEngine, messages, maxTokens),
-            pages
-        )
+        val again = links.kept(WrittenReply.of(llmEngine, messages, maxTokens))
 
         // Told to leave out what the notes do not say, it may find that they say nothing.
         if (AnswerPrompt.opensNotFound(again)) throw ComposeProblem(ActionProblem.NotInNotes)

@@ -122,6 +122,7 @@ class ProposalCheck(
                 vault.notes,
                 composed,
                 vault.drawn,
+                vault.links,
                 { report(AgentStep.Writing(it)) }
             )
 
