@@ -24,12 +24,10 @@ class WebLinks(
         (own + bare + results).flatMap { addressesIn(it) } + pages.map { it.address }
     }
 
-    private val sourceKeys by lazy { sources.mapTo(HashSet()) { ReadPage.keyOf(it).lowercase() } }
+    private val sourceKeys by lazy { sources.mapTo(HashSet(), ReadPage::keyOf) }
 
-    // Every address known, by the page it names, whatever its case.
-    private val known by lazy {
-        (sources + pages.flatMap { addressesIn(it.text) }).groupBy { ReadPage.keyOf(it).lowercase() }
-    }
+    // Every address known, by the page it names.
+    private val known by lazy { sourceKeys + pages.flatMap { addressesIn(it.text) }.map(ReadPage::keyOf) }
 
     private val read by lazy { PageCited.readOf(pages) }
 
@@ -39,8 +37,9 @@ class WebLinks(
 
     /**
      * [text] with each link whose address the turn knows as it is, but for one cited as a source of a line an opened
-     * page tells, and only seen inside a page: it leads to that page. A link to an address it does not know leads to
-     * the one page opened on the site it names, or is its words alone. Code stays as written.
+     * page tells, and only seen elsewhere inside a page: it leads to that page. A link to an address it does not know
+     * leads to the one page opened on its site when it names the site alone, else it is its words. Code stays as
+     * written.
      */
     fun kept(text: String): String {
         if (WEB !in text) return text
@@ -81,45 +80,59 @@ class WebLinks(
         if (!written.startsWith(HTTP) || WEB !in written) return found.value
 
         val label = found.groupValues[WORDS]
-        val isCited = isSite(label, written)
-        val address = knownAs(written)
 
-        if (address != null) {
-            val isOnlySeen = ReadPage.keyOf(address).lowercase() !in sourceKeys
-            val source = if (isCited && isOnlySeen) PageCited.backingOf(LINK.replace(line, " "), read) else null
-            return source?.let(::linkTo) ?: found.value.replace(written, address)
+        if (isKnown(written)) {
+            val isOnlySeen = ReadPage.keyOf(written) !in sourceKeys
+            val source = if (isOnlySeen && isCited(label, written)) sourceOf(line, written) else null
+            return source?.let(::linkTo) ?: found.value
         }
 
-        val page = if (isCited) openedOn(written) else null
-        return page?.let(::linkTo) ?: if (WEB in label) WebHost.of(written) else label
+        return sitePage(label, written)?.let(::linkTo)
+            ?: WebAddress.BARE.replace(label) { addressOf(it.value, it.value) }
+    }
+
+    // The page opened that says [line]; none when one says it right beside its link to [address], as that may be what
+    // the line tells of: "The official site is [parks.org](…)".
+    private fun sourceOf(line: String, address: String): ReadPage? {
+        val said = LINK.replace(line, " ")
+        val key = ReadPage.keyOf(address)
+
+        val beside = pages.flatMap { page ->
+            LINK
+                .findAll(page.text)
+                .filter { link -> addressesOf(link).any { ReadPage.keyOf(it) == key } }
+                .map { page to PageCited.windowsAt(page.text, it.range.first) }
+        }
+
+        return if (PageCited.backingOf(said, beside) == null) PageCited.backingOf(said, read) else null
     }
 
     // [raw], an address alone, [written] between "<" and ">" or not: its own label.
     private fun addressOf(written: String, raw: String): String {
         // The longest that is known, else as far as its script says: "https://a.jp/xです".
         val cut = cutOf(raw)
-        val whole = (raw.length downTo cut).map(raw::take).firstOrNull { knownAs(it) != null }
-        val address = whole ?: raw.take(cut)
-        val known = whole?.let(::knownAs)
-        if (known != null) return written.replace(address, known)
-        return (openedOn(address)?.address ?: WebHost.of(address)) + raw.drop(address.length)
+        if ((raw.length downTo cut).any { isKnown(raw.take(it)) }) return written
+        val address = raw.take(cut)
+        return (sitePage(address, address)?.address ?: WebHost.withPort(address)) + raw.drop(cut)
     }
 
-    // [address] as it is when the turn knows it, or as the turn has it when only its case is another; null when not.
-    private fun knownAs(address: String): String? {
-        val key = ReadPage.keyOf(address)
-        val same = known[key.lowercase()] ?: return null
-        return if (same.any { ReadPage.keyOf(it) == key }) address else same.first()
+    private fun isKnown(address: String): Boolean = ReadPage.keyOf(address) in known
+
+    // The one page opened on the site of [address], when [label] is that site alone, or the word the prompts show.
+    private fun sitePage(label: String, address: String): ReadPage? {
+        val host = WebHost.of(address)
+        val isSite = nameOf(label).let { it == AnswerLinks.LABEL || ReadPage.keyOf(it) == host }
+        return if (isSite) pages.singleOrNull { it.host == host } else null
     }
 
-    private fun openedOn(address: String): ReadPage? = pages.singleOrNull { it.host == WebHost.of(address) }
-
-    // Whether [label] cites [address] as a source: its site, an address, or the word the prompts show.
-    private fun isSite(label: String, address: String): Boolean {
-        val name = label.trim { !it.isLetterOrDigit() }
-        val isHost = name.none { it.isWhitespace() } && WebHost.of(name) == WebHost.of(address)
-        return isHost || WEB in name || name == AnswerLinks.LABEL
+    // Whether [label] cites [address] as a source: by its site, an address on it, or the word the prompts show.
+    private fun isCited(label: String, address: String): Boolean {
+        val name = nameOf(label)
+        val isOnSite = name.none { it.isWhitespace() } && WebHost.of(name) == WebHost.of(address)
+        return isOnSite || name == AnswerLinks.LABEL
     }
+
+    private fun nameOf(label: String): String = label.trim { !it.isLetterOrDigit() }
 
     private fun linkTo(page: ReadPage): String = "[${page.host}](${page.address})"
 
@@ -148,12 +161,15 @@ class WebLinks(
         /** The web addresses [text] writes, in links or alone; one alone both whole and as far as its script says. */
         fun addressesIn(text: String): List<String> = LINK
             .findAll(text)
-            .flatMap {
-                val raw = rawOf(it)
-                val written = MarkdownPatterns.destinationOf(it.groupValues[WHERE])
-                if (raw.isEmpty()) listOf(written) else listOf(raw, raw.take(cutOf(raw)))
-            }.filter { address -> address.startsWith(HTTP) && WebHost.of(address).any { it.isLetterOrDigit() } }
+            .flatMap { addressesOf(it) }
+            .filter { address -> address.startsWith(HTTP) && WebHost.of(address).any { it.isLetterOrDigit() } }
             .toList()
+
+        private fun addressesOf(link: MatchResult): List<String> {
+            val raw = rawOf(link)
+            val written = MarkdownPatterns.destinationOf(link.groupValues[WHERE])
+            return if (raw.isEmpty()) listOf(written) else listOf(raw, raw.take(cutOf(raw)))
+        }
 
         private fun rawOf(found: MatchResult): String = found.groupValues[BRACKETED] + found.groupValues[BARE]
 

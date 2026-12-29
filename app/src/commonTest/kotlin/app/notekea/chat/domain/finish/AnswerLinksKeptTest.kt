@@ -23,7 +23,9 @@ class AnswerLinksKeptTest {
 
     private suspend fun answerOf(written: String, found: List<Found> = emptyList()): String {
         val state = RulesOfApp.stateOf("when are roses pruned?", listOf(fetch, tasks))
-        state.turn.web.keep(ReadPage(PAGE, "$SAID, before the buds open. More at [Roses](https://roses.net/prune)."))
+        state.turn.web.keep(
+            ReadPage(PAGE, "$SAID, before the buds open.\n$APART\nMore at [Roses](https://roses.net/prune).")
+        )
         state.found += found
         val engine = FakeLlmEngine().apply { reply = { written } }
         val end = EndAnswer(AgentFinalAnswer(engine), WebOffer({ false }, { null })).of(state, written, {})
@@ -58,6 +60,9 @@ class AnswerLinksKeptTest {
     }
 
     private companion object {
+        // More words than one stretch of a page holds.
+        val APART = List(60) { "${1000 + it}" }.joinToString(" ")
+
         const val PAGE = "https://garden.org/a"
         const val SAID = "Climbing roses are pruned in March"
         const val MADE_UP = "https://made.up/x"

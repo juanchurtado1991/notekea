@@ -25,10 +25,13 @@ data class ReadPage(
 
         /**
          * An [address] as it names its page, however it is written: without how it begins ("https://www."), the place
-         * in the page ("#History"), its last "/", or its letters written as codes ("T%C3%BAnel" is "Túnel").
+         * in the page ("#History"), its last "/", its site's case, or its letters written as codes ("T%C3%BAnel" is
+         * "Túnel").
          */
-        fun keyOf(address: String): String = percentDecoded(
-            target = WebAddress.withoutFragment(address)
-        ).substringAfter("://").removePrefix("www.").trimEnd('/')
+        fun keyOf(address: String): String {
+            val named = percentDecoded(target = WebAddress.withoutFragment(address)).substringAfter("://").trimEnd('/')
+            val site = named.takeWhile { it != '/' && it != '?' }
+            return site.lowercase().removePrefix("www.") + named.drop(site.length)
+        }
     }
 }
