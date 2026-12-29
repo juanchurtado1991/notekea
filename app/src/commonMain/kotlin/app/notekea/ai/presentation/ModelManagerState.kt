@@ -1,6 +1,6 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.InstallSession
+import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.llm.domain.ModelSize
 
 /**
@@ -16,7 +16,7 @@ data class ModelManagerState(
     val models: List<ModelRow> = emptyList(),
     val recommended: ModelSize? = null,
     val active: ModelSize? = null,
-    val session: InstallSession? = null,
+    val session: InstallSession<ModelSize>? = null,
     val rerankerBytes: Long = 0,
     val isRerankerInstalled: Boolean = false,
     val folder: String = "",
@@ -25,7 +25,7 @@ data class ModelManagerState(
     val pendingDelete: ModelSize? = null
 ) {
     /** The size shown first: the one in use, else the one installing, else the one recommended. */
-    val featured: ModelSize? get() = active ?: session?.size ?: recommended
+    val featured: ModelSize? get() = active ?: session?.item ?: recommended
 
     fun rowOf(size: ModelSize?): ModelRow? = models.firstOrNull { it.size == size }
 }
