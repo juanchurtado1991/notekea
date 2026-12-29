@@ -1,24 +1,22 @@
 package app.notekea.chat.domain.tools.change
 
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.FrameGroups
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.nameKeyOf
 
 /**
- * The notes a change names against those the task's frame means: several where it means one, or one of a name others
- * share with nothing that says which. Held once each; with no frame, nothing is.
+ * The notes a change names against those the task means: several where its frame means one, held once, or one of a name
+ * others share with nothing that says which.
  */
 internal object MeantNotes {
     /** What [tool] says instead of adding [step], else null. */
     fun heldOf(step: PlannedStep, context: ToolContext, tool: String): Refusal? {
-        val frame = context.frame?.takeUnless { it.isSeveral } ?: return null
-        return manyOf(step, frame, context, tool) ?: sharedOf(step, frame, context, tool)
+        val frame = context.frame?.takeUnless { it.isSeveral }
+        return frame?.let { manyOf(step, it, context, tool) } ?: sharedOf(step, context, tool)
     }
 
     // Several notes named where the task means one. A new note's notes are what it is written from, not what it
@@ -48,52 +46,32 @@ internal object MeantNotes {
         )
     }
 
-    // Notes named by a name others share (Home/Budget 2026, Work/Budget 2026), their folders not in the task.
-    private fun sharedOf(
-        step: PlannedStep,
-        frame: TaskFrame,
-        context: ToolContext,
-        tool: String
-    ): Refusal? {
-        val shared = ChangeChecks.namedOf(step).mapNotNull { named ->
-            val name = RelativePath(named).nameWithoutExtension
-            val paths = context.sharing(name)
-            val isSaid = frame.notes.count { it.bare() in paths } == 1 || isToldApart(named, paths, context)
+    // A note of a name others share that nothing said is the one meant ([Namesakes]): never added. Those a new note is
+    // written from are not changed: told once, where the task means one.
+    private fun sharedOf(step: PlannedStep, context: ToolContext, tool: String): Refusal? {
+        val target = step[ActionField.TARGET].takeIf { step.kind == ActionKind.LINK_NOTES }
+        val named = ChangeChecks.namedOf(step) + listOfNotNull(target)
+        val doubts = named.mapNotNull { Namesakes.doubtOf(it, named, context) }
+        if (doubts.isEmpty()) return null
 
-            if (paths.isEmpty() || isSaid) {
-                null
-            } else {
-                "${paths.size} notes are named \"$name\": ${paths.joinToString()}."
-            }
+        val isSource = step.kind == ActionKind.WRITE_FROM_NOTES
+        val isPassed = isSource && (context.frame?.isSeveral != false || !context.work.told.add(Told.SHARED_NAME, tool))
+        if (isPassed) return null
+
+        val shared = doubts.joinToString(" ") { doubt ->
+            val meant = doubt.meant.joinToString { it.bare() }
+            val told = if (meant.isEmpty()) "" else " The task means $meant."
+            "${doubt.group.size} notes are named \"${doubt.name}\": ${doubt.group.joinToString { it.bare() }}.$told"
         }
 
-        val isHeld = shared.isNotEmpty() && context.work.told.add(Told.SHARED_NAME, tool)
-        if (!isHeld) return null
+        val isAskedEnough = doubts.any { it.meant.isEmpty() && Namesakes.isAskedEnough(it.group, context) }
 
-        return Refusal(
-            "$tool: not added yet. ${shared.joinToString(" ")} If the task does not say which, ask_user with " +
-                "them as the options; if it does, call $tool again."
-        )
-    }
+        val next = when {
+            isAskedEnough -> "The person was asked which and named none: change none of them, ask no more, and say so."
+            doubts.all { it.meant.isNotEmpty() } -> "Name the one the task means."
+            else -> "Name the one the task means, or ask_user with them as the options."
+        }
 
-    // Whether [named] is the one of [paths] the task's words tell apart, as the frame tells a set's notes: "in the
-    // lab budget", Lab/Budget.
-    private fun isToldApart(named: String, paths: List<String>, context: ToolContext): Boolean {
-        val group = context
-            .notes
-            .filter { it.file.path.bare() in paths }
-            .map { note ->
-                val called = listOfNotNull(note.metadata.title) + note.metadata.aliases
-
-                FrameCandidates.Candidate(
-                    note.file.path,
-                    "",
-                    emptyList(),
-                    title = called.joinToString(" ")
-                )
-            }
-
-        val told = FrameGroups.oneNamedBy(context.task.text, group) ?: return false
-        return nameKeyOf(told.path.bare()) == nameKeyOf(RelativePath.withoutMarkdownExtension(named))
+        return Refusal("$tool: not added yet. $shared $next")
     }
 }

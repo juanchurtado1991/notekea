@@ -202,6 +202,24 @@ class TaskFramerTest {
         )
     }
 
+    // Asked which budget in a task of several notes, the answer left the task with that one alone.
+    @Test
+    fun `the note chosen in a task of several leaves the others to find`() = runTest {
+        val counted = """{"count":"several","words":"das Budget und den Mietvertrag","thing":"note"}"""
+
+        val task = TurnTask("markiere das Budget und den Mietvertrag als bezahlt")
+
+        val frames = listOf(null, FrameEntry("- Miete 900")).map { entry ->
+            frameOf(task.chose(home, entry), listOf(home, work), mapOf(FramePrompts.COUNT to counted))
+        }
+
+        // A line chosen is the one the message is of.
+        assertEquals(
+            listOf(FrameCount.SEVERAL to emptyList(), FrameCount.ONE to listOf(home.path)),
+            frames.map { it?.count to it?.notes.orEmpty() }
+        )
+    }
+
     // "Home" of the answer before settled the budget of a message that asks for another.
     @Test
     fun `a message that goes on names its note itself, whatever the one before it named`() = runTest {
