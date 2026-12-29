@@ -99,7 +99,6 @@ internal object PageCited {
             .map { (page, _) -> "[${page.host}](${page.address})" }
     }
 
-    /** [pages] cut into the stretches a line is looked for in ([backingOf]). */
     fun readOf(pages: List<ReadPage>): List<Pair<ReadPage, List<Set<String>>>> = pages
         .distinctBy { it.address }
         .map { page ->
@@ -176,8 +175,8 @@ internal object PageCited {
         .map { it.value }
         .toSet()
 
-    /** [line] given the link of the page [read] that says it; one that names its site already says where it is from. */
-    fun citedOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): String {
+    // A line that names a page's site already says where it is from.
+    private fun citedOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): String {
         val lower = line.lowercase()
 
         val isNamed = read.any { (page, _) ->
@@ -186,45 +185,37 @@ internal object PageCited {
 
         if (isNamed || !isClaim(line)) return line
         val page = backingOf(line, read) ?: return line
-        return citing(line, page)
+        return "${line.trimEnd()} ([${page.host}](${page.address}))"
     }
-
-    fun citing(line: String, page: ReadPage): String = "${line.trimEnd()} ([${page.host}](${page.address}))"
 
     // The line after the properties a note opens with, between two delimiter lines; 0 when it opens with none.
     private fun propertiesEnd(lines: List<String>): Int = FrontmatterBlocks.closingLineOf(lines)?.plus(other = 1) ?: 0
 
-    /**
-     * Whether no link may follow [line]: a heading, a table's row, a tag line, a task, whose date ends it, or a line a
-     * block id ends ("^tip"), whose link would cut either off.
-     */
-    fun isFrame(line: String): Boolean {
-        val trimmed = line.trim()
-        val marks = LineMarks.of(trimmed)
-
-        return marks.isHeadingOrTag ||
-            marks.isTableRow ||
-            marks.isTask ||
-            BLOCK_ID.containsMatchIn(trimmed)
-    }
-
-    // A line of its own words that links nothing yet.
+    // A line of its own words: not a heading, a table's row, a tag line, nor one that links already; nor a task,
+    // whose date ends it, nor a line a block id ends ("^tip"), whose link would cut either off.
     private fun isClaim(line: String): Boolean {
         val trimmed = line.trim()
+        val marks = LineMarks.of(trimmed)
+        val isBlock = BLOCK_ID.containsMatchIn(trimmed)
+
+        val isFrame =
+            marks.isHeadingOrTag ||
+                marks.isTableRow ||
+                marks.isTask ||
+                isBlock
+
         val isLinked = "http" in trimmed || MarkdownPatterns.LINK.containsMatchIn(trimmed)
         val isLong = wordsOf(text = trimmed).size >= WORDS
 
-        return !isFrame(line) &&
+        return !isFrame &&
             !isLinked &&
             isLong
     }
 
-    /**
-     * The page with two thirds of the line's words in one stretch of it, the one with most when more than one has.
-     * Four of them at least: words are cut to their first letters, so two of a short line ("companion planting",
-     * "compact plant") would share them by chance.
-     * A stretch, not the whole page: a long page on the subject holds any line's words somewhere.
-     */
+    // The page with two thirds of the line's words in one stretch of it, the one with most when more than one has.
+    // Four of them at least: words are cut to their first letters, so two of a short line ("companion planting",
+    // "compact plant") would share them by chance.
+    // A stretch, not the whole page: a long page on the subject holds any line's words somewhere.
     fun backingOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): ReadPage? {
         val words = wordsOf(line).toSet()
 

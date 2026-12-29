@@ -23,7 +23,7 @@ class AnswerLinksKeptTest {
 
     private suspend fun answerOf(written: String, found: List<Found> = emptyList()): String {
         val state = RulesOfApp.stateOf("when are roses pruned?", listOf(fetch, tasks))
-        state.turn.web.keep(ReadPage(PAGE, "Roses. More at [Roses](https://roses.net/prune)."))
+        state.turn.web.keep(ReadPage(PAGE, "$SAID, before the buds open. More at [Roses](https://roses.net/prune)."))
         state.found += found
         val engine = FakeLlmEngine().apply { reply = { written } }
         val end = EndAnswer(AgentFinalAnswer(engine), WebOffer({ false }, { null })).of(state, written, {})
@@ -34,8 +34,8 @@ class AnswerLinksKeptTest {
     @Test
     fun `an answer cites the page it read, not the links seen inside it`() = runTest {
         assertEquals(
-            "They are pruned in March [garden.org]($PAGE).",
-            answerOf("They are pruned in March [roses.net](https://roses.net/prune).")
+            "$SAID [garden.org]($PAGE).",
+            answerOf("$SAID [roses.net](https://roses.net/prune).")
         )
     }
 
@@ -49,7 +49,7 @@ class AnswerLinksKeptTest {
         )
 
         assertEquals(
-            listOf("They are pruned in March.", "You buy them at [roses.shop]($shop)."),
+            listOf("They are pruned in March guide.", "You buy them at [roses.shop]($shop)."),
             listOf(
                 "They are pruned in March [guide]($MADE_UP).",
                 "You buy them at [roses.shop]($shop)."
@@ -59,6 +59,7 @@ class AnswerLinksKeptTest {
 
     private companion object {
         const val PAGE = "https://garden.org/a"
+        const val SAID = "Climbing roses are pruned in March"
         const val MADE_UP = "https://made.up/x"
     }
 }

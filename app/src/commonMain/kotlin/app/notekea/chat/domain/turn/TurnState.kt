@@ -69,8 +69,7 @@ internal class TurnState(
             return WebLinks(
                 AnswerCited.pagesOf(replies.joinToString("\n")) + turn.web.pagesRead,
                 turn.own + task.text + replies + Found.textsOf(looked),
-                turn.web.found.map { "${it.result.title}\n${it.result.url}\n${it.result.snippet}" },
-                Found.textsOf(found)
+                turn.web.found.map { "${it.result.title}\n${it.result.url}\n${it.result.snippet}" }
             )
         }
 

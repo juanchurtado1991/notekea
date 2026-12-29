@@ -24,11 +24,7 @@ internal class EndAnswer(private val finalAnswer: AgentFinalAnswer, private val 
     ): AgentStep {
         val written = written(state, summary, report, found, isUnchanged)
         if (written.failure != null) return AgentStep.Failed(written.failure)
-        val links = state.links
-        val cited = { said: String -> AnswerCited.inAnswer(said, state.turn.web.pagesRead, links) }
-
-        // One that was a made-up link alone leaves the call's own summary, its links checked too.
-        val text = cited(written.text).ifEmpty { if (written.text.isEmpty()) "" else cited(summary) }
+        val text = AnswerCited.inAnswer(written.text, state.turn.web.pagesRead, state.links)
 
         val isLacked = isLacked(
             written.copy(text),
