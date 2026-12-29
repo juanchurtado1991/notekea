@@ -15,7 +15,7 @@ import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
 import app.notekea.chat.domain.guards.MarkQuestion
 import app.notekea.chat.domain.guards.OneOrMore
-import app.notekea.chat.domain.guards.TodayNote
+import app.notekea.chat.domain.guards.DailyNoteCheck
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
@@ -77,7 +77,7 @@ class RunTurnUseCase(
         replyLines,
         ChangeMarks(
             MarkQuestion(llmEngine, modelJson),
-            TodayNote(vaultSettings),
+            DailyNoteCheck(vaultSettings),
             oneOrMore,
             vaultGuide::textsOf
         )::of

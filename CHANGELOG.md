@@ -150,7 +150,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   picked a note by itself or the line is in a paragraph, and asks less when your words already tell which one.
 - Asked to add something that could go to several notes, or to several lists or tables of a note, the chat asks where.
 - An item or a row added to a note with several lists or tables goes in the one it is for. It was written at the end of
-  the note, so it landed in the last one whatever you had said.
+  the note, so it landed in the last one whatever you had said. When that place has headings under its own, the item
+  stays above them, in its list, and a row is only ever put in a table.
+- When a change you asked for one note was made ready for several, the chat asks which one, and two buttons never read
+  the same.
 - Asked to change or delete "the note" of a folder that has several, the chat asks which one instead of taking them all.
 - Answering "no" to a web search the chat shows you sends no other search.
 - A card says it may not be all you asked for also when the chat stopped as it was repeating itself.

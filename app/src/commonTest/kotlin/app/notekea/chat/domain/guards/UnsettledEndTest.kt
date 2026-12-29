@@ -42,7 +42,7 @@ class UnsettledEndTest {
 
         val marks = ChangeMarks(
             MarkQuestion(engine, GhostModelJson()),
-            TodayNote(null),
+            DailyNoteCheck(null),
             OneOrMore(engine, GhostModelJson())
         ) { _, _ -> texts }
 

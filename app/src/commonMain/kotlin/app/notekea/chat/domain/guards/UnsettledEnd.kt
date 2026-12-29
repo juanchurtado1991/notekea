@@ -42,7 +42,7 @@ import app.notekea.core.notes.domain.RelativePath
  * other notes alone ([canBeOne]); or when it added a line nobody asked to add ([isAddedUnasked]).
  *
  * When the model itself asks which one and gives nothing to choose from, these rules come first; then what the frame
- * left open is asked about, with its options (`TurnEnd`).
+ * left open is asked about, with its options (`EndQuestion`).
  */
 internal object UnsettledEnd {
     /** A [line] the turn changed, marked done when [isTicked]; and the request read [on] its note, of any line there. */
@@ -54,8 +54,8 @@ internal object UnsettledEnd {
      */
     fun changedIn(
         state: TurnState,
-        rewrites: List<ActionStep> = emptyList(),
-        texts: Map<RelativePath, String> = emptyMap()
+        rewrites: List<ActionStep>,
+        texts: Map<RelativePath, String>
     ): List<Changed> {
         val frame = askedFrameOf(state) ?: return emptyList()
         val shown = FrameCandidates.of(state.task.own, texts.keys.toList(), texts)

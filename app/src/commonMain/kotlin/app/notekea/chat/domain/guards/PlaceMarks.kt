@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.asFlow
  */
 internal class PlaceMarks(
     private val question: MarkQuestion,
-    private val today: TodayNote,
+    private val today: DailyNoteCheck,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
     /** What the person is asked to choose between, or null; the item is put under the heading that is settled. */
