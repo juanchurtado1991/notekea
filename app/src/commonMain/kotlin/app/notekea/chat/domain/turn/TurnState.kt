@@ -65,6 +65,9 @@ internal class TurnState(
     // What the model failed with since it last replied, when a call could not be asked of it.
     val failures = mutableListOf<LlmError>()
 
+    // What the model marked for each question of which note or line is meant (`MarkQuestion`).
+    val marks = mutableMapOf<String, Map<String, String>>()
+
     // The changes refused, so one refused again as it was counts as made again.
     val refused = mutableListOf<String>()
 
