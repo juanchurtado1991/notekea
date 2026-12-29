@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.sources
 
+import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.prompt.ConversePrompt
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LongText
@@ -32,6 +33,17 @@ class AnswerFromPagesTest {
                 listOf("It opens at nine." in given, LongText.CUT in given)
             }
         )
+    }
+
+    // The review of 2026-12-29: the mark reached the model alone, and the person was told nothing.
+    @Test
+    fun `the person is told which of the pages was cut`() = runTest {
+        val pages = listOf("Short.", "Opening hours. ".repeat(9_000)).mapIndexed { at, text ->
+            ClippedPage(RelativePath("Page $at.md"), text)
+        }
+
+        val steps = AnswerFromPagesUseCase(engine)("when does it open?", pages).toList()
+        assertEquals(listOf(listOf("Page 1")), steps.filterIsInstance<AnswerStep.Cut>().map { it.names })
     }
 
     @Test

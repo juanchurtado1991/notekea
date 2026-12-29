@@ -37,8 +37,10 @@ object ConversePrompt {
 
     private const val NOTE_CHARS = 6_000
 
-    private fun shown(text: String): String =
-        if (text.length > NOTE_CHARS) text.take(NOTE_CHARS) + LongText.CUT else text
+    /** Whether [text] is a note's too long to be given whole. */
+    fun isCut(text: String): Boolean = text.length > NOTE_CHARS
+
+    private fun shown(text: String): String = if (isCut(text)) text.take(NOTE_CHARS) + LongText.CUT else text
 
     fun messages(
         message: String,

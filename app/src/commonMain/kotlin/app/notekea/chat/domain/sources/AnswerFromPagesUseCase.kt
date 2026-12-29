@@ -14,12 +14,16 @@ import kotlinx.coroutines.flow.flow
 
 /**
  * Answers a question from pages just clipped for it, from their text alone since the index has not read them yet: as
- * much of each as the prompt holds, one cut said to be. A failing model ends [AnswerStep.Failed].
+ * much of each as the prompt holds, one cut said to be ([AnswerStep.Cut]). A failing model ends [AnswerStep.Failed].
  */
 class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
     operator fun invoke(question: String, pages: List<ClippedPage>): Flow<AnswerStep> = flow {
         val room = roomIn(FoundAnswerPrompt.answer(question, pages.map { shown(it, LongText.CUT) }))
-        val found = pages.map { shown(it, LongText.cut(it.text, room / pages.size.coerceAtLeast(1), llmEngine)) }
+        val texts = pages.map { LongText.cut(it.text, room / pages.size.coerceAtLeast(1), llmEngine) }
+        val found = pages.zip(texts) { page, text -> shown(page, text) }
+
+        val cut = pages.zip(texts).filter { (page, text) -> text != page.text }
+        if (cut.isNotEmpty()) emit(AnswerStep.Cut(cut.map { (page, _) -> page.path.nameWithoutExtension }))
 
         emitAll(
             streamedReply(

@@ -12,6 +12,10 @@ internal fun ChatEntry.after(step: AnswerStep): ChatEntry = when (step) {
         copy(step = ChatStep.WRITING, answer = step.text, sources = step.read)
     }
 
+    is AnswerStep.Cut -> {
+        copy(cut = step.names)
+    }
+
     is AnswerStep.Offered -> {
         copy(offered = step.request)
     }
