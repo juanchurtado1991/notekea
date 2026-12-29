@@ -318,7 +318,8 @@ of an answer to tell a note from a word were no better, or were worse, and are l
 - **One figure was read four ways.** A tally read "1.234" as 1234, a calculation as 1.234, and "0,125" as 125. Minus
   signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said. That a figure could be
   read two ways was said too, and taken out again: it lost more answers than it mended. A line named twice in
-  a tally was counted once for a day, and is counted each time again: a price written once is paid by several.
+  a tally was counted once for a day, and is counted each time again: a price written once is paid by several. The "2"
+  of "120 m2" was the amount added, as the last figure of the item (`fix/chat-closed-3`).
 - **Days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
   weeks", and "five weeks after January 15" told a meeting by January. "2026-12-26 + 7 days" was read as the 26th with no
   word of it; refused, the model asked it again and guessed the month, so it is read (`fix/chat-closed-2`).

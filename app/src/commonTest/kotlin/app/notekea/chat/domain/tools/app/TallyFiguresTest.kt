@@ -50,6 +50,13 @@ class TallyFiguresTest {
         )
     }
 
+    // The pools of 2026-12-28: four areas in "m2" were added as 2 each, eight in all.
+    @Test
+    fun `the digit of a unit is no amount beside the one it measures`() = runTest {
+        val text = "Küche: 12 m2\nBad: 6 m2"
+        assertEquals("tally sum of 2: 18", tallied(text, listOf("12 m2 | Küche: 12 m2", "Bad: 6 m2")).first())
+    }
+
     @Test
     fun `figures of two currencies make no sum, and are still counted`() = runTest {
         val items = listOf("30 | Hotel", "40 | Taxi")
