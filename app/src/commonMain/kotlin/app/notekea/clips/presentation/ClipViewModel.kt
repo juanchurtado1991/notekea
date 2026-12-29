@@ -19,10 +19,11 @@ import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.presentation.BaseViewModel
-import kotlin.time.Clock
+import app.notekea.core.web.domain.PageBrowser
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
 /**
  * "Clip web page…" for the vault at [vaultPath]: the page is downloaded first; when it links pages under its own path
@@ -40,6 +41,7 @@ class ClipViewModel(
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val automatic: AutomaticWebUpdate,
+    private val pageBrowser: PageBrowser,
     private val dispatchers: AppDispatchers
 ) : BaseViewModel<ClipState, ClipIntent, ClipEffect>(ClipState()) {
     private var clipping: Job? = null
@@ -131,7 +133,7 @@ class ClipViewModel(
     private fun ask() {
         if (!state.value.dialog.canClip) return
 
-        clipping = launchGuarded(::logError) {
+        clipping = launchReading(::logError) {
             reduceDialog { it.copy(step = ClipStep.Fetching, error = null, hasWriteFailed = false) }
 
             when (val found = withContext(dispatchers.default) { findSection(url) }) {
@@ -156,7 +158,7 @@ class ClipViewModel(
     private fun clipPage() {
         reduceDialog { it.copy(section = null) }
 
-        clipping = launchGuarded(::logError) {
+        clipping = launchReading(::logError) {
             clipWebPage(url = url).flowOn(dispatchers.default).collect { step ->
                 reduceDialog {
                     it.copy(
@@ -172,7 +174,7 @@ class ClipViewModel(
 
     // The section again, the links of its pages followed too, then clipped whole.
     private fun clipDeep(levels: Int) {
-        clipping = launchGuarded(::logError) {
+        clipping = launchReading(::logError) {
             reduceDialog { it.copy(step = ClipStep.Fetching, section = null) }
 
             val found = withContext(dispatchers.default) { findSection(url, levels) }
@@ -196,7 +198,7 @@ class ClipViewModel(
 
         reduceUpdate { it.copy(step = null, isShown = isShown, hasFailed = false) }
 
-        updating = launchGuarded(::updateFailed) {
+        updating = launchReading(::updateFailed) {
             updateWebSources(
                 vaultPath = vaultPath,
                 target = path,
@@ -230,7 +232,7 @@ class ClipViewModel(
     // review of 2026-12-11: kept in the view model until a section was written, a deep clip that failed or was
     // dismissed left its depth to the next ordinary one.
     private fun clipWhole(links: SectionLinks, levels: Int = 1) {
-        clipping = launchGuarded(::logError) {
+        clipping = launchReading(::logError) {
             clipSection(url = url, links = links).flowOn(dispatchers.default).collect { step ->
                 when (step) {
                     is SectionStep.Clipping -> {
@@ -279,6 +281,10 @@ class ClipViewModel(
         reduceDialog { ClipDialogState() }
         emit(ClipEffect.Opened(path))
     }
+
+    // One browser for every page [block] reads.
+    private fun launchReading(onError: (Throwable) -> Unit, block: suspend () -> Unit): Job =
+        launchGuarded(onError) { pageBrowser.kept(block) }
 
     private fun logError(throwable: Throwable) {
         logger.w(throwable) { FAILED_MESSAGE }
