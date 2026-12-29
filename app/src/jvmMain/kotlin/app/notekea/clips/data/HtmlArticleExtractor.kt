@@ -20,7 +20,6 @@ import org.jsoup.nodes.Element
 class HtmlArticleExtractor : ArticleExtractor {
     override fun extract(page: FetchedPage): Outcome<Article, PageProblem> {
         val document = Jsoup.parse(page.html, page.url)
-        StreamedParts.place(document)
         sayLabels(document)
 
         val title = titleOf(document)
