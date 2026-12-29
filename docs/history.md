@@ -749,6 +749,25 @@ chat said there was no note called "". Pressing Today lists the vault once, wher
 A new note is wanted for the day the question was of, so one asked before midnight and answered after it is asked again
 where the new day is in doubt too; and the card asks nothing once its changes to today's note are left out of it.
 
+### Text kept right 2026-12-29
+
+Points 13 to 32 of a review that looked for fragile code in the whole app. Each was first shown by a test that failed.
+The rules taken out, and why they were there:
+
+- The blocks shared by three in five of a section's pages were deleted, and runs of short lines, since 2026-11-11: the
+  article was then taken by Readability, which read the menu of some documentation (Traceloop's) as text. The extractor
+  now drops what a page marks as around it. The rule took headings and commands several pages have ("Parameters"). What
+  may come back is a menu the site marks in no way.
+- A page's blocks were kept once each (`distinct`), as a selector then gave a list's item and the paragraph inside it as
+  two. Each node is now walked once, so nothing comes twice but what the page says twice.
+- A space before a point was deleted to tidy the pages that leave one there. Such a page keeps it now.
+- An empty list of DuckDuckGo was "nothing found" unless its page held the words of a challenge. Now only its own "no
+  results" is.
+- An embed was resolved by one class and a link by another. For a name two folders share they disagreed, so a rename
+  left the embed alone on purpose ("it may not have meant it"). One rule decides now, and the rename follows it. The
+  attachments folder no longer goes first among the files that share a name: Obsidian does not do it, and the rename
+  could not know it.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed

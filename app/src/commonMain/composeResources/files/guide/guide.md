@@ -122,8 +122,8 @@ another property for the columns; the two icons beside it switch between the boa
 try: books I rated 4 or more
 In the Kanban tab, type what you want in "Describe what you want" (it needs the AI model: without one, it says so,
 with Choose a model), or click Filters to add rules (is, contains, more
-than, before a date, has a tag, in a folder), the sort and the table's columns. The board and the table show the notes
-they find; a filter or a description shows the table, with every property until you choose its columns. The chat does
+than, at least, before a date, has a tag, in a folder), the sort and the table's columns. The board and the table show
+the notes they find; a filter or a description shows the table, with every property until you choose its columns. The chat does
 the same when you ask for notes by their properties.
 
 # Bookmarks
@@ -342,8 +342,9 @@ section, Notekea asks first: only this page, or this page and those, saying in a
 them in the site's llms.txt (its pages written for machines, clean of menus), else its sitemap, else the page's
 links; the pages beside a dated article are never its section. The 30 closest to the page are the default; All N pages clips every
 one. With them, each becomes a note in a folder named after the page, and the page's note lists them under Pages with
-what each is for. A page the site also serves as Markdown (page.md) is read from it. Say "with its linked pages",
-"all its pages" or "only" in the chat to answer before it asks. A page's YouTube videos are kept under Videos, as
+their addresses and what each is for. One you delete stays deleted. A page the site also
+serves as Markdown (page.md) is read from it. Say "with its linked pages", "all its pages" or "only" in the chat to
+answer before it asks. A page's YouTube videos are kept under Videos, as
 cards that play. Pages that need a login cannot be clipped.
 - **The browser:** pages are read with the Chrome, Edge or Chromium of your computer, with no window and an empty
   profile: never yours, nor your sessions. With none, Notekea offers to download its own from Google, says its size

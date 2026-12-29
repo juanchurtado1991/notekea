@@ -151,7 +151,7 @@ browser 2026-12-28". To know to go on:
 - **Every document of the tab is judged** (`PageLoad`), the first and those its scripts lead to, and its body is taken
   by parts, given up over 10 MB and handed back to the browser whole. A body sent with no length and cut halfway cannot
   be told from a whole one: Chromium gives both the same.
-- **`ArticleMark.EXTRACTION` is 3**: raise it whenever the extractor gives other text of the same page.
+- **`ArticleMark.EXTRACTION` is 4**: raise it whenever the extractor gives other text of the same page.
 - **Recorded pages** replay as before; from the extractor's commit on the same page gives other text, so a comparison
   with the same pages is made at the commit before it.
 - **Left open:** a Chromium from a Snap or a Flatpak is not used, as it may not write the profile; a new pinned version
@@ -169,6 +169,25 @@ browser 2026-12-28". To know to go on:
   A link inside a page that was read can be cited as a source though it was not opened.
 - **Measured against main:** the pools and the conversations without the web are the same, and the web's are a little
   better, 10 s a question slower: the end of the same section of `docs/history.md`.
+
+**2026-12-29, `fix/text-kept-right` (one pull request into `main`, the second of four that take out fragile code):**
+points 13 to 32 of the review of the whole app, and one resolver for embeds. What each was, and why the old rules were
+there: `docs/history.md`, "Text kept right 2026-12-29". To know to go on:
+
+- **What the chat reads changes in seven commits, each apart so that it can be measured and taken out:** the blocks the
+  pages of a section share, those a page repeats, its tables and the space before a point; the prompt of a query ("at
+  least", "at most"); a tag no note has, told as such; and the address beside each page of a section's index. None is
+  measured with the model.
+- **At the first start** the notes are read again from disk once (`10.sqm`), as cached tags were cut and tasks lost.
+  The search index is not made again: a note with a code block left open in a quote is cut as before until it changes.
+- **At the next update of the web sources** each clip is marked again with `ArticleMark.EXTRACTION` 4 and keeps its
+  article, unless a part of it is replaced in its place. A site's menu that its page does not mark as one is no longer
+  taken out by being repeated.
+- **`LinkResolver` alone says which file an embed shows**, opens and follows on a rename (`Embed.fileAmong`). A bare
+  name that several files share is the one of the note's folder, then the shallowest, then the first by path, as for notes.
+- **Left open:** the weeks of any language but English are ISO's (`WeekCount`), which is wrong in a few, as Brazilian
+  Portuguese or Japanese. `WholeWord`, `CardPatterns.WORD`, `MentionsFinder` and `PropertyKeys` still end a word at a
+  Hindi or Thai mark. "й" is found by "и". The smoke test by hand is not run.
 
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the
