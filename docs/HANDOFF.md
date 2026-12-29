@@ -1095,8 +1095,8 @@ limits: a picture inside a sentence goes under the block while the cursor is in 
 cards show as text with the pictures under it; code and files inside a list or a quote stay text; footnotes, math,
 Mermaid and comments show as written.
 
-The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
-milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
+The state of the work for the next agent, whichever it is (the rules are in `GUIDELINES.md`). Update this file
+whenever a milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
 Last updated: 2026-12-08 (**kotlinx-datetime** counts `CalendarDate`'s days, `chore/kotlinx-datetime`, see "Decisions to
 keep"); before that 2026-12-06 (**suggestions with the model, PR D**: names written without a link, notes with no cards,
@@ -1277,7 +1277,7 @@ on macOS or Windows yet. The developer continues on their Mac:
    - the system's accent (`CommandSystemAccent`, `defaults read -g AppleAccentColor`; case 2.12-06);
    - the stacked alert (case 5.2-05);
    - the video player on macOS (case 4.9-02).
-4. **What the developer finds** goes into #142 as fixes, each with a regression test (`AGENTS.md`). Every fix keeps
+4. **What the developer finds** goes into #142 as fixes, each with a regression test. Every fix keeps
    the Spanish strings (`values-es`) and both `MVP_SMOKE_TEST.md` and the Auto-Test case in step.
 5. **Then the QA build**, only when the developer asks for it: a tag `m5-rc1` publishes Notekea and Notekea QA
    (`.github/workflows/milestone-build.yml`). `./gradlew :auto-test:packageQa` builds this system's installer locally.
@@ -1662,7 +1662,8 @@ half merged comes after step 1. Before the design, an audit: 90,400 code lines i
     one entry of a note not asked back. The word-list checks do not generalise; the next step is a structured step that
     says which notes a task means, and figures computed by the code.
   - **The loop's foundations (2026-11-17, `ROADMAP.md` post-MVP 16):** the developer set the rule of no patches
-    (`AGENTS.md`) and targets of 85 % (4B) and 90 % (9B) on sets never tuned on. Built:
+    (the cause is fixed, never a special case for the failure seen) and targets of 85 % (4B) and
+    90 % (9B) on sets never tuned on. Built:
     - **The task's frame** (`docs/agent-frame.md`): the model says, from candidates the code finds, which notes and
       entries a task means and how many; the code holds the turn to it. `AmbiguousTask`, `SingularTask`, `ToldApart`
       and `MemoryChoice` are gone; `RouteWords` is still a word list, open.

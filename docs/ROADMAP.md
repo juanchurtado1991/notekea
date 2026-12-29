@@ -517,9 +517,10 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
    long notes read by the part asked about, the task's own tag used, a turn with no change says so; and the 107
    defects of the bug hunt (`docs/history.md`, "Bug hunt 2026-11-17"). Across turns it is still not turned on.
 16. **The loop's foundations** — asked for by the developer on 2026-11-17, after a vault written blind scored 62 %
-   (4B) and 74 % (9B) against about 88 % on the tuned tasks. The developer's rule is no patches
-   (`AGENTS.md`). Built in the same pull request, each step measured on the tuned tasks and on ten sets never
-   tuned on, the Fresh Eval vault and nine blind exams (`docs/eval.md`, "Blind exams"):
+   (4B) and 74 % (9B) against about 88 % on the tuned tasks. The developer's rule is no patches:
+   the cause is fixed, never a special case for the failure seen. Built in the same pull request, each step measured
+   on the tuned tasks and on ten sets never tuned on, the Fresh Eval vault and nine blind exams
+   (`docs/eval.md`, "Blind exams"):
    1. **The task's frame** (`docs/agent-frame.md`). The model says which notes and entries a request means, from
       candidates the app finds, and the app holds the turn to it. It replaces the word-list checks. **Revised
       2026-12-25** (merged on 2026-12-27,
