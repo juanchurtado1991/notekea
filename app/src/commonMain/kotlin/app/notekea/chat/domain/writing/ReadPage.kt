@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.UrlsNamed
+import app.notekea.core.domain.markdown.WebAddress
+import app.notekea.core.notes.domain.links.percentDecoded
 import app.notekea.core.web.domain.WebHost
 
 /** A web page a turn read, with the [text] read; a note written from it cites the page by its [address]. */
@@ -20,5 +22,13 @@ data class ReadPage(
     companion object {
         /** Whether [source], a name a note is written from, is a web address: "https://es.wikipedia.org/wiki/Arepa". */
         fun isAddress(source: String): Boolean = UrlsNamed.writtenIn(source).isNotEmpty()
+
+        /**
+         * An [address] as it names its page, however it is written: without the place in the page ("#History"), its
+         * last "/", its case, or its letters written as codes ("T%C3%BAnel" is "Túnel").
+         */
+        fun keyOf(address: String): String = percentDecoded(
+            target = WebAddress.withoutFragment(address)
+        ).trimEnd('/').lowercase()
     }
 }
