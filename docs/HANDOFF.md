@@ -152,10 +152,15 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   `fix/last-a`, not measured in the app): what it touches is marked among its alikes by the model and the code counts
   (`ChangeMarks`, `MarkQuestion`). It takes the place of the questions on the forms and the language of the words, and
   asks about a note the model picked, which nobody was asked about. Two calls a turn at most, none in an everyday
-  change. The bench is in `docs/agent-frame.md`, 5. Left open: whether one question could do the work of
-  `ConditionMembers` too, which tells the notes left out of an "every": that needs its own bench. More alikes than one
-  question holds are left out. Nothing checks what an answer claims of a state: a book ticked in a list, whose
-  own property says it is not finished, was told as not ticked.
+  change; an item added to a note with two lists or more costs one. The bench is in `docs/agent-frame.md`, 5. Left
+  open: whether one question could do the work of `ConditionMembers` too, which tells the notes left out of an
+  "every": that needs its own bench. More alikes than one question holds are left out. Where an addition goes follows
+  the same rule (`trial/marks-additions`, not measured in the app): the note, and in it the list or table
+  (`PlaceMarks`), where none marked asks too. **Limit:** which row of a table an amount is added to is not asked. In
+  the bench (12B, 2026-12-28) the best wording missed 3 of 3 requests that fit several rows, with none marked, and
+  none is marked of a new row either (0 of 4 wrong), so the count cannot tell them apart; two other wordings missed 2
+  and 3 of 3. The card shows what it writes, and where. Nothing checks what an answer claims of a state: a book ticked
+  in a list, whose own property says it is not finished, was told as not ticked.
 - What a search adds to the request is looked at by `SearchedWords`: words of the notes, of the chat or of a note's name
   are never sent unasked. The query is written again by a call that sees the request alone (`WebQuery`), or, when the
   request does not name what it searches (`WordsQuestions.UNNAMED`), shown once and sent by a click. What the chat

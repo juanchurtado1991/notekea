@@ -289,9 +289,9 @@ A scanned PDF without text cannot be read yet.
 try: remember that …
 The chat can remember what you tell it from one chat to the next. It keeps only what you
 ask it to, in a note of your vault, notekea/Memory.md, which you can open, edit, sync or delete like any other.
-- When your words fit several notes (two Lauras, two budgets) or several lines of a note, the chat shows them and
-  you click the one you mean. You can also say which in your own words, or just ask for something else. The buttons
-  are still there if you close the app.
+- When your words fit several notes (two Lauras, two budgets), several lines of a note or several of its lists
+  and tables to add to, the chat shows them and you click the one you mean. You can also say which in your own words,
+  or just ask for something else. The buttons are still there if you close the app.
 - When it asks which note, tick Remember for next time before you choose. It won't ask again.
 - Say "remember that recipes go in Cocina" or "from now on answer in Spanish", and it is kept at once, with Undo on its card.
 - When a name the memory holds says which note you mean, the chat shows its line as a step ("From your memory: …"). If
