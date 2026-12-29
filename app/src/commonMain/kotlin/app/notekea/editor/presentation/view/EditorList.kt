@@ -58,10 +58,10 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
-import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 
 private const val END_KEY = "end"
 private const val END_ROOM_ABOVE_FOOTER_DP = 40
