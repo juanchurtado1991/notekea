@@ -99,7 +99,8 @@ internal class EndCard(
                 state.turn.openNote,
                 state.turn.web.pagesRead,
                 drawnOf(state.context),
-                state.turn.charts
+                state.turn.charts,
+                state.links
             ),
             report
         )

@@ -78,7 +78,7 @@ class CodeKeptTest {
 
         assertEquals(
             listOf(code, code),
-            listOf(SiteLinks.of(code, pages), PageLinks.kept(code, pages))
+            listOf(SiteLinks.of(code, pages), WebLinks(pages).kept(code))
         )
     }
 
