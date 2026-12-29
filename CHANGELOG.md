@@ -158,22 +158,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page it read there, when there is only one. A page it only saw linked in another is no longer cited as the source of
   what the page it read says.
 - What you type while Notekea asks about a note changed outside, or while the disk refuses to save it, is kept on the
-  disk at each autosave: after a power cut the note opens with it and the question again.
+  disk at each autosave: after a power cut the note opens with it and the question again, even
+  renamed.
 - A property changed, or a template inserted, while that question waits is no longer lost: it is saved with your text
   when you choose Keep mine.
-- A web page that had not finished loading in 20 seconds no longer takes the place of your copy on an update. Clipped
-  for the first time, it is kept, and the note says that part of it may be missing until an update reads it whole.
+- A web page that the browser is still loading after 20 seconds no longer takes the place of your copy on an update.
+  Clipped for the first time, it is kept, and the note says that part of it may be missing until an update reads it
+  whole. A page that says it has loaded and goes on bringing its text is still taken as it is.
 - Changing a property no longer deletes the line under it when that line is not written as a property.
-- A synced file that grows past 100 MB stays on your other devices as it last fitted, instead of being deleted there.
-  If another device changes it, yours waits beside it as "(conflict)".
 - On Windows and macOS, a sync that brings two notes whose names differ only in capitals stops and names them, instead
   of keeping one of the two.
-- Moving a folder no longer makes a link like [[Plan]] open another note of that name.
+- Moving a note or a folder no longer makes a link like [[Plan]] open another note of that name.
 - When a rename cannot read a note to update its links, it says so.
 - On Linux, Keep mine on a note deleted outside no longer writes over another whose name differs only in capitals.
 - When the system does not let Notekea watch the vault's folder, it looks for changes every 30 seconds.
 - A note restored and deleted again at once by another app is said to be deleted.
-- A daily note whose template could not be written is not left empty: the next time it is made with its template.
+- A daily note whose template cannot be read or written is not left empty: Notekea says so, and the next time it is made
+  with its template. Only a template that is not there gives an empty one.
 - The answer to a question asked with a change is shown too when the notes hold nothing to write, or when the chat asks
   which note you mean.
 - The figures the chat could not trace, and why a web search gave nothing, are still told when the chat is opened again.
