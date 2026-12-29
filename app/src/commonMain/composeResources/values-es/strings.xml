@@ -1132,6 +1132,7 @@
     <string name="chat_page_slow">La página tardó demasiado en responder. Inténtalo de nuevo en un momento.</string>
     <string name="chat_page_large">La página es demasiado grande para ser un artículo.</string>
     <string name="chat_page_refused">El sitio rechazó la página: puede pedir iniciar sesión o una suscripción, no existir, o no dejar que programas como Notekea la lean.</string>
+    <string name="chat_page_later">El sitio recibió demasiadas solicitudes y pide volver más tarde. Inténtalo de nuevo en un rato.</string>
     <string name="chat_page_not_article">No encontré un artículo en esa página: puede ser una portada, un inicio de sesión o un archivo.</string>
     <string name="chat_page_no_browser">Para leer páginas web necesito Chrome, Edge o Chromium, y esta computadora no tiene ninguno.</string>
     <string name="chat_page_no_sandbox">Este sistema no deja que el navegador que descargué mantenga las páginas aisladas de tu computadora, así que no lo uso. Instala Google Chrome y pídemelo de nuevo.</string>
@@ -1168,6 +1169,7 @@
     <string name="clip_error_slow">La página tardó demasiado en responder. Inténtalo de nuevo en un momento.</string>
     <string name="clip_error_large">La página es demasiado grande para ser un artículo.</string>
     <string name="clip_error_refused">El sitio rechazó la página: puede pedir iniciar sesión o una suscripción, no existir, o no dejar que programas como Notekea la lean.</string>
+    <string name="clip_error_later">El sitio recibió demasiadas solicitudes y pide volver más tarde. Inténtalo de nuevo en un rato.</string>
     <string name="clip_error_write">La página se leyó, pero su nota no se pudo escribir en la bóveda. Revisa el disco e inténtalo de nuevo.</string>
     <string name="clip_section_question">Esta página enlaza %1$d páginas más bajo %2$s. ¿Recortar solo esta página o también esas? Cada una será una nota en una carpeta, con esta página como índice.</string>
     <string name="clip_section_more">Estas son las 30 más cercanas a esta página; otras %1$d se recortan con Todas, que tarda más.</string>
@@ -1258,6 +1260,8 @@
     <string name="chat_agent_memory">De tu memoria: %1$s</string>
     <string name="chat_sources_found">Encontré %1$d fuentes</string>
     <string name="chat_sources_hint">Solo leo las marcadas. Los sitios de confianza ya vienen marcados.</string>
+    <string name="chat_sources_left">Las otras fuentes que encontré</string>
+    <string name="chat_sources_left_hint">Marca las que quieras que lea en su lugar.</string>
     <string name="chat_sources_new">%1$s · nueva</string>
     <string name="chat_sources_omitted">Omití %1$d que marcaste como no confiables</string>
     <string name="chat_sources_read">Leer %1$d fuentes</string>

@@ -32,6 +32,7 @@ import app.notekea.resources.clip_clip
 import app.notekea.resources.clip_error_address
 import app.notekea.resources.clip_error_browser_failed
 import app.notekea.resources.clip_error_large
+import app.notekea.resources.clip_error_later
 import app.notekea.resources.clip_error_local
 import app.notekea.resources.clip_error_no_browser
 import app.notekea.resources.clip_error_no_sandbox
@@ -199,6 +200,7 @@ private fun messageOf(error: PageProblem): String {
         PageProblem.TOO_SLOW -> Res.string.clip_error_slow
         PageProblem.TOO_LARGE -> Res.string.clip_error_large
         PageProblem.REFUSED -> Res.string.clip_error_refused
+        PageProblem.ASKS_LATER -> Res.string.clip_error_later
         PageProblem.NOT_ARTICLE -> Res.string.clip_error_not_article
         PageProblem.NO_BROWSER -> Res.string.clip_error_no_browser
         PageProblem.NO_SANDBOX -> Res.string.clip_error_no_sandbox
