@@ -29,7 +29,7 @@ class LanguageAwareSettingsReader(
         learned(vaultPath, settings.dailyNotesOrDefault(vaultPath))
 
     private suspend fun withLanguages(vaultPath: String, daily: DailyNoteSettings): DailyNoteSettings =
-        if (MomentFormat.hasNames(daily.format)) learned(vaultPath, daily) else daily
+        if (MomentFormat.isOfLanguage(daily.format)) learned(vaultPath, daily) else daily
 
     private suspend fun learned(vaultPath: String, daily: DailyNoteSettings): DailyNoteSettings {
         val listing = noteScanner.scan(vaultPath).valueOrNull() ?: return daily

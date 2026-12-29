@@ -259,6 +259,19 @@ class DailyNoteLanguagesTest {
         return days.map { dailyNotes.pathOf(it, found).nameWithoutExtension }
     }
 
+    // Sunday 2026-12-27 is of week 52 in Spanish and of week 1 in English: a format of weeks asked for no language.
+    @Test
+    fun `days named with their week tell the language, which fills the week of a template`() {
+        platform.computer = FakeCalendarLanguages.SPANISH
+        val found = languages.of(
+            listOf(RelativePath("2026-12-20 W51.md")),
+            DailyNoteSettings("", "YYYY-MM-DD [W]ww", null)
+        )
+
+        val sunday = LocalMoment(CalendarDate(2026, 12, 27))
+        assertEquals("52", TemplateFiller().fillAsDays("{{date:ww}}", sunday, "Plan", found))
+    }
+
     private companion object {
         val JANUARY_FIRST = CalendarDate(2027, 1, 1)
         val JANUARY_SECOND = CalendarDate(2027, 1, 2)

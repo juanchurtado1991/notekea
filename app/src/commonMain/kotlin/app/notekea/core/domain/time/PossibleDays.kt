@@ -76,6 +76,11 @@ class PossibleDays(pattern: String, languages: List<CalendarNames> = emptyList()
             mayStandFor(day.dayOfWeek - 1, field, text)
         }
 
+        // Which week a day is of depends on the language, which is not known here.
+        in MomentFormat.WEEKS -> {
+            true
+        }
+
         else -> {
             val written = MomentFormat.keyOf(english.format(LocalMoment(day), field))
             written.trimStart(StringPatterns.ZERO_CHAR) == text.trimStart(StringPatterns.ZERO_CHAR)
