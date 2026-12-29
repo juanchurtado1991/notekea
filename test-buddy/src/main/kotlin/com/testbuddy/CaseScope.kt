@@ -245,7 +245,10 @@ public class CaseScope internal constructor(
         // The list may still be loading what it holds. Looked for again after the lists: going through a long one can
         // take a slow machine all the time there is, and what loaded meanwhile was missed.
         waitFor("expected a list holding \"$text\", none had it") {
-            val isFound = isMade() || scrollLists(target, lists = lists) || isMade()
+            val isFound =
+                isMade() ||
+                    scrollLists(target, lists = lists) ||
+                    isMade()
 
             try {
                 if (isFound) ui.onAllNodes(target).onFirst().performScrollTo()
