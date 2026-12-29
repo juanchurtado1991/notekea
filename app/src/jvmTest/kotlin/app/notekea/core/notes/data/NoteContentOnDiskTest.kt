@@ -43,6 +43,23 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
         )
     }
 
+    // "Keep mine" on a note deleted outside wrote it over the other one.
+    @Test
+    fun `a note that is gone is not taken for the one whose name differs in case`() = runTest(testDispatcher) {
+        val other = RelativePath(NOTE.value.lowercase())
+        store.write(vaultPath, other, TEXT)
+        val tellsNoCase = Files.exists(vault.resolve(NOTE.value))
+        if (tellsNoCase) return@runTest
+
+        val read = store.readText(vaultPath, NOTE)
+        store.write(vaultPath, NOTE, EDITED)
+
+        assertEquals(
+            listOf<Any?>(Outcome.Failure(NotesError.EntryMissing(NOTE.value)), TEXT, EDITED),
+            listOf(read, store.read(vaultPath, other), store.read(vaultPath, NOTE))
+        )
+    }
+
     @Test
     fun `of many writers that read the same text at once, one writes and the others are told it changed`() =
         runBlocking {

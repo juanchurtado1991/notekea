@@ -180,7 +180,7 @@ internal class NoteWriter(
 
     /** A line put into or taken out of the chat's memory; the note is made when missing. */
     suspend fun remembered(step: ActionStep): Outcome<Unit, ActionProblem> {
-        val path = VaultGuide.MEMORY
+        val path = noteFileOperations.placeOf(vaultPath, VaultGuide.MEMORY)
         val line = step.text.orEmpty()
 
         val before = noteContentStore.read(vaultPath, path)
