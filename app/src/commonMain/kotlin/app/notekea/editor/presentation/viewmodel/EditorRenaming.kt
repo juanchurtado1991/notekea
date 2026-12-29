@@ -14,6 +14,7 @@ internal class EditorRenaming(
     private val vaultPath: String,
     private val renameEntry: RenameEntryUseCase,
     private val disk: EditorDisk,
+    private val unsaved: EditorUnsaved,
     private val saveNow: suspend () -> Unit
 ) {
     suspend fun rename(intent: EditorIntent.OnTitleCommit) {
@@ -30,6 +31,7 @@ internal class EditorRenaming(
 
             is Outcome.Success -> {
                 host.reduce { it.copy(titleError = null) }
+                unsaved.follow(from, outcome.value)
                 disk.moveTo(outcome.value)
                 host.emitToVault(EditorVaultEffect.Renamed(from, outcome.value))
             }
