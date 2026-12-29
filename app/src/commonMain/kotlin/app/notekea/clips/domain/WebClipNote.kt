@@ -24,7 +24,7 @@ object WebClipNote {
     const val LEVELS = "levels: "
 
     /** Under the title of a page that had not loaded whole ([WebClip.isWhole]), until an update reads all of it. */
-    const val PART_LOADED = "> This page had not finished loading when it was clipped: part of it may be missing."
+    const val PART_LOADED = "This page had not finished loading when it was clipped: part of it may be missing."
 
     // A title's brackets would end its embed's alt text early.
     private val BRACKETS = Regex("[\\[\\]]")
