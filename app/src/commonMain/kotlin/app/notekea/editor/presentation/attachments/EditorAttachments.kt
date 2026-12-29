@@ -4,12 +4,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultListing
+import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkResolver
@@ -32,6 +34,7 @@ class EditorAttachments(
     private val vaultPath: String,
     private val noteScanner: NoteScanner,
     private val attachmentStore: AttachmentStore,
+    private val vaultSettingsReader: VaultSettingsReader,
     private val attachFile: AttachFileUseCase,
     private val youTubeDetails: YouTubeDetails,
     private val dispatchers: AppDispatchers,
@@ -206,7 +209,7 @@ class EditorAttachments(
             val width = replaced?.width ?: if (withDefaultWidth) defaultWidth(attached.value) else null
 
             Outcome.Success(
-                EmbedText(vaultFiles(true).files).of(
+                vaultFiles(true).embeds.of(
                     attached.value,
                     note,
                     width,
@@ -231,8 +234,7 @@ class EditorAttachments(
 
     /** The embed in [note] of the vault's file [path]: `![[name]]`, or with its path when another file has its name. */
     suspend fun embedOf(path: RelativePath, note: RelativePath): String {
-        val embeds = EmbedText(vaultFiles().files)
-        return embeds.of(path, note)
+        return vaultFiles().embeds.of(path, note)
     }
 
     /** Lists the vault's files again and forgets the pictures, after the vault changed outside Notekea. */
@@ -243,14 +245,16 @@ class EditorAttachments(
 
     private suspend fun vaultFiles(refresh: Boolean = false): ListedFiles {
         if (refresh || listed == null) {
+            val attachmentFolder = AttachmentFolder(vaultSettingsReader.attachmentFolderPath(vaultPath))
+
             // A listing that failed says nothing about the vault: the last one stays, and the next reading tries again.
             noteScanner
                 .scan(vaultPath)
                 .valueOrNull()
-                ?.let { listed = ListedFiles(it) }
+                ?.let { listed = ListedFiles(it, attachmentFolder) }
         }
 
-        return listed ?: ListedFiles(VaultListing(emptySet(), emptyList()))
+        return listed ?: ListedFiles(VaultListing(emptySet(), emptyList()), AttachmentFolder())
     }
 
     /**
@@ -330,9 +334,10 @@ class EditorAttachments(
     )
 
     /** The vault as last listed: its [files] that are not notes, and those and its notes as links resolve them. */
-    private class ListedFiles(listing: VaultListing) {
+    private class ListedFiles(listing: VaultListing, attachmentFolder: AttachmentFolder) {
         val files = listing.attachments.map { it.path }
-        val attachments by lazy { LinkResolver(emptyList(), files) }
+        val attachments by lazy { LinkResolver(emptyList(), files, attachmentFolder) }
+        val embeds by lazy { EmbedText(files, attachmentFolder) }
         val notes by lazy { LinkResolver(listing.files.map { it.path }) }
     }
 

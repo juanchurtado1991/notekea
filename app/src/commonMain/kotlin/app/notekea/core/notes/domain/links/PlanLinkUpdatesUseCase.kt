@@ -1,7 +1,9 @@
 package app.notekea.core.notes.domain.links
 
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultSettingsReader
 
 /**
  * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
@@ -11,7 +13,8 @@ import app.notekea.core.notes.domain.RelativePath
  */
 class PlanLinkUpdatesUseCase(
     private val noteContentStore: NoteContentStore,
-    private val linkFinder: LinkFinder
+    private val linkFinder: LinkFinder,
+    private val vaultSettingsReader: VaultSettingsReader? = null
 ) {
     suspend operator fun invoke(
         vaultPath: String,
@@ -24,13 +27,16 @@ class PlanLinkUpdatesUseCase(
     ): List<NoteRewrite> {
         // Every attachment of the vault is known, not only the renamed one: a folder of pictures follows its rename,
         // and a bare `![[pic.png]]` that two pictures share follows the one its note shows.
+        val attachmentFolder = AttachmentFolder(vaultSettingsReader?.attachmentFolderPath(vaultPath))
+
         val rename = Rename(
             from,
             to,
-            LinkResolver(notesBefore, attachmentsBefore),
+            LinkResolver(notesBefore, attachmentsBefore, attachmentFolder),
             LinkResolver(
                 rebased(notesBefore, from, to),
-                rebased(attachmentsBefore, from, to)
+                rebased(attachmentsBefore, from, to),
+                attachmentFolder
             ),
             attachmentsBefore.isNotEmpty()
         )

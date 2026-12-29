@@ -39,6 +39,7 @@ internal class EditorFiles(
         vaultPath,
         tools.noteScanner,
         tools.attachmentStore,
+        tools.vaultSettingsReader,
         tools.attachFile,
         tools.youTubeDetails,
         tools.dispatchers,

@@ -3,6 +3,7 @@ package app.notekea.shell.presentation
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
@@ -28,7 +29,7 @@ fun workspaceViewModel(
     WorkspaceTools(
         workspaces,
         preferences,
-        GetNoteCoverUseCase(contents),
+        GetNoteCoverUseCase(contents, FakeVaultSettingsReader()),
         attachmentStore,
         FakeAppDispatchers(dispatcher)
     )

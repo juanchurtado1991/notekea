@@ -1,17 +1,19 @@
 package app.notekea.core.notes.domain.links
 
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Resolves links as Obsidian does, by [nameKeyOf]. A wiki link with a folder matches a path or its end; a bare name
- * matches one note, the linking note's folder winning, or the closest of the attachments that share it, as the note
- * shows one of them; a relative one is first the note at that very place. A Markdown link is read from the linking
- * note's folder (unless it starts with `/`), then the root.
+ * matches one note, the linking note's folder winning; a relative one is first the note at that very place. A Markdown
+ * link is read from the linking note's folder (unless it starts with `/`), then the root. Of the attachments that share
+ * a bare name, it is the one in the note's folder, else in its [attachmentFolder], else the closest to the root.
  */
 class LinkResolver(
     notePaths: Collection<RelativePath>,
-    attachmentPaths: Collection<RelativePath> = emptyList()
+    attachmentPaths: Collection<RelativePath> = emptyList(),
+    private val attachmentFolder: AttachmentFolder = AttachmentFolder()
 ) {
     private val notes = notePaths.toSet()
     private val attachments = attachmentPaths.toSet()
@@ -67,13 +69,14 @@ class LinkResolver(
             byName[name].orEmpty()
         }
 
-        return closestOf(candidates, source)
+        return closestOf(candidates, listOf(source.folder))
     }
 
-    private fun closestOf(candidates: List<RelativePath>, source: RelativePath): RelativePath? =
+    /** Of [candidates], one in the first of [folders] that has any, else the closest to the root. */
+    private fun closestOf(candidates: List<RelativePath>, folders: List<RelativePath>): RelativePath? =
         candidates.minWithOrNull(
             compareBy<RelativePath>(
-                { it.parent != source.parent },
+                { path -> folders.indexOf(path.folder).let { if (it < 0) folders.size else it } },
                 { path ->
                     path.value.count {
                         it == RelativePath.SEPARATOR.single()
@@ -136,14 +139,11 @@ class LinkResolver(
             return ResolvedLink(fromSource, true)
         }
 
-        val fromRoot = fileAt(
-            RelativePath.ROOT,
-            target.removePrefix(RelativePath.SEPARATOR)
-        )
+        val elsewhere = sharedAttachment(nameKeyOf(target), source)
+            ?: fileAt(RelativePath.ROOT, target.removePrefix(RelativePath.SEPARATOR))
+            ?: resolveWiki(target, source)
 
-        return (
-            fromRoot ?: resolveWiki(target, source)
-        )?.let { ResolvedLink(it, false) }
+        return elsewhere?.let { ResolvedLink(it, false) }
     }
 
     /** Exactly as written, else ignoring case; else the note of that name (`[text](Note)` opens `Note.md`). */
@@ -192,16 +192,16 @@ class LinkResolver(
 
     /** Its extension written: `![[pic.png]]`, `![[assets/pic.png]]`. */
     private fun resolveWikiAttachment(name: String, source: RelativePath): RelativePath? {
-        if (RelativePath.SEPARATOR !in name) return closestOf(attachmentsByName[name].orEmpty(), source)
+        if (RelativePath.SEPARATOR !in name) return sharedAttachment(name, source)
 
-        val suffix = RelativePath.SEPARATOR + name
-
-        val exact = attachments.firstOrNull {
-            nameKeyOf(it.value) == name
-        }
-
-        return exact ?: attachments.singleOrNull { nameKeyOf(it.value).endsWith(suffix) }
+        return byPath[name]?.takeIf { it in attachments }
+            ?: attachmentsByName[name.substringAfterLast(RelativePath.SEPARATOR)]
+                .orEmpty()
+                .singleOrNull { nameKeyOf(it.value).endsWith(RelativePath.SEPARATOR + name) }
     }
+
+    private fun sharedAttachment(name: String, source: RelativePath): RelativePath? =
+        closestOf(attachmentsByName[name].orEmpty(), listOf(source.folder, attachmentFolder.folderFor(source)))
 
     companion object {
         /** Over [files], the vault's notes and its other files: only a note is linked without its extension. */

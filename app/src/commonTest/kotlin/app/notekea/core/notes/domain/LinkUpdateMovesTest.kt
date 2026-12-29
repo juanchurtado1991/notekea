@@ -12,9 +12,11 @@ import kotlin.test.assertEquals
 /** Link updates for moved notes, attachments and names a wiki link cannot hold. */
 class LinkUpdateMovesTest {
     private val store = FakeNoteContentStore()
+    private val settings = FakeVaultSettingsReader()
     private val planLinkUpdates = PlanLinkUpdatesUseCase(
         store,
-        JetBrainsMarkdownLinkFinder()
+        JetBrainsMarkdownLinkFinder(),
+        settings
     )
 
     // A4: a moved note's relative links kept pointing from its old folder, and broke.
@@ -124,6 +126,24 @@ class LinkUpdateMovesTest {
 
             assertEquals(listOf(listOf("![[photo.png]] ![[assets/photo.png]]"), emptyList()), updated)
         }
+
+    @Test
+    fun `of the attachments that share a name, the one in the vault's attachments folder is followed`() = runTest {
+        store.texts[path(WELCOME)] = "![[pic.png]] ![](pic.png)"
+        store.texts[path(AREPAS)] = "![[pic.png]] ![](pic.png)"
+        settings.attachmentFolder = "assets"
+
+        val updated = planLinkUpdates(
+            VAULT,
+            setOf(path(WELCOME), path(AREPAS)),
+            setOf(path(PIC), path("pic.png")),
+            path(PIC),
+            path("assets/photo.png")
+        ).associate { it.path.value to it.updated }
+
+        assertEquals("![[photo.png]] ![](assets/photo.png)", updated[AREPAS])
+        assertEquals(setOf(AREPAS), updated.keys)
+    }
 
     // G4: `[[C# arepas]]` was written, which leads to the heading "arepas" of a note "C".
     @Test

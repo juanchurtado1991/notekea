@@ -1,6 +1,7 @@
 package app.notekea.shell.domain
 
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -9,7 +10,10 @@ import kotlin.test.assertEquals
 
 class GetNoteCoverUseCaseTest {
     private val store = FakeNoteContentStore()
-    private val getNoteCover = GetNoteCoverUseCase(store)
+    private val getNoteCover = GetNoteCoverUseCase(
+        store,
+        FakeVaultSettingsReader()
+    )
     private val files = listOf(
         "attachments/plate.png",
         "attachments/menu.pdf",

@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.notes.domain.AttachmentFolder
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkResolver
@@ -77,6 +78,20 @@ class AttachmentRulesTest {
                 embed("missing.png", EmbedKind.WIKI).fileAmong(resolver, note)
             ).map { it?.value }
         )
+    }
+
+    @Test
+    fun `an embed shows the file of the attachments folder before one at the root`() {
+        val files = listOf("pic.png", "attachments/pic.png", "Media/pic.png").map { RelativePath(it) }
+        val note = RelativePath("Recipes/Arepas.md")
+
+        val found = listOf(null, "Media", "/").flatMap { setting ->
+            val resolver = LinkResolver(emptyList(), files, AttachmentFolder(setting))
+            EmbedKind.entries.map { Embed(0..0, "pic.png", it, true).fileAmong(resolver, note)?.value }
+        }
+
+        val shown = listOf("attachments/pic.png", "Media/pic.png", "pic.png")
+        assertEquals(shown.flatMap { path -> EmbedKind.entries.map { path } }, found)
     }
 
     @Test

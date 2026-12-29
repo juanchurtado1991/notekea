@@ -4,20 +4,22 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkKind
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class FollowLinkUseCaseTest {
     private val operations = FakeNoteFileOperations()
     private val followLink = FollowLinkUseCase(
         CreateNotes.withoutProperties(operations),
         operations,
-        ValidateFileNameUseCase()
+        ValidateFileNameUseCase(),
+        FakeVaultSettingsReader()
     )
     private val notes = setOf(AREPAS, WELCOME, JOURNAL).map { RelativePath(it) }.toSet()
 

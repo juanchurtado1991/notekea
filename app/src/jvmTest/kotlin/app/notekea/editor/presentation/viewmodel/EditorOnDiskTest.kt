@@ -266,6 +266,7 @@ class EditorOnDiskTest {
         return AttachmentTools(
             scanner,
             attachmentStore,
+            settings,
             AttachFileUseCase(
                 attachmentStore,
                 settings,

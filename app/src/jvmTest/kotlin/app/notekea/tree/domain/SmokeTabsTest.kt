@@ -1,6 +1,7 @@
 package app.notekea.tree.domain
 
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
@@ -35,7 +36,10 @@ class SmokeTabsTest {
 
         val store = FakeNoteContentStore().apply { texts[note] = File(SMOKE_NOTE).readText() }
 
-        val cover = GetNoteCoverUseCase(noteContentStore = store)(PERSONAL_NOTES, note, vaultFiles)
+        val cover = GetNoteCoverUseCase(
+            noteContentStore = store,
+            vaultSettingsReader = FakeVaultSettingsReader()
+        )(PERSONAL_NOTES, note, vaultFiles)
 
         val tree = vaultFiles
             .filterNot { it.isMarkdown }

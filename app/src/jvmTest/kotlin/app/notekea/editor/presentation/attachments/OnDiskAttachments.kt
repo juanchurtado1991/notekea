@@ -27,6 +27,7 @@ fun onDiskAttachments(
         vault.toString(),
         OkioNoteScanner(FileSystem.SYSTEM, dispatchers),
         store,
+        settings,
         AttachFileUseCase(
             store,
             settings,
