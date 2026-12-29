@@ -3,6 +3,7 @@ package app.notekea.chat.domain.finish
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
 import app.notekea.core.domain.WholeWord
+import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
@@ -97,7 +98,13 @@ internal object AnswerFacts {
     /** Whether [written] writes every date and figure [answer] does. */
     fun isFigured(answer: String, written: String): Boolean {
         val digits = digitsOf(factsOf(written))
-        return factsOf(text = answer).all { digitsOf(fact = it) in digits }
+        val values = FigureValues.allIn(written)
+
+        // The same amount may be written another way: 2.5 of a note's "2 1/2".
+        return factsOf(text = answer).all { fact ->
+            val value = FigureValues.valueOf(fact)
+            digitsOf(fact = fact) in digits || (value != null && values.any { FigureValues.isSame(it, value) })
+        }
     }
 
     // The tasks of a note read that the answer tells of, the conclusion says every word of and the answer none. A

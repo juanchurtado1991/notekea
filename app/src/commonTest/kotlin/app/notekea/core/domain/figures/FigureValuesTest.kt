@@ -17,4 +17,32 @@ class FigureValuesTest {
             listOf(FigureValues.writtenIn(text), FigureValues.allIn(text))
         )
     }
+
+    // The suite of 2026-12-27: a note's "2 1/2" was read as 2, 1 and 2, and a right 2.5 held back as made up.
+    @Test
+    fun `a whole number and its fraction are one figure, a bar alone or one past the whole is not`() {
+        assertEquals(
+            listOf(
+                listOf(1.75, 3.0),
+                listOf(2.5),
+                listOf(0.25),
+                listOf(1.0, 2.0),
+                listOf(3.0, 10.0, 2.0),
+                listOf(3.0, 1.0, 2.0, 2_026.0)
+            ),
+            listOf(
+                "1 3/4 tazas de leche, 3 huevos",
+                "2½ cups",
+                "¼ Liter Milch",
+                "étape 1/2",
+                "3 10/2",
+                "3 1/2/2026"
+            ).map { FigureValues.allIn(it) }
+        )
+    }
+
+    @Test
+    fun `the first figure of a cell may have a fraction`() {
+        assertEquals(listOf(1.5, 1.5, 12.0), listOf("1 ½ h", "1 1/2 h", "12 h").map { FigureValues.firstIn(it) })
+    }
 }
