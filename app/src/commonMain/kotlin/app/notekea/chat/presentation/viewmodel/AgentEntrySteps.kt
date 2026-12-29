@@ -138,7 +138,11 @@ private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
         return told.ended(outcome = TurnOutcome.ANSWERED).copy(action = null, sectionAsked = section)
     }
 
+    val reason = (step.problem as? ActionProblem.PageFailed)?.reason
+    val isOfPages = reason != null && !reason.isOfComputer
+
     return told.ended(outcome = TurnOutcome.ACTED).copy(
+        foundSources = if (isOfPages) untickedSources else emptyList(),
         action = ChatAction(
             ActionStatus.FAILED,
             problem = step.problem ?: ActionProblem.AgentStopped
