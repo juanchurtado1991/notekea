@@ -107,6 +107,26 @@ class AttachFileUseCaseTest {
         )
     }
 
+    // "Report: May.pdf" kept its colon, which no name on Windows takes: a vault synced there could not hold it.
+    @Test
+    fun `an attached file loses from its name what Windows or an embed cannot hold`() = runTest {
+        val names = listOf("Report: May.pdf", "a?b*c.png", "plan [v2] #3|final.png").map { name ->
+            (attachFile(VAULT, NOTE, AttachmentSource.Content(name, PNG)) as Outcome.Success).value.name
+        }
+
+        assertEquals(listOf("Report May.pdf", "a b c.png", "plan (v2) 3 final.png"), names)
+    }
+
+    // "?.png" became "png", a file of no kind.
+    @Test
+    fun `a file whose name has nothing left is still a file of its kind`() = runTest {
+        val names = listOf("?.png", "#.png", "notes").map { name ->
+            (attachFile(VAULT, NOTE, AttachmentSource.Content(name, PNG)) as Outcome.Success).value.name
+        }
+
+        assertEquals(listOf("Untitled.png", "Untitled 1.png", "notes"), names)
+    }
+
     companion object {
         private const val VAULT = "/home/ana/Notes"
         private val NOTE = RelativePath("Recipes/Arepas.md")
