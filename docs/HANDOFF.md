@@ -157,7 +157,8 @@ hand is run (new cases 4.7-17 to 4.7-19). To know to go on:
   (`LineDoubts`, `UnsettledEnd`), with the questions on their forms and their language; the marks look only at what the
   words ask nothing of, a paragraph or a task another note has too. With the marks deciding of every line, the pools
   fell from 782 of 874 to 752 (12B, 2026-12-28), 24 of the 37 lost by it (`fix/chat-closed-2`). A note the request says by itself is not looked at
-  (`SaidNote`, `fix/chat-closed-3`). Two calls a turn at most, none in an everyday change; an item
+  (`SaidNote`, `fix/chat-closed-3`): its whole name of two words or more, or its day for a text added, a day said in
+  English or Spanish; in another language, or by a name of one word, it is asked about as before. Two calls a turn at most, none in an everyday change; an item
   added to a note with two lists or more costs one. The bench is in `docs/agent-frame.md`, 5. More alikes than one
   question holds are left out. Where an addition goes follows the same rule (`trial/marks-additions`): the note, and
   in it the list or table (`PlaceMarks`), where none marked asks too. Measured in the app (12B, 2026-12-28), the 40
