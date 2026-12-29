@@ -63,7 +63,7 @@ internal class ChatSiteSearch(
         val pages = try {
             sourceSites.pagesFor(
                 vaultPath,
-                entry.question,
+                entry.task.request,
                 { progress ->
                     host.update(id) { it.copy(progress = progress) }
                 }
@@ -128,7 +128,7 @@ internal class ChatSiteSearch(
             if (clipped.isNotEmpty()) {
                 answer = ""
 
-                answerFromPages(question = entry.question, pages = clipped).collect { step ->
+                answerFromPages(question = entry.task.request, pages = clipped).collect { step ->
                     if (step is AnswerStep.Failed) {
                         failure = step.error
                         // A clip's model failure shows on the model as a turn's does.
