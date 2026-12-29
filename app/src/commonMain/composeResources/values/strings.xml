@@ -956,6 +956,8 @@
     <string name="chat_action_today">today's note</string>
     <string name="chat_action_template">from the template %1$s</string>
     <string name="chat_action_dropped">No longer in the note: %1$s</string>
+    <string name="chat_action_left_out">Not in the notes: %1$s</string>
+    <string name="chat_action_unbacked">Not in what it was written from: %1$s</string>
     <string name="chat_shown_open_note">Opened %1$s</string>
     <string name="chat_shown_open_today">Opened today's note</string>
     <string name="chat_shown_search">Searched for “%1$s”</string>
