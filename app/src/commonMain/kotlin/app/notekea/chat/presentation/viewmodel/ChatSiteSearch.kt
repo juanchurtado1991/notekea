@@ -105,6 +105,7 @@ internal class ChatSiteSearch(
                 step = ChatStep.COMPOSING,
                 sitePages = null,
                 sites = emptyList(),
+                cut = emptyList(),
                 // The thumbs were on the answer it had; the new one is not judged yet.
                 feedback = null
             )
@@ -134,6 +135,8 @@ internal class ChatSiteSearch(
                         // A clip's model failure shows on the model as a turn's does.
                         host.noteFailure(step.error)
                     }
+
+                    if (step is AnswerStep.Cut) host.update(id) { it.after(step) }
 
                     if (step !is AnswerStep.Writing) return@collect
                     answer = step.text

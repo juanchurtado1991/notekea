@@ -3,6 +3,7 @@ package app.notekea.chat.domain.prompt
 import app.notekea.chat.domain.ChatExchange
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
+import app.notekea.core.llm.domain.LongText
 
 /**
  * What the model is given to talk rather than answer from the notes: a greeting, an opinion, advice. It replies in the
@@ -36,6 +37,11 @@ object ConversePrompt {
 
     private const val NOTE_CHARS = 6_000
 
+    /** Whether [text] is a note's too long to be given whole. */
+    fun isCut(text: String): Boolean = text.length > NOTE_CHARS
+
+    private fun shown(text: String): String = if (isCut(text)) text.take(NOTE_CHARS) + LongText.CUT else text
+
     fun messages(
         message: String,
         history: List<ChatExchange>,
@@ -46,7 +52,7 @@ object ConversePrompt {
         val earlier = history.flatMap { it.messages() }
 
         val about = note
-            ?.let { (name, text) -> "Note \"$name\":\n${text.take(NOTE_CHARS)}\n\n" }
+            ?.let { (name, text) -> "Note \"$name\":\n${shown(text)}\n\n" }
             .orEmpty()
 
         return listOf(

@@ -78,6 +78,8 @@ data class ChatEntry(
     val unbacked: List<String> = emptyList(),
     // The figures it worked with whose mark nothing explains, with how each was read, said under it.
     val assumed: List<String> = emptyList(),
+    // The pages or the note its answer was written from the start of alone, said under it.
+    val cut: List<String> = emptyList(),
     // The notes of the person for the chat (instructions, skills) that it is not given whole, said once under it.
     val guideCut: List<String> = emptyList(),
     // The web pages the answer read, shown apart from the notes it cites.

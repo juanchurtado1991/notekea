@@ -80,6 +80,23 @@ class TalkAboutNoteTest {
         assertEquals(long, said.answer.text)
     }
 
+    @Test
+    fun `the person is told when only the start of the note was read`() = runTest {
+        val told = listOf("Mix corn flour.", "Mix corn flour. ".repeat(500)).map { text ->
+            store.texts[AREPAS] = text
+            val cache = NoteTextCache(store)
+
+            ConverseUseCase(llmEngine = engine, noteTextCache = cache)(
+                message = "what do you think of it?",
+                history = emptyList(),
+                vaultPath = VAULT,
+                note = entry(AREPAS.value)
+            ).toList().filterIsInstance<AnswerStep.Cut>().map { it.names }
+        }
+
+        assertEquals(listOf(emptyList(), listOf(listOf("Arepas"))), told)
+    }
+
     private suspend fun sourceOf(text: String, others: List<NoteEntry> = emptyList()): AnswerSource {
         store.texts[AREPAS] = text
         val note = entry(AREPAS.value)
