@@ -112,6 +112,18 @@ class SetPropertyUseCaseTest {
         )
     }
 
+    // A line that is no YAML was taken for part of the property above, and went with its old value.
+    @Test
+    fun `a line that cannot be read under a property stays when the property changes`() = runTest {
+        listOf("created:2026-01-05", "dc:title: Dune").forEach { line ->
+            store.texts[NOTE] = "---\nstatus: draft\n$line\n  under it\n---\nDune\n"
+
+            setProperty(VAULT, NOTE, NoteProperty("status", PropertyValue.Text("done")))
+
+            assertEquals("---\nstatus: done\n$line\n  under it\n---\nDune\n", store.texts[NOTE])
+        }
+    }
+
     @Test
     fun `a note that cannot be read is left alone`() = runTest {
         val rewrite = setProperty(
