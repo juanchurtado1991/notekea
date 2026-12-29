@@ -19,6 +19,7 @@ internal object TitleAsFileName {
         .replace(StringPatterns.WHITESPACE, StringPatterns.SPACE)
         .trimStart(::isDroppedAtEnds)
         .take(longest)
+        .dropLastWhile { it.isHighSurrogate() }
         .trimEnd(::isDroppedAtEnds)
 
     private fun isDroppedAtEnds(char: Char): Boolean = char == DOT || char.isWhitespace()
