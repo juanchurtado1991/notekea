@@ -41,16 +41,17 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
     ): String = call.text(name = FOLDER).ifEmpty { call.text(TAG) }
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val tagged = call.text(TAG)
+        val isUntagged = call.text(TAG).lowercase() == NO_TAG
 
         // The app's own list of the notes with no tag, a table the person can open them from.
-        if (tagged.lowercase() == NO_TAG) {
+        if (isUntagged && call.text(FOLDER).trim('/').isEmpty()) {
             return foundRows.of(
                 ActionStep(ActionKind.LIST_UNTAGGED),
                 context
             )
         }
 
+        val tagged = if (isUntagged) "" else call.text(TAG)
         val notes = context.lookedNotes
 
         // A folder written where the tag goes, or the other way round: read as what the notes have.
@@ -81,6 +82,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         val where = listOfNotNull(
             "in \"$folder\"".takeIf { folder.isNotEmpty() },
             "tagged $tag".takeIf { tag.isNotEmpty() },
+            "with no tag".takeIf { isUntagged },
             "changed last".takeIf { isRecent }
         ).joinToString(", ")
 
@@ -89,7 +91,8 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         } else {
             notes.filter { note ->
                 val isThere = folder.isEmpty() || folders.any { note.file.path.isWithin(it) }
-                isThere && (tag.isEmpty() || note.hasTag(tag))
+                val isTaggedSo = if (isUntagged) note.allTags.isEmpty() else tag.isEmpty() || note.hasTag(tag)
+                isThere && isTaggedSo
             }
         }
 
