@@ -141,7 +141,9 @@ hand is run (new cases 4.7-17 and 4.7-18). To know to go on:
 - `Namesakes` is the one rule of which note of a shared name a change may be to; `WhichNamesake` asks at once.
 - What a card leaves out or was cut short of is told under it with no question (`ActionProblem.NotesUnasked`,
   `EndedEarly`), and the figures nothing backs in one place for an answer, its tables or a card (`ChatEntry.unbacked`).
-- An answer is drawn above its tables (`ChatMessages.Written`). It never was: the tables took its place.
+- An answer is drawn above its tables (`ChatMessages.Written`). It never was: the tables took its place. One to a
+  question asked beside a change is drawn over its card (`AgentStep.Proposed.isAnswer`, told in `TurnEnd.reviewed`); the
+  model's line on the changes is not, as the card says them.
 - A note's figures are read by `FigureReader`, one for each note, never by a `Regex` of the tool's own. `Arithmetic`
   writes 3.734 as 3.7340, so that no result of the app can be read as thousands.
 - `DatePhrases.isCountedOn` says when a phrase counts from the day it names, so `AskedDays` is told by none.
@@ -178,7 +180,7 @@ Left open:
 - A line reworded with half its words or more is taken for kept, as only its words are compared.
 - Moving a note's lines by their numbers, for a request that only orders them, would lose none by design. It is a new
   thing asked of the model: a bench first.
-- An answer given beside a card is not shown, only the card: it is in what the model reads of the chat.
+- An answer beside a card is not shown when the card becomes a question (which note a rewrite is of).
 
 **2026-12-28, `fix/chat-leftovers` (now in `fix/chat-final`):** what the Auto-Test and the batches of the days before
 left to mend, each at its cause and in a commit of its own, so any can be left out if it measures worse. The causes:

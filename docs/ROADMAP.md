@@ -538,8 +538,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       2026-12-28** (`fix/chat-leftovers`): "2 1/2" is one figure, a day is read whole or not at all, an opinion on a
       note read is not told as not found, and a reminder is told as the task it is, which alerts no one. **Revised
       2026-12-28** (`fix/chat-final`): every tool reads a figure as its note writes it, sign, currency and decimal mark,
-      and says what it did not add; a figure nothing backs is told; an answer with tables is shown above them; and the
-      card shows all it writes, where it goes and what a rewrite leaves out. Plurals in a search stay a rule of English
+      and says what it did not add; a figure nothing backs is told; an answer is shown above its tables, or over
+      the card of a change asked with it; and the card shows all it writes, where it goes and what a rewrite leaves out. Plurals in a search stay a rule of English
       and Spanish, as doing without it measured no better.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those

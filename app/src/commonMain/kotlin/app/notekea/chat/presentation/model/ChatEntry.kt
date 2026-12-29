@@ -67,6 +67,9 @@ data class ChatEntry(
     val webTopic: String? = null,
     // The web asked for was a private person's: the chat says it does not search it.
     val isPersonWithheld: Boolean = false,
+    // Whether its [answer] answers a question asked beside the changes of its card, and is shown with it; else it is
+    // the model's line on them, which the card says already.
+    val isAnswered: Boolean = false,
     // The figures of the answer nothing backs, said under it.
     val unbacked: List<String> = emptyList(),
     // The web pages the answer read, shown apart from the notes it cites.
@@ -117,7 +120,7 @@ data class ChatEntry(
             TurnItem.Call(line.move, line.target, line.isChange)
         }
 
-        val proposal = action?.let { proposalOf(it) } ?: this.proposal
+        val proposal = action?.let { proposalOf(it)?.copy(isAnswered = isAnswered) } ?: this.proposal
 
         val said = ChatTurn.saidOf(
             answer,
@@ -168,6 +171,7 @@ data class ChatEntry(
                 AgentMoveLine(call.name, call.target, call.isChange)
             },
             proposal = turn.proposal,
+            isAnswered = turn.proposal?.isAnswered == true,
             feedback = turn.feedback,
             options = turn.asked?.options.orEmpty(),
             task = turn.asked?.task ?: TurnTask(turn.question),

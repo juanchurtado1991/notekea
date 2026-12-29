@@ -36,7 +36,7 @@ class TurnItemMappersTest {
             isGiven = true
         )
 
-        val proposed = TurnItem.Proposal(listOf(change), ProposalOutcome.DONE, null)
+        val proposed = TurnItem.Proposal(listOf(change), ProposalOutcome.DONE, null, true)
 
         assertEquals(
             proposed,

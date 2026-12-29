@@ -6,6 +6,9 @@ import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.presentation.viewmodel.stopped
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.turn.AgentStep
@@ -55,6 +58,23 @@ class AgentEntryStepsTest {
             listOf(TurnOutcome.NOT_FOUND, "", TurnOutcome.NOT_FOUND, ""),
             endedOn(summary = " ") + endedOn(AnswerPrompt.NOT_FOUND)
         )
+    }
+
+    // The final review (2026-12-28): the answer to a question asked beside a change was shown nowhere.
+    @Test
+    fun `an answer beside a card is told from a line on its changes, in the history too`() {
+        val changes = listOf(ActionStep(ActionKind.ADD_TAG, tag = "später"))
+        val answered = asked.after(AgentStep.Proposed(changes, "Frank Herbert.", isAnswer = true))
+        val summed = asked.after(AgentStep.Proposed(changes, "Tagged Dune."))
+        val stopped = asked.after(AgentStep.Stopped(ActionProblem.NoCards, "Frank Herbert."))
+        val entries = listOf(answered, summed, stopped)
+
+        assertEquals(
+            listOf(true, false, true),
+            entries.map { it.isAnswered }
+        )
+
+        assertEquals(entries.map { it.isAnswered }, entries.map { ChatEntry.of(it.toTurn(), 2).isAnswered })
     }
 
     @Test

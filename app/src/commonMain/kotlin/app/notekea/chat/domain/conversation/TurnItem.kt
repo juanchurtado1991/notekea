@@ -22,10 +22,14 @@ sealed interface TurnItem {
         val pages: List<ReadPage> = emptyList()
     ) : TurnItem
 
-    /** The changes put on a card, how that ended, and the [problem] when they were not done. */
+    /**
+     * The changes put on a card, how that ended, and the [problem] when they were not done; [isAnswered] when what the
+     * turn said is the answer to a question asked beside them.
+     */
     data class Proposal(
         val changes: List<ProposedChange>,
         val outcome: ProposalOutcome,
-        val problem: String?
+        val problem: String?,
+        val isAnswered: Boolean = false
     ) : TurnItem
 }
