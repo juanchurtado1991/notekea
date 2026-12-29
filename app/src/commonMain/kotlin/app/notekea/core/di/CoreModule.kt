@@ -19,6 +19,8 @@ import app.notekea.core.presentation.platform.UiZoomViewModel
 import app.notekea.core.presentation.platform.WindowBoundsViewModel
 import app.notekea.core.suggestions.data.SettingsSuggestionPreferencesStore
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
+import app.notekea.core.web.domain.DownloadBrowserUseCase
+import app.notekea.core.web.presentation.WebBrowserViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -53,4 +55,6 @@ val coreModule = module {
     viewModelOf(::WindowBoundsViewModel)
     viewModelOf(::UiZoomViewModel)
     viewModelOf(::LinkOpeningViewModel)
+    viewModelOf(::WebBrowserViewModel)
+    factoryOf(::DownloadBrowserUseCase)
 }
