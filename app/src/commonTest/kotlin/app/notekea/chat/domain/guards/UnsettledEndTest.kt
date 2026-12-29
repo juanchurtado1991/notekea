@@ -8,6 +8,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.CandidateLines
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.frame.TaskFrame
@@ -43,7 +44,8 @@ class UnsettledEndTest {
         val marks = ChangeMarks(
             MarkQuestion(engine, GhostModelJson()),
             DailyNoteCheck(null),
-            OneOrMore(engine, GhostModelJson())
+            OneOrMore(engine, GhostModelJson()),
+            FrameQuestions(engine, GhostModelJson())
         ) { _, _ -> texts }
 
         return marks

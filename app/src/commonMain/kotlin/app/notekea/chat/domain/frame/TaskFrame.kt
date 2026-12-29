@@ -152,21 +152,25 @@ data class TaskFrame(
         ?: Wording((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
 
     /**
-     * The same [task], asked on [today], of a line of [note] that is changed, read by the notes [shown]. What the
-     * frame settled of the note stays, with the lines it took as chosen; of another note, those the person chose.
+     * The same [task], asked on [today], of a line of [note] that is changed, read by the notes [shown], and by what
+     * the model [told] of its words for that note. What the frame settled of the note stays, with the lines it took as
+     * chosen; of another note, those the person chose.
      */
     internal fun on(
         note: FrameCandidates.Candidate,
         shown: List<FrameCandidates.Candidate>,
         task: TurnTask,
-        today: String?
+        today: String?,
+        told: WordsTold? = null
     ): TaskFrame {
+        val own = wordingOf(task)
+        val wording = told?.translated?.let { own.with(it) } ?: own
         val target = targets.singleOrNull { it.note == note.path }
 
         val chosen = target?.lines?.chosen
             ?: task.choices.mapNotNull { it.chosen?.takeIf { one -> one.note == note.path }?.entry }.toSet()
 
-        val lines = CandidateLines.of(wordingOf(task), note, shown, today, chosen)
+        val lines = CandidateLines.of(wording, note, shown, today, chosen, told?.sameWords ?: SameWords.UNKNOWN)
         return copy(targets = listOf((target ?: FrameTarget(note.path)).copy(lines = lines)))
     }
 

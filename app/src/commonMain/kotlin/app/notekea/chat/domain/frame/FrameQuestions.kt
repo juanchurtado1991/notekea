@@ -99,6 +99,32 @@ internal class FrameQuestions(
         }
     }
 
+    /** The language the note of [text] is written in, when [request] is in another; null when it is not, or unread. */
+    suspend fun otherLanguageOf(text: String, request: String): String? {
+        val fields = asked(
+            FramePrompts.LANGUAGES,
+            "Note:\n${text.take(MOST_READ)}\n\nRequest: ${request.take(MOST_READ)}",
+            textsSchema(NOTE, REQUEST)
+        ) ?: return null
+
+        val (note, own) = listOf(NOTE, REQUEST).map { fields[it].orEmpty().trim() }
+        return note.takeIf { it.isNotEmpty() && own.isNotEmpty() && !it.equals(own, true) }
+    }
+
+    /** [own] in [language], by a model not shown the note, whose lines it would copy; null when it is unread. */
+    suspend fun translated(own: Wording, language: String): Wording? {
+        val fields = asked(
+            FramePrompts.TRANSLATE,
+            "Translate into $language.\nRequest: ${own.request.take(MOST_READ)}\nWords: ${own.thing}",
+            textsSchema(REQUEST, WORDS),
+            TRANSLATED_TOKENS
+        ) ?: return null
+
+        val translated = Wording(fields[WORDS].orEmpty(), fields[REQUEST].orEmpty())
+        val isLeftOut = translated.thing.isBlank() && own.thing.isNotBlank()
+        return translated.takeIf { it.request.isNotBlank() && !isLeftOut }
+    }
+
     /**
      * Which of [pairs], a word of the thing of [wording] and one a note writes, are one word, and which are two. The
      * model is not asked that, which it cannot say: it writes the basic form of each, and the code compares the two.
@@ -138,6 +164,10 @@ internal class FrameQuestions(
 
         return SameWords.same(same.map { it.key }.toSet()) + SameWords.apart(apart.map { it.key }.toSet())
     }
+
+    private fun textsSchema(one: String, other: String): String =
+        "{\"type\":\"object\",\"properties\":{\"$one\":{\"type\":\"string\"},\"$other\":{\"type\":\"string\"}}," +
+            "\"required\":[\"$one\",\"$other\"]}"
 
     /** The notes [task] names, each of them; null when the reply cannot be read. */
     suspend fun severalOf(
@@ -236,6 +266,8 @@ internal class FrameQuestions(
         const val WHICH = "which"
         const val CALLED = "named"
         const val MEETS = "meets"
+        const val NOTE = "note"
+        const val REQUEST = "request"
         const val NAME = "name"
 
         // A note's text read to say whether it meets a request: its start, where what it is is written.
@@ -245,5 +277,8 @@ internal class FrameQuestions(
         // A word's form with its number and its marks, in a language of long words.
         const val EACH_FORM_TOKENS = 16
         const val SPARE_TOKENS = 16
+
+        // A request said whole again, with its words for the thing. One that does not fit is unread, and asked about.
+        const val TRANSLATED_TOKENS = 600
     }
 }

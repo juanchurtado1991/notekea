@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -35,7 +36,8 @@ class PlaceMarksTest {
     private val marks = ChangeMarks(
         MarkQuestion(engine, GhostModelJson()),
         DailyNoteCheck(settings),
-        OneOrMore(engine, GhostModelJson())
+        OneOrMore(engine, GhostModelJson()),
+        FrameQuestions(engine, GhostModelJson())
     ) { _, notes ->
         notes.associate { it.file.path to body }
     }

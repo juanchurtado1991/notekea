@@ -187,17 +187,32 @@ path, with its title when that says what its name does not.
   words in their order, copies counted. A heading, the order and the marks (a list made a table) are no entry's.
 - When the model asks with nothing to choose from, the question is the code's.
 
+Before a changed line is asked about, the model says what the code cannot know of the words (`LineDoubts`), and the same
+rule judges again. First, when a line of the note has a word alike one of the thing, the basic form of each: "tomatoes"
+and "tomato" have one, and the line writes it; "Luis" and "Luisa" do not, and it is asked about. The code compares the
+forms: asked whether two words are one, the model does not know.
+
+A request in another language than its note writes no word of the line it changes, but one that every line has, as the
+title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
+languages the note and the request are in and, when they are two, for the request and its words for the thing translated
+into the note's (`LineDoubts`). It is not shown the note for that, or it would copy a line. The same rule then judges by
+the words of both. "La cita" is "the appointment", which no line writes, and is asked; so is what follows a reply that
+cannot be read. The words for the thing and the lines chosen are those the frame was built with: only the words are
+added to.
+
 What a change touches is marked among its alikes, and the code counts (`ChangeMarks`). It is the one rule of a change to
-one thing at the end of a turn, for a note as much as for a line or the place of an addition, and it is only looked at
-when neither the request's words, a click, the memory nor the open note settled it, so an everyday change costs no call:
+one thing at the end of a turn, for a note as much as for the place of an addition or a line the rule above asks nothing
+of, and it is only looked at when neither the request's words, a click, the memory nor the open note settled it, so an everyday change costs no call:
 
 - **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself, as it does when no
   name fits and there is no frame: it is shown with those the frame was shown and the rest of its folder, each by its
   path, its properties and its first line. With no frame, the one note of the last answer is the one meant, and is not
   asked about.
-- **A line** the rule above tells from no other: it is shown with every line of its note that writes something,
-  paragraphs too, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is shown
-  with every task open in the vault, each with its note.
+- **A line** the rule above asks nothing of. The marks only add a question to that rule's: they take none away, nor any
+  of its options. A paragraph, which that rule tells from the entries of its note alone, is shown with every line there
+  that writes something, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is
+  shown with every task open in the vault, each with its note. (With the marks deciding of every line, 24 of 874
+  requests of the pools lost their question or the right line of it, and 7 lost a needless one: 12B, 2026-12-28.)
 - **The note an addition goes to**, a text or a task, that the model picked by itself: it is shown as a changed one is,
   and asked about in words of its own. A note the request names, a new one and today's,
   as the vault's settings place and name it (`DailyNoteCheck`), cost no call.
@@ -216,9 +231,8 @@ its note, and its headings too when the note writes it twice.
 The model marks each "yes" or "no", all in one call (`MarkQuestion`), in whatever language the request and the notes
 are. Two or more marked are the buttons of the question, and so is one marked that is not the one changed; the one the
 turn was about to change is always among them, marked or not, however many there are. The one changed alone asks
-nothing. When the request is of one task and the turn marked several done, each of them is offered, whichever the model
-marks. With no line marked, or a reply that cannot be read, the lines are asked about by their words alone, as listed
-above; with no note marked, the change goes to its card. A turn asks each kind in this list twice at most, so that the
+nothing. With no line marked, or a reply that cannot be read, the lines no word tells apart are asked about; with no note
+marked, the change goes to its card. A turn asks each kind in this list twice at most, so that the
 calls of one never leave another unasked, and never the same one twice. Several notes are not marked here: the card
 marks them (`ProposalReview`) and `ConditionMembers` looks at them.
 

@@ -65,6 +65,11 @@ recipes with no meat; or it asks about every such note, the meetings of October.
 and its text. Say "yes" when the note meets what the request says, as far as its text shows. Say "no" when its
 text says otherwise, or says nothing of it. The person's memory, when shown, says what their words mean. Reply with JSON: meets, "yes" or "no"."""
 
+    const val LANGUAGES =
+        """You are shown a person's note and a request they made about it. Say the language each is written in, by its
+name in English ("Spanish"). Judge by its own words, never by the names of people, places or dishes in it. Reply with
+JSON: note, the note's language; request, the request's language."""
+
     const val FORMS =
         """You are given words from a notes app, numbered, some with the text they stand in. Write each in its basic form,
 in its own language: a noun in the singular, in the case that names it; an adjective or a participle in the masculine
@@ -73,6 +78,13 @@ an ending of possession or of case, and never the name of another person, though
 woman's, a man's stays a man's. A word already in its basic form is written as it is. Never translate, nor write a word
 of another meaning. "melons" -> "melon", "Ottos" in "Ottos Rad" -> "Otto", "Juana" -> "Juana". Reply with JSON: for the
 number of each word, its basic form alone."""
+
+    const val TRANSLATE =
+        """Translate a request made to a notes app, and the words of it that name its thing, into the language you
+are told. Translate the title of a task or an entry too; keep only the names of people, codes, figures and dates.
+Into English, "sposta comprare il pane da Rosa al 12", words "comprare il pane" -> request "move buying the bread at
+Rosa's to the 12th", words "buying the bread". Reply with JSON: request, the whole request translated; words, its
+words translated."""
 
     const val SEVERAL =
         """A request made to a notes app is about several things it names. You are shown the notes it may be about
