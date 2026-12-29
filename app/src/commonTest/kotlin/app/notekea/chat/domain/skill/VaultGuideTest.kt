@@ -111,6 +111,23 @@ class VaultGuideTest {
             )
         }
 
+    // The review of 2026-12-28: past 2,000 characters the instructions were cut, and no one was told.
+    @Test
+    fun `the instructions and skills a turn is not given whole are named, and are the same in any order`() = runTest {
+        val many = (10..23).map { RelativePath("Notekea/Skills/S$it.md") }
+        many.forEach { store.texts[it] = "What it does\nShort." }
+        store.texts[many.first()] = "What it does\n" + "Long. ".repeat(300)
+        store.texts[instructions] = "Write in Spanish. ".repeat(200)
+        val all = (many + instructions).map { entry(it.value) }
+
+        assertEquals(
+            List(2) { setOf("Notekea/Skills/S10", "Notekea/Notekea", "Notekea/Skills/S22", "Notekea/Skills/S23") },
+            listOf(all, all.reversed()).map { guide.cutIn(VAULT, it).toSet() }
+        )
+
+        assertEquals(emptyList(), guide.cutIn(VAULT, all.subList(1, 5)))
+    }
+
     // The code review of 2026-12-07: a vault's own study cards lost the tool the app's skill owns, and make_cards was
     // offered to every writing turn again.
     @Test

@@ -40,13 +40,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
      * line; a same-named one replaces the app's.
      */
     suspend fun skillsOf(vaultPath: String, notes: Collection<NoteEntry>): List<Skill> {
-        val own = notes
-            .filter { note ->
-                val path = note.file.path
-                path.isMarkdown && path.isWithinNamed(SKILLS_FOLDER)
-            }.take(MAX_SKILLS)
-
-        val written = textsOf(vaultPath = vaultPath, notes = own).mapNotNull { (path, text) ->
+        val written = textsOf(vaultPath = vaultPath, notes = ownOf(notes).take(MAX_SKILLS)).mapNotNull { (path, text) ->
             skillOf(path.nameWithoutExtension, text)?.let { kept(it) }
         }
 
@@ -57,6 +51,28 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         } + written.sortedBy { it.name }
     }
 
+    /** The names of the person's instructions and skills a turn is not given whole: too long, or past [MAX_SKILLS]. */
+    suspend fun cutIn(vaultPath: String, notes: Collection<NoteEntry>): List<String> {
+        val instructions = entryAt(INSTRUCTIONS, notes)
+        val own = ownOf(notes)
+        val texts = textsOf(vaultPath, own.take(MAX_SKILLS) + listOfNotNull(instructions))
+
+        val long = texts.filter { (path, text) ->
+            if (path == instructions?.file?.path) {
+                text.length > INSTRUCTIONS_CHARS
+            } else {
+                wordsOf(text).length > SKILL_CHARS
+            }
+        }
+
+        return (long.keys + own.drop(MAX_SKILLS).map { it.file.path }).map { it.bare() }
+    }
+
+    // In one order, so that the skills past [MAX_SKILLS] are the same in every turn.
+    private fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> = notes
+        .filter { it.file.path.isMarkdown && it.file.path.isWithinNamed(SKILLS_FOLDER) }
+        .sortedBy { nameKeyOf(it.file.path.value) }
+
     // One that replaces an app's skill changes only its words: its work, its tools and its limits stay the app's.
     private fun kept(skill: Skill): Skill {
         val app = BuiltInSkills.all.firstOrNull { it.name == skill.name } ?: return skill
@@ -64,10 +80,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
     }
 
     private fun skillOf(name: String, text: String): Skill? {
-        val lines = text
-            .lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
+        val lines = linesOf(text)
 
         val description = lines.firstOrNull()?.let { first ->
             LineMarks.of(line = first).run {
@@ -78,13 +91,19 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         return Skill(
             nameKeyOf(name),
             description.take(DESCRIPTION_CHARS),
-            lines
-                .drop(n = 1)
-                .joinToString(separator = "\n")
+            wordsOf(text)
                 .ifEmpty { description }
                 .take(SKILL_CHARS)
         )
     }
+
+    // What a skill's note says under its first line.
+    private fun wordsOf(text: String): String = linesOf(text).drop(1).joinToString("\n")
+
+    private fun linesOf(text: String): List<String> = text
+        .lines()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
 
     /** The text of each of [notes] that can be read, without its frontmatter's edges of blank space. */
     suspend fun textsOf(

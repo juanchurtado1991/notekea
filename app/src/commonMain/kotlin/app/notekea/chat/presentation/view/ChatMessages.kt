@@ -60,6 +60,7 @@ import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
 import app.notekea.resources.chat_figures_unbacked
 import app.notekea.resources.chat_not_found
+import app.notekea.resources.chat_guide_cut
 import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_retry
 import app.notekea.resources.chat_stopped
@@ -382,6 +383,10 @@ private fun Written(
                 entry.webTopic ?: entry.question
             )
         }
+        if (entry.guideCut.isNotEmpty()) {
+            ChatWarningLine(replyString(Res.string.chat_guide_cut, entry.guideCut.joinToString()))
+        }
+
 
         // What the web said, offered to keep as a note: every search asks.
         val isSaveOffered =
