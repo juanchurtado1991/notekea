@@ -226,6 +226,44 @@ class EditorPropertiesTest : ViewModelTestBase() {
             )
         }
 
+    // The form's edit was dropped, untold, while YAML typed in the source waited for the answer.
+    @Test
+    fun `an edit of the form made while a conflict waits, or that meets it, is shown and written by Keep mine`() =
+        runViewModelTest(::viewModel) {
+            open()
+            fixture.store.texts[NOTE] = OUTSIDE
+            send(PropertyIntent.OnValueChange("status", PropertyValue.Text("done")))
+            send(PropertyIntent.OnRemove("servings"))
+            val shown = properties().map { it.key to it.value }.first()
+            val outside = fixture.store.texts[NOTE]
+
+            send(EditorIntent.OnKeepMine)
+
+            assertEquals(
+                Triple(
+                    "status" to PropertyValue.Text("done"),
+                    OUTSIDE,
+                    "---\n# kept\nstatus: done\ntags: [recipe]\n---\n# Arepas\n"
+                ),
+                Triple(shown, outside, fixture.store.texts[NOTE])
+            )
+        }
+
+    @Test
+    fun `an edit of the form that met an outside change is dropped by Load theirs`() = runViewModelTest(::viewModel) {
+        open()
+        fixture.store.texts[NOTE] = OUTSIDE
+        send(PropertyIntent.OnRemove("servings"))
+
+        send(EditorIntent.OnLoadTheirs)
+        send(EditorIntent.OnSaveShortcut)
+
+        assertEquals(
+            OUTSIDE to listOf("title"),
+            fixture.store.texts[NOTE] to properties().map { it.key }
+        )
+    }
+
     @Test
     fun `YAML typed while the one before is written is saved too`() = runViewModelTest(::viewModel) {
         open()
