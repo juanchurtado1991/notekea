@@ -43,6 +43,8 @@ import app.notekea.resources.query_describe_unknown
 import app.notekea.resources.query_describe_unknown_alone
 import app.notekea.resources.query_describe_unknown_folder
 import app.notekea.resources.query_describe_unknown_folder_alone
+import app.notekea.resources.query_describe_unknown_tag
+import app.notekea.resources.query_describe_unknown_tag_alone
 import app.notekea.resources.query_describe_wait
 import app.notekea.resources.query_no_matches
 import app.notekea.resources.query_no_matches_message
@@ -205,6 +207,15 @@ private fun failureText(failure: QueryTranslation.Failure): String = when (failu
             Res.string.query_describe_unknown_folder,
             Res.string.query_describe_unknown_folder_alone,
             failure.folder,
+            failure.suggestions
+        )
+    }
+
+    is QueryTranslation.UnknownTag -> {
+        unknownText(
+            Res.string.query_describe_unknown_tag,
+            Res.string.query_describe_unknown_tag_alone,
+            failure.tag,
             failure.suggestions
         )
     }
