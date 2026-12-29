@@ -91,6 +91,7 @@ private fun SuiteBuilder.newNotesAndFolders() {
         expectText("New note from template")
         click("New folder")
         expectFolder("$PLAYGROUND/$RECIPES/Untitled folder")
+        expectNaming()
         press(Key.Enter)
         rightClickInTree("Travel")
         click("New note")
