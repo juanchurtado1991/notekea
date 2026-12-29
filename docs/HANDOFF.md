@@ -172,21 +172,19 @@ browser 2026-12-28". To know to go on:
 the chat writes is checked by code (`WebLinks`), which takes the place of `PageLinks`, its tenth of the letters, and of
 `AnswerLinks.kept`. Why: `docs/history.md`, "Web links checked 2026-12-29". To know to go on:
 
-- **An address is the person's own, opened, only seen, or unknown** (`TurnState.links`). The person's: their messages,
-  their notes read and the note being changed; it stays as written. Opened: read this turn, or linked by an earlier
-  answer. Only seen: in a search's results or in a page. An address the model gave a tool is known by nobody.
-- **Unknown:** it becomes the one page opened on its site; with none or several it goes, and its words stay. A query is
-  left aside only when one known address is left without it.
-- **Only seen, named by its site or its address and beside other words:** it is taken for a source, and becomes the page
-  that says the line (`PageCited`), else the only one that links it. Alone in its line, item or cell, or under words of
-  its own, it stays.
+- **Known, it stays as written** (`TurnState.links`): opened now or linked by an earlier answer; in the person's messages
+  (a site with no scheme too, "cp.pt"), in a note read or being changed; in a search's results or inside a page. Only the
+  case of its path is set right. A query is part of an address. One the model gave a tool is known by nobody.
+- **The one exception, sources:** a link cited by its site, its address or the word the prompts show ("site",
+  `AnswerLinks.LABEL`), to an address only seen inside a page, on a line an opened page tells (`PageCited.backingOf`),
+  leads to that page.
+- **Unknown:** cited so, it leads to the one page opened on its site; any other goes, and its words always stay. An
+  address alone leaves its site's name.
 - **Where:** `AnswerCited.inAnswer`, `streamedReply`, and `ComposeNotesUseCase` for what a card writes. A clip, a rewrite
-  (`RewriteKept`), a chart and the person's own text are left alone. A change left empty is not proposed.
-- **Left open:** the code cannot tell that the person asked for links, so "Official site: [site.org](…)" in a line of
-  words leads to the page that gave it; a false source under words of its own, or alone in a table's column of sources,
-  still passes; of two pages opened on one site an altered address is lost, not set right; a reply that is only talk
-  gives no address of the model's own memory. `AnswerLinks` keeps only its `ADDRESS`, which a judge of the evaluation
-  reads too.
+  (`RewriteKept`), a chart and code are left alone.
+- **Left open:** a false source under words of its own still passes; of two pages opened on one site an altered address
+  is lost, not set right; a reply that is only talk gives no address of the model's own memory, and a command it writes
+  outside code loses its address to the site's name.
 
 **2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the

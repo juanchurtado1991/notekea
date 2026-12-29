@@ -294,8 +294,9 @@ Built in #142:
   The chat's boxes show what they tick (`NotekeaLabeledCheckbox`).
 - **Every web link the chat writes is checked (2026-12-29, `fix/cited-links`):** an address copied wrong into a note led
   nowhere, and links seen inside a page stood as its sources. The code holds each link of an answer, a new note, a text
-  added, a task, a changed line, a property or a study card to what the turn opened, what the person wrote and what it
-  only saw (`WebLinks`). It decides by where an address is from, never by how alike two are.
+  added, a task, a changed line, a property or a study card to the addresses the turn knows (`WebLinks`): what it opened
+  or saw, and what the person wrote. It decides by where an address is from, never by how alike two are, and takes no
+  word away.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
