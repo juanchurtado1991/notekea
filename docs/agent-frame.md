@@ -164,7 +164,7 @@ some of a line's are `TaskMatch.closest`'s, and never read a line already meant.
 own line, its date with it (`TaskMatch.writtenAs`), or says it could not. When the request only marks a task done, the
 lines open are the tasks still to do (`TaskFrame.ofOpenTasks`).
 
-## 5. The question (`TurnEnd.askedOf`)
+## 5. The question (`EndQuestion.askedOf`)
 
 The code asks it, in the language of the reply, with the notes or the entries as buttons. A note is offered by its
 path, with its title when that says what its name does not.
