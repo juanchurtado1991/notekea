@@ -28,16 +28,17 @@ jobs:
       - name: Set up JDK, the embedding model and Gradle
         uses: ./.github/actions/setup
 
-      # check, and the tests that load the bundled embedding model, which pull requests skip (ARCHITECTURE.md).
+      # check, and the tests that load the bundled embedding model, which pull requests skip (ARCHITECTURE.md). Without
+      # the build cache: a result kept from the day before would hide a flaky case.
       - name: Lint, test and coverage
         shell: bash
         # KOTLIN_STRATEGY: set by the setup action on macOS.
-        run: ./gradlew $KOTLIN_STRATEGY check koverVerify :app:modelTest --continue --console=plain
+        run: ./gradlew $KOTLIN_STRATEGY check koverVerify :app:modelTest --no-build-cache --continue --console=plain
 
       - name: Smoke runs with memory
         if: always()
         shell: bash
-        run: ./gradlew :auto-test:smokeRun --console=plain
+        run: ./gradlew :auto-test:smokeRun --no-build-cache --console=plain
 
       - name: Upload reports
         if: always()
