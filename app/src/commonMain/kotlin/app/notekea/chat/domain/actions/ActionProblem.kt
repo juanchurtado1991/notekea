@@ -85,6 +85,9 @@ sealed interface ActionProblem {
     /** The words of the request, [time], give the task an hour: it keeps only its day, and no alert comes at one. */
     data class HourUnkept(val time: String) : ActionProblem
 
+    /** A reminder was asked for, and the app sends none: the task on the card is what it can add. */
+    data object NoReminders : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 

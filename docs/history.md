@@ -275,6 +275,29 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### What was left of the chat 2026-12-28
+
+`fix/chat-leftovers`, the last pull request of the developer's goal of taking what is fragile out of the chat. What the
+Auto-Test (12B, 3 bits) and the batches showed, and the cause of each:
+
+- **"¿Qué opinas de este viaje?" was not found.** What was found was said to hold part of the task, or nothing of it, as
+  no note writes an opinion; then the writer replied not found over a good conclusion, or none was written.
+- **A list of 17 files under an answer.** `list` took the tag "none" for the notes with no tag; the model wrote it for no
+  tag at all.
+- **"En español" took over six minutes.** It was joined to the question before and worked out again whole. Said again,
+  the answer also had room for 450 tokens and no more.
+- **Five tallies for "2 1/2".** It was read as 2, 1 and 2, so 2.5 was refused as written nowhere.
+- **"Two weeks from today" was today.** `DatePhrases` found "today" in it and left the rest unread.
+- **The task of the trip's note was looked for in the note Tasks**, the one name with a word of "the 'book the flights'
+  task", and the right change was refused.
+- **"Mandame un recordatorio mañana a las 9" was a task for tomorrow.** A reminder was read as a task, and the hour was
+  dropped in silence.
+
+Five questions were tried with the model before deciding (at most 32 replies each). A reading that tells a reminder from
+a task had 8 of 8 right in six languages, and the other 8 as before: it stayed. A prompt that asks to translate what a
+note writes, one that asks for a figure's unit, one that names opinions when asking what the notes hold, and the names
+of an answer to tell a note from a word were no better, or were worse, and are left out (`HANDOFF.md` has the figures).
+
 ### Tests that failed at random 2026-12-26
 
 `fix/flaky-tests` looked for the cause of each test that CI failed now and then with no change in the code. Repeating

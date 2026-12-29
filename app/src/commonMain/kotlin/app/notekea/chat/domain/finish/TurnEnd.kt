@@ -31,6 +31,7 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.AnswerCited
 import app.notekea.chat.domain.writing.LinePlace
@@ -498,14 +499,19 @@ internal class TurnEnd(
         }
     }
 
-    // The due days and the hour left out, told on the card after the whole changes left out.
+    // The due days, the hour and the alert left out, told on the card after the whole changes left out.
     private fun toldOf(step: AgentStep.Proposed, state: TurnState): AgentStep.Proposed {
         val unasked = state.turn.work.daysLeftOut
             .takeIf { it.isNotEmpty() }
             ?.let { ActionProblem.DayUnasked(it) }
 
         val hour = UnkeptHour.toldOf(state.reading?.timed.orEmpty(), step.steps, state.turn.today)
-        return step.copy(leftOut = step.leftOut + listOfNotNull(unasked, hour))
+        val isReminder = AskedChange.REMINDER in state.reading?.changes.orEmpty()
+        val isTask = step.steps.any { it.kind == ActionKind.ADD_TASK }
+
+        // The hour left out says already that nothing will alert.
+        val alert = hour ?: ActionProblem.NoReminders.takeIf { isReminder && isTask }
+        return step.copy(leftOut = step.leftOut + listOfNotNull(unasked, alert))
     }
 
     // The pages the newest message writes that the turn read: what it asks of them is written from them.

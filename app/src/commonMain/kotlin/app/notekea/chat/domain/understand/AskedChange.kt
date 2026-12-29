@@ -9,6 +9,9 @@ enum class AskedChange(
     ADD_TEXT("add_text", true),
     EDIT_TEXT("edit_text", true),
     ADD_TASK("add_task", true),
+
+    /** To be told of something at a time, which the app cannot do: a task is what it can add. */
+    REMINDER("reminder", true),
     FINISH_TASK("finish_task"),
     TAG("tag"),
     PROPERTY("property", true),
