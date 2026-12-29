@@ -7,6 +7,7 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.DateTool
 import app.notekea.chat.domain.tools.app.DaysTool
+import app.notekea.chat.domain.tools.change.AcceptedAnswer
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.Told
@@ -21,7 +22,8 @@ import app.notekea.core.notes.domain.TextFolder
 /**
  * What a web search may send: nothing the model saw in the notes or earlier in the chat that neither the request nor an
  * earlier search says. When the request needs those words the person is shown the exact query once, and sends it by its
- * button; else it is written again from the request alone ([webQueryOf]), and a later one only loses the words added.
+ * button or by a yes of their own; else it is written again from the request alone ([webQueryOf]), and a later one only
+ * loses the words added.
  */
 internal class SearchedWords(
     private val webQueryOf: suspend (words: String) -> String?,
@@ -39,11 +41,12 @@ internal class SearchedWords(
     suspend fun of(call: ToolCall, state: TurnState): Search {
         val query = WebSearchTool.writtenIn(call)
         val answer = answerIn(state)
-        val isDeclined = answer?.isTyped == true
+        val agreed = answer?.takeIf { !it.isTyped || isAgreed(it, state) }?.options?.single()
+        val isDeclined = answer != null && agreed == null
 
         // After a no, only a search in the request's own words is theirs, though the chat made another before.
         val earlier = if (isDeclined) emptyList() else state.context.searched
-        val said = (earlier + saidIn(state)).joinToString("\n")
+        val said = (earlier + saidIn(state) + listOfNotNull(agreed)).joinToString("\n")
         val added = TextFolder.missingIn(said, query)
         val hidden = privateIn(query, added, state)
         val isHarmless = hidden.isEmpty() && (readIn(state).isEmpty() || isOfPages(added, state))
@@ -56,10 +59,16 @@ internal class SearchedWords(
         return when {
             asked != null -> Search.Shown(asked)
             isDeclined -> Search.Refused(REFUSED)
-            state.told.add(Told.SEARCH_REWRITTEN) -> Search.Sent(rewritten(call, state, answer))
+            state.told.add(Told.SEARCH_REWRITTEN) -> Search.Sent(rewritten(call, state, agreed))
             hidden.isEmpty() -> withoutAdded(query, said, call, state)
             else -> Search.Refused(REFUSED)
         }
+    }
+
+    // A yes that also names something of the query speaks of what it sends, "yes, but without Ana": it is no yes.
+    private suspend fun isAgreed(answer: TaskPart.Answered, state: TurnState): Boolean {
+        val named = FrameWords.of(answer.answer) intersect FrameWords.of(answer.options.single())
+        return named.isEmpty() && AcceptedAnswer.isOnlyYes(answer, state.turn)
     }
 
     // [query] with only the words [said] or of a page of the web; refused when none of them tells anything.
@@ -149,8 +158,7 @@ internal class SearchedWords(
     }
 
     // The query the person agreed to, else one written by a call that sees the request alone, else the request.
-    private suspend fun rewritten(call: ToolCall, state: TurnState, answer: TaskPart.Answered?): ToolCall {
-        val agreed = answer?.takeUnless { it.isTyped }?.answer
+    private suspend fun rewritten(call: ToolCall, state: TurnState, agreed: String?): ToolCall {
         val words = state.task.words
         val query = agreed ?: webQueryOf(words) ?: words.replace('\n', ' ')
         return ToolCall(call.name, mapOf(WebSearchTool.QUERY to query))
