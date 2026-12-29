@@ -1,8 +1,10 @@
 package app.notekea.autotest.cases.m2
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.hasText
 import app.notekea.autotest.cases.m1.SAMPLE
 import app.notekea.autotest.cases.m1.openSample
+import app.notekea.autotest.noteField
 import app.notekea.autotest.openNote
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
@@ -11,6 +13,9 @@ import com.testbuddy.SuiteBuilder
 private const val OPEN_GRAPH =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
         "diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y pulsa Ctrl+G (Cmd+G en macOS)."
+
+private const val MENU = "Weekly menu"
+private const val MENU_TEXT = "Monday"
 
 /** The graph cases: its tab, opened around a note or on the whole vault. */
 fun SuiteBuilder.graphCases() {
@@ -34,10 +39,15 @@ private fun SuiteBuilder.graphFromNote() {
         openNote("Arepas", "pre-cooked corn flour")
         press(Mod + Key.G)
         expectText("This note")
-        clickIcon("Weekly menu")
-        expectText("Connected to")
+        clickIcon(MENU)
+        // The card shows Arepas until the menu's is read, and Open moves with it.
+        expectText(MENU_TEXT, true)
         click("Open note")
         expectNoText("Connected to")
+
+        waitFor("expected $MENU to open, it did not") {
+            ui.onAllNodes(noteField and hasText(MENU_TEXT, true)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }
 
