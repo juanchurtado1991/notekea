@@ -18,6 +18,9 @@ object StringPatterns {
     const val UNDERSCORE_CHAR = '_'
     const val ZERO_CHAR = '0'
 
+    /** Of a character class: the marks that choose how an emoji is drawn (⚠️, 1️⃣), which are of no word. */
+    const val EMOJI_MARKS = "\\u20D0-\\u20FF\\uFE00-\\uFE0F"
+
     val WHITESPACE = Regex("\\s+")
 
     /** One blank line or more, spaces on them or not: what parts two paragraphs. */
