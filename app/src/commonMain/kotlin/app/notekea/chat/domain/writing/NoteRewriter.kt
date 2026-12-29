@@ -76,8 +76,7 @@ internal class NoteRewriter(
             written.isNotEmpty() &&
                 !isUndone &&
                 BackedFigures.missingIn(written, listOf(body)).isEmpty() &&
-                RewriteKept.isKept(written, body) &&
-                KeptSentences.lostIn(written, body).isEmpty()
+                RewriteKept.isKept(written, body)
 
         if (!isKept) throw ComposeProblem(ActionProblem.NotKept)
 
@@ -111,21 +110,13 @@ internal class NoteRewriter(
         )
     }
 
-    // A part's text written again, and once more when it left sentences out, named this time, rather than refused.
+    // A part's text written again, and once more when it left sentences out, named this time. Left out again, they may
+    // be what was asked ("make it shorter"): the card lists them ([GoneLines]) and the person decides.
     private suspend fun keptOf(text: String, what: String, place: Pair<Int, Int>?): String {
         val first = rewrittenOf(text, what, place)
 
         val lost = KeptSentences.lostIn(first, text)
-        if (lost.isEmpty()) return first
-
-        val second = rewrittenOf(text, what, place, lost)
-
-        // Left out again, the rest of the note is not written: the rewrite is refused.
-        if (KeptSentences.lostIn(second, text).isNotEmpty()) {
-            throw ComposeProblem(ActionProblem.NotKept)
-        }
-
-        return second
+        return if (lost.isEmpty()) first else rewrittenOf(text, what, place, lost)
     }
 
     // A part's text written again; [place] is its number and the parts' count when the note has several. A part that

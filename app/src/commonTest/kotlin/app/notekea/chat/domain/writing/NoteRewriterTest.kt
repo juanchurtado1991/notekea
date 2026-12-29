@@ -121,6 +121,10 @@ class NoteRewriterTest {
         assertEquals(ActionProblem.NotKept, written())
     }
 
+    private suspend fun goneLines(): List<String> = rewriter
+        .of(step, VAULT, listOf(entry(cv.value)))
+        .gone
+
     private suspend fun written(): Any = try {
         engine.generated.clear()
 
@@ -156,9 +160,10 @@ class NoteRewriterTest {
     }
 
     // Held-out 16 (2026-12-11): Café con leche made a recipe left out "Mornings in Lisbon taste like this too." and
-    // was refused. It is written once more with the sentence named; left out again, it is still refused.
+    // was refused. It is written once more with the sentence named; left out again, it was refused until 2026-12-29,
+    // and so was every note asked to be shorter: the card now lists it.
     @Test
-    fun `a sentence left out is named in one more writing, and left out again the rewrite fails`() = runTest {
+    fun `a sentence left out is named in one more writing, and left out again the card lists it`() = runTest {
         store.texts[cv] =
             "Half strong coffee, half hot milk. Mornings in Lisbon taste like this too."
 
@@ -174,8 +179,8 @@ class NoteRewriterTest {
         engine.reply = { recipe }
 
         assertEquals(
-            listOf<Any>("$kept\n", ActionProblem.NotKept, 2),
-            listOf(named, written(), engine.generated.size)
+            listOf<Any>("$kept\n", listOf("Mornings in Lisbon taste like this too."), 4),
+            listOf(named, goneLines(), engine.generated.size)
         )
     }
 
