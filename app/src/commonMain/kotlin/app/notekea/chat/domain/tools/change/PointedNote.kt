@@ -123,8 +123,7 @@ internal object PointedNote {
     }
 
     /** Whether the last answer wrote, changed or cited [note]. */
-    fun isLast(note: RelativePath, context: ToolContext): Boolean =
-        note.bare() in context.lastNotes || note.nameWithoutExtension in context.lastNotes
+    fun isLast(note: RelativePath, context: ToolContext): Boolean = note.bare() in context.lastNotes
 
     // A name is said by whole words: all of them in a row, or one long enough to name something on its own. A short
     // word of a name ("to" of "To Do", "my" of "My Ideas") is in almost any task, and a word cut inside another
@@ -134,16 +133,9 @@ internal object PointedNote {
         return WordRun.isIn(name, text) || TextFolder.words(name, NAME_LETTERS).any { it in said }
     }
 
-    // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its
-    // path could be the other one.
-    private fun writtenOf(context: ToolContext): String? {
-        val name = context.lastNotes.firstOrNull {
-            !it.endsWith(ChartFile.EXTENSION)
-        } ?: return null
-
-        val isShared = context.sharing(name).isNotEmpty()
-        return context.pathOf(name)?.takeIf { !isShared } ?: name
-    }
+    // The note the last answer wrote, by its path: never a chart.
+    private fun writtenOf(context: ToolContext): String? =
+        context.lastNotes.firstOrNull { !it.endsWith(ChartFile.EXTENSION) }
 
     // "to", "del" and "de" of a note's name name nothing.
     private const val NAME_LETTERS = 4

@@ -213,8 +213,8 @@ data class ChatEntry(
             return TurnItem.Proposal(
                 action.steps.mapIndexed { index, step ->
                     // Done, a note is where the plan left it: "that note" is looked for there.
-                    val made = if (outcome == ProposalOutcome.DONE) action.steps.drop(index) else emptyList()
-                    changeOf(step, made)
+                    val done = if (outcome == ProposalOutcome.DONE) action.steps.drop(index) else emptyList()
+                    changeOf(step, done)
                 },
                 outcome,
                 action.problem?.toString()
@@ -222,9 +222,9 @@ data class ChatEntry(
         }
 
         // A chart is kept by its file, so it is drawn again in its place later, and by its text as the chat wrote it,
-        // a line each joined as its chains are ("A -> B; C"), since its file is JSON. [made]: the step and those after it,
+        // a line each joined as its chains are ("A -> B; C"), since its file is JSON. [done]: the step and those after it,
         // once done.
-        private fun changeOf(step: ActionStep, made: List<ActionStep>): ProposedChange {
+        private fun changeOf(step: ActionStep, done: List<ActionStep>): ProposedChange {
             val isChart = step.kind == ActionKind.CREATE_CHART
             val written = if (isChart) step.text else step.content.firstOrNull()?.text
             val notes = if (isChart) step.content.map { it.path } else step.notes
@@ -232,7 +232,7 @@ data class ChatEntry(
 
             return ProposedChange(
                 step.kind,
-                notes.map { PlanPaths.endOf(it, made) },
+                notes.map { PlanPaths.endOf(it, done) },
                 written
                     .orEmpty()
                     .take(n = ProposedChange.START_CHARS)
@@ -240,7 +240,8 @@ data class ChatEntry(
                 step.title,
                 step.property,
                 step.pages.map { it.address },
-                step.isGiven
+                step.isGiven,
+                step.made.map { PlanPaths.endOf(it, done) }
             )
         }
     }
