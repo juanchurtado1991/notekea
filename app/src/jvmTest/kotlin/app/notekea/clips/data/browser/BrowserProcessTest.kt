@@ -122,6 +122,23 @@ class BrowserProcessTest {
         assertEquals(true to emptyList(), (took < 2) to profiles.listDirectoryEntries())
     }
 
+    // A system gives the number of a program that is gone to another: the profile named by it was taken for that one's,
+    // and stayed as long as it ran.
+    @Test
+    fun `a profile is not taken for a later program's that was given its owner's number`() {
+        val mine = profiles.resolve("${ProcessHandle.current().pid()}-mine").createDirectories()
+        val left = profiles.resolve("left").createDirectories()
+        // Linux tells when a program started to the second.
+        Thread.sleep(1_500)
+        val later = ProcessBuilder(deafProgram().toString()).start()
+        Files.move(left, profiles.resolve("${later.pid()}-left"))
+
+        BrowserProcess.sweep(profiles)
+        later.destroyForcibly()
+
+        assertEquals(listOf(mine), profiles.listDirectoryEntries())
+    }
+
     // Windows gives a file just opened the number of the pipe just closed: an order would be written in it.
     @Test
     fun `nothing is written to a pipe once it is closed, nor to what was opened in its place`() {
@@ -141,12 +158,15 @@ class BrowserProcessTest {
     }
 
     // A program that takes its pipes and never reads from them.
-    private fun deaf(): BrowserProcess {
+    private fun deaf(): BrowserProcess =
+        BrowserProcess.start(BrowserProgram("Deaf", deafProgram()), emptyList(), RealBrowser.system, profiles)
+
+    private fun deafProgram(): Path {
         val isWindows = RealBrowser.system == OperatingSystem.WINDOWS
         val script = if (isWindows) "@ping -n 60 127.0.0.1 >nul\r\n" else "#!/bin/sh\nexec sleep 60\n"
         val program = Files.writeString(Files.createTempFile("deaf", if (isWindows) ".bat" else ".sh"), script)
         program.toFile().setExecutable(true)
-        return BrowserProcess.start(BrowserProgram("Deaf", program), emptyList(), RealBrowser.system, profiles)
+        return program
     }
 
     // Whether [browser] was closed in the time it has at most, asked from another thread as it may never be.
