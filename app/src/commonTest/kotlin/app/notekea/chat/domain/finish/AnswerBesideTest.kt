@@ -11,6 +11,7 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.RulesOfApp
+import app.notekea.chat.domain.guards.WhichOpen
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -40,7 +41,7 @@ class AnswerBesideTest {
         ),
         ProposalReview(engine, GhostModelJson()),
         replyLines = FakeReplyLines(),
-        doubtOf = { _, _ -> doubt }
+        openOf = { _, _ -> doubt?.let { WhichOpen(it.choices, it.isCut) } }
     )
 
     // The turn's end on a note of frogs to write, when the notes hold nothing of them and [doubt] is open.

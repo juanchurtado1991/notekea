@@ -8,13 +8,20 @@ class AnswerPromptTest {
     @Test
     fun `the not found reply is the word alone, never one an answer quotes from code`() {
         assertEquals(
-            listOf(true, true, true, true, true, false, false, false, false, false, false, false),
+            List(9) { true } + List(10) { false },
             listOf(
                 "NOT_FOUND",
                 "**NOT_FOUND.**",
                 "NOT_FOUND\n\nThe notes do not say.",
                 "NOT_FOUND. The notes do not mention the price.",
                 "**NOT_FOUND.** In den Notizen steht kein Preis.",
+                "NOT_FOUND; the notes \"Atomic Habits\" and \"Sapiens\" are not finished.",
+                "**NOT_FOUND**: the notes do not say.",
+                "NOT_FOUND — nada en las notas.",
+                "NOT_FOUND；ノートにはありません",
+                "**NOT_FOUND** is what it returns when the key is missing [1].",
+                "\"NOT_FOUND\" is what it returns when the key is missing [1].",
+                "NOT_FOUND = 404 [1].",
                 "NOT_FOUND.value is 404 [1].",
                 "NOT_FOUND is what it returns when the key is missing [1].",
                 "The handler answers HttpStatusCode.NOT_FOUND for a missing note [1].",
