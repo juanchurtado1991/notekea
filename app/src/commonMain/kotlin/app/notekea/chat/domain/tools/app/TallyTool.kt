@@ -9,6 +9,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.figures.Figure
 import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.figures.FigureValues
@@ -108,18 +109,21 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             it.file.path.isMarkdown && (read.isEmpty() || it.file.path in read)
         }
 
-        return noteTextCache
-            .textsOf(vaultPath = context.vaultPath, notes = notes)
-            .flatMap { (path, text) ->
-                val reader = FigureReader(text.body)
+        val texts = noteTextCache.textsOf(vaultPath = context.vaultPath, notes = notes)
 
-                text
-                    .body
-                    .lines()
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-                    .map { NoteLine(it, path.bare(), reader.allIn(it)) }
-            }
+        return notes.flatMap { note ->
+            val path = note.file.path
+
+            // What `read` showed the model: the note's properties are lines of it too.
+            val text = texts[path]?.body.orEmpty() + "\n" + NoteProperties.linesOf(note)
+            val reader = FigureReader(text)
+
+            text
+                .lines()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .map { NoteLine(it, path.bare(), reader.allIn(it)) }
+        }
     }
 
     // A line of a note read, with the note's name: an item may name the note, not the line's own words, as

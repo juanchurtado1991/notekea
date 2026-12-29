@@ -7,8 +7,11 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,6 +58,20 @@ class TallyFiguresTest {
     fun `the digit of a unit is no amount beside the one it measures`() = runTest {
         val text = "Küche: 12 m2\nBad: 6 m2"
         assertEquals("tally sum of 2: 18", tallied(text, listOf("12 m2 | Küche: 12 m2", "Bad: 6 m2")).first())
+    }
+
+    // The pools of 2026-12-28: an area only a property writes was refused as written on no line.
+    @Test
+    fun `a figure a property writes is one of the note's`() = runTest {
+        val property = NoteProperty("Fläche", PropertyValue.Text("120 m2"))
+        val house = entry("Haus.md", metadata = NoteMetadata.NONE.copy(properties = listOf(property)))
+        val context = ToolContext(VAULT, listOf(house), TurnTask("wie viel ist das?"), null)
+        val tally = TallyTool(NoteTextCache(FakeNoteContentStore()))
+
+        assertEquals(
+            listOf("tally sum of 1: 120", "Counted:", "- 120: Fläche: 120 m2"),
+            replyOf(tally, context, "how" to "sum", "items" to "120 m2 | Haus").lines()
+        )
     }
 
     @Test
