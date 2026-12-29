@@ -1011,3 +1011,9 @@ The rules taken out, and why they were there:
 - A new folder's name field closed by itself in the Auto-Test on the Mac (1.4-04), before this round too. A change of
   another note, told before the folder just made was, brought a tree without it. Its row left with the field, which
   takes the name typed so far when it loses the keyboard. The entry being named stays now in the tree that arrives.
+
+### Ghost 1.3.6 2026-12-29
+
+Ghost 1.3.5 read each byte of a letter such as "á" as a letter of its own when the text also held an escape, so three
+readers took the bytes and read them as a text again: `GhostChartCodec`, `GhostModelJson` and `DevToolsData`. 1.3.6 reads
+them right, and their tests, with accents and escapes, pass with Ghost's own functions.

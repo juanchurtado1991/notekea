@@ -23,20 +23,9 @@ class GhostModelJson : ModelJson {
     override fun quoted(text: String): String = Ghost.serialize(text)
 
     // A list is kept one item a line, as the loop reads it; anything else as the text it is or was written as.
-    private fun textOf(value: RawJson): String = when (value.kind()) {
-        RawJsonKind.ARRAY -> {
-            Ghost
-                .deserialize<List<RawJson>>(value.bytes)
-                .joinToString("\n") { textOf(it) }
-        }
+    private fun textOf(value: RawJson): String {
+        if (value.kind() != RawJsonKind.ARRAY) return value.asDisplayString()
 
-        // Not RawJson's own text: with an escape in it, Ghost 1.3.5 reads each byte of a letter like "á" as a letter.
-        RawJsonKind.STRING -> {
-            Ghost.deserialize<String>(value.bytes)
-        }
-
-        else -> {
-            value.decodeToString()
-        }
+        return Ghost.deserialize<List<RawJson>>(value.bytes).joinToString("\n") { textOf(it) }
     }
 }

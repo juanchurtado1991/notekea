@@ -80,6 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A query can ask for "at least" and "at most", so "4 or more" is no longer "more than 3", which took a 3.5 too.
 - A query described with a tag no note has says so and names the closest.
 - In a section of a site clipped with its pages, the list under Pages gives each page's web address beside its note.
+- Ghost 1.3.6 reads and writes Notekea's JSON, with less memory.
 - Web pages are read with a browser, so a page that writes itself with JavaScript is read too, in the chat and in the
   clips. Notekea uses the Chrome, Edge or Chromium of your computer, with no window and an empty profile. With none,
   it offers to download its own from Google, says its size first, and goes on with what you asked once it is there.
