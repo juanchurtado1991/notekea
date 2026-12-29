@@ -47,12 +47,14 @@ class ChromiumInstallerTest {
     }
 
     private var system: Path? = null
+    private val sandboxSwitch = root.resolve("restrict")
     private val installer = ChromiumInstaller(
         InstalledBrowsers(OperatingSystem.LINUX, FakeSystemEnvironment("Linux", root.toString())) { it == system },
         ChromiumBuild("linux64", zip.size.toLong(), sha256Of(zip)),
         ArchiveInstaller(client, root.resolve("browser"), JvmAppDispatchers()),
         JvmAppDispatchers(),
-        Clock.System
+        Clock.System,
+        sandboxSwitch
     )
 
     @AfterTest
@@ -105,6 +107,19 @@ class ChromiumInstallerTest {
             listOf("Google Chrome", "Google Chrome"),
             listOf(until { it.installedName != null }.installedName, installer.browser()?.name)
         )
+    }
+
+    // Ubuntu's: 132 MB were offered that could never start.
+    @Test
+    fun `none is offered where the system does not let a downloaded one close its pages in a sandbox`() = runBlocking {
+        val before = installer.state.value.isDownloadable
+        Files.writeString(sandboxSwitch, "1\n")
+        installer.check()
+        val restricted = until { !it.isDownloadable }.isReady
+        Files.writeString(sandboxSwitch, "0\n")
+        installer.check()
+
+        assertEquals(listOf(true, false, true), listOf(before, restricted, until { it.isDownloadable }.isDownloadable))
     }
 
     private companion object {
