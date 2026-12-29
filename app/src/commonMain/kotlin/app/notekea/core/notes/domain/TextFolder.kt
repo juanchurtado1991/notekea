@@ -3,30 +3,21 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.index.TokenEstimate
 import app.notekea.core.platform.composed
+import app.notekea.core.platform.decomposed
 
 /** Lowercase and without accents (`Café` → `cafe`), however the accents are written. */
 object TextFolder {
-    private val UNACCENTED: Map<Char, Char> = mapOf(
-        'a' to "àáâãäåāăą",
-        'c' to "çćĉċč",
-        'd' to "ďđ",
-        'e' to "èéêëēĕėęě",
-        'g' to "ĝğġģ",
-        'i' to "ìíîïĩīĭįı",
-        'l' to "ĺļľŀł",
-        'n' to "ñńņňŉ",
-        'o' to "òóôõöøōŏő",
-        'r' to "ŕŗř",
-        'u' to "ùúûüũūŭůűų",
-        'y' to "ýÿŷ",
-        's' to "śŝşš",
-        't' to "ţťŧ",
-        'z' to "źżž"
-    ).flatMap { (plain, accented) ->
-        accented.map {
-            it to plain
-        }
-    }.toMap()
+    // The alphabets whose accents are apart from their letters: in Latin, Greek and Cyrillic, with their extensions.
+    private val ACCENTED = listOf('\u00C0'..'\u024F', '\u0370'..'\u052F', '\u1E00'..'\u1FFF')
+
+    // To Unicode a stroke is part of its letter, not an accent.
+    private val STROKED = "đðħıłŀŉøŧ".zip("ddhillnot").toMap()
+
+    private val UNACCENTED: Map<Char, Char> = STROKED + ACCENTED
+        .flatten()
+        .filter { it.isLetter() }
+        .associateWith { decomposed(it.toString()).first() }
+        .filter { (accented, plain) -> accented != plain }
 
     /** A run of letters, with their marks (the vowels of Hindi or Thai), and digits. */
     val WORD = Regex("[\\p{L}\\p{M}\\p{N}]+")

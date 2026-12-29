@@ -51,6 +51,16 @@ class TextFolderTest {
         )
     }
 
+    // The accented letters were a list: "bucuresti" did not find "București", nor "αθηνα" "Αθήνα".
+    @Test
+    fun `the accents of every Latin, Greek and Cyrillic letter fold in place`() {
+        assertEquals(
+            listOf("ceska", "lodz", "tieng viet", "bucuresti", "dorde", "istanbul", "αθηνα", "елка"),
+            listOf("Česká", "Łódź", "Tiếng Việt", "București", "Đorđe", "İstanbul", "Αθήνα", "Ёлка")
+                .map { TextFolder.foldInPlace(it) }
+        )
+    }
+
     @Test
     fun `a word in Hindi or Thai keeps its marks`() {
         assertEquals(
