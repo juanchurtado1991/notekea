@@ -1,5 +1,6 @@
 package com.testbuddy
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -77,8 +78,7 @@ public class CaseScope internal constructor(
     public fun rightClick(text: String) {
         step("Right-click “$text”")
         awaitText(text, false)
-        ui.waitForIdle()
-        firstShown(matcher = hasText(text)).performMouseInput { rightClick() }
+        firstShown(matcher = hasText(text)).rightClickWhenStill()
     }
 
     /**
@@ -350,22 +350,32 @@ public class CaseScope internal constructor(
      * filling in can move it between the press and the release, which leaves a press with no click.
      */
     public fun SemanticsNodeInteraction.clickWhenStill() {
+        awaitStill()
+        performClick()
+    }
+
+    /** Right-clicks this element once it has stopped moving, as [clickWhenStill] clicks it. */
+    public fun SemanticsNodeInteraction.rightClickWhenStill() {
+        awaitStill()
+        performMouseInput { rightClick() }
+    }
+
+    // An element drawn anew can be gone for a moment: it is not still until it is back.
+    private fun SemanticsNodeInteraction.awaitStill() {
         ui.waitForIdle()
-        var bounds = fetchSemanticsNode().boundsInRoot
+        var bounds: Rect? = null
         var stillSince = TimeSource.Monotonic.markNow()
 
         holdsInTime {
-            val now = runCatching { fetchSemanticsNode().boundsInRoot }.getOrNull() ?: bounds
+            val now = runCatching { fetchSemanticsNode().boundsInRoot }.getOrNull()
 
-            if (now != bounds) {
+            if (now == null || now != bounds) {
                 bounds = now
                 stillSince = TimeSource.Monotonic.markNow()
             }
 
             stillSince.elapsedNow() >= STILL_TIME
         }
-
-        performClick()
     }
 
     private fun firstShown(matcher: SemanticsMatcher): SemanticsNodeInteraction =
