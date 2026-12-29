@@ -15,6 +15,8 @@ import app.notekea.resources.query_chip_filter
 import app.notekea.resources.query_chip_folder
 import app.notekea.resources.query_chip_tag
 import app.notekea.resources.query_condition_after
+import app.notekea.resources.query_condition_at_least
+import app.notekea.resources.query_condition_at_most
 import app.notekea.resources.query_condition_before
 import app.notekea.resources.query_condition_contains
 import app.notekea.resources.query_condition_is
@@ -46,6 +48,14 @@ internal fun conditionLabel(condition: QueryCondition): String = when (condition
 
     QueryCondition.LESS_THAN -> {
         stringResource(Res.string.query_condition_less_than)
+    }
+
+    QueryCondition.AT_LEAST -> {
+        stringResource(Res.string.query_condition_at_least)
+    }
+
+    QueryCondition.AT_MOST -> {
+        stringResource(Res.string.query_condition_at_most)
     }
 
     QueryCondition.BEFORE -> {
