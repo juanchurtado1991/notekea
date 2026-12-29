@@ -59,7 +59,7 @@ class OneOrMoreTest {
     }
 
     @Test
-    fun `a request whose number cannot be told asks too, and or is not read, and one of several does not`() = runTest {
+    fun `a request whose number is not told, or whose reply cannot be read, asks too, and more do not`() = runTest {
         val trash = PlannedStep(ActionKind.TRASH, notes = BOTH)
 
         val asked = listOf("unclear", "more", "").map { number ->

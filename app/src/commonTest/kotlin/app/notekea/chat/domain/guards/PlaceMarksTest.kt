@@ -202,6 +202,19 @@ class PlaceMarksTest {
     }
 
     @Test
+    fun `an item put under a table, or a row under a list, stays where the turn wrote it, with no call`() = runTest {
+        body = "# Tatil\n\n## Bavul\n- çorap\n\n## Misafirler\n| Ad | Kişi |\n|---|---|\n| Ece | 2 |"
+        val texts = listOf("## Misafirler\n- Can", "## Bavul\n| Can | 1 |")
+
+        val ends = texts.map { text ->
+            val state = added(TurnTask("Can da geliyor"), LIST, text)
+            askedAt(state) to textIn(state)
+        }
+
+        assertEquals(texts.map { emptyList<String>() to it } to 0, ends to engine.calls)
+    }
+
+    @Test
     fun `lists offered before and answered in words are not asked about again`() = runTest {
         body = PARTY
         mark()
