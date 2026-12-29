@@ -594,6 +594,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   act outside the app.
 - A row the chat adds after the table that ends a note joins the table instead of starting a broken one
   after a blank line.
+- Nine cases of the Auto-Test check what they say: five passed with a wrong app, and five failed now and then with a
+  right one. A test runs again when a document or a script it reads changes, and the nightly build runs every test.
+- CI: a merge no longer cancels the checks of main, a change of documents alone waits for no Mac, and a job that hangs
+  is ended. The commit hook checks and changes no file: run `./gradlew ktlintFormat` before staging.
+- A build with no video library for its system fails, instead of making an app that plays no video.
 - The Auto-Test tells that the chat answered in Spanish by the language of the reply alone: two cases looked for words
   that were in the question itself, so they always passed.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
