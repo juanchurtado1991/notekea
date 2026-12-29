@@ -119,22 +119,12 @@ class SqliteDatabaseFactoryTest {
 
     @Test
     fun `notes cached when a comment was read as a value are read again`() {
-        createVersion1()
-        val url = URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
+        assertReadAgain(cachedAt = BEFORE_COMMENTS)
+    }
 
-        JdbcSqliteDriver(url).use { driver ->
-            NotekeaDatabase.Schema.migrate(driver, 1, BEFORE_COMMENTS)
-            NotekeaDatabase(driver).noteCacheQueries.upsertNote(VAULT, NOTE, 1, 1, null)
-            driver.execute(null, "PRAGMA user_version = $BEFORE_COMMENTS", 0)
-        }
-
-        val cached = SqliteDatabaseFactory(appData.toString())
-            .create()
-            .noteCacheQueries
-            .selectNotes(vault = VAULT)
-            .executeAsList()
-
-        assertEquals(emptyList(), cached)
+    @Test
+    fun `notes cached when a Hindi tag was cut at its first vowel are read again`() {
+        assertReadAgain(cachedAt = BEFORE_MARKS)
     }
 
     @Test
@@ -148,6 +138,25 @@ class SqliteDatabaseFactoryTest {
             emptyList(),
             database.noteCacheQueries.selectNotes(VAULT).executeAsList()
         )
+    }
+
+    private fun assertReadAgain(cachedAt: Long) {
+        createVersion1()
+        val url = URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
+
+        JdbcSqliteDriver(url).use { driver ->
+            NotekeaDatabase.Schema.migrate(driver, 1, cachedAt)
+            NotekeaDatabase(driver).noteCacheQueries.upsertNote(VAULT, NOTE, 1, 1, null)
+            driver.execute(null, "PRAGMA user_version = $cachedAt", 0)
+        }
+
+        val cached = SqliteDatabaseFactory(appData.toString())
+            .create()
+            .noteCacheQueries
+            .selectNotes(vault = VAULT)
+            .executeAsList()
+
+        assertEquals(emptyList(), cached)
     }
 
     /** The database as the app's first version made it, with one note. */
@@ -166,6 +175,7 @@ class SqliteDatabaseFactoryTest {
 
     companion object {
         private const val BEFORE_COMMENTS = 9L
+        private const val BEFORE_MARKS = 10L
         private const val BEFORE_TABLES = 8L
         private const val URL_PREFIX = "jdbc:sqlite:"
         private val VERSION_1_SCHEMA = listOf(

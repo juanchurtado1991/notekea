@@ -28,9 +28,9 @@ object TextFolder {
         }
     }.toMap()
 
-    /** A run of letters and digits. */
-    val WORD = Regex("[\\p{L}\\p{N}]+")
-    private val LETTERS = Regex("\\p{L}+")
+    /** A run of letters, with their marks (the vowels of Hindi or Thai), and digits. */
+    val WORD = Regex("[\\p{L}\\p{M}\\p{N}]+")
+    private val LETTERS = Regex("[\\p{L}\\p{M}]+")
     private val MARKS = Regex("[¿?¡!.,:;\"'()]")
 
     fun fold(text: String): String = foldInPlace(text.composed())
