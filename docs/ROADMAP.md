@@ -551,7 +551,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       is in parts, by what each decides, with no change in what it does (2026-12-28, `fix/chat-final-2`).
       Which note a change is to, when nothing settled it, is marked by the model among those alike, and the person is
       asked when more than one may be meant (2026-12-28, `fix/last-marks`). Of a line the words decide, as before, and
-      the marks look only at what they ask nothing of (2026-12-28, `fix/chat-closed-2`). So is where an addition goes: its
+      the marks look only at what they ask nothing of (2026-12-28, `fix/chat-closed-2`). A word of the note's title
+      tells none of its lines (2026-12-29, `fix/chat-closed-3`). So is where an addition goes: its
       note, and its list or table (2026-12-28, `trial/marks-additions`). What the turn was about to change is always
       among those offered (2026-12-28, `fix/marks-gaps`). Which row is not (HANDOFF).
       A request that speaks of one note and would change several asks which (2026-12-28, `fix/marks-gaps`), also when

@@ -611,6 +611,9 @@ What to know to go on:
   says whole, figures aside, is told by them whatever else is so ("garden spend is now 180", of "Garden | 300"), and its
   rivals are another said whole and one that writes all it does ("Garden shed"). A new value that is a word of a line
   ("to 10:00", beside the visit at 10:00) names that line. The model has chosen the line too, or it is asked about.
+- A word of the note's title tells none of its lines, though one alone writes it (`RequestWords.of`, 2026-12-29): of
+  "the drill" in the note Drills it is asked which, also when only one line says drill. A needless question at times,
+  where a line was changed with nothing asked.
 - What the lines of several notes write settles none of them: "Lena got 76 in the gradebook" asks between the gradebooks
   though one alone writes Lena. A word of the note's name or folder is a hint, as in main.
 - A line changed in a note the frame does not mean is told from the lines of that note, when the request is of one line
