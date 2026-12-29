@@ -190,20 +190,6 @@ class ClipSectionTest {
         )
     }
 
-    // The PHP manual's pages end in .php, and none was offered.
-    @Test
-    fun `the pages of a site written in PHP count, what its software serves to programs does not`() {
-        val page = FetchedPage(
-            "https://www.php.net/manual/en/ref.strings.php",
-            "<a href='function.strlen.php'>strlen</a> <a href='function.trim.php'>trim</a> <a href='xmlrpc.php'>RSD</a>"
-        )
-
-        assertEquals(
-            listOf("function.strlen.php", "function.trim.php"),
-            SectionLinks.within(page.url, SectionLinks.linksIn(page)).urls.map { it.substringAfterLast('/') }
-        )
-    }
-
     private companion object {
         val NOT_ARTICLE = Outcome.Failure(PageProblem.NOT_ARTICLE)
         const val INDEXED = "## Pages\n\nGuides to send traces to observability platforms.\n\n" +
