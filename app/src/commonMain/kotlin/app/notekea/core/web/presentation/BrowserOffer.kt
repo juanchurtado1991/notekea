@@ -26,7 +26,7 @@ private const val PREVIEW_WIDTH_DP = 420
 
 /**
  * Under what needed a page and had no browser to read it with: the download, its size told first, after which it goes
- * on by itself ([onGoOn]); a button to go on when a browser is there already.
+ * on by itself ([onGoOn]); a button to go on when a browser is there already, or is the person's to install.
  */
 @Composable
 fun BrowserOffer(onGoOn: () -> Unit, modifier: Modifier = Modifier) {
@@ -35,12 +35,14 @@ fun BrowserOffer(onGoOn: () -> Unit, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { browser.onIntent(WebBrowserIntent.OnShown) }
 
     Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-        if (browser.state.isReady) {
-            NotekeaButton(textString(Res.string.browser_go_on), onGoOn)
-        } else {
-            NotekeaMutedText(textString(Res.string.browser_explain))
+        val isToDownload = !browser.state.isReady && browser.state.isDownloadable
+        if (isToDownload) NotekeaMutedText(textString(Res.string.browser_explain))
+
+        if (!browser.state.isReady) {
             BrowserDownload({ browser.onIntent(WebBrowserIntent.OnDownload(onGoOn)) })
         }
+
+        if (!isToDownload) NotekeaButton(textString(Res.string.browser_go_on), onGoOn)
     }
 }
 
@@ -53,6 +55,7 @@ private fun BrowserOfferPreview() {
             PREVIEW_BYTES,
             installation = InstallSession(Unit, InstallProgress.Downloading(PREVIEW_BYTES / 2, PREVIEW_BYTES))
         ),
+        BrowserState(PREVIEW_BYTES, isDownloadable = false),
         BrowserState(PREVIEW_BYTES, isDownloaded = true)
     )
 
