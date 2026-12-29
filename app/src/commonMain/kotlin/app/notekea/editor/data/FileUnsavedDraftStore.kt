@@ -58,9 +58,9 @@ class FileUnsavedDraftStore(
 
     override suspend fun move(vaultPath: String, from: RelativePath, to: RelativePath) = withContext(dispatchers.io) {
         fileSystem.listOrNull(folder / VaultKeyHash.of(vaultPath)).orEmpty().forEach { drafts ->
-            val note = textOf(drafts / PATH)?.let { RelativePath(it) }
-            val isMoved = note != null && from != to && note.isWithin(from)
-            if (isMoved) moveTo(vaultPath, note.rebased(from, to), drafts)
+            val note = textOf(drafts / PATH)?.let { RelativePath(it) } ?: return@forEach
+            val moved = note.rebased(from, to)
+            if (moved != note) moveTo(vaultPath, moved, drafts)
         }
     }
 
