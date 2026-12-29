@@ -19,6 +19,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -26,7 +27,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val REMOVED = "−"
 private const val ADDED = "+"
-private const val UNDER = " › "
 
 /** The changes the card shows as a line before and after. */
 internal val LINE_CHANGES = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE)
@@ -41,7 +41,7 @@ internal fun placesOf(step: ActionStep): String = step.notes.joinToString { note
 }
 
 private fun under(note: String, section: String?): String =
-    listOfNotNull(note, section?.ifEmpty { null }).joinToString(UNDER)
+    listOfNotNull(note, section?.ifEmpty { null }).joinToString(NoteEntries.UNDER)
 
 /** The line [step] changes as the note writes it, and as Do it writes it, its marks too: "- [ ]" may be the change. */
 internal fun linesOf(step: ActionStep): Pair<String, String> {
