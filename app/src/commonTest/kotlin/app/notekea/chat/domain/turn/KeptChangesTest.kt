@@ -2,8 +2,14 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.FakeTool
+import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.ShowTools
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -19,6 +25,7 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -40,7 +47,8 @@ class KeptChangesTest {
                     AnswerTool(),
                     ProposeTool(),
                     ShowTools.of { false }.first(),
-                    HandTool.help
+                    HandTool.help,
+                    UnopenedPage
                 )
             )
         )
@@ -50,7 +58,13 @@ class KeptChangesTest {
         task: String,
         calls: List<String>,
         waiting: List<ActionStep> = emptyList()
-    ): List<ActionStep> {
+    ): List<ActionStep> = card(task, calls, waiting).steps
+
+    private suspend fun card(
+        task: String,
+        calls: List<String>,
+        waiting: List<ActionStep> = emptyList()
+    ): AgentStep.Proposed {
         val left = ArrayDeque(calls)
 
         engine.reply = { messages ->
@@ -88,7 +102,7 @@ class KeptChangesTest {
         ).toList()
             .last()
 
-        return (last as AgentStep.Proposed).steps
+        return last as AgentStep.Proposed
     }
 
     // The first batch's web 6: three books appended, then two, then the three again, and the card had two. The shorter
@@ -204,6 +218,27 @@ class KeptChangesTest {
                 ).map { it.value }
             }
         )
+    }
+
+    @Test
+    fun `a turn that lacks a browser for a page keeps the card of its changes, which says so`() = runTest {
+        val card = card(
+            task = "ponle rating 4 a Sapiens y lee su página",
+            calls = listOf(set(RATING, "4"), """{"tool":"unopened"}""")
+        )
+
+        assertEquals(
+            listOf<String?>("4") to listOf<ActionProblem>(ActionProblem.PageFailed(PageProblem.NO_BROWSER)),
+            card.steps.map { it.value } to card.leftOut
+        )
+    }
+
+    // Asks for a page that this computer has no browser to read.
+    private object UnopenedPage : ChatTool by FakeTool("unopened", "reads a page") {
+        override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
+            context.web.unopened("https://example.de/sapiens")
+            return ToolResult("could not be read")
+        }
     }
 
     private fun append(text: String) = """{"tool":"append","note":"Books/Sapiens","text":"$text"}"""
