@@ -6,12 +6,25 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Moves a text dictated on the request's own line ("anota esto: …") to the line under it, where [TurnTask.given]
- * reads it.
+ * Tells the text a request gives a note, which [TurnTask.given] reads, from what it asks: one dictated on the request's
+ * own line ("anota esto: …") goes to the line under it, and lines under it that say how to write are no text of it.
  */
 internal class DictatedText(private val words: WordsReader) {
-    /** [task] with what it dictates after a colon on a line of its own; as it is when it dictates nothing. */
+    /** [task] with what it dictates told from what it asks; as it is when it dictates nothing. */
     suspend fun of(task: TurnTask): TurnTask {
+        val under = task.said.trim().substringAfter('\n', "")
+        return if (under.isBlank()) dictated(task) else task.copy(how = howIn(task.said))
+    }
+
+    // Not read, every line is the text's, as a line kept too many is seen and one lost is not.
+    private suspend fun howIn(said: String): String = words
+        .of(WordsQuestions.HOW_WRITTEN, TextEnds.of(said))
+        ?.values
+        ?.first()
+        .orEmpty()
+
+    // What it dictates after a colon, put on a line of its own.
+    private suspend fun dictated(task: TurnTask): TurnTask {
         val said = task.said.substringBefore("\n\n")
         val colon = COLON.find(said)
 

@@ -262,10 +262,8 @@ class TurnRouter(
     // words asking for it may stand ("…\n\nguárdalo en Recetas"). Shown whole, an overview to be saved ("ok save
     // that" and its 40 lines) is routed to ask, and nothing is saved.
     private fun shownOf(task: TurnTask): String {
-        val given = task.given?.takeIf { it.length > MOST_GIVEN * 2 } ?: return task.text
-
-        val shown = "${given.take(MOST_GIVEN)}\n…\n${given.takeLast(MOST_GIVEN)}"
-        return task.text.replace(given, shown)
+        val given = task.given ?: return task.text
+        return task.text.replace(given, TextEnds.of(given))
     }
 
     // A skill's name is the vault's own text, so it is quoted: written bare, one holding a quote breaks the schema
@@ -286,7 +284,6 @@ class TurnRouter(
         const val NO_SKILL = "none"
         const val APP_ASKS = "\nThe app asks back: "
         private val CHANGES = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
-        const val MOST_GIVEN = 300
         const val ROUTE_TOKENS = 40
         const val SPARE_TOKENS = 8
 

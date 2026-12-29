@@ -6,7 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a turn works on: the message [said] with the [file] sent, the answer [kept] or the [pages] ticked under it, what
- * was said [after] it, and the [choice] a button took. Only [text] writes it for the model.
+ * was said [after] it, and the [choice] a button took; [how], the words under its first line that say how to write a
+ * note and are no text of it. Only [text] writes it for the model.
  */
 data class TurnTask(
     val said: String,
@@ -14,17 +15,19 @@ data class TurnTask(
     val kept: String? = null,
     val pages: List<String> = emptyList(),
     val after: List<TaskPart> = emptyList(),
-    val choice: TaskChoice? = null
+    val choice: TaskChoice? = null,
+    val how: String = ""
 ) {
     /** The task as the model reads it. */
     val text: String get() = openedWith(KEPT) + after.joinToString("") { it.text }
 
     /**
-     * The text the first message gives a new note, kept as written: the lines under its first, else the pages ticked
-     * under the newest; null for none.
+     * The text the first message gives a new note, kept as written: the lines under its first but [how], else the pages
+     * ticked under the newest; null for none.
      */
     val given: String?
-        get() = openedWith("\n")
+        get() = copy(said = withoutHow())
+            .openedWith("\n")
             .trim()
             .substringAfter('\n', "")
             .trim()
@@ -155,6 +158,13 @@ data class TurnTask(
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
 
     fun with(part: TaskPart): TurnTask = copy(after = after + part)
+
+    // [said] without the lines under its first that are, whole, one of [how]: a word one shares with them is text.
+    private fun withoutHow(): String {
+        val lines = said.trim().lines()
+        val told = how.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        return (lines.take(1) + lines.drop(1).filterNot { it.trim() in told }).joinToString("\n")
+    }
 
     private fun typedAfter(opening: String): String = after
         .mapNotNull { part ->

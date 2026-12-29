@@ -288,6 +288,25 @@ internal object WordsQuestions {
         )
     )
 
+    /** What the lines under a request's first say of how to write its note, beside the text to keep in it. */
+    val HOW_WRITTEN = WordsQuestion(
+        listOf(
+            "how" to
+                "the words under the first line that tell the app how to write the note or what to do with it, and " +
+                "are no text of the note. \"\" when all under the first line is what the note is to say."
+        ),
+        listOf(
+            "Neue Notiz Einkauf\nMilch\nEier" to
+                """{"how":""}""",
+            "write a note about composting\nkeep it under ten lines" to
+                """{"how":"keep it under ten lines"}""",
+            "crea la nota Viaje\nVuelo a las 9\nponla en la carpeta Personal" to
+                """{"how":"ponla en la carpeta Personal"}""",
+            "note pour Léa\nPenser au gâteau et rappeler demain" to
+                """{"how":""}"""
+        )
+    )
+
     /** Whether the value of a property is left to the chat, now or when it asked for it. */
     val LEFT_TO_CHAT = WordsQuestion(
         listOf(
