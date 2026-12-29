@@ -251,6 +251,8 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     fun `a note restored and deleted again at once says so again`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         deleteOutside()
+        // The look due now is over, so the next one comes after the note is gone again.
+        runCurrent()
         scanner.addNote(file(AREPAS.value))
         viewModel.onIntent(EditorIntent.OnRestore)
         runCurrent()
