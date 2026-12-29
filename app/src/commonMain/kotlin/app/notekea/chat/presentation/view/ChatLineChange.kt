@@ -32,8 +32,16 @@ private const val UNDER = " › "
 internal val LINE_CHANGES = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE)
 
 /** [note] with the headings of the line [step] changes, when the note writes that line in several parts. */
-internal fun placeOf(note: String, step: ActionStep): String =
-    listOfNotNull(note, step.section?.ifEmpty { null }).joinToString(UNDER)
+internal fun placeOf(note: String, step: ActionStep): String = under(note, step.section)
+
+/** The notes [step] adds its text to, each with the headings the text goes under. */
+internal fun placesOf(step: ActionStep): String = step.notes.joinToString { note ->
+    val places = step.places[note].orEmpty()
+    places.ifEmpty { listOf(null) }.joinToString { under(note.bare(), it) }
+}
+
+private fun under(note: String, section: String?): String =
+    listOfNotNull(note, section?.ifEmpty { null }).joinToString(UNDER)
 
 /** The line [step] changes as the note writes it, and as Do it writes it, its marks too: "- [ ]" may be the change. */
 internal fun linesOf(step: ActionStep): Pair<String, String> {
