@@ -27,6 +27,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.resources.Res
+import app.notekea.resources.chat_figures_unbacked
 import app.notekea.resources.chat_found_count
 import app.notekea.resources.chat_found_no_tasks
 import app.notekea.resources.chat_found_none
@@ -344,6 +345,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
         replyString(Res.string.chat_problem_notes_unasked, problem.names.joinToString())
     }
 
+    is ActionProblem.FiguresUnbacked -> {
+        replyString(Res.string.chat_figures_unbacked, problem.figures.joinToString())
+    }
+
     ActionProblem.EndedEarly -> {
         replyString(Res.string.chat_problem_ended_early)
     }
@@ -387,7 +392,8 @@ private fun isApart(problem: ActionProblem): Boolean = when (problem) {
     ActionProblem.Unrelated,
     ActionProblem.EndedEarly,
     ActionProblem.MemoryFull,
-    is ActionProblem.DayUnclear -> true
+    is ActionProblem.DayUnclear,
+    is ActionProblem.FiguresUnbacked -> true
 
     else -> false
 }

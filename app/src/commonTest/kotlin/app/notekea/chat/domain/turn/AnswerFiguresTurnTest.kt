@@ -34,12 +34,18 @@ class AnswerFiguresTurnTest {
         Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache), TallyTool(cache), AnswerTool())))
     )
 
-    // The answer of the turn on [task] whose model makes [calls], then writes what [written] gives for its messages.
     private suspend fun answerOf(
         task: String,
         calls: List<String>,
         written: (List<ChatMessage>) -> String
-    ): String {
+    ): String = endOf(task, calls, written).summary
+
+    // The end of the turn on [task] whose model makes [calls], then writes what [written] gives for its messages.
+    private suspend fun endOf(
+        task: String,
+        calls: List<String>,
+        written: (List<ChatMessage>) -> String
+    ): AgentStep.Finished {
         store.texts[costs] = "| Raum | Plan | Kosten |\n|---|---|---|\n| Bad | 3200 | 140 |\n| Garten | 450 | 230 |"
         val left = ArrayDeque(calls)
 
@@ -63,7 +69,7 @@ class AnswerFiguresTurnTest {
         ).toList()
             .last()
 
-        return (end as AgentStep.Finished).summary
+        return end as AgentStep.Finished
     }
 
     @Test
@@ -93,6 +99,22 @@ class AnswerFiguresTurnTest {
             .count { call -> call.any { "the answer says 470, which no tool gave" in it.text } }
 
         assertEquals(listOf<Any>("São 370.", true), listOf(answer, told > 0))
+    }
+
+    // The final review (2026-12-28): held twice, the same total was then told as any other fact.
+    @Test
+    fun `a total given again after its holds is told as one nothing backs, a figure of the notes is not`() = runTest {
+        val said = """{"tool":"answer","text":"Foram gastos 470 no total."}"""
+
+        val ends = listOf(
+            endOf("quanto gastei na obra?", listOf(READ, said, said, said)) { "Foram gastos 470 no total." },
+            endOf(
+                "quanto custou o Garten?",
+                listOf(READ, """{"tool":"answer","text":"O Garten custou 230."}""")
+            ) { "O Garten custou 230." }
+        )
+
+        assertEquals(listOf(listOf("470"), emptyList()), ends.map { it.unbacked })
     }
 
     private companion object {
