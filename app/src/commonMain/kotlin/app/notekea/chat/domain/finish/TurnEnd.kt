@@ -32,7 +32,7 @@ internal class TurnEnd(
 
     private val offer = WebOffer(isAboutPerson, webQueryOf)
     private val answer = EndAnswer(finalAnswer, offer)
-    private val beside = AnswerBeside(finalAnswer, answer)
+    private val beside = AnswerBeside(answer)
     private val card = EndCard(proposal, review, question, answer, beside, offer)
 
     /**

@@ -90,12 +90,14 @@ class ToolContext(
      * What proves a value beside the request: what the person wrote before, the memory, and the notes and pages read.
      * Never what the chat said or did, in an answer or in a tool's reply: a value it made up would prove itself.
      */
-    val known: List<String>
+    val known: List<String> get() = own + web.pagesRead.map { it.text }
+
+    /** Those of them that are the person's own: all but the pages. */
+    val own: List<String>
         get() = said +
             remembered.map { it.text } +
             reads.texts +
-            passages.map { it.text } +
-            web.pagesRead.map { it.text }
+            passages.map { it.text }
 
     private val names = VaultNames(notes, openNote)
 
