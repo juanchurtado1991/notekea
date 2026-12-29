@@ -153,4 +153,11 @@ class CardChecksTest {
         sentence,
         subject
     )
+
+    // Japanese writes no spaces: the sentence was one word, and no term of it was ever found in it.
+    @Test
+    fun `an answer in a language that writes no spaces says what its sentence says`() {
+        assertTrue(CardWords.writes("骨はカルシウムでできています", "カルシウム"))
+        assertFalse(CardWords.writes("骨はカルシウムでできています", "ビタミン"))
+    }
 }
