@@ -142,12 +142,10 @@ fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To k
   that looks at what changed fails, everything is built.
 - **The commit hook only checks,** and it checks the working folder: format and stage before committing.
 - **Left open:** 4.7-01 and 4.2-05 were not run with a model since their mend; what they check was tried without one.
-**2026-12-29, `fix/no-lost-text` (one pull request into `main`):** what could lose text or files, from a review of the
-**2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of the
-whole app: twelve points, each with its test. The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
+
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
-the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is
-`fix/large-files`. The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
+the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is `fix/large-files`.
+The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
 
 - **A draft is kept at each autosave the note could not take** (`EditorUnsaved.keepAsDraft`), over the text it was typed
   on, and goes when the note is saved or typed back to what it was. It is not told as kept: nothing left the editor. It
@@ -159,9 +157,9 @@ the whole app: eleven points, each with its test; the twelfth, a synced file gro
 - **Reads and writes of a note use its exact name** (`OkioNoteContentStore`): a path from the settings, or one Notekea
   names itself, goes through `NoteFileOperations.placeOf` first.
 - **Left open:** the draft of a note deleted or renamed outside is on the disk, but nothing shows it if Notekea dies
-  before it is answered, as the note is no longer in the tree by that name. A page that never fires `load` in 20 s is not updated, and counts
-  among those that could not be read. The chat does not say that a page it read was half loaded. A repository that
-  already holds two names that differ only in case does not sync on Windows and macOS until one is renamed; the check
+  before it is answered, as the note is no longer in the tree by that name. A page that never fires `load` in 20 s is
+  not updated, and counts among those that could not be read. The chat does not say that a page it read was half
+  loaded. A repository that already holds two names that differ only in case does not sync on Windows and macOS until one is renamed; the check
   takes accents written in two forms for one name too, as macOS does, where Windows tells them apart. The smoke test by
   hand is not run.
 
