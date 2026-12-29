@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.CandidateLines
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
+import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.NoteEntries
@@ -47,21 +48,30 @@ class ChangeMarksTest {
         texts.filterKeys { it in paths }
     }
 
+    // What the model says a request in Dutch is in English; null when the request is in English too.
+    private var translated: Wording? = null
+
     // The model marks each thing shown that holds one of [fits], and no other.
     private fun mark(vararg fits: String) {
         engine.reply = { messages ->
-            messages
-                .last()
-                .text
-                .substringBefore("\n\nRequest: ")
-                .lines()
-                .drop(1)
-                .joinToString(",", "{", "}") { line ->
-                    val mark = if (fits.any { it in line }) "yes" else "no"
-                    "\"${line.substringBefore(':')}\":\"$mark\""
-                }
+            val own = translated?.let { "Dutch" } ?: ENGLISH
+
+            when (messages.first().text) {
+                FramePrompts.LANGUAGES -> """{"note":"$ENGLISH","request":"$own"}"""
+                FramePrompts.TRANSLATE -> """{"request":"${translated?.request}","words":"${translated?.thing}"}"""
+                else -> marked(messages.last().text, fits)
+            }
         }
     }
+
+    private fun marked(asked: String, fits: Array<out String>): String = asked
+        .substringBefore("\n\nRequest: ")
+        .lines()
+        .drop(1)
+        .joinToString(",", "{", "}") { line ->
+            val mark = if (fits.any { it in line }) "yes" else "no"
+            "\"${line.substringBefore(':')}\":\"$mark\""
+        }
 
     // What the model was asked, once.
     private fun question(): String = engine.generated
@@ -409,23 +419,43 @@ class ChangeMarksTest {
             listOfTasks("Week 41", "Water the plants", "Return the drill")
         )
 
-        mark("plants")
-        val asked = marks.of(ticked(WATERED, "the plants", weeks), emptyList())
         val line = "- [ ] Water the plants"
+        mark("plants")
 
-        assertEquals(
-            listOf(40, 41).associate {
-                "$line (Journal/Week $it)" to Chosen(RelativePath("Journal/Week $it.md"), FrameEntry(line))
-            },
-            asked?.choices
+        listOf(Wording("the plants", WATERED) to null, Wording("de planten", DUTCH) to WATERED).forEach { (own, said) ->
+            translated = said?.let { Wording("the plants", it) }
+            val asked = marks.of(ticked(own.request, own.thing, weeks), emptyList())
+
+            assertEquals(
+                listOf(40, 41).associate {
+                    "$line (Journal/Week $it)" to Chosen(RelativePath("Journal/Week $it.md"), FrameEntry(line))
+                },
+                asked?.choices
+            )
+
+            // Offered by its note, it is the same task once the person answers in words.
+            val offered = asked?.choices.orEmpty()
+            val answered = TurnTask(own.request)
+                .answered("Which one?", "week 40", offered.keys.toList(), offered = offered.values.toList())
+
+            assertEquals(emptyList(), askedAt(ticked(own.request, own.thing, weeks, task = answered)))
+        }
+    }
+
+    // The review of 2026-12-28: what the model had told of the words was lost for the tasks of the other notes.
+    @Test
+    fun `a task told by its translation is told from those of other notes too, with none marked`() = runTest {
+        val weeks = listOf(
+            listOfTasks("Week 41", "Return the drill", "Call Leo"),
+            listOfTasks("Week 40", "Water the plants", "Buy paint")
         )
 
-        // Offered by its note, it is the same task once the person answers in words.
-        val offered = asked?.choices.orEmpty()
-        val said = TurnTask(WATERED)
-            .answered("Which one?", "the one of week 40", offered.keys.toList(), offered = offered.values.toList())
+        translated = Wording("the drill", "i returned the drill, tick it off")
+        mark("drill", "plants")
 
-        assertEquals(emptyList(), askedAt(ticked(WATERED, "the plants", weeks, task = said)))
+        val asked = askedAt(ticked("ik heb de boor teruggebracht, vink het af", "de boor", weeks))
+        val isMarked = engine.generated.any { it.first().text == MarkQuestion.Things.LINES.instructions }
+        assertEquals(emptyList<String>() to false, asked to isMarked)
     }
 
     @Test
@@ -467,6 +497,8 @@ class ChangeMarksTest {
 
     private companion object {
         const val ITALIAN = "la chiamata è fatta"
+        const val ENGLISH = "English"
+        const val DUTCH = "de planten hebben water gehad, vink het af"
         const val WATERED = "i watered the plants, tick it off"
     }
 }

@@ -147,12 +147,10 @@ internal class ChangeMarks(
 
     // The lines in doubt by the words come first, all of them offered; the marks look at what the words leave unasked.
     private suspend fun ofLine(state: TurnState, rewrites: List<ActionStep>): WhichOpen? {
-        val texts = textsOf(state.turn.vaultPath, UnsettledEnd.toRead(state))
-        val changed = UnsettledEnd.changedIn(state, rewrites, texts)
+        val judged = doubts.of(state, rewrites)
+        val changed = judged.changed
         if (changed.isEmpty()) return UnsettledEnd.leftOpenIn(state)?.let { WhichOpen(it.choices, it.isCut) }
-
-        val doubt = doubts.of(state, rewrites)
-        if (doubt != null) return askedOf(doubt, state)
+        if (judged.doubt != null) return askedOf(judged.doubt, state)
 
         return changed.firstNotNullOfOrNull { one -> ofUnasked(one, changed, state) }
     }
