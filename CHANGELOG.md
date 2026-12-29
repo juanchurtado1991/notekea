@@ -145,6 +145,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asked to search the web with no connection, or refused by the search engine, the chat says so, instead of only that
   your notes do not hold it, and offers no other search.
 - The chat no longer says a change was made when it made none.
+- The mark NOT_FOUND is no longer shown at the start of an answer that says your notes do not hold it.
 - Asked to change a note or a line that could be one of several, the chat asks which, in any language, also when it had
   picked a note by itself or the line is in a paragraph, and asks less when your words already tell which one.
 - Answering "no" to a web search the chat shows you sends no other search.
