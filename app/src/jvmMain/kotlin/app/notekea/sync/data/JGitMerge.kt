@@ -13,7 +13,6 @@ import org.eclipse.jgit.lib.RepositoryState
 import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
-import java.nio.file.Files
 
 /**
  * Brings the remote's commit [theirs] into the vault: a rebase of ours on it when nothing clashes, so the history
@@ -35,37 +34,10 @@ internal class JGitMerge(
         val base = saved?.let { JGitPending.baseOf(git, it, theirs) }
 
         if (!isCaseTold) CaseTwins.refuse(git, theirs, saved, base)
-        keepLargeFiles(theirs, base)
 
         val before = repository.resolve(HEAD) ?: return fastForward(theirs)
 
-        // A rebase writes again every version of our commits, a merge only what the remote changed.
-        val isRewritten = LargeFiles.leftOut(git).let { large ->
-            large.isNotEmpty() && JGitPending.between(git, before, base).any { it in large }
-        }
-
-        if (isRewritten || !isRebased(theirs)) merge(before, theirs)
-    }
-
-    // A file too large to sync is one Git does not see changed, and what the remote did to it would be done to it here.
-    private fun keepLargeFiles(theirs: ObjectId, base: ObjectId?) {
-        val large = LargeFiles.leftOut(git)
-        if (large.isEmpty()) return
-
-        JGitPending.between(git, theirs, base).filter { it in large }.forEach { path ->
-            if (blobOf(theirs, path) == null) {
-                git
-                    .rm()
-                    .setCached(true)
-                    .addFilepattern(path)
-                    .call()
-
-                commit(SAVED_MESSAGE)
-            } else {
-                Files.move(File(repository.workTree, path).toPath(), freeCopyOf(path).toPath())
-                git.checkout().addPath(path).call()
-            }
-        }
+        if (!isRebased(theirs)) merge(before, theirs)
     }
 
     // Whether ours went on [theirs]; if not, stopped by a clash or by a failure, the vault is as it was.
@@ -160,11 +132,7 @@ internal class JGitMerge(
     /** Our version beside the note, when the note has the remote's. */
     private fun writeCopy(clash: Clash) {
         if (clash.theirs == null || clash.ours == null) return
-        write(clash.ours, freeCopyOf(clash.path))
-    }
-
-    private fun freeCopyOf(path: String): File {
-        val note = RelativePath(path)
+        val note = RelativePath(clash.path)
         val copy = File(repository.workTree, ConflictCopies.copyOf(note).value)
 
         // An older conflict of this note not settled yet, or a note of that name: the person's too, set aside.
@@ -173,7 +141,7 @@ internal class JGitMerge(
             FreeFile.moveBeside(copy, mine)
         }
 
-        return copy
+        write(clash.ours, copy)
     }
 
     // Straight to the file: a video is never whole in memory, which JGit refuses past 50 MB.

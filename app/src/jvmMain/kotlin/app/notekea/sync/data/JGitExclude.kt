@@ -36,12 +36,6 @@ internal object JGitExclude {
         exclude.appendText(missing.joinToString(NEW_LINE, NEW_LINE, NEW_LINE) { mark + it })
     }
 
-    /** The paths [add] left out and [review] has not taken back. */
-    fun leftOut(git: Git): List<String> {
-        val exclude = fileOf(git)
-        return if (exclude.isFile) MARKED.findAll(exclude.readText()).map(::pathOf).toList() else emptyList()
-    }
-
     /** Takes back what [add] left out and [isLeftOut] no longer holds for. */
     fun review(git: Git, isLeftOut: (file: File) -> Boolean) {
         val exclude = fileOf(git)
@@ -50,13 +44,12 @@ internal object JGitExclude {
         val written = exclude.readText()
 
         val kept = MARKED.replace(written) {
-            if (isLeftOut(File(git.repository.workTree, pathOf(it)))) it.value else ""
+            val path = it.groupValues[1].replace(ESCAPE, UNESCAPED)
+            if (isLeftOut(File(git.repository.workTree, path))) it.value else ""
         }
 
         if (kept != written) exclude.writeText(kept)
     }
-
-    private fun pathOf(marked: MatchResult): String = marked.groupValues[1].replace(ESCAPE, UNESCAPED)
 
     private fun fileOf(git: Git): File = File(git.repository.directory, FILE)
 }

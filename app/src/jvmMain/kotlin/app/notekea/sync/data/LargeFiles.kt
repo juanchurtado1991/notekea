@@ -10,11 +10,9 @@ import java.io.File
 /**
  * Files no Git host takes (GitHub refuses any over [FileLimits.MAX_SYNCED_BYTES]): one is left out of the repository,
  * in its own exclude file, before it is committed; once committed, every push would be refused. It stays in the vault,
- * only not synced, and waits in [LeftOutNotice] for the person to be told. One the repository already holds stays there
- * as it last fitted, assumed unchanged in the index ([mark]).
+ * only not synced, and waits in [LeftOutNotice] for the person to be told.
  */
 internal object LargeFiles {
-    private const val NOT_MARKED = "The files too large to sync could not be marked"
     private val logger = Logger.withTag("Sync")
 
     /**
@@ -35,9 +33,9 @@ internal object LargeFiles {
         val large = over - taken
         if (large.isEmpty()) return emptyList()
 
+        untrack(git, large)
+
         JGitExclude.add(git, large)
-        unstage(git, large)
-        mark(git)
 
         LeftOutNotice.add(git.repository.directory, large)
 
@@ -48,39 +46,22 @@ internal object LargeFiles {
 
     fun isOver(file: File, maxBytes: Long = FileLimits.MAX_SYNCED_BYTES): Boolean = file.length() > maxBytes
 
-    // One staged by another Git goes back to its last version, or out of the index when it has none.
-    private fun unstage(git: Git, paths: List<String>) {
+    // An exclude never untracks a file: one the repository already holds leaves its index, so this commit drops it
+    // there and the other devices stop getting it.
+    private fun untrack(git: Git, paths: List<String>) {
         val index = git.repository.readDirCache()
-        val staged = paths.filter { index.getEntry(it) != null }
-        if (staged.isEmpty()) return
 
-        val reset = git.reset()
-        staged.forEach { reset.addPath(it) }
-        reset.call()
-    }
-
-    /** The files left out for their size now, whether the repository holds an earlier version or none. */
-    fun leftOut(git: Git): List<String> = JGitExclude.leftOut(git).filter { isOver(File(git.repository.workTree, it)) }
-
-    /**
-     * Has Git take each file left out for unchanged while it is over the limit, and no longer: by its size now, as
-     * another Git may have dropped the mark.
-     */
-    fun mark(git: Git) {
-        val left = JGitExclude.leftOut(git)
-        if (left.isEmpty()) return
-        val index = git.repository.lockDirCache()
-
-        try {
-            left.mapNotNull { index.getEntry(it) }.forEach {
-                it.isAssumeValid = isOver(File(git.repository.workTree, it.pathString))
-            }
-
-            index.write()
-            check(index.commit()) { NOT_MARKED }
-        } finally {
-            index.unlock()
+        val tracked = paths.filter {
+            index.getEntry(it) != null
         }
+
+        if (tracked.isEmpty()) return
+
+        val remove = git.rm().setCached(true)
+
+        tracked.forEach { remove.addFilepattern(it) }
+
+        remove.call()
     }
 
     // The paths the remote's branch, as last fetched, holds over the limit: a host that took them takes them again.

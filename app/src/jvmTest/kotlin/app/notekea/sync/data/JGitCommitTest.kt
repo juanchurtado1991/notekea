@@ -47,14 +47,6 @@ class JGitCommitTest {
             ?.use { true } ?: false
     }
 
-    private fun committedText(path: String): String = Git.open(vault).use {
-        val tree = it.repository.parseCommit(it.repository.resolve(Constants.HEAD)).tree
-        TreeWalk.forPath(it.repository, path, tree).use { walk ->
-            val file = it.repository.open(walk.getObjectId(0))
-            file.bytes.decodeToString()
-        }
-    }
-
     private suspend fun commit(): Outcome<Unit, SyncError> = git.commitAll(
         vault.path,
         "work"
@@ -127,33 +119,34 @@ class JGitCommitTest {
     }
 
     // The code review of 2026-11-22: only new files were measured, so a synced one that grew
-    // past the limit was committed. Then it was taken out of the repository, and so deleted on every other device.
+    // past the limit was committed.
     @Test
-    fun `a file already committed that grows past the limit stays in the repository as it last fitted`() = runBlocking {
-        started()
-        val film = File(vault, "Film.mp4")
+    fun `a file already committed that grows past the limit leaves the repository and stays in the vault`() =
+        runBlocking {
+            started()
+            val film = File(vault, "Film.mp4")
 
-        write("Film.mp4", "A short cut.")
+            write("Film.mp4", "A short cut.")
 
-        commit()
-        val wasCommitted = committed("Film.mp4")
+            commit()
+            val wasCommitted = committed("Film.mp4")
 
-        RandomAccessFile(film, "rw").use { it.setLength(FileLimits.MAX_SYNCED_BYTES + 1) }
+            RandomAccessFile(film, "rw").use { it.setLength(FileLimits.MAX_SYNCED_BYTES + 1) }
 
-        commit()
-        val left = head()
-        commit()
+            commit()
+            val left = head()
+            commit()
 
-        assertEquals(
-            listOf<Any?>(true, "A short cut.", true, left),
-            listOf(
-                wasCommitted,
-                committedText("Film.mp4"),
-                film.length() > FileLimits.MAX_SYNCED_BYTES,
-                head()
+            assertEquals(
+                listOf<Any?>(true, false, true, left),
+                listOf(
+                    wasCommitted,
+                    committed("Film.mp4"),
+                    film.length() > FileLimits.MAX_SYNCED_BYTES,
+                    head()
+                )
             )
-        )
-    }
+        }
 
     // The dialog that tells the person (the code review of 2026-11-22) names what a commit left out. They wait with
     // the repository, so the app closing, or the commit failing afterwards, does not lose them (2026-11-23).
