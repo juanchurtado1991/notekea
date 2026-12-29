@@ -184,6 +184,39 @@ class FinalAnswerTest {
         )
     }
 
+    // The opinions of 2026-12-27: "part" was said of the note asked about, then not found, over a good answer.
+    @Test
+    fun `an answer over what holds part of the task stands when it is backed, one with a name made up does not`() =
+        runTest {
+            val backed = "Es una buena caminata: Tilcara primero, y el 14 queda libre para descansar."
+            val invented = "Es una buena caminata, y Bernardo la hizo en el 14."
+
+            engine.reply = { messages ->
+                val name = if (invented in messages.last().text) "Bernardo" else "Tilcara"
+
+                when {
+                    messages.first().text.startsWith("Say how much") -> """{"holds":"part"}"""
+                    messages.first().text.startsWith("You list the names") -> """{"names":["$name"],"aside":[]}"""
+                    else -> "NOT_FOUND"
+                }
+            }
+
+            val answers = listOf(backed, invented).map {
+                finalAnswer.written(
+                    TurnTask("¿qué te parece esta caminata?"),
+                    foundOf("read Caminata:\nTilcara, el 13. Descanso el 14."),
+                    it,
+                    emptyList(),
+                    {}
+                )
+            }
+
+            assertEquals(
+                listOf(FoundAnswer(backed, Held.PART), FoundAnswer("NOT_FOUND", Held.PART)),
+                answers
+            )
+        }
+
     // Held-out 11 again (2026-12-16): told of the call left out, the answer written again left it out too.
     @Test
     fun `a short answer still short of a note gives way to the move's own only when what was found backs it`() =

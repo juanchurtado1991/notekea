@@ -72,12 +72,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             return failedOf(summary, failed.error, held)
         }
 
-        // Said to hold it all, a not found reply written from it is a slip, and the move's own answer from the same
-        // results stands (never a held draft): "summarize all my book notes" answered each book, then not found.
-        val isSlip =
-            held == Held.ALL &&
-                AnswerPrompt.isNotFoundReply(written) &&
-                !AnswerPrompt.isNotFoundReply(summary)
+        val isSlip = AnswerPrompt.isNotFoundReply(written) && isStanding(task, summary, found, held)
 
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written
@@ -135,6 +130,15 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             ).ifEmpty { summary }
 
         return FoundAnswer(answer, held)
+    }
+
+    // Whether the move's own [summary] (never a held draft) stands over a not found reply written from the same
+    // results, which said they hold what is asked: all of it, or part, when what was found writes its names and
+    // figures. "What do you think of this trip?" is only part held by the trip's note, as no note writes an opinion.
+    private suspend fun isStanding(task: TurnTask, summary: String, found: List<String>, held: Held?): Boolean = when {
+        AnswerPrompt.isNotFoundReply(summary) -> false
+        held == Held.PART -> answerNames.isBacked(task.text, summary, found + task.text)
+        else -> held == Held.ALL
     }
 
     // [answer] without the figures nothing backs: asked for once so, or the move's own [summary] unless that second one
