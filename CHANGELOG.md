@@ -130,6 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked what it thinks of a note, the chat gives the opinion it formed from it, and no longer says that it is not in the
+  notes.
 - An answer of the chat stays on screen while the rest of it is written, without blinking.
 - Closing Notekea right after sorting the notes, resizing or hiding a panel, or opening a tab keeps that change.
 - The chat finds the topic of its guide for a "how do I" asked in any language, and says it does not know what the guide
