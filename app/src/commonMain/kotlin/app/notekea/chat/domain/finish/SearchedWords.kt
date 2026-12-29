@@ -19,7 +19,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * What a web search may send: nothing the model saw in the notes or earlier in the chat that the request does not say.
+ * What a web search may send: nothing the model saw in the notes or earlier in the chat that neither the request nor an
+ * earlier search of the chat says.
  * Such a query is written again from the request alone ([webQueryOf]), and when the request needs those words the
  * person is shown the exact query once, and sends it by its button. Written again once, a later query only loses its
  * words that neither the request nor a page of the web says, when none is the notes'.
@@ -79,14 +80,16 @@ internal class SearchedWords(
         }
     }
 
-    // What a query may say with no question: what the person typed, the day, and what they had remembered for it.
+    // What a query may say with no question: what the person typed, the day, what they had remembered for it, and what
+    // the chat's earlier searches told the web already.
     private fun saidIn(state: TurnState): String {
         val memory = TurnSetup.searchingOf(state.task.words, state.memory).map { it.text }
 
         val days = state.turn.work.days.values
             .map { it.iso }
 
-        return (memory + days + state.context.today + state.task.request).joinToString("\n")
+        val said = memory + days + state.context.today + state.context.searched + state.task.request
+        return said.joinToString("\n")
     }
 
     // Those of [added] that the notes read or the chat write, or that are of a note's or a folder's name [query] writes

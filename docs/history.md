@@ -354,6 +354,13 @@ An independent review of the whole branch then found, mended in `fix/last-a`:
 - **"NOT_FOUND. The notes do not say" on one line was shown raw**, as the mark had to be alone on it.
 - **A reply not read on whether a request is of a private person was told as if it were one.**
 
+The joined branch was then measured against main, and lost six of the usual conversations to one:
+
+- **One word of the loop's prompt changed answers that had nothing to do with it.** `list` said "Tag untagged" in place
+  of "Tag none", and four of the six came from it. With main's words back they were main's again, word for word.
+- **"Add that to my garden plan" was asked about a search the chat had made already.** The words searched a turn before
+  were taken for the chat's own, so the query was written again and found other pages.
+
 Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
 with no year, which is where the other year's day becomes the closer one.
 
