@@ -9,11 +9,14 @@ import io.ktor.client.HttpClient
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.zip.ZipFile
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
 
 /**
  * Installs an [ArchivedProgram] in [root]: its archive is downloaded and checked as any file, and only then unpacked;
@@ -45,6 +48,16 @@ class ArchiveInstaller(
             emit(if (isDownloaded) unpacked(program) else progress)
         }
     }.flowOn(dispatchers.io)
+
+    /** Deletes what is installed and what is downloaded of it; what the disk keeps, as a file in use, stays. */
+    @OptIn(ExperimentalPathApi::class)
+    suspend fun delete() = withContext(dispatchers.io) {
+        try {
+            root.deleteRecursively()
+        } catch (exception: IOException) {
+            logger.w(exception) { "What was installed could not be deleted whole" }
+        }
+    }
 
     private suspend fun unpacked(program: ArchivedProgram): InstallProgress = try {
         unpack(program)
