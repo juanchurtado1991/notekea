@@ -47,7 +47,7 @@ class LinkResolver(
 
     /**
      * Among notes sharing [target]'s name: the one in [source]'s folder, else the closest to the root, else the first
-     * by path; null for none. For reading only: an ambiguous link is never rewritten.
+     * by path; null for none. A rename leaves such a link; a move rewrites it when it would open another.
      */
     fun closestWiki(target: String, source: RelativePath): RelativePath? {
         val name = wikiPath(target, source)?.let { nameKeyOf(it.value) } ?: return null
