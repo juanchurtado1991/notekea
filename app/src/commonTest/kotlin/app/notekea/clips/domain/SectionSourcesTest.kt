@@ -65,6 +65,31 @@ class SectionSourcesTest {
         )
     }
 
+    // Kotlin's documentation, read with a browser: its folder opens on a page of its own, by a script.
+    @Test
+    fun `a folder that opens on a page of its own is the section, without that page again, and a site's root is not`() =
+        runTest {
+            val listed = listOf("docs/home.html", "docs/flows.html", "es/uno.html", "es/home.html")
+
+            val find = findSectionWith { url ->
+                when (url) {
+                    "https://x.com/docs/" -> Outcome.Success(FetchedPage("https://x.com/docs/home.html", "<p>Home</p>"))
+
+                    "https://x.com/" -> Outcome.Success(FetchedPage("https://x.com/es/home.html", "<p>Inicio</p>"))
+
+                    "https://x.com/sitemap.xml" -> Outcome.Success(
+                        FetchedPage(url, "<urlset>" + listed.joinToString("") { "<loc>https://x.com/$it</loc>" })
+                    )
+
+                    else -> Outcome.Failure(PageProblem.REFUSED)
+                }
+            }
+
+            val found = listOf("https://x.com/docs/", "https://x.com/").map { find(it).valueOrNull()?.urls }
+
+            assertEquals(listOf(listOf("https://x.com/docs/flows.html"), emptyList()), found)
+        }
+
     @Test
     fun `the pages beside one that says when it was published are not its section unless clipped as one`() = runTest {
         val shared = "<meta property=\"article:published_time\" content=\"2026-11-11\">"

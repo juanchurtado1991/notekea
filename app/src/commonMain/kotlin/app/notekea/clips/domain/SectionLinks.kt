@@ -223,6 +223,20 @@ data class SectionLinks(
                 !MACHINE.containsMatchIn(url)
         }
 
+        /**
+         * The address whose section is meant by [asked], which led to [reached]: a folder that opens on a page of its
+         * own ("/docs" on "/docs/home.html") is the section, and that page its first. A site's root names none.
+         */
+        fun placeOf(asked: String, reached: String): String {
+            val folder = asked.trimEnd('/') + "/"
+            val isFolder = partsOf(asked)
+                ?.second
+                ?.trim('/')
+                .orEmpty()
+                .isNotEmpty()
+            return if (isFolder && reached.startsWith(folder)) asked else reached
+        }
+
         /** Where a site may keep a file [name] about the page at [url]: its folder and each above it, deepest first. */
         fun placesAbove(url: String, name: String): List<String> {
             val (origin, path) = partsOf(url) ?: return emptyList()
