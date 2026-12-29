@@ -2,13 +2,16 @@ package app.notekea.shell.presentation.workspace
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStrip
@@ -100,6 +103,7 @@ internal fun PaneTabs(
                 )
             )
         },
+        modifier = Modifier.testTag(TestTags.TABS),
         menuOf = menu
     ) {
         NotekeaIconButton(
