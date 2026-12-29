@@ -147,15 +147,20 @@ public class CaseScope internal constructor(
     }
 
     /**
-     * Scrolls the first lazy list that can reach a row matching [target] until that row is made; with [isBackedOff],
-     * a little back, as a person stops with words in view, not at the top edge where a sticky header covers them.
+     * Scrolls the first lazy list of [lists] that can reach a row matching [target] until that row is made; with
+     * [isBackedOff], a little back, as a person stops with words in view, not at the top edge where a sticky header
+     * covers them.
      */
-    private fun scrollLists(target: SemanticsMatcher, isBackedOff: Boolean = false): Boolean {
-        val lists = ui.onAllNodes(hasScrollToNodeAction())
-        val count = lists.fetchSemanticsNodes().size
+    private fun scrollLists(
+        target: SemanticsMatcher,
+        isBackedOff: Boolean = false,
+        lists: SemanticsMatcher = hasScrollToNodeAction()
+    ): Boolean {
+        val found = ui.onAllNodes(lists)
+        val count = found.fetchSemanticsNodes().size
 
         return (0 until count).any { index ->
-            val list = lists[index]
+            val list = found[index]
             val isMade = runCatching { list.performScrollToNode(target) }.isSuccess
             if (isMade && isBackedOff) list.scrollBack()
             isMade
@@ -221,19 +226,25 @@ public class CaseScope internal constructor(
 
     /**
      * Scrolls the list that holds [text] (or a text containing it, with [substring]) until it is in view, also when a
-     * lazy list has not made its row yet.
+     * lazy list has not made its row yet. [list] names the one that holds it: without it every list of the window is
+     * gone through, and on a slow machine the long ones take the time the right one needed.
      */
-    public fun scrollTo(text: String, substring: Boolean = false) {
+    public fun scrollTo(
+        text: String,
+        substring: Boolean = false,
+        list: SemanticsMatcher? = null
+    ) {
         step("Scroll to “$text”")
 
-        val target = drawing(text, substring)
+        val drawn = drawing(text, substring)
+        val target = if (list == null) drawn else drawn and hasAnyAncestor(list)
 
         fun isMade() = ui.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()
 
         // The list may still be loading what it holds. Looked for again after the lists: going through a long one can
         // take a slow machine all the time there is, and what loaded meanwhile was missed.
         waitFor("expected a list holding \"$text\", none had it") {
-            isMade() || scrollLists(target) || isMade()
+            isMade() || scrollLists(target, lists = list ?: hasScrollToNodeAction()) || isMade()
         }
 
         ui.onAllNodes(target).onFirst().performScrollTo()
