@@ -167,7 +167,7 @@ browser 2026-12-28". To know to go on:
   not run. Two versions of Notekea open at once delete each other's browser and FFmpeg, which is accepted.
   A clock moved with two Notekeas open can make a living profile look abandoned: the page being read then fails.
 
-**2026-12-29, `fix/chat-final` (one pull request, open, its branch `fix/chat-closed-3`):** the last of the developer's
+**2026-12-29, `fix/chat-final` (merged in #440):** the last of the developer's
 goal of taking what is fragile out of the chat. It holds what was left of it (`fix/chat-leftovers`, below) and what the
 final review of the whole chat found, each in a commit of its own. The causes: `docs/history.md`, "The final review
 2026-12-28". No smoke test by hand is run (new cases 4.7-17 to 4.7-19). **Measured against main** (12B, 2026-12-29, on
