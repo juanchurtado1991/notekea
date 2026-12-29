@@ -59,8 +59,10 @@ class AgentEntryStepsTest {
 
     @Test
     fun `the figures nothing backs reach the chat with the answer`() {
-        val entry = asked.after(AgentStep.Finished("It cost 470.", unbacked = listOf("470")))
-        assertEquals(listOf("470"), entry.unbacked)
+        val answered = asked.after(AgentStep.Finished("It cost 470.", unbacked = listOf("470")))
+        val proposed = asked.after(AgentStep.Proposed(emptyList(), "It cost 470.", unbacked = listOf("470")))
+
+        assertEquals(listOf(listOf("470"), listOf("470")), listOf(answered.unbacked, proposed.unbacked))
     }
 
     // A clip stopped at 30 of 176 and started again showed the old count first.

@@ -531,11 +531,16 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       name another thing. Two lines that differ only in their dates are two, and an answer is a line only when it is one
       of
       those offered. Do it acts on the card's own line, or says it is gone. To mark a task done, only those still to do
-      are asked about (2026-12-26).
+      are asked about (2026-12-26). A change to one of several notes of a name is asked about however many the task
+      means, unless its words, a choice or the open note say which (2026-12-28, `fix/chat-final`).
    2. **Figures worked out by the app** (`docs/agent-loop.md`, "Figures and topics"):
       `tally` over checked lines, `days` between dates, and an answer's figures backed by a tool. **Revised
       2026-12-28** (`fix/chat-leftovers`): "2 1/2" is one figure, a day is read whole or not at all, an opinion on a
-      note read is not told as not found, and a reminder is told as the task it is, which alerts no one.
+      note read is not told as not found, and a reminder is told as the task it is, which alerts no one. **Revised
+      2026-12-28** (`fix/chat-final`): every tool reads a figure as its note writes it, sign, currency and decimal mark,
+      and says what it did not add; a figure nothing backs is told; an answer with tables is shown above them; and the
+      card shows all it writes, where it goes and what a rewrite leaves out. Plurals in a search stay a rule of English
+      and Spanish, as doing without it measured no better.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.
