@@ -130,6 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked to remind you of something, the chat says on the card that it cannot, and offers it as the task it is, with its
+  hour in the text.
 - What the chat thinks of the note you are looking at is told, also when no note writes anything of the kind.
 - A task asked for at an hour ("remind me tomorrow at 9") says on its card that it keeps only the day, and that Notekea
   cannot alert you.

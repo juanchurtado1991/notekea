@@ -24,6 +24,14 @@ class AskedOtherwiseTest {
     ) != null
 
     @Test
+    fun `a task is what a reminder asked for is given, and loose text is not`() {
+        assertEquals(
+            listOf(false, true),
+            listOf(ActionKind.ADD_TASK, ActionKind.APPEND_TEXT).map { toldOf(it, AskedChange.REMINDER) }
+        )
+    }
+
+    @Test
     fun `a change that answers none of those asked is told so`() {
         assertEquals(
             List(5) { true },
