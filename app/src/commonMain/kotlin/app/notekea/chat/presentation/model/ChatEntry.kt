@@ -70,8 +70,8 @@ data class ChatEntry(
     val isPersonWithheld: Boolean = false,
     // Why the web it searched gave nothing, said under it.
     val webProblem: WebSearchProblem? = null,
-    // Whether its [answer] answers a question asked beside the changes of its card, and is shown with it; else it is
-    // the model's line on them, which the card says already.
+    // Whether its [answer] answers a question asked beside a change, and is shown over what became of it; else, with a
+    // card, it is the model's line on the changes, which the card says already.
     val isAnswered: Boolean = false,
     // The figures of the answer nothing backs, said under it.
     val unbacked: List<String> = emptyList(),
@@ -123,12 +123,10 @@ data class ChatEntry(
             TurnItem.Call(line.move, line.target, line.isChange)
         }
 
-        val proposal = action?.let { proposalOf(it)?.copy(isAnswered = isAnswered) } ?: this.proposal
+        val proposal = action?.let { proposalOf(it) } ?: this.proposal
 
         val said = ChatTurn.saidOf(
-            answer,
-            sources,
-            pages
+            TurnItem.Text(answer, sources, pages, unbacked, webProblem, isAnswered)
         )
 
         // Still being answered when it is kept: closed there, the app shows it as stopped.
@@ -174,7 +172,9 @@ data class ChatEntry(
                 AgentMoveLine(call.name, call.target, call.isChange)
             },
             proposal = turn.proposal,
-            isAnswered = turn.proposal?.isAnswered == true,
+            isAnswered = turn.isAnswered,
+            unbacked = turn.unbacked,
+            webProblem = turn.webProblem,
             feedback = turn.feedback,
             options = turn.asked?.options.orEmpty(),
             task = turn.asked?.task ?: TurnTask(turn.question),

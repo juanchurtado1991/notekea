@@ -72,18 +72,23 @@ sealed interface AgentStep {
         // The figures it still gives that nothing found or worked out backs: told under it, not as the notes' own.
         val unbacked: List<String> = emptyList(),
         // Why the web it searched gave nothing: the app says it, and offers no other search.
-        val webProblem: WebSearchProblem? = null
+        val webProblem: WebSearchProblem? = null,
+        // The answer to a question asked beside a note to write that the notes hold nothing for.
+        val beside: String = ""
     ) : AgentStep
 
     /**
      * A question to the person in place of a guess, with the [options] to choose from as buttons, and what each that is
-     * a note or a line of one stands for ([choices]).
+     * a note or a line of one stands for ([choices]). [beside] is the answer to a question asked with the change
+     * it asks about, and [unbacked] its figures that nothing backs.
      */
     data class Asked(
         val question: String,
         val options: List<String>,
         val remembering: Remembering? = null,
-        val choices: Map<String, Chosen> = emptyMap()
+        val choices: Map<String, Chosen> = emptyMap(),
+        val beside: String = "",
+        val unbacked: List<String> = emptyList()
     ) : AgentStep
 
     /**
@@ -108,12 +113,12 @@ sealed interface AgentStep {
     data class Failed(val error: LlmError) : AgentStep
 
     /**
-     * Its proposal could not be checked against the vault, or it ran out of moves or time; [answer] is that to a
+     * Its proposal could not be checked against the vault, or it ran out of moves or time; [beside] is the answer to a
      * question asked beside the changes, which stands without them, and [unbacked] its figures that nothing backs.
      */
     data class Stopped(
         val problem: ActionProblem?,
-        val answer: String = "",
+        val beside: String = "",
         val unbacked: List<String> = emptyList()
     ) : AgentStep
 }
