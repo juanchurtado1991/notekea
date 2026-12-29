@@ -303,6 +303,7 @@ Built in #142:
   build keeps no result of the day before, a merge does not cancel main's checks, and the commit hook changes nothing.
   The agents' instructions left the repository. What each was: `docs/history.md`, "Tests that check 2026-12-29".
 - **No text or file is lost on the way (2026-12-29, `fix/no-lost-text`):** the first of the pull requests that mend
+- **No text or file is lost on the way (2026-12-29, `fix/no-lost-text`, #445):** the first of the pull requests that mend
   what a review of the whole app found. What cannot be saved yet is a draft on the disk at each autosave. A page the
   browser had not finished loading (`FetchedPage.isWhole`) never replaces a copy. **Revised (4.2):** a synced file past
   100 MB stays in the repository as it last fitted, marked unchanged in Git's index (`LargeFiles.mark`), where it was
