@@ -57,7 +57,7 @@ class SearchPassagesUseCase(
 
         val texts = noteTextCache.textsOf(vaultPath, allowed.values)
 
-        val folded = words.map { TextFolder.fold(it) }
+        val folded = words.map { TextFolder.fold(it) }.filter { it.isNotEmpty() }
 
         val results = hits
             .asSequence()

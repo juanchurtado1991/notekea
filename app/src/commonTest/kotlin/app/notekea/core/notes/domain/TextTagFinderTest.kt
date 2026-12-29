@@ -57,4 +57,9 @@ class TextTagFinderTest {
         val text = "Notes on #हिन्दी and #ที่นี่ today."
         assertEquals(listOf("हिन्दी", "ที่นี่"), TextTagFinder().tags(text.lineSequence()))
     }
+
+    @Test
+    fun `a keycap before a word makes no tag of it`() {
+        assertEquals(emptyList(), TextTagFinder().tags(sequenceOf("Call #\uFE0F\u20E3home")))
+    }
 }

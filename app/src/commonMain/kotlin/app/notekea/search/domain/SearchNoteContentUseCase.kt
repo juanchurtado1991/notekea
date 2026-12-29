@@ -53,14 +53,15 @@ class SearchNoteContentUseCase(
     }
 
     private fun termsOf(query: String): Terms? {
-        val (tags, words) = SearchTerms.of(query)
+        val (tags, typed) = SearchTerms.of(query)
+        val words = typed.map { TextFolder.fold(it) }.filter { it.isNotEmpty() }
 
         val hasNoTerms = tags.isEmpty() && words.isEmpty()
 
         if (hasNoTerms) return null
 
         return Terms(
-            words.map { TextFolder.fold(it) },
+            words,
             tags.map { TextFolder.fold(MarkdownSyntax.tagNameOf(it)) }
         )
     }

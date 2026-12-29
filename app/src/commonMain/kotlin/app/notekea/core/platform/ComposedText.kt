@@ -10,3 +10,6 @@ private const val FIRST_COMBINING_MARK = '\u0300'
 fun String.composed(): String = if (none { it >= FIRST_COMBINING_MARK }) this else normalizedNfc(this)
 
 internal expect fun normalizedNfc(text: String): String
+
+/** This text with each accent apart from its letter (Unicode NFD). */
+internal expect fun decomposed(text: String): String
