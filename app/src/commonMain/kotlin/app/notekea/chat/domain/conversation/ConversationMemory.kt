@@ -84,7 +84,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
     // leave out what it read and how the note's text was written. The last answer is given whole, as a follow-up
     // may take it: "add it to my garden plan" of a web answer needs all its tips and links.
     private fun repliedOf(turn: ChatTurn, isLast: Boolean = false): String {
-        val said = turn.answer.take(if (isLast) LAST_REPLY_CHARS else REPLY_CHARS)
+        val said = if (isLast) turn.answer else turn.answer.take(REPLY_CHARS)
 
         val did = TurnRecord
             .of(turn)
@@ -116,7 +116,6 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         private val SENTENCE_ENDS = charArrayOf('.', '!', '?')
         private const val KEPT = 2
         private const val REPLY_CHARS = 400
-        private const val LAST_REPLY_CHARS = 1_500
         private const val RECORD_CHARS = 900
         private const val BUDGET_CHARS = 6_000
         private const val EARLIER = "(Earlier in this chat)"
