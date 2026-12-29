@@ -17,6 +17,7 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.notes.domain.ChartFile
@@ -27,11 +28,13 @@ import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.web.domain.PageProblem
 
 /**
  * Writes the text a step will add before its card is shown, so the person confirms the real text: a new note's body, a
- * note written from other notes (long ones digested first), or a pasted text turned into linked notes with an index.
+ * note written from other notes (long ones digested first), a template filled in, or a pasted text turned into linked
+ * notes with an index.
  * Steps that write nothing come back as they were.
  */
 class ComposeNotesUseCase(
@@ -40,7 +43,8 @@ class ComposeNotesUseCase(
     private val notesReader: TextNotesReader,
     private val clipper: WebPageClipper? = null,
     private val cardMaker: CardMaker? = null,
-    private val chartMaker: ChartMaker? = null
+    private val chartMaker: ChartMaker? = null,
+    private val fillTemplate: FillTemplateUseCase? = null
 ) {
     private val notesWriter = NotesWriter(llmEngine, noteTextCache)
     private val attachedTexts = AttachedTexts(noteTextCache)
@@ -103,7 +107,7 @@ class ComposeNotesUseCase(
     ): ActionStep {
         val drafted = when (step.kind) {
             ActionKind.CREATE_NOTE -> {
-                newNote(step, request)
+                step.template?.let { fromTemplate(step, it, vaultPath) } ?: newNote(step, request)
             }
 
             ActionKind.WRITE_FROM_NOTES -> {
@@ -237,8 +241,9 @@ class ComposeNotesUseCase(
     }
 
     // The text the step that makes a new note writes: a note's own, or for the index of notes from a text all of
-    // them, the text they were made from; null for a note the vault has.
+    // them, the text they were made from; null for a note the vault has, or a template with nothing written in it yet.
     private fun draftedBy(maker: ActionStep?): String? = maker
+        ?.takeIf { it.template == null }
         ?.content
         ?.takeIf { it.isNotEmpty() }
         ?.joinToString(separator = "\n\n") { it.text }
@@ -309,10 +314,25 @@ class ComposeNotesUseCase(
         return if (isAlone) asked else asked.copy(true)
     }
 
+    // The template as Do it fills it in: kept as the person wrote it, with none of the model's words. One that cannot be
+    // read makes no note.
+    private suspend fun fromTemplate(
+        step: ActionStep,
+        template: RelativePath,
+        vaultPath: String
+    ): Drafted {
+        val fill = fillTemplate ?: return Drafted(emptyList())
+        val path = NoteFileName.pathIn(step.title, step.folder)
+        val day = step.due?.let { CalendarDate.ofIso(it) }
+        val filled = fill(vaultPath, template, path.nameWithoutExtension, day).valueOrNull()
+        val text = filled?.toText() ?: throw ComposeProblem(ActionProblem.UnknownNote(template.nameWithoutExtension))
+
+        return Drafted(listOf(NoteDraft(path, text)), true)
+    }
+
     private suspend fun newNote(step: ActionStep, request: TurnTask): Drafted {
         val title = step.title.orEmpty()
         val what = step.text
-        if (step.template != null) return Drafted(emptyList())
 
         // The text the request gives the note is its body, as written; with none and nothing asked of it, it is empty.
         val pasted = request.given
