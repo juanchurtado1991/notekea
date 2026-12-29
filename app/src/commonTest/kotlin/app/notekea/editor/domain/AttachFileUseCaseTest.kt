@@ -107,6 +107,16 @@ class AttachFileUseCaseTest {
         )
     }
 
+    // "Report: May.pdf" kept its colon, which no name on Windows takes: a vault synced there could not hold it.
+    @Test
+    fun `an attached file gets a name every system takes and an embed can hold`() = runTest {
+        val names = listOf("Report: May.pdf", "a?b*c.png", "plan [v2] #3|final.png").map { name ->
+            (attachFile(VAULT, NOTE, AttachmentSource.Content(name, PNG)) as Outcome.Success).value.name
+        }
+
+        assertEquals(listOf("Report May.pdf", "a b c.png", "plan (v2) 3 final.png"), names)
+    }
+
     companion object {
         private const val VAULT = "/home/ana/Notes"
         private val NOTE = RelativePath("Recipes/Arepas.md")

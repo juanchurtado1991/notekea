@@ -1,7 +1,7 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.files.TitleAsFileName
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.AttachmentStore
@@ -92,15 +92,11 @@ class AttachFileUseCase(
     }
 
     /**
-     * [name] as an embed can hold it: brackets become parentheses (`]]` would end the embed), and `#`, `^` and `|`,
-     * which start a heading, a block or a size, become spaces.
+     * [name] as every system takes it and an embed can hold it: brackets become parentheses (`]]` would end the embed),
+     * any other character no name takes a space.
      */
-    private fun linkable(name: String): String = name
-        .replace(oldChar = '[', newChar = '(')
-        .replace(oldChar = ']', newChar = ')')
-        .replace(regex = MarkdownPatterns.LINK_BREAKERS, replacement = " ")
-        .replace(SPACES, " ")
-        .trim()
+    private fun linkable(name: String): String =
+        TitleAsFileName.of(name.replace(oldChar = '[', newChar = '(').replace(oldChar = ']', newChar = ')'), GAP)
 
     /** A pasted screenshot or image, named as Obsidian names it. */
     fun pastedImage(bytes: ByteArray): AttachmentSource {
@@ -113,7 +109,7 @@ class AttachFileUseCase(
         private const val EXTENSION_MARK = "."
         private const val PASTED_IMAGE_PREFIX = "Pasted image "
         private const val PNG_EXTENSION = ".png"
-        private val SPACES = Regex(" {2,}")
+        private const val GAP = " "
         private const val WINDOWS_SEPARATOR = "\\"
     }
 }
