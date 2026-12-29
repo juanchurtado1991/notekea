@@ -20,8 +20,7 @@ internal object ShownFile {
     suspend fun of(file: String, fixed: String, replyTokens: Int, tokens: Int, llmEngine: LlmEngine): String {
         val free = tokens - llmEngine.countTokens(fixed) - replyTokens - FOUND_TOKENS
         val room = free.coerceAtLeast(tokens / LEAST_SHARE)
-        val start = LongText.startOf(file, room, llmEngine)
-        return if (start.length < file.length) start + LongText.CUT else file
+        return LongText.cut(file, room, llmEngine)
     }
 
     /** The tokens kept for [file] in a call that takes [beside] tokens with no file; none when both fit whole. */

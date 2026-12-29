@@ -42,6 +42,10 @@ class ConverseUseCase(
 
         val source = note?.let { sourceOf(it, vaultPath, body.take(SNIPPET_CHARS)) }
 
+        if (note != null && ConversePrompt.isCut(body)) {
+            emit(AnswerStep.Cut(listOf(note.file.path.nameWithoutExtension)))
+        }
+
         // The last reply may be asked again another way, whole: as much room as it took, beside the talk's own.
         val again = history.lastOrNull()?.reply?.let { llmEngine.countTokens(it) } ?: 0
 

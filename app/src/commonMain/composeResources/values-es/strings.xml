@@ -732,6 +732,7 @@
     <string name="chat_web_offline">No pude llegar a internet. Revisa la conexión y pídemelo otra vez.</string>
     <string name="chat_web_blocked">El buscador rechazó la búsqueda. Pídemelo otra vez en unos minutos.</string>
     <string name="chat_web_nothing">La búsqueda en internet no encontró nada.</string>
+    <string name="chat_read_cut">Demasiado largo para leerlo entero: %1$s. Respondí solo con el principio.</string>
     <string name="chat_guide_cut">Son demasiado largas, o demasiadas, para seguirlas enteras: %1$s. Leo el principio de cada una y las primeras habilidades por nombre.</string>
     <string name="chat_figures_assumed">Nada en la nota dice si el signo es de miles o de decimales, así que leí: %1$s. Revísalo.</string>
     <string name="chat_figures_unbacked">No pude encontrar de dónde salen estas cifras en lo que leí o calculé: %1$s. Revísalas.</string>
