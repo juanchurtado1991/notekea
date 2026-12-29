@@ -4,8 +4,8 @@ import app.notekea.core.domain.StringPatterns
 
 /**
  * A frontmatter header cut into top-level properties: each [Block] is a key line with the lines under it; a keyless one
- * holds what precedes the first. [toHeader] keeps byte order mark and line breaks, so untouched blocks stay byte for
- * byte.
+ * holds what is of none, as the lines before the first or one that is no YAML. [toHeader] keeps byte order mark and
+ * line breaks, so untouched blocks stay byte for byte.
  */
 data class FrontmatterBlocks(
     val blocks: List<Block>,
@@ -25,7 +25,7 @@ data class FrontmatterBlocks(
     /** The one [key] is read from, however the note names it ([PropertyKeys.isSame]). */
     fun blockNamed(key: String): Block? = blocks.firstOrNull { it.isNamed(key) }
 
-    /** One top-level property ([key] as written), or the lines before the first one (null key). */
+    /** One top-level property ([key] as written), or lines of none (null key). */
     data class Block(
         val lines: List<String>,
         val key: String?
@@ -78,6 +78,10 @@ data class FrontmatterBlocks(
                 .filter { it.isNotEmpty() }
                 .joinToString(StringPatterns.SPACE)
                 .takeIf { it.startsWith(YamlValues.INLINE_OPEN) && it.endsWith(YamlValues.INLINE_CLOSE) }
+
+        /** Whether an inline list starts here and the lines so far do not close it. */
+        val isListOpen: Boolean
+            get() = inlineValue.startsWith(YamlValues.INLINE_OPEN) && inlineList == null
     }
 
     companion object {
@@ -162,7 +166,7 @@ data class FrontmatterBlocks(
                 val key = keyOf(line)
                 val last = blocks.lastOrNull()
 
-                if (key == null && last != null) {
+                if (key == null && last != null && (isUnderKey(line) || last.isListOpen)) {
                     blocks[blocks.lastIndex] = last.copy(last.lines + line)
                 } else {
                     blocks += Block(listOf(line), key)
@@ -171,6 +175,13 @@ data class FrontmatterBlocks(
 
             return blocks.flatMap { withTrailingNotesApart(it) }
         }
+
+        /** Whether [line], which has no key of its own, can be of the property above it. */
+        fun isUnderKey(line: String): Boolean =
+            line.isBlank() ||
+                line.first().isWhitespace() ||
+                line.startsWith(YamlValues.ITEM_MARK) ||
+                line.startsWith(YamlValues.COMMENT_MARK)
 
         /**
          * [block] with its trailing blank and comment lines set apart in a keyless block, so a change leaves them. In a
