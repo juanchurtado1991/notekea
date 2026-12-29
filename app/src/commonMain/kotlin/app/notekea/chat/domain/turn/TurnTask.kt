@@ -6,7 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a turn works on: the message [said] with the [file] sent, the answer [kept] or the [pages] ticked under it, what
- * was said [after] it, and the [choice] a button took. Only [text] writes it for the model.
+ * was said [after] it, and the [choice] a button took; [how], the words under its first line that say how to write a
+ * note and are no text of it. Only [text] writes it for the model.
  */
 data class TurnTask(
     val said: String,
@@ -14,18 +15,22 @@ data class TurnTask(
     val kept: String? = null,
     val pages: List<String> = emptyList(),
     val after: List<TaskPart> = emptyList(),
-    val choice: TaskChoice? = null
+    val choice: TaskChoice? = null,
+    val how: String = ""
 ) {
     /** The task as the model reads it. */
     val text: String get() = openedWith(KEPT) + after.joinToString("") { it.text }
 
     /**
-     * The text the first message gives a new note, kept as written: the lines under its first, else the pages ticked
-     * under the newest; null for none.
+     * The text the first message gives a new note, kept as written: the lines under its first but [how], else the pages
+     * ticked under the newest; null for none.
      */
     val given: String?
         get() = openedWith("\n")
             .trim()
+            .lines()
+            .filterNot { it.isNotBlank() && it.trim() in how }
+            .joinToString("\n")
             .substringAfter('\n', "")
             .trim()
             .ifEmpty { TaskPart.listed(newest.pages).trim() }
