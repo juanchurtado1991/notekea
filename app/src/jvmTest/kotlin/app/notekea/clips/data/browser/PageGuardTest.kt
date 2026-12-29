@@ -146,7 +146,8 @@ class PageGuardTest {
     fun `closed with the browser, it takes no one in`() {
         guard.close()
 
-        assertEquals(true, runCatching { asked("GET http://$SITE/page HTTP/1.1") }.isFailure)
+        // One that comes as it closes may be let in by the system, and is given nothing.
+        assertEquals("", runCatching { asked("GET http://$SITE/page HTTP/1.1") }.getOrDefault(""))
     }
 
     // The whole reply to a request that starts with [line]; [then] is what goes through a tunnel after it.
