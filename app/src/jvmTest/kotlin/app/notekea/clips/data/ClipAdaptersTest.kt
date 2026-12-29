@@ -284,6 +284,22 @@ class ClipAdaptersTest {
         assertTrue(text.endsWith("### Bewertungen\n\nSehr schön war die Fahrt am Morgen."), text)
     }
 
+    // A browser moves the page's head into its body when a stray tag comes before it: the title was lost and said as
+    // the article's first words.
+    @Test
+    fun `a title the browser left in the body is the title, and not a line of the article`() {
+        val prose =
+            (1..8).joinToString("") { "<p>$it. Der Turm wurde am Ufer des Flusses aus hellem Stein gebaut.</p>" }
+
+        val page = "<html><head></head><body><div></div><title>Geschichte des Turms &nbsp;|&nbsp; Lissabon</title>" +
+            "<svg><title>Menü</title></svg>$prose</body></html>"
+
+        val article = (extractor.extract(FetchedPage(URL, page)) as Outcome.Success).value
+
+        assertEquals("Geschichte des Turms", article.title)
+        assertTrue(article.text.startsWith("1. Der Turm"), article.text)
+    }
+
     private fun textOf(page: String): String = (extractor.extract(FetchedPage(URL, page)) as Outcome.Success).value.text
 
     private companion object {

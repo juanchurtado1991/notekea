@@ -45,6 +45,8 @@ class HtmlArticleExtractor : ArticleExtractor {
 
     // The page's own heading where its title, which names the site too, says it; else the title without the site.
     private fun titleOf(document: Document): String {
+        // A browser moves a page's whole head into its body when a stray tag comes first: put back, as no text of it.
+        document.selectFirst(TITLE)?.let { document.head().prependChild(it) }
         val title = document.title()
 
         return document
@@ -205,6 +207,7 @@ class HtmlArticleExtractor : ArticleExtractor {
         const val ADDRESS_SEPARATOR = '/'
         const val ANY = "*"
         const val BLOCK = "div"
+        const val TITLE = "title:not(svg title)"
         const val HEADING = "h1"
         const val HEADINGS = "h1, h2, h3, h4, h5, h6"
         const val LINKS = "a[href]"
