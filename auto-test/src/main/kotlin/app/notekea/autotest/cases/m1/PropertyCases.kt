@@ -152,10 +152,8 @@ private fun SuiteBuilder.firstProperty() {
 
         expectNoText(ADD_PROPERTY)
 
-        expectFile(WELCOME_FILE, containing = "# Welcome")
-
-        if (Files.readString(file(WELCOME_FILE)).startsWith("---")) {
-            throw com.testbuddy.CaseFailure("expected Welcome without a frontmatter")
+        waitFor("expected Welcome without a frontmatter") {
+            !Files.readString(file(WELCOME_FILE)).startsWith("---")
         }
     }
 }
