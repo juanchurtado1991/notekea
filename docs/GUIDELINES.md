@@ -136,17 +136,18 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
 
 ## 9. Format before every commit
 
-The versioned pre-commit hook (`.githooks/pre-commit`) does this automatically; it is installed by the first build.
-It runs, in this order:
+Run `./gradlew ktlintFormat` before staging: it applies the standard rules plus Notekea's custom rules
+(`:ktlint-rules`, listed in §6 *Layout* and in `.editorconfig`).
+
+The versioned pre-commit hook (`.githooks/pre-commit`, installed by the first build) only checks: it changes no file
+and stages nothing, so what is committed is what was staged. It runs:
 
 ```bash
-./gradlew ktlintFormat
 ./gradlew ktlintCheck :app:jvmTest :app:architectureTest :ktlint-rules:test :test-buddy:test :test-buddy-crash:test
 ```
 
-`ktlintFormat` applies the standard rules plus Notekea's custom rules (`:ktlint-rules`, listed in §6 *Layout* and in
-`.editorconfig`) and the reformatted files are re-staged; the second line runs lint, the app's unit and architecture
-tests and the tools' own tests, in about two minutes. The commit is blocked if any step fails.
+That is lint, the app's unit and architecture tests and the tools' own tests, in about two minutes. The commit is
+blocked if any fails.
 
 The whole verification is `./gradlew check koverVerify`: it adds the cases that drive the real app (`:auto-test`,
 about half an hour) and `koverVerify`, the minimum line coverage (80% in every module, UI excluded), which those

@@ -94,7 +94,7 @@ tasks.register<GradleBuild>("ktlintFormat") {
 }
 
 tasks.register<Exec>("installGitHooks") {
-    description = "Points git at the versioned hooks in $gitHooksDirectory (pre-commit: ktlintFormat + check)."
+    description = "Points git at the versioned hooks in $gitHooksDirectory (pre-commit: lint and the unit tests)."
     group = "git hooks"
     val isGitRepository = rootDir.resolve(".git").exists()
     onlyIf { isGitRepository }
