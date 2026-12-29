@@ -141,7 +141,7 @@ internal class ChatAgent(
         }
 
         step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER } -> {
-            step.copy(summary = rememberedReply.of(step.steps, vaultGuide.memoryOf(vaultPath, host.notes), language))
+            rememberedReply.under(step, vaultGuide.memoryOf(vaultPath, host.notes), language)
         }
 
         else -> {
