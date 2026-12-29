@@ -11,7 +11,7 @@ suspend fun createFilled(
     text: String
 ): Outcome<Unit, NotesError> {
     val created = noteFileOperations.createFile(vaultPath, path)
-    if (created is Outcome.Failure) return created
+    if (created is Outcome.Failure || text.isEmpty()) return created
     return fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)
 }
 
