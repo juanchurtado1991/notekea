@@ -90,6 +90,16 @@ class DownloadsOnDiskTest {
     }
 
     @Test
+    fun `a server that sends more than the file has is not written to the disk on and on`() = runBlocking {
+        val small = file.copy(sizeBytes = 1_000)
+
+        val finished = downloader.download(small, 0).last()
+
+        assertEquals(DownloadStep.Finished(Outcome.Failure(DownloadError.Network)), finished)
+        assertEquals(true, storage.partialBytes(small) < bytes.size)
+    }
+
+    @Test
     fun `a dropped connection keeps its bytes, and the next try asks only for the rest`() = runBlocking {
         server.cutAfter = 100_000
 
