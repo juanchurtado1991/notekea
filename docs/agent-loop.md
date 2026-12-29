@@ -937,6 +937,10 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   as the open one, and what was found backs the conclusion (`HeldReader`).
 - **`calculate`** stays for expressions, such as interest over two months. `count` stays for a figure a note writes
   many times.
+- **A reminder** is read apart from a task since 2026-12-28 (`AskedChange.REMINDER`; the 12B told 8 of 8 in six
+  languages, and the other 8 requests as before). It goes the way of a task, and its card says that nothing will alert
+  (`ActionProblem.NoReminders`). A task's hour, which a due day does not keep, is asked for once in its text
+  (`UnkeptHour`), and told on the card when it is left out.
 - **The question toolset** now holds `tally` and `days` too.
 
 ### The notes on the topic of one read

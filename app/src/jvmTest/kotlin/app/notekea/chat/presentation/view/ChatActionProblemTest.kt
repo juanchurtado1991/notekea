@@ -55,7 +55,7 @@ class ChatActionProblemTest {
         val action = ChatAction(
             ActionStatus.PROPOSED,
             steps = listOf(ActionStep(ActionKind.ADD_TASK, listOf(RelativePath("Trip.md")), text = "book the ferry")),
-            leftOut = listOf(ActionProblem.HourUnkept("Sunday at 8"))
+            leftOut = listOf(ActionProblem.HourUnkept("Sunday at 8"), ActionProblem.NoReminders)
         )
 
         setContent {
@@ -65,11 +65,15 @@ class ChatActionProblemTest {
         }
 
         onNodeWithText(HOUR_LEFT_OUT).assertExists()
+        onNodeWithText(ALERT_LEFT_OUT).assertExists()
     }
 
     private companion object {
         const val PAGE = "https://es.wikipedia.org/wiki/Arepa"
         const val UNREAD = "The page $PAGE was not read in this turn, so nothing is written from it."
+
+        const val ALERT_LEFT_OUT =
+            "Not on the card: the alert: Notekea cannot remind you of anything, so this is a task in your note."
 
         const val HOUR_LEFT_OUT =
             "Not on the card: the hour in “Sunday at 8”: a task keeps only its day, and Notekea cannot alert you."
