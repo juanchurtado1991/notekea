@@ -30,6 +30,8 @@ jobs:
     if: github.event_name == 'push'
     needs: package
     runs-on: ubuntu-latest
+    # It only uploads the installers.
+    timeout-minutes: 15
     permissions:
       contents: write
 
