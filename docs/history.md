@@ -813,3 +813,43 @@ out on 2026-11-26, never better than one draft on Gemma; the plans of actions (3
 and the chat probe, which talks to the chat as a person does, were measured the same way. The chat's replies are
 evaluated in English and Spanish.
 
+### Web pages read by a browser 2026-12-28
+
+Three ways were tried on 45 pages: the plain download, Lightpanda and Chromium. The developer chose Chromium alone, for
+the chat and the clips, with no second way to fall back on. Finished means `load` and `networkAlmostIdle`, 20 seconds
+at most. A page took 4.1 s in the middle and 11.8 s at the ninth of ten; the browser holds 172 MB at rest, 444 MB in the
+middle and 1.5 GB at most. Seven of the 45 pages refused it.
+
+Large documentation, timed on CI with Kotlin's: its 509 pages are counted as before (one page and the site's index are
+read), in 13 s instead of 1, nearly all of it the first page being drawn; 100 of its pages, which the site gives as text
+files, are read in 42 s instead of 13. Pages that have to be drawn take about 4 s each, one after another as before.
+
+In 8 of 11 pages with a fact missing, the fact was in the page and Readability had dropped it: it scores blocks by
+their prose, and a list, a table or a price has none. `HtmlArticleExtractor` takes the page's `main` when it holds the
+title, else the whole body without what the page marks as around it. On the 45 pages, 34 read whole instead of 27 and
+104 facts of 122 instead of 85; on 20 pages chosen before the change, 15 of the 16 that could be read instead of 9, and
+49 facts of 53 instead of 34. With the browser the parts React streams are put in place by the page's own script, so the
+code that did it (`StreamedParts`) is gone.
+
+An independent review the same day gave back what stands inside a text and was taken for the page around it (a note in an
+`aside`, an alert, the panel of a tab not chosen, an article inside a form) and the articles of Chinese, Japanese and
+Thai, whose words are now counted by their characters. On the same pages as they were saved: the same 104 facts of the
+45, 50 of the 20 instead of 49, and more of the text of six. Read again that day from CI, whose address more sites
+refuse (16 of the 65, Wikipedia among them), the 49 pages read gave 131 facts of 148; of the 142 they gave as saved, all
+that were missing had changed on the page but one, written inside buttons.
+
+With no order against downloads an installed Chrome wrote no file on Linux or Windows; it is given all the same. On
+Windows a browser leaves in 0.2 to 1.5 s once its pipes close; one that had to be ended kept its files up to 2.8 s more,
+so deleting its profile waits for them.
+
+A second look the same day found that a browser which stopped reading would hold the turn, Stop and the exit, as what
+was ordered was written by who asked for it. It found too that, when the only page ticked refused, the chat said the
+notes did not hold the answer. Of 65 pages read at the developer's computer 12 were refused, Wikipedia's with a 429
+that was over minutes later: that has a reason of its own. The pictures of that end showed the sources with no title,
+as three boxes of the chat said theirs to screen readers alone.
+
+Measured with the chat on 54 open web questions against the download, two blind judges had the page questions 11 right
+of 13 instead of 8, and the usual ones alike, though the download's answer was liked better in more of them. The pages
+of those were read again by both readers from the same copies. They were pages the sites refused the browser, or the
+model's own words. The reader had one part in its text, and it stays: without a `main`, a site's menu, search and offers
+come before the article in what the model is given first.
