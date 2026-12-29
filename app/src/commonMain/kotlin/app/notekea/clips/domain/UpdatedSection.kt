@@ -19,7 +19,7 @@ internal class UpdatedSection(
     suspend fun run(onPage: suspend (url: String) -> Unit): UpdateStep.Done {
         val clips = section.notes.associateWith { note ->
             onPage(note.source)
-            notes.clipOf(note.source)
+            wholeOf(note.source)
         }
 
         val fresh = newPages(
@@ -69,6 +69,9 @@ internal class UpdatedSection(
 
         return added(clips)
     }
+
+    // A page read before it had loaded is as one not read: it would take the place of a copy that is whole.
+    private suspend fun wholeOf(url: String): WebClip? = notes.clipOf(url)?.takeIf { it.isWhole }
 
     // What came of the note with [article], null when its page could not be read. The note is read again here, minutes
     // after the update began: what the person wrote meanwhile is what is kept.
@@ -138,7 +141,7 @@ internal class UpdatedSection(
 
         return linked.mapNotNull { url ->
             onPage(url)
-            val clip = notes.clipOf(url) ?: return@mapNotNull null
+            val clip = wholeOf(url) ?: return@mapNotNull null
 
             // Where the link ended, once followed: a page a note already has, or one two links led to.
             val isNew = known.add(PageAddress.keyOf(clip.url))

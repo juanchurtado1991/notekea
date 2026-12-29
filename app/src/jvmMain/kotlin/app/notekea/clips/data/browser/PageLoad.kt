@@ -59,7 +59,7 @@ internal class PageLoad(
         return when {
             ended != null -> ended
             document.isEmpty() -> Outcome.Failure(PageProblem.TOO_SLOW)
-            else -> shown()
+            else -> shown(!isLeaving && LOADED_PAGE in reached)
         }
     }
 
@@ -74,7 +74,7 @@ internal class PageLoad(
             }
 
             if (ended != null) return ended
-            if (isShown) return shown()
+            if (isShown) return shown(true)
         }
 
         return Outcome.Failure(PageProblem.BROWSER_FAILED)
@@ -219,13 +219,13 @@ internal class PageLoad(
         )
     }
 
-    private suspend fun shown(): Outcome<FetchedPage, PageProblem> {
+    private suspend fun shown(isWhole: Boolean): Outcome<FetchedPage, PageProblem> {
         val reply = withTimeoutOrNull(READ_LIMIT) {
             devTools.call(EVALUATE, EXPRESSION to READ_PAGE, AS_VALUE to true, session = session)
         } ?: return Outcome.Failure(PageProblem.TOO_SLOW)
 
         val html = reply.data(EVALUATED).text(VALUE) ?: return Outcome.Failure(PageProblem.TOO_LARGE)
-        return Outcome.Success(FetchedPage(address, html))
+        return Outcome.Success(FetchedPage(address, html, isWhole))
     }
 
     // Why the guard did not reach an address, if it was the guard.
@@ -269,7 +269,8 @@ internal class PageLoad(
         private const val REFUSAL = "errorText"
         private const val MOVED = "Page.frameNavigated"
         private const val LOADING = "Page.lifecycleEvent"
-        private val LOADED = setOf("load", "networkAlmostIdle")
+        private const val LOADED_PAGE = "load"
+        private val LOADED = setOf(LOADED_PAGE, "networkAlmostIdle")
 
         private const val TAB_FRAME = "frame"
         private const val ID = "id"

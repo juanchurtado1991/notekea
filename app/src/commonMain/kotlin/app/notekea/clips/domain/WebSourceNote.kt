@@ -48,18 +48,19 @@ object WebSourceNote {
         return plain(text.substring(heading.last + 1))
     }
 
-    /** What [article], its page read again, means for the note at [text]. */
+    /** What [article], its page read again whole, means for the note at [text]. */
     fun changeOf(text: String, article: String): ArticleChange {
         val mark = markIn(text)
         val kept = originalOf(text)
         val isAsRead = isSame(text, article) || mark.lastRead == hashOf(article)
+        val isPartNowWhole = WebClipNote.PART_LOADED in headOf(text) && isSame(text, article)
         val isEdited = mark.kept != null && mark.kept != hashOf(kept)
 
         // An old mark left as it is would have the page's next change taken for another reading of it. And what the
         // person wrote sets the two readings apart as well, so then nothing tells whether the page changed.
         return when {
             originalIn(text) == null -> ArticleChange.NONE
-            isAsRead -> if (mark.isCurrent) ArticleChange.NONE else ArticleChange.REREAD
+            isAsRead -> if (mark.isCurrent && !isPartNowWhole) ArticleChange.NONE else ArticleChange.REREAD
             looksGone(text, article) -> ArticleChange.GONE
             !mark.isCurrent && (isEdited || !isRewritten(kept, plain(article))) -> ArticleChange.REREAD
             mark.kept == null -> if (plain(article) in kept) ArticleChange.NONE else ArticleChange.UNKNOWN
@@ -113,7 +114,7 @@ object WebSourceNote {
         if (originalIn(text) == null) return text
         val ending = LineEnds.of(text)
 
-        val head = headOf(text = text).replaceFirst(
+        val head = withoutPartLoaded(headOf(text)).replaceFirst(
             CLIPPED,
             WebClipNote.CLIPPED + today
         )
@@ -132,8 +133,16 @@ object WebSourceNote {
      */
     fun reread(text: String, article: String): String {
         val page = hashOf(article)
-        val kept = if (isSame(text, article)) page else markIn(text).kept
-        return withMark(text, ArticleMark(ArticleMark.EXTRACTION, kept, page.takeIf { it != kept }))
+        val isSame = isSame(text, article)
+        val kept = if (isSame) page else markIn(text).kept
+        val head = headOf(text)
+        val note = if (isSame) withoutPartLoaded(head) + text.removePrefix(head) else text
+        return withMark(note, ArticleMark(ArticleMark.EXTRACTION, kept, page.takeIf { it != kept }))
+    }
+
+    private fun withoutPartLoaded(head: String): String {
+        val ending = LineEnds.of(head)
+        return head.replaceFirst(WebClipNote.PART_LOADED + ending + ending, "")
     }
 
     private fun withMark(text: String, mark: ArticleMark): String {
