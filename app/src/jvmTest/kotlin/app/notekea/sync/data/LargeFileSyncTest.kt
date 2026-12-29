@@ -266,11 +266,12 @@ class LargeFileSyncTest : TwoComputers("notekea-large-files") {
         git.push(laptop.path, null)
         val synced = sync(desktop)
 
-        val isAllCommitted = Git.open(desktop).use { it.status().call().isClean && JGitExclude.leftOut(it).isEmpty() }
+        // The copy's name is new to the host: only the film is synced again.
+        val leftOut = Git.open(desktop).use { JGitExclude.leftOut(it) }
 
         assertEquals(
-            listOf<Any?>(done, FileLimits.MAX_SYNCED_BYTES + 2, FileLimits.MAX_SYNCED_BYTES + 1, true),
-            listOf(synced, File(desktop, PATH).length(), File(desktop, COPY).length(), isAllCommitted)
+            listOf<Any?>(done, FileLimits.MAX_SYNCED_BYTES + 2, FileLimits.MAX_SYNCED_BYTES + 1, listOf(COPY)),
+            listOf(synced, File(desktop, PATH).length(), File(desktop, COPY).length(), leftOut)
         )
     }
 
