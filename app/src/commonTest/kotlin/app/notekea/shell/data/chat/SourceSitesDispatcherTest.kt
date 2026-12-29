@@ -11,9 +11,9 @@ import app.notekea.clips.domain.articleOf
 import app.notekea.clips.domain.findSectionWith
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.InlineDispatcher
 import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.FakeTextEmbedder
@@ -23,6 +23,7 @@ import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.FakeNoteScanner
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.FakePageBrowser
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -60,11 +61,14 @@ class SourceSitesDispatcherTest {
         val notes = WebSourceNotes(clip, find, scanner, store, FakeNoteFileOperations())
         val byWords = FakeTextEmbedder().apply { failure = EmbeddingError.EngineFailed }
 
+        val browser = FakePageBrowser()
+
         val sites = SourceSitesForChat(
             WebSourceSearch(notes, find, byWords),
             store,
             FakeLocalCalendar(),
             FakeClock(Instant.parse("2026-11-11T09:00:00Z")),
+            browser,
             dispatchers
         )
 
@@ -73,5 +77,7 @@ class SourceSitesDispatcherTest {
         sites.clip("/vault", listOf(SourcePage("https://x.com/docs/axiom", "Axiom", index.value))) {}
 
         assertEquals(listOf(true, true, true), listOf(looked > 0, isOff.size > looked, isOff.all { it }))
+        // One for the search and one for the clip, whatever pages each reads.
+        assertEquals(2, browser.openings)
     }
 }

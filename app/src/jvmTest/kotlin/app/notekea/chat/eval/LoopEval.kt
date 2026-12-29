@@ -23,6 +23,7 @@ import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.web.domain.FakePageBrowser
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
@@ -70,6 +71,7 @@ internal object LoopEval {
             ),
             Clock.System,
             GhostModelJson(),
+            FakePageBrowser(),
             SqliteStepMemory().takeIf {
                 System.getProperty("notekea.stepmemory") != "off"
             },
