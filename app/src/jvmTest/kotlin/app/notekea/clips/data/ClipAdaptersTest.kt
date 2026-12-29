@@ -6,6 +6,7 @@ import app.notekea.core.web.domain.PageProblem
 import java.net.InetAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * What a clip keeps of a page, with no network: an article is taken out of its page, a home page is not one.
@@ -248,6 +249,22 @@ class ClipAdaptersTest {
             listOf<Any?>(listOf("93.184.216.34"), true),
             listOf(first, second is LocalRefusingDns.Refused)
         )
+    }
+
+    // A browser moves the page's head into its body when a stray tag comes before it: the title was lost and said as
+    // the article's first words.
+    @Test
+    fun `a title the browser left in the body is the title, and not a line of the article`() {
+        val prose =
+            (1..8).joinToString("") { "<p>$it. Der Turm wurde am Ufer des Flusses aus hellem Stein gebaut.</p>" }
+
+        val page = "<html><head><title> </title></head><body><svg><title>Menü</title></svg>" +
+            "<title>Geschichte des Turms &nbsp;|&nbsp; Lissabon</title>$prose</body></html>"
+
+        val article = (extractor.extract(FetchedPage(URL, page)) as Outcome.Success).value
+
+        assertEquals("Geschichte des Turms", article.title)
+        assertTrue(article.text.startsWith("1. Der Turm"), article.text)
     }
 
     private fun textOf(page: String): String = (extractor.extract(FetchedPage(URL, page)) as Outcome.Success).value.text
