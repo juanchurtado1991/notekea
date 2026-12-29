@@ -60,6 +60,14 @@ class UnreadConclusionTest {
         )
     }
 
+    // The review of 2026-12-28: a note of three letters or fewer was never read before what it says was concluded.
+    @Test
+    fun `an unread note is asked for however short its name`() {
+        val state = stateOf(listOf(entry("Money/IVA.md"), entry("Projects/Garden.md")))
+
+        assertEquals("Money/IVA", readOf(state, "IVA says nothing is pending."))
+    }
+
     // The note the loop reads before [answer], if any.
     private fun readOf(state: TurnState, answer: String): String? {
         val call = ToolCall(
