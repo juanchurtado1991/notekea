@@ -20,6 +20,7 @@ import app.notekea.NotekeaAppLocals
 import app.notekea.NotekeaRoot
 import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.clips.data.ChromiumPageFetcher
+import app.notekea.clips.data.browser.ChromiumInstaller
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.download.data.DownloadFolder
@@ -39,6 +40,7 @@ import app.notekea.core.presentation.platform.AppEnvironment
 import app.notekea.core.presentation.platform.ShortcutDispatcher
 import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.core.presentation.platform.WindowHost
+import app.notekea.core.web.domain.BrowserInstaller
 import app.notekea.di.desktopModules
 import app.notekea.di.filePosters
 import app.notekea.editor.domain.AttachmentPicker
@@ -54,7 +56,9 @@ import okio.FileSystem
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.dsl.onClose
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -123,6 +127,9 @@ class CaseApp(
 
         runBlocking { koin.get<ActiveModelStore>().save(size = size) }
     }
+
+    /** Takes the browser for web pages away, as on a computer with none; its download is a stand-in's. */
+    fun removeBrowser() = koin.get<StandInBrowser>().remove()
 
     private fun startPastWelcomeInEnglish() {
         runBlocking {
@@ -216,7 +223,11 @@ class CaseApp(
         single<FilePosters> { filePosters(withVideos = false) }
         single<FileRevealer> { fileRevealer }
         single<TextClipboard> { clipboard }
-        single<PageFetcher> { StandInDocsSite(real = get<ChromiumPageFetcher>()) }
+        single {
+            StandInBrowser(real = get<ChromiumInstaller>(), dispatchers = get())
+        } onClose { it?.close() } bind BrowserInstaller::class
+
+        single<PageFetcher> { StandInDocsSite(real = get<ChromiumPageFetcher>(), browser = get()) }
 
         single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()) }
 
