@@ -319,6 +319,8 @@ of an answer to tell a note from a word were no better, or were worse, and are l
   signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said.
 - **Days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
   weeks", and "five weeks after January 15" told a meeting by January.
+- **An hour was compared by its digits.** "Tomorrow at 5 pm" was told as left out of "Call Ana at 17:00", and one equal
+  to the day's number was never looked for. Both sides are times of the day now (`fix/last-c`).
 - **A rewrite lost short lines unsaid.** Only sentences of three words of four letters were looked for, and none in what
   was taken for a translation: a note of two languages was. The lines are compared now, and told; what is refused is as
   before.

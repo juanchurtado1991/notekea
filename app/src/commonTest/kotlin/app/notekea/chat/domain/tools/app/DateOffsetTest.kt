@@ -59,7 +59,8 @@ class DateOffsetTest {
             "cinco semanas desde mañana",
             "la semana antes del viernes",
             "the 5th of next month",
-            "el 8 de mayo del próximo año"
+            "el 8 de mayo del próximo año",
+            "five weeks after the week of 2026-12-07"
         )
 
         val whole = listOf(
@@ -73,7 +74,8 @@ class DateOffsetTest {
             "in 2 weeks",
             "a week after 2026-11-20",
             "el mes que viene",
-            "3 de marzo de este año"
+            "3 de marzo de este año",
+            "week of 2026-12-07"
         )
 
         assertEquals(List(counting.size) { null }, counting.map { DatePhrases.whole(it, today) })

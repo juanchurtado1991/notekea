@@ -73,13 +73,25 @@ internal object DatePhrases {
      * after today" is not today, nor "today + 14" either.
      */
     fun whole(phrase: String, today: CalendarDate?): CalendarDate? =
-        of(phrase, today).takeUnless { COUNTING.containsMatchIn(unreadOf(phrase, today)) }
+        of(phrase, today).takeUnless { COUNTING.containsMatchIn(countedIn(phrase, today)) }
+
+    // The week of a day read is read too: what counts from it is what is left.
+    private fun countedIn(phrase: String, today: CalendarDate?): String = WEEK_OF.replace(unreadOf(phrase, today), READ)
+
+    /** The week of [day], which [phrase] names, when it says the whole of it: "the week of 2026-12-09". */
+    fun weekOf(phrase: String, day: CalendarDate, today: CalendarDate?): ClosedRange<CalendarDate>? =
+        weekAround(day).takeIf { WEEK_OF.containsMatchIn(unreadOf(phrase, today)) }
+
+    private fun weekAround(day: CalendarDate): ClosedRange<CalendarDate> {
+        val monday = day.plusDays(1L - day.dayOfWeek)
+        return monday..monday.plusDays(WEEK - 1)
+    }
 
     /**
      * Whether [phrase] counts from the day it names by a span that is not read: "five weeks after yesterday" tells
      * another day than yesterday.
      */
-    fun isCountedOn(phrase: String, today: CalendarDate?): Boolean = SPAN.containsMatchIn(unreadOf(phrase, today))
+    fun isCountedOn(phrase: String, today: CalendarDate?): Boolean = SPAN.containsMatchIn(countedIn(phrase, today))
 
     /** What of [phrase], folded, names no day by itself; each part that does is written [READ]. */
     fun unreadOf(phrase: String, today: CalendarDate?): String {
@@ -100,7 +112,7 @@ internal object DatePhrases {
     }
 
     /** [unreadOf] of [phrase] without the number of one of [days] said as a day: "el lunes 8", "Monday the 8th". */
-    fun restOf(phrase: String, today: CalendarDate?, days: List<CalendarDate>): String =
+    fun restOf(phrase: String, days: List<CalendarDate>, today: CalendarDate?): String =
         DAY_NUMBER.replace(unreadOf(phrase, today)) { said ->
             val (beside, ordinal) = said.destructured
             val number = beside.ifEmpty { ordinal }.toInt()
@@ -125,8 +137,7 @@ internal object DatePhrases {
     // itself is any of its days.
     private fun periodOf(said: String, day: CalendarDate, today: CalendarDate): ClosedRange<CalendarDate>? = when {
         NEXT_WEEK.any { it in said } && day == today.plusDays(WEEK) -> {
-            val monday = day.plusDays(1L - day.dayOfWeek)
-            monday..monday.plusDays(WEEK - 1)
+            weekAround(day)
         }
 
         NEXT_MONTH.any { it in said } && day == today.plusMonths(1) -> {
@@ -417,6 +428,8 @@ internal object DatePhrases {
 
     // A span on a day read, itself not read: "five weeks after §", "la semana antes del §".
     private val SPAN = Regex("\\b(?:$UNIT)\\s+(?:$SIDE)\\s+(?:(?:de|del|el|la|the)\\s+)*$READ")
+
+    private val WEEK_OF = Regex("\\b(?:week|semana)\\s+(?:of|de|del)\\s+(?:(?:the|el|la)\\s+)?$READ")
 
     // What counts from a day and was not read: a span ("four weeks", but no "el dia" of the day beside it), a word
     // that counts from another after something else ("a fortnight from"), a sign ("+ 14"), a day of a month or a year
