@@ -227,4 +227,44 @@ class HtmlMarkdownTest {
             article.value.paragraphs
         )
     }
+
+    // A cell drawn over two rows was written in the first alone, and the second's moved one column to the left.
+    @Test
+    fun `a table's cell drawn over several rows or columns is written in each, the others under their heading`() {
+        val rows = listOf(
+            "<tr><th>Country</th><th>Year</th><th colspan='2'>Total</th></tr>",
+            "<tr><td rowspan='2'>Spain</td><td>2020</td><td>4</td><td>5</td></tr>",
+            "<tr><td>2021</td><td>6</td><td>7</td></tr>",
+            "<tr><td>Peru</td><td>2020</td><td>8</td><td>9</td></tr>"
+        )
+
+        val table = Jsoup.parseBodyFragment("<table>${rows.joinToString("")}</table>").body()
+
+        assertEquals(
+            listOf(
+                "| Country | Year | Total | Total |\n| --- | --- | --- | --- |\n| Spain | 2020 | 4 | 5 |\n" +
+                    "| Spain | 2021 | 6 | 7 |\n| Peru | 2020 | 8 | 9 |"
+            ),
+            HtmlMarkdown.blocksOf(table)
+        )
+    }
+
+    @Test
+    fun `a cell that reaches down keeps its column past a short row, and ends with its group`() {
+        val table = Jsoup
+            .parseBodyFragment(
+                "<table><thead><tr><th rowspan='3'>A</th><th>B</th><th>C</th></tr></thead><tbody>" +
+                    "<tr><td>a</td><td>b</td><td rowspan='2'>c</td></tr><tr><td>d</td></tr>" +
+                    "<tr><td>e</td><td>f</td><td>g</td></tr><tr><td rowspan='0'>h</td><td>i</td><td>j</td></tr>" +
+                    "<tr><td>k</td><td>l</td></tr></tbody></table>"
+            ).body()
+
+        assertEquals(
+            listOf(
+                "| A | B | C |\n| --- | --- | --- |\n| a | b | c |\n| d |  | c |\n" +
+                    "| e | f | g |\n| h | i | j |\n| h | k | l |"
+            ),
+            HtmlMarkdown.blocksOf(table)
+        )
+    }
 }
