@@ -9,7 +9,8 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * Text added under a heading the note has goes at the end of that section, without writing the heading twice. The first
- * section of a title wins.
+ * section of a title wins. An item or a row joins the list or the table right under the heading, before the headings
+ * under it.
  */
 internal object UnderHeadings {
     // CommonMark's: a heading indented four spaces or a tab is code.
@@ -74,9 +75,10 @@ internal object UnderHeadings {
             isHeading && titleOf(line = lines[index]).equals(title, true)
         } ?: return null
 
-        val next = (start + 1 until lines.size).firstOrNull {
-            levels[it] in 1..level
-        } ?: lines.size
+        val headings = (start + 1 until lines.size).filter { levels[it] > 0 }
+        val own = (start + 1 until (headings.firstOrNull() ?: lines.size)).filterNot { isCode[it] }.map { lines[it] }
+        val isJoining = ListPlaces.isJoining(part) && ListPlaces.isHeldBy(own, part)
+        val next = headings.firstOrNull { isJoining || levels[it] <= level } ?: lines.size
 
         val section = keptOf(
             lines.subList(0, next),

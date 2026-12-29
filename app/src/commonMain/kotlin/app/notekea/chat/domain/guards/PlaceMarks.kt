@@ -11,9 +11,10 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.flow.asFlow
 
 /**
- * Which list or table of a note an item or a row goes to, when the note has two or more: the model marks those the
- * request may mean ([MarkQuestion]). One marked is where it goes, unless the turn itself said another. Several marked
- * or none is a doubt, and the person is asked: an item goes to some list, so "none" says the request does not tell.
+ * Which list of a note an item goes to, or which table a row, when the note has two places or more: the model marks
+ * those the request may mean ([MarkQuestion]). One marked, or the only one of its kind, is where it goes, unless the
+ * turn itself said another. Several marked, none or marks that cannot be read are a doubt, and the person is asked: an
+ * item goes to some list, so "none" says the request does not tell.
  *
  * Not looked at: text that is no item nor row, a list with a heading of its own, a table with its own rule, more than
  * one text added, a task, which goes after the last open one, and today's note.
@@ -33,18 +34,20 @@ internal class PlaceMarks(
         val added = step[ActionField.TEXT].orEmpty()
         if (!ListPlaces.isJoining(added)) return null
 
-        val places = placesOf(note, state)
+        val every = placesOf(note, state)
         val heading = ListPlaces.headingOf(added)
-        val said = places.firstOrNull { heading != null && ListPlaces.isSameTitle(it.heading.line, heading) }
-        val isOfItsOwn = heading != null && said == null
-        if (places.size < 2 || isOfItsOwn) return null
+        val named = every.firstOrNull { heading != null && ListPlaces.isSameTitle(it.heading.line, heading) }
+        val isOfItsOwn = heading != null && named == null
+        val places = every.filter { ListPlaces.isHeldBy(it.lines, added) }
+        if (every.size < 2 || places.isEmpty() || isOfItsOwn) return null
+        val said = named?.takeIf { it in places }
 
         val chosen = state.task.newest
             .choiceIn(note)
             ?.let { choice -> places.firstOrNull { it.heading == choice } }
 
         if (chosen == null && today.isAt(note, state)) return null
-        val open = if (chosen != null) listOf(chosen) else markedOf(places, note, state) ?: return null
+        val open = chosen?.let { listOf(it) } ?: markedOf(places, note, state)
         val settled = chosen ?: open.singleOrNull()?.takeIf { said == null }
 
         if (settled != null) {
@@ -70,14 +73,18 @@ internal class PlaceMarks(
         places: List<ListPlaces.Place>,
         note: RelativePath,
         state: TurnState
-    ): List<ListPlaces.Place>? {
+    ): List<ListPlaces.Place> {
+        if (places.size == 1) return places
+
         val alike = places.mapIndexed { at, place ->
             val held = place.lines.take(LINES_SHOWN).joinToString("; ")
             MarkQuestion.Alike(Chosen(note, place.heading), "${place.title} — $held", at)
         }
 
-        val marked = question.markedOf(alike.asFlow(), MarkQuestion.Things.PLACES, state) ?: return null
-        return marked.map { places[it.at] }
+        return question
+            .markedOf(alike.asFlow(), MarkQuestion.Things.PLACES, state)
+            .orEmpty()
+            .map { places[it.at] }
     }
 
     private fun put(step: PlannedStep, place: ListPlaces.Place, state: TurnState) {

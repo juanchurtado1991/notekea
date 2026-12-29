@@ -35,6 +35,12 @@ internal object ListPlaces {
         return places
     }
 
+    /** Whether [lines] hold what [added] joins: a row where it is one, an item otherwise. */
+    fun isHeldBy(lines: List<String>, added: String): Boolean {
+        val isRow = LineMarks.of(bodyOf(added).lines().first()).isTableRow
+        return lines.map { LineMarks.of(it) }.any { if (isRow) it.isTableRow else it.isListItem }
+    }
+
     /** The heading [added] opens with; null when it opens with none. */
     fun headingOf(added: String): String? = added
         .trim()
