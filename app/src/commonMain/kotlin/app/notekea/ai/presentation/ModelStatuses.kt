@@ -10,7 +10,7 @@ internal fun ModelManagerState.statusOf(size: ModelSize): ModelStatus {
     val row = rowOf(size)
 
     return when {
-        session?.size == size -> {
+        session?.item == size -> {
             when (val progress = session.progress) {
                 is InstallProgress.Failed -> ModelStatus.Failed(progress.error)
                 else -> ModelStatus.Installing(progress, session.isPaused)

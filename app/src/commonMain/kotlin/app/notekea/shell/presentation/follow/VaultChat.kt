@@ -10,7 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.ai.domain.ActiveModelStore
-import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelInstaller
 import app.notekea.ai.domain.modelChangesOf
 import app.notekea.ai.presentation.ModelDownloadEffect
@@ -23,6 +22,7 @@ import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.BeforeWindowClose

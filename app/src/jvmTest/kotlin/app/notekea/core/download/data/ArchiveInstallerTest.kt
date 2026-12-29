@@ -45,7 +45,11 @@ class ArchiveInstallerTest {
         val home = root.resolve(FOLDER).resolve(VERSION)
 
         val files = Files.walk(root).use { walk ->
-            walk.filter { Files.isRegularFile(it) }.map { it.fileName.toString() }.sorted().toList()
+            walk
+                .filter { Files.isRegularFile(it) }
+                .map { it.fileName.toString() }
+                .sorted()
+                .toList()
         }
 
         assertEquals<Any?>(

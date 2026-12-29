@@ -1,8 +1,8 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.InstallSession
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.InstallProgress
+import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.formatBytes
 import app.notekea.core.presentation.formatSpeed
