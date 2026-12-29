@@ -42,6 +42,17 @@ class JvmHardwareProbeTest {
         )
     }
 
+    // The review of 2026-12-28: a Mac of 18 GB was taken for one of 24, and offered the model that asks for 24.
+    @Test
+    fun `a Mac has the memory it shows, whatever its size`() {
+        val mac = probe(OperatingSystem.MACOS, null)
+
+        assertEquals(
+            listOf(8, 18, 24, 36),
+            listOf(8, 18, 24, 36).map { mac.memoryGb((it * GIBIBYTE).toLong()) }
+        )
+    }
+
     @Test
     fun `an NVIDIA GPU reports its largest card in gigabytes`() = runBlocking {
         val hardware = probe(
