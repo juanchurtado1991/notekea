@@ -66,6 +66,16 @@ class MemoryToolTest {
         )
     }
 
+    // The review of 2026-12-28: compared as sets of words, the second was said to be in the memory already.
+    @Test
+    fun `the same words in another order are another fact`() = runTest {
+        val said = "remember that Laura works for Ana"
+        val context = contextOf(said, listOf("Ana works for Laura"))
+        MemoryTool.remember.run(call(MemoryTool.remember, "Laura works for Ana"), context)
+
+        assertEquals(1, context.work.changes.size)
+    }
+
     // A section not read put the line under People and names, where a turn no word of it matches never sees it.
     @Test
     fun `a line of a section that is not read is refused with the sections, never put with the people`() = runTest {
