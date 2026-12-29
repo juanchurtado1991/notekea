@@ -42,6 +42,24 @@ numbered. For each, say whether the request may mean it: "yes" when what the req
 of it, "no" when some of it is not, or when nothing in it shows that it is meant. What the request wants it to become is
 not there yet, and is no reason for a "no". The request may be in another language than the lines. Judge each alone:
 one, several or none may be meant. Reply with JSON, every number marked: {"1":"yes","2":"no"}"""
+        ),
+        NOTES_ADDED_TO(
+            "notes",
+            """A person asks their notes app to add something. Below are the notes of theirs it could be added to,
+numbered. For each, say whether the request may mean it: "yes" when what the request says of where to add it is true of
+it, "no" when some of it is not, or when nothing in it shows that it is meant. What is to be added is not there yet, and
+is no reason for a "no". When what is added is a new note of its own, every one is "no". The request may be in another
+language than the notes. Judge each alone: one, several or none may be meant. Reply with JSON, every number marked:
+{"1":"yes","2":"no"}"""
+        ),
+        PLACES(
+            "lists and tables",
+            """A person asks their notes app to add something. Below are the lists and tables of theirs it could be added to,
+numbered. For each, say whether the request may mean it: "yes" when what the request says of where to add it is true of
+it, "no" when some of it is not, or when nothing in it shows that it is meant. What is to be added is not there yet, and
+is no reason for a "no". When what is added is a new list or table of its own, every one is "no". The request may be in another
+language than the lists and tables. Judge each alone: one, several or none may be meant. Reply with JSON, every number marked:
+{"1":"yes","2":"no"}"""
         )
     }
 
@@ -97,7 +115,7 @@ one, several or none may be meant. Reply with JSON, every number marked: {"1":"y
     }
 
     companion object {
-        /** Of the note a turn changes, and of the line. */
+        /** Of the note a turn changes, and of the line or the list. */
         const val MOST = 2
         private const val REPLY_TOKENS = 40
         private const val MARK_TOKENS = 10

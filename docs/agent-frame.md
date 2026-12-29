@@ -188,31 +188,42 @@ path, with its title when that says what its name does not.
 - When the model asks with nothing to choose from, the question is the code's.
 
 What a change touches is marked among its alikes, and the code counts (`ChangeMarks`). It is the one rule of a change to
-one thing at the end of a turn, for a note as much as for a line, and it is only looked at when neither the request's
-words, a click, the memory nor the open note settled it, so an everyday change costs no call:
+one thing at the end of a turn, for a note as much as for a line or the place of an addition, and it is only looked at
+when neither the request's words, a click, the memory nor the open note settled it, so an everyday change costs no call:
 
 - **A note** that was changed whole, renamed, tagged or deleted, and that the model picked by itself, as it does when no name
   fits and there is no frame: it is shown with those the frame was shown and the rest of its folder, each by its path, its properties and its first line.
 - **A line** the rule above tells from no other: it is shown with every line of its note that writes something,
   paragraphs too, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is shown
   with every task open in the vault, each with its note.
+- **The note an addition goes to**, a text or a task, that the model picked by itself: it is shown as a changed one is,
+  and asked about in words of its own. A note the request names, a new one and today's cost no call.
+- **The list or table an item or a row goes to** (`PlaceMarks`), when the note has two or more: each is shown by its
+  heading and its first three lines. One marked is where the item goes (the code puts it under that heading), and the
+  turn that wrote it under another is asked between the two. Two or more marked, or none, asks: an item goes to some
+  list, so "none" says the request does not tell which. The one clicked is where it goes, whatever the turn wrote.
 
 The model marks each "yes" or "no", all in one call (`MarkQuestion`), in whatever language the request and the notes
 are. Two or more marked are the buttons of the question; one marked that is not the one changed is offered beside it; the
 one changed alone asks nothing. When the request is of one task and the turn marked several done, each of them is
 offered, whichever the model marks. With no line marked, or a reply that cannot be read, the lines are asked about by
 their words alone, as listed above; with no note marked, the change goes to its card. A turn asks two of these at most, of the
-note and of the line, and never the same one twice. A plain addition is not looked at, nor several notes, which the card
-marks (`ProposalReview`) and `ConditionMembers` looks at.
+note and of the line or the list, and never the same one twice. Several notes are not looked at: the card marks them
+(`ProposalReview`) and `ConditionMembers` looks at them.
 
 The words of the two questions are not the same: each was measured best for its things (12B, 2026-12-28), on requests
 that fit several and as many that fit one. Of notes, 1 of 13 was not asked about and 0 of 13 for nothing, where the
 rules before it had 13 and 0; of lines, 1 of 14 and 1 of 14, where they had 6 and 4. It took 54 calls, and they 189.
+Of the notes an addition could go to, 0 of 15 were wrong; of the lists and tables, 0 of 8 when the place was told or its
+content fits one, and of 4 that fit several, 2 had none marked, which is why none asks.
 
 Limits known: of more alikes than one question holds, the last are neither marked nor offered, and the question says
 there are more only when some marked were left out of the buttons. "Tag the note in the Corsi folder", which names a
 folder and nothing else, is marked in one note where several fit, and the frame may read it as every note, which asks
-nothing. Text or a task added to a note the model picked is not looked at. A line changed in a note the model picked is
+nothing. Which row an amount is added to ("add 20 to the jars table") is not asked:
+no wording told it from a new row, as none is marked in both (3 of 3 missed). A list is not asked about when the text
+added is no item nor row, when one of the note's lists is under no heading or under a title written twice, as the item
+could not be put there, nor for a task, which goes after the last open one. A line changed in a note the model picked is
 not told from the like line of another note, unless it is a task marked done.
 
 When the request is read as a change of what is there, and as nothing to add (`Asked.isToAdd`), a task added whose very

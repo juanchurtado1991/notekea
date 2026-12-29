@@ -41,7 +41,8 @@ internal object NoteEntries {
         !isBlankOrRule(one.line) && !isOverRule && !LineMarks.of(one.line).isSectionHeading
     }
 
-    private fun isBlankOrRule(line: String): Boolean = line.all { it in RULE }
+    /** Whether [line] writes nothing, or is the rule of a table. */
+    fun isBlankOrRule(line: String): Boolean = line.all { it in RULE }
 
     /** The headings each of [body]'s lines is under, the outermost first; empty before the first one. */
     fun sectionsOf(body: List<String>): List<String> = body
