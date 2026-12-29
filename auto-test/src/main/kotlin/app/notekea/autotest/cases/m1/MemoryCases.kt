@@ -4,15 +4,16 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasContentDescription
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.cursorToNoteStart
+import app.notekea.autotest.expectOrderInTree
 import app.notekea.autotest.expectOrderOnScreen
 import app.notekea.autotest.leaveVault
 import app.notekea.autotest.openNote
+import app.notekea.autotest.openSwitcher
 import app.notekea.autotest.typeAtEnd
 import app.notekea.autotest.waitForResult
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
-import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
 
 private const val PLATE = "Arepas plate.png"
@@ -76,13 +77,13 @@ private fun SuiteBuilder.namesInOrder() {
         "Names with numbers are listed in order, in the quick switcher and the tree"
     ) {
         openPlaygroundNote(WELCOME, "This is a sample vault")
-        press(Mod + Key.P)
+        openSwitcher()
         type("2026-10")
         JOURNAL_DAYS.forEach { waitForResult(it) }
         expectOrderOnScreen(JOURNAL_DAYS)
         press(Key.Escape)
         clickInTree("Journal")
-        expectOrderOnScreen(JOURNAL_DAYS)
+        expectOrderInTree(JOURNAL_DAYS)
     }
 }
 
