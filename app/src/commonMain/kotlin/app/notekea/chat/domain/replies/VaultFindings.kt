@@ -14,9 +14,4 @@ fun interface VaultFindings {
         notes: Collection<NoteEntry>,
         texts: Map<RelativePath, NoteText>
     ): List<String>
-
-    companion object {
-        /** The most notes a vault may have to be checked; a bigger one is not read whole. */
-        const val MOST_NOTES = 1000
-    }
 }

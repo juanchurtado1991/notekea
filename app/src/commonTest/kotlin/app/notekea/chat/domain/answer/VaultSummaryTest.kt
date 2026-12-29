@@ -97,6 +97,26 @@ class VaultSummaryTest {
         assertEquals(expected, folders)
     }
 
+    // The review of 2026-12-28: over 1,000 notes nothing was looked at, and the model was told nothing was found.
+    @Test
+    fun `a big vault is checked as a small one is`() = runTest {
+        val notes = List(size = 1_200) { entry("Notes/Note $it.md") }
+        store.texts[notes.last().file.path] = "See [[Nowhere]]."
+        engine.reply = { """{"asks":["better"]}""" }
+
+        describeVault("how could my notes be better?", VAULT, notes).toList()
+
+        val prompt = engine.generated
+            .last()
+            .first()
+            .text
+
+        assertEquals(
+            "Found by the app:\n- Link to a note that does not exist in Note 1199: [[Nowhere]]",
+            prompt.substringAfter("\n\n")
+        )
+    }
+
     // Fresh 19, batch 19a: the launch's date and the kitchen on hold, written only in their properties, were never
     // told in a summary of the vault.
     @Test
