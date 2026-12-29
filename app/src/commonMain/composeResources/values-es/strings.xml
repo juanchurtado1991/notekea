@@ -1105,7 +1105,7 @@
     <string name="video_compress_downloading">Descargando la herramienta de video, FFmpeg (27 MB), la primera vez…</string>
     <string name="video_compress_cancel">Cancelar</string>
     <string name="video_compress_failed">No se pudo reducir el video a menos de 100 MB, así que no se adjuntó.</string>
-    <string name="video_compress_tool_unavailable">No se pudo descargar la herramienta de video. Revisa la conexión e inténtalo de nuevo; el video no se adjuntó.</string>
+    <string name="video_compress_tool_unavailable">No se pudo descargar la herramienta de video, así que el video no se adjuntó.</string>
     <string name="video_local_subtitle">Video · %1$s</string>
     <string name="settings_help_title">Pregunta sobre los Ajustes</string>
     <string name="settings_help_intro">Pregunta qué hace cualquier ajuste de aquí o cómo hacer algo. Las respuestas salen de la guía de Notekea.</string>
