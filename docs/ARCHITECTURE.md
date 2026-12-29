@@ -337,5 +337,5 @@ end: an answer from what was found (streamed, with its sources and tables) · a 
   tell is wrong (an answer with no note read, a change of a note not named) and say why.
 - **Progress is part of the contract:** a turn emits a `Flow` of `AgentStep`s (each move, the notes being written,
   the answer so far) that the chat lists instead of a bare spinner.
-- **Rules:** no special cases for words or tasks (`AGENTS.md`); a change to a prompt, a tool or a check ships only
+- **Rules:** no special cases for words or tasks; a change to a prompt, a tool or a check ships only
   with the blind pool measured on the models, never lower than before.
