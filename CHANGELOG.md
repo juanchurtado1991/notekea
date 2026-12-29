@@ -154,7 +154,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stays above them, in its list.
 - When a change you asked for one note was made ready for several, the chat asks which one, and two buttons never read
   the same.
-- The chat no longer asks which note to change when you write the whole name of one.
+- The chat no longer asks which note to change when you write the whole name of one, or which day's note to add
+  a text to when you say the day.
 - When you answer in words which note you mean and the chat still has to ask, it looks at those it had shown you and
   at others too, in case you named one that was not there.
 - Asked to change or delete "the note" of a folder that has several, the chat asks which one instead of taking them all.
