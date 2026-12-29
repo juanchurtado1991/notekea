@@ -35,6 +35,9 @@ internal class ChatAgent(
 ) {
     private val rememberedReply = RememberedReply(replyLines)
 
+    // What was last told of the person's notes for the chat, said again only when it changes.
+    private var toldCut = emptyList<String>()
+
     /**
      * Works on [request] with the loop; returns the chat's own reply the loop hands back (talk, help, the overview),
      * or null. The turn speaks the language of the person's message, whatever the task is worded in.
@@ -44,7 +47,10 @@ internal class ChatAgent(
         val task = request.task
         val scope = request.scope
         val notes = host.notes
-        host.update(id) { it.copy(step = ChatStep.WORKING) }
+        val cut = vaultGuide.cutIn(vaultPath, notes)
+        val isCutTold = cut == toldCut
+        toldCut = cut
+        host.update(id) { it.copy(step = ChatStep.WORKING, guideCut = if (isCutTold) emptyList() else cut) }
 
         // The model is told the names of the notes it may look in, and the folders, tags and properties of the vault:
         // the person's, never Notekea's own folder, which "make_cards" would otherwise take as a folder of notes.
