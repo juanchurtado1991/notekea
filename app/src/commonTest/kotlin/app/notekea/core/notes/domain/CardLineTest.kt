@@ -206,4 +206,19 @@ class CardLineTest {
             listOf(card.question, saved, CardLine.of(saved))
         )
     }
+
+    // Correcting the question of a card on C++ wrote its answer "std::vector" as "std:vector".
+    @Test
+    fun `an answer keeps its colons, whatever the card's way, and reads back the same`() {
+        val answers = listOf("std::vector", ":smile:", "::1")
+
+        val cards = listOf(false, true).flatMap { isTwoWay ->
+            answers.map { CardLine("Q", it, isTwoWay) }
+        }
+
+        assertEquals<List<CardLine?>>(
+            cards,
+            cards.map { CardLine.of(CardLine.written(it.question, it.answer, isTwoWay = it.isTwoWay)) }
+        )
+    }
 }

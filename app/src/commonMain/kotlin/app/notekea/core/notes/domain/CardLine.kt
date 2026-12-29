@@ -27,6 +27,8 @@ data class CardLine(
         /** One part per side, so a two-way card's may have two. */
         val SCHEDULE = Regex("$SCHEDULE_OPEN(?:$PART)++$SCHEDULE_CLOSE")
         val SOURCE = Regex("<!--source:(.*?)-->")
+        private const val COLON = ":"
+        private val COLONS = Regex(":{3,}")
         private val BREAK = Regex("\\s*\\n\\s*")
 
         /** Null when [line] holds none, or only half of one. */
@@ -93,15 +95,17 @@ data class CardLine(
             marks: String = "",
             isTwoWay: Boolean = false
         ): String = LineMarks.escaped(
-            words = oneLine(question),
+            words = oneLine(question).replace(SEPARATOR, COLON),
             marks = marks
-        ) + (if (isTwoWay) TWO_WAY_SEPARATOR else SEPARATOR) + oneLine(answer)
+        ) + (if (isTwoWay) TWO_WAY_SEPARATOR + oneLine(answer) else SEPARATOR + oneWayAnswer(answer))
 
-        /** A card is one line, and its first `::` ends its question. */
-        private fun oneLine(text: String): String = text
-            .replace(regex = BREAK, replacement = " ")
-            .replace(SEPARATOR, ":")
-            .trim()
+        // `:::` anywhere makes a card two-way: the answer of a one-way card has none, nor a colon beside the separator.
+        private fun oneWayAnswer(text: String): String {
+            val answer = oneLine(text).replace(COLONS, SEPARATOR)
+            return if (answer.startsWith(COLON)) " $answer" else answer
+        }
+
+        private fun oneLine(text: String): String = text.replace(regex = BREAK, replacement = " ").trim()
 
         /** Whether [line] is only a card's schedule, written on the line below the card's. */
         fun isSchedule(line: String): Boolean = SCHEDULE.matches(line.trim())
