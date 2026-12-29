@@ -898,3 +898,24 @@ A second review found a right link made wrong by what was left: a blog says "the
 the answer's link to that site became one to the blog. So the page is cited only when it says the line apart from that
 link, as a page does with its list of sources at its end. It also found an address written whole sent to another page of
 its site, which now loses its link instead; an altered address with no label is lost with it, by decision.
+
+### Tests that check 2026-12-29
+
+`fix/tests-that-check` mends what a review of the whole project found in its tests, its build and its CI: tests that
+passed with a wrong app, or failed with a right one.
+
+- **Results kept from before.** Gradle keeps a test's result while its inputs are the same, and three tests read files
+  no input named: with a case nobody wrote in `MVP_SMOKE_TEST.md`, and a document deleted, both tasks said UP-TO-DATE
+  and passed. The nightly build, which is there to run everything, could take its results from the day before.
+- **Cases a wrong app passed.** 1.14-02 and 4.7-01 read the note they compare with after what must not change it, and
+  4.2-05 took the word GitHub from the steps beside Sync, there before anything is asked. 1.13-02 and 2.7-01 were two
+  more: the row of the tree, and the note the graph opens around, passed for the bookmark and the note chosen.
+- **Cases that failed at random.** On an app made a little slower at one step they showed why. 1.13-04 dragged the
+  tree's folder when the bookmark was not there yet, told apart by its height; 2.7-01 clicked a button that was moving;
+  1.18-04 typed in the open note before the switcher opened; 1.4-04 pressed Enter before the folder's name could be
+  typed, which on macOS is another rename; 2.11-01 went through every list of the window, and on a slow Mac the first
+  ones took the ten seconds. 4.7-01 failed always: it looked for the steps on screen, and they fold when the reply
+  ends. No wait is longer: each looks for what it means, by a tag where the same name shows in two places.
+- **CI.** Each merge cancelled the checks of main still running, so main's Mac often had no result; a pull request of
+  documents alone waited for a Mac and a Windows to do nothing; and a job that hung had six hours to end.
+- **The commit hook** formatted the files and staged them whole, so what a commit had left out went in with it.
