@@ -29,7 +29,8 @@ internal object CardWords {
     }
 
     /** Whether [text] writes [word], or a form of it. */
-    fun writes(text: String, word: String): Boolean = of(text = text).any { isFormOf(it, word) }
+    fun writes(text: String, word: String): Boolean =
+        TextFolder.missingIn(text, word).isEmpty() || of(text = text).any { isFormOf(it, word) }
 
     // Two forms of one word share their start and differ only in their ending, two letters at most: "entregado" is
     // "entregada" and "vendidos" is "vendido"; "contrato" is not "contraseña".
