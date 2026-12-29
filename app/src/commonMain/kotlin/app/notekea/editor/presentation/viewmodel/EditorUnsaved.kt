@@ -10,8 +10,9 @@ import app.notekea.editor.presentation.model.EditorVaultEffect
 
 /**
  * What the editor could not save on leaving a note goes to a copy beside it ([KeepUnsavedTextUseCase]); when that
- * fails, to a draft outside the vault ([UnsavedDraftStore]), shown when the note opens again, asking first if the file
- * changed since. What not even the draft store takes stays in memory, and closing asks first ([isAllKept]).
+ * fails, and while the note is still open, to a draft outside the vault ([UnsavedDraftStore]), shown when the note opens
+ * again, asking first if the file changed since. What not even the draft store takes stays in memory, and closing asks
+ * first ([isAllKept]).
  */
 internal class EditorUnsaved(
     private val host: EditorHost,
@@ -25,6 +26,9 @@ internal class EditorUnsaved(
     private var openDraft: RelativePath? = null
     private var lastKept: Pair<RelativePath, String>? = null
 
+    // The draft the open note came back with over another text: until that is answered, it is still over its own.
+    private var askedDraft: UnsavedDraft? = null
+
     /**
      * Keeps [document], the unsaved note at [path], written over the file's text [basedOn]; the same text is kept only
      * once.
@@ -36,8 +40,7 @@ internal class EditorUnsaved(
         val copy = keepUnsavedText(vaultPath, path, text).valueOrNull()
 
         if (copy == null) {
-            keepDraft(path, UnsavedDraft(text, basedOn))
-            openDraft = path
+            keepOpenDraft(path, text, basedOn)
         } else {
             forget()
         }
@@ -47,11 +50,30 @@ internal class EditorUnsaved(
         host.emitToVault(EditorVaultEffect.UnsavedKept(path, copy))
     }
 
+    /** The text of the note at [path], still open and unsaved, as [keep] takes it, without a copy nor telling. */
+    suspend fun keepAsDraft(path: RelativePath, document: NoteDocument, basedOn: String?) {
+        val text = document.toText()
+        if (lastKept != path to text) keepOpenDraft(path, text, basedOn)
+    }
+
+    private suspend fun keepOpenDraft(path: RelativePath, text: String, basedOn: String?) {
+        val asked = askedDraft?.takeIf { host.state.value.hasConflict }
+        val before = openDraft
+        keepDraft(path, UnsavedDraft(text, if (asked == null) basedOn else asked.basedOn))
+        openDraft = path
+        if (before != null && before != path) drop(before)
+    }
+
     /** Nothing of the open note is unsaved anymore. */
     suspend fun forget() {
         lastKept = null
+        askedDraft = null
         val path = openDraft ?: return
         openDraft = null
+        drop(path)
+    }
+
+    private suspend fun drop(path: RelativePath) {
         inMemory -= path
         draftStore.delete(vaultPath, path)
     }
@@ -68,10 +90,12 @@ internal class EditorUnsaved(
      */
     suspend fun draftOf(path: RelativePath, onDisk: String?): String? {
         openDraft = null
+        askedDraft = null
         val draft = inMemory[path] ?: draftStore.read(vaultPath, path) ?: return null
         openDraft = path
 
         if (draft.basedOn != onDisk) {
+            askedDraft = draft
             host.reduce { it.copy(conflict = EditorConflict(onDisk)) }
         }
 
