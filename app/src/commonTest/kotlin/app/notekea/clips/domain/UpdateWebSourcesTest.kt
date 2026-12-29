@@ -146,7 +146,7 @@ class UpdateWebSourcesTest {
                 rewritten,
                 "My own line." in index && "clipped: 2026-11-13" in index,
                 index.trimEnd().endsWith("$ORIGINAL\n\nIntro, rewritten this week."),
-                "- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]]" in index,
+                "- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]] ([page](https://x.com/docs/datadog))" in index,
                 WebSourceNote.originalOf(
                     textOf("web sources/docs/Datadog.md")
                 ),
@@ -557,9 +557,9 @@ class UpdateWebSourcesTest {
         val index = "# Docs\n\n## Pages\n\n- [[docs/Axiom|Axiom]]\n\n## Original text\n\n- [[not a page]]\n"
 
         assertEquals(
-            "# Docs\n\n## Pages\n\n- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]]\n\n" +
+            "# Docs\n\n## Pages\n\n- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]] ([page](https://x.com/b))\n\n" +
                 "## Original text\n\n- [[not a page]]\n",
-            WebSourceNote.withPages(index, listOf("docs/Datadog|Datadog"))
+            WebSourceNote.withPages(index, listOf(ListedPage("docs", "Datadog", "https://x.com/b")))
         )
     }
 
@@ -653,6 +653,58 @@ class UpdateWebSourcesTest {
         val done = update("/vault", RelativePath("web sources/docs"), "2026-11-13").toList().last() as UpdateStep.Done
 
         assertEquals(listOf("web sources/docs/Caf\u00E9 2.md"), done.added.map { it.value })
+    }
+
+    // A deleted page was known by its title: "Overview 2" came back at every update, as its page is called "Overview".
+    @Test
+    fun `a deleted page that shares its title with another stays deleted, and a new page of that title is clipped`() =
+        runTest {
+            links = "<a href=/docs/a/overview>A</a> <a href=/docs/b/overview>B</a>"
+            articles["https://x.com/docs/a/overview"] = "About A."
+            articles["https://x.com/docs/b/overview"] = "About B."
+            note("web sources/Docs.md", "https://x.com/docs", "Intro, rewritten this week.", "## Pages\n\n")
+
+            val first = addedByUpdate()
+            val deleted = RelativePath("web sources/docs/Overview 2.md")
+            contents.texts -= deleted
+            scanner.files -= deleted
+            val second = addedByUpdate()
+
+            links += " <a href=/docs/c/overview>C</a>"
+            articles["https://x.com/docs/c/overview"] = "About C."
+            val third = addedByUpdate()
+
+            assertEquals(
+                listOf(
+                    listOf("web sources/docs/Overview.md", "web sources/docs/Overview 2.md"),
+                    emptyList(),
+                    listOf("web sources/docs/Overview 3.md"),
+                    emptyList()
+                ),
+                listOf(first, second, third, addedByUpdate())
+            )
+        }
+
+    // The name of a page listed with what it is for was read with it, so its note came back once deleted.
+    @Test
+    fun `a deleted page listed with what it is for is not clipped back`() = runTest {
+        note(
+            "web sources/Docs.md",
+            "https://x.com/docs",
+            "Intro, rewritten this week.",
+            "## Pages\n\n- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]] — Send traces and I/O to Datadog\n\n"
+        )
+
+        note("web sources/docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+
+        assertEquals(emptyList(), addedByUpdate())
+    }
+
+    // The notes an update adds, which the next one finds in the vault.
+    private suspend fun addedByUpdate(): List<String> {
+        val done = update("/vault", RelativePath("web sources"), "2026-12-29").toList().last() as UpdateStep.Done
+        done.added.forEach { scanner.addNote(NoteFile(it, null, null)) }
+        return done.added.map { it.value }
     }
 
     private companion object {

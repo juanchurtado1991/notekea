@@ -128,19 +128,18 @@ internal class UpdatedSection(
     private suspend fun added(clips: List<WebClip>): List<RelativePath> {
         val index = section.index ?: return emptyList()
         if (clips.isEmpty()) return emptyList()
-        val taken = section.names.toMutableSet()
+        val listed = WebSourceNote.pagesOf(index.text)
+        val taken = (section.names + listed.map { nameKeyOf(it.name) }).toMutableSet()
 
         // A page the index lists whose note is gone was deleted by the person: it is not clipped back at every update.
-        // Its name is made as a new page's is, which an index written before may not have done.
-        val deleted = WebSourceNote
-            .pagesOf(text = index.text)
-            .filter { nameKeyOf(it) !in section.names }
-            .map { nameKeyOf(WebClipNote.nameOf(it)) }
-            .toSet()
+        // An index written before says no address, and its page is known by its name, made as a new page's is.
+        val deleted = listed.filter { nameKeyOf(it.name) !in section.names }
+        val names = deleted.filter { it.address == null }.map { nameKeyOf(WebClipNote.nameOf(it.name)) }
 
         val written = clips.mapNotNull { clip ->
             val wanted = WebClipNote.nameOf(clip.title)
-            if (nameKeyOf(wanted) in deleted) return@mapNotNull null
+            val isDeleted = deleted.any { it.isAt(clip.url) } || nameKeyOf(wanted) in names
+            if (isDeleted) return@mapNotNull null
             val name = WebClipSection.uniqueName(wanted, taken)
             val path = section.folder.child("$name${RelativePath.MARKDOWN_EXTENSION}")
 
@@ -150,14 +149,13 @@ internal class UpdatedSection(
                 WebClipNote.textOf(clip, today)
             )
 
-            (path to name).takeIf { isWritten }
+            (path to ListedPage(section.folder.name, name, clip.url)).takeIf { isWritten }
         }
 
-        val links = written.map { (_, name) -> "${section.folder.name}/$name|$name" }
         val latest = notes.read(vaultPath, index.path)
 
-        if (latest != null && links.isNotEmpty()) {
-            rewrite(index.path, latest, WebSourceNote.withPages(latest, links))
+        if (latest != null && written.isNotEmpty()) {
+            rewrite(index.path, latest, WebSourceNote.withPages(latest, written.map { it.second }))
         }
 
         return written.map { it.first }

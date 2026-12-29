@@ -32,7 +32,7 @@ class WebSourceNoteTest {
             listOf(
                 WebSourceNote.hasPages(note),
                 WebSourceNote.originalOf(note),
-                WebSourceNote.pagesOf(note)
+                WebSourceNote.pagesOf(note).map { it.name }
             )
         )
     }
