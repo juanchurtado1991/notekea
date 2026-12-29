@@ -49,16 +49,16 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val what = call.text(WHAT)
         val written = call.text(WHERE)
-        val shared = sharedFoldersSaid(written, context)
+        val shared = NamedFolders.sharedSaid(NAME, written, context.lookedNotes)
         if (shared != null) return ToolResult(shared)
 
         // A place the task does not write and the vault does not hold ("none" for "how many notes do I have?") is
-        // left out: the whole vault is counted, as when no place is given.
+        // left out: the whole vault is counted, as when no place is given, and said to be.
         val isMadeUp = notesIn(where = written, context = context) == null &&
             !ChangeMisuse.isWritten(written, context.task.words)
 
         val where = if (isMadeUp) "" else written
-        val place = where.ifEmpty { "the vault" }
+        val place = if (isMadeUp) "the whole vault, which has no \"$written\"" else where.ifEmpty { "the vault" }
 
         val notes = notesIn(
             where,
@@ -135,18 +135,6 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             note != null -> all.filter { it.file.path == note }
             else -> null
         }
-    }
-
-    // A folder named by its last name that several folders have is asked, never counted with the others: "Web" added
-    // up Projects/Web and Archive/Web (the code review of 2026-12-11).
-    private fun sharedFoldersSaid(where: String, context: ToolContext): String? {
-        val shared = NamedFolders.holding(where, context.lookedNotes)
-        if (shared.size < 2) return null
-
-        val paths = shared.joinToString { it.value }
-
-        return "count: ${shared.size} folders are named \"$where\" ($paths). Call count with " +
-            "the whole path of the one the task means, or with each when it means them all."
     }
 
     // "How many servings do all the recipes add up to": the property's numbers summed, each note's shown, so the
