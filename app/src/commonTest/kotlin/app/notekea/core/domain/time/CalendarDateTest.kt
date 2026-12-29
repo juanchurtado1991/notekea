@@ -50,7 +50,7 @@ class CalendarDateTest {
                 CalendarDate(2024, 12, 30),
                 CalendarDate(2021, 1, 1),
                 CalendarDate(2026, 1, 1)
-            ).map { Triple(it.dayOfWeek, it.dayOfYear, it.isoWeek) }
+            ).map { Triple(it.dayOfWeek, it.dayOfYear, it.weekIn(WeekCount.ISO)) }
         )
     }
 
