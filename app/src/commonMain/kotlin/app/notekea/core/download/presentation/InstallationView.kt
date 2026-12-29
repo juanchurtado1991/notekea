@@ -21,6 +21,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
 import app.notekea.core.presentation.formatSpeed
+import app.notekea.core.presentation.platform.textString
 import app.notekea.resources.Res
 import app.notekea.resources.download_cancel
 import app.notekea.resources.download_error_checksum
@@ -34,7 +35,6 @@ import app.notekea.resources.download_progress_speed
 import app.notekea.resources.download_resume
 import app.notekea.resources.download_retry
 import app.notekea.resources.download_verifying
-import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_DONE = 1_400_000_000L
 private const val PREVIEW_TOTAL = 3_180_000_000L
@@ -70,7 +70,7 @@ fun InstallationView(
 
             if (downloading != null) {
                 NotekeaButton(
-                    stringResource(if (isPaused) Res.string.download_resume else Res.string.download_pause),
+                    textString(if (isPaused) Res.string.download_resume else Res.string.download_pause),
                     if (isPaused) onStart else onPause,
                     style = NotekeaButtonStyle.SECONDARY
                 )
@@ -88,7 +88,7 @@ private fun Failure(error: DownloadError, onStart: () -> Unit, onCancel: () -> U
         errorMessage(error),
         modifier,
         action = {
-            NotekeaButton(stringResource(Res.string.download_retry), onStart, style = NotekeaButtonStyle.SECONDARY)
+            NotekeaButton(textString(Res.string.download_retry), onStart, style = NotekeaButtonStyle.SECONDARY)
             CancelButton(onCancel)
         }
     )
@@ -96,12 +96,12 @@ private fun Failure(error: DownloadError, onStart: () -> Unit, onCancel: () -> U
 
 @Composable
 private fun CancelButton(onCancel: () -> Unit) =
-    NotekeaButton(stringResource(Res.string.download_cancel), onCancel, style = NotekeaButtonStyle.TEXT)
+    NotekeaButton(textString(Res.string.download_cancel), onCancel, style = NotekeaButtonStyle.TEXT)
 
 @Composable
 private fun progressText(progress: InstallProgress, isPaused: Boolean): String? {
     val downloading = progress as? InstallProgress.Downloading
-        ?: return stringResource(Res.string.download_verifying)
+        ?: return textString(Res.string.download_verifying)
 
     if (downloading.totalBytes == 0L) return null
     val done = formatBytes(downloading.doneBytes)
@@ -110,15 +110,15 @@ private fun progressText(progress: InstallProgress, isPaused: Boolean): String? 
 
     return when {
         isPaused -> {
-            stringResource(resource = Res.string.download_paused, done, total)
+            textString(Res.string.download_paused, done, total)
         }
 
         speed == null -> {
-            stringResource(resource = Res.string.download_progress, done, total)
+            textString(Res.string.download_progress, done, total)
         }
 
         else -> {
-            stringResource(
+            textString(
                 resource = Res.string.download_progress_speed,
                 done,
                 total,
@@ -131,19 +131,19 @@ private fun progressText(progress: InstallProgress, isPaused: Boolean): String? 
 @Composable
 private fun errorMessage(error: DownloadError): String = when (error) {
     DownloadError.ChecksumMismatch -> {
-        stringResource(Res.string.download_error_checksum)
+        textString(Res.string.download_error_checksum)
     }
 
     DownloadError.Network -> {
-        stringResource(Res.string.download_error_network)
+        textString(Res.string.download_error_network)
     }
 
     DownloadError.Storage -> {
-        stringResource(Res.string.download_error_storage)
+        textString(Res.string.download_error_storage)
     }
 
     is DownloadError.NotEnoughDisk -> {
-        stringResource(
+        textString(
             resource = Res.string.download_error_disk,
             formatBytes(error.neededBytes)
         )

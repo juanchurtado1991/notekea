@@ -128,6 +128,10 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
             }
         }
 
+        if ((said as? ActionProblem.PageFailed)?.reason == PageProblem.NO_BROWSER) {
+            ChatBrowserOffer({ onIntent(ChatIntent.OnRetry(entryId)) })
+        }
+
         if (unclearDay != null) {
             ChatDayChoice(
                 unclearDay.notes,
