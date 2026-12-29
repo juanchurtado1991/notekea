@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import java.io.ByteArrayOutputStream
+import okio.Buffer
 import java.util.Base64
 import kotlin.time.Duration.Companion.seconds
 
@@ -185,21 +185,22 @@ internal class PageLoad(
     // The body as the browser reads it, unpacked, stopped as soon as it is over [MAX_BYTES]: then null.
     private suspend fun bodyOf(request: String): ByteArray? {
         val body = BODY_HANDLE to requireNotNull(devTools.call(TAKE_BODY, REQUEST to request).text(BODY_STREAM))
-        val bytes = ByteArrayOutputStream()
+        // Grows by parts, with no copy of what it has.
+        val bytes = Buffer()
 
         try {
             do {
                 val part = devTools.call(READ_BODY, body, PART_SIZE to PART_BYTES)
                 val content = part.text(PART).orEmpty()
                 val isEncoded = part.isTrue(IS_ENCODED)
-                bytes.writeBytes(if (isEncoded) Base64.getDecoder().decode(content) else content.toByteArray())
-                if (bytes.size() > MAX_BYTES) return null
+                bytes.write(if (isEncoded) Base64.getDecoder().decode(content) else content.toByteArray())
+                if (bytes.size > MAX_BYTES) return null
             } while (!part.isTrue(IS_LAST))
         } finally {
             devTools.tell(CLOSE_BODY, body)
         }
 
-        return bytes.toByteArray()
+        return bytes.readByteArray()
     }
 
     // A body once taken is not the browser's any more: it is given the same answer, with it already unpacked.
