@@ -32,6 +32,7 @@ import app.notekea.resources.chat_found_no_tasks
 import app.notekea.resources.chat_found_none
 import app.notekea.resources.chat_found_tasks
 import app.notekea.resources.chat_left_out
+import app.notekea.resources.chat_memory_full
 import app.notekea.resources.chat_page_address
 import app.notekea.resources.chat_page_failed_at
 import app.notekea.resources.chat_page_large
@@ -109,7 +110,11 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
         (action.leftOut + listOfNotNull(said)).forEach { problem ->
             // Under changes still proposed or done, it says what was left out of them.
             val reason = problemText(problem)
-            val isApart = problem == ActionProblem.Unrelated || problem is ActionProblem.DayUnclear
+            val isApart =
+                problem == ActionProblem.Unrelated ||
+                    problem == ActionProblem.MemoryFull ||
+                    problem is ActionProblem.DayUnclear
+
             val isLeftOut = action.steps.isNotEmpty() && !isApart
             val text = if (isLeftOut) replyString(Res.string.chat_left_out, reason) else reason
 
@@ -332,6 +337,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     ActionProblem.NoReminders -> {
         replyString(Res.string.chat_problem_no_reminders)
+    }
+
+    ActionProblem.MemoryFull -> {
+        replyString(Res.string.chat_memory_full)
     }
 
     ActionProblem.NotKept -> {
