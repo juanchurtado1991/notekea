@@ -13,7 +13,9 @@ import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.figures.Figure
 import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
  * Figures from lines of the notes read, worked out by the app: the model names the lines that count and those left out
@@ -112,17 +114,27 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         val texts = noteTextCache.textsOf(vaultPath = context.vaultPath, notes = notes)
 
         return notes.flatMap { note ->
-            val path = note.file.path
-
-            // What `read` showed the model: the note's properties are lines of it too.
-            val text = texts[path]?.body.orEmpty() + "\n" + NoteProperties.linesOf(note)
+            val text = texts[note.file.path]?.body.orEmpty()
             val reader = FigureReader(text)
 
-            text
+            val written = text
                 .lines()
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
-                .map { NoteLine(it, path.bare(), reader.allIn(it)) }
+                .map { NoteLine(it, note.file.path.bare(), reader.allIn(it)) }
+
+            written + propertiesOf(note)
+        }
+    }
+
+    // The properties of [note], which `read` shows too. How they write a figure says nothing of how its text does.
+    private fun propertiesOf(note: NoteEntry): List<NoteLine> {
+        val reader = FigureReader(NoteProperties.linesOf(note))
+
+        return note.metadata.properties.map { property ->
+            val line = NoteProperties.lineOf(property)
+            val number = (property.value as? PropertyValue.Number)?.let { NoteProperties.figureOf(it) }
+            NoteLine(line, note.file.path.bare(), number?.let { listOf(it) } ?: reader.allIn(line))
         }
     }
 
