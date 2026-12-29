@@ -1,26 +1,26 @@
 package app.notekea.chat.domain.prompt
 
-import app.notekea.core.domain.markdown.MarkdownCode
-
 /** The not found reply of an answer from the notes: the word its instructions ask for when they do not hold it. */
 object AnswerPrompt {
     const val NOT_FOUND = "NOT_FOUND"
-
-    // [NOT_FOUND] as a word of its own outside code: "HttpStatusCode.NOT_FOUND", or `NOT_FOUND` quoted, is what a
-    // code vault's notes say (review 2026-12-11: such an answer was thrown away as not found).
-    private val NOT_FOUND_WORD = Regex("(?<![\\w.])$NOT_FOUND(?![\\w(])")
-
     private const val WORD_MARK = '_'
+    private const val EDGE = "[^\\p{L}\\p{N}\\s_`.]*"
+    private val SENTENCE = Regex("^\\s*$EDGE$NOT_FOUND$EDGE(?:[.!]$EDGE\\s|。)")
 
     /** Whether [text] is no answer at all, or the [NOT_FOUND] reply, never read from how an answer is worded. */
-    fun isNotFoundReply(text: String): Boolean {
-        if (text.isBlank()) return true
+    fun isNotFoundReply(text: String): Boolean = text.isBlank() || opensNotFound(text)
 
-        val bare = text.trim {
-            !it.isLetterOrDigit() && it != WORD_MARK
-        }
+    /**
+     * Whether [text] opens with [NOT_FOUND], alone on its line or as a sentence of its own. Anywhere further on, or
+     * going on with a sentence, it is the notes' own word, an HTTP status in a code vault.
+     */
+    fun opensNotFound(text: String): Boolean {
+        val first = text
+            .lineSequence()
+            .firstOrNull { it.isNotBlank() }
+            .orEmpty()
 
-        if (bare == NOT_FOUND) return true
-        return NOT_FOUND_WORD.containsMatchIn(MarkdownCode.withoutCode(text))
+        val isAlone = first.trim { !it.isLetterOrDigit() && it != WORD_MARK } == NOT_FOUND
+        return isAlone || SENTENCE.containsMatchIn(first)
     }
 }
