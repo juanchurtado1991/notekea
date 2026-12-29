@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.guards.ChangedLines
+import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -284,6 +285,30 @@ class CandidateLinesTest {
                     .rivalsOf(paint.entries[0]),
                 askedOf("la pintura del presupuesto", pintura, "cambia la pintura para ahorrar", listOf(citas))
                     .rivalsOf(pintura.entries[0])
+            )
+        )
+    }
+
+    // The pools of 2026-12-28: a line was changed with nothing asked, as it alone wrote the word of the title.
+    @Test
+    fun `a word of the note's title tells no line, and one beside it does, in any language`() {
+        val drills = candidate("Boat/Drills.md", listOf("- Rope drill 10:00", "- Pier 14:00", "- Lunch 16:00"))
+        val crew = drills.copy(path = RelativePath("Boat/Crew.md"), title = "# Crew and drills")
+        val team = candidate("Boot/Team.md", listOf("- Probe Hafen 10:00", "- Bootshaus 14:00"))
+            .copy(title = "# Team und Proben")
+
+        fun rivals(thing: String, rest: String, note: FrameCandidates.Candidate) =
+            askedOf(thing, note, rest).rivalsOf(note.entries.first())
+
+        assertEquals(
+            listOf(drills.entries.drop(1), crew.entries.drop(1), team.entries.drop(1)) + List(3) { emptyList() },
+            listOf(
+                rivals("the drill", "move the drill to Friday", drills),
+                rivals("the drill", "move the drill to Friday", crew),
+                rivals("die Probe", "verschieb die Probe auf Freitag", team),
+                rivals("the rope drill", "move the rope drill to Friday", drills),
+                rivals("the rope drill", "move the rope drill to Friday", crew),
+                rivals("die Probe am Hafen", "verschieb die Probe am Hafen auf Freitag", team)
             )
         )
     }

@@ -110,7 +110,8 @@ dentist to 11:00". The code reads the rule in this order.
   of 3:30; the first word of a sentence is no name, but for a short one
   of the thing that a line of the note writes with a capital, and neither the notes shown nor the request write
   without: "Ana's invoice is paid";
-- of the words for the thing, not those the note's title writes too, as it is over every line;
+- none that the note's title writes too, of the thing or not, as it is over every line: in "Crew and drills" the line
+  that says "drill" is not told by it, and "the rope drill" is told by "rope" (2026-12-29);
 - the day or the month in the words for the thing ("the december session"), by the line's date, never the day it is
   moved to. It is read as every other day is (`DatePhrases`); one it does not read ("last week") tells nothing.
 
@@ -192,8 +193,8 @@ rule judges again. First, when a line of the note has a word alike one of the th
 and "tomato" have one, and the line writes it; "Luis" and "Luisa" do not, and it is asked about. The code compares the
 forms: asked whether two words are one, the model does not know.
 
-A request in another language than its note writes no word of the line it changes, but one that every line has, as the
-title over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
+A request in another language than its note writes no word of the line it changes, but one that every line has, as a
+heading over them. Just before asking for want of any other word (`CandidateLines.isUnsaid`), the model is asked which
 languages the note and the request are in and, when they are two, for the request and its words for the thing translated
 into the note's (`LineDoubts`). It is not shown the note for that, or it would copy a line. The same rule then judges by
 the words of both. "La cita" is "the appointment", which no line writes, and is asked; so is what follows a reply that
