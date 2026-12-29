@@ -105,7 +105,7 @@ class OpenDailyNoteUseCaseTest {
     }
 
     @Test
-    fun `a template that cannot be read leaves the note empty, and a refused creation is reported`() = runTest {
+    fun `a template that is not there leaves the note empty, and a refused creation is reported`() = runTest {
         settings.dailyNotes = DailyNoteSettings(
             "",
             "YYYY-MM-DD",
@@ -151,6 +151,21 @@ class OpenDailyNoteUseCaseTest {
         assertEquals(
             listOf(Outcome.Failure(NotesError.OperationFailed(day.value)), emptySet<RelativePath>(), "# Plan"),
             listOf(refused, left, made.valueOrNull()?.path?.let { store.texts[it] })
+        )
+    }
+
+    @Test
+    fun `a day whose template cannot be read has no note, and says which file it is`() = runTest {
+        settings.dailyNotes = DailyNoteSettings("Diary", "YYYY-MM-DD", "Day")
+        val template = RelativePath("Day.md")
+        store.texts[template] = "# Plan"
+        store.unreadable += template
+
+        val refused = openDailyNote(VAULT)
+
+        assertEquals(
+            Outcome.Failure(NotesError.Unreadable(template.value)) to emptySet<RelativePath>(),
+            refused to operations.existing.toSet()
         )
     }
 
