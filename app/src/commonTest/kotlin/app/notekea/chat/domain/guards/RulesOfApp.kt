@@ -52,7 +52,8 @@ internal object RulesOfApp {
         history: List<ChatExchange> = emptyList(),
         names: List<String> = emptyList(),
         searched: List<String> = emptyList(),
-        task: TurnTask = TurnTask(said)
+        task: TurnTask = TurnTask(said),
+        lastNotes: List<String> = emptyList()
     ): TurnState = TurnState(
         ActionContext(today, notes = names, history = history, searched = searched),
         "",
@@ -63,6 +64,7 @@ internal object RulesOfApp {
             task,
             null,
             CalendarDate.ofIso(today),
+            lastNotes = lastNotes,
             frame = frame,
             routed = kind,
             reading = reading,

@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
 
 /**
- * Which things of a kind a request may mean: the model marks each, all in one call, and [MOST] times a turn at most.
- * The same question is not asked twice in a turn.
+ * Which things of a kind a request may mean: the model marks each, all in one call, and of each kind [MOST] times a
+ * turn at most. The same question is not asked twice in a turn.
  */
 internal class MarkQuestion(
     private val llmEngine: LlmEngine,
@@ -50,12 +50,15 @@ one, several or none may be meant. Reply with JSON, every number marked: {"1":"y
         if (shown.size < 2) return null
 
         val question = textOf(shown, things, state)
-        val isOneTooMany = question !in state.marks && state.marks.size >= MOST
-        if (isOneTooMany) return null
+        // The same notes may be asked about in two ways, which are two questions.
+        val kind = "${things.name}\n"
+        val key = kind + question
+        val asked = state.marks.keys.filter { it.startsWith(kind) }
+        if (key !in asked && asked.size >= MOST) return null
 
         val ids = shown.indices.map { "${it + 1}" }
 
-        val marks = state.marks.getOrPut(question) {
+        val marks = state.marks.getOrPut(key) {
             YesNoMarks.of(llmEngine, modelJson, things.instructions, question, ids).orEmpty()
         }
 
@@ -82,7 +85,11 @@ one, several or none may be meant. Reply with JSON, every number marked: {"1":"y
     }
 
     companion object {
-        /** Of the note a turn changes, and of the line or the list. */
+        /**
+         * The calls of a turn in the words of each of [Things], as one that changes many things one by one would else
+         * make a call for each. Two, as a request of one thing seldom changes more than two; and each by itself, so
+         * that the calls about notes never leave a list unasked.
+         */
         const val MOST = 2
 
         // The number before each thing, and what the engine writes around the messages.

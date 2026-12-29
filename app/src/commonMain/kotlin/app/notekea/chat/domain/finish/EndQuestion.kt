@@ -14,6 +14,7 @@ import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.LinePlace
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What the code asks the person: which note or entry, at a turn's end or before it, and in what country, in place of a
@@ -65,10 +66,17 @@ internal class EndQuestion(
             .entries
             .associate { (note, label) -> label to Chosen(note) }
 
+        // A note the frame did not show is told by its path, with its folder: a name alone may be of something else, as
+        // "Travel" is of a category and of a note at the vault's root.
+        val paths = offered.filter { RelativePath.SEPARATOR in it }.mapNotNull { option ->
+            val note = state.turn.noteNamed(option)?.takeIf { it.bare() == option }
+            note?.let { option to Chosen(it) }
+        }
+
         return AgentStep.Asked(
             call.text(AskUserTool.QUESTION),
             offered,
-            choices = notes.filterKeys { it in offered } + linesOf(offered, state)
+            choices = notes.filterKeys { it in offered } + paths + linesOf(offered, state)
         )
     }
 

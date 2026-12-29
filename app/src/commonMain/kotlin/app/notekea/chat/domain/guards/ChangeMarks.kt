@@ -9,6 +9,7 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameEntry
 import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.tools.change.PointedNote
 import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.LineEdit
@@ -57,7 +58,7 @@ internal class ChangeMarks(
 
     // Each kind of change by itself: what else the turn does says nothing of the note one is to.
     private suspend fun ofNote(state: TurnState): WhichOpen? {
-        // With no frame, no name of a note was in the request, and the one changed is the model's own pick.
+        // With no frame, nothing told which note the request is of, and the one changed is the model's own pick.
         val frame = state.frame
         if (frame != null && frame.count != FrameCount.ONE) return null
 
@@ -103,34 +104,32 @@ internal class ChangeMarks(
 
     private fun labelOf(note: RelativePath, frame: TaskFrame?): String = frame?.labels?.get(note) ?: note.bare()
 
-    // Whether the request's words, the person, the memory or the note open settled that [note] is meant.
+    // Whether the request's words, the person, the memory or the note open settled that [note] is meant. With no
+    // frame, so does being the one note of the last answer.
     private fun isSettled(note: RelativePath, state: TurnState, frame: TaskFrame?): Boolean =
         note == state.turn.openNote ||
             note in state.turn.work.settled ||
             state.task.choices.any { it.chosen?.note == note } ||
             state.task.isAnswered(listOf(Chosen(note))) ||
-            (frame?.meant == note && !frame.isGuessed)
+            (frame?.meant == note && !frame.isGuessed) ||
+            (frame == null && state.turn.lastNotes.size == 1 && PointedNote.isLast(note, state.turn))
 
-    // The [note] first and then those shown to the frame, as its folder may hold thousands; or those asked
-    // about before.
+    // The [note] first and then those near the request, as its folder may hold thousands.
     private fun alikeNotes(note: RelativePath, state: TurnState, frame: TaskFrame?): List<NoteEntry> {
-        val near = frame?.candidates.orEmpty().toSet()
+        val near = nearOf(state, frame)
         val own = state.turn.notes.filter { it.file.path == note }
-        val asked = notesAskedOf(state)
 
-        val beside = (asked ?: state.turn.lookedNotes).filter {
-            it.file.path != note && (asked != null || it.file.path in near || it.file.path.parent == note.parent)
+        val beside = state.turn.lookedNotes.filter {
+            it.file.path != note && (it.file.path in near || it.file.path.parent == note.parent)
         }
 
         return own + beside.sortedBy { it.file.path !in near }
     }
 
-    // Those the person was asked to choose between and answered in words: the answer is of them, though the frame reads
-    // it by itself and is shown others. Null when they did not.
-    private fun notesAskedOf(state: TurnState): List<NoteEntry>? {
-        val asked = state.task.notesTypedOn
-        return if (asked.isEmpty()) null else state.turn.lookedNotes.filter { it.file.path in asked }
-    }
+    // The notes shown to the [frame], and those the person was asked to choose between and answered in words: the frame
+    // reads the answer by itself, and may be shown others.
+    private fun nearOf(state: TurnState, frame: TaskFrame?): Set<RelativePath> =
+        frame?.candidates.orEmpty().toSet() + state.task.notesTypedOn
 
     private suspend fun noteShown(note: NoteEntry, state: TurnState): MarkQuestion.Alike {
         val path = note.file.path
@@ -203,7 +202,7 @@ internal class ChangeMarks(
         return if (byWords.isEmpty()) null else askedOf(alike, byWords, touched, state, done)
     }
 
-    // The open tasks of [note], its [lines]; then those of the notes shown to the frame, and of the rest, each note
+    // The open tasks of [note], its [lines]; then those of the notes near the request, and of the rest, each note
     // read only when there is room for more.
     private fun tasksOpen(
         note: RelativePath,
@@ -211,10 +210,10 @@ internal class ChangeMarks(
         frame: TaskFrame,
         state: TurnState
     ): Flow<MarkQuestion.Alike> = flow {
-        val near = frame.candidates.toSet()
+        val near = nearOf(state, frame)
         tasksOf(note, lines).forEach { emit(it) }
 
-        (notesAskedOf(state) ?: state.turn.lookedNotes)
+        state.turn.lookedNotes
             .filter { other -> other.file.path != note && other.metadata.tasks.any { !it.isDone } }
             .sortedBy { it.file.path !in near }
             .forEach { other ->
@@ -260,6 +259,9 @@ internal class ChangeMarks(
         return WhichOpen.of(open, touched, state.context.today) { labelOf(it, open + touched.first()) }
     }
 
+    private fun placeOf(note: RelativePath, entry: FrameEntry): String =
+        listOf(note.bare(), entry.section).filter { it.isNotEmpty() }.joinToString(NoteEntries.UNDER)
+
     // How [chosen] is offered among those [open]: as it is written, with its note or its headings when another is too.
     private fun labelOf(chosen: Chosen, open: List<Chosen>): String {
         val entry = chosen.entry ?: return chosen.note.bare()
@@ -270,7 +272,7 @@ internal class ChangeMarks(
             same.size < 2 -> entry.line
             same.all { it.note == chosen.note } -> entry.label
             isAloneInNote -> underNote(chosen).label
-            else -> FrameEntry(entry.line, chosen.note.bare() + NoteEntries.UNDER + entry.section).label
+            else -> FrameEntry(entry.line, placeOf(chosen.note, entry)).label
         }
     }
 }

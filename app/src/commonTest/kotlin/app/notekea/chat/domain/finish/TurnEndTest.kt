@@ -2,15 +2,19 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.domain.guards.RulesOfApp
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.app.DateTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnTask
@@ -377,6 +381,23 @@ class TurnEndTest {
         assertEquals(
             AgentStep.Stopped(null),
             run("which books have I read?", failingOnce).last()
+        )
+    }
+
+    @Test
+    fun `an option of the model's question that is a note's path stands for it, and no name does, at the root too`() {
+        val notes = listOf("Clients/Harbor.md", "Clients/Quay.md", "Travel.md").map { entry(it) }
+        val state = RulesOfApp.stateOf("tag the client", listOf(AskUserTool()), notes)
+        val options = listOf("Clients/Harbor", "Quay", "Travel")
+
+        val call = ToolCall(
+            AskUserTool.NAME,
+            mapOf(AskUserTool.QUESTION to "Which one?", AskUserTool.OPTIONS to options.joinToString("\n"))
+        )
+
+        assertEquals(
+            AgentStep.Asked("Which one?", options, choices = mapOf(options[0] to Chosen(notes[0].file.path))),
+            EndQuestion(null) { _, _ -> null }.askedBy(call, state)
         )
     }
 
