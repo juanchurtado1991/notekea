@@ -81,8 +81,10 @@ class AppendedAgainTest {
     }
 
     // Suite 3's web 5 (2026-12-27): one section appended again and again, each time in other words, and all stayed.
+    // Until 2026-12-29 it took the place at once, and what only the earlier one said was lost with no one told: the
+    // model is shown those lines once, and sends its text again when it means it.
     @Test
-    fun `a section written again under its heading takes the earlier one's place, and the reply says so`() = runTest {
+    fun `a section written again under its heading is held once with what it drops, then takes its place`() = runTest {
         val sections = listOf(
             "## Mint Care\n\n- Water it when the top of the soil dries.\n- Give it half a day of sun.",
             "## Mint Care ##\n\n- Let the top of the pot dry before watering.\n- Four to six hours of light.",
@@ -99,9 +101,10 @@ class AppendedAgainTest {
         }
 
         assertEquals(
-            listOf(listOf(false, true, true), sections.takeLast(1).map { it.trim() }),
+            listOf(listOf(false, false, true), true, sections.takeLast(1).map { it.trim() }),
             listOf(
                 replies.map { "It replaces the earlier" in it },
+                "- Water it when the top of the soil dries.; - Give it half a day of sun." in replies[1],
                 context.work.changes.map { it[ActionField.TEXT]?.trim() }
             )
         )
