@@ -50,4 +50,11 @@ class TextTagFinderTest {
             TextTagFinder().tags(lines)
         )
     }
+
+    // "#हिन्दी" was the tag "ह": its vowel signs are marks, not letters.
+    @Test
+    fun `a tag in Hindi or Thai is read whole, with its marks`() {
+        val text = "Notes on #हिन्दी and #ที่นี่ today."
+        assertEquals(listOf("हिन्दी", "ที่นี่"), TextTagFinder().tags(text.lineSequence()))
+    }
 }
