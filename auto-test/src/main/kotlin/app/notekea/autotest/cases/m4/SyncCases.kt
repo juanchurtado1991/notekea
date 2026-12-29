@@ -187,7 +187,8 @@ private fun SuiteBuilder.helpAnswers() {
         type("¿qué es un token?")
         press(Key.Enter)
         awaitReply()
-        expectAnyText("contraseña", "llave", "clave", "GitHub")
+        // Not GitHub, which the steps beside Sync name before anything is asked.
+        expectAnyText("contraseña", "llave", "clave")
     }
 }
 
