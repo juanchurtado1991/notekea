@@ -47,6 +47,7 @@ task	how much did the studio spend on equipment in october after the strap refun
 change	false
 today	2026-11-11
 found	Finance/Expenses October.md
+found	Studio/Suppliers.md
 found	Finance/Budget.md
 found	Studio/Attendance October.md
 reply	027553a94298cd391cdd3861	{\n  "pick": "N1"\n}
@@ -80,8 +81,8 @@ today	2026-11-11
 found	Retreat/Blue Mountains Retreat.md
 found	Retreat/Venue.md
 found	Finance/Budget.md
+found	Retreat/Bookings.md
 found	Retreat/Budget.md
-found	Instructors/Pay Log November.md
 reply	5943630f15273561df4840ea	{"named":"retreat deposits"}
 reply	7522a780c4e8dfc9764ee3f8	{\n  "count": "one",\n  "words": "retreat deposits",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Retreat/Blue Mountains Retreat.md
@@ -154,7 +155,7 @@ found	Finance/Rent.md
 found	Studio/Lease.md
 found	Finance/Expenses October.md
 found	Members/Omar Haddad.md
-found	Instructors/Pay Log November.md
+found	Members/Lena Fraser.md
 reply	b974f8105e29e7ec4e93cdb6	{\n  "count": "every",\n  "words": "rent from august to november",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -333,10 +334,10 @@ today	2026-11-11
 found	Studio/Attendance November.md
 found	Finance/Expenses October.md
 found	Finance/Rent.md
-found	Finance/Budget.md
+found	Studio/Lease.md
 reply	420a05322227538a85e94771	{"named":"Rent"}
 reply	5adf936b8af2176403766946	{\n  "count": "one",\n  "words": "the Rent note",\n  "which": "",\n  "thing": "new"\n}
-reply	6843f2e6c978efc07237433b	{\n  "pick": "N1"\n}
+reply	e72d4691ab10e7389c8f8fcc	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Finance/Rent.md
 end
 task	set Mia's rate to $100 a class
@@ -365,7 +366,6 @@ change	true
 today	2026-11-11
 found	Studio/Maintenance.md
 found	Studio/Lease.md
-found	Home.md
 found	Finance/Expenses October.md
 reply	4ec1a4bc5793c3424f071040	{"named":"the maintenance appointment"}
 reply	7b859d469d067d99f907f543	{\n  "count": "one",\n  "words": "the maintenance appointment",\n  "which": "",\n  "thing": "item"\n}
@@ -377,6 +377,7 @@ today	2026-11-11
 found	Studio/Suppliers.md
 found	Workshops/Inversions Workshop.md
 found	Studio/Attendance November.md
+found	Retreat/Bookings.md
 reply	20dada9d5a8ddd728672e577	{"named":"the pending supplier order"}
 reply	64131b43b3eee1d035163e31	{\n  "1": "supplier",\n  "2": "supplier"\n}
 reply	ca26521a8eaee5a414d561ca	{\n  "count": "one",\n  "words": "the pending supplier order",\n  "which": "",\n  "thing": "item"\n}
@@ -418,7 +419,8 @@ today	2026-11-11
 found	Members/Renewals.md
 found	Members/Grace Holloway.md
 found	Members/Omar Haddad.md
-found	Instructors/Pay Log November.md
+found	Members/Memberships.md
+found	Members/Tom Becker.md
 reply	09866bce6a039f3ec2567c0a	{"named":"the unpaid renewal invoice"}
 reply	d76b551fa7e74e2f33a07257	{\n  "count": "one",\n  "words": "the unpaid renewal invoice",\n  "which": "",\n  "thing": "item"\n}
 reply	db83f41d8f105bb7140a1a04	{\n  "1": "renewal",\n  "2": "renewal"\n}
@@ -438,7 +440,7 @@ task	how much do I still owe Mia Okafor for November?
 change	false
 today	2026-11-11
 found	Instructors/Pay Log November.md
-found	Workshops/Inversions Workshop.md
+found	Instructors/Pay Rates.md
 reply	4c0bf26f5bba8c4ba5950367	{\n  "count": "one",\n  "words": "Mia Okafor",\n  "which": "for November",\n  "thing": "item"\n}
 decision	ONE by NAMES: Instructors/Mia Okafor.md
 end
@@ -480,8 +482,8 @@ change	true
 today	2026-11-11
 found	Retreat/Blue Mountains Retreat.md
 found	Instructors/Mia Chen.md
-found	Journal/2026-11-03.md
-reply	8c559cbd736eddb2b1f44cbb	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3"\n  ]\n}
+found	Home.md
+reply	0bff9534d79d25a89ac0ad5b	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	9440959ac7a0e857d0c547fb	{\n  "count": "several",\n  "words": "both Mias' notes",\n  "which": "",\n  "thing": "new"\n}
-decision	SEVERAL by NONE: Retreat/Blue Mountains Retreat.md ; Instructors/Mia Chen.md ; Journal/2026-11-03.md
+decision	SEVERAL by NONE: Retreat/Blue Mountains Retreat.md ; Instructors/Mia Chen.md
 end

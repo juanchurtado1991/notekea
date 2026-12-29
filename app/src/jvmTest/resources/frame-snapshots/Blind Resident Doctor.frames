@@ -148,8 +148,8 @@ today	2026-11-11
 found	Boards/ITE results.md
 found	Boards/Study plan.md
 found	Boards/Practice scores.md
-found	Home.md
-reply	72a4b973606c1409543a0995	{"pick": "N1"}
+found	Boards/Schedule.md
+reply	741a0507365f15fb661e3f48	{"pick": "N1"}
 reply	9065a35b4f364106f04c8146	{"named":"the ITE"}
 reply	cdbc8ecc3dd8a119aa57595b	{\n  "count": "one",\n  "words": "the ITE",\n  "which": "last year",\n  "thing": "item"\n}
 decision	ONE by PICK: Boards/ITE results.md
@@ -215,10 +215,9 @@ found	Research/Conference trip.md
 found	Rotations/Call shifts.md
 found	Research/Budget.md
 found	Rotations/Cardiology CCU.md
-found	Journal/2026-11-09.md
 reply	206546d5314152c0e1711ce9	{"named":"my return flight from chicago"}
-reply	85e932151bc6021c7eb8895a	{\n  "pick": "not said"\n}
 reply	b8865c0ebfcbe273a8b7dafb	{\n  "count": "one",\n  "words": "my return flight from chicago",\n  "which": "",\n  "thing": "item"\n}
+reply	dbba6c663c9bef96c59eba89	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
 task	what was the patient's name in the DKA case?
@@ -247,7 +246,6 @@ change	true
 today	2026-11-11
 found	Research/Abstract - Thiazide hyponatremia.md
 found	Research/Data collection log.md
-found	Research/Conference trip.md
 found	Boards/Study plan.md
 reply	00a85d0ed6ba02c9af89f56c	{\n  "count": "one",\n  "words": "the abstract",\n  "which": "",\n  "thing": "item"\n}
 reply	ace01303a9dccae8cae8c8a4	{"named":"the abstract"}
@@ -268,8 +266,8 @@ today	2026-11-11
 found	Rotations/Cardiology CCU.md
 found	Journal/2026-11-02.md
 found	Boards/Study plan.md
+found	Journal/2026-11-06.md
 found	Journal/2026-11-11.md
-found	Journal/2026-11-09.md
 reply	154a410bc93f9b1b0cba64a2	{\n  "count": "one",\n  "words": "today's journal",\n  "which": "",\n  "thing": "new"\n}
 reply	89ac8365079a3136778ae1db	{"named":"today's journal"}
 reply	d0c4cc18ed708930a29abf60	{\n  "pick": "N1"\n}
@@ -332,6 +330,7 @@ change	true
 today	2026-11-11
 found	Rotations/Schedule.md
 found	Rotations/Cardiology CCU.md
+found	People/Grace Kim.md
 found	People/Adaeze Okafor.md
 found	Finance/Student loans.md
 reply	75afd32a34f57e62c99b5100	{\n  "count": "every",\n  "words": "attending's note",\n  "which": "",\n  "thing": "new"\n}
@@ -353,8 +352,8 @@ today	2026-11-11
 found	Cases/Case 04 - AKI on CKD.md
 found	Cases/Case 01 - DKA.md
 found	Cases/Case 03 - Endocarditis.md
+found	Cases/Case 02 - Hyponatremia SIADH.md
 found	Cases/Case 05 - Syncope.md
-found	Cases/Case 06 - Hyponatremia beer potomania.md
 reply	7878af3806e3979d1b6ca17b	{\n  "count": "every",\n  "words": "the cases I already presented at morning report",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -483,12 +482,12 @@ today	2026-11-11
 found	Finance/Moonlighting.md
 found	Journal/2026-11-02.md
 found	Research/Budget.md
-found	Rotations/Night float.md
 found	Journal/2026-11-09.md
-reply	128f5f4cc86fdd14df6b4734	{\n  "1": "shift",\n  "2": "shift"\n}
+found	Finance/Student loans.md
+reply	59ec4ce269dd4d086d94bdad	{\n  "pick": "N2"\n}
 reply	c5b4f04848bd265d8205cb3a	{\n  "count": "one",\n  "words": "the Quincy shift",\n  "which": "",\n  "thing": "item"\n}
 reply	d395d99bd3aed76483d82ec4	{"named":"the Quincy shift"}
-decision	ONE by NAMES: Rotations/Call shifts.md { - [ ] 2026-11-13 (Fri) — CCU overnight call, 19:00–07:00 | - [ ] 2026-11-15 (Sun) — CCU 24h call, 07:00–07:00 | - [ ] 2026-11-21 (Sat) — Wards overnight call (cross-cover), 19:00–07:00 | - [ ] 2026-11-27 (Fri) — Holiday 24h call (Thanksgiving weekend), 07:00–07:00 | - [ ] 2026-12-19 (Sat) — Wards 24h call, 07:00–07:00 | - [x] 2026-10-25 — CCU 24h call | - [x] 2026-11-01 — CCU overnight call | - [x] 2026-11-08 — CCU 24h call (covered for [[Priya Raman]]) | - Post-call days: go home by 12:00, no exceptions. | - Bring the charger and the spare scrubs in the blue bag. }
+decision	ONE by PICK: Finance/Moonlighting.md { | 2026-09-13 | Quincy urgent care | 8 | $120/h | $960 | paid | | | 2026-10-26 | Quincy urgent care | 8 | $120/h | $960 | unpaid | }
 end
 task	how much of my conference money haven't I spent yet?
 change	false

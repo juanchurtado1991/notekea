@@ -269,6 +269,7 @@ today	2026-11-11
 found	Estudio/Honorarios.md
 found	Home.md
 found	Permisos/Ordenanza local - extracto.md
+found	Cotizaciones/Cotizaciones La Reina.md
 reply	b33c26bc9bc5bcdd260dd610	{\n  "count": "every",\n  "words": "todos los proyectos",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -487,7 +488,6 @@ change	true
 today	2026-11-11
 found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Bitácora/Agenda noviembre.md
-found	Personas/Patricia Muñoz.md
 found	Proyectos/Casa La Reina.md
 reply	610a66aef46e41e4e8eba801	{\n  "count": "one",\n  "words": "la reunión con Rodrigo",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md { - Avance de obra: en plazo según [[Jorge Salinas]]. | - Rodrigo quiere ver muestras de cerámica en persona; reunión el 2026-11-13. | - Recordarle que la cuota 4 de los honorarios vence a fin de mes ([[Honorarios]]). | - Adicionales: deck de la terraza y canalización para paneles solares; los revisamos el 2026-11-19. }

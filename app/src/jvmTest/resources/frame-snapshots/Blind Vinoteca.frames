@@ -452,10 +452,10 @@ found	Diario/Bitácora de octubre 2026.md
 found	Proveedores/Facturas de proveedores.md
 found	Admin/Reglamento de importación.md
 found	Proveedores/Pedidos pendientes.md
+reply	24eb5c792a63f34a09756c68	{\n  "pick": "N2"\n}
 reply	7d919255bc02abb5ee1bff20	{\n  "count": "one",\n  "words": "el pedido de la clínica",\n  "which": "",\n  "thing": "item"\n}
-reply	8bab2333820f61a7c854ade8	{\n  "1": "pedido",\n  "2": "pedido"\n}
 reply	f6559253cc46d641e5d98dbf	{"named":"el pedido de la clínica"}
-decision	ONE by NAMES: Proveedores/Pedidos pendientes.md { - 10 cajas de Malbec Reserva 2021 | - Pedido el 2026-10-28 | - Entrega estimada: 2026-11-18 | - Importe: $ 1.290.000 | - 4 cajas de Cabernet Franc 2020 | - Pedido el 2026-11-02 | - Entrega estimada: 2026-11-20 | - 6 cajas de Rosado de Malbec 2025 | - Pedido el 2026-11-05 | - Entrega estimada: 2026-11-25 | - 8 cajas de Torrontés 2024 | - Pedido el 2026-11-06 | - Entrega estimada: 2026-11-16 }
+decision	ONE by PICK: Ventas/Ventas corporativas.md { - Clínica del Parque — 18 cajas — entrega 2026-12-18 — pendiente de pago | - Clínica San Roque — 14 cajas — entrega 2026-12-19 — pendiente de pago }
 end
 task	marcá como hecho lo del técnico
 change	true

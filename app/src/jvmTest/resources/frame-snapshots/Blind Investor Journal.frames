@@ -419,7 +419,6 @@ found	Accounts/Mine/Fees.md
 reply	1a0deb309e0a5eaa6ee38b07	{\n  "pick": "N3"\n}
 reply	1a607cb5f795c2fa90c03ee4	{"named":"the pending order"}
 reply	1aa5e4f7c2b98085e8da73a3	{\n  "count": "one",\n  "words": "the pending order",\n  "which": "in my brokerage note",\n  "thing": "item"\n}
-reply	9d620516c047d8bd01410c5d	{\n  "1": "note",\n  "2": "note"\n}
 decision	ONE by PICK: Journal/2026-11-09.md { - [ ] Check the limit orders on Friday | - [x] Book the Corella appointment }
 end
 task	add #reviewed to the October journal
@@ -439,6 +438,7 @@ change	true
 today	2026-11-11
 found	Documents/Tax notes FY2026.md
 found	Plans/Meetings.md
+found	Dividends/Distributions FY2026.md
 found	People/Martin Osei.md
 reply	70320006aa71a45b0156b477	{\n  "count": "one",\n  "words": "Martin's note",\n  "which": "",\n  "thing": "note"\n}
 reply	8b7647f4ce0855d374e8eb40	{"named":"Martin's"}
@@ -527,8 +527,7 @@ found	Journal/2026-11-09.md
 found	Accounts/Ruth/Super.md
 found	Accounts/Mine/Super.md
 found	Plans/Goals.md
-found	Documents/Northgate Global Index Fund PDS.md
-reply	7514d61eb257822b0067fd9c	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	834e0e2b596df943c2bbb6c0	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	d14399da5b6c9c3bee9baa42	{\n  "count": "several",\n  "words": "both Super notes",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: Accounts/Mine/Super.md ; Accounts/Ruth/Super.md
 end

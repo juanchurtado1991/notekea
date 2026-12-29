@@ -36,7 +36,8 @@ task	how much am I owed in overdue invoices?
 change	false
 today	2026-11-11
 found	Money/Invoices.md
-found	Money/Tax notes.md
+found	Editors/Tom Hegarty.md
+found	Editors/Ciara Lynch.md
 reply	64f0869d0a5d3a9888abfeed	{\n  "count": "every",\n  "words": "overdue invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -45,6 +46,7 @@ change	false
 today	2026-11-11
 found	Money/Tax notes.md
 found	Money/Expenses 2026.md
+found	Money/Invoices.md
 reply	4ebb5bd0db1fcb31f98577eb	{\n  "count": "one",\n  "words": "deductible expenses",\n  "which": "",\n  "thing": "item"\n}
 reply	cb19bae767d7642d5af98fa2	{"named":"deductible expenses"}
 decision	ONE by NAMES: Money/Expenses 2026.md
@@ -176,10 +178,11 @@ end
 task	what will my current commissions pay altogether?
 change	false
 today	2026-11-11
+found	Editors/Ravi Menon.md
+found	Editors/Siobhan Kerr.md
 found	Money/Rate card.md
 found	Articles/Commissions.md
 found	Money/Invoices.md
-found	Articles/Draft - Rent pressure zones.md
 reply	13b4facad221b0ffe0f40949	{"named":"my current commissions"}
 reply	4cc12c1498a2a0d9c557ff6f	{\n  "count": "one",\n  "words": "my current commissions",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Articles/Commissions.md
@@ -197,12 +200,12 @@ change	false
 today	2026-11-11
 found	Editors/Siobhan Kerr.md
 found	Research/Greenmoor investigation.md
-found	Editors/Tom Hegarty.md
+found	Home.md
 found	Sources/Grainne Walsh.md
-found	Money/Rate card.md
-reply	2ff8cea53ba6738b0382ef07	{\n  "pick": "not said"\n}
+found	Articles/Commissions.md
 reply	5abd09cad91308ea1a6c5a6a	{\n  "count": "one",\n  "words": "Siobhan",\n  "which": "",\n  "thing": "item"\n}
 reply	a505c08816213984471b03c5	{"named":"Siobhan"}
+reply	cef53d905d0c4536d9d98254	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
 task	what time is Maeve calling me?
@@ -299,6 +302,7 @@ change	true
 today	2026-11-11
 found	Research/Transcript - Declan Moran.md
 found	Sources/Declan Moran.md
+found	Research/Greenmoor investigation.md
 found	Research/Timeline.md
 reply	6baa47b6fc868f70de090e71	{\n  "count": "one",\n  "words": "the Declan Moran transcript",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Research/Transcript - Declan Moran.md
@@ -349,8 +353,7 @@ today	2026-11-11
 found	Articles/Pitches.md
 found	Editors/Ciara Lynch.md
 found	Money/Rate card.md
-found	Money/Expenses 2026.md
-reply	0380829d8c9fbb383436278d	{\n  "pick": "N1"\n}
+reply	16c109860e9011c39a56970b	{\n  "pick": "N1"\n}
 reply	2b5641359e0da73d7f0ebb3a	{"named":"Ciara"}
 reply	ad507f506aa0c6237133bfba	{\n  "count": "one",\n  "words": "Ciara's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Editors/Ciara Lynch.md
@@ -438,8 +441,8 @@ task	mark the overdue invoice as paid
 change	true
 today	2026-11-11
 found	Money/Invoices.md
-found	Editors/Tom Hegarty.md
 found	Editors/Ciara Lynch.md
+found	Money/Tax notes.md
 reply	5caaa342f3fbb4603f4edbd1	{\n  "count": "one",\n  "words": "the overdue invoice",\n  "which": "",\n  "thing": "item"\n}
 reply	ca4bc9fe82e84e6b698cb4d2	{"named":"the overdue invoice"}
 reply	d50b625b4c6973de7d174a98	{\n  "1": "invoice",\n  "2": "invoice"\n}
@@ -481,6 +484,7 @@ task	tag both Declans with #followup
 change	true
 today	2026-11-11
 found	Sources/Declan Moran.md
+found	Sources/Declan Fitzgerald.md
 found	Journal/2026-11-10.md
 found	Research/Timeline.md
 found	Research/Transcript - Declan Moran.md

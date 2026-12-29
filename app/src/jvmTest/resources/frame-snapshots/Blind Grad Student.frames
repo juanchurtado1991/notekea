@@ -164,7 +164,6 @@ today	2026-11-11
 found	Travel/Fieldwork trip plan.md
 found	Travel/Packing list.md
 found	Home.md
-found	Thesis/Timeline.md
 reply	9412701080ac76d7ef4b29ae	{"named":"the field trip"}
 reply	a9ee2e9222abaf982a90b748	{\n  "count": "one",\n  "words": "the field trip",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Travel/Fieldwork trip plan.md
@@ -195,9 +194,8 @@ task	what was the fertilisation rate on the 2026-10-26 spawning?
 change	false
 today	2026-11-11
 found	Lab/Spawning log.md
+found	Lab/Experiment 03 - Grazing trial.md
 found	Lab/Experiment 01 - Thermal ramp.md
-found	Papers/Fischer 2021 - Grazing rates.md
-found	Meetings/2026-10-14 Helen Okafor.md
 reply	265abdfecd87b66c6ec4f18b	{"named":"the 2026-10-26 spawning"}
 reply	5d09fed4ab5d343360788c17	{\n  "count": "one",\n  "words": "the 2026-10-26 spawning",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Lab/Spawning log.md
@@ -325,7 +323,7 @@ today	2026-11-11
 found	Papers/Arden 2023 - Kelp recovery after marine heatwaves.md
 found	Papers/Reading list.md
 found	Thesis/Chapter 1 - Introduction draft.md
-found	Papers/Tanaka 2022 - Respirometry methods.md
+found	Thesis/Outline.md
 reply	ae03d41c1da9a83e103af809	{\n  "count": "every",\n  "words": "paper I rated 4 or higher",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -357,7 +355,7 @@ today	2026-11-11
 found	Papers/Reading list.md
 found	Papers/Fischer 2021 - Grazing rates.md
 found	Lab/Experiment 03 - Grazing trial.md
-found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Papers/Arden 2023 - Kelp recovery after marine heatwaves.md
 reply	3718a166f70d04acc2dc410b	{\n  "pick": "N1"\n}
 reply	3a842f0f1753471fddc8fab3	{\n  "count": "one",\n  "words": "the Fischer paper",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Papers/Fischer 2021 - Grazing rates.md { - Lab feeding trials with adult purple urchins on giant kelp blades. | - Mean grazing rate 0.8 g wet weight per urchin per day at 14 °C. | - Rate roughly doubled at 18 °C, then dropped at 21 °C. | - Starved urchins (7 days) ate about 40 % more on the first day. }
@@ -377,7 +375,7 @@ today	2026-11-11
 found	People/Tom Ellery.md
 found	Travel/Fieldwork trip plan.md
 found	Meetings/2026-11-10 Joint advisors.md
-found	Travel/Packing list.md
+found	Home.md
 reply	aa1f407aefb739d3dceea1ef	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
 reply	bdb934a2933660cd48de7d5a	{"named":"Tom"}
 decision	ONE by NONE: People/Tom Ellery.md ; People/Tom Kessler.md
@@ -421,12 +419,12 @@ task	move the echinoderm dissection lab to the 18th
 change	true
 today	2026-11-11
 found	Teaching/BIO 214 TA duties.md
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
 found	Papers/Tanaka 2022 - Respirometry methods.md
 found	Thesis/Timeline.md
-found	Travel/Fieldwork trip plan.md
+reply	09624b166508a4afbfb62dfb	{\n  "pick": "N1"\n}
 reply	1377baf762a739989c1a8fbb	{"named":"the echinoderm dissection lab"}
 reply	1d644589fbc07b8596ace793	{\n  "count": "one",\n  "words": "the echinoderm dissection lab",\n  "which": "",\n  "thing": "item"\n}
-reply	ab38685e152deb89ef39acbd	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Teaching/BIO 214 TA duties.md { - 2026-11-17 — Lab 9: Echinoderm dissection (section 02) | - 2026-11-19 — Lab 9: Echinoderm dissection (section 04) }
 end
 task	change the fertilisation rate of the spawning with 3 females to 90%
@@ -448,7 +446,8 @@ found	Travel/Conference deadlines.md
 found	Lab/Budget.md
 reply	73826c0a31bf8043b5b3b8ce	{\n  "count": "one",\n  "words": "the pending conference cost",\n  "which": "",\n  "thing": "item"\n}
 reply	7a905b72ec2bfbbf02701ad5	{"named":"the pending conference cost"}
-decision	ONE by NAMES: Travel/Conference deadlines.md { | Northern Larval Biology Symposium | Halifax | 2027-01-12 to 2027-01-15 | 2026-10-01 | accepted (poster) | | | Kelp Forest Ecology Workshop | Hobart | 2027-04-20 to 2027-04-23 | 2026-12-05 | to submit | | | Coastal Benthos Meeting | Lisbon | 2027-06-08 to 2027-06-11 | 2027-02-15 | maybe | | - Graduate School Travel Fund round for Hobart closes 2026-11-20; needs the abstract draft and a budget. | - Lisbon clashes with nothing yet, but it is in the middle of Marco's sabbatical. }
+reply	ea3d43e4bd7570d4145e5579	{\n  "pick": "N2"\n}
+decision	ONE by NONE: Travel/Budget.md ; Lab/Budget.md
 end
 task	what's the field station Tom's phone number?
 change	false
@@ -479,10 +478,9 @@ found	Lab/Equipment bookings.md
 found	Meetings/2026-10-14 Helen Okafor.md
 found	Papers/Kowalski 2024 - Larval heat tolerance.md
 found	Travel/Budget.md
-found	Travel/Fieldwork trip plan.md
 reply	6cfc4747223a6437e107f9c4	{\n  "count": "one",\n  "words": "the confocal backup slot",\n  "which": "",\n  "thing": "item"\n}
+reply	aa61669c8a855a02758c0095	{\n  "pick": "N1"\n}
 reply	c200fb1d2fdca84c15a3e266	{"named":"the confocal backup slot"}
-reply	f3eebc23c6653fd959149c28	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Lab/Equipment bookings.md { - 2026-11-20, 10:00–13:00 — Confocal microscope (room B214) — backup slot }
 end
 task	add a 45 USD line for bait bags to my travel budget, fieldwork category

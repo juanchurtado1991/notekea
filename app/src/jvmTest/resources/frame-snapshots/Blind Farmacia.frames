@@ -57,10 +57,9 @@ task	cuánto le debo en total a los proveedores?
 change	false
 today	2026-11-11
 found	Proveedores/Precios.md
+found	Inventario/Mermas 2026.md
 found	Proveedores/Facturas proveedores.md
 found	Proveedores/Pedidos pendientes.md
-found	Inventario/Mermas 2026.md
-found	Proveedores/Laboratorio Austral Genéricos.md
 reply	d252d7742a19dbb4c9944816	{\n  "count": "every",\n  "words": "los proveedores",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end

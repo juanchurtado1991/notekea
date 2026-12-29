@@ -80,7 +80,7 @@ change	true
 today	2026-11-11
 found	Money/Insurance Claims.md
 found	Journal/2026-11-10.md
-found	Home.md
+found	Journal/2026-10-30.md
 reply	7a0ffb109a8fc3f9edb1bc8b	{\n  "count": "one",\n  "words": "mom's approved claims",\n  "which": "",\n  "thing": "item"\n}
 reply	ca6598951454eb51051387f5	{"named":"mom's approved claims"}
 decision	ONE by NAMES: Money/Insurance Claims.md { | CL-4471 | Mom     | Bellbrook Rehab, outpatient PT (October)   | 2026-10-31   | $1,240  | Approved               | $992      | $248      | | | CL-4502 | Mom     | Dr. Amsel, orthopedic follow-up            | 2026-09-16   | $410    | Approved               | $328      | $82       | | | CL-4540 | Mom     | Ambulance, the night of the fall           | 2026-08-19   | $1,175  | Approved               | $940      | $235      | }
@@ -187,9 +187,9 @@ today	2026-11-11
 found	Mom/Physical Therapy Log.md
 found	Journal/2026-11-06.md
 found	Mom/Health Summary.md
-found	Mom/Appointments.md
+found	Care/Care Plan.md
 reply	1462c3668cd375314b3e55e8	{"named":"mom's average walking distance"}
-reply	3946a2d6575301bd6844668e	{"pick": "N1"}
+reply	7542be0000e99bc94af870fe	{"pick": "N1"}
 reply	99f5bf35511156f063c5dc5c	{\n  "count": "one",\n  "words": "mom's average walking distance",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Mom/Physical Therapy Log.md
 end
@@ -232,11 +232,11 @@ change	false
 today	2026-11-11
 found	Mom/Health Summary.md
 found	Mom/Appointments.md
+found	Mom/Physical Therapy Log.md
 found	Care/Care Plan.md
-found	Journal/2026-11-06.md
 reply	2628a95f2cd0a2e1715d78f9	{\n  "count": "one",\n  "words": "mom",\n  "which": "her last MoCA",\n  "thing": "item"\n}
 reply	54f005e6142ce29889bbabaa	{"named":"mom"}
-reply	a767ffe41513888dc0ed8203	{\n  "pick": "N1"\n}
+reply	a4954e2c7db2e0fba4872cbd	{\n  "pick": "N1"\n}
 decision	ONE by NAMES: Mom/Health Summary.md
 end
 task	add a task to dad's appointments: fast after midnight before the december bloodwork
@@ -275,7 +275,6 @@ today	2026-11-11
 found	Care/Care Plan.md
 found	Home.md
 found	Dad/Appointments.md
-found	Mom/Physical Therapy Log.md
 reply	8dd1b244bcd39ca848ad2da9	{\n  "count": "one",\n  "words": "the care plan",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Care/Care Plan.md { 1. No more falls. Mom is the high risk; Dad is the second. | 2. Medications given on time, every time, by a person who checks them off. | 3. Mom's memory: keep the routine steady, keep her busy, keep her calm in the late afternoon. | 4. Dad's heart and sugar: steady readings, no skipped appointments. | 5. Bills paid on time from Dad's checking account, and everybody can see where the money goes. | 6. Laura does not burn out. (Theresa insisted on writing this one down.) | - **6:00** — Dad up, coffee, paper. He is fine alone at this hour. | - **8:00** — Aide arrives (Gloria on Monday, Wednesday and Friday; Yvonne on Tuesday and Thursday). Mom up, | - **10:00** — Mom's exercises from PT. Dad reads or naps. | - **12:30** — Lunch. Mom's vitamin D with lunch. | - **13:00–14:00** — Aide leaves (Yvonne at 13:00, Gloria at 14:00). Laura arrives most days between 13:00 and 15:00. | - **14:00** — Mom rests. Dad's walk around the block if the weather allows, never alone on ice. | - **16:00–18:00** — The hard hours for Mom. Music, folding towels, looking at photo albums. | - **18:00** — Dinner. Dad's tamsulosin after dinner. | - **20:00** — Dad's evening apixaban. Laura or Dad gives Mom her bedtime pills if Laura has left. | - **21:00** — Stove knobs off, doors locked, motion lights on, baby monitor on in the den. | - Walker for Mom everywhere until Kara Lindqvist and Dr. Amsel say otherwise. Cane only at PT for now. | - Night path lit from the den to the bathroom. | - No rugs. The hall runner is gone; Dad complained, it stays gone. | - Ramp at the back door. Front steps have a rail on both sides. | - Dad does not go into the basement. Laundry moved upstairs. | - If either of them falls: do not lift them alone. Check for pain, call 911 if there is any doubt (Dad is on a | - Two organizers, labeled, on the kitchen counter. Nobody else's pills go near them. | - The chart on the fridge gets a check mark per dose. Missing marks get a call to Laura. | - Refills: Kettle Creek Pharmacy delivers. Laura orders on the 20th of every month. | - Changes in a dose go into the medications note the same day, with the date. | - Same faces, same times. The whiteboard tells her the day and who is coming. | - Do not argue with her about the past. Redirect. | - Keep her teaching things around: the alphabet cards, the old lesson plans. She likes to "grade" them. | - If she asks for her mother, say Grandma Ruth is resting and offer tea. | - Never leave her alone with the stove or the car keys (she has not driven since 2024; the car is sold). | - **Laura** — daily visits, appointments, medications, bills with Dad, this whole vault. | - **Denise and Mike Kowalski** (Columbus) — monthly money, a weekend each month, cover in emergencies. | - **Theresa and Mike Harlan** (Cincinnati) — monthly money, drive to some appointments, the insurance phone calls | - **Gloria Pratt** — private aide, hired directly. | - **Yvonne Becker** — aide through Heartland Companions. | - Bills are paid from Dad's checking. Laura's card only when there is no choice, and then it is reimbursed from Dad's | - The sisters' contributions go into Dad's checking. See [[Sibling Contributions]]. | - Every bill gets a line in the bills note of the month. | - Wills: both updated 2021, lawyer in Xenia. | - **Healthcare power of attorney:** Laura for both parents; Denise is the backup. | - **Financial power of attorney:** for Dad it is **Theresa** (she is the accountant). For Mom it is Dad, and | - Living wills: both signed. Copies at Dr. Vasquez's office. | - Medicare cards and the Buckeye Senior Advantage cards: in Dad's wallet and Mom's purse, photos on Laura's phone. | - Call 911 first. Then Laura, then whichever sister is nearer. | - **Hospital:** both of them go to **St. Brendan's Regional**, not Greene Hollow Medical Center. Dr. Okafor has | - The grab-and-go folder (med lists, allergies, insurance copies, POA copies) hangs on the hook by the back door. | - Mom's allergy goes on every form. So does Dad's. | - Stairlift: Lift & Glide visit to measure, then decide. See [[Equipment]]. | - Respite: if Laura needs a week off, Heartland Companions can do overnights; ask early. | - If Mom's memory gets worse, we tour the memory-care homes the social worker listed. Not yet. }
 end
@@ -314,7 +313,6 @@ change	true
 today	2026-11-11
 found	Care/Aide Timesheets November.md
 found	Care/Home Aides.md
-found	Mom/Appointments.md
 reply	288c3b01034a50cf44bfc990	{\n  "count": "one",\n  "words": "the november timesheets note",\n  "which": "",\n  "thing": "note"\n}
 reply	bf112c1b4a7efec982bc87cb	{"named":"the november timesheets"}
 decision	ONE by NAMES: Care/Aide Timesheets November.md
@@ -379,8 +377,8 @@ change	true
 today	2026-11-11
 found	Dad/Appointments.md
 found	Journal/2026-10-30.md
+found	Care/Care Plan.md
 found	Home.md
-found	Care/Pharmacy.md
 reply	17421681dcb2cbc63b9ccf5f	{\n  "count": "one",\n  "words": "dad's appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	f0a2bf7f1b77c4e8380e051c	{\n  "1": "appointment",\n  "2": "appointment"\n}
 decision	ONE by NAMES: Dad/Appointments.md { - **2026-11-13 10:15 — Cardiology follow-up** — Dr. Raymond Okafor, Greene Hollow Heart Center. | - **2026-11-20 14:00 — Podiatry** — Dr. Samuel Ilic, Bellbrook Foot & Ankle. Diabetic foot check, nail trim. | - **2026-12-04 09:30 — Primary care** — Dr. Helen Vasquez. A1C and lipid bloodwork. | - 2026-10-14 — Cardiology, Dr. Okafor. Echocardiogram done. Metoprolol raised. | - 2026-10-02 — Lab work at Greene Hollow lab (the claim that got denied, see [[Insurance Claims]]). | - 2026-09-30 — Audiology, Dr. Corinne Waltz. Left hearing aid sent for repair, see [[Dad/Hearing Aids]]. | - [ ] Can he stop the tamsulosin? | - [ ] Is the dizziness from the metoprolol? }
@@ -436,7 +434,7 @@ today	2026-11-11
 found	Money/Insurance Claims.md
 found	Journal/2026-11-10.md
 found	Dad/Appointments.md
-found	Care/Care Plan.md
+found	Money/Bills Paid November.md
 reply	6d6fe07d2debf088ec12e541	{"named":"dad's pending claim"}
 reply	964e2ae9ce293cb0ed943d48	{\n  "count": "one",\n  "words": "dad's pending claim",\n  "which": "",\n  "thing": "item"\n}
 reply	cdae4d4a228f51179fc0cf44	{\n  "1": "claim",\n  "2": "claim"\n}
@@ -481,9 +479,9 @@ change	true
 today	2026-11-11
 found	Care/Pharmacy.md
 found	Care/Care Plan.md
-found	Dad/Health Summary.md
+found	Dad/Medications.md
 reply	00abaf1846e85ef93635d673	{\n  "count": "several",\n  "words": "both medication notes",\n  "which": "",\n  "thing": "new"\n}
-reply	d2c78833a1693df86dad9f15	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	f3089793c43e8605ff7e2721	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Dad/Medications.md ; Mom/Medications.md
 end
 task	what time is mom's neurology appointment?
@@ -491,6 +489,7 @@ change	false
 today	2026-11-11
 found	Mom/Appointments.md
 found	Care/Care Plan.md
+found	Mom/Physical Therapy Log.md
 reply	5ebb7685043cfa00921ac9c7	{\n  "1": "appointment",\n  "2": "appointment"\n}
 reply	73899e49cc0784c80a3ec4e9	{"named":"mom's neurology appointment"}
 reply	f5ca7a0084fc9d2396e07362	{\n  "count": "one",\n  "words": "mom's neurology appointment",\n  "which": "",\n  "thing": "item"\n}

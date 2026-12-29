@@ -92,7 +92,7 @@ today	2026-11-11
 found	Maintenance/Pichler Heating.md
 found	Maintenance/Boiler.md
 found	Maintenance/Contractors.md
-found	Home.md
+found	Maintenance/Requests log.md
 reply	1ec3d4ff8ddc3e11d8dd221d	{\n  "count": "one",\n  "words": "the technician",\n  "which": "that looks after our boiler",\n  "thing": "item"\n}
 reply	2b4d9f8dd7ab04147f6f6f9f	{"named":"the technician"}
 decision	ONE by NAMES: Maintenance/Boiler.md
@@ -117,7 +117,7 @@ today	2026-11-11
 found	Assembly/Minutes 2026-09-24.md
 found	Home.md
 found	Log/Secretary tasks.md
-found	Residents/Chidi Okafor.md
+found	Documents/Bylaws.md
 reply	4eb955cd64aed1dfc4844a97	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
@@ -136,10 +136,10 @@ task	total floor area of all the units in m²?
 change	false
 today	2026-11-11
 found	Residents/Resident list.md
+found	Residents/Anna Berger.md
 found	Residents/Anna Novak.md
 found	Documents/Bylaws.md
 found	Home.md
-found	Renovation/Renovation fund.md
 reply	fbb69b36c90d96b0e6926f01	{\n  "count": "every",\n  "words": "the units",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -239,8 +239,8 @@ today	2026-11-11
 found	Maintenance/Boiler.md
 found	Renovation/Budget.md
 found	Finance/Contractor invoices.md
-found	Home.md
 found	Maintenance/Contractors.md
+found	Maintenance/Requests log.md
 reply	5a9fb2b74d6ac3501fcf65cd	{"named":"the boiler"}
 reply	618d86c4669024a701606aae	{\n  "count": "one",\n  "words": "the boiler note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Maintenance/Boiler.md { - [x] Annual service 2026 (invoice 2026-081) | - [ ] Ask Pichler for a heat pump offer | - [ ] Find out whether the chimney can stay for a new gas unit }
@@ -284,10 +284,9 @@ found	Documents/Insurance.md
 found	Finance/Budget.md
 found	Home.md
 found	Renovation/Renovation fund.md
-found	Assembly/Minutes 2026-09-24.md
 reply	13fb196317ef25b71ad62589	{\n  "count": "one",\n  "words": "the Insurance note",\n  "which": "",\n  "thing": "note"\n}
 reply	672faeb4cee7bde618506ae0	{"named":"Insurance"}
-reply	a3de2bdb04faa81d6db53c20	{\n  "pick": "N1"\n}
+reply	cd7a5dd85df09173bec0e05f	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Documents/Insurance.md
 end
 task	rename Courtyard garden to Courtyard and garden committee
@@ -307,8 +306,8 @@ today	2026-11-11
 found	Finance/Contractor invoices.md
 found	Maintenance/Requests log.md
 found	Log/Secretary tasks.md
+found	Home.md
 found	Renovation/Renovation fund.md
-found	Finance/Budget.md
 reply	08878b90a0129abe8b238695	{"named":"the stairwell lights invoice"}
 reply	2c26bd312512720fcaf93ce2	{\n  "1": "invoice",\n  "2": "invoice"\n}
 reply	3147531171e22509e23a54a7	{\n  "pick": "not said"\n}
@@ -340,9 +339,9 @@ task	add a task to the boiler note: get a second quote for a heat pump
 change	true
 today	2026-11-11
 found	Maintenance/Boiler.md
+found	Home.md
 found	Maintenance/Contractors.md
 found	Finance/Contractor invoices.md
-found	Finance/Monthly fees 2026.md
 reply	d212c60a46237dcf021eb85d	{\n  "count": "one",\n  "words": "the boiler note",\n  "which": "",\n  "thing": "new"\n}
 reply	ee90d24c97d6be6bbf0e1ba4	{"named":"the boiler"}
 decision	ONE by NAMES: Maintenance/Boiler.md
@@ -426,18 +425,19 @@ found	Renovation/Stairwell windows.md
 found	Home.md
 reply	2782d6b2af45acc765e7c00b	{"named":"the stairwell windows vote"}
 reply	5415afa25fb006bb61dadf2f	{\n  "count": "one",\n  "words": "the stairwell windows vote",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Renovation/Stairwell windows.md { - March 2026: assembly asked for a study (see [[Minutes 2026-03-19]]). | - Study by the architect, Ms Rauch: replace with wood-aluminium, triple glazed. | - Budget line: 11200 EUR (Renovation budget 2027). | - To be done together with the facade, while the scaffolding is up. }
+reply	7418ce7a69385a11d3f8881a	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Assembly/Minutes 2026-09-24.md { - Bike room: old bikes will be removed on 2026-10-17 if not labelled. | - Request to allow small dogs in the courtyard: the board will look at the [[House rules]]. | - Next assembly planned for early December. }
 end
 task	the leak is fixed, close the request
 change	true
 today	2026-11-11
 found	Maintenance/Requests log.md
+found	Residents/Tomas Hauser.md
 found	Maintenance/Dachwerk Roofing.md
 found	Log/2026-11-06.md
-found	Maintenance/Elevator.md
 reply	03a58cf43697af78bbd44b70	{"named":"the leak"}
+reply	34d8be865dc397c0f4b21eb2	{\n  "pick": "N4"\n}
 reply	ae0f941604c38a3c8320008a	{\n  "count": "one",\n  "words": "the leak",\n  "which": "",\n  "thing": "item"\n}
-reply	c6a7262e2954e4841f6e63c7	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Log/2026-11-06.md { - Dachwerk was here: the leak is at the chimney flashing. Contract for the repair will follow. }
 end
 task	set the insurance policy's renewal to 2027-12-31

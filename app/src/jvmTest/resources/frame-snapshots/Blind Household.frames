@@ -385,7 +385,7 @@ found	People/Priya Shah.md
 found	Meetings/2026-11-02 Money Meeting.md
 found	People/Priya Nandakumar.md
 found	Meetings/2026-10-05 Money Meeting.md
-found	Home.md
+found	Meetings/2026-09-06 Money Meeting.md
 reply	31454f40eb506c5cdd57a4e6	{"named":"call priya"}
 reply	7e248846f912e0ad4c54d3f6	{\n  "count": "one",\n  "words": "call priya",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NONE: People/Priya Nandakumar.md ; People/Priya Shah.md
@@ -477,7 +477,6 @@ change	true
 today	2026-11-11
 found	People/Daniel Okafor.md
 found	Renovation/Kitchen Renovation.md
-found	Renovation/Appliance Orders.md
 reply	3cd5b898d63484c72082a5f9	{\n  "count": "one",\n  "words": "the cabinet sample review",\n  "which": "with daniel",\n  "thing": "item"\n}
 reply	febe740fbe98a5b7c47a4ee5	{"named":"the cabinet sample review"}
 decision	ONE by NAMES: People/Daniel Okafor.md { - 2026-11-20 16:30 — cabinet sample review (bring the paint chips) | - 2026-12-04 09:00 — electrical walkthrough with his electrician }
@@ -488,9 +487,9 @@ today	2026-11-11
 found	Meetings/2026-10-05 Money Meeting.md
 found	Money/Budget.md
 found	Meetings/2026-11-02 Money Meeting.md
+found	Meetings/2026-09-06 Money Meeting.md
 found	Home.md
-found	Renovation/Kitchen Renovation.md
-reply	20f9d74a0d15326a5d16a8ea	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	67d5da9c1a46136d9e3eac2f	{\n  "count": "several",\n  "words": "both budget notes",\n  "which": "",\n  "thing": "new"\n}
+reply	78abc9d332cf0eb02ed1c8fa	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Money/Budget.md ; Renovation/Budget.md
 end
