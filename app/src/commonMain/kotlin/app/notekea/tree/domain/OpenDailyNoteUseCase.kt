@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.notes.domain.createFilled
 import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
@@ -67,20 +68,6 @@ class OpenDailyNoteUseCase(
             return it
         }
 
-        when (val created = noteFileOperations.createFile(vaultPath, path)) {
-            is Outcome.Failure -> {
-                return if (created.error is NotesError.NameTaken) {
-                    Outcome.Success(
-                        FollowedLink(path, false)
-                    )
-                } else {
-                    created
-                }
-            }
-
-            is Outcome.Success -> {}
-        }
-
         val text = settings
             .template
             ?.let {
@@ -89,15 +76,12 @@ class OpenDailyNoteUseCase(
                     RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
                 )
             }?.let { filled(it, now.copy(day), path, settings) }
+            .orEmpty()
 
-        if (!text.isNullOrEmpty()) {
-            val written = noteContentStore.write(vaultPath, path, text)
-            if (written is Outcome.Failure) return written
-        }
-
-        return Outcome.Success(
-            FollowedLink(path, true)
-        )
+        val made = createFilled(noteFileOperations, noteContentStore, vaultPath, path, text)
+        val isThere = made.errorOrNull() is NotesError.NameTaken
+        if (made is Outcome.Failure && !isThere) return made
+        return Outcome.Success(FollowedLink(path, !isThere))
     }
 
     // In the language of the note's name; in English when several may be it and they fill the template otherwise.

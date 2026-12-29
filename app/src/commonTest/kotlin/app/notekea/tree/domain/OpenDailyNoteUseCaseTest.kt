@@ -135,6 +135,25 @@ class OpenDailyNoteUseCaseTest {
         )
     }
 
+    // The empty note stayed, and the next time was opened as the day's: its template was never filled in.
+    @Test
+    fun `a day whose template cannot be written has no note, and gets it filled the next time`() = runTest {
+        settings.dailyNotes = DailyNoteSettings("", "YYYY-MM-DD", "Day")
+        store.texts[RelativePath("Day.md")] = "# Plan"
+        val day = RelativePath("2026-10-26.md")
+        store.refused += day
+
+        val refused = openDailyNote(VAULT)
+        val left = operations.existing.toSet()
+        store.refused.clear()
+        val made = openDailyNote(VAULT)
+
+        assertEquals(
+            listOf(Outcome.Failure(NotesError.OperationFailed(day.value)), emptySet<RelativePath>(), "# Plan"),
+            listOf(refused, left, made.valueOrNull()?.path?.let { store.texts[it] })
+        )
+    }
+
     @Test
     fun `a day named in another language is opened, and a new one is named and filled in that language`() = runTest {
         settings.dailyNotes = DailyNoteSettings(
