@@ -38,11 +38,13 @@ class FindFailureTest {
         assertEquals(
             listOf(
                 "find \"notes tagged idea\": nothing found, as no property \"tagged\" in the vault.",
-                "find \"notes tagged idea\": nothing found, as it is not a choice by properties."
+                "find \"notes tagged idea\": nothing found, as it is not a choice by properties.",
+                "find \"notes tagged idea\": nothing found, as no note has the tag \"idea\"."
             ).map { "$it ${FoundRows.ELSEWHERE}" },
             listOf(
                 found(ActionProblem.UnknownQuery("tagged")),
-                found(ActionProblem.UnknownQuery(null))
+                found(ActionProblem.UnknownQuery(null)),
+                found(ActionProblem.UnknownTag("idea"))
             )
         )
     }

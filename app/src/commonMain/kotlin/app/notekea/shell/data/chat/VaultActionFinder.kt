@@ -116,6 +116,10 @@ class VaultActionFinder(
                 )
             }
 
+            is QueryTranslation.UnknownTag -> {
+                return Outcome.Failure(ActionProblem.UnknownTag(translated.tag))
+            }
+
             is QueryTranslation.UnknownFolder,
             QueryTranslation.NoModel,
             QueryTranslation.Failed -> {

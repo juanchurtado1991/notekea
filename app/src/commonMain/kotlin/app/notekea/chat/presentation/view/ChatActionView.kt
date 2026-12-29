@@ -85,6 +85,7 @@ import app.notekea.resources.chat_shown_search
 import app.notekea.resources.chat_shown_source
 import app.notekea.resources.chat_shown_split
 import app.notekea.resources.chat_shown_theme
+import app.notekea.resources.query_describe_unknown_tag_alone
 
 private const val CELL_SEPARATOR = " · "
 
@@ -301,6 +302,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     is ActionProblem.UnknownQuery -> {
         problem.property?.let { replyString(Res.string.chat_problem_query, it) }
             ?: replyString(Res.string.chat_problem_query_failed)
+    }
+
+    is ActionProblem.UnknownTag -> {
+        replyString(Res.string.query_describe_unknown_tag_alone, problem.tag)
     }
 
     is ActionProblem.TextTooLong -> {

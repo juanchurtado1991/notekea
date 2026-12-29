@@ -2,11 +2,15 @@ package app.notekea.query.presentation.viewmodel
 
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelReadiness
+import app.notekea.query.data.GhostQueryJsonReader
+import app.notekea.query.domain.QueryCatalog
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryParse
 import app.notekea.query.domain.QueryTranslation
 import app.notekea.query.domain.QueryYaml
+import app.notekea.query.domain.TranslateQueryUseCase
+import app.notekea.query.domain.VaultQuery
 import app.notekea.query.presentation.model.QueryEffect
 import app.notekea.query.presentation.model.QueryIntent
 import app.notekea.query.presentation.model.QueryNotice
@@ -58,6 +62,25 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
             val failure = failureOf(viewModel.state.value.notice) as? QueryTranslation.UnknownProperty
             assertEquals("price", failure?.property)
         }
+
+    // A tag no note has filled the rules, and the query showed nothing without saying why.
+    @Test
+    fun `a tag no note has asks which was meant, and one with tags under it is known`() = runTest(testDispatcher) {
+        engine.reply = { repliedWith("has tag", "", "sience") }
+        val catalog = QueryCatalog(emptyList(), emptyList(), listOf("science/physics"))
+        val translate = TranslateQueryUseCase(engine, GhostQueryJsonReader())
+        val unknown = translate("tagged sience", catalog, "2026-12-29")
+        engine.reply = { repliedWith("has tag", "", "#science") }
+        val known = translate("tagged science", catalog, "2026-12-29")
+
+        assertEquals(
+            listOf(
+                QueryTranslation.UnknownTag("sience", listOf("science/physics")),
+                QueryTranslation.Query(VaultQuery(listOf(QueryFilter(QueryCondition.HAS_TAG, value = "science"))))
+            ),
+            listOf(unknown, known)
+        )
+    }
 
     @Test
     fun `a test with nothing to look for is not taken for a query, and what is taken reads back the same`() =

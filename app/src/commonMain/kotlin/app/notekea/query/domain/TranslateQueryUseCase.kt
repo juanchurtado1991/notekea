@@ -54,32 +54,38 @@ class TranslateQueryUseCase(
 
         val filters = query.filters.map { filter ->
             when (filter.condition) {
-                QueryCondition.IN_FOLDER -> filter.copy(
-                    property = "",
-                    value = folderOf(
-                        filter.value.trim('/'),
-                        catalog.folders
-                    )
-                        ?: return QueryTranslation.UnknownFolder(
-                            filter.value,
-                            closest(filter.value, catalog.folders)
+                QueryCondition.IN_FOLDER -> {
+                    filter.copy(
+                        property = "",
+                        value = folderOf(
+                            filter.value.trim('/'),
+                            catalog.folders
                         )
-                )
+                            ?: return QueryTranslation.UnknownFolder(
+                                filter.value,
+                                closest(filter.value, catalog.folders)
+                            )
+                    )
+                }
 
-                QueryCondition.HAS_TAG -> filter.copy(
-                    property = "",
-                    value = MarkdownSyntax.tagNameOf(filter.value)
-                )
+                QueryCondition.HAS_TAG -> {
+                    val tag = MarkdownSyntax.tagNameOf(filter.value)
+                    val isKnown = tag.isEmpty() || catalog.tags.any { MarkdownSyntax.isTagUnder(it, tag) }
+                    if (!isKnown) return QueryTranslation.UnknownTag(tag, closest(tag, catalog.tags))
+                    filter.copy(property = "", value = tag)
+                }
 
                 // A property no note has is empty in every note: "no priority" with no priority written yet.
-                else -> filter.copy(
-                    property = names[PropertyKeys.nameOf(filter.property)]?.name
-                        ?: filter.property.takeIf { filter.condition == QueryCondition.IS_EMPTY }
-                        ?: return unknown(
-                            filter.property,
-                            catalog.keys.map { it.name }
-                        )
-                )
+                else -> {
+                    filter.copy(
+                        property = names[PropertyKeys.nameOf(filter.property)]?.name
+                            ?: filter.property.takeIf { filter.condition == QueryCondition.IS_EMPTY }
+                            ?: return unknown(
+                                filter.property,
+                                catalog.keys.map { it.name }
+                            )
+                    )
+                }
             }
         }
 
