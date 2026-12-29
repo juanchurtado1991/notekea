@@ -75,7 +75,7 @@ import app.notekea.resources.chat_problem_query_failed
 import app.notekea.resources.chat_problem_shared
 import app.notekea.resources.chat_problem_tags_unreadable
 import app.notekea.resources.chat_problem_task
-import app.notekea.resources.chat_problem_unrelated
+import app.notekea.resources.chat_problem_link_to_itself
 import app.notekea.resources.chat_section_found
 import app.notekea.resources.chat_shown_close_tabs
 import app.notekea.resources.chat_shown_open_note
@@ -331,8 +331,8 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
         replyString(Res.string.chat_problem_not_in_notes)
     }
 
-    ActionProblem.Unrelated -> {
-        replyString(Res.string.chat_problem_unrelated)
+    ActionProblem.LinkToItself -> {
+        replyString(Res.string.chat_problem_link_to_itself)
     }
 
     is ActionProblem.DayUnasked -> {
@@ -395,7 +395,7 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
 // Whether [problem] is no change left out: said as it is.
 private fun isApart(problem: ActionProblem): Boolean = when (problem) {
-    ActionProblem.Unrelated,
+    ActionProblem.LinkToItself,
     ActionProblem.EndedEarly,
     ActionProblem.MemoryFull,
     is ActionProblem.DayUnclear -> true

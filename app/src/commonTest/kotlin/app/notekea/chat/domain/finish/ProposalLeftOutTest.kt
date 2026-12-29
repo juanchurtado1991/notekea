@@ -127,7 +127,7 @@ class ProposalLeftOutTest {
 
         val proposed = endOf(AgentProposal(clipsOf(REPOSITORY, DOCS).steps + link)) as AgentStep.Proposed
 
-        assertEquals(listOf(notArticle, ActionProblem.Unrelated), proposed.leftOut)
+        assertEquals(listOf(notArticle, ActionProblem.LinkToItself), proposed.leftOut)
     }
 
     @Test
