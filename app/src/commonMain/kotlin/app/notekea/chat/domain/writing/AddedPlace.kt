@@ -5,8 +5,6 @@ import app.notekea.core.domain.markdown.LineMarks
 
 /** Where in a note a text is added, as the card says it before Do it: the headings of the note it goes under. */
 internal object AddedPlace {
-    private const val UNDER = " › "
-
     /**
      * The headings of [before] that the lines [after] has beside its own are under, the outermost first: one place for
      * each part of the text that goes apart, empty above the first heading. One of several headings written alike says
@@ -42,7 +40,7 @@ internal object AddedPlace {
 
             if (!isCode[index] && marks.isSectionHeading) {
                 val outer = over.filter { it.level < marks.headingLevel }
-                val path = listOfNotNull(outer.lastOrNull()?.path, marks.headingTitle).joinToString(UNDER)
+                val path = listOfNotNull(outer.lastOrNull()?.path, marks.headingTitle).joinToString(NoteEntries.UNDER)
                 val nth = met.getOrElse(path) { 0 } + 1
                 met[path] = nth
                 over = outer + Heading(path, marks.headingLevel, nth)

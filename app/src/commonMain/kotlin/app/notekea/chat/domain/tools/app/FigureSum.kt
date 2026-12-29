@@ -6,6 +6,8 @@ import kotlin.math.abs
 /** What figures add up to, and what the reader of the sum is told of how they were read. */
 internal object FigureSum {
     private const val SEPARATOR = "; "
+    private const val EACH = " and "
+    private const val UNCLEAR = ", as nothing there tells thousands from decimals"
 
     /** The sum as a person writes it; one for each unit when they are of several: euros and dollars make no total. */
     fun of(figures: List<Figure>): String {
@@ -14,7 +16,7 @@ internal object FigureSum {
         return figures
             .groupBy { it.unit }
             .map { (unit, own) -> listOfNotNull(totalOf(own), unit).joinToString(" ") }
-            .joinToString(" and ")
+            .joinToString(EACH)
     }
 
     fun unitsOf(figures: List<Figure>): List<String> = figures.mapNotNull { it.unit }.distinct()
@@ -24,7 +26,7 @@ internal object FigureSum {
         .filter { it.isUnclear }
         .distinctBy { it.written }
         .takeIf { it.isNotEmpty() }
-        ?.joinToString(SEPARATOR, postfix = ", as nothing there tells thousands from decimals") {
+        ?.joinToString(SEPARATOR, postfix = UNCLEAR) {
             "${it.written} read as ${Arithmetic.written(abs(it.value))}"
         }
 
