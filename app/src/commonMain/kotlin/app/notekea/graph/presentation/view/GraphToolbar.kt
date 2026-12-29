@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,7 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaCountTabs
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
@@ -61,14 +60,15 @@ internal fun GraphToolbar(
             DepthTabs(state, onIntent)
         }
 
-        Toggle(
-            stringResource(
-                if (isAround) Res.string.graph_related else Res.string.graph_orphans
-            ),
+        NotekeaLabeledCheckbox(
             if (isAround) state.showsRelated else state.showsOrphans,
             {
                 onIntent(if (isAround) GraphIntent.OnRelatedToggle else GraphIntent.OnOrphansToggle)
-            }
+            },
+            stringResource(
+                if (isAround) Res.string.graph_related else Res.string.graph_orphans
+            ),
+            style = MaterialTheme.typography.bodySmall
         )
 
         Spacer(Modifier.weight(1f))
@@ -121,17 +121,6 @@ private fun DepthTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
         { onIntent(GraphIntent.OnDepthSelect(it + 1)) },
         Modifier.width(DEPTH_WIDTH_DP.dp)
     )
-}
-
-@Composable
-private fun Toggle(label: String, isChecked: Boolean, onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
-        NotekeaCheckbox(isChecked, onClick, label)
-        Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-    }
 }
 
 @Preview
