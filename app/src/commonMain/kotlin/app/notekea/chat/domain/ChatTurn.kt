@@ -47,6 +47,8 @@ data class ChatTurn(
 
     val unbacked: List<String> get() = said.flatMap { it.unbacked }
 
+    val assumed: List<String> get() = said.flatMap { it.assumed }
+
     val webProblem: WebSearchProblem? get() = said.firstNotNullOfOrNull { it.webProblem }
 
     /** Whether its [answer] is that to a question asked beside a change. */

@@ -76,6 +76,8 @@ data class ChatEntry(
     val isAnswered: Boolean = false,
     // The figures of the answer nothing backs, said under it.
     val unbacked: List<String> = emptyList(),
+    // The figures it worked with whose mark nothing explains, with how each was read, said under it.
+    val assumed: List<String> = emptyList(),
     // The notes of the person for the chat (instructions, skills) that it is not given whole, said once under it.
     val guideCut: List<String> = emptyList(),
     // The web pages the answer read, shown apart from the notes it cites.
@@ -138,7 +140,7 @@ data class ChatEntry(
         val proposal = action?.let { proposalOf(it) } ?: this.proposal
 
         val said = ChatTurn.saidOf(
-            TurnItem.Text(answer, sources, pages, unbacked, webProblem, isAnswered)
+            TurnItem.Text(answer, sources, pages, unbacked, webProblem, isAnswered, assumed)
         )
 
         // Still being answered when it is kept: closed there, the app shows it as stopped.
@@ -186,6 +188,7 @@ data class ChatEntry(
             proposal = turn.proposal,
             isAnswered = turn.isAnswered,
             unbacked = turn.unbacked,
+            assumed = turn.assumed,
             webProblem = turn.webProblem,
             feedback = turn.feedback,
             options = turn.asked?.options.orEmpty(),

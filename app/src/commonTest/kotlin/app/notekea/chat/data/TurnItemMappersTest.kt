@@ -35,7 +35,8 @@ class TurnItemMappersTest {
             emptyList(),
             unbacked = listOf("470"),
             webProblem = WebSearchProblem.OFFLINE,
-            isBeside = true
+            isBeside = true,
+            assumed = listOf("1.250 = 1250")
         )
 
         assertEquals(said, TurnItemMappers.toDomain(TurnItemMappers.toDto(said)))

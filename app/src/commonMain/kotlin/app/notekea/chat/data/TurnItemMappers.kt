@@ -42,7 +42,8 @@ internal object TurnItemMappers {
                 pages = item.pages.map { ReadPageDto(it.address, it.title) },
                 unbacked = item.unbacked,
                 webProblem = item.webProblem?.name,
-                isBeside = item.isBeside
+                isBeside = item.isBeside,
+                assumed = item.assumed
             )
         }
 
@@ -79,7 +80,8 @@ internal object TurnItemMappers {
                 dto.pages.map { ReadPage(it.address, it.title) },
                 dto.unbacked,
                 WebSearchProblem.entries.firstOrNull { it.name == dto.webProblem },
-                dto.isBeside
+                dto.isBeside,
+                dto.assumed
             )
         }
 
