@@ -99,7 +99,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
     // The days as the date tool reads them: written whole, or a phrase counted from today ("tomorrow").
     private fun daysOf(from: String, to: String, today: CalendarDate?): List<CalendarDate?> {
-        if (today == null) return listOf(from, to).map { DatePhrases.of(it, null) }
+        if (today == null) return listOf(from, to).map { DatePhrases.whole(it, null) }
 
         val end = YearlessDay.aheadOf(to, today)
 

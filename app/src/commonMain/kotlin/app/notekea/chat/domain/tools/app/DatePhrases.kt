@@ -62,9 +62,34 @@ internal object DatePhrases {
     fun of(phrase: String, today: CalendarDate?): CalendarDate? {
         val said = TextFolder.fold(phrase)
 
-        return offset(said)
+        return offset(said, today)
             ?: written(said)
             ?: today?.let { counted(said, it) }
+    }
+
+    /**
+     * The day a [phrase] given to a tool names, as [of] reads it, null when it says more that counts: "a fortnight
+     * after today" is not today, nor "today + 14" either.
+     */
+    fun whole(phrase: String, today: CalendarDate?): CalendarDate? =
+        of(phrase, today).takeUnless { COUNTING.containsMatchIn(unreadOf(phrase, today)) }
+
+    /** What of [phrase], folded, names no day by itself; each part that does is written [READ]. */
+    fun unreadOf(phrase: String, today: CalendarDate?): String {
+        val said = TextFolder.fold(phrase)
+        val counted = if (offset(said, today) == null) said else OFFSET.replaceFirst(said, "$READ ")
+
+        val dated = listOf(DAY_MONTH, MONTH_DAY).fold(ISO.replace(counted, READ)) { left, pattern ->
+            pattern.replace(left) { if (monthsOf(it.value).isEmpty()) it.value else READ }
+        }
+
+        val spanned = PERIOD.replace(dated, READ_PERIOD)
+
+        val named = (listOf(AHEAD, BACK, THIS_YEAR, WEEKDAY) + FIXED.map { it.first }).fold(spanned) { left, pattern ->
+            pattern.replace(left, READ)
+        }
+
+        return if (isEnd(said)) END_UNIT.replace(named, READ) else named
     }
 
     /**
@@ -74,7 +99,7 @@ internal object DatePhrases {
     fun spansOf(phrase: String, today: CalendarDate?): List<ClosedRange<CalendarDate>> {
         val day = of(phrase, today) ?: return emptyList()
         val said = TextFolder.fold(phrase)
-        if (today == null || offset(said) != null || written(said) != null) return listOf(day..day)
+        if (today == null || offset(said, today) != null || written(said) != null) return listOf(day..day)
 
         val isWeekdayAlone = told(said, today) == null && !NEXT.containsMatchIn(said)
         val last = day.plusDays(-WEEK)
@@ -152,11 +177,13 @@ internal object DatePhrases {
     /** [date] as `2026-11-20 (Friday)`. */
     fun written(date: CalendarDate): String = "${date.iso} (${NAMES[date.dayOfWeek - 1]})"
 
-    // A span before or after a written day: "una semana antes de 2026-04-03" is a week before it, not the written day
-    // taken alone.
-    private fun offset(said: String): CalendarDate? {
-        val from = written(said) ?: return null
-        val span = OFFSET.find(said)?.groupValues ?: return null
+    // A span before or after a day: "una semana antes de 2026-04-03" is a week before it, not the written day taken
+    // alone, and "two weeks from today" is not today.
+    private fun offset(said: String, today: CalendarDate?): CalendarDate? {
+        val found = OFFSET.find(said) ?: return null
+        val rest = said.substring(found.range.last + 1)
+        val from = written(rest) ?: written(said) ?: today?.let { counted(rest, it) } ?: return null
+        val span = found.groupValues
         val count = span[1].toLongOrNull() ?: COUNTS[span[1]] ?: 1L
         val isBefore = span[3].startsWith("before") || span[3].startsWith("antes")
 
@@ -298,11 +325,6 @@ internal object DatePhrases {
 
     // "end of next month" is the last day of next month, not this day of it (T11).
     private fun ended(said: String, today: CalendarDate): CalendarDate? {
-        val isEnd =
-            "end of" in said ||
-                "fin de" in said ||
-                "final de" in said
-
         val isYear = "year" in said || " ano" in said
         val isMonth = "month" in said || "mes" in said
         val isNext = NEXT.containsMatchIn(said)
@@ -316,7 +338,7 @@ internal object DatePhrases {
         val base = today.plusMonths(ahead)
 
         return when {
-            !isEnd -> {
+            !isEnd(said) -> {
                 null
             }
 
@@ -336,6 +358,9 @@ internal object DatePhrases {
         }
     }
 
+    private fun isEnd(said: String): Boolean =
+        "end of" in said || "fin de" in said || "final de" in said
+
     // The next day that is [weekday] (1 for Monday), never today itself.
     private fun coming(weekday: Int, today: CalendarDate): CalendarDate {
         val ahead = (weekday - today.dayOfWeek).mod(CalendarDate.DAYS_IN_WEEK)
@@ -352,8 +377,26 @@ internal object DatePhrases {
     private val NEXT = Regex("\\b(next|proximo|que viene)\\b")
 
     private val OFFSET = Regex(
-        "(\\d+|an?|one|two|three|un|una|dos|tres)\\s+(days?|weeks?|months?|dias?|semanas?|mes|meses)" +
-            "\\s+(before|after|antes|despues)"
+        "\\b(\\d{1,5}|an?|one|two|three|un|una|dos|tres)\\s+" +
+            "(days?|weeks?|months?|years?|dias?|semanas?|mes|meses|anos?)\\s+(before|after|from|antes|despues|desde)\\b"
+    )
+
+    /** What stands for a part read, in [unreadOf]; [READ_PERIOD] for a month or a year to come. */
+    private const val READ = "§"
+    private const val READ_PERIOD = "¤"
+
+    private val PERIOD = Regex("\\b(?:${(NEXT_MONTH + NEXT_YEAR).joinToString("|")})\\b")
+    private val THIS_YEAR = Regex("\\b(?:this year|este ano)\\b")
+    private val WEEKDAY = Regex("\\b(?:${WEEKDAYS.flatten().joinToString("|")})\\b")
+    private val END_UNIT = Regex("\\b(?:month|year|mes|ano)\\b")
+
+    // What counts from a day and was not read: a span ("four weeks", but no "el dia" of the day beside it), a word
+    // that counts from another after something else ("a fortnight from"), a sign ("+ 14"), a day of a month or a year
+    // to come, read as this very day of it ("the 5th of next month").
+    private val COUNTING = Regex(
+        "\\b(?:days|dias|weeks?|semanas?|months?|mes|meses|years?|anos?)\\b|\\b(?:day|dia)\\b(?! (?:de )?$READ)|" +
+            "\\S\\s+(?:from|after|before|desde|despues|antes)\\b|$READ\\s*[+-]\\s*\\d|" +
+            "[\\d$READ].*$READ_PERIOD|$READ_PERIOD.*[\\d$READ]"
     )
 
     private val COUNTS = mapOf(

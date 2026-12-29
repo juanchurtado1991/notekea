@@ -40,6 +40,14 @@ class DaysToolTest {
         )
     }
 
+    @Test
+    fun `a day that says more than what is read is not counted from`() = runTest {
+        assertEquals(
+            "days: I cannot tell which day five weeks from today is. Write it as 2026-12-06.",
+            said("today", "five weeks from today")
+        )
+    }
+
     // Dev, 2026-11-25: a birthday written with its year of birth was counted from that year.
     @Test
     fun `a day of an earlier year says when it next comes round, this year or the next`() = runTest {
