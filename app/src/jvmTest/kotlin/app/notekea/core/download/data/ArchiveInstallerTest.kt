@@ -128,6 +128,24 @@ class ArchiveInstallerTest {
         )
     }
 
+    @Test
+    fun `what another version left goes, with nothing of this one's nor of what is beside its folder`() {
+        val program = programOf(zipOf("tool/run" to "program"))
+        val left = listOf("$FOLDER/0.9/installed", "$FOLDER/0.9/run", "$FOLDER/old.zip", "$FOLDER/old.zip.part")
+        val kept = listOf("$FOLDER/$VERSION/run", "$FOLDER/tool.zip.part", "models/chat.gguf", "models/chat.gguf.part")
+
+        (left + kept).forEach { name ->
+            val file = root.resolve(name)
+            Files.createDirectories(file.parent)
+            Files.writeString(file, name)
+        }
+
+        installer.installed(program)
+
+        assertEquals(kept, (left + kept).filter { Files.exists(root.resolve(it)) })
+        assertEquals(false, Files.exists(root.resolve(FOLDER).resolve("0.9")))
+    }
+
     private fun programOf(
         zip: ByteArray,
         sha256: String = sha256Of(
