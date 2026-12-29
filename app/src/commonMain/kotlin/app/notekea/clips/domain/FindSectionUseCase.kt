@@ -35,13 +35,14 @@ class FindSectionUseCase(
         }
 
         val linked = SectionLinks.linksIn(page)
+        val place = SectionLinks.placeOf(url.trim(), page.url)
 
-        val listed = indexed(page.url, LLMS, LLMS_INDEX, linked)
-            ?: indexed(page.url, SITEMAP, SITEMAP_INDEX, linked)
+        val listed = indexed(place, LLMS, LLMS_INDEX, linked)
+            ?: indexed(place, SITEMAP, SITEMAP_INDEX, linked)
 
         val ownLinks = SectionLinks
             .within(
-                url = page.url,
+                url = place,
                 candidates = linked
             ).copy(canGoDeeper = true)
 
@@ -51,7 +52,7 @@ class FindSectionUseCase(
         val isArticle = (!isClipped && PUBLISHED.any { it in page.html }) ||
             (section.isOtherSubjects && section.urls.size > MOST_SUBJECTS)
 
-        val urls = section.urls.takeIf { section.isUnderPage || !isArticle }.orEmpty()
+        val urls = section.urls.takeIf { section.isUnderPage || !isArticle }.orEmpty() - page.url
 
         val found = section.copy(
             urls = urls,
