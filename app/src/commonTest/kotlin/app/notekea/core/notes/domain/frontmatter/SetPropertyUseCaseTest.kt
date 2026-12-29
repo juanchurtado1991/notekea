@@ -125,6 +125,15 @@ class SetPropertyUseCaseTest {
     }
 
     @Test
+    fun `a list never closed does not take the line under it`() = runTest {
+        store.texts[NOTE] = "---\ntags: [a, b\ncreated:2026-01-05\n---\nDune\n"
+
+        setProperty(VAULT, NOTE, NoteProperty("tags", PropertyValue.Text("x")))
+
+        assertEquals("---\ntags: x\ncreated:2026-01-05\n---\nDune\n", store.texts[NOTE])
+    }
+
+    @Test
     fun `a note that cannot be read is left alone`() = runTest {
         val rewrite = setProperty(
             VAULT,
