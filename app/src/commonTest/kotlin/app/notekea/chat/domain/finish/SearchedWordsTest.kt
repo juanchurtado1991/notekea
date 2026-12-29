@@ -171,6 +171,28 @@ class SearchedWordsTest {
         )
     }
 
+    // With no note read, words of the model's own are harmless, and still not what the person asked for.
+    @Test
+    fun `after a no, words of the model's own are not searched, though no note was read`() = runTest {
+        val words = SaidWords(WordsQuestions.UNNAMED to listOf("dem zweiten"))
+        val chat = listOf(ChatExchange("was steht auf meiner Liste?", "Emma und Momo."))
+        val state = stateOf("such im Netz nach dem zweiten", chat, words = words)
+        val asked = (searched.of(search("Momo Rezensionen"), state) as Search.Shown).asked
+
+        val declined = RulesOfApp.stateOf(
+            state.task.said,
+            listOf(WebSearchTool { _, _ -> Outcome.Success(emptyList()) }),
+            words = words,
+            history = chat,
+            task = state.task.answered(asked.question, "nein, nur nach Fähren", asked.options)
+        )
+
+        assertEquals(
+            listOf("Fähren", "refused", "refused"),
+            listOf("Fähren", "Fähren Fahrplan Aarhus", "Momo Rezensionen").map { sentOf(it, declined) }
+        )
+    }
+
     @Test
     fun `with no reading of whether the request names it, the person is asked`() = runTest {
         val state = stateOf("look it up online", words = null).also { it.found += foundRead("Books", "- Dune") }
