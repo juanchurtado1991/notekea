@@ -7,6 +7,8 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.chat.domain.tools.app.YearlessDay
+import app.notekea.chat.domain.turn.TaskPart
+import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryLines
 
@@ -14,7 +16,8 @@ import app.notekea.core.memory.domain.MemoryLines
  * A task's due day as the person asked for it, settled when the task is added, so no reply tells of a day it does not
  * have. One they never gave nor accepted is left out, whatever day it is, unless one line writes both the task and
  * the day: of the request, of what the turn knows ([ToolContext.known]), a task of the vault or of the card that
- * waits. A day over half a year past, named in English or Spanish with its month and no year, moves to the next.
+ * waits. Nor did they give the day they told a note by when asked which: "the one of the 23rd" is that note's. A day
+ * over half a year past, named in English or Spanish with its month and no year, moves to the next.
  */
 internal class UnaskedDue(
     // The words of the request that name a day; empty when none do.
@@ -22,7 +25,8 @@ internal class UnaskedDue(
     known: List<String>,
     private val today: CalendarDate?,
     // The tasks of the vault, a line each with its day.
-    private val tasks: List<String> = emptyList()
+    private val tasks: List<String> = emptyList(),
+    private val noteTold: NoteTold? = null
 ) {
     private val lines = known.flatMap { it.lines() }
 
@@ -42,11 +46,19 @@ internal class UnaskedDue(
         ?.takeIf { due -> dayOf(due) != today || lines.any { isDayIn(it, due, step[ActionField.TEXT].orEmpty()) } }
 
     private fun isUnasked(step: PlannedStep): Boolean {
-        if (time.isNotEmpty()) return false
+        if (time.isNotEmpty() && !isOfNote(step)) return false
 
         val due = step[ActionField.DUE].orEmpty()
         val text = step[ActionField.TEXT].orEmpty()
         return (lines + tasks).none { MemoryLines.says(it, text) && isDayIn(it, due, text) }
+    }
+
+    // Whether the day of [step] is the one the person answered which note by, and nothing else they wrote names it.
+    private fun isOfNote(step: PlannedStep): Boolean {
+        val due = step[ActionField.DUE].orEmpty()
+        val text = step[ActionField.TEXT].orEmpty()
+        val told = noteTold?.takeIf { due in it.notes } ?: return false
+        return isDayIn(told.answer, due, text) && !isDayIn(told.rest, due, text)
     }
 
     // By its number too, as a month's name is read in English and Spanish alone: "15. April", "4月15日". Never by a
@@ -73,7 +85,7 @@ internal class UnaskedDue(
 
     // Whether the person, asked back, accepted the day of [step].
     private suspend fun isAccepted(step: PlannedStep, context: ToolContext): Boolean {
-        val day = dayOf(step[ActionField.DUE].orEmpty()) ?: return false
+        val day = dayOf(step[ActionField.DUE].orEmpty())?.takeUnless { isOfNote(step) } ?: return false
         return AcceptedAnswer.isOf(context) { isDaySaid(it, day) }
     }
 
@@ -88,6 +100,9 @@ internal class UnaskedDue(
     }
 
     private fun dayOf(due: String): CalendarDate? = DatePhrases.of(due, today)
+
+    /** What the person typed when asked which of [notes], whose names and properties are given; and the [rest]. */
+    class NoteTold(val notes: String, val answer: String, val rest: String)
 
     companion object {
         private val NUMBER = Regex("\\d+")
@@ -120,7 +135,20 @@ internal class UnaskedDue(
                 .map { "${it.text.orEmpty()} ${it.due.orEmpty()}" }
 
             val known = context.known + context.task.own + rows
-            return UnaskedDue(timeOf(context), known, context.today, tasks + waiting)
+            return UnaskedDue(timeOf(context), known, context.today, tasks + waiting, noteToldIn(context))
+        }
+
+        private fun noteToldIn(context: ToolContext): NoteTold {
+            val task = context.task
+            val typed = task.after.filterIsInstance<TaskPart.Answered>().filter { it.isTyped }
+            val offered = typed.flatMap { it.offered }.map { it.note }
+            val notes = context.notes.filter { it.file.path in offered }
+
+            return NoteTold(
+                notes.joinToString("\n") { it.file.path.bare() + "\n" + NoteProperties.linesOf(it) },
+                typed.joinToString("\n") { it.answer },
+                task.copy(after = task.after - typed.toSet()).own
+            )
         }
 
         private fun lineOf(words: List<String>, day: CalendarDate?): String =

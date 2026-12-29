@@ -11,6 +11,7 @@ import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
@@ -20,6 +21,8 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -202,6 +205,40 @@ class UnaskedDueTest {
                 ferry to contextOf(asked.answered("In Sprint 8?", "Ja"), words = yes)
             ).map { (task, turn) -> UnaskedDue.settled(task, turn)[ActionField.DUE] }
         )
+    }
+
+    // The open requests of 2026-12-28: "la del 23", typed to say which meeting, was the due day of the task.
+    @Test
+    fun `the day a note is told by when asked which is no due day, and another day beside it is`() = runTest {
+        val dated = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("date", PropertyValue.Text("2026-10-22"))))
+        val meetings = listOf(entry("Meetings/2026-10-23 Design.md"), entry("Meetings/Vendor.md", metadata = dated))
+        val offered = meetings.map { Chosen(it.file.path) }
+
+        fun photos(due: String) = taskOf("enviar las fotos", due)
+
+        fun turn(answer: String, time: String, request: String = "agrega enviar las fotos a la reunión"): ToolContext {
+            val options = meetings.map { it.file.path.bare() }
+            val task = TurnTask(request).answered("¿Cuál?", answer, options, offered = offered)
+            return contextOf(task, meetings, time = time)
+        }
+
+        val told = turn("la del 23", "la del 23")
+
+        val ends = listOf(
+            photos("2026-10-23") to told,
+            photos("2026-10-22") to turn("the one of October 22", "October 22"),
+            photos("2026-10-23") to turn("la del 23, para mañana", "la del 23, para mañana"),
+            photos("2026-12-14") to turn("la del 23, para mañana", "la del 23, para mañana"),
+            photos("2026-12-23") to turn("la del 23, para el 23 de diciembre", "la del 23, para el 23 de diciembre"),
+            photos("2026-10-23") to turn("la del 23", "la del 23", "agrega mandar las fotos, para el 23 de octubre")
+        ).map { (task, turn) ->
+            val settled = UnaskedDue.settled(task, turn)
+            turn.work.change(settled)
+            settled[ActionField.DUE]
+        }
+
+        assertEquals(listOf(null, null, null, "2026-12-14", "2026-12-23", "2026-10-23"), ends)
+        assertEquals(listOf("2026-10-23"), told.work.daysLeftOut)
     }
 
     // The review of 2026-12-27: a card that replaces the one waiting lost its task's day.
