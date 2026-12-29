@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
-import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A note read with the documents it attaches (`![[contract.pdf]]`), so the chat works from what a pasted PDF says
@@ -97,13 +96,16 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         val resolver = LinkResolver.of(byPath.keys)
 
         return { link ->
-            val path = resolver.resolve(link, source)?.target ?: byPath.keys.singleOrNull {
-                it.parent == source.parent && nameKeyOf(it.name) == nameKeyOf(link.target)
-            }
-
-            path?.let { byPath[it] }
+            val path = resolver.resolve(link, source)?.target
+            path?.takeIf { isNamed(it, link, source) || resolver.isUniqueName(it.name) }?.let { byPath[it] }
         }
     }
+
+    // Whether [link] says where [path] is: by its folder, beside [source], or at the root for a Markdown link.
+    private fun isNamed(path: RelativePath, link: NoteLink, source: RelativePath): Boolean =
+        RelativePath.SEPARATOR in link.target ||
+            path.folder == source.folder ||
+            (link.kind != LinkKind.WIKI && path.folder == RelativePath.ROOT)
 
     private companion object {
         const val MARKDOWN = "md"
