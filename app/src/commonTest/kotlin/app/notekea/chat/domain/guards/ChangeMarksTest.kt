@@ -152,7 +152,7 @@ class ChangeMarksTest {
             val asked = listOf(
                 tagged(isGuessed = false),
                 tagged(task.answered("Which one?", options[1], options, Chosen(harbor))),
-                tagged(task.answered("Which one?", "the one by the docks", options)),
+                tagged(task.answered("Which one?", "the one by the docks", options, offered = listOf(Chosen(harbor)))),
                 tagged(count = FrameCount.EVERY)
             ).map { askedAt(it) }
 
@@ -286,14 +286,20 @@ class ChangeMarksTest {
 
     // The end of a turn on [request] that marks the first [count] tasks of the first of [notes] done, a note picked by
     // the model alone.
-    private fun ticked(request: String, thing: String, notes: List<NoteEntry>, count: Int = 1): TurnState {
+    private fun ticked(
+        request: String,
+        thing: String,
+        notes: List<NoteEntry>,
+        count: Int = 1,
+        task: TurnTask = TurnTask(request)
+    ): TurnState {
         val path = notes.first().file.path
         val body = texts.getValue(path)
         val note = candidate(path.value).copy(entries = NoteEntries.of(body), body = body.lines())
         val lines = CandidateLines.of(Wording(thing, request), note, listOf(note), null)
         val target = FrameTarget(path, note.entries.take(1), isGuessed = true, lines = lines)
         val frame = TaskFrame(listOf(target), FrameCount.ONE, listOf(path), thing, isOfLine = true)
-        val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), notes, frame)
+        val state = RulesOfApp.stateOf(request, listOf(ProposeTool()), notes, frame, task = task)
         val tasks = notes.first().metadata.tasks
 
         tasks.take(count).forEach { task ->
@@ -312,7 +318,7 @@ class ChangeMarksTest {
         )
 
         mark("plants")
-        val asked = marks.of(ticked("de planten hebben water gehad, vink het af", "de planten", weeks), emptyList())
+        val asked = marks.of(ticked(DUTCH, "de planten", weeks), emptyList())
         val line = "- [ ] Water the plants"
 
         assertEquals(
@@ -321,6 +327,13 @@ class ChangeMarksTest {
             },
             asked?.choices
         )
+
+        // Offered by its note, it is the same task once the person answers in words.
+        val offered = asked?.choices.orEmpty()
+        val said = TurnTask(DUTCH)
+            .answered("Welke?", "die van week 40", offered.keys.toList(), offered = offered.values.toList())
+
+        assertEquals(emptyList(), askedAt(ticked(DUTCH, "de planten", weeks, task = said)))
     }
 
     @Test
@@ -342,5 +355,9 @@ class ChangeMarksTest {
         }
 
         assertEquals(List(2) { listOf("- [ ] Book the flights", "- [ ] Find a flat") }, asked)
+    }
+
+    private companion object {
+        const val DUTCH = "de planten hebben water gehad, vink het af"
     }
 }

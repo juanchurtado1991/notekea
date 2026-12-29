@@ -22,6 +22,7 @@ class NamesakesTest {
     private val home = RelativePath("Home/Budget.md")
     private val work = RelativePath("Work/Budget.md")
     private val options = listOf("Home/Budget", "Work/Budget")
+    private val offered = listOf(Chosen(home), Chosen(work))
 
     private fun contextOf(
         task: TurnTask,
@@ -87,10 +88,10 @@ class NamesakesTest {
                 contextOf(task, frameOf(FrameCount.SEVERAL, false, listOf(home, work))),
                 contextOf(task, frameOf(FrameCount.EVERY, false, emptyList())),
                 contextOf(
-                    task.answered("Lequel ?", "les deux", options),
+                    task.answered("Lequel ?", "les deux", options, offered = offered),
                     frameOf(FrameCount.SEVERAL, false, listOf(home, work))
                 ),
-                contextOf(task.answered("Lequel ?", "je ne sais pas", options))
+                contextOf(task.answered("Lequel ?", "je ne sais pas", options, offered = offered))
             ).map(::meantIn)
         )
     }
@@ -102,8 +103,10 @@ class NamesakesTest {
         val several = frameOf(FrameCount.SEVERAL, false, listOf(RelativePath("Reise.md")))
         val both = Namesakes.meantOf(listOf(home, work), contextOf(task, several), options)
 
-        fun answered(answer: String, count: FrameCount) =
-            meantIn(contextOf(task.answered("Welches?", answer, options), frameOf(count, false, listOf(home, work))))
+        fun answered(answer: String, count: FrameCount): List<RelativePath> {
+            val said = task.answered("Welches?", answer, options, offered = offered)
+            return meantIn(contextOf(said, frameOf(count, false, listOf(home, work))))
+        }
 
         assertEquals(
             listOf(emptyList(), listOf(work), listOf(work), emptyList(), listOf(home, work)),
@@ -119,9 +122,9 @@ class NamesakesTest {
 
     @Test
     fun `a change is refused with no other question once the person was asked twice`() = runTest {
-        val once = TurnTask("mets Budget à jour").answered("Lequel ?", "je ne sais pas", options)
+        val once = TurnTask("mets Budget à jour").answered("Lequel ?", "je ne sais pas", options, offered = offered)
 
-        val told = listOf(once, once.answered("Lequel ?", "peu importe", options)).map { task ->
+        val told = listOf(once, once.answered("Lequel ?", "peu importe", options, offered = offered)).map { task ->
             val said = replyOf(ChangeTools.addTag, contextOf(task), "notes" to "Home/Budget", "tag" to "fait")
             listOf("not added yet" in said, "ask_user" in said)
         }

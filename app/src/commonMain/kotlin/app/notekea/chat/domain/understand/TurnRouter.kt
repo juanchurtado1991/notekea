@@ -61,7 +61,7 @@ class TurnRouter(
         return if (follows == NO) {
             TurnTask(reply.answer)
         } else {
-            task.answered(reply.question, reply.answer, reply.options)
+            task.with(reply)
         }
     }
 

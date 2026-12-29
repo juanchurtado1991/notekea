@@ -10,6 +10,7 @@ import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.Chosen
 import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.RelativePath
@@ -125,13 +126,8 @@ internal object Namesakes {
         answersOf(group, context).count { it.isTyped } >= MOST_TYPED
 
     // What the person answered when asked which of [group].
-    private fun answersOf(group: List<RelativePath>, context: ToolContext): List<TaskPart.Answered> {
-        val labels = labelsOf(group, context).values
-
-        return context.task.newest.after
-            .filterIsInstance<TaskPart.Answered>()
-            .filter { part -> part.options.any { it in labels } }
-    }
+    private fun answersOf(group: List<RelativePath>, context: ToolContext): List<TaskPart.Answered> =
+        context.task.answersOn(group.map { Chosen(it) })
 
     // Whether a request of every note of a kind may mean all of [group]: not when it names them beside that kind, as
     // "link every recipe to Budget" does.

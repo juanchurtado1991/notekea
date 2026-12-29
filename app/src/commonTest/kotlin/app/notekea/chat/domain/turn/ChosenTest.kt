@@ -31,6 +31,17 @@ class ChosenTest {
     }
 
     @Test
+    fun `what was offered and answered in words is known again once it is changed`() {
+        val task = TurnTask("move Samuel").answered("Which?", "his visit", listOf("12/09"), offered = listOf(visit))
+        val done = listOf(changed("- [ ] 12/09 Samuel", "12/11 Samuel"))
+
+        assertEquals(
+            listOf(false, true),
+            listOf(visit, visit.after(done)).map { task.changedBy(done).isAnswered(listOf(it)) }
+        )
+    }
+
+    @Test
     fun `it goes on under its heading renamed, a heading above that one too`() {
         val nested = Chosen(log, FrameEntry("- [ ] 12/09 Samuel", "2026 › December › Visits"))
 

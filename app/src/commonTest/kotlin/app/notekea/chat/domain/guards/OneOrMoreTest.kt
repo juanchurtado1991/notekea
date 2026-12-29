@@ -84,7 +84,7 @@ class OneOrMoreTest {
             endOf(PlannedStep(ActionKind.TRASH, notes = BOTH.take(1))),
             endOf(PlannedStep(ActionKind.WRITE_FROM_NOTES, mapOf(ActionField.TITLE to "Alt"), BOTH)),
             endOf(trash, count = FrameCount.SEVERAL),
-            endOf(trash, task = TASK.answered("Hvilken?", "begge to", BOTH))
+            endOf(trash, task = TASK.answered("Hvilken?", "begge to", BOTH, offered = OFFERED))
         )
 
         assertEquals(List(ends.size) { emptyMap<String, Chosen>() to 0 }, ends)
@@ -94,6 +94,7 @@ class OneOrMoreTest {
         val TASK = TurnTask("slet notatet i mappen Rejser")
         const val WORDS = "notatet i mappen Rejser"
         val BOTH = listOf("Rejser/Aarhus", "Rejser/Skagen")
+        val OFFERED = BOTH.map { Chosen(RelativePath("$it.md")) }
         val NOTES = BOTH.map { "$it.md" } + "Hjem/Have.md"
     }
 }

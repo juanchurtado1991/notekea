@@ -186,7 +186,7 @@ class PlaceMarksTest {
     fun `lists offered before and answered in words are not asked about again`() = runTest {
         body = PARTY
         mark()
-        val task = TurnTask("limonata ekle").answered("Hangisi?", "fark etmez", OFFERED)
+        val task = TurnTask("limonata ekle").answered("Hangisi?", "fark etmez", OFFERED, offered = listOf(FOOD))
         assertEquals(emptyList(), askedAt(added(task, LIST, "- limonata")))
     }
 
@@ -236,6 +236,7 @@ class PlaceMarksTest {
         ).map { entry(it) }
 
         val OFFERED = listOf("Yemek", "İçecekler")
+        val FOOD = Chosen(LIST, FrameEntry("## Yemek", "Parti › Yemek"))
 
         const val PARTY = "# Parti\n\n## Yemek\n- ekmek\n- peynir\n\n## İçecekler\n- su\n- ayran\n\n" +
             "## Misafirler\n| Ad | Kişi |\n|---|---|\n| Ece | 2 |"
