@@ -75,7 +75,11 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
 
         assertEquals(
             listOf(
-                QueryTranslation.UnknownTag("sience", listOf("science/physics")),
+                QueryTranslation.UnknownTag(
+                    "sience",
+                    listOf("science/physics"),
+                    VaultQuery(listOf(QueryFilter(QueryCondition.HAS_TAG, value = "sience")))
+                ),
                 QueryTranslation.Query(VaultQuery(listOf(QueryFilter(QueryCondition.HAS_TAG, value = "science"))))
             ),
             listOf(unknown, known)

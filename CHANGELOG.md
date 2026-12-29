@@ -78,7 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - A query can ask for "at least" and "at most", so "4 or more" is no longer "more than 3", which took a 3.5 too.
-- A query described with a tag no note has says so and names the closest, in the Kanban tab and in the chat.
+- A query described with a tag no note has says so and names the closest.
 - In a section of a site clipped with its pages, the list under Pages gives each page's web address beside its note.
 - Web pages are read with a browser, so a page that writes itself with JavaScript is read too, in the chat and in the
   clips. Notekea uses the Chrome, Edge or Chromium of your computer, with no window and an empty profile. With none,
