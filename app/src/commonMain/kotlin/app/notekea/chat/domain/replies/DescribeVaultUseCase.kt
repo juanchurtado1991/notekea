@@ -5,6 +5,7 @@ import app.notekea.chat.domain.answer.VaultAskReader
 import app.notekea.chat.domain.answer.streamedReply
 import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.language.inLanguage
+import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.OverviewKind
 import app.notekea.chat.domain.prompt.OverviewPrompt
 import app.notekea.core.llm.domain.GenerationOptions
@@ -69,11 +70,10 @@ class DescribeVaultUseCase(
             it == OverviewKind.FOLDERS || it == OverviewKind.ONE_FOLDER
         }
 
-        val kept: (String) -> String = if (isLayout) {
-            LayoutLines(notes)::kept
-        } else {
-            { text -> text }
-        }
+        val layout = LayoutLines(notes).takeIf { isLayout }
+
+        // A note is no web address: the only links left are those the map writes.
+        val kept = { text: String -> AnswerLinks.kept(layout?.kept(text) ?: text, prompt) }
 
         emitAll(
             streamedReply(

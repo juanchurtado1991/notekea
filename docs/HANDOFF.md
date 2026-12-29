@@ -144,6 +144,8 @@ hand is run (new cases 4.7-17 and 4.7-18). To know to go on:
 - An answer is drawn above its tables (`ChatMessages.Written`). It never was: the tables took its place. One to a
   question asked beside a change is drawn over its card (`AgentStep.Proposed.isAnswer`, told in `TurnEnd.reviewed`); the
   model's line on the changes is not, as the card says them.
+- `AnswerLinks.kept` is the one rule of which web links an answer keeps, the overview's reply too: those to a site the
+  turn has seen.
 - A note's figures are read by `FigureReader`, one for each note, never by a `Regex` of the tool's own. `Arithmetic`
   writes 3.734 as 3.7340, so that no result of the app can be read as thousands.
 - `DatePhrases.isCountedOn` says when a phrase counts from the day it names, so `AskedDays` is told by none.
