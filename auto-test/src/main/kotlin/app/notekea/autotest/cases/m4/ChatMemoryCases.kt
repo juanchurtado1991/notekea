@@ -157,4 +157,20 @@ private fun SuiteBuilder.placed() {
                 "nada hasta el clic, y después el paso de la búsqueda dice esas mismas palabras."
         )
     }
+
+    manual("4.7-18", ManualReason.COSTLY) {
+        prepare(PLAYGROUND)
+        title("El chat pregunta cuál de dos notas con el mismo nombre cambia")
+
+        steps(
+            "1. Con el modelo Mediano, abre la Playground Vault y crea una nota Lease en una carpeta Home y otra " +
+                "Lease en una carpeta Work.\n2. Con otra nota abierta, pide en el chat: tag the lease as rented\n3. " +
+                "Haz clic en Work/Lease.\n4. Limpia el chat y pide: tag the home lease as rented"
+        )
+
+        expected(
+            "Primero pregunta cuál, con Home/Lease y Work/Lease como botones, y la tarjeta cambia solo Work/Lease. " +
+                "Con la carpeta dicha no pregunta: la tarjeta cambia Home/Lease."
+        )
+    }
 }

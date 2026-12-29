@@ -42,10 +42,11 @@ class TaskFramer(
         val counted = asking.countOf(task.text, memory) ?: return null
 
         // What the person clicked when asked which, whatever else the task's words name now.
-        val chosen = task.newest.choices
+        val choice = task.newest.choices
             .firstOrNull()
             ?.chosen
-            ?.let { choice -> candidates.firstOrNull { it.path == choice.note } }
+
+        val chosen = candidates.firstOrNull { it.path == choice?.note }
 
         // Which of its words only say it is a note, asked once and before they are looked for in any name. Of
         // something new always, as they tell "the meeting notes", which are there, from a task to add.
@@ -57,7 +58,15 @@ class TaskFramer(
         val reply = if (isAsName) counted else counted.copy(named = asking.calledOf(task.text, counted.words))
         val asked = reply.copy(isChange = isChange)
 
+        // The one of a name chosen for a task of several: it is said in the task, and the others are still to find.
+        val isOfMore =
+            chosen != null && choice?.entry == null && reply.count == FrameCount.SEVERAL
+
         val (targets, reason) = when {
+            isOfMore -> {
+                emptyList<FrameTarget>() to FrameReason.NAMES
+            }
+
             chosen != null -> {
                 listOf(MeantEntries(task, asked, chosen, candidates, today).target()) to FrameReason.NAMES
             }
@@ -100,7 +109,7 @@ class TaskFramer(
 
         return TaskFrame(
             if (isGone) targets.map { FrameTarget(it.note, isCut = it.isCut) } else targets,
-            if (chosen != null) FrameCount.ONE else reply.count,
+            if (chosen != null && !isOfMore) FrameCount.ONE else reply.count,
             seen.map { it.path },
             reply.words,
             reply.which,
