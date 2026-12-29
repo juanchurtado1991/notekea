@@ -908,10 +908,10 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   - `left_out` are the lines left out, each written as "line | why".
 
   The app checks each item against the notes the turn read, their properties too. The figure must be written on a line
-  that shares a word with the item's line; of an item with several it is the last, but for the digit of a unit ("120
-  m2"). If it is not, the item is refused, and the model is told to read the note it is in. The app then works the
-  result out and shows each counted line next to its figure. The left-out lines make the model say what it excluded and
-  why, where that can be seen and checked.
+  that shares a word with the item's line; of an item with several it is the last, but for the digit of a unit, right
+  after a figure ("120 m2"). A property's figures are read apart from the text's. If it is not, the item is refused, and
+  the model is told to read the note it is in. The app then works the result out and shows each counted line next to its
+  figure. The left-out lines make the model say what it excluded and why, where that can be seen and checked.
 - **`FigureValues`** reads figures as notes write them in English or Spanish style: 1,234.50, 1.234,50, 38,5 and
   2.500 €. A whole number with its fraction is one figure since 2026-12-28 ("2 1/2", "2½"); "1/2" alone is not, as it
   may be a day. Since `fix/chat-final` (2026-12-28) `FigureReader` reads the figures of a whole note: "1.234" is 1234 or

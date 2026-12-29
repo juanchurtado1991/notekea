@@ -60,17 +60,28 @@ class TallyFiguresTest {
         assertEquals("tally sum of 2: 18", tallied(text, listOf("12 m2 | Küche: 12 m2", "Bad: 6 m2")).first())
     }
 
-    // The pools of 2026-12-28: an area only a property writes was refused as written on no line.
+    // The pools of 2026-12-28: an area only a property writes was refused as written on no line. Their review: a rating
+    // of 4.5 made the rent of the text, 1.250, one euro and a quarter.
     @Test
-    fun `a figure a property writes is one of the note's`() = runTest {
-        val property = NoteProperty("Fläche", PropertyValue.Text("120 m2"))
-        val house = entry("Haus.md", metadata = NoteMetadata.NONE.copy(properties = listOf(property)))
+    fun `a figure a property writes is one of the note's, and tells nothing of those of its text`() = runTest {
+        val properties = listOf(
+            NoteProperty("Fläche", PropertyValue.Text("120 m2")),
+            NoteProperty("Note", PropertyValue.Number("4.5")),
+            NoteProperty("Dosis", PropertyValue.Number("1.250"))
+        )
+
+        val store = FakeNoteContentStore()
+        store.texts[note] = "Miete: 1.250\nStrom: 80"
+        val house = entry(note.value, metadata = NoteMetadata.NONE.copy(properties = properties))
         val context = ToolContext(VAULT, listOf(house), TurnTask("wie viel ist das?"), null)
-        val tally = TallyTool(NoteTextCache(FakeNoteContentStore()))
+
+        val items = listOf("120 m2 | Fläche", "1.250 | Miete\n80 | Strom", "1.250 | Dosis")
 
         assertEquals(
-            listOf("tally sum of 1: 120", "Counted:", "- 120: Fläche: 120 m2"),
-            replyOf(tally, context, "how" to "sum", "items" to "120 m2 | Haus").lines()
+            listOf("tally sum of 1: 120", "tally sum of 2: 1330", "tally sum of 1: 1.25"),
+            items.map {
+                replyOf(TallyTool(NoteTextCache(store)), context, "how" to "sum", "items" to it).lines().first()
+            }
         )
     }
 
