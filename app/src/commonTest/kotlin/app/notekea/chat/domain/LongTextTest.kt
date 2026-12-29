@@ -17,19 +17,20 @@ class LongTextTest {
         val figures = "1" + ",5".repeat(NUMBERS)
 
         assertEquals(
-            listOf<Any>("$figures = 3", "3 ($figures)", emptyList<String>()),
+            listOf(emptyList(), emptyList(), emptyList<String>()),
             listOf(
-                SumsChecked.corrected("$figures = 3"),
-                SumsChecked.corrected("3 ($figures)"),
+                SumsChecked.totalsIn("$figures = 3"),
+                SumsChecked.totalsIn("3 ($figures)"),
                 AnswerFacts.lost("450", emptyList(), "1" + ",5".repeat(LONG), "")
             )
         )
     }
 
     @Test
-    fun `a sum is done again however many numbers it adds`() {
+    fun `a sum is read however many numbers it adds`() {
         val terms = "1" + " + 1".repeat(NUMBERS)
-        assertEquals("$terms = ${NUMBERS + 1}", SumsChecked.corrected("$terms = 3"))
+        val total = "${NUMBERS + 1}"
+        assertEquals(listOf(total), SumsChecked.totalsIn("$terms = $total"))
     }
 
     @Test

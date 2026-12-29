@@ -10,9 +10,7 @@ object AnswerCitations {
 
     /** [text], written over [read] (excerpt `[n]` is `read[n - 1]`), with its citations checked and renumbered. */
     fun of(text: String, read: List<AnswerSource>): Answer {
-        // Sums written out are done again: a small model adds badly.
-        val checked = SumsChecked.corrected(text)
-        val marks = CitationMarks.of(checked)
+        val marks = CitationMarks.of(text)
 
         val order = marks
             .map { it.number }
@@ -20,8 +18,8 @@ object AnswerCitations {
                 it in 1..read.size
             }.distinct()
 
-        val firstMark = marks.firstOrNull()?.range?.first ?: checked.length
-        val cited = StringBuilder(checked.substring(0, firstMark))
+        val firstMark = marks.firstOrNull()?.range?.first ?: text.length
+        val cited = StringBuilder(text.substring(0, firstMark))
 
         marks.forEachIndexed { index, mark ->
             // The space before a citation goes with it: one is written back before each kept, none for one dropped.
@@ -29,8 +27,8 @@ object AnswerCitations {
             cited.trimEndSpaces()
             if (position >= 0) cited.append(" [${position + 1}]")
 
-            val next = marks.getOrNull(index + 1)?.range?.first ?: checked.length
-            val after = checked.substring(mark.range.last + 1, next)
+            val next = marks.getOrNull(index + 1)?.range?.first ?: text.length
+            val after = text.substring(mark.range.last + 1, next)
             cited.append(SPACE_BEFORE_END.replace(after, ""))
         }
 
