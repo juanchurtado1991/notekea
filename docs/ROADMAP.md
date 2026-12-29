@@ -554,7 +554,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       among those offered (2026-12-28, `fix/marks-gaps`). Which row is not (HANDOFF).
       A request that speaks of one note and would change several asks which (2026-12-28, `fix/marks-gaps`), also when
       the turn made the same change to several, and an item goes in the list right under its heading, a row in a table
-      (2026-12-28, `fix/marks-review`).
+      (2026-12-28, `fix/marks-last`). The options are not given to the model with an answer typed: measured, it
+      was worse (HANDOFF).
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.
