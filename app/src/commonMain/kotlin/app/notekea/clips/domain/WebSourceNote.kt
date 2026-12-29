@@ -5,21 +5,23 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteDocument
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
+import app.notekea.core.notes.domain.frontmatter.FrontmatterPatch
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.frontmatter.YamlValues
 
 /**
  * A clipped note read back to update the web sources: its source page, its section's depth, the article under "Original
  * text", and the note with a newer article in its place.
  */
 object WebSourceNote {
-    private val SOURCE = Regex(
-        "^source:\\s*\"?(https?://[^\"\\s]+)\"?\\s*$",
-        RegexOption.MULTILINE
-    )
-
-    private val LEVELS = Regex("^levels:\\s*(\\d)\\s*$", RegexOption.MULTILINE)
-
-    private val CLIPPED = Regex("^clipped:.*$", RegexOption.MULTILINE)
+    private const val SOURCE = "source"
+    private const val LEVELS = "levels"
+    private const val CLIPPED = "clipped"
+    private const val ARTICLE = "article-hash"
+    private val PAGE = Regex("https?://\\S+")
     private const val BLOCK_BREAK = "\n\n"
 
     // A page that lost two thirds of a real article is more likely a wall or a "not found" than a new version.
@@ -27,19 +29,17 @@ object WebSourceNote {
     private const val REAL_ARTICLE = 400
 
     /** The address in the note's `source` property; null for a note that was not clipped. */
-    fun sourceOf(text: String): String? = SOURCE
-        .find(frontmatterOf(text))
-        ?.groupValues
-        ?.get(index = 1)
+    fun sourceOf(text: String): String? = valueOf(text, SOURCE)
+        ?.takeIf { PAGE.matches(it) }
         ?.replace(oldValue = "%22", newValue = "\"")
 
     /** The levels of links its section was clipped to, 1 when the note does not say. */
-    fun levelsOf(text: String): Int = LEVELS
-        .find(frontmatterOf(text))
-        ?.groupValues
-        ?.get(index = 1)
-        ?.toIntOrNull()
-        ?: 1
+    fun levelsOf(text: String): Int = valueOf(text, LEVELS)?.toIntOrNull() ?: 1
+
+    private fun valueOf(text: String, property: String): String? = FrontmatterBlocks
+        .of(frontmatterOf(text))
+        ?.blockNamed(property)
+        ?.let { YamlValues.unquoted(it.inlineValue) }
 
     /** The article under "Original text", as it was clipped, its lines ending as an article's do. */
     fun originalOf(text: String): String {
@@ -113,14 +113,13 @@ object WebSourceNote {
         if (originalIn(text) == null) return text
         val ending = LineEnds.of(text)
 
-        val head = headOf(text = text).replaceFirst(
-            CLIPPED,
-            WebClipNote.CLIPPED + today
-        )
-
+        val header = frontmatterOf(text)
+        val day = CalendarDate.ofIso(today)
+        val dated = day?.let { FrontmatterPatch().set(header, CLIPPED, PropertyValue.Date(it)) } ?: header
+        val head = headOf(text).removePrefix(header)
         val body = LineEnds.withEnds(article.trim(), ending)
 
-        return marked(head + WebClipNote.ORIGINAL + ending + ending + body + ending)
+        return marked(dated + head + WebClipNote.ORIGINAL + ending + ending + body + ending)
     }
 
     /** The clipped note [text] saying under its source which article it keeps, so a later edit is told apart. */
@@ -138,17 +137,13 @@ object WebSourceNote {
 
     private fun withMark(text: String, mark: ArticleMark): String {
         val header = frontmatterOf(text)
-        val ending = LineEnds.of(text)
+        val properties = FrontmatterBlocks.of(header) ?: return text
 
-        val lines = header.split(ending).flatMap { line ->
-            when {
-                ArticleMark.of(line) != null -> emptyList()
-                SOURCE.matches(line) -> listOf(line, mark.line)
-                else -> listOf(line)
-            }
+        val blocks = properties.blocks.filterNot { it.isNamed(ARTICLE) }.flatMap { block ->
+            listOfNotNull(block, FrontmatterBlocks.Block(listOf(mark.line), ARTICLE).takeIf { block.isNamed(SOURCE) })
         }
 
-        return lines.joinToString(ending) + text.removePrefix(header)
+        return properties.copy(blocks).toHeader() + text.removePrefix(header)
     }
 
     /**

@@ -36,4 +36,22 @@ class WebSourceNoteTest {
             )
         )
     }
+
+    // The address was read with a pattern of its own: in single quotes, or with a comment, the note was no clip.
+    @Test
+    fun `a clip's properties are read however YAML lets them be written`() {
+        val written = listOf("'https://x.com/a'", "https://x.com/a # the source", "\"https://x.com/a\"").map { source ->
+            "---\nsource: $source\nlevels: '2'\n---\n\n## Original text\n\nOne.\n"
+        }
+
+        val expected = listOf<Any?>("https://x.com/a", 2, 1)
+
+        assertEquals(
+            List(3) { expected },
+            written.map { note ->
+                val marks = WebSourceNote.marked(note).lines().count { it.startsWith("article-hash: ") }
+                listOf(WebSourceNote.sourceOf(note), WebSourceNote.levelsOf(note), marks)
+            }
+        )
+    }
 }
