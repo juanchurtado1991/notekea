@@ -1,6 +1,6 @@
 package app.notekea.clips.data.browser
 
-import app.notekea.BrowserAtExit
+import app.notekea.BrowserWithApp
 import app.notekea.clips.data.ChromiumPageFetcher
 import app.notekea.core.data.JvmAppDispatchers
 import kotlinx.coroutines.CoroutineScope
@@ -20,7 +20,7 @@ internal object BrowserHolder {
     fun main(arguments: Array<String>) {
         val launcher = BrowserLauncher(RealBrowser::orSkip, RealBrowser.system, Path.of(arguments.single()))
         val fetcher = ChromiumPageFetcher(launcher, JvmAppDispatchers())
-        BrowserAtExit.install(koinApplication { modules(module { single { fetcher } }) }.koin)
+        BrowserWithApp.install(koinApplication { modules(module { single { fetcher } }) }.koin)
 
         CoroutineScope(Dispatchers.IO).launch {
             fetcher.kept {

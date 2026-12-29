@@ -20,8 +20,8 @@ internal class BrowserLauncher(
 ) {
     private val logger = Logger.withTag(LOG_TAG)
 
-    // Swept once, of the profiles a Notekea that crashed left.
-    private val sweptProfiles by lazy { profiles.also(BrowserProcess::sweep) }
+    /** Deletes the profiles of a Notekea that is gone, those the system lets go. */
+    fun sweep() = BrowserProcess.sweep(profiles)
 
     suspend fun launch(): Outcome<RunningBrowser, PageProblem> {
         val browser = browserOf() ?: return Outcome.Failure(PageProblem.NO_BROWSER)
@@ -30,7 +30,8 @@ internal class BrowserLauncher(
         var isStarted = false
 
         try {
-            process = BrowserProcess.start(browser, argumentsOf(browser, guard), system, sweptProfiles)
+            sweep()
+            process = BrowserProcess.start(browser, argumentsOf(browser, guard), system, profiles)
             val running = withTimeoutOrNull(startLimit) { RunningBrowser.open(process, guard) }
 
             if (running != null) {

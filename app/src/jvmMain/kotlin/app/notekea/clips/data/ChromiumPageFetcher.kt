@@ -94,6 +94,9 @@ class ChromiumPageFetcher internal constructor(
         browser = null
     }
 
+    /** Deletes what a Notekea that was killed left of its browser; one still held waits for the next browser started. */
+    fun sweep() = launcher.sweep()
+
     /**
      * Ends the browser whatever is being read, in [CLOSE_LIMIT] at most; one still starting, or that takes longer, is
      * left to end with Notekea.
