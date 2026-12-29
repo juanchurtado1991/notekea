@@ -82,6 +82,8 @@ data class ChatEntry(
     val foundSources: List<FoundSource> = emptyList(),
     val omittedSources: Int = 0,
     val pickedSources: Set<String> = emptySet(),
+    // The sources found and not ticked when those that were are read: offered, none ticked, if none of them could be.
+    val untickedSources: List<FoundSource> = emptyList(),
     // A turn of an earlier session: what it proposed then and how that ended, said in a line in the card's place.
     val proposal: TurnItem.Proposal? = null,
     // The note a question of the open note or its folder was asked around, which stays its own when another note

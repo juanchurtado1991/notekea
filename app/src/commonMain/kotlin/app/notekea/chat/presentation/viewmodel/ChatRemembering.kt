@@ -65,7 +65,7 @@ internal class ChatRemembering(
     private fun read(id: Long) {
         val entry = host.state.value.entryOf(id) ?: return
 
-        val picked = entry.foundSources.filter {
+        val (picked, unticked) = entry.foundSources.partition {
             it.result.url in entry.pickedSources
         }
 
@@ -74,7 +74,8 @@ internal class ChatRemembering(
         asking.askAfter(
             entry,
             entry.task.reading(picked.map { it.result.url }),
-            entry.question
+            entry.question,
+            unticked = unticked
         )
     }
 

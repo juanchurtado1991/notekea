@@ -4,6 +4,7 @@ import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 import kotlin.random.Random
 
@@ -50,10 +51,17 @@ class TurnWeb(val asksFirst: Boolean = false) {
     /** Why the turn's searches gave no page at all, as the last one failed; null when one did, or none was made. */
     val problem: WebSearchProblem? get() = failures.lastOrNull().takeIf { waiting.isEmpty() }
 
-    private val unopened = mutableListOf<String>()
+    private val unread = mutableMapOf<String, PageProblem>()
 
-    /** Whether a page needed a browser and this computer has none: the turn stops, and the person is offered one. */
-    val lacksBrowser: Boolean get() = unopened.isNotEmpty()
+    /**
+     * Why the turn cannot go on, told by the app and not left to the model: a page needed a browser and this computer
+     * has none, or none of the pages the person [ticked] could be read; null while it can.
+     */
+    fun endOf(ticked: List<String>): PageProblem? {
+        if (PageProblem.NO_BROWSER in unread.values) return PageProblem.NO_BROWSER
+        val reasons = ticked.map { unread[it] }
+        return reasons.firstOrNull().takeIf { null !in reasons }
+    }
 
     // What is done when the turn ends: what it kept beside itself is let go.
     private val closing = mutableListOf<suspend () -> Unit>()
@@ -83,8 +91,8 @@ class TurnWeb(val asksFirst: Boolean = false) {
         failures += problem
     }
 
-    fun unopened(url: String) {
-        unopened += url
+    fun unread(url: String, problem: PageProblem) {
+        unread[url] = problem
     }
 
     fun read(url: String) {
@@ -96,6 +104,7 @@ class TurnWeb(val asksFirst: Boolean = false) {
 
     fun keep(page: ReadPage) {
         texts += page
+        unread -= page.address
     }
 
     fun allow(url: String) {

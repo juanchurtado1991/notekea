@@ -236,7 +236,7 @@ class KeptChangesTest {
     // Asks for a page that this computer has no browser to read.
     private object UnopenedPage : ChatTool by FakeTool("unopened", "reads a page") {
         override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-            context.web.unopened("https://example.de/sapiens")
+            context.web.unread("https://example.de/sapiens", PageProblem.NO_BROWSER)
             return ToolResult("could not be read")
         }
     }
