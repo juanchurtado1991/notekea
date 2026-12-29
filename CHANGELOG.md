@@ -154,6 +154,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stays above them, in its list, and a row is only ever put in a table.
 - When a change you asked for one note was made ready for several, the chat asks which one, and two buttons never read
   the same.
+- When you answer in words which note you mean and the chat still has to ask, it offers the notes it had shown you, not
+  others.
 - Asked to change or delete "the note" of a folder that has several, the chat asks which one instead of taking them all.
 - A card says it may not be all you asked for also when the chat stopped as it was repeating itself.
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a

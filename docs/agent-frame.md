@@ -221,10 +221,10 @@ note and of the line or the list, and never the same one twice. Several notes ar
 
 **One note read as every one** (`OneOrMore`): the frame reads "delete the note in the Trips folder" as every note there.
 When it says every one, and the changes reach two notes or more, the model is asked by the grammar of the request, once,
-whether the person speaks of one or of more. Any reply but "more", one that cannot be read too, asks which, with those notes as the
-buttons, by the same question; `ConditionMembers` then reads none. In the bench (12B, 2026-12-28) it asked about 12 of
-13 requests of one note, in eight languages, and for nothing about 1 of 19 of all ("borra todo lo que está en la carpeta
-Clients").
+whether the person speaks of one or of more. Any reply but "more", one that cannot be read too, asks which, with those
+notes as the buttons, by the same question; `ConditionMembers` then reads none. In the bench (12B, 2026-12-28) it asked
+about 12 of 13 requests of one note, in eight languages, and for nothing about 1 of 19 of all ("borra todo lo que está
+en la carpeta Clients").
 
 The words of the two questions are not the same: each was measured best for its things (12B, 2026-12-28), on requests
 that fit several and as many that fit one. Of notes, 1 of 13 was not asked about and 0 of 13 for nothing, where the
@@ -248,11 +248,13 @@ adds the task. A request read as one to add something is told nothing, nor is on
 
 What each option stands for is kept with it (`Chosen`: the note's path, the line and its headings), so it is never
 looked for again in the text. The choice goes on with the earlier request, and settles it whatever the names are. An
-answer typed instead ("the second") that settles
-nothing is not asked the same again: the loop is told what was offered, in order, and works with the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of
-its own to work on alone, the model says (`TurnRouter.answeredOf`). The question, its options, what they stand for and
-its request are kept in the chat's history (`TurnAsked`), so it can be answered, and gone on with, when the chat is
-opened again. For notes, the task's words are offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
+answer typed instead ("the second") that settles nothing is not asked the same again: the loop is told what was offered,
+in order, and works with the answer (`TaskFrame.isAsked`). If it then changes a note that was not offered, that one is
+marked among those that were, not among what the frame reads in the answer alone. Whether what is typed is an answer at
+all, or a request of its own to work on alone, the model says (`TurnRouter.answeredOf`). The question, its options, what
+they stand for and its request are kept in the chat's history (`TurnAsked`), so it can be answered, and gone on with,
+when the chat is opened again. For notes, the task's words are offered to the memory with the note chosen
+(`TaskFrame.rememberingOf`).
 
 ## 6. What the loop is held to
 

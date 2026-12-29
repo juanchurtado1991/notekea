@@ -111,6 +111,13 @@ data class TurnTask(
         .filterIsInstance<TaskPart.Answered>()
         .filter { part -> part.offered.any { it in things } }
 
+    /** The notes the newest message's questions offered them, by a line of theirs too, when they typed instead. */
+    val notesTypedOn: Set<RelativePath>
+        get() = newest.typed
+            .flatMap { it.offered }
+            .map { it.note }
+            .toSet()
+
     /** Whether any of [things] was offered to them and they wrote words of their own: it is not asked about again. */
     fun isAnswered(things: Collection<Chosen>): Boolean = answersOn(things).any { it.isTyped }
 
