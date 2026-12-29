@@ -31,6 +31,10 @@ internal class ChatKeeping(
     private var summary: String? = null
     private var compactedThrough = NONE
 
+    // The last entry there was when a compaction emptied nothing, null otherwise: another is made on its own once what
+    // was said since fills what the model is shown, before any of it is out of its sight, not after every reply.
+    private var leftFullAt: Long? = null
+
     // When the last question was asked: a chat left for a while, or one from an earlier session, is compacted first.
     private var lastAsked: Instant? = null
 
@@ -92,7 +96,8 @@ internal class ChatKeeping(
     fun remember(isAsked: Boolean = false) {
         val usage = usage()
         host.reduce { it.copy(contextUsage = usage) }
-        val isDue = (isAsked || usage >= 1f) && compaction?.isActive != true
+        val isRetried = leftFullAt?.let { last -> kept().count { it.id > last } >= ConversationMemory.TURNS } ?: true
+        val isDue = (isAsked || (usage >= 1f && isRetried)) && compaction?.isActive != true
         if (!isDue) return
         compaction = host.launch { compacted() }
     }
@@ -147,6 +152,7 @@ internal class ChatKeeping(
         compaction = null
         summary = null
         compactedThrough = NONE
+        leftFullAt = null
 
         host.launch {
             writing.withLock {
@@ -155,6 +161,8 @@ internal class ChatKeeping(
             }
         }
     }
+
+    private fun kept(): List<ChatEntry> = host.state.value.entries.filter { it.isKept }
 
     private fun usage(): Float = memory.usageOf(conversationOf(host.state.value.entries))
 
@@ -173,13 +181,13 @@ internal class ChatKeeping(
         host.reduce { it.copy(isCompacting = true) }
 
         try {
-            val kept = host.state.value.entries
-                .filter { it.isKept }
-            val after = memory.compact(conversationOf(kept))
+            val before = kept()
+            val after = memory.compact(conversationOf(before))
             summary = after.summary
-            compactedThrough = kept.getOrNull(after.compacted - 1)?.id ?: NONE
+            compactedThrough = before.getOrNull(after.compacted - 1)?.id ?: NONE
         } finally {
             val usage = usage()
+            leftFullAt = kept().lastOrNull()?.id.takeIf { usage >= 1f }
             host.reduce { it.copy(isCompacting = false, contextUsage = usage) }
         }
     }
