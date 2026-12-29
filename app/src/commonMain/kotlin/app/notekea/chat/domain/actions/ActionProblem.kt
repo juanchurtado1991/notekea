@@ -52,9 +52,6 @@ sealed interface ActionProblem {
     /** The request in plain words could not be turned into a query of the vault's properties. */
     data class UnknownQuery(val property: String?) : ActionProblem
 
-    /** A choice of notes names a tag no note has. */
-    data class UnknownTag(val tag: String) : ActionProblem
-
     /** A pasted text longer than the notes it can become ([words] in it). */
     data class TextTooLong(val words: Int) : ActionProblem
 

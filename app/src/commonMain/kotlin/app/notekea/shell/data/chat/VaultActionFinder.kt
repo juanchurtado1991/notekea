@@ -116,8 +116,9 @@ class VaultActionFinder(
                 )
             }
 
+            // The model is shown the query that found nothing, and tries other words by itself.
             is QueryTranslation.UnknownTag -> {
-                return Outcome.Failure(ActionProblem.UnknownTag(translated.tag))
+                translated.query
             }
 
             is QueryTranslation.UnknownFolder,
