@@ -34,6 +34,7 @@ private fun SuiteBuilder.agentWorks() {
         precondition = ChatModels.any
     ) {
         openChat()
+        val before = file(AREPAS).toFile().readText()
         ask(TASK)
 
         // Its steps vary (a search, notes listed, the recipe read): one of them is listed before the card.
@@ -49,10 +50,7 @@ private fun SuiteBuilder.agentWorks() {
 
         expectText("Do it")
 
-        expectFileStays(
-            AREPAS,
-            file(AREPAS).toFile().readText()
-        )
+        expectFileStays(AREPAS, before)
 
         click("Do it")
 
