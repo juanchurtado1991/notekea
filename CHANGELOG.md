@@ -85,6 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ticked for the chat can be read, it says why and offers the sources you left. Large documentation takes longer to
   read than before. Where the system would not run a downloaded browser, as Ubuntu, it asks for Chrome or Edge to be
   installed instead.
+- In the chat, what a box ticks is written beside it, and clicking the text ticks it too: the title of each source
+  found, each page of your web sources, and Remember for next time.
 - A clip keeps the lists, tables and data of its page that were left out. A clip whose page did not change is not
   written again for it.
 - The FFmpeg download for large videos goes on from where it stopped, says when the disk has no room for it, and gives

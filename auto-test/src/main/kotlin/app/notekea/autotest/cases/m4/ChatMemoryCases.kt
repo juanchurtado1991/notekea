@@ -92,7 +92,8 @@ private fun SuiteBuilder.searched() {
         expected(
             "Cuando no lo encuentra ofrece Search the web. La búsqueda aparece como un paso con lo " +
                 "buscado. " +
-                "Una tarjeta lista las fuentes, las de confianza marcadas y las nuevas con Remember ▾. " +
+                "Una tarjeta lista las fuentes, cada una con el título de su página y su sitio, las de confianza " +
+                "marcadas y las nuevas con Remember ▾. " +
                 "La respuesta sale de la página marcada, con su enlace."
         )
     }

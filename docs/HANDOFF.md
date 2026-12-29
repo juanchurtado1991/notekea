@@ -146,6 +146,8 @@ know to go on:
 - **Pages the person ticked and none of them read** end the turn by code (`TurnWeb.endOf`), with the first one's reason
   and the sources not ticked. Of pages read without asking (the setting as it comes) or written in the request, the
   model is still the one that tells it.
+- **A checkbox with its text is `NotekeaLabeledCheckbox`:** `NotekeaCheckbox` draws no label, it only says it to screen
+  readers. Three lists of the chat used it as if it did, so the sources had no title.
 - **Every document of the tab is judged** (`PageLoad`), the first and those its scripts lead to, and its body is taken
   by parts, given up over 10 MB and handed back to the browser whole. A body sent with no length and cut halfway cannot
   be told from a whole one: Chromium gives both the same.

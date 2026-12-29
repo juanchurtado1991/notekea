@@ -797,6 +797,7 @@ so deleting its profile waits for them.
 
 A second look the same day found that a browser which stopped reading would hold the turn, Stop and the exit, as what
 was ordered was written by who asked for it. It found too that, when the only page ticked refused, the chat said the
-notes did not hold the answer. Of 65 pages read at the developer's computer 12 were refused, Wikipedia's with a 429 that
-was over minutes later: that has a reason of its own.
+notes did not hold the answer. Of 65 pages read at the developer's computer 12 were refused, Wikipedia's with a 429
+that was over minutes later: that has a reason of its own. The pictures of that end showed the sources with no title,
+as three boxes of the chat said theirs to screen readers alone.
 

@@ -1,85 +1,34 @@
 package app.notekea.core.presentation.designsystem.components.fields
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.resources.Res
-import app.notekea.resources.checkbox_checked
-import app.notekea.resources.checkbox_unchecked
-import org.jetbrains.compose.resources.stringResource
 
-private const val CHECK_SIZE_RATIO = 0.75f
-private const val CORNER_DP = 3
-private const val DEFAULT_SIZE_DP = 16
 private const val PREVIEW_LABEL = "Buy flour"
 
-/** A small square checkbox, read by screen readers as a checkbox named [label]. */
+/**
+ * A small square checkbox alone: [label] is for screen readers and is not drawn. With its text beside it, it is a
+ * [NotekeaLabeledCheckbox].
+ */
 @Composable
 fun NotekeaCheckbox(
     checked: Boolean,
     onClick: () -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    size: Int = DEFAULT_SIZE_DP
-) {
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(CORNER_DP.dp)
-
-    val state = stringResource(
-        if (checked) Res.string.checkbox_checked else Res.string.checkbox_unchecked
-    )
-
-    Box(
-        modifier
-            .size(size = size.dp)
-            .focusBorder(color = colors.primary, shape = shape)
-            .clip(shape = shape)
-            .background(color = if (checked) colors.primary else colors.surface)
-            .border(
-                width = NotekeaDimensions.BorderWidth,
-                color = if (checked) colors.primary else colors.outline,
-                shape = shape
-            ).clickable(role = Role.Checkbox, onClick = onClick)
-            .pointerHoverIcon(icon = PointerIcon.Hand)
-            .semantics {
-                contentDescription = label
-                stateDescription = state
-            },
-        Alignment.Center
-    ) {
-        if (checked) {
-            Icon(
-                NotekeaIcons.Checked,
-                null,
-                Modifier.size((size * CHECK_SIZE_RATIO).dp),
-                colors.onPrimary
-            )
-        }
-    }
-}
+    size: Int = CHECKBOX_SIZE_DP
+) = CheckboxMark(
+    checked,
+    modifier.checkable(checked, onClick).semantics { contentDescription = label },
+    size
+)
 
 @Preview
 @Composable

@@ -291,6 +291,7 @@ Built in #142:
   General offer to download. No second way is kept. The article is taken by what the page marks (`main`, its title),
   so lists, tables and data stay. The list of a web search is still asked for without it. When none of the pages
   ticked in the chat can be read, the app says why and offers the sources left. Cases 4.4-09, 4.4-10, 4.7-20, 5.2-10.
+  The chat's boxes show what they tick (`NotekeaLabeledCheckbox`).
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 96 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
