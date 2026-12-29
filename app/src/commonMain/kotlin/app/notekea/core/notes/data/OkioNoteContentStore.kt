@@ -2,6 +2,7 @@ package app.notekea.core.notes.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.files.FileLimits
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileAttributes
 import app.notekea.core.notes.domain.NotesError
@@ -28,6 +29,9 @@ class OkioNoteContentStore(
         val file = fileOf(vaultPath, path)
 
         try {
+            // A film is never whole in memory, though its bytes may pass for text.
+            val isTooLarge = (fileSystem.metadata(file).size ?: 0) > FileLimits.MAX_SYNCED_BYTES
+            if (isTooLarge) return@withContext Outcome.Failure(NotesError.Unreadable(path.value))
             val bytes = fileSystem.read(file) { readByteArray() }
             Outcome.Success(bytes.decodeToString(throwOnInvalidSequence = true))
         } catch (_: IOException) {

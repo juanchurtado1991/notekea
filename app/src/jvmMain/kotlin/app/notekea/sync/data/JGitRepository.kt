@@ -214,7 +214,9 @@ class JGitRepository(
             }
 
             ConflictChoice.THEIRS -> {
-                Files.delete(copy)
+                // One too large to sync is in no commit: this is its only copy.
+                val isOnly = LargeFiles.isOver(copy.toFile())
+                if (isOnly) VaultAside(File(vaultPath)).discard(copy.toFile()) else Files.delete(copy)
             }
 
             ConflictChoice.BOTH -> {

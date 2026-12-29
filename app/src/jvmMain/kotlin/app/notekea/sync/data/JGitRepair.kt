@@ -91,9 +91,10 @@ internal class JGitRepair(private val git: Git) {
     private fun takeRemote() {
         val trash = aside.freeFolder(REPAIR_FOLDER)
         val status = git.status().call()
+        val remote = repository.resolve("${JGitBranches.REMOTE_REFS}$branch")
 
         aside.keep(
-            status.modified + status.untracked + status.conflicting + LargeFiles.leftOut(git),
+            status.modified + status.untracked + status.conflicting + LargeFiles.reachedBy(git, remote),
             trash
         )
 
@@ -104,7 +105,7 @@ internal class JGitRepair(private val git: Git) {
             trash
         )
 
-        val remote = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}") ?: return
+        if (remote == null) return
 
         git
             .reset()

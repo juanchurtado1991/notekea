@@ -37,7 +37,7 @@ sealed interface NotesError {
 
     data class PermissionDenied(val path: String) : NotesError
 
-    /** Not readable as UTF-8: a disk error, or another encoding Notekea must not rewrite. */
+    /** Not readable as text: a disk error, an encoding other than UTF-8, never rewritten, or a file too large. */
     data class Unreadable(val path: String) : NotesError
 
     data class RevealFailed(val path: String) : NotesError

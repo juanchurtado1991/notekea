@@ -19,21 +19,24 @@ internal object JGitExclude {
     private val MARKED = Regex("(?m)^$MARK\\R$VAULT_ROOT(.+)\\R?")
 
     /** Adds [paths], relative to the vault, as patterns that match each of them and nothing else. */
-    fun add(git: Git, paths: List<String>) = ensure(
-        git,
-        paths.map { VAULT_ROOT + it.replace(SPECIAL, ESCAPED) },
-        MARK + NEW_LINE
-    )
+    fun add(git: Git, paths: List<String>) {
+        // One the person wrote is not taken for Notekea's: only a marked one is followed by its size.
+        val missing = paths - leftOut(git).toSet()
+        append(git, missing.map { MARK + NEW_LINE + VAULT_ROOT + it.replace(SPECIAL, ESCAPED) })
+    }
 
-    /** Adds those of [patterns] that are not there yet, each after [mark]. */
-    fun ensure(git: Git, patterns: List<String>, mark: String = "") {
+    /** Adds those of [patterns] that are not there yet. */
+    fun ensure(git: Git, patterns: List<String>) {
         val exclude = fileOf(git)
         val lines = if (exclude.isFile) exclude.readLines() else emptyList()
-        val missing = patterns - lines.toSet()
-        if (missing.isEmpty()) return
+        append(git, patterns - lines.toSet())
+    }
 
+    private fun append(git: Git, entries: List<String>) {
+        if (entries.isEmpty()) return
+        val exclude = fileOf(git)
         exclude.parentFile.mkdirs()
-        exclude.appendText(missing.joinToString(NEW_LINE, NEW_LINE, NEW_LINE) { mark + it })
+        exclude.appendText(entries.joinToString(NEW_LINE, NEW_LINE, NEW_LINE))
     }
 
     /** The paths [add] left out and [review] has not taken back. */
@@ -43,14 +46,14 @@ internal object JGitExclude {
     }
 
     /** Takes back what [add] left out and [isLeftOut] no longer holds for. */
-    fun review(git: Git, isLeftOut: (file: File) -> Boolean) {
+    fun review(git: Git, isLeftOut: (path: String) -> Boolean) {
         val exclude = fileOf(git)
         if (!exclude.isFile) return
 
         val written = exclude.readText()
 
         val kept = MARKED.replace(written) {
-            if (isLeftOut(File(git.repository.workTree, pathOf(it)))) it.value else ""
+            if (isLeftOut(pathOf(it))) it.value else ""
         }
 
         if (kept != written) exclude.writeText(kept)

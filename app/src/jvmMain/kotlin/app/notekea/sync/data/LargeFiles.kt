@@ -4,6 +4,7 @@ import app.notekea.core.domain.files.FileLimits
 import co.touchlab.kermit.Logger
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
+import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
 
@@ -62,41 +63,66 @@ internal object LargeFiles {
     /** The files left out for their size now, whether the repository holds an earlier version or none. */
     fun leftOut(git: Git): List<String> = JGitExclude.leftOut(git).filter { isOver(File(git.repository.workTree, it)) }
 
+    /** Those of [leftOut] that going to [commit] would write over or take away: the ones it or the index holds. */
+    fun reachedBy(git: Git, commit: ObjectId?): Set<String> {
+        val left = leftOut(git)
+        val index = git.repository.readDirCache()
+        val inCommit = commit?.let { sizesIn(git, it.name, left).keys }.orEmpty()
+        return inCommit + left.filter { index.getEntry(it) != null }
+    }
+
     /**
      * Has Git take each file left out for unchanged while it is over the limit, and no longer: by its size now, as
-     * another Git may have dropped the mark.
+     * another Git may have dropped the mark. The files that stay out.
      */
-    fun mark(git: Git) {
-        val left = JGitExclude.leftOut(git)
-        if (left.isEmpty()) return
+    fun mark(git: Git): Set<String> {
+        val excluded = JGitExclude.leftOut(git)
+        if (excluded.isEmpty()) return emptySet()
+        val large = leftOut(git)
+        val kept = large.toSet() - takenByRemote(git, large, FileLimits.MAX_SYNCED_BYTES)
         val index = git.repository.lockDirCache()
 
         try {
-            left.mapNotNull { index.getEntry(it) }.forEach {
-                it.isAssumeValid = isOver(File(git.repository.workTree, it.pathString))
-            }
-
+            excluded.mapNotNull { index.getEntry(it) }.forEach { it.isAssumeValid = it.pathString in kept }
             index.write()
             check(index.commit()) { NOT_MARKED }
         } finally {
             index.unlock()
         }
+
+        return kept
+    }
+
+    /**
+     * A file left out that is gone (renamed, moved or deleted) comes back as it last fitted: the other devices still
+     * have that version, and its going would delete it there with nothing in its place.
+     */
+    fun bringBackGone(git: Git) {
+        val index = git.repository.readDirCache()
+
+        val gone = JGitExclude.leftOut(git).filter {
+            index.getEntry(it) != null && !File(git.repository.workTree, it).exists()
+        }
+
+        if (gone.isNotEmpty()) git.checkout().addPaths(gone).call()
     }
 
     // The paths the remote's branch, as last fetched, holds over the limit: a host that took them takes them again.
-    private fun takenByRemote(git: Git, paths: List<String>, maxBytes: Long): Set<String> {
-        val repository = git.repository
+    private fun takenByRemote(git: Git, paths: List<String>, maxBytes: Long): Set<String> =
+        sizesIn(git, "${JGitBranches.REMOTE_REFS}${git.repository.branch}", paths).filterValues { it > maxBytes }.keys
 
-        val tree = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}^{tree}") ?: return emptySet()
+    /** The size of each of [paths] that [commit] holds. */
+    private fun sizesIn(git: Git, commit: String, paths: List<String>): Map<String, Long> {
+        val repository = git.repository
+        val tree = repository.resolve("$commit^{tree}") ?: return emptyMap()
 
         return repository.newObjectReader().use { reader ->
-            paths.filterTo(mutableSetOf()) { path ->
-                TreeWalk
-                    .forPath(reader, path, tree)
-                    ?.use {
-                        reader.getObjectSize(it.getObjectId(0), Constants.OBJ_BLOB) > maxBytes
-                    } == true
-            }
+            paths
+                .mapNotNull { path ->
+                    TreeWalk
+                        .forPath(reader, path, tree)
+                        ?.use { path to reader.getObjectSize(it.getObjectId(0), Constants.OBJ_BLOB) }
+                }.toMap()
         }
     }
 }

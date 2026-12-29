@@ -3,6 +3,7 @@ package app.notekea.sync.data
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.errors.EmptyCommitException
 import org.eclipse.jgit.lib.RepositoryState
+import java.io.File
 
 /**
  * Commits every change of the vault, leaving out first what no other device could use: files over the host's limit
@@ -18,8 +19,9 @@ internal object JGitCommit {
 
     fun all(git: Git, message: String) {
         // What nothing keeps out any more (a film compressed, a folder no longer a repository) is synced again.
-        LargeFiles.mark(git)
-        JGitExclude.review(git) { LargeFiles.isOver(it) || NestedRepositories.isNested(it) }
+        LargeFiles.bringBackGone(git)
+        val large = LargeFiles.mark(git)
+        JGitExclude.review(git) { it in large || NestedRepositories.isNested(File(git.repository.workTree, it)) }
 
         val status = git.status().call()
         if (status.isClean) return

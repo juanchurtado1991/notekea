@@ -80,7 +80,7 @@ internal class JGitStart(private val git: Git) {
 
         val brought = commitOf(BROUGHT) ?: head
         val theirs = JGitPending.between(git, brought, commit)
-        val written = JGitPending.uncommitted(git) + LargeFiles.leftOut(git)
+        val written = JGitPending.uncommitted(git) + LargeFiles.reachedBy(git, commit)
         val touched = written + JGitPending.between(git, head, brought)
         val deleted = touched.filterNot { File(vault, it).exists() } - theirs
 

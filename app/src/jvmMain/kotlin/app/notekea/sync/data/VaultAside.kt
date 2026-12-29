@@ -33,6 +33,13 @@ internal class VaultAside(private val vault: File) {
         )
     }
 
+    /** [file] moved to the vault's trash, beside an earlier one of its name. */
+    fun discard(file: File) {
+        val place = File(File(vault, TRASH), file.relativeTo(vault).path)
+        place.parentFile.mkdirs()
+        FreeFile.moveBeside(file, place)
+    }
+
     /** [file] copied to [wanted], or beside it when another is there; nothing when one of them holds the same. */
     fun keepBeside(file: File, wanted: File) {
         val place = FreeFile.names(wanted).first { !it.exists() || isSame(it, file) }

@@ -3,6 +3,7 @@ package app.notekea.sync.data
 import app.notekea.core.domain.files.FileLimits
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.sync.domain.ConflictChoice
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
@@ -184,6 +185,95 @@ class LargeFileSyncTest : TwoComputers("notekea-large-files") {
         assertEquals(List(2) { done } to CUT, synced to laptop.read(PATH))
     }
 
+    // It was deleted, and no commit had it.
+    @Test
+    fun `answered with the remote's version, it goes to the vault's trash`() = runBlocking {
+        bothWithFilm()
+        desktop.grow()
+        sync(desktop)
+        laptop.write(PATH, CUT)
+        listOf(laptop, desktop).forEach { sync(it) }
+
+        val resolved = git.resolve(desktop.path, RelativePath(PATH), ConflictChoice.THEIRS)
+
+        assertEquals(
+            listOf<Any?>(done, CUT, false, true),
+            listOf(resolved, desktop.read(PATH), File(desktop, COPY).exists(), desktop.isGrown(".trash/$COPY"))
+        )
+    }
+
+    // Its line was taken for Notekea's, and the film committed.
+    @Test
+    fun `one the person excluded too stays as it last fitted, and their line stays`() = runBlocking {
+        bothWithFilm()
+        val exclude = File(desktop, ".git/info/exclude")
+        exclude.appendText("\n/$PATH\n")
+        desktop.grow()
+
+        val synced = listOf(desktop, laptop).map { sync(it) }
+        desktop.write(PATH, CUT)
+        val fitted = listOf(desktop, laptop).map { sync(it) }
+
+        assertEquals(
+            listOf<Any?>(List(4) { done }, CUT, 1),
+            listOf(synced + fitted, laptop.read(PATH), exclude.readLines().count { it == "/$PATH" })
+        )
+    }
+
+    // The old name's version was deleted on the other computer, which got nothing for it.
+    @Test
+    fun `renamed, its last version that fitted comes back here and stays there`() = runBlocking {
+        bothWithFilm()
+        desktop.grow()
+        sync(desktop)
+        File(desktop, PATH).renameTo(File(desktop, "Talk.mp4"))
+        val renamed = listOf(desktop, laptop).map { sync(it) }
+        val both = listOf(desktop, laptop).map { it.read(PATH) }
+
+        File(desktop, PATH).delete()
+        val deleted = listOf(desktop, laptop).map { sync(it) }
+
+        assertEquals(
+            listOf<Any?>(List(4) { done }, List(2) { FILM }, true, null),
+            listOf(renamed + deleted, both, desktop.isGrown("Talk.mp4"), laptop.read(PATH))
+        )
+    }
+
+    @Test
+    fun `going back sets aside only those that Git would write over`() = runBlocking {
+        bothWithFilm()
+        desktop.grow()
+        desktop.grow("Never synced.mp4")
+        sync(desktop)
+
+        val reached = Git.open(desktop).use { LargeFiles.reachedBy(it, it.repository.resolve(Constants.HEAD)) }
+
+        assertEquals(setOf(PATH), reached)
+    }
+
+    @Test
+    fun `once the host holds a version as large, it is synced as any other file`() = runBlocking {
+        bothWithFilm()
+        desktop.grow()
+        sync(desktop)
+        laptop.grow(extra = 2)
+
+        Git.open(laptop).use {
+            it.add().addFilepattern(PATH).call()
+            it.commit().setMessage("as another Git does").call()
+        }
+
+        git.push(laptop.path, null)
+        val synced = sync(desktop)
+
+        val isAllCommitted = Git.open(desktop).use { it.status().call().isClean && JGitExclude.leftOut(it).isEmpty() }
+
+        assertEquals(
+            listOf<Any?>(done, FileLimits.MAX_SYNCED_BYTES + 2, FileLimits.MAX_SYNCED_BYTES + 1, true),
+            listOf(synced, File(desktop, PATH).length(), File(desktop, COPY).length(), isAllCommitted)
+        )
+    }
+
     private suspend fun bothWithFilm() {
         laptop.write(PATH, FILM)
         listOf(laptop, desktop).forEach { git.connect(it.path, url, null) }
@@ -198,8 +288,8 @@ class LargeFileSyncTest : TwoComputers("notekea-large-files") {
         it.repository.parseCommit(last).parentCount
     }
 
-    private fun File.grow(path: String = PATH) = RandomAccessFile(File(this, path), "rw").use {
-        it.setLength(FileLimits.MAX_SYNCED_BYTES + 1)
+    private fun File.grow(path: String = PATH, extra: Long = 1) = RandomAccessFile(File(this, path), "rw").use {
+        it.setLength(FileLimits.MAX_SYNCED_BYTES + extra)
     }
 
     private fun File.isGrown(path: String = PATH): Boolean = File(this, path).length() > FileLimits.MAX_SYNCED_BYTES
