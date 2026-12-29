@@ -301,7 +301,7 @@ Built in #142:
   nowhere, and links seen inside a page stood as its sources. The code holds each link of an answer, a new note, a text
   added, a task, a changed line, a property or a study card to the addresses the turn knows (`WebLinks`): what it opened
   or saw, and what the person wrote. It decides by where an address is from, never by how alike two are, and takes no
-  word away.
+  word away. A source copied wrong leads to the opened page that says its line (`fix/text-kept-right`).
 - **Tests that check (2026-12-29, `fix/tests-that-check`):** the cases that passed with a wrong app (1.13-02, 2.7-01,
   4.2-05, 4.7-01), the check of 1.14-02 that did and those that failed at random (1.4-04, 1.13-04, 1.18-04, 2.7-01,
   2.11-01) look for what they mean, with no longer wait. A test runs again when a file it reads changes, the nightly

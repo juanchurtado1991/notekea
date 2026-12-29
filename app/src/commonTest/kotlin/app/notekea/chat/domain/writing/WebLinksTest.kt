@@ -204,6 +204,18 @@ class WebLinksTest {
         )
     }
 
+    // A web task (2026-12-29): an address copied wrong left the word "site" where the source should be.
+    @Test
+    fun `a source copied wrong leads to the opened page that says its line, and to none when no page does`() {
+        val said = "Climbing roses are pruned in March before buds open"
+
+        assertEquals(
+            listOf("$said ([garden.org](${climbers.address})).", "Lavender likes dry sunny ground (site)."),
+            listOf("$said ([site]($MADE_UP)).", "Lavender likes dry sunny ground ([site]($MADE_UP)).")
+                .map { WebLinks(listOf(climbers)).kept(it) }
+        )
+    }
+
     @Test
     fun `a link the turn knows stays, unless it is such a source`() {
         val said = "Climbing roses are pruned in March before buds open"

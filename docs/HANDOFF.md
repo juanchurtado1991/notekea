@@ -243,7 +243,8 @@ the chat writes is checked by code (`WebLinks`), which takes the place of `PageL
 - **The one exception, sources:** a link cited by its site, an address on it or the word the prompts show ("site",
   `AnswerLinks.LABEL`), to an address only seen inside a page, on a line an opened page tells (`PageCited.backingOf`),
   leads to that page; never when a page says the line right beside that link (`WebLinks.sourceOf`).
-- **Unknown:** cited by the site alone, or by that word, it leads to the one page opened on its site; any other goes,
+- **Unknown:** cited by the site alone, or by that word, it leads to the one page opened on its site; by that word, else to the opened
+  page that tells its line (2026-12-29, `fix/text-kept-right`: "site" stood alone where the source should be); any other goes,
   and its words always stay. An address with a path, written whole, never leads to another page: it leaves its site's
   name. When unsure, no link is better than a wrong page.
 - **Where:** `AnswerCited.inAnswer`, `streamedReply`, and `ComposeNotesUseCase` for what a card writes. A clip, a rewrite
