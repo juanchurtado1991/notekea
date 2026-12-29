@@ -85,7 +85,7 @@ class AppendedAgainTest {
     // Suite 3's web 5 (2026-12-27): one section appended again and again, each time in other words, and all stayed.
     // Until 2026-12-29 what only the earlier one said was lost with no one told: the card lists it.
     @Test
-    fun `a section written again under its heading takes the earlier one's place, and the card lists what goes`() = runTest {
+    fun `a section written again takes the earlier one's place, and the card lists what goes`() = runTest {
         val sections = listOf(
             "## Mint Care\n\n- Water it when the top of the soil dries.\n- Give it half a day of sun.",
             "## Mint Care ##\n\n- Let the top of the pot dry before watering.\n- Four to six hours of light.",

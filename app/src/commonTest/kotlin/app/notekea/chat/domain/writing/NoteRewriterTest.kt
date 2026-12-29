@@ -186,7 +186,7 @@ class NoteRewriterTest {
 
     // The review of 2026-12-29: a paragraph made shorter in other words showed no warning at all.
     @Test
-    fun `a note written in other words says it is replaced whole, one that keeps its lines does not`() = runTest {
+    fun `a note written in other words says it is replaced whole, one with its lines does not`() = runTest {
         val note = "Yesterday we walked along the river until sunset and talked about moving abroad."
         store.texts[cv] = note
         val longer = "$note\n\nPacking boxes, selling furniture, learning Portuguese: everything waits."
