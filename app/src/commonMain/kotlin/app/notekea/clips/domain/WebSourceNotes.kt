@@ -65,7 +65,7 @@ class WebSourceNotes(
     }
 
     // The clipped notes [target] names, by section: a page clipped alone is a section of one, and a note inside a
-    // section's folder stands for its whole section, whose pages are cleaned of the site's menus together.
+    // section's folder stands for its whole section, whose index lists its pages.
     internal suspend fun sectionsOf(vaultPath: String, target: RelativePath): List<SourceSection> {
         if (!WebSourcesFolder.holds(target)) return emptyList()
 

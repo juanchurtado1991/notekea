@@ -24,7 +24,7 @@ internal data class ArticleMark(
 
     companion object {
         /** Raise it when the article extractor gives other text of a page that did not change. */
-        const val EXTRACTION = 3
+        const val EXTRACTION = 4
 
         // The one of the marks that say none, and of the notes with no mark.
         private const val FIRST_VERSION = 1
