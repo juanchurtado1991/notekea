@@ -132,7 +132,8 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 the ways tried: `docs/history.md`, "Large files 2026-12-29". To know to go on:
 
 - **One that the repository holds is `assume-valid` in the index** (`LargeFiles.mark`, by its size at each commit, unless
-  the remote took one as large), so Git neither commits it nor writes over it. What the remote did to it is settled
+  the remote took one as large), so Git neither commits it nor writes over it. The mark changes with the entry's length
+  cleared, or Git would take the film for the version it holds. What the remote did to it is settled
   before anything is brought in (`JGitMerge.keepLargeFiles`): changed there, ours waits as a conflict's copy; deleted
   there, ours stays and leaves the repository. When our own commits not pushed yet touch it, the pull merges instead of
   rebasing.

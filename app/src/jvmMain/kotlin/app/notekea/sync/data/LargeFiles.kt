@@ -15,6 +15,7 @@ import java.io.File
  * as it last fitted, assumed unchanged in the index ([mark]).
  */
 internal object LargeFiles {
+    private const val UNKNOWN = 0
     private const val NOT_MARKED = "The files too large to sync could not be marked"
     private val logger = Logger.withTag("Sync")
 
@@ -83,7 +84,13 @@ internal object LargeFiles {
         val index = git.repository.lockDirCache()
 
         try {
-            excluded.mapNotNull { index.getEntry(it) }.forEach { it.isAssumeValid = it.pathString in kept }
+            excluded.mapNotNull { index.getEntry(it) }.forEach {
+                it.isAssumeValid = it.pathString in kept
+                // An add wrote the film's size and date beside the content of the last version: without the mark, Git
+                // would take the film for that version, and write over it.
+                it.setLength(UNKNOWN)
+            }
+
             index.write()
             check(index.commit()) { NOT_MARKED }
         } finally {
