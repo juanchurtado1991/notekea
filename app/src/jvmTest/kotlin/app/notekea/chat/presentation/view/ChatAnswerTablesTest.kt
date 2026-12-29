@@ -9,17 +9,24 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.presentation.model.ActionStatus
+import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.viewmodel.after
+import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** What the chat says is shown beside what it found. */
+/** What the chat says is shown beside what it found or kept. */
 @OptIn(ExperimentalTestApi::class)
 class ChatAnswerTablesTest {
     private val table = ChatPreviewData.found.found.single()
@@ -48,6 +55,21 @@ class ChatAnswerTablesTest {
 
         assertTrue(answerBottom <= tableTop)
         assertEquals(listOf<ChatIntent>(ChatIntent.OnFoundClick(table.rows.first())), intents)
+    }
+
+    @Test
+    fun `a line kept in a memory too long to read whole says so under its card`() = runComposeUiTest {
+        val step = ActionStep(ActionKind.REMEMBER, listOf(MemoryNote.PATH), text = "my dentist is Dr. Ruiz")
+
+        val action = ChatAction(
+            ActionStatus.DONE,
+            steps = listOf(step),
+            leftOut = listOf(ActionProblem.MemoryFull)
+        )
+
+        show(ChatPreviewData.answered.copy(outcome = TurnOutcome.ACTED, action = action))
+
+        onNodeWithText("My memory is now longer", substring = true).assertExists()
     }
 
     private companion object {

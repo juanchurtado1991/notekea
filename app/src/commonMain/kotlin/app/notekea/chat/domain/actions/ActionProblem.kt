@@ -88,6 +88,9 @@ sealed interface ActionProblem {
     /** A reminder was asked for, and the app sends none: the task on the card is what it can add. */
     data object NoReminders : ActionProblem
 
+    /** The line is kept, and the memory is now longer than a turn is given: some of its lines are not read. */
+    data object MemoryFull : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 
