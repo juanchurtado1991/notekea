@@ -246,6 +246,22 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         )
     }
 
+    // The watch compared with its last look, from before the note was back: gone in both, it told nothing.
+    @Test
+    fun `a note restored and deleted again at once says so again`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+        deleteOutside()
+        scanner.addNote(file(AREPAS.value))
+        viewModel.onIntent(EditorIntent.OnRestore)
+        runCurrent()
+        advanceTimeBy(HALF_SECOND_MILLIS)
+        val isDeletedOnceRestored = viewModel.state.value.isDeleted
+
+        deleteOutside()
+
+        assertEquals(false to true, isDeletedOnceRestored to viewModel.state.value.isDeleted)
+    }
+
     @Test
     fun `closing a deleted note empties the editor and says so`() = runViewModelTest(::viewModel) {
         val effects = collectEffects()
