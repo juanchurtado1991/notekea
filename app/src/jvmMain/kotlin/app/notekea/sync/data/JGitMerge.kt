@@ -21,6 +21,7 @@ import java.io.File
  */
 internal class JGitMerge(
     private val git: Git,
+    private val isCaseTold: Boolean = CaseTwins.isCaseTold(git),
     private val commit: (message: String) -> Unit
 ) {
     private val repository: Repository = git.repository
@@ -29,8 +30,12 @@ internal class JGitMerge(
         // What was saved while the remote answered: going back to the last commit would take it away.
         commit(SAVED_MESSAGE)
 
-        val before = repository.resolve(HEAD)
-        if (before == null) return fastForward(theirs)
+        val saved = repository.resolve(HEAD)
+        val base = saved?.let { JGitPending.baseOf(git, it, theirs) }
+
+        if (!isCaseTold) CaseTwins.refuse(git, theirs, saved, base)
+
+        val before = repository.resolve(HEAD) ?: return fastForward(theirs)
 
         if (!isRebased(theirs)) merge(before, theirs)
     }
