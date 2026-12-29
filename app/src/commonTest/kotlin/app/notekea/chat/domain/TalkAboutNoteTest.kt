@@ -64,6 +64,22 @@ class TalkAboutNoteTest {
         assertEquals(IntRange.EMPTY, sourceOf("![[Menu.pdf]]", listOf(entry(menu.value))).range)
     }
 
+    @Test
+    fun `the last reply asked again is said whole, however long it was`() = runTest {
+        val long = "Los tomates van junto a la cerca. ".repeat(60).trim()
+        engine.reply = { long }
+        engine.cutsReplies = true
+
+        val said = ConverseUseCase(llmEngine = engine, noteTextCache = cache)(
+            message = "en español",
+            history = listOf(ChatExchange("where do the tomatoes go?", long)),
+            vaultPath = VAULT,
+            note = null
+        ).toList().last() as AnswerStep.Done
+
+        assertEquals(long, said.answer.text)
+    }
+
     private suspend fun sourceOf(text: String, others: List<NoteEntry> = emptyList()): AnswerSource {
         store.texts[AREPAS] = text
         val note = entry(AREPAS.value)
