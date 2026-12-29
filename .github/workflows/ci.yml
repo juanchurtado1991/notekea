@@ -7,20 +7,20 @@ on:
     branches:
       - main
 
+# A new push to a pull request replaces its run. On main a run always ends, and the merges made meanwhile wait for one
+# run together, the newest's.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    name: Check (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        # Main and the pull requests into it run on the three systems (main requires the three checks); the step
-        # pull requests into a feature branch run on Linux only, and the feature's pull request to main runs all three.
-        os: ${{ fromJSON(github.event_name == 'pull_request' && github.base_ref != 'main' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    # It takes seconds.
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
 
     steps:
       - name: Checkout
@@ -51,15 +51,36 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Code changed: $code"
 
+  check:
+    name: Check (${{ matrix.os }})
+    needs: changes
+    # Also when `changes` fails: a check that is skipped never reports, and everything is then built.
+    if: ${{ !cancelled() }}
+    # Main requires the three names; with only documents changed they report from Linux, and no Mac is waited for.
+    runs-on: ${{ needs.changes.outputs.code == 'false' && 'ubuntu-latest' || matrix.os }}
+    # The longest run seen took 41 minutes (macOS, December 2026).
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # Main and the pull requests into it run on the three systems (main requires the three checks); the step
+        # pull requests into a feature branch run on Linux only, and the feature's pull request to main runs all three.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && github.base_ref != 'main' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
+
+    steps:
+      - name: Checkout
+        if: needs.changes.outputs.code != 'false'
+        uses: actions/checkout@v7
+
       - name: Set up JDK and Gradle
-        if: steps.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code != 'false'
         uses: ./.github/actions/setup
         with:
           model: 'false'
 
       # `check` runs ktlint and every test task of every module; `koverVerify` enforces the minimum coverage.
       - name: Lint, test and coverage
-        if: steps.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code != 'false'
         shell: bash
         # KOTLIN_STRATEGY: set by the setup action on macOS.
         run: ./gradlew $KOTLIN_STRATEGY check koverVerify --continue --console=plain
