@@ -169,6 +169,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - What the chat thinks of the note you are looking at is told, also when no note writes anything of the kind.
 - A task asked for at an hour ("remind me tomorrow at 9") says on its card that it keeps only the day, and that Notekea
   cannot alert you.
+- Asked for the tasks of "the week of December 7", the chat looks in that whole week.
+- A task that says "17:00" is no longer told to leave out "tomorrow at 5 pm".
 - A task said by its words ("the 'book the flights' task") is looked for in the note that writes it, not in one called
   Tasks.
 - An answer of the chat that comes with a table of your notes or tasks is shown above it. Only the table was.
