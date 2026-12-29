@@ -80,7 +80,7 @@ class ReadAheadTest {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
-                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(RouteReply.PERSON_ASKED) -> RouteReply.NO_PERSON
                 asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Brisbane won."}"""
                 else -> "Brisbane won."
             }

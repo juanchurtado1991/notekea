@@ -104,6 +104,25 @@ class TurnRouterTest {
         )
     }
 
+    // The final review (2026-12-28): with no reading of whom it is about, the person's name went to the web.
+    @Test
+    fun `the web is closed when whether the request is of a private person cannot be read`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
+                "private person" in asked -> ""
+                else -> ASK
+            }
+        }
+
+        val route = TurnRouter(engine, GhostModelJson()).route(TurnTask("cherche Claire Petit en ligne"), emptyList())
+
+        // Nor is the person told that a private one is not looked up.
+        assertEquals(listOf(false, false), listOf(route.isWeb, route.isPrivate))
+    }
+
     // The first batch's web 5 (2026-12-15): the model copied the offer's long question cut short, and the notes were
     // searched again. A private person's life is not looked up by the offer's words either.
     @Test

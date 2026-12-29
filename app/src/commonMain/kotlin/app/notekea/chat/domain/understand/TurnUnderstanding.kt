@@ -29,7 +29,8 @@ internal class TurnUnderstanding(
 
     // Whether [task] asks to find out about a private person, asked once a turn at most: by the route of a request
     // for the web, else by the turn's end when it would offer the web, which keeps the answer in the turn's state.
-    suspend fun isAboutPerson(task: String): Boolean = router.isAboutPerson(task)
+    // Not read, it may be one.
+    suspend fun isAboutPerson(task: String): Boolean = router.isAboutPerson(task) != false
 
     // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
     // the app, whose guide says nothing of it, and the notes answer it or the web is offered. Not read, it stays help.
