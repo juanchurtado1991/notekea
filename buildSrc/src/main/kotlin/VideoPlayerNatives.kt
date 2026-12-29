@@ -32,10 +32,18 @@ object VideoPlayerNatives {
             val jars = project.configurations.getByName(classpath)
             from(
                 project.provider {
-                    jars.filter { it.name.startsWith(JAR) }.map { project.zipTree(it) }
+                    val library = "$RESOURCE_ROOT/${platform()}/*"
+
+                    val found = jars
+                        .filter { it.name.startsWith(JAR) }
+                        .map { jar -> project.zipTree(jar).matching { include(library) } }
+
+                    // An app without it starts, and plays no video.
+                    check(found.any { !it.isEmpty }) { "No $library in a $JAR jar of $classpath" }
+
+                    found
                 }
             ) {
-                include("$RESOURCE_ROOT/${platform()}/*")
                 eachFile { path = name }
                 includeEmptyDirs = false
             }
