@@ -152,6 +152,34 @@ class SearchedWordsTest {
         )
     }
 
+    // The review of 2026-12-29: "sí, pero sin el nombre de Ana" was a yes, and sent the query with Ana.
+    @Test
+    fun `a yes with a condition sends no query, whichever of its words are read as the yes`() = runTest {
+        val task = "busca un regalo para alguien de mi lista"
+        val answer = "sí, pero sin el nombre de Ana"
+
+        val sent = listOf("sí", answer).map { yes ->
+            val words = SaidWords(
+                WordsQuestions.UNNAMED to listOf("alguien de mi lista"),
+                WordsQuestions.ACCEPTED to listOf(yes)
+            )
+
+            val state = stateOf(task, words = words).also { it.found += foundRead("Lista", "- Ana: velas") }
+            val asked = (searched.of(search("regalo Ana velas"), state) as Search.Shown).asked
+
+            val done = RulesOfApp.stateOf(
+                state.task.answered(asked.question, answer, asked.options),
+                listOf(WebSearchTool { _, _ -> Outcome.Success(emptyList()) }),
+                words
+            )
+
+            done.found += foundRead("Lista", "- Ana: velas")
+            sentOf("regalo Ana velas", done)
+        }
+
+        assertEquals(List(2) { "refused" }, sent)
+    }
+
     // A person who has just said no is not answered by sending a search the chat made for something else.
     @Test
     fun `after a no, what the chat searched before is not sent in its place`() = runTest {

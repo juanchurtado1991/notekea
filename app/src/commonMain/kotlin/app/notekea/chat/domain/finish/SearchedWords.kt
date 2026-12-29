@@ -41,7 +41,7 @@ internal class SearchedWords(
     suspend fun of(call: ToolCall, state: TurnState): Search {
         val query = WebSearchTool.writtenIn(call)
         val answer = answerIn(state)
-        val agreed = answer?.takeIf { !it.isTyped || AcceptedAnswer.isYes(it, state.turn) }?.options?.single()
+        val agreed = answer?.takeIf { !it.isTyped || isAgreed(it, state) }?.options?.single()
         val isDeclined = answer != null && agreed == null
 
         // After a no, only a search in the request's own words is theirs, though the chat made another before.
@@ -63,6 +63,12 @@ internal class SearchedWords(
             hidden.isEmpty() -> withoutAdded(query, said, call, state)
             else -> Search.Refused(REFUSED)
         }
+    }
+
+    // A yes that also names something of the query speaks of what it sends, "yes, but without Ana": it is no yes.
+    private suspend fun isAgreed(answer: TaskPart.Answered, state: TurnState): Boolean {
+        val named = FrameWords.of(answer.answer) intersect FrameWords.of(answer.options.single())
+        return named.isEmpty() && AcceptedAnswer.isOnlyYes(answer, state.turn)
     }
 
     // [query] with only the words [said] or of a page of the web; refused when none of them tells anything.

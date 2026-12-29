@@ -18,9 +18,14 @@ internal object AcceptedAnswer {
             names(asked.answer) || (isPut && isYes(asked, context))
         }
 
-    /** Whether [asked] was answered with a yes, read by the model in any language, of the answer's own words alone. */
-    suspend fun isYes(asked: TaskPart.Answered, context: ToolContext): Boolean {
-        val yes = context.wordsFor(WordsQuestions.ACCEPTED, "${asked.question}\n${asked.answer}")
-        return !yes.isNullOrEmpty() && TextFolder.fold(yes) in TextFolder.fold(asked.answer)
-    }
+    /** Whether [asked] was answered with a yes and nothing else: "yes, but without the name" is a condition. */
+    suspend fun isOnlyYes(asked: TaskPart.Answered, context: ToolContext): Boolean =
+        yesOf(asked, context)?.let { TextFolder.missingIn(it, asked.answer).isEmpty() } == true
+
+    private suspend fun isYes(asked: TaskPart.Answered, context: ToolContext): Boolean = yesOf(asked, context) != null
+
+    // The words of [asked]'s answer that say yes, read by the model in any language, of its own words alone.
+    private suspend fun yesOf(asked: TaskPart.Answered, context: ToolContext): String? = context
+        .wordsFor(WordsQuestions.ACCEPTED, "${asked.question}\n${asked.answer}")
+        ?.takeIf { it.isNotEmpty() && TextFolder.fold(it) in TextFolder.fold(asked.answer) }
 }
