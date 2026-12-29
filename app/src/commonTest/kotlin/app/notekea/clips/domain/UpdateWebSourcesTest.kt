@@ -38,13 +38,16 @@ class UpdateWebSourcesTest {
     private val redirects = mutableMapOf<String, String>()
     private var onFetch: (String) -> Unit = {}
 
+    // The pages whose time ran out before they had loaded.
+    private val stillLoading = mutableSetOf<String>()
+
     private val fetcher = PageFetcher { asked ->
         val url = redirects[asked] ?: asked
         onFetch(url)
 
         if (url in articles) {
             Outcome.Success(
-                FetchedPage(url, links)
+                FetchedPage(url, links, url !in stillLoading)
             )
         } else {
             Outcome.Failure(PageProblem.REFUSED)
@@ -301,6 +304,40 @@ class UpdateWebSourcesTest {
             ),
             found
         )
+    }
+
+    // A slow site gave 60 % of a page at the limit, which was written over the copy as its new text.
+    @Test
+    fun `a page that had not finished loading never takes the place of its copy, nor joins the index`() = runTest {
+        note("web sources/Docs.md", "https://x.com/docs", "Intro.", "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n")
+        note("web sources/docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom, whole.")
+        stillLoading += listOf("https://x.com/docs/axiom", "https://x.com/docs/datadog")
+
+        val done = update("/vault", RelativePath("web sources"), "2026-11-13").toList().last()
+
+        assertEquals(
+            UpdateStep.Done(listOf(RelativePath("web sources/Docs.md")), failed = 1) to "Send traces to Axiom, whole.",
+            done to WebSourceNote.originalOf(textOf("web sources/docs/Axiom.md"))
+        )
+    }
+
+    @Test
+    fun `a clip of a page that had not finished loading says so, until an update reads it whole`() = runTest {
+        val path = RelativePath("web sources/Sleep.md")
+        val url = "https://y.com/sleep"
+        val whole = articles.getValue(url)
+
+        val runs = listOf("Sleep sorts.", whole).map { clipped ->
+            val clip = WebClip(url, "Sleep", "", Article("Sleep", listOf(clipped)), isWhole = false)
+            contents.texts[path] = WebClipNote.textOf(clip, "2026-11-01")
+            scanner.addNote(NoteFile(path, null, null))
+            val isSaid = WebClipNote.PART_LOADED in textOf(path.value)
+
+            update("/vault", path, "2026-11-13").toList()
+            Triple(isSaid, WebClipNote.PART_LOADED in textOf(path.value), WebSourceNote.originalOf(textOf(path.value)))
+        }
+
+        assertEquals(List(2) { Triple(true, false, whole) }, runs)
     }
 
     @Test

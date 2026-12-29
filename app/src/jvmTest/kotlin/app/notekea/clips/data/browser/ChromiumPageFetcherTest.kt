@@ -122,19 +122,26 @@ class ChromiumPageFetcherTest {
     }
 
     @Test
-    fun `a page that never answers is too slow, and one that never stops loading gives what it shows by then`() {
-        val (silent, endless) = runBlocking {
+    fun `a page that never answers is too slow, one that never stops loading gives part and says so`() {
+        val read = runBlocking {
             web.fetcher.kept {
                 coroutineScope {
-                    listOf("/silent", "/endless")
+                    listOf("/silent", "/endless", "/notes.md")
                         .map { path ->
-                            async { web.textOf(web.fetcher.fetch(web.addressOf(path))) }
+                            async { web.fetcher.fetch(web.addressOf(path)) }
                         }.awaitAll()
                 }
             }
         }
 
-        assertEquals(listOf<Any>("TOO_SLOW", true), listOf(silent, "shown while it loads" in endless))
+        assertEquals(
+            listOf<Any>("TOO_SLOW", true, listOf(null, false, true)),
+            listOf(
+                web.textOf(read[0]),
+                "shown while it loads" in web.textOf(read[1]),
+                read.map { it.valueOrNull()?.isWhole }
+            )
+        )
     }
 
     @Test
