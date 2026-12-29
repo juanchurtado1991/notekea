@@ -1,8 +1,6 @@
 package app.notekea.clips.data
 
-import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.domain.Outcome
-import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebResult
 import app.notekea.core.web.domain.WebSearchProblem
 import kotlinx.coroutines.test.runTest
@@ -33,9 +31,7 @@ class DuckDuckGoSearchTest {
         val search = DuckDuckGoSearch { url ->
             asked += url
 
-            Outcome.Success(
-                FetchedPage(url, page)
-            )
+            Outcome.Success(page)
         }
 
         assertEquals(
@@ -64,9 +60,7 @@ class DuckDuckGoSearchTest {
         val search = DuckDuckGoSearch { url ->
             asked += url
 
-            Outcome.Success(
-                FetchedPage(url, page)
-            )
+            Outcome.Success(page)
         }
 
         listOf("GB", "au", "EC", "IS").forEach { search.search("kettle", it) }
@@ -79,12 +73,10 @@ class DuckDuckGoSearchTest {
 
     @Test
     fun `a refusal is a block, and a page with no results is nothing found`() = runTest {
-        val refused = DuckDuckGoSearch { Outcome.Failure(PageProblem.REFUSED) }
+        val refused = DuckDuckGoSearch { Outcome.Failure(WebSearchProblem.BLOCKED) }
 
-        val empty = DuckDuckGoSearch { url ->
-            Outcome.Success(
-                FetchedPage(url, "<p>no</p>")
-            )
+        val empty = DuckDuckGoSearch {
+            Outcome.Success("<p>no</p>")
         }
 
         assertEquals(
@@ -112,10 +104,8 @@ class DuckDuckGoSearchTest {
         val none = "<div class=\"no-results\">No results.</div>"
 
         val outcomes = listOf(challenge, none).map { html ->
-            val search = DuckDuckGoSearch { url ->
-                Outcome.Success(
-                    FetchedPage(url, html)
-                )
+            val search = DuckDuckGoSearch {
+                Outcome.Success(html)
             }
 
             search.search("x", null)

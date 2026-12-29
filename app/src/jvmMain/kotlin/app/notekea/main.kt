@@ -88,6 +88,7 @@ fun runNotekea(
 
     val koin = startKoin { modules(modules) }.koin
     ModelsAtExit.install(koin)
+    BrowserAtExit.install(koin)
 
     val environment = koin.get<AppEnvironment>()
 
