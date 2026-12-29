@@ -13,5 +13,8 @@ interface UnsavedDraftStore {
         draft: UnsavedDraft
     ): Boolean
 
+    /** Every draft of the note at [from], or of a note in that folder, is of the one now at [to]. */
+    suspend fun move(vaultPath: String, from: RelativePath, to: RelativePath)
+
     suspend fun delete(vaultPath: String, note: RelativePath)
 }

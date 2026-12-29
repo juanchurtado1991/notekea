@@ -45,6 +45,19 @@ class FileUnsavedDraftStoreTest {
     }
 
     @Test
+    fun `a draft follows its note renamed, and with its folder, the others staying where they are`() = runBlocking {
+        val store = storeIn(root.resolve("unsaved").toOkioPath())
+        val other = RelativePath("Recipes 2/Arepas.md")
+        listOf(NOTE, other).forEach { store.write(VAULT, it, draft) }
+
+        store.move(VAULT, NOTE, RelativePath("Recipes/Reina.md"))
+        store.move(VAULT, RelativePath("Recipes"), RelativePath("Food"))
+
+        val places = listOf(NOTE.value, "Recipes/Reina.md", "Food/Reina.md", other.value)
+        assertEquals(listOf(null, null, draft, draft), places.map { store.read(VAULT, RelativePath(it)) })
+    }
+
+    @Test
     fun `a draft that cannot be written says so`() = runBlocking {
         val taken = root.resolve("unsaved").apply { writeText("a file where the folder goes") }
 

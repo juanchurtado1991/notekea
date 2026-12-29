@@ -112,7 +112,7 @@ class EditorViewModel(
         saving,
         properties::hasPending
     ) { autosaveJob?.cancel() }
-    private val renaming = EditorRenaming(host, vaultPath, renameEntry, disk, ::saveNow)
+    private val renaming = EditorRenaming(host, vaultPath, renameEntry, disk, unsaved, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, properties, textEdits)
     private val focus = EditorFocus(host, textEdits)
     private val pieces = EditorPieces(host, textEdits, videos)
@@ -282,7 +282,10 @@ class EditorViewModel(
             is EditorIntent.OnNoteMoved -> {
                 // After a save to the old path still running, whose failure would mark the note deleted at its new
                 // one and block every later save.
-                saving.runSave { disk.followMove(intent.from, intent.to) }
+                saving.runSave {
+                    unsaved.follow(intent.from, intent.to)
+                    disk.followMove(intent.from, intent.to)
+                }
             }
 
             is EditorIntent.OnNoteRewritten -> {
@@ -385,19 +388,15 @@ class EditorViewModel(
         val document = saving.opened ?: return
         autosaveJob?.cancel()
 
-        if (body == document.body) {
-            reduce {
-                if (it.saveStatus == SaveStatus.UNSAVED) {
-                    it.copy(saveStatus = SaveStatus.NONE)
-                } else {
-                    it
-                }
+        reduce {
+            when {
+                body != document.body -> it.copy(saveStatus = SaveStatus.UNSAVED)
+                it.saveStatus == SaveStatus.UNSAVED -> it.copy(saveStatus = SaveStatus.NONE)
+                else -> it
             }
-
-            return
         }
 
-        reduce { it.copy(saveStatus = SaveStatus.UNSAVED) }
+        // Back to the saved text too: the draft kept of what was typed goes then.
         scheduleAutosave()
     }
 

@@ -10,7 +10,7 @@ import app.notekea.editor.presentation.model.EditorVaultEffect
 
 /**
  * What the editor could not save on leaving a note goes to a copy beside it ([KeepUnsavedTextUseCase]); when that
- * fails, and while the note is still open, to a draft outside the vault ([UnsavedDraftStore]), shown when the note opens
+ * fails, and while the note is still open, to a draft outside the vault ([UnsavedDraftStore]), shown when it opens
  * again, asking first if the file changed since. What not even the draft store takes stays in memory, and closing asks
  * first ([isAllKept]).
  */
@@ -22,7 +22,7 @@ internal class EditorUnsaved(
 ) {
     private val inMemory = mutableMapOf<RelativePath, UnsavedDraft>()
 
-    // The draft of the open note, under the path it was kept for even if the note moved since.
+    // The note whose draft is the open one's.
     private var openDraft: RelativePath? = null
     private var lastKept: Pair<RelativePath, String>? = null
 
@@ -58,10 +58,17 @@ internal class EditorUnsaved(
 
     private suspend fun keepOpenDraft(path: RelativePath, text: String, basedOn: String?) {
         val asked = askedDraft?.takeIf { host.state.value.hasConflict }
-        val before = openDraft
         keepDraft(path, UnsavedDraft(text, if (asked == null) basedOn else asked.basedOn))
         openDraft = path
-        if (before != null && before != path) drop(before)
+    }
+
+    /** The drafts of the note at [from], or of those in that folder, are of the notes now at [to]. */
+    suspend fun follow(from: RelativePath, to: RelativePath) {
+        openDraft = openDraft?.rebased(from, to)
+        val moved = inMemory.filterKeys { it.isWithin(from) }
+        inMemory -= moved.keys
+        inMemory += moved.mapKeys { it.key.rebased(from, to) }
+        draftStore.move(vaultPath, from, to)
     }
 
     /** Nothing of the open note is unsaved anymore. */
@@ -70,10 +77,6 @@ internal class EditorUnsaved(
         askedDraft = null
         val path = openDraft ?: return
         openDraft = null
-        drop(path)
-    }
-
-    private suspend fun drop(path: RelativePath) {
         inMemory -= path
         draftStore.delete(vaultPath, path)
     }
