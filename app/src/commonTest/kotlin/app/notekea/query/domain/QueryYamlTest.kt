@@ -170,7 +170,7 @@ class QueryYamlTest {
                 QueryProblem.UNKNOWN_KEY
             ),
             "columns: [a]\nnot a query" to QueryParse.Invalid(
-                1,
+                2,
                 QueryProblem.UNKNOWN_KEY
             )
         )
