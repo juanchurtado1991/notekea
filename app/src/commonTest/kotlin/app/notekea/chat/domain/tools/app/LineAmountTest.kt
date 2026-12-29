@@ -20,8 +20,16 @@ class LineAmountTest {
     @Test
     fun `the digit of a unit is no amount, and a figure after a currency's letters is`() {
         assertEquals(
-            listOf<Double?>(120.0, 6.0, 45.0, 120.0),
-            listOf("Küche: 120 m2", "Bad 6m2", "3 x EUR45", "2 nights EUR120").map { LineAmount.of(it)?.value }
+            listOf<Double?>(12.0, 6.0, 45.0, 120.0, 120.0, 45.0, 5.0),
+            listOf(
+                "Küche: 12 m2",
+                "Bad 6m2",
+                "3 x EUR45",
+                "2 nights EUR120",
+                "Night 2 EUR120",
+                "2x45",
+                "2026-08-05 EUR5"
+            ).map { LineAmount.of(it)?.value }
         )
     }
 }

@@ -129,9 +129,10 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
     // The properties of [note], which `read` shows too. How they write a figure says nothing of how its text does.
     private fun propertiesOf(note: NoteEntry): List<NoteLine> {
-        val reader = FigureReader(NoteProperties.linesOf(note))
+        val (numbers, others) = note.metadata.properties.partition { it.value is PropertyValue.Number }
+        val reader = FigureReader(others.joinToString("\n") { NoteProperties.lineOf(it) })
 
-        return note.metadata.properties.map { property ->
+        return (numbers + others).map { property ->
             val line = NoteProperties.lineOf(property)
             val number = (property.value as? PropertyValue.Number)?.let { NoteProperties.figureOf(it) }
             NoteLine(line, note.file.path.bare(), number?.let { listOf(it) } ?: reader.allIn(line))
