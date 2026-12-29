@@ -26,7 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asked to search the web for where to buy something, the chat asks which country to search in when it knows none, with
   an Anywhere button, and again only when your answer names none.
 - An answer to a change you asked for that was not made says that nothing was changed.
-- A web search that names a note of yours is not sent when the chat could not tell whether it is private.
+- A web search says nothing of your notes or of the chat that your message does not say. When what you ask for is only
+  named there ("reviews of the books on my list"), the chat shows you the exact search and sends it only if you click
+  it. The web is not offered when the chat could not tell whether your question is about a private person.
+- Under a card, the chat says when it ran out of steps before finishing, which notes it left out as you did not ask for
+  them, and which figures of its text nothing backs. An answer with such a figure says so too.
+- When two notes share a name, a change to one of them asks which every time, unless your message, your choice or the
+  open note says it. "All of them" changes them all, with no question.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
 - A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
   address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the
@@ -47,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Delete, asked once).
 - Two chart shapes: Subprocess and Triangle.
 - Ctrl+X (Cmd+X) cuts the chosen boxes of a chart, as Ctrl+C and Ctrl+V copy and paste them.
-- "Remember that …" is kept at once: the chat answers "I'll remember that: …" and its card is done, with Undo.
+- "Remember that …" is kept at once: its card is done, with Undo.
 - "Ok save that" typed under an answer keeps it as a new note, as the Save as note button does.
 - After an answer read from the web, the chat asks whether to keep what it found: "New note" writes a note from those
   pages, citing each, on a card you confirm; "No" hides the question.
@@ -130,6 +136,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat's card shows all it will write before Do it: a template's text, the study cards, a changed line with its
+  marks, and the heading a text or a task goes under, with which one when two are written alike.
+- A note written again tells on its card every line it leaves out, however short; one said in other words tells how many
+  lines it had and has. A note written from others tells the figures none of them has.
+- A note from a template that cannot be read is no longer made with its title alone and said done.
+- The chat's card names a note by its path, so two of the same name are told apart.
+- A chat history that cannot be read is kept beside the new one, instead of being written over.
+- When the chat cannot shorten a long conversation, it no longer forgets its beginning.
+- After you answer a question of the chat's, the web pages and sites are read for all you asked, not for that answer.
+- Asked for the notes of a folder with a tag, the chat lists those with both; a count of a folder that is not there says
+  so.
 - Asked to remind you of something, the chat says on the card that it cannot, and offers it as the task it is, with its
   hour in the text.
 - What the chat thinks of the note you are looking at is told, also when no note writes anything of the kind.
@@ -137,6 +154,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cannot alert you.
 - A task said by its words ("the 'book the flights' task") is looked for in the note that writes it, not in one called
   Tasks.
+- An answer of the chat that comes with a table of your notes or tasks is shown above it. Only the table was.
+- The chat says under the card when its memory no longer fits in what it reads at once.
+- The chat reads an amount one way everywhere: "1.250" is 1250 or 1.25 as the rest of its note shows, a minus takes
+  away, and euros and dollars are not added together. It is told what it could not add, what it named twice, and which
+  amounts nothing in the note makes clear.
+- "The day before yesterday", "Friday at half past three" and "seen 2 weeks ago" are read as the days they are, and the
+  chat no longer takes "the meeting five weeks after January 15" for one of January.
 - "Two weeks from today" is no longer taken for today in the chat, and it says so when it cannot read a day whole.
 - An amount written with a fraction ("2 1/2 cups", "2½") is read as one figure, and added as one.
 - "In Spanish" after a long answer says that answer again in Spanish, whole, instead of looking for it all once more.

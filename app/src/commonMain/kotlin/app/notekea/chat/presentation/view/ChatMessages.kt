@@ -215,6 +215,7 @@ private fun AnswerContent(
         action != null &&
             !entry.isAnswering &&
             entry.outcome != TurnOutcome.ANSWERED -> {
+            UnbackedFigures(entry)
             ChatActionView(entry.id, action, onIntent)
         }
 
@@ -271,6 +272,13 @@ private fun AnswerContent(
     }
 }
 
+// The figures of what the chat says or adds that nothing backs, above its tables or its card.
+@Composable
+private fun UnbackedFigures(entry: ChatEntry) {
+    if (entry.unbacked.isEmpty()) return
+    ChatWarningLine(replyString(Res.string.chat_figures_unbacked, entry.unbacked.joinToString()))
+}
+
 @Composable
 private fun Written(
     entry: ChatEntry,
@@ -295,9 +303,7 @@ private fun Written(
             onSourceClick
         )
 
-        if (entry.unbacked.isNotEmpty()) {
-            NotekeaMutedText(replyString(Res.string.chat_figures_unbacked, entry.unbacked.joinToString()))
-        }
+        UnbackedFigures(entry)
 
         if (!entry.isAnswering) {
             entry.action?.let { ChatActionView(entry.id, it, onIntent) }

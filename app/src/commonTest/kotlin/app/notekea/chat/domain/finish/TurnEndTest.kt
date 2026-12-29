@@ -146,7 +146,7 @@ class TurnEndTest {
         script("organize", listOf("""{"tool":"add_tag","notes":["Dune"],"tag":"depois"}"""), proposed)
         val card = run("quantas páginas tem Dune? e marca-o com depois").last() as AgentStep.Proposed
 
-        assertEquals(listOf<ActionProblem>(ActionProblem.FiguresUnbacked(listOf("870"))), card.leftOut)
+        assertEquals(listOf("870") to emptyList<ActionProblem>(), card.unbacked to card.leftOut)
     }
 
     // The final review (2026-12-28): the check left a note out, and nobody was told.

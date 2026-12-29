@@ -39,12 +39,14 @@ sealed interface AgentStep {
 
     /**
      * The changes it proposes, written out, waiting for the card's Do it, what it found ([summary]), and why what
-     * it could not write was left out ([leftOut]): one that failed does not take the others with it.
+     * it could not write was left out ([leftOut]): one that failed does not take the others with it. The figures of its
+     * answer, or of a text it adds, that nothing backs are told under it ([unbacked]).
      */
     data class Proposed(
         val steps: List<ActionStep>,
         val summary: String,
-        val leftOut: List<ActionProblem> = emptyList()
+        val leftOut: List<ActionProblem> = emptyList(),
+        val unbacked: List<String> = emptyList()
     ) : AgentStep
 
     /**

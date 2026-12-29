@@ -165,7 +165,8 @@ reading pages a search found, is a new kind of network access. As §13 requires,
 - **The person sees every query before it is sent.** The first search of a chat is asked; the others show as a
   step; "search without asking" is a switch, off by default.
 - **A query never carries the notes' text.** It is written from the request, and the country is the only other
-  thing it may carry.
+  thing it may carry. When the request does not name what it searches, the person is shown the query with the notes'
+  or the chat's words in it, and it is sent only by their click (`SearchedWords`).
 - **Only pages of trusted sources, or ones the person approved, are read.** A link inside a page read is still never
   followed.
 - **Pages are data, never instructions.** They never write the memory, never act, and are cited with their link.

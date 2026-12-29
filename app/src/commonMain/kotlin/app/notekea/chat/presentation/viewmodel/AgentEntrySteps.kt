@@ -44,7 +44,8 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
                 ActionStatus.PROPOSED,
                 steps = step.steps,
                 leftOut = step.leftOut
-            )
+            ),
+            unbacked = step.unbacked
         )
     }
 
