@@ -249,12 +249,9 @@ private fun namedNotes(notes: List<String>): String {
 private fun noticeText(notice: TreeNotice): String = when (notice) {
     is TreeNotice.LinksUpdated -> {
         listOfNotNull(
-            pluralStringResource(
-                Res.plurals.tree_links_updated,
-                notice.notes.size,
-                notice.notes.size,
-                namedNotes(notice.notes)
-            ),
+            notice.notes.takeIf { it.isNotEmpty() }?.let {
+                pluralStringResource(Res.plurals.tree_links_updated, it.size, it.size, namedNotes(it))
+            },
             notice
                 .skippedCount
                 .takeIf { it > 0 }

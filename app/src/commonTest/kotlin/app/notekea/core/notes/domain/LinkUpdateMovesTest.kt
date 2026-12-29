@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 /** Link updates for moved notes, attachments and names a wiki link cannot hold. */
 class LinkUpdateMovesTest {
     private val store = FakeNoteContentStore()
-    private val planLinkUpdates = PlanLinkUpdatesUseCase(
+    private val plan = PlanLinkUpdatesUseCase(
         store,
         JetBrainsMarkdownLinkFinder()
     )
@@ -65,6 +65,22 @@ class LinkUpdateMovesTest {
 
         val expected = "[[../Home]] [[../Home#Steps|steps]] [x](../Home.md) [[Arepas]]"
         assertEquals(List(2) { expected }, rewrites.map { it.single().updated })
+    }
+
+    // Only the notes naming the moved folder were looked at, so [[Plan]] went on to open the one it brought closer.
+    @Test
+    fun `a link by name still opens its note when a moved folder brings another of that name closer`() = runTest {
+        store.texts[path("Index.md")] = "[[Plan]] and [[Arepas]]"
+
+        val rewrites = planLinkUpdates(
+            VAULT,
+            listOf("Index.md", "Work/Plans/Plan.md", "Old/2023/Drafts/Plan.md", AREPAS).map { path(it) }.toSet(),
+            emptySet(),
+            path("Old/2023/Drafts"),
+            path("Drafts")
+        )
+
+        assertEquals("[[Work/Plans/Plan]] and [[Arepas]]", rewrites.single().updated)
     }
 
     // A5: links and embeds to a renamed picture were left pointing at the old name.
@@ -165,6 +181,14 @@ class LinkUpdateMovesTest {
             path(to)
         )
     }
+
+    private suspend fun planLinkUpdates(
+        vaultPath: String,
+        notes: Set<RelativePath>,
+        attachments: Set<RelativePath>,
+        from: RelativePath,
+        to: RelativePath
+    ): List<NoteRewrite> = plan(vaultPath, notes, attachments, from, to).rewrites
 
     private companion object {
         const val AREPAS = "Recipes/Arepas.md"

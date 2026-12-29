@@ -56,6 +56,19 @@ class UpdateLinksAfterRenameUseCaseTest {
     }
 
     @Test
+    fun `a note that could not be read is counted as left, one that is gone is not`() = runTest {
+        store.texts[RelativePath(WELCOME)] = "Cook [[Arepas]]."
+        store.unreadable += RelativePath(JOURNAL)
+        val withUnread = rename()
+        store.unreadable.clear()
+
+        assertEquals(
+            listOf(LinkUpdateResult(listOf(RelativePath(WELCOME)), listOf(RelativePath(JOURNAL))), null),
+            listOf(withUnread, rename())
+        )
+    }
+
+    @Test
     fun `a link typed with its accent whole follows a note whose name on disk has it apart`() = runTest {
         val note = RelativePath("Cafe\u0301.md")
         val journal = RelativePath(JOURNAL)
