@@ -254,6 +254,8 @@ Left open:
 - A line the model names twice by mistake in a `tally` counts twice; each is listed with the result. Counting it once
   (`fix/chat-closed`) made one payment of a price written once and paid by several, and lost 2 requests of the pools
   (12B, 2026-12-28), so it is as before (`fix/chat-closed-2`).
+- A figure only a note's properties write is refused by `tally`, which reads the notes' text; `count` adds up a property
+  of many notes.
 - In a note whose only other marked figures are an hour ("10.30") or a version ("2.4"), a "1.250" with no currency is
   read as 1.25, as they look like decimals. The tally lists the value beside its line.
 - A date in a task's text is its due day (`NoteTaskCollector`), so "send the report of 2026-10-03" is due then. It is
