@@ -86,6 +86,21 @@ class LinkUpdateMovesTest {
     }
 
     @Test
+    fun `an embed by name still shows its picture when a moved folder brings another of that name closer`() = runTest {
+        store.texts[path("Index.md")] = "![[pic.png]]"
+
+        val rewrites = planLinkUpdates(
+            VAULT,
+            setOf(path("Index.md")),
+            setOf(path("Media/pic.png"), path("Old/2023/Drafts/pic.png")),
+            path("Old/2023/Drafts"),
+            path("Drafts")
+        )
+
+        assertEquals(listOf("![[Media/pic.png]]"), rewrites.map { it.updated })
+    }
+
+    @Test
     fun `a link by name still opens its note when that note or its folder moves further away`() = runTest {
         store.texts[path("Index.md")] = "[[Plan]]"
         val notes = listOf("Index.md", "Drafts/Plan.md", "Work/Plans/Plan.md").map { path(it) }.toSet()

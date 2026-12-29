@@ -42,8 +42,8 @@ class PlanLinkUpdatesUseCase(
             attachmentsBefore.isNotEmpty()
         )
 
-        // A moved folder changes which of the notes that share a name is the closest one.
-        val shared = notesBefore.filter {
+        // A moved folder changes which of the notes, or of the files, that share a name is the closest one.
+        val shared = (notesBefore + attachmentsBefore).filter {
             it.isWithin(from) && !rename.before.isUniqueName(it.nameWithoutExtension)
         }
 
