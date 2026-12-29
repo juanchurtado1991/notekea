@@ -406,13 +406,12 @@ internal class TurnEnd(
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
+        val isAnswer = answer.isNotBlank()
+
         val said = when {
-            answer.isBlank() -> if (unasked.isNotEmpty()) "" else ToolTraces.ofChange(summary)
-
-            // A figure no tool gave, beside one a tool did: written again from what was found, as any answer is.
-            AnswerFigures.workedFor(answer, state) != null -> writtenOf(state, answer, report, fitted).text
-
-            else -> answer
+            isAnswer -> besideOf(state, answer, fitted, report)
+            unasked.isNotEmpty() -> ""
+            else -> ToolTraces.ofChange(summary).takeUnless { isOtherLanguage(it, state) }.orEmpty()
         }
 
         // The lines added to a note were held for their figures as the answer was.
@@ -420,13 +419,13 @@ internal class TurnEnd(
             .filter { it.kind == ActionKind.APPEND_TEXT }
             .mapNotNull { it[ActionField.TEXT] }
 
-        val figures = (listOfNotNull(said.takeIf { answer.isNotBlank() }) + added)
+        val figures = (listOfNotNull(said.takeIf { isAnswer }) + added)
             .flatMap { AnswerFigures.madeUpIn(it, state) }
             .distinct()
 
         val card = proposed(
             state,
-            said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
+            said,
             listOfNotNull(
                 unasked.takeIf { it.isNotEmpty() }?.let { ActionProblem.NotesUnasked(it) },
                 ActionProblem.EndedEarly.takeIf { isCut }
@@ -434,11 +433,32 @@ internal class TurnEnd(
             report
         )
 
+        if (card is AgentStep.Stopped && isAnswer) return card.copy(answer = said, unbacked = figures)
         if (card !is AgentStep.Proposed) return card
 
-        val told = card.copy(unbacked = figures)
+        val told = card.copy(unbacked = figures, isAnswer = isAnswer)
         val rewrites = card.steps.filter { it.kind == ActionKind.REWRITE_NOTE }
         return if (rewrites.isEmpty()) told else whichOf(state, rewrites = rewrites) ?: told
+    }
+
+    // The [answer] to a question asked beside the changes, cleaned as any other is: one with a figure no tool gave,
+    // beside one a tool did, is written again from what was [found], and stands as it was when the model fails.
+    private suspend fun besideOf(
+        state: TurnState,
+        answer: String,
+        found: List<Found>,
+        report: suspend (AgentStep) -> Unit
+    ): String {
+        val isMadeUp = AnswerFigures.workedFor(answer, state) != null
+
+        val again = if (isMadeUp) {
+            writtenOf(state, answer, report, found).takeIf { it.failure == null }
+        } else {
+            null
+        }
+
+        val text = again?.text ?: finalAnswer.cleaned(answer, found, state.task).ifEmpty { answer }
+        return AnswerCited.inAnswer(text, state.turn.web.pagesRead)
     }
 
     // A line told in another language than the person's, the names of the notes it changes aside ("Moved

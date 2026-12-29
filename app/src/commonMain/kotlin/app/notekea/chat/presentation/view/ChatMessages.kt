@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
@@ -58,6 +59,7 @@ import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
 import app.notekea.resources.chat_figures_unbacked
+import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_retry
@@ -215,11 +217,13 @@ private fun AnswerContent(
         action != null &&
             !entry.isAnswering &&
             entry.outcome != TurnOutcome.ANSWERED -> {
-            UnbackedFigures(entry)
+            AnswerBeside(entry, onIntent)
             ChatActionView(entry.id, action, onIntent)
         }
 
         entry.outcome == TurnOutcome.ACTED -> {
+            AnswerBeside(entry, onIntent)
+
             NotekeaMutedText(
                 replyString(actedOf(entry.proposal?.outcome)),
                 style = MaterialTheme.typography.bodyMedium
@@ -270,6 +274,29 @@ private fun AnswerContent(
             Written(entry, isWriting, onIntent)
         }
     }
+}
+
+// The answer to a question asked beside the changes of a card, over it, and the figures nothing backs.
+@Composable
+private fun AnswerBeside(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
+    when {
+        !entry.isAnswered -> {}
+
+        AnswerPrompt.isNotFoundReply(entry.answer) -> {
+            NotekeaMutedText(replyString(Res.string.chat_not_found))
+        }
+
+        else -> {
+            ChatAnswerText(
+                entry.answer,
+                entry.sources,
+                false,
+                { onIntent(ChatIntent.OnSourceClick(it)) }
+            )
+        }
+    }
+
+    UnbackedFigures(entry)
 }
 
 // The figures of what the chat says or adds that nothing backs, above its tables or its card.
