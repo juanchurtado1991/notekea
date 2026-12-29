@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException
 import okio.Path
+import okio.Path.Companion.toPath
 
 /**
  * A write replaces the note atomically, keeping its [attributes]; on failure the note is left as it was ([writeWhole]).
@@ -93,8 +94,9 @@ class OkioNoteContentStore(
         }
     }
 
+    // By its exact name: "Ideas.md" gone, the text for it is never taken from nor written over "ideas.md".
     private fun fileOf(
         vaultPath: String,
         path: RelativePath
-    ): Path = fileSystem.inVault(vaultPath, path)
+    ): Path = vaultPath.toPath() / path.value
 }

@@ -46,7 +46,7 @@ class VaultFilesTest : VaultOnDiskTestBase() {
 
         val memory = store.read(
             vaultPath,
-            RelativePath("notekea/Memory.md")
+            operations.placeOf(vaultPath, RelativePath("notekea/Memory.md"))
         )
 
         operations.createFile(
@@ -120,7 +120,7 @@ class VaultFilesTest : VaultOnDiskTestBase() {
     fun `a note is found whichever way its accents are written, and not made twice`() = runTest(testDispatcher) {
         write("Cafe\u0301.md", "Black.\n")
 
-        val read = store.read(vaultPath, RelativePath("Caf\u00E9.md"))
+        val read = store.read(vaultPath, operations.placeOf(vaultPath, RelativePath("Caf\u00E9.md")))
         val made = operations.createFile(vaultPath, RelativePath("Caf\u00E9.md"))
 
         assertEquals(
