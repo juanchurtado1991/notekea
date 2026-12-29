@@ -121,8 +121,9 @@ class WebLinks(
     // The one page opened on the site of [address], when [label] is that site alone, or the word the prompts show.
     private fun sitePage(label: String, address: String): ReadPage? {
         val host = WebHost.of(address)
-        val isSite = nameOf(label).let { it == AnswerLinks.LABEL || ReadPage.keyOf(it) == host }
-        return if (isSite) pages.singleOrNull { it.host == host } else null
+        val name = nameOf(label)
+        val isSite = name.none { it.isWhitespace() } && ReadPage.keyOf(name) == host
+        return if (isSite || name == AnswerLinks.LABEL) pages.singleOrNull { it.host == host } else null
     }
 
     // Whether [label] cites [address] as a source: by its site, an address on it, or the word the prompts show.
