@@ -210,6 +210,21 @@ class ChangeMarksTest {
             )
         }
 
+    @Test
+    fun `the line the turn was about to change is always offered, far from today or not marked`() = runTest {
+        val days = (1..28).map { "- 2026-11-${it.toString().padStart(2, '0')} session" }
+        val menu = listOf("- Monday: omelette", "- Thursday: lentil soup", "- Friday: fish soup")
+
+        mark("session", "soup")
+        val far = marks.of(changed("cancel the session", "the session", days.joinToString("\n"), days[0]), emptyList())
+        val unmarked = askedAt(changed("maak van de soep een stoofpot", "de soep", menu.joinToString("\n"), menu[0]))
+
+        assertEquals(
+            listOf(listOf(days[0]) + days.takeLast(11), true, menu.drop(1) + menu[0]),
+            listOf(far?.choices?.keys?.toList(), far?.isCut, unmarked)
+        )
+    }
+
     // The bench of 2026-12-28: two paragraphs of a note fitted, and one was changed with nobody asked.
     @Test
     fun `a paragraph is told from the others of its note, whose headings and rules are no lines to choose`() = runTest {

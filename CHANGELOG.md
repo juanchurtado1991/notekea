@@ -157,6 +157,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   second one.
 - After your "no" to a web search the chat shows you, it searches only for what your message says, not for something it
   searched before.
+- Asked which of many notes or lines you mean, the one the chat was about to change is always among the buttons. With
+  more than 12 to choose from, or when others fitted better, it could be missing.
 - The end of a chat turn is written in smaller parts, and code that nothing used is gone, with no change in what it
   does.
 - An opinion on a note shows the note as its source, also when its text does not name it.

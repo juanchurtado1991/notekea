@@ -371,6 +371,10 @@ notes of one name and the sums of two figures each have one reader now. `TurnEnd
 split by what each part decides (`fix/chat-final-2`), and what the marks left without use is gone: the frame made only
 to ask about a line in doubt is the list of its rivals.
 
+Two things had gone with the marks and are back (`fix/marks-gaps`): the line the turn was about to change could be
+missing from the buttons when more than 12 were in doubt, and the tests of a request in another language than its note,
+deleted with the translation they were written for, are written again for the marks.
+
 Not taken: a due day in a task's prose, which is how the app's tasks were made, and half a year as the limit of a day
 with no year, which is where the other year's day becomes the closer one.
 

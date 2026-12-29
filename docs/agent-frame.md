@@ -205,8 +205,8 @@ when neither the request's words, a click, the memory nor the open note settled 
   list, so "none" says the request does not tell which. The one clicked is where it goes, whatever the turn wrote.
 
 The model marks each "yes" or "no", all in one call (`MarkQuestion`), in whatever language the request and the notes
-are. Two or more marked are the buttons of the question; one marked that is not the one changed is offered beside it; the
-one changed alone asks nothing. When the request is of one task and the turn marked several done, each of them is
+are. Two or more marked are the buttons of the question, and so is one marked that is not the one changed; the one the turn
+was about to change is always among them, marked or not, however many there are. The one changed alone asks nothing. When the request is of one task and the turn marked several done, each of them is
 offered, whichever the model marks. With no line marked, or a reply that cannot be read, the lines are asked about by
 their words alone, as listed above; with no note marked, the change goes to its card. A turn asks two of these at most, of the
 note and of the line or the list, and never the same one twice. Several notes are not looked at: the card marks them
