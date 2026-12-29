@@ -1,7 +1,6 @@
 package app.notekea.chat.eval
 
 import app.notekea.clips.data.DuckDuckGoSearch
-import app.notekea.clips.data.KtorPageFetcher
 import app.notekea.clips.data.ReadabilityArticleExtractor
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
@@ -29,10 +28,7 @@ internal class WebEvalTools(
     planted: Map<String, String> = emptyMap()
 ) {
     private val pages = RecordedPageFetcher(
-        KtorPageFetcher(
-            KtorPageFetcher.client(),
-            dispatchers
-        ),
+        LivePages(dispatchers),
         File(
             System
                 .getProperty("notekea.web.pages")
@@ -45,7 +41,7 @@ internal class WebEvalTools(
 
     private val extractor = ReadabilityArticleExtractor()
 
-    val search = DuckDuckGoSearch(pages)
+    val search = DuckDuckGoSearch(RecordedResults(pages)::at)
 
     val clips = ClipsForChat(
         clipperOf(engine),
