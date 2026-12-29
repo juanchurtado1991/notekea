@@ -143,13 +143,12 @@ internal class PlannedLines private constructor(
     // one they hold some of, as the tools read them: "Bread" is "- Bread and butter", never the milk chosen before.
     private fun otherOf(meant: FrameEntry, said: List<String>): FrameEntry? = said
         .flatMap { copiedAs(it) }
-        .ifEmpty { said.flatMap { heldBy(it, it != said.last()) } }
+        .ifEmpty { said.flatMap { heldBy(it) } }
         .takeIf { meant !in it }
         ?.firstOrNull()
 
-    // The new text ([isNew]) holds words of the line it changes, so only a line that holds all of it is meant by it.
-    private fun heldBy(said: String, isNew: Boolean): List<FrameEntry> =
-        TaskMatch.closest(entries.filter { it.line.isNotEmpty() }, LineEdit.textOf(said), isNew) {
+    private fun heldBy(said: String): List<FrameEntry> =
+        TaskMatch.closest(entries.filter { it.line.isNotEmpty() }, LineEdit.textOf(said)) {
             LineEdit.textOf(it.line)
         }
 
