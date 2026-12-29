@@ -214,7 +214,9 @@ of, and it is only looked at when neither the request's words, a click, the memo
   that writes something, and no heading, rule or row above a rule. A task marked done, in a note that nothing settled, is
   shown with every task open in the vault, each with its note. (With the marks deciding of every line, 24 of 874
   requests of the pools lost their question or the right line of it, and 7 lost a needless one: 12B, 2026-12-28.)
-- **The note an addition goes to**, a text or a task, that the model picked by itself: it is shown as a changed one is,
+- **The note an addition goes to**, a text or a task, that the model picked by itself: it is not asked about when the
+  request tells it by its day ("add to yesterday's journal") and no other note is of that day, by the words beside the
+  text it adds (`SaidNote`). Else it is shown as a changed one is,
   and asked about in words of its own. A note the request names, a new one and today's,
   as the vault's settings place and name it (`DailyNoteCheck`), cost no call.
 - **The list or table an item or a row goes to** (`PlaceMarks`), when the note has two or more: each is shown by its

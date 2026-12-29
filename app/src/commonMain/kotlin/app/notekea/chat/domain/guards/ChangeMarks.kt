@@ -47,6 +47,7 @@ internal class ChangeMarks(
     words: FrameQuestions,
     private val textsOf: suspend (vaultPath: String, notes: List<NoteEntry>) -> Map<RelativePath, String>
 ) {
+    private val said = SaidNote(today)
     private val places = PlaceMarks(question, today, textsOf)
     private val doubts = LineDoubts(words, textsOf)
 
@@ -96,7 +97,7 @@ internal class ChangeMarks(
         val beside = alikeNotes(notes.single(), state, frame)
         val isAdding = kind in ActionKind.INTO_TODAY
         if (beside.size < 2 || (isAdding && today.isAt(notes.single(), state))) return null
-        if (SaidNote.isSaid(notes.single(), steps, state)) return null
+        if (said.isSaid(notes.single(), steps, state)) return null
 
         val things = if (isAdding) MarkQuestion.Things.NOTES_ADDED_TO else MarkQuestion.Things.NOTES
         val marked = question.markedOf(beside.asFlow().map { noteShown(it, state) }, things, state).orEmpty()
