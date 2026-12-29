@@ -140,7 +140,8 @@ Run `./gradlew ktlintFormat` before staging: it applies the standard rules plus 
 (`:ktlint-rules`, listed in §6 *Layout* and in `.editorconfig`).
 
 The versioned pre-commit hook (`.githooks/pre-commit`, installed by the first build) only checks: it changes no file
-and stages nothing, so what is committed is what was staged. It runs:
+and stages nothing, so what is committed is what was staged. It checks the working folder, not the staged files: with
+changes left out of the commit, those are checked too. It runs:
 
 ```bash
 ./gradlew ktlintCheck :app:jvmTest :app:architectureTest :ktlint-rules:test :test-buddy:test :test-buddy-crash:test
