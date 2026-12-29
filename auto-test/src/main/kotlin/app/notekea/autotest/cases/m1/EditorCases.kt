@@ -19,7 +19,6 @@ import java.nio.file.Files
 private const val SHARED = "Shared note"
 private const val SHARED_TEXT = "Another app changes or deletes this note"
 private const val SHARED_FILE = "$PLAYGROUND/Editor/Shared note.md"
-private const val OUTSIDE_PAUSE_MILLIS = 1_500L
 
 /** The editor cases that write and save notes. */
 fun SuiteBuilder.editorCases() {
@@ -142,9 +141,6 @@ private fun SuiteBuilder.deletedOutside() {
         expectText("This note was moved or deleted outside Notekea.")
         click("Restore")
         expectFile(SHARED_FILE, containing = SHARED_TEXT)
-
-        // Notekea looks at an open note once a second; a person takes longer than that before the next change.
-        Thread.sleep(OUTSIDE_PAUSE_MILLIS)
         scenarios().deleteNote()
         expectText("This note was moved or deleted outside Notekea.")
         click("Close")

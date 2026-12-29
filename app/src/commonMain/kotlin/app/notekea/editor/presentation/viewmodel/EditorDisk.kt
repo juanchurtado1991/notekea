@@ -182,6 +182,9 @@ internal class EditorDisk(
             ),
             if (isBack) saving.onDisk else null
         )
+
+        // The watch knows the file as gone: gone again before its next look, it would tell nothing.
+        watch(path)
     }
 
     /** Whether [outcome] failed with the file still there, shown as a failed save. */
