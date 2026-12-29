@@ -40,13 +40,15 @@ sealed interface AgentStep {
     /**
      * The changes it proposes, written out, waiting for the card's Do it, what it found ([summary]), and why what
      * it could not write was left out ([leftOut]): one that failed does not take the others with it. The figures of its
-     * answer, or of a text it adds, that nothing backs are told under it ([unbacked]).
+     * answer, or of a text it adds, that nothing backs are told under it ([unbacked]). [isAnswer] when its [summary]
+     * answers a question asked beside the changes: it is shown, and a line on the changes is not, as the card says it.
      */
     data class Proposed(
         val steps: List<ActionStep>,
         val summary: String,
         val leftOut: List<ActionProblem> = emptyList(),
-        val unbacked: List<String> = emptyList()
+        val unbacked: List<String> = emptyList(),
+        val isAnswer: Boolean = false
     ) : AgentStep
 
     /**
@@ -100,6 +102,13 @@ sealed interface AgentStep {
     /** The model could not be run ([error]) before anything was found: the chat says so, and Retry asks again. */
     data class Failed(val error: LlmError) : AgentStep
 
-    /** Its proposal could not be checked against the vault, or it ran out of moves or time. */
-    data class Stopped(val problem: ActionProblem?) : AgentStep
+    /**
+     * Its proposal could not be checked against the vault, or it ran out of moves or time; [answer] is that to a
+     * question asked beside the changes, which stands without them, and [unbacked] its figures that nothing backs.
+     */
+    data class Stopped(
+        val problem: ActionProblem?,
+        val answer: String = "",
+        val unbacked: List<String> = emptyList()
+    ) : AgentStep
 }

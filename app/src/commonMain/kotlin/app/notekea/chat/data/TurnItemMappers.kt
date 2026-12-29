@@ -57,7 +57,8 @@ internal object TurnItemMappers {
                         change.pages,
                         change.isGiven
                     )
-                }
+                },
+                isAnswered = item.isAnswered
             )
         }
     }
@@ -81,7 +82,8 @@ internal object TurnItemMappers {
                 ProposalOutcome.entries.firstOrNull {
                     it.name == dto.outcome
                 } ?: ProposalOutcome.PROPOSED,
-                dto.problem
+                dto.problem,
+                dto.isAnswered
             )
         }
 

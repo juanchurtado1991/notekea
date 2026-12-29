@@ -311,7 +311,8 @@ of an answer to tell a note from a word were no better, or were worse, and are l
 - **An answer that quoted NOT_FOUND from a note was told as not found.** The mark was looked for anywhere in the text.
 - **An answer with tables was never drawn.** `ChatMessages` drew an entry's action in place of its answer, and the
   tables of what was found are kept as an action. The answer was only in the history the model reads. The notice that
-  the memory is full was lost the same way.
+  the memory is full was lost the same way, and so was the answer to a question asked beside a change, which shared one
+  field with the model's line on the changes. The turn's end tells them apart now, and the history keeps which it was.
 - **One figure was read four ways.** A tally read "1.234" as 1234, a calculation as 1.234, and "0,125" as 125. Minus
   signs and currencies were dropped, so -45 and 38 were 83, and what a sum left out was not said.
 - **Days read in part.** "Past" of an hour was a weekday gone, the "en 2 weeks" of "seen 2 weeks ago" was "in 2
