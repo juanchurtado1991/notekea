@@ -110,10 +110,10 @@ class EditorViewModel(
         noteFileOperations,
         observeNoteOnDisk,
         saving,
-        properties::hasPendingSource
+        properties::hasPending
     ) { autosaveJob?.cancel() }
     private val renaming = EditorRenaming(host, vaultPath, renameEntry, disk, ::saveNow)
-    private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
+    private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, properties, textEdits)
     private val focus = EditorFocus(host, textEdits)
     private val pieces = EditorPieces(host, textEdits, videos)
     private val cards = EditorCards(host, textEdits, handCards)
@@ -258,20 +258,20 @@ class EditorViewModel(
 
             EditorIntent.OnKeepMine -> {
                 saving.runSave {
-                    disk.keepMine().also { properties.writePendingSource() }
+                    disk.keepMine().also { properties.writePending() }
                 }
             }
 
             EditorIntent.OnLoadTheirs -> {
                 saving.runSave {
                     disk.loadTheirs()
-                    if (!state.value.isSaveBlocked) properties.cancelSourceEdit()
+                    if (!state.value.isSaveBlocked) properties.cancelPending()
                 }
             }
 
             EditorIntent.OnRestore -> {
                 saving.runSave {
-                    disk.restore().also { properties.writePendingSource() }
+                    disk.restore().also { properties.writePending() }
                 }
             }
 
@@ -427,7 +427,7 @@ class EditorViewModel(
         files.forgetFiles()
         saveNow()
         keepWhatWasNotSaved()
-        properties.cancelSourceEdit()
+        properties.cancelPending()
         disk.stop()
         saving.forget()
         focus.leave(path)
@@ -473,7 +473,7 @@ class EditorViewModel(
 
     /** Saves the edits, unless there is nothing new or a question must be answered first. */
     private suspend fun saveNow() {
-        properties.writePendingSource()
+        properties.writePending()
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return
         val body = buffer.text.toString()
@@ -495,7 +495,7 @@ class EditorViewModel(
         unsaved.keep(
             path,
             document.copy(
-                properties.headerWithPendingSource(document),
+                properties.headerWithPending(document),
                 buffer.text.toString()
             ),
             saving.onDisk
@@ -509,7 +509,7 @@ class EditorViewModel(
     }
 
     private fun isSaved(document: NoteDocument): Boolean =
-        !saving.hasEdits() && properties.headerWithPendingSource(document) == document.header
+        !saving.hasEdits() && properties.headerWithPending(document) == document.header
 
     private suspend fun closeDeleted() {
         open(null)
