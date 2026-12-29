@@ -155,12 +155,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When a change you asked for one note was made ready for several, the chat asks which one, and two buttons never read
   the same.
 - Asked to change or delete "the note" of a folder that has several, the chat asks which one instead of taking them all.
-- Answering "no" to a web search the chat shows you sends no other search.
 - A card says it may not be all you asked for also when the chat stopped as it was repeating itself.
 - Asked to give a task a day ("set the call for Friday"), the chat changes the task that is there instead of adding a
   second one.
-- After your "no" to a web search the chat shows you, it searches only for what your message says, not for something it
-  searched before.
+- When you answer a web search the chat shows you in your own words, instead of with its button, it searches only for
+  what you have told it.
 - Asked which of many notes or lines you mean, the one the chat was about to change is always among the buttons. With
   more than 12 to choose from, or when others fitted better, it could be missing.
 - The end of a chat turn is written in smaller parts, and code that nothing used is gone, with no change in what it
