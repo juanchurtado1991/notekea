@@ -119,7 +119,8 @@ class ClipWebPageUseCase(
         article.title,
         notes,
         article,
-        PageVideos.of(page.html)
+        PageVideos.of(page.html),
+        page.isWhole
     )
 
     private companion object {
