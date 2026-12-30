@@ -1,6 +1,3 @@
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-import org.gradle.api.tasks.testing.logging.TestLogEvent
-
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -81,11 +78,6 @@ tasks.test {
             minimumValue = 1,
             maximumValue = maxForks
         )
-
-    testLogging {
-        events(TestLogEvent.FAILED)
-        exceptionFormat = TestExceptionFormat.FULL
-    }
 
     systemProperty(
         "testbuddy.workFolder",
