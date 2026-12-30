@@ -36,11 +36,7 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
         open(URL_PREFIX + file)
     } catch (exception: SQLException) {
         // Only a corrupt file is recreated: a locked file or full disk must not cost the cache.
-        val isBroken = BROKEN.any {
-            exception.message.orEmpty().contains(it, true)
-        }
-
-        if (!isBroken) throw exception
+        if (exception.errorCode !in BROKEN) throw exception
         logger.w(exception) { RECREATE_MESSAGE }
         Files.deleteIfExists(file)
         open(URL_PREFIX + file)
@@ -48,7 +44,12 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
 
     companion object {
         const val DATABASE_FILE_NAME = "notekea.db"
-        private val BROKEN = listOf("SQLITE_CORRUPT", "SQLITE_NOTADB", "malformed", "not a database")
+
+        // SQLite's own result codes.
+        private const val CORRUPT = 11
+        private const val NOT_A_DATABASE = 26
+        private val BROKEN = setOf(CORRUPT, NOT_A_DATABASE)
+
         private const val IN_MEMORY_MESSAGE = "Database unavailable; running without a cache"
         private const val LOG_TAG = "SqliteDatabaseFactory"
         private const val RECREATE_MESSAGE = "Database unreadable; creating it again"
