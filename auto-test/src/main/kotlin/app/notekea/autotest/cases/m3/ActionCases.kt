@@ -132,9 +132,9 @@ private fun SuiteBuilder.summaryOfNotes() {
         )
 
         expected(
-            "La tarjeta nombra Lisbon trip y Packing checklist y muestra el principio del " +
-                "resumen. La nota tiene encabezados, listas y enlaces a ambas, no dice nada que " +
-                "ellas no digan, y se lee bien. Undo la quita."
+            "La tarjeta nombra Lisbon trip y Packing checklist y muestra el resumen entero, que " +
+                "se desplaza en su recuadro. La nota tiene encabezados, listas y enlaces a ambas, " +
+                "no dice nada que ellas no digan, y se lee bien. Undo la quita."
         )
     }
 }
