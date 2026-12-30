@@ -205,6 +205,10 @@ Everything done so far, in detail.
 
 ### Fixed
 
+- The Linux installer brings the library with which the chat uses a graphics card, on systems that lack it.
+- The installers no longer carry files left in the sample vault of the computer that builds them.
+- Notekea QA keeps its data in your home folder, not in Documents, so it opens on a Mac that denies it Documents. What
+  the app prints no longer hides the result of a case.
 - The Linux installer installs on Ubuntu 22.04, Pop!_OS 22.04 and Debian 12, the oldest systems supported. It asked for
   packages that only the system it was built on has.
 - With a graphics card the AI cannot use, as on a Linux older than Ubuntu 24.04, Notekea says that it runs on the
