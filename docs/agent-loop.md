@@ -867,15 +867,14 @@ after the new tools; the Auto-Test cases of 3.8, 3.9 and 4.7 that cover these sk
   answer, by asking first ("It is not in your notes: shall I look it up on the web?", with buttons). Plug and play:
   **it works with nothing to set up**, through DuckDuckGo's HTML results, marked in Settings as "may stop working",
   with an honest user agent (Notekea's own, never a browser's), a pause of 2 to 3 seconds between requests behind a
-  mutex, and no aggressive retries. **Brave Search with a free key** the person pastes in Settings is the stable
-  option. When DuckDuckGo blocks or fails, the chat says so, suggests a Brave key and explains how to get one.
-  Self-hosting SearXNG is not offered: asking a person to run Docker is the opposite of plug and play. Built on Ktor
-  and Ksoup, behind a `WebSearchProvider` in the domain. The query is shown before it is sent and never carries the
-  notes' text; pages found are data, cited with their link, and any change still waits for the card. It starts as
-  one search and two or three pages read, answered with their links; searches that follow each other (deep
-  research) come once the larger model is measured. DuckDuckGo's terms (read 2026-11-14) say nothing of automated
-  queries, but forbid showing "any portion of the services within another service" and reserve cutting access off:
-  hence the label, and Brave beside it.
+  mutex, and no aggressive retries. When DuckDuckGo blocks or fails, the chat says so. Brave Search with the person's
+  own key was designed and not built (`docs/agent-web.md`). Self-hosting SearXNG is not offered: asking a person to
+  run Docker is the opposite of plug and play. Built on Ktor and Ksoup, behind a `WebSearchProvider` in the domain.
+  The query is shown before it is sent and never carries the notes' text; pages found are data, cited with their link,
+  and any change still waits for the card. It starts as one search and two or three pages read, answered with their
+  links; searches that follow each other (deep research) come once the larger model is measured. DuckDuckGo's terms
+  (read 2026-11-14) say nothing of automated queries, but forbid showing "any portion of the services within another
+  service" and reserve cutting access off: hence the label.
 
 1. **The commit hook** runs ktlint and the unit and architecture tests (about two minutes); the real-app suite
    stays in CI and on demand. Done.

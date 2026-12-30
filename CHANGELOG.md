@@ -175,8 +175,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
-- Showing a note with a video no longer downloads FFmpeg. The video's card has a picture once FFmpeg is there, which
-  Notekea downloads the first time a video over 100 MB has to be made smaller.
+- An AI model that no longer fits the computer asks for a smaller one, instead of saying that the AI does not fit.
+- Bringing a repository from the welcome screen says which names clash or that the connection is not secure, and keeps
+  what Git said in the technical details.
+- A push the repository turns down, and a file that cannot be read, say why in the technical details.
+- Showing a note with a video no longer downloads FFmpeg. The video's card has a picture once FFmpeg is there. The first
+  time a video over 100 MB has to be made smaller, Notekea asks before it downloads it, saying its size and from whom.
 - A new note or folder keeps its name field in the sidebar while another note is saved. The field could close by itself,
   taking what was typed so far as the name.
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search,

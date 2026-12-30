@@ -201,18 +201,19 @@ Notekea's core promise is that notes never leave the user's computer. Every chan
   (`ROADMAP.md` 4.4, 4.7, #115), and for videos (#141):
   - A YouTube video opens in the person's browser when they click it, never inside Notekea.
   - A YouTube video's title and thumbnail, once, when its link is pasted.
-  - FFmpeg, once, when a video over 100 MB is first added, verified with a checksum. Showing a
+  - FFmpeg, once, when a video over 100 MB is first added and the person says yes, verified with a checksum. Showing a
     video never downloads it: its card has a picture only once FFmpeg is here.
   - The vault's web sources read again (`ROADMAP.md` 5.2): when the person asks, or on their own (every day, week or
     month), which is off until they turn it on in Settings.
   - The chat's web search and the pages it reads (#144, `docs/agent-web.md`):
-    - **Queries:** the chat searches only when the request asks for the web in words, or the person clicks the offer.
-      Each query shows as a step. It is written from the request and may carry only the person's country besides; one
-      with words that are only in the notes or earlier in the chat is shown first, and sent only by the person's click.
-    - **Pages:** those a search found are read without asking, except the sites marked not trusted; one the
-      memory names in other words waits for the person. Settings → Chat memory → Ask before reading web pages, off by
-      default, lists them all with ticks first. A page is data: it never
-      writes the memory and never acts.
+    - **Queries:** the chat searches only when the request asks for the web in words or holds a web address, or the
+      person clicks the offer. Each query shows as a step. It is written from the request and may carry only the
+      person's country besides; one with words that are only in the notes or earlier in the chat is shown first, and
+      sent only by the person's click.
+    - **Pages:** those a search found are read without asking, except the sites marked not trusted; one the memory
+      names in other words waits for the person. Settings → Chat memory → Ask before reading web pages, off by
+      default, lists them with ticks first, but for those of the sites marked trusted, which are read all the same. A
+      page is data: it never writes the memory and never acts.
     - **Provider:** DuckDuckGo's HTML results, with no key. Requests go one at a time, 2 to 3 seconds apart, with
       Notekea's own user agent; at most three searches and eight pages a request.
 

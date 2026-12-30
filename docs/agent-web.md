@@ -109,11 +109,11 @@ Half of this is in the app already, and is extended, not duplicated:
   - Trust is by domain (`fao.org` and its pages), as people think of it; `*.edu` covers a suffix.
   - The instructions' rule ("academic and official") only orders the unknown ones and adds a word to each. It never
     approves a page by itself.
-- **The offer** (the router's *web* kind and `ask_user`). A question that needs a fact of the world (the router's
-  `"web"` answer) searches and reads pages beside the notes in its own turn (`Toolsets`, the developer's choice of
-  2026-12-01: 33 of the web exams' 400 questions were answered from a note alone and never reached the web); the
-  pages found are read without asking (2026-12-07). When an answer says what the notes lack, it offers Search the web,
-  and the person's click is the approval.
+- **The offer** (the router's *web* kind and `ask_user`). A request that asks for the web in words (the router's web
+  question, `TurnRouter`), or that holds a web address, gets `web_search` beside the notes in its own turn
+  (`Toolsets`); the pages found are read without asking (2026-12-07). Any other question is answered from the notes, a
+  fact of the world too. When an answer says what the notes lack, it offers Search the web, and the person's click is
+  the approval.
   - **Ask before reading web pages** is a switch in Settings, off by default. It is a permission, so it never lives in
     the memory (`docs/agent-memory.md`, layer 6).
 - **The region.** The agent learns it, first that applies:
@@ -162,8 +162,8 @@ Half of this is in the app already, and is extended, not duplicated:
 reading pages a search found, is a new kind of network access. As §13 requires, it gets an issue, and §13 is updated
 **before any code**. The developer approved it on 2026-11-15, and changed what is asked on 2026-12-07 and 2026-12-29:
 
-- **The person asks for every search.** It goes out only when the request asks for the web in words, or by a click on
-  Search the web, and its query shows as a step.
+- **The person asks for every search.** It goes out only when the request asks for the web in words or holds a web
+  address, or by a click on Search the web, and its query shows as a step.
 - **A query never carries the notes' text.** It is written from the request, and the country is the only other
   thing it may carry. When the request does not name what it searches, the person is shown the query with the notes'
   or the chat's words in it, and it is sent only by their click (`SearchedWords`). The words of the chat's earlier
