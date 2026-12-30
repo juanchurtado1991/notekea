@@ -3,6 +3,7 @@ package app.notekea.feature.chat.presentation.view
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.writing.GoneLines
 import app.notekea.feature.chat.domain.writing.NoteDraft
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,9 +57,42 @@ class DraftPreviewTest {
                 DraftLine("## Dates", DraftLine.Change.REMOVED),
                 DraftLine("### Dates", DraftLine.Change.ADDED),
                 DraftLine("May 3."),
-                DraftLine("May **4**.")
+                DraftLine("May **4**.", DraftLine.Change.ADDED)
             ),
             shownOf(step, step.content.single())
+        )
+    }
+
+    @Test
+    fun `a rewrite shows each line gone in its place, one of two alike too, and what it writes anew`() {
+        val old = "# Trip\n- Rope\n- Tent\n- Rope\n\nCall Ana on Monday.\nPay the rent."
+        val new = "# Trip\n- Rope\n- Tent\n\nCall Ana on Tuesday.\nPay the rent.\n- Candles"
+
+        assertEquals(
+            listOf(
+                DraftLine("Trip"),
+                DraftLine("- Rope"),
+                DraftLine("- Tent"),
+                DraftLine("- Rope", DraftLine.Change.REMOVED),
+                DraftLine("Call Ana on Monday.", DraftLine.Change.REMOVED),
+                DraftLine("Call Ana on Tuesday.", DraftLine.Change.ADDED),
+                DraftLine("Pay the rent."),
+                DraftLine("- Candles", DraftLine.Change.ADDED)
+            ),
+            DraftLines.of(new, old)
+        )
+    }
+
+    @Test
+    fun `a line moved is taken out and put in, and only the one that is nowhere is told as lost`() {
+        val old = "- Rope\n- Tent\n- Call Ana"
+        val new = "- Tent\n- Rope"
+
+        val removed = DraftLines.of(new, old).filter { it.change == DraftLine.Change.REMOVED }.map { it.text }
+
+        assertEquals(
+            listOf(listOf("- Rope", "- Call Ana"), listOf("Call Ana")),
+            listOf(removed, GoneLines.of(new, old))
         )
     }
 
