@@ -157,8 +157,8 @@ to play it right there, with pause, a bar to move in it and ✕ back to the card
 opens with its app instead. Paste a YouTube link alone on a line: it becomes a card, and Notekea asks YouTube once for
 its title and picture; click it to watch the video in
 your browser. Showing a note never goes on the
-internet. A video over 100 MB, GitHub's limit for one file, is made smaller before it is attached, at the best
-quality that fits; the first time, Notekea downloads the video tool FFmpeg (about 27 MB). Cancel stops it, and the
+internet: a video of your computer has a picture on its card only once Notekea has the video tool below. A video over 100 MB, GitHub's limit for one file, is made smaller before it is attached, at the best
+quality that fits; the first time, Notekea downloads the video tool FFmpeg (up to 30 MB). Cancel stops it, and the
 video stays where it was.
 
 # Color theme and appearance: light, dark, less motion
@@ -171,7 +171,10 @@ and lists change at once, without sliding; it is also on when your computer asks
 the theme too.
 
 # AI model: choose, download and delete it
-Open Settings, then AI model: Notekea checks this computer's memory and graphics card and recommends a size. Compact
+Open Settings, then AI model: Notekea checks this computer's memory and graphics card and recommends a size. The
+chat needs 16 GB of memory: with less, Settings says so and offers no download, and everything else in Notekea works.
+With no graphics card the AI can use, it runs on the processor and answers are slow; on Windows Notekea finds NVIDIA
+cards only. The chat is a beta: it can get things wrong, so check what matters. Compact
 gives the same answers in less memory, for 6–8 GB graphics cards and 16 GB Macs; Standard needs a 10 GB graphics card
 or 32 GB of memory. A graphics card that holds part of the model runs the rest on the processor, a little slower.
 Click Download (it can be paused and goes on where it stopped), then Use. The first download also brings the model
@@ -182,7 +185,7 @@ larger models Notekea has not tested; the line at the bottom says which folder k
 # First-run welcome: its steps, the sample vault, show it again
 The first time Notekea starts, a welcome in three steps shows over the welcome screen: what Notekea does, choose your
 notes (open a folder, create a vault, or try the sample vault, a copy made in Documents), and get the AI, the model
-size that fits this computer, downloaded in the background. Skip or Esc closes it and it does not come back; Settings
+size that fits this computer with all it downloads, in the background; a computer it does not fit is told so. Skip or Esc closes it and it does not come back; Settings
 → General → Welcome → Show again brings it back the next time Notekea starts. The welcome screen also has Open the
 sample vault.
 
@@ -211,19 +214,22 @@ folder, the same settings Obsidian uses, so both apps agree.
 
 # Settings: keyboard shortcuts, version, diagnostics, licenses
 Settings → Shortcuts lists every keyboard shortcut of your system. Settings → About shows Notekea's version, Copy
-diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), the privacy promise and
-the licenses, with the project on GitHub.
+diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), Report a problem (copies your version and system and opens a form on
+GitHub to paste them in; it needs a free GitHub account), the privacy promise, which lists all that Notekea uses the
+internet for, and the licenses, with the project on GitHub.
 
 # Ask about Settings: the chat beside Settings
 Beside Settings, Ask about Settings answers what an option does or how to do something, about the section open, in
 your language and from this guide. When a question or its answer names a setting, Settings opens its section and
 the setting blinks; Show under the answer shows it again. With Sync open it shows the steps to set up GitHub, which
 need no model. Questions need the AI model: without one that fits this computer, it says so in place of the field,
-with Choose a model.
+with a button to Settings → AI model.
 
 # Open another vault
 Press {openFolder} to open a folder as a vault, or click the vaults button at the bottom of the tool rail to switch to a
-recent one.
+recent one. An Obsidian vault opens as it is: links, embeds, callouts, tags, tasks, properties, charts (.canvas), templates
+and daily notes work. What does not: Obsidian's plugins (such as Dataview), its themes and bases, Mermaid diagrams, formulas
+(LaTeX) and footnotes. In a note they show as the text they are written in, and Notekea leaves them as they are.
 
 # Copy or clear the chat
 Click ⋯ at the top right of the chat: Copy chat puts the conversation on the clipboard, and Clear history empties it.
@@ -242,7 +248,7 @@ example on GitHub) and an access token that can write to it, then Connect. Under
 your changes 10 seconds after you stop typing and brings the ones made on your other computers, looking for them as
 often as Look for changes every says; turned off, nothing moves until Sync now; the status bar says Up to date,
 Syncing… or how many changes are pending, and a click on it opens Settings → Sync. Sync now sends everything at once,
-and Stop syncing forgets the repository and the token. The token is kept in your system's keychain.
+and Stop syncing forgets the repository and the token. When a sync fails, Settings → Sync says why. The token is kept in your system's keychain.
 
 # Set up GitHub sync, step by step
 GitHub is a free website that keeps folders of files online. Notekea saves your vault there, in a private place only
@@ -329,8 +335,8 @@ your notes first, and the sources are listed under it apart, From your notes and
   x.com"; a site you name there in other words always waits for you. You can write rules in
   notekea/Notekea.md ("I prefer official sources"). If none of the pages you ticked can be read, the chat says why and
   offers the sources you left, to tick others.
-- **Answers and notes:** answers cite each page's link, and a link to an address the chat never saw is left out, its words kept. To make notes, the chat clips the pages you approved.
-- **Limits:** at most three searches and eight pages a request. Searches go through DuckDuckGo, which may stop
+- **Answers and notes:** answers cite each page's link, and a link to an address the chat never saw is left out, its words kept. To make notes, the chat clips the pages it read.
+- **Limits:** at most three searches and eight pages a request. Searches go to DuckDuckGo, which may stop
   working. The pages are read with a browser (see Clip a web page), and some sites refuse it.
 
 # Clip a web page
