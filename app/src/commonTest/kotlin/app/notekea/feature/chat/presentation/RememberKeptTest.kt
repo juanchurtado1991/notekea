@@ -172,6 +172,26 @@ class RememberKeptTest : ViewModelTestBase() {
         assertEquals(1, logged.count { "The chat's memory was not changed" in it })
     }
 
+    @Test
+    fun `a line that could not be kept is said until the next one is`() = runTest(testDispatcher) {
+        val viewModel = ready(chatViewModel(FakeLlmEngine(), runner = runner), emptyList())
+        val said = mutableListOf<Boolean>()
+
+        fun remember() {
+            send(viewModel, ChatIntent.OnRemember("Laura is Laura Castro"))
+            said += viewModel.state.value.isMemoryUnwritten
+        }
+
+        runner.refusal = ActionProblem.NotWritten("Memory")
+        remember()
+        runner.refusal = null
+        remember()
+        runner.broken = IllegalStateException("the disk is gone")
+        remember()
+
+        assertEquals(listOf(true, false, true), said)
+    }
+
     private companion object {
         const val REMEMBER = """{"tool":"remember","line":"my dentist is Dr. Ruiz","section":"people"}"""
         const val LINE = "the line"

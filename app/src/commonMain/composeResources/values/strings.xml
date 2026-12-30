@@ -755,6 +755,7 @@
     <string name="model_none_title">No AI model yet</string>
     <string name="chat_remembered">I'll remember that: %1$s.</string>
     <string name="chat_memory_full">My memory is now longer than I can read at once, so some of its lines are left out: Settings → Chat memory shows which, and there you can forget what you no longer need.</string>
+    <string name="chat_memory_unwritten">I could not write that in my memory, so it stays as it was. Check that the file notekea/Memory.md can be written, then try again.</string>
     <string name="chat_not_found">I couldn't find this in your notes.</string>
     <string name="chat_person_withheld">I don't look up private people on the web.</string>
     <string name="chat_web_offline">I couldn't reach the web. Check the connection and ask me again.</string>
@@ -1290,6 +1291,7 @@
     <string name="chat_problem_hour_unkept">the hour in “%1$s”: a task keeps only its day, and Notekea cannot alert you.</string>
     <string name="chat_problem_no_reminders">the alert: Notekea cannot remind you of anything, so this is a task in your note.</string>
     <string name="chat_problem_notes_unasked">%1$s, which your request does not seem to ask for. If it does, tell me and I will add it.</string>
+    <string name="chat_problem_notes_unreviewed">There are too many notes here for me to check one by one that each is what you asked for. Look through them before you go on.</string>
     <string name="chat_problem_ended_early">I stopped before the end, so this may not be all you asked for. Tell me to go on for the rest.</string>
     <string name="chat_problem_link_to_itself">A link from a note to itself was left out.</string>
     <string name="chat_problem_shared">More than one note or folder is called “%1$s” (%2$s), so I changed nothing: say which one, with its folder.</string>
@@ -1365,6 +1367,7 @@
     <string name="chat_site_none">No page of %1$s that you have not clipped looks like it answers this.</string>
     <string name="chat_site_clip">Clip and answer (%1$d)</string>
     <string name="chat_problem_cannot_undo">Not all of this could be undone: Notekea was closed since, a note or a folder changed, or it went to the trash. What was not taken back is as the action left it.</string>
+    <string name="chat_problem_broken">Something in Notekea broke while doing this, so it was not finished. Look at the notes above before you ask again.</string>
     <string name="rail_suggestions">Suggestions</string>
     <string name="tab_suggestions">Suggestions</string>
     <string name="suggestions_for_notes">For your notes</string>

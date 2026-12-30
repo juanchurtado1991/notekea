@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.feature.chat.domain.actions.ActionContext
+import app.notekea.feature.chat.domain.actions.ActionProblem
 import app.notekea.feature.chat.domain.frame.FrameCount
 import app.notekea.feature.chat.domain.frame.FrameSource
 import app.notekea.feature.chat.domain.frame.TaskFrame
@@ -139,6 +140,19 @@ class ConditionMembersTest {
         val asked = (endOf() as? AgentStep.Asked)?.options
         val reads = engine.generated.count { it.first().text.startsWith(MEETS) }
         assertEquals(listOf("Clients/Ana", "Clients/Ben") to 0, asked to reads)
+    }
+
+    @Test
+    fun `a card of more notes than can be read one by one says so`() = runTest {
+        val many = List(30) { RelativePath("Clients/Client $it.md") }
+        val leftOut = listOf(many, many.take(4)).map { notes ->
+            script("""{"tool":"add_tag","notes":["Clients/Client 1","Clients/Client 2"],"tag":"owes"}""")
+            (endOf(notes.map { entry(it.value) }) as AgentStep.Proposed).leftOut
+        }
+
+        val reads = engine.generated.count { it.first().text.startsWith(MEETS) }
+        assertEquals(listOf(true, false), leftOut.map { ActionProblem.NotesUnreviewed in it })
+        assertEquals(4, reads)
     }
 
     private companion object {

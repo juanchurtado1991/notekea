@@ -64,7 +64,9 @@ import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_not_written
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
+import app.notekea.resources.chat_problem_broken
 import app.notekea.resources.chat_problem_notes_unasked
+import app.notekea.resources.chat_problem_notes_unreviewed
 import app.notekea.resources.chat_problem_notes_unread
 import app.notekea.resources.chat_problem_nothing_to_read
 import app.notekea.resources.chat_problem_page
@@ -334,6 +336,14 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
         replyString(Res.string.chat_memory_full)
     }
 
+    ActionProblem.NotesUnreviewed -> {
+        replyString(Res.string.chat_problem_notes_unreviewed)
+    }
+
+    ActionProblem.Broken -> {
+        replyString(Res.string.chat_problem_broken)
+    }
+
     is ActionProblem.NotesUnasked -> {
         replyString(Res.string.chat_problem_notes_unasked, problem.names.joinToString())
     }
@@ -380,6 +390,8 @@ private fun isApart(problem: ActionProblem): Boolean = when (problem) {
     ActionProblem.LinkToItself,
     ActionProblem.EndedEarly,
     ActionProblem.MemoryFull,
+    ActionProblem.NotesUnreviewed,
+    ActionProblem.Broken,
     is ActionProblem.DayUnclear -> true
 
     else -> false

@@ -11,12 +11,14 @@ import app.notekea.feature.chat.domain.skill.VaultGuide
 import app.notekea.feature.chat.presentation.model.ChatIntent
 
 internal class ChatRemembering(
-    private val vaultPath: String,
-    private val actionRunner: ActionRunner,
+    vaultPath: String,
+    actionRunner: ActionRunner,
     private val context: ChatContext,
     private val host: ChatHost,
     private val asking: ChatAsking
 ) {
+    private val runner = CaughtRunner(vaultPath, actionRunner, host.logger)
+
     fun on(intent: ChatIntent.MemoryIntent) {
         when (intent) {
             is ChatIntent.OnRemember -> write(ActionKind.REMEMBER, intent.line)
@@ -52,7 +54,8 @@ internal class ChatRemembering(
 
         host.launch {
             host.changing {
-                val done = actionRunner.run(vaultPath, listOf(step), host.notes)
+                val done = runner.run(listOf(step), host.notes)
+                host.reduce { it.copy(isMemoryUnwritten = done is Outcome.Failure) }
                 if (done is Outcome.Failure) host.logger.w { "$NOT_KEPT_MESSAGE: ${done.error}" }
             }
         }

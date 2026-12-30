@@ -145,6 +145,7 @@ class ChatViewModel(
             }
 
             ChatIntent.OnSend -> {
+                reduce { it.copy(isMemoryUnwritten = false) }
                 asking.send()
             }
 
