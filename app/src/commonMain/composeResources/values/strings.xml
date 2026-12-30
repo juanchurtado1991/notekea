@@ -68,7 +68,7 @@
         <item quantity="other">It’s shown in %1$d notes: %2$s. They will show it as a missing file.</item>
     </plurals>
     <string name="chart_duplicate">Duplicate</string>
-    <string name="chart_hint">Click a shape to add it · drag a box's dot to another to join them, its corner to resize · double-click to write · Shift chooses several · Ctrl+Z undoes</string>
+    <string name="chart_hint">Click a shape to add it · drag a box's dot to another to join them, its corner to resize · double-click to write · Shift chooses several</string>
     <string name="chart_name_cancel">Cancel</string>
     <string name="chart_name_create">Create</string>
     <string name="chart_name_explain">Give it a name. It’s kept in the vault as a .canvas file that Obsidian opens too.</string>
@@ -391,7 +391,7 @@
     <string name="settings_language_system">System</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
-    <string name="settings_language_hint">System follows your computer’s language. The chat always answers in the language you write in.</string>
+    <string name="settings_language_hint">System follows your computer’s language. The chat answers in the language you write in, unless you ask it for another.</string>
     <string name="settings_web_update">Update on their own</string>
     <string name="settings_web_group">Web sources</string>
     <string name="settings_web_last">Last update</string>
