@@ -26,31 +26,47 @@ internal fun targetFolder(state: VaultTreeState): RelativePath {
 }
 
 internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTreeState {
-    // An entry being renamed is kept even when missing: a tree scanned just before it was created may arrive first.
+    // An entry being named is kept even when missing: a tree read just before it was created may arrive first, and
+    // its row would leave with the field, which takes the name as typed so far when it loses the keyboard.
+    val current = state.renaming?.let { tree.withEntryOf(state.tree, it.path) } ?: tree
+
     // A selected note is kept too: it may be open in the editor, which shows that it is gone and offers Restore or
     // Close, so its unsaved text is never dropped behind the user's back.
     val selected = state.selectedPath?.takeIf {
         it.isMarkdown ||
-            it in tree.folders ||
-            it in tree.notes ||
-            it in tree.attachments ||
-            it == state.renaming?.path
+            it in current.folders ||
+            it in current.notes ||
+            it in current.attachments
     }
 
     // Entries chosen that are gone (deleted or moved by another app) are no longer acted on.
     val marked = state.marked.filterTo(mutableSetOf()) {
-        it in tree.folders ||
-            it in tree.notes ||
-            it in tree.attachments
+        it in current.folders ||
+            it in current.notes ||
+            it in current.attachments
     }
 
     return state.copy(
         isLoading = false,
-        tree = tree,
+        tree = current,
         selectedPath = selected,
         marked = marked,
         loadError = null
     )
+}
+
+/** The tree with what [shown] has at [path], when it has nothing there. */
+private fun VaultTree.withEntryOf(shown: VaultTree, path: RelativePath): VaultTree {
+    if (path in this) return this
+    val note = shown.notes[path]
+    val file = shown.attachments[path]
+
+    return when {
+        note != null -> withNote(note)
+        file != null -> withAttachment(file)
+        path in shown.folders -> withFolder(path)
+        else -> this
+    }
 }
 
 internal fun reduceLoadFailed(

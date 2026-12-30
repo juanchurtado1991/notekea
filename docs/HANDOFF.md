@@ -187,6 +187,9 @@ there: `docs/history.md`, "Text kept right 2026-12-29". To know to go on:
   then the first by path: what notes already showed. A Markdown link that is no embed (`NoteLink.isEmbed`) leads, after
   the note's folder, to the root's, as it did. The chat still reads none of two documents of a name, unless the link's
   folder, the note's or a Markdown link to the root says which.
+- **Not of this round, mended in it:** a new note or folder lost its name field when another note was saved at that
+  moment, which failed 1.4-04 now and then on the Mac. `reduceTreeLoaded` keeps the entry being named. Once named, its
+  row may still leave for a moment, until the watcher tells of it.
 - **Left open:** a site's pages that end in `.php` are still not offered (point 28): nothing in a link's address tells
   them from `/wp-login.php`, and an update clips new links without asking. A page that draws a part twice, one of them
   hidden by its style, keeps both. The weeks of any language but English are ISO's (`WeekCount`), which is wrong in a
