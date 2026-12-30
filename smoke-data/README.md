@@ -5,7 +5,8 @@ data to be smoke tested adds it here, in the same pull request, and lists it bel
 
 ## Vaults (`vaults/`)
 
-Open them with **Open folder…**. Notekea never writes inside a vault, so opening them leaves the repository clean.
+Open them with **Open folder…**. Opening one writes nothing in it; editing its notes does, so edit
+in the copies `smoke.sh prepare` makes. What Git does not hold is left out of the installers.
 
 | Vault | Notes counted | What it covers |
 |---|---|---|
@@ -16,7 +17,7 @@ Open them with **Open folder…**. Notekea never writes inside a vault, so openi
 | `Ghost Serializer` | 371 | A code repository as notes, the kind of vault the Repositories feature will write (`ROADMAP.md`, after the MVP): the production code of [Ghost Serializer](https://github.com/juanchurtado1991/ghost-serializer) (Apache 2.0, main at `e8538ff8`), one note per Kotlin file (362) saying what it is about, how it works and walking through its code, with links to the files it uses and that use it, one index note per module and a home note. The large vault of the performance passes and the timing cases (`ROADMAP.md` 1.18). `GhostSerializerVaultTest` checks every link leads to a note |
 | `Agent Eval` | 33 | The vault of the agent's wider evaluation (`docs/agent-loop.md`, steps 0 and 5; `AgentWideCases`, `AgentWideHeldOutCases`): a 9,000-character service agreement with annexes of tables, a Spanish lease, a volunteer handbook and a water audit; long reading notes on eight studies, lecture notes, a travel journal and a chess club's minutes; and notes a request can mean two of (two budgets, two supplier meetings, two projects, two Goals 2027, two Lauras). Not a vault for the smoke test |
 
-`SmokeDataTest` (composeApp `jvmTest`) fails if these counts change, so this table stays true; `SmokeVaultTreeTest`
+`SmokeDataTest` (`app`, `jvmTest`) fails if these counts change, so this table stays true; `SmokeVaultTreeTest`
 checks the tags the tree reads from `Personal Notes`.
 
 ## Scenarios Git cannot hold (`smoke.sh`, `smoke.ps1`)

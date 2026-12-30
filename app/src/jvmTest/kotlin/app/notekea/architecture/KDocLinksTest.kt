@@ -47,6 +47,29 @@ class KDocLinksTest : ArchitectureTestBase() {
     }
 
     @Test
+    fun `a class named in the rules exists`() {
+        // Konsist leaves buildSrc out, whose classes the rules name too.
+        val buildSources = File(ROOT, "$BUILD_SRC_MODULE_NAME/src")
+            .walkTopDown()
+            .filter { it.extension == "kt" }
+            .map { Source(it.path, packageName = "", it.readText()) }
+
+        val known = (sources + buildSources).flatMapTo(mutableSetOf()) { source ->
+            WORD.findAll(source.code).map { it.value } + File(source.path).nameWithoutExtension
+        }
+
+        val missing = RULES.flatMap { document ->
+            CLASS_NAME
+                .findAll(File(ROOT, document).readText())
+                .map { it.groupValues[1] }
+                .filterNot { it in known }
+                .map { "$document: `$it`" }
+        }
+
+        assertEquals(emptyList(), missing, "The documents of the code name only classes that are in it")
+    }
+
+    @Test
     fun `a project file named in a KDoc exists`() {
         val root = File(ROOT).canonicalFile
 
@@ -102,6 +125,7 @@ class KDocLinksTest : ArchitectureTestBase() {
 
     private companion object {
         const val ROOT = ".."
+        val CLASS_NAME = Regex("`([A-Z]\\w*[a-z][A-Z]\\w*)`")
         val CODE_SPAN = Regex("`[^`\\n]*`")
         val COMMENT = Regex("/\\*.*?\\*/|//[^\\n]*", RegexOption.DOT_MATCHES_ALL)
         val DECLARATION = Regex(
@@ -112,6 +136,8 @@ class KDocLinksTest : ArchitectureTestBase() {
         val KOTLIN_NAMES = setOf("String", "Int", "Long", "Boolean", "List", "Set", "Map", "Unit", "Pair", "Throwable")
         val LINK = Regex("(?<!\\])\\[([A-Za-z_][\\w.]*)\\](?![(\\[])")
         val PROJECT_FILE = Regex("`((?:[\\w.-]+/)*(?:[\\w.-]+\\.(?:kt|kts|sh)|[A-Z][A-Z0-9_]*\\.md)|docs/[\\w./-]+)`")
+        val RULES = listOf("docs/ARCHITECTURE.md", "docs/GUIDELINES.md")
         val SKIPPED_FOLDERS = setOf(".git", ".gradle", ".idea", ".kotlin", "build", "node_modules")
+        val WORD = Regex("\\w+")
     }
 }

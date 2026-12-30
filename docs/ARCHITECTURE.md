@@ -74,9 +74,9 @@ type's subtypes stay in its package (Kotlin requires it), so `PropertyIntent` li
 
 | Element | Convention | Example |
 |---|---|---|
-| Use case | Verb + noun + `UseCase`, single `operator fun invoke` (only when it decides something, §10) | `OpenVaultUseCase`, `GetRelatedNotesUseCase` |
-| Domain interface | Noun, no prefix or suffix | `NoteRepository`, `VectorIndex`, `GitSync` |
-| Implementation | Named after the technology or source, never `Impl` | `FileSystemNoteRepository`, `LuceneVectorIndex`, `JGitSync` |
+| Use case | Verb + noun + `UseCase`, single `operator fun invoke` (only when it decides something, §10) | `OpenVaultUseCase`, `FindRelatedNotesUseCase` |
+| Domain interface | Noun, no prefix or suffix | `NoteContentStore`, `VectorIndex`, `GitRepository` |
+| Implementation | Named after the technology or source, never `Impl` | `OkioNoteContentStore`, `LuceneVectorIndex`, `JGitRepository` |
 | Domain error | `<Feature>Error` sealed interface | `VaultError`, `ChatError` |
 | JSON model | The plain name, only in `data`. Where the domain has that name, or it is a reply of the model: `Stored<Name>` for what a file of the app keeps, `<Name>Json` for what is only read | `OEmbed`, `StoredChatTurn`, `ModelCatalogJson` |
 | Mapper | Function `toDomain()` / `toStored()` in `data` | `ModelCatalogJson.toDomain()` |
@@ -84,7 +84,7 @@ type's subtypes stay in its package (Kotlin requires it), so `PropertyIntent` li
 | ViewModel | `<Screen>ViewModel` | `WelcomeViewModel` |
 | Composables | `<Screen>Screen` (stateful, takes the ViewModel), `<Screen>Content` (stateless) | `WelcomeScreen`, `WelcomeContent` |
 | Koin module | `<feature>Module` value | `vaultModule` |
-| Test double | `Fake<Interface>` in `commonTest` under the feature's package | `FakeNoteRepository`, `FakeLlmEngine` |
+| Test double | `Fake<Interface>` in `commonTest` under the feature's package | `FakeNoteContentStore`, `FakeLlmEngine` |
 
 ## 3. Error handling
 
@@ -189,8 +189,8 @@ abstract class BaseViewModel<S, I, E>(
 
 - Each feature exposes one `<feature>Module` with its bindings; `di.appModule` includes them all.
 - Platform implementations are bound in a `jvmMain` platform module per feature
-  (`single<GitSync> { JGitSync(...) }`), selected at startup.
-- Bindings are to interfaces: `single<NoteRepository> { FileSystemNoteRepository(...) }`.
+  (`single<TokenStore> { KeyringTokenStore(...) }`), selected at startup.
+- Bindings are to interfaces: `single<NoteContentStore> { OkioNoteContentStore(...) }`.
 - ViewModels are declared with `viewModelOf(::WelcomeViewModel)`; use cases with `factoryOf(::OpenVaultUseCase)`.
 - `desktopModules` (jvmMain) lists every module of the desktop app; `main` starts Koin with it and
   `DesktopModulesTest` builds the same graph with `koinApplication` (no global Koin) and resolves its root bindings.
@@ -198,8 +198,8 @@ abstract class BaseViewModel<S, I, E>(
 
 ## 7. UI text and resources
 
-- Every user-visible string lives in Compose resources (`composeResources/values/strings.xml`), English only for
-  the MVP; translations are added later as `values-<lang>/strings.xml` without code changes.
+- Every user-visible string lives in Compose resources (`composeResources/values/strings.xml`, in English) and,
+  in the same change, its Spanish in `values-es/strings.xml`. Another language is one more `values-<lang>/strings.xml`.
 - Composables use `stringResource(Res.string.<key>)`; keys are `snake_case`, grouped by screen prefix
   (`welcome_open_folder`).
 - Brand names and file-format literals are constants, not resources.
@@ -258,7 +258,7 @@ New code copies the structure of these features instead of inventing its own. Re
 | Koin wiring | `core.platform.di`, `di` | `platformModule`, `jvmPlatformModule`, `appModule`, `desktopModules`, `main.kt` |
 | Unit tests with fakes | `commonTest` `core.platform.domain` | `FakeSystemEnvironment`, `ResolvePlatformConventionsUseCaseTest` |
 | Dependency graph test | `jvmTest` `di` | `DesktopModulesTest` |
-| Theme tokens and shared UI components (§11) | `core.designsystem.theme`, `core.designsystem.components` | `NotekeaTheme`, `NotekeaColorSchemes`, `NotekeaDimensions`, `NotekeaButton`, `NotekeaTabStrip`, `EmptyState`, `ErrorBanner`… |
+| Theme tokens and shared UI components (§11) | `core.designsystem.theme`, `core.designsystem.components` | `NotekeaTheme`, `AccentSchemes`, `NotekeaDimensions`, `NotekeaButton`, `NotekeaTabStrip`, `EmptyState`, `ErrorBanner`… |
 | MVI screen (State, Intent, ViewModel, Screen, Content) | `feature.vault.presentation.welcome` | `WelcomeState`, `WelcomeIntent`, `WelcomeViewModel`, `WelcomeReducers`, `WelcomeScreen`, `WelcomeContent` (one preview per state) |
 | Data adapters on KMP libraries, tested with in-memory fakes | `feature.vault.data` | `OkioVaultFileSystem` (Okio `FakeFileSystem`), `SettingsRecentVaultsStore` (`MapSettings`) |
 | ViewModel tests over real use cases and fake ports | `commonTest` `feature.vault` | `VaultFixture`, `WelcomeViewModelTest` |
