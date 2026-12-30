@@ -250,9 +250,7 @@ notes each exact list of the turn told: a card of just those does not say that s
 `SourceSites.pagesFor` is an `Outcome`. Memory is read by `InstalledMemory`: on Linux from udev's record of the modules,
 on Windows from the system (**not tried on a Windows computer**); where neither tells, the usual size above what is
 seen, as before. **In a prompt:** only the next turn's record of a change that ended in one of the new problems
-(`ProblemRecord`). **Left, with its reason:**
-- The other problems reach that record by the name of their class ("NotWritten(name=Plan)"), as they did: to put them in
-  words changes what the model reads, so it goes with what is measured.
+(`ProblemRecord`), and since the measured part so is every other problem. **Left, with its reason:**
 - Review items left out of the release, with no failing case or too large for it: 12, 17 and 19 of the review of the
   chat, and reading in batches the notes over the limit (18), of which only the notice is made (`NotesUnreviewed`).
 - Its measured part (`fix/review-chat-measured`) goes apart: it changes what the model reads.

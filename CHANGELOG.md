@@ -310,6 +310,7 @@ Everything done so far, in detail.
   once for all the videos dropped together. Opening another note answers no.
 - What you type in the quick switcher, the tag list or the template list always goes there. When a note was still
   opening, it took the keyboard back, and Enter or your words went into the note under the list.
+- When a change of the chat could not be done, its next answer knows why in words, not by an inner name of the app.
 - Opening the quick switcher, the tag list or the template list closes the one that was open. It stayed under the new
   one with the keyboard, and Enter opened a note you could not see. Escape also closes them from a row reached with Tab.
 - **Sync loses nothing:**
