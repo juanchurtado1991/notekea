@@ -74,6 +74,21 @@ class ChatActionCardRewriteTest {
         onAllNodes(textHolding(LINES.last())).assertCountEquals(0)
     }
 
+    @Test
+    fun `Read it all is there only when more is written than is shown`() = runComposeUiTest {
+        val short = NoteDraft(NOTE, LINES.take(n = 4).joinToString("\n"))
+        val wrapped = NoteDraft(OTHER, LINES.joinToString(" "))
+        val step = ActionStep(ActionKind.NOTES_FROM_TEXT, content = listOf(short, wrapped))
+        val action = ChatAction(ActionStatus.PROPOSED, steps = listOf(step))
+        setContent { NotekeaTheme(false) { ChatActionCard(1, action, {}) } }
+
+        onAllNodesWithText("Read it all").assertCountEquals(1)
+
+        onNodeWithText("Read it all").performClick()
+        onAllNodesWithText("Show less").assertCountEquals(1)
+        onAllNodesWithText("Read it all").assertCountEquals(0)
+    }
+
     private fun textHolding(line: String): SemanticsMatcher = hasText(line, substring = true)
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.layout(): TextLayoutResult {
