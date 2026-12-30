@@ -11,8 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
-import org.eclipse.jgit.attributes.FilterCommand
-import org.eclipse.jgit.attributes.FilterCommandRegistry
 import org.eclipse.jgit.lib.RepositoryState
 
 class JGitRepairTest : TwoComputers("notekea-repair") {
@@ -275,7 +273,7 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
             laptop.write("Theirs.md", "# Before\n")
             leftHalfWay(it.first) { laptop.write("Theirs.md", "# Changed by the laptop\n") }
 
-            onceWriting("Theirs.md") { desktop.write("Theirs.md", SAVED) }
+            desktop.onceWriting("Theirs.md") { desktop.write("Theirs.md", SAVED) }
             git.repair(desktop.path, it.second)
 
             desktop.walkTopDown().onEnter { folder -> folder.name != ".git" }.count { file ->
@@ -320,31 +318,8 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
         )
     }
 
-    // Git asks the filter for the text of the note once it has read the vault, just before it writes the note.
-    private fun onceWriting(note: String, action: () -> Unit) {
-        FilterCommandRegistry.register(FILTER) { _, input, output ->
-            object : FilterCommand(input, output) {
-                override fun run(): Int {
-                    action()
-                    input.copyTo(output)
-                    output.close()
-                    input.close()
-                    return -1
-                }
-            }
-        }
-
-        desktop.write(".git/info/attributes", "$note filter=meanwhile\n")
-
-        Git.open(desktop).use {
-            it.repository.config.setString("filter", "meanwhile", "smudge", FILTER)
-            it.repository.config.save()
-        }
-    }
-
     private companion object {
         const val SAVED = "# Saved by another program\n"
-        const val FILTER = "jgit://builtin/notekea-test/smudge"
         const val HAND_MERGED = "# Plan\n\nThe laptop's draft and the desktop's, joined by hand.\n"
     }
 }
