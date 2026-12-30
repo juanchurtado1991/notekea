@@ -20,7 +20,8 @@ class JvmHardwareProbe(
     private val readCommand: (List<String>) -> ByteArray?,
     private val isGpuUsable: () -> Boolean,
     private val dispatchers: AppDispatchers,
-    private val drmFolder: Path = Path.of(DRM_FOLDER)
+    private val drmFolder: Path = Path.of(DRM_FOLDER),
+    private val installedBytes: () -> Long? = InstalledMemory(operatingSystem)::bytes
 ) : HardwareProbe {
     private val probing = Mutex()
     private var probed: Hardware? = null
@@ -37,9 +38,13 @@ class JvmHardwareProbe(
         }.also { probed = it }
     }
 
-    // A Mac shows all its RAM (18, 36 GB); other systems hide what the system reserves.
-    internal fun memoryGb(visibleBytes: Long): Int =
-        if (operatingSystem == OperatingSystem.MACOS) roundedGb(visibleBytes) else installedGb(visibleBytes)
+    // A Mac shows all its RAM (18, 36 GB); other systems hide what the system and the graphics reserve.
+    internal fun memoryGb(visibleBytes: Long): Int {
+        if (operatingSystem == OperatingSystem.MACOS) return roundedGb(visibleBytes)
+
+        val installed = installedBytes()?.takeIf { it >= visibleBytes }
+        return installed?.let { roundedGb(it) } ?: installedGb(visibleBytes)
+    }
 
     private fun videoMemoryGb(): Int? = when (operatingSystem) {
         OperatingSystem.MACOS -> null
@@ -74,14 +79,11 @@ class JvmHardwareProbe(
         private const val GIBIBYTE = 1073741824.0
         private const val MEBIBYTE = 1048576L
         private val NVIDIA_QUERY = listOf("nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits")
-
-        // A computer holds one module or two, not always alike: 8 and 32 make 40.
-        private val MODULES_GB = listOf(2, 4, 8, 16, 24, 32, 48, 64)
-        private val SIZES_GB = (MODULES_GB + MODULES_GB.flatMap { one -> MODULES_GB.map { one + it } }).sorted()
+        private val USUAL_SIZES_GB = listOf(4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128)
 
         fun installedGb(visibleBytes: Long): Int {
             val visible = ceil(visibleBytes / GIBIBYTE).toInt()
-            return SIZES_GB.firstOrNull { it >= visible } ?: visible
+            return USUAL_SIZES_GB.firstOrNull { it >= visible } ?: visible
         }
     }
 }
