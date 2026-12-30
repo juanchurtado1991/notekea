@@ -37,6 +37,9 @@ interface GitRepository {
         choice: GoneChoice
     ): Outcome<Unit, SyncError>
 
+    /** The vault no longer syncs. */
+    suspend fun leave(vaultPath: String)
+
     suspend fun conflicts(vaultPath: String): List<RelativePath>
 
     suspend fun resolve(

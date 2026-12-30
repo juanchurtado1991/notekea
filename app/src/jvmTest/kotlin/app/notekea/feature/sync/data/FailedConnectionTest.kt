@@ -174,7 +174,7 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
             laptop.write("Home.md", "# Home, longer")
             laptop.write("New.md", "# New")
             File(laptop, "Old.md").delete()
-            Git.open(laptop).use { JGitCommit.all(it, "mine") }
+            Git.open(laptop).use { JGitCommit.all(it, removals, "mine") }
         }
 
         assertEquals(mapOf("Home.md" to "# Home, longer", "New.md" to "# New"), laptop.notes())

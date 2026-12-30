@@ -3,6 +3,7 @@ package app.notekea.feature.sync.data
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.data.AppRemovals
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.ConflictCopies
@@ -32,7 +33,8 @@ import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
 class JGitRepository(
     private val dispatchers: AppDispatchers,
     private val clock: Clock,
-    private val locks: NoteLocks
+    private val locks: NoteLocks,
+    private val removals: AppRemovals
 ) : GitRepository {
     override suspend fun connect(
         vaultPath: String,
@@ -50,11 +52,11 @@ class JGitRepository(
 
         // A remote that fails leaves the vault and its current remote untouched, or its notes would be sent there.
         try {
-            JGitCommit.all(git, FIRST_MESSAGE)
+            JGitCommit.all(git, removals, FIRST_MESSAGE)
             fetch(git, token)
 
             locks.moving {
-                JGitCommit.all(git, JGitMerge.SAVED_MESSAGE)
+                JGitCommit.all(git, removals, JGitMerge.SAVED_MESSAGE)
                 start.bringing()
                 JGitBranches.followRemote(git)
                 bringIn(git)
@@ -127,7 +129,7 @@ class JGitRepository(
     }
 
     override suspend fun commitAll(vaultPath: String, message: String): Outcome<Unit, SyncError> = git(vaultPath) {
-        JGitCommit.all(it, message)
+        JGitCommit.all(it, removals, message)
     }
 
     override suspend fun pull(vaultPath: String, token: String?): Outcome<Unit, SyncError> = git(vaultPath) {
@@ -170,13 +172,27 @@ class JGitRepository(
         choice: GoneChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
         refuseUnfinished(git)
-        val paths = notes.mapTo(mutableSetOf()) { it.value }
 
         when (choice) {
-            GoneChoice.BRING_BACK -> locks.moving { VaultMove(git).bringBack(paths) }
-            GoneChoice.DELETE -> JGitCommit.all(git, DELETED_MESSAGE, paths)
+            GoneChoice.BRING_BACK -> locks.moving { bringBack(git) }
+
+            GoneChoice.DELETE -> JGitCommit.all(
+                git,
+                removals,
+                DELETED_MESSAGE,
+                notes.mapTo(mutableSetOf()) { it.value }
+            )
         }
     }
+
+    // Every one lost by now, not only those the question named: alone in the next commit, it would be a deletion.
+    private fun bringBack(git: Git) {
+        val made = removals.of(git.repository.workTree.path)
+        val lost = MissingNotes(git, made).lostOf(git.status().call())
+        VaultMove(git).bringBack(lost)
+    }
+
+    override suspend fun leave(vaultPath: String) = withContext(dispatchers.io) { removals.unfollow(vaultPath) }
 
     override suspend fun conflicts(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
         val root = File(vaultPath)
@@ -205,11 +221,11 @@ class JGitRepository(
 
         locks.moving {
             // What the note holds now is in the history before it is replaced.
-            JGitCommit.all(git, JGitMerge.SAVED_MESSAGE)
+            JGitCommit.all(git, removals, JGitMerge.SAVED_MESSAGE)
             settle(vaultPath, note, choice)
         }
 
-        JGitCommit.all(git, "$RESOLVED_MESSAGE ${note.nameWithoutExtension}")
+        JGitCommit.all(git, removals, "$RESOLVED_MESSAGE ${note.nameWithoutExtension}")
     }
 
     private fun settle(vaultPath: String, note: RelativePath, choice: ConflictChoice) {
@@ -244,6 +260,7 @@ class JGitRepository(
         StaleIndexLock.clear(File(vaultPath), clock.now())
 
         JGitExclude.ensure(it, EXCLUDED)
+        removals.follow(vaultPath)
         keepSyncable(it)
         settleAttempt(it, kept)
         finishMove(it)
@@ -307,7 +324,7 @@ class JGitRepository(
     private fun bringIn(git: Git) {
         val theirs = git.repository.resolve(JGitBranches.REMOTE_REFS + git.repository.branch) ?: return
 
-        JGitMerge(git) { JGitCommit.all(git, it) }.bring(theirs)
+        JGitMerge(git) { JGitCommit.all(git, removals, it) }.bring(theirs)
     }
 
     private fun pushIn(git: Git, token: String?) {

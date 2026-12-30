@@ -1,6 +1,7 @@
 package app.notekea.feature.sync.data
 
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.data.AppRemovals
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.platform.data.JvmAppDispatchers
 import app.notekea.feature.sync.domain.SyncError
@@ -11,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 import kotlinx.coroutines.runBlocking
+import okio.FileSystem
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.errors.TransportException
 
@@ -135,7 +137,12 @@ class SyncSafetyTest {
             File(folder, it).apply { parentFile.mkdirs() }.writeText("A note.")
         }
 
-        val repository = JGitRepository(JvmAppDispatchers(), Clock.System, NoteLocks())
+        val repository = JGitRepository(
+            JvmAppDispatchers(),
+            Clock.System,
+            NoteLocks(),
+            AppRemovals(FileSystem.SYSTEM, JvmAppDispatchers())
+        )
 
         assertEquals(listOf(RelativePath("Plan.md")), runBlocking { repository.conflicts(folder.path) })
     }

@@ -39,6 +39,6 @@ val jvmTreeModule = module {
             locks = get()
         )
 
-        RecordedTrash(trash = trash, removals = get(), dispatchers = get())
+        RecordedTrash(trash = trash, removals = get())
     }
 }

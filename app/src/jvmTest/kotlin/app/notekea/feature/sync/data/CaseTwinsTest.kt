@@ -93,7 +93,7 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
     private fun File.bring() = Git.open(this).use {
         it.fetch().call()
         val theirs = it.repository.resolve("${JGitBranches.REMOTE_REFS}main")
-        JGitMerge(it, isCaseTold = false) { message -> JGitCommit.all(it, message) }.bring(theirs)
+        JGitMerge(it, isCaseTold = false) { message -> JGitCommit.all(it, removals, message) }.bring(theirs)
     }
 
     private suspend fun File.commitUnchecked(vararg files: Pair<String, String>, removed: String? = null) {

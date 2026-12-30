@@ -187,7 +187,9 @@ class SyncEngine(
         cycle.withLock {
             settingsStore.read(vaultPath)?.let { tokens.delete(it.remoteUrl) }
             settingsStore.write(vaultPath, null)
+            acknowledgeToken()
             mutableStatus.value = NOT_SET
+            repository.leave(vaultPath)
         }
     }
 
@@ -215,7 +217,10 @@ class SyncEngine(
     }
 
     override suspend fun settleGone(notes: List<RelativePath>, choice: GoneChoice) {
-        val settled = cycle.withLock { repository.settleGone(vaultPath, notes, choice) }
+        val settled = cycle.withLock {
+            if (isInterrupted()) return
+            repository.settleGone(vaultPath, notes, choice)
+        }
 
         if (settled is Outcome.Failure) {
             mutableStatus.value = statusOf(settled.error)

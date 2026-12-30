@@ -80,13 +80,12 @@ val jvmCoreNotesModule = module {
         )
     }
 
-    single { AppRemovals(fileSystem = FileSystem.SYSTEM) }
+    single { AppRemovals(fileSystem = FileSystem.SYSTEM, dispatchers = get()) }
 
     single<NoteFileOperations> {
         RecordedMoves(
             operations = OkioNoteFileOperations(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()),
-            removals = get(),
-            dispatchers = get()
+            removals = get()
         )
     }
 
