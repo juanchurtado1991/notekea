@@ -39,7 +39,7 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
         SyncError.NotSecure -> VaultError.RepositoryNotSecure
         SyncError.BadAddress -> VaultError.RepositoryBadAddress
         SyncError.NotFound -> VaultError.RepositoryNotFound
-        SyncError.Interrupted, SyncError.LeftByGit -> VaultError.CreationFailed(vaultPath)
+        SyncError.Interrupted, SyncError.LeftByGit, SyncError.LinkedCopy -> VaultError.CreationFailed(vaultPath)
         is SyncError.FolderUnreadable -> VaultError.RepositoryFolderUnreadable(error.folder.value)
         is SyncError.NotesGone -> VaultError.RepositoryNotesGone
         SyncError.NoBranch -> VaultError.RepositoryNoBranch

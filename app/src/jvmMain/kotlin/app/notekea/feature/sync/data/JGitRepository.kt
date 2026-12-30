@@ -58,7 +58,6 @@ class JGitRepository(
                 start.bringing()
                 JGitBranches.followRemote(git)
                 bringIn(git, start::saved)
-                SeenRules(git).follow()
                 start.brought()
             }
 
@@ -153,7 +152,7 @@ class JGitRepository(
     }
 
     override suspend fun keptHere(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
-        waiting(vaultPath, PathNotice.KEPT_HERE)
+        waiting(vaultPath, PathNotice.KEPT_HERE).filter { File(vaultPath, it.value).exists() }
     }
 
     override suspend fun unread(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
@@ -175,10 +174,14 @@ class JGitRepository(
         vaultPath: String,
         files: List<RelativePath>,
         isShared: Boolean
-    ) = withContext(dispatchers.io) {
+    ) {
         val paths = files.map { it.value }
-        if (isShared) opened(vaultPath) { JGitExclude.release(it, paths) }
-        PathNotice.KEPT_HERE.told(File(vaultPath, Constants.DOT_GIT), paths)
+
+        // One that fails is asked again.
+        git(vaultPath) {
+            if (isShared) JGitExclude.release(it, paths)
+            PathNotice.KEPT_HERE.told(it.repository.directory, paths)
+        }
     }
 
     override suspend fun pendingChanges(vaultPath: String): Int =
@@ -285,7 +288,7 @@ class JGitRepository(
 
             val gitDir = File(folder, Constants.DOT_GIT)
             // A linked copy: what it is linked to is not in the vault.
-            if (gitDir.isFile) throw LeftByGitException()
+            if (gitDir.isFile) throw LinkedCopyException()
 
             val git = when {
                 gitDir.isDirectory -> {

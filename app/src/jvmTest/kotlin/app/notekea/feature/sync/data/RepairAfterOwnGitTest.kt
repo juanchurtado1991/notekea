@@ -216,7 +216,7 @@ class RepairAfterOwnGitTest : TwoComputers("notekea-own-git") {
             runBlocking { git.commitAll(linked.path, "a commit") }.errorOrNull()
         )
 
-        assertEquals(List(2) { SyncError.LeftByGit } to before, told to linked.texts())
+        assertEquals(List(2) { SyncError.LinkedCopy } to before, told to linked.texts())
     }
 
     private fun stopMerge() {

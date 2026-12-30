@@ -35,6 +35,7 @@ internal class JGitMerge(
         val shared = ours?.let { JGitPending.baseOf(git, it, theirs) }
         val target = if (ours == null || shared == ours) theirs else merged(ours, theirs)
         VaultMove(git).to(target)
+        SeenRules.follow(git, target)
     }
 
     private fun merged(ours: ObjectId, theirs: ObjectId): ObjectId {

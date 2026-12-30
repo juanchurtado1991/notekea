@@ -30,7 +30,7 @@ internal object JGitCommit {
         val repository = git.repository
         val made = removals.of(repository.workTree.path)
 
-        HeldIndex.of(repository) { index ->
+        val compared = HeldIndex.of(repository) { index ->
             UnfinishedMerge(repository).refuse(index)
             reviewLeftOut(git)
             val status = VaultFiles.statusOf(git)
@@ -38,9 +38,10 @@ internal object JGitCommit {
             val gone = MissingNotes(git, made).goneOf(status, agreed, VaultMove(git).isBringingBack)
             val unread = if (status.isClean) emptySet() else commit(git, index, message, status, gone)
             PathNotice.UNREAD.replace(repository.directory, unread)
+            repository.resolve(Constants.HEAD)
         }
 
-        SeenRules(git).follow()
+        if (compared != null) SeenRules.follow(git, compared)
         removals.forget(made)
     }
 

@@ -69,9 +69,118 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
         sync(laptop)
 
         assertEquals(
-            listOf<Any>(emptyList<String>(), listOf("Private/Diary.md"), setOf("Private/Diary.md", "Private/Later.md")),
+            listOf<Any>(emptyList<String>(), listOf("Private"), setOf("Private/Diary.md", "Private/Later.md")),
             listOf(meanwhile, told.map { it.value }, shared().keys)
         )
+    }
+
+    @Test
+    fun `a new note in a folder the person keeps here is not shared, whoever lost the list`() {
+        val lost = mapOf<String, () -> Unit>(
+            "another device" to {
+                laptop.write(".gitignore", "Other/\n")
+                sync(laptop)
+            },
+            "the person's own Git" to {
+                laptop.write(".gitignore", "Other/\n")
+                sync(laptop)
+                desktop.git("pull", "--no-rebase", remote.path, "main")
+            },
+            "another program" to { File(desktop, ".gitignore").delete() }
+        )
+
+        val found = lost.mapValues { (_, lose) ->
+            listOf(laptop, desktop, remote).forEach { it.deleteRecursively() }
+            makeRemote()
+            laptop.write(".gitignore", "Private/\n")
+            connect(laptop)
+            connect(desktop)
+            desktop.write("Private/Diary.md", SECRET)
+            sync(desktop)
+            lose()
+            sync(desktop)
+            val told = runBlocking { git.keptHere(desktop.path) }
+            runBlocking { git.acknowledgeKeptHere(desktop.path, told, isShared = false) }
+            desktop.write("Private/Tomorrow.md", SECRET)
+            repeat(2) { sync(desktop) }
+            told.map { it.value } to secrets()
+        }
+
+        assertEquals(lost.mapValues { listOf("Private") to emptyList() }, found)
+    }
+
+    @Test
+    fun `what a pull uncovered is asked about once`() {
+        laptop.write(".gitignore", "Private/\n")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Private/Diary.md", "# Diary")
+        sync(desktop)
+        laptop.write(".gitignore", "Other/\n")
+        sync(laptop)
+        sync(desktop)
+
+        val told = runBlocking { git.keptHere(desktop.path) }
+        runBlocking { git.acknowledgeKeptHere(desktop.path, told, isShared = true) }
+        sync(desktop)
+
+        val again = runBlocking { git.keptHere(desktop.path) }
+        assertEquals(
+            Triple(listOf("Private"), emptyList<RelativePath>(), true),
+            Triple(told.map { it.value }, again, "Private/Diary.md" in shared())
+        )
+    }
+
+    @Test
+    fun `a list the person's own Git shortened between the commit and the pull still counts`() {
+        laptop.write(".gitignore", "Private/\n")
+        connect(laptop)
+        connect(desktop)
+        desktop.write("Private/Diary.md", SECRET)
+        runBlocking { git.commitAll(desktop.path, "before") }
+        laptop.write(".gitignore", "Other/\n")
+        sync(laptop)
+        desktop.git("pull", "--no-rebase", remote.path, "main")
+
+        runBlocking { git.pull(desktop.path, null) }
+        repeat(2) { sync(desktop) }
+
+        assertEquals(emptyList(), secrets())
+    }
+
+    @Test
+    fun `nothing is asked about what is no longer in the vault`() {
+        laptop.write(".gitignore", "Private/\n")
+        laptop.write("Private/Diary.md", SECRET)
+        connect(laptop)
+        File(laptop, ".gitignore").delete()
+        sync(laptop)
+        val told = runBlocking { git.keptHere(laptop.path) }
+        File(laptop, "Private").deleteRecursively()
+
+        val after = runBlocking { git.keptHere(laptop.path) }
+
+        assertEquals(1 to 0, told.size to after.size)
+    }
+
+    @Test
+    fun `what the person chose to share stays private while another Notekea works in the vault`() {
+        laptop.write(".gitignore", "Private/\n")
+        laptop.write("Private/Diary.md", SECRET)
+        connect(laptop)
+        File(laptop, ".gitignore").delete()
+        sync(laptop)
+        val told = runBlocking { git.keptHere(laptop.path) }
+        val exclude = laptop.read(".git/info/exclude")
+
+        val unchanged = RandomAccessFile(File(laptop, ".git/notekea-lock"), "rw").use { file ->
+            file.channel.lock().use {
+                runBlocking { git.acknowledgeKeptHere(laptop.path, told, isShared = true) }
+                laptop.read(".git/info/exclude") to runBlocking { git.keptHere(laptop.path) }
+            }
+        }
+
+        assertEquals(exclude to told, unchanged)
     }
 
     @Test
@@ -176,7 +285,7 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
         }
 
         val isPrivate = runBlocking { git.keptHere(desktop.path) }.map { it.value }
-        assertEquals(listOf("Private/Diary.md"), isPrivate)
+        assertEquals(listOf("Private"), isPrivate)
     }
 
     @Test
