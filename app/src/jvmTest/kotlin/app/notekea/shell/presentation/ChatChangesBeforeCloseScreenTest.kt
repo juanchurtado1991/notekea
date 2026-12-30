@@ -11,8 +11,8 @@ import app.notekea.core.designsystem.platform.WindowCloseGuard
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
-import app.notekea.feature.chat.domain.FakeActionRunner
 import app.notekea.feature.chat.domain.FakeChatHistoryStore
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.conversation.ProposalOutcome
 import app.notekea.feature.chat.domain.turn.RouteReply
 import app.notekea.feature.chat.presentation.chatViewModel

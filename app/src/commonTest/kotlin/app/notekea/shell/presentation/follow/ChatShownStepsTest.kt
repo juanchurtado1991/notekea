@@ -4,7 +4,7 @@ import app.notekea.core.ui.mvi.ViewModelTestBase
 import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.presentation.workspace.PaneEditors
-import app.notekea.shell.presentation.workspaceViewModel
+import app.notekea.shell.presentation.workspace.workspaceViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest

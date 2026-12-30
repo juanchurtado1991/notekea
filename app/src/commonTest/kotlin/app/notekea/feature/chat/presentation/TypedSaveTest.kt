@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.core.ui.mvi.ViewModelTestBase
-import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.loop.Toolsets
 import app.notekea.feature.chat.domain.tools.lookup.ReadTool
 import app.notekea.feature.chat.domain.tools.work.AnswerTool

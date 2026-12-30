@@ -3,6 +3,7 @@ package app.notekea.shell.presentation
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.files.NoteFixtures.file
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
+import app.notekea.shell.presentation.workspace.WorkspaceViewModelTestBase
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals

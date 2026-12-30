@@ -11,7 +11,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.text.NoteTextCache
-import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.actions.FoundNotes
 import app.notekea.feature.chat.domain.actions.FoundRow
 import app.notekea.feature.chat.domain.tools.app.CountTool

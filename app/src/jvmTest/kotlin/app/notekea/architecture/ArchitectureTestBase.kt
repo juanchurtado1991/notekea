@@ -111,6 +111,7 @@ abstract class ArchitectureTestBase {
         const val BUILD_SRC_MODULE_NAME = "buildSrc"
         const val COLOR_LITERAL = "Color(0x"
         const val COMMON_MAIN = "commonMain"
+        const val COMMON_PART = "common"
         const val CORE_PACKAGE_PREFIX = "app.notekea.core."
         const val FEATURE_PACKAGE_PREFIX = "app.notekea.feature."
         const val SHELL_PACKAGE_PREFIX = "app.notekea.shell"
@@ -143,7 +144,7 @@ abstract class ArchitectureTestBase {
         const val THEME_PACKAGE = "app.notekea.core.designsystem.theme"
         val APP_PARTS = setOf("core", "di", "feature", "shell")
         val CORE_PARTS_OF_LAYER = mapOf(
-            DOMAIN_LAYER to setOf("common"),
+            DOMAIN_LAYER to setOf(COMMON_PART),
             PRESENTATION_LAYER to setOf("designsystem", "ui")
         )
         val DESIGN_SYSTEM_PACKAGES = listOf("app.notekea.core.designsystem.components", THEME_PACKAGE)

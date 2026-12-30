@@ -26,10 +26,10 @@ import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.ChatHistoryStore
 import app.notekea.feature.chat.domain.CompactChatUseCase
-import app.notekea.feature.chat.domain.FakeActionRunner
 import app.notekea.feature.chat.domain.FakeChatHistoryStore
-import app.notekea.feature.chat.domain.FakeReplyLines
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.answer.PassageSearch
+import app.notekea.feature.chat.domain.language.FakeReplyLines
 import app.notekea.feature.chat.domain.loop.LoopTools
 import app.notekea.feature.chat.domain.loop.Toolsets
 import app.notekea.feature.chat.domain.replies.AnswerHelpUseCase

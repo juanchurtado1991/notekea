@@ -9,7 +9,7 @@ import app.notekea.core.notes.domain.index.FakeVectorIndex
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
-import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.answer.PassageSearch
 import app.notekea.feature.chat.domain.tools.web.pagePassagesOf
 

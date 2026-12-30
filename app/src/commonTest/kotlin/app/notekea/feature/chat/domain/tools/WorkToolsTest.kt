@@ -1,7 +1,7 @@
 package app.notekea.feature.chat.domain.tools
 
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
-import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.tools.app.CalculateTool
 import app.notekea.feature.chat.domain.tools.reading.ListTool
 import app.notekea.feature.chat.domain.tools.work.AskUserTool
