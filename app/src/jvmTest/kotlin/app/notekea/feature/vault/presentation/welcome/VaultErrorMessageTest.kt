@@ -20,7 +20,9 @@ class VaultErrorMessageTest {
             VaultError.RepositoryRefused,
             VaultError.RepositoryOffline,
             VaultError.RepositoryNotFound,
-            VaultError.RepositoryFailed
+            VaultError.RepositoryFailed("not a repository"),
+            VaultError.RepositoryNotSecure,
+            VaultError.RepositorySameNames(listOf("Ideas.md", "ideas.md"))
         )
 
         setContent {
@@ -34,13 +36,15 @@ class VaultErrorMessageTest {
         }
 
         assertEquals(
-            listOf(1, 1, 1, 1, 1),
+            listOf(1, 1, 1, 1, 1, 1, 1),
             listOf(
                 "HTTPS address",
                 "refused the token",
                 "could not be reached",
                 "no repository at that address",
-                "could not be brought"
+                "could not be brought",
+                "date and time",
+                "Ideas.md, ideas.md"
             ).map {
                 onAllNodesWithText(it, true).fetchSemanticsNodes().size
             }

@@ -248,6 +248,23 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a push turned down is tried once more, as two at once are, then said`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL)
+        repository.pushErrors += SyncError.Refused("failed to update ref")
+        val engine = engine()
+        engine.syncNow()
+        val afterOne = engine.status.value
+
+        repository.pushErrors += List(2) { SyncError.Refused("rule violations") }
+        engine.syncNow()
+
+        assertEquals(
+            listOf(UP_TO_DATE, SyncStatus.Failed(SyncError.Refused("rule violations"))),
+            listOf(afterOne, engine.status.value)
+        )
+    }
+
+    @Test
     fun `a token the remote refuses is not kept, one that only met no connection is`() = runTest {
         val engine = engine()
         repository.connectError = SyncError.AuthFailed

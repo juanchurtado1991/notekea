@@ -90,7 +90,7 @@ class WelcomeImportTest : ViewModelTestBase() {
                 VaultError.RepositoryOffline,
                 VaultError.RepositoryBadAddress,
                 VaultError.RepositoryNotFound,
-                VaultError.RepositoryFailed
+                VaultError.RepositoryFailed("not a repository")
             )
 
             val seen = problems.map { problem ->

@@ -35,10 +35,13 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
 
     private fun problemOf(error: SyncError, vaultPath: String): VaultError = when (error) {
         SyncError.AuthFailed -> VaultError.RepositoryRefused
-        SyncError.Offline, SyncError.NotSecure -> VaultError.RepositoryOffline
+        SyncError.Offline -> VaultError.RepositoryOffline
+        SyncError.NotSecure -> VaultError.RepositoryNotSecure
         SyncError.BadAddress -> VaultError.RepositoryBadAddress
         SyncError.NotFound -> VaultError.RepositoryNotFound
-        SyncError.Interrupted, SyncError.Busy, SyncError.FilesBlocked -> VaultError.CreationFailed(vaultPath)
-        is SyncError.SameNames, is SyncError.Refused, is SyncError.Failed -> VaultError.RepositoryFailed
+        SyncError.Interrupted, SyncError.Busy, is SyncError.FilesBlocked -> VaultError.CreationFailed(vaultPath)
+        is SyncError.SameNames -> VaultError.RepositorySameNames(error.names)
+        is SyncError.Refused -> VaultError.RepositoryFailed(error.message)
+        is SyncError.Failed -> VaultError.RepositoryFailed(error.message)
     }
 }
