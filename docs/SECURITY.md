@@ -1,7 +1,8 @@
 # Security Policy
 
-Notekea's promise is that your notes never leave your computer. We treat any way to break that promise as a
-security issue.
+Notekea's promise is that your notes stay on your computer unless you sync them, to the repository you chose.
+[`PRIVACY.md`](../PRIVACY.md) lists everything that uses the internet and what each thing sends, such as the words of a
+web search. We treat anything that leaves in another way as a security issue.
 
 ## Reporting a vulnerability
 
@@ -20,7 +21,7 @@ Reporters are credited in the release notes unless they prefer otherwise.
 ## In scope
 
 - Note content, embeddings, chat history or file paths leaving the device without the user's action.
-- Credentials (Git tokens, SSH keys) stored or logged in plain text.
+- The Git access token stored or logged in plain text. Notekea syncs over HTTPS with a token; it uses no SSH keys.
 - Code execution through crafted notes, Markdown, frontmatter or downloaded models.
 - Path traversal outside the vault folder.
 - Tampering with model downloads (integrity checks).
