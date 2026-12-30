@@ -975,3 +975,6 @@ The rules taken out, and why they were there:
 - A source the model cites by the word its prompts show, "site", with an address copied wrong, was left as that word
   alone when no single page was opened on that site. The judges of the measures counted it as an error. It leads now to
   the opened page that says the line, as a source only seen inside a page does.
+- A new folder's name field closed by itself in the Auto-Test on the Mac (1.4-04), before this round too. A change of
+  another note, told before the folder just made was, brought a tree without it. Its row left with the field, which
+  takes the name typed so far when it loses the keyboard. The entry being named stays now in the tree that arrives.

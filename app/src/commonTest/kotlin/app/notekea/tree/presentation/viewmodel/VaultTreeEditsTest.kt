@@ -197,6 +197,30 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             )
         }
 
+    // Auto-Test 1.4-04 on a Mac (2026-12-29): the row left with its name field, which took the name as typed so far.
+    @Test
+    fun `a new note or folder being named stays in the tree when a tree read before it arrives`() =
+        runTest(testDispatcher) {
+            val viewModel = startedViewModel()
+
+            val shown = listOf(
+                VaultTreeIntent.OnNewFolderClick("Untitled folder") to "Untitled folder",
+                VaultTreeIntent.OnNewNoteClick(UNTITLED) to "Untitled folder/$UNTITLED.md"
+            ).map { (create, made) ->
+                viewModel.onIntent(create)
+                advanceUntilIdle()
+
+                // Another note changed on disk, told before the entry just made is.
+                watcher.emit(VaultChange.Modified(path(WELCOME)))
+                advanceUntilIdle()
+
+                val rows = viewModel.state.value.rows
+                rows.any { it.path == path(made) }
+            }
+
+            assertEquals(listOf(true, true), shown)
+        }
+
     @Test
     fun `a note renamed and named back before the next tree keeps its name`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()

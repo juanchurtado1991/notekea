@@ -289,7 +289,9 @@ Built in #142:
   what is saved from the web, written in cards and templates or found by a search no longer loses or changes text by
   a rule made for one case. A query has `at least` and `at most`; a section's index gives each page's address, by which
   a deleted one stays deleted; accents fold by Unicode, not by a list; and one resolver says which file an embed shows,
-  opens and follows on a rename. Case 3.8-01 is revised. The causes: `docs/history.md`, "Text kept right 2026-12-29".
+  opens and follows on a rename. Case 3.8-01 is revised. An entry being named in the sidebar stays there
+  when a tree read before it was made arrives (case 1.4-04). The causes: `docs/history.md`, "Text kept right
+  2026-12-29".
 - **Web pages read by a browser alone (2026-12-28, the developer's decision, `feature/web-browser-4`, #441):** a
   download of the page gave nothing of those that write themselves with JavaScript. The Chrome, Edge or Chromium of the computer
   reads them, in the chat and in the clips, or Chrome's headless shell, which the chat, the clip dialog and Settings →
