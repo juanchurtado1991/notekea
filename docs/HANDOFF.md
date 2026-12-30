@@ -288,7 +288,11 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   it is moved to its conflict copy, or to "(mine)" when that name is taken.
 - **`JGitCommit.all` stages by name**, never everything: what `LargeFiles` and `MissingNotes` hold back stays as it was
   committed. Whatever deletes or moves an entry of the vault goes through `NoteFileOperations` or `Trash`, whose
-  recorded versions tell the sync it was the app (`AppRemovals`).
+  recorded versions tell the sync it was the app (`AppRemovals.recording`, written before the entry goes, a file each
+  in `.git/notekea-removed`, only in a vault that syncs). A commit forgets those it read, and one whose entry is back
+  counts for nothing.
+- **Whether a note is there is read from the names its folder lists** (`VaultNames`), not asked of the disk: macOS and
+  Windows say a note renamed in its capitals is there under both names.
 - **Left open:** a file past 100 MB deleted or renamed here stays under its old name on the other devices, to be deleted
   there. Two Notekeas on the same vault at the same moment are not told apart from one. Going back from another remote
   that failed (`JGitStart`) still resets the vault with JGit, after copying what was written to the trash, a large file

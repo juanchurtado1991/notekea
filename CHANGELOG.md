@@ -280,7 +280,8 @@ Everything done so far, in detail.
     yet written were taken for deleted, and connecting again could empty the repository.
   - Sync stops when a folder cannot be read, and names it, instead of deleting its notes from your other devices.
   - When several files are gone and it was not Notekea that moved or deleted them, sync asks whether to bring them back
-    or delete them on every device. Files iCloud took off the computer are never taken for deleted.
+    or delete them on every device, the vault's settings among them. Files iCloud took off the computer are never
+    taken for deleted, nor counted as changes to send.
   - Settling a conflict puts the version you do not keep in the vault's trash, with its last edits.
 - A bookmark changed just before closing is saved.
 - When the system's keychain does not save the sync token, Notekea says so, and that it has to be typed again the next
