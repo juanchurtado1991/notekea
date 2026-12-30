@@ -3,7 +3,7 @@ package app.notekea.ai.data
 import com.ghost.serialization.annotations.GhostSerialization
 
 @GhostSerialization
-data class ModelFileDto(
+data class ModelFileJson(
     val fileName: String,
     val url: String,
     val sizeBytes: Long,

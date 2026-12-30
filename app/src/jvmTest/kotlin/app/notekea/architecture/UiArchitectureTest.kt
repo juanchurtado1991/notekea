@@ -20,30 +20,17 @@ class UiArchitectureTest : ArchitectureTestBase() {
     }
 
     @Test
-    fun `every UI composable has a preview in its file`() {
+    fun `the content of every screen has a preview in its file`() {
+        val states = productionScope.classes().map { it.name }.toSet()
+
         productionScope
             .files
-            .filterNot { file ->
-                PREVIEW_EXEMPT_PACKAGES.any {
-                    file.packagee?.name?.startsWith(prefix = it) == true
+            .filter { file ->
+                file.name.endsWith(CONTENT_SUFFIX) && file.name.removeSuffix(CONTENT_SUFFIX) + STATE_SUFFIX in states
+            }.assertTrue(additionalMessage = "GUIDELINES.md §6: add a @Preview named <Screen>Content…Preview") { file ->
+                file.functions(false, false).any {
+                    it.hasAnnotationWithName(PREVIEW_ANNOTATION) && it.name.startsWith(file.name)
                 }
-            }.assertTrue(
-                additionalMessage = "GUIDELINES.md §6: add a @Preview named <Composable>…Preview"
-            ) { file ->
-                val functions = file.functions(false, false)
-
-                val previews = functions.filter { it.hasAnnotationWithName(PREVIEW_ANNOTATION) }
-
-                // An actual's preview is its expect's, in the common file; a Follow… composable draws nothing.
-                functions
-                    .filter {
-                        it.hasAnnotationWithName(COMPOSABLE_ANNOTATION) && !it.hasPrivateModifier
-                    }.filterNot { it.hasActualModifier }
-                    .filterNot { it.name.startsWith(FOLLOWER_PREFIX) }
-                    .filterNot { it.hasAnnotationWithName(PREVIEW_ANNOTATION) }
-                    .all { composable ->
-                        previews.any { it.name.startsWith(composable.name) }
-                    }
             }
     }
 

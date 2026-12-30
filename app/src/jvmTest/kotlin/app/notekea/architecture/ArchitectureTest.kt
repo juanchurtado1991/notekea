@@ -104,10 +104,10 @@ class ArchitectureTest : ArchitectureTestBase() {
     }
 
     @Test
-    fun `dtos live in the data layer`() {
+    fun `what is read from or written to JSON lives in the data layer`() {
         productionScope
             .classes()
-            .withNameEndingWith("Dto")
+            .filter { it.hasAnnotationWithName(JSON_ANNOTATION) }
             .assertTrue(additionalMessage = "ARCHITECTURE.md §2") {
                 it.resideInPackage("..$DATA_LAYER..")
             }

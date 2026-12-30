@@ -8,7 +8,7 @@ import com.ghost.serialization.Ghost
 class GhostTextNotesReader : TextNotesReader {
     override fun readNotes(json: String): List<Pair<String, String>>? = jsonOrNull {
         Ghost
-            .deserialize<TextNotesDto>(json)
+            .deserialize<TextNotesJson>(json)
             .notes
             .filter {
                 it.title.isNotBlank() && it.text.isNotBlank()

@@ -42,7 +42,7 @@ class KtorYouTubeDetails(
             }
 
             if (!response.status.isSuccess()) return@withContext null
-            val details = Ghost.deserialize<OEmbedDto>(response.bodyAsText())
+            val details = Ghost.deserialize<OEmbed>(response.bodyAsText())
 
             details
                 .thumbnailUrl

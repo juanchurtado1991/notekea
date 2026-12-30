@@ -59,8 +59,8 @@ app.notekea.<feature>
 
 **File organization**
 
-- **One top-level class, interface or object per file**, and the file is named after it. This applies to DTOs
-  too: every DTO lives in its own file (`ModelEntryDto.kt`, `ModelCatalogDto.kt`), never grouped.
+- **One top-level class, interface or object per file**, and the file is named after it. This applies to
+  the JSON models too (`ModelCatalogJson.kt`, `ModelFileJson.kt`), never grouped.
 - **Interfaces always live in their own file**, never next to their implementation.
 - **Utilities live in their own file**: extension functions, mappers and helper functions go into a file without
   classes (`<Topic>Extensions.kt`, `<Topic>Mappers.kt`), never as public top-level functions next to a class.
@@ -114,13 +114,10 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
 - A function does one thing, and its name says what that thing is. If a function needs a comment to explain
   what it does, rename it or split it.
 - Prefer names over comments: `tryAddKspDependency()` instead of `addKspDependency() // returns false if...`.
-- **Every UI element and every screen has a `@Preview`** in its own file, at the end, `private`, named
-  `<Composable>…Preview`, and wrapped in `NotekeaPreviewThemes` so it shows the light and dark themes side by side.
-  Components get one preview per meaningful variant (e.g. primary, secondary, destructive, disabled). Screens get
-  **one preview per UI state**: the stateless `<Screen>Content` receives a sample `<Screen>State` for each case
-  (empty, loading, error, content, and any feature-specific state). Enforced by Konsist; theme functions, the
-  preview helper and the developer gallery are exempt, and so are composables that draw nothing and only make view
-  models follow each other's effects, which are named `Follow…` (`FollowTree`, `FollowQuickSwitcher`).
+- **Only whole screens have a `@Preview`** (the developer, 2026-12-22): the stateless `<Screen>Content` has **one per UI
+  state** (empty, loading, error, content, and any feature-specific state) with a sample `<Screen>State`. It goes in
+  its own file, at the end, `private`, named `<Screen>Content…Preview`, inside `NotekeaPreviewThemes`, which shows the
+  light and dark themes side by side. A component has none: the developer gallery shows it. Enforced by Konsist.
 
 ### Layout
 

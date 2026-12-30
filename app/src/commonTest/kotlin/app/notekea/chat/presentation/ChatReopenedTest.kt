@@ -141,7 +141,7 @@ class ChatReopenedTest : ViewModelTestBase() {
             ).copy(asked = TurnAsked(moved, entries, lines, "the visit"))
 
             history.kept[VAULT] = ChatHistoryMappers.toDomain(
-                ChatHistoryMappers.toDto(Conversation(listOf(kept)))
+                ChatHistoryMappers.toStored(Conversation(listOf(kept)))
             )
 
             val viewModel = started()
@@ -178,7 +178,7 @@ class ChatReopenedTest : ViewModelTestBase() {
             .copy(task = task, action = ChatAction(ActionStatus.DONE, steps = listOf(moved)))
 
         val left = listOf(done, done.copy(action = done.action?.copy(status = ActionStatus.UNDONE)))
-            .map { ChatHistoryMappers.toDto(Conversation(listOf(it.toTurn()))) }
+            .map { ChatHistoryMappers.toStored(Conversation(listOf(it.toTurn()))) }
             .map { ChatHistoryMappers.toDomain(it).turns.single() }
             .map { ChatEntry.of(it, 1) }
 

@@ -12,7 +12,7 @@ class TurnItemCallTest {
 
         assertEquals(
             call,
-            TurnItemMappers.toDomain(TurnItemMappers.toDto(call))
+            TurnItemMappers.toDomain(TurnItemMappers.toStored(call))
         )
     }
 }

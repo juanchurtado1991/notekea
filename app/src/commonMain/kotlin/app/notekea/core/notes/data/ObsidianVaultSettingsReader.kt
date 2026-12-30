@@ -24,24 +24,24 @@ class ObsidianVaultSettingsReader(
     override suspend fun attachmentFolderPath(vaultPath: String): String? = readJson(
         vaultPath,
         ObsidianSettingsFiles.APP
-    ) { json -> Ghost.deserialize<ObsidianAppSettingsDto>(json).attachmentFolderPath }
+    ) { json -> Ghost.deserialize<ObsidianAppSettings>(json).attachmentFolderPath }
 
     override suspend fun dailyNotes(vaultPath: String): DailyNoteSettings? = readJson(
         vaultPath,
         ObsidianSettingsFiles.DAILY_NOTES
     ) { json ->
-        val dto = Ghost.deserialize<ObsidianDailyNotesDto>(json)
+        val settings = Ghost.deserialize<ObsidianDailyNotes>(json)
 
         DailyNoteSettings(
-            dto.folder
+            settings.folder
                 ?.trim()
                 .orEmpty()
                 .trim(RelativePath.SEPARATOR.single()),
-            dto.format
+            settings.format
                 ?.trim()
                 .orEmpty()
                 .ifEmpty { MomentFormat.ISO_DATE },
-            dto
+            settings
                 .template
                 ?.trim()
                 ?.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
@@ -53,18 +53,18 @@ class ObsidianVaultSettingsReader(
         vaultPath,
         ObsidianSettingsFiles.TEMPLATES
     ) { json ->
-        val dto = Ghost.deserialize<ObsidianTemplatesDto>(json)
+        val settings = Ghost.deserialize<ObsidianTemplates>(json)
 
         TemplateSettings(
-            dto.folder
+            settings.folder
                 ?.trim()
                 .orEmpty()
                 .trim(RelativePath.SEPARATOR.single()),
-            dto.dateFormat
+            settings.dateFormat
                 ?.trim()
                 .orEmpty()
                 .ifEmpty { MomentFormat.ISO_DATE },
-            dto.timeFormat
+            settings.timeFormat
                 ?.trim()
                 .orEmpty()
                 .ifEmpty { MomentFormat.SHORT_TIME }

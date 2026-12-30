@@ -37,8 +37,8 @@ class FileChatHistoryStore(
 
         try {
             val json = fileSystem.read(file) { readUtf8() }
-            val dto = Ghost.deserialize<ChatHistoryDto>(json)
-            ChatHistoryMappers.toDomain(dto)
+            val stored = Ghost.deserialize<StoredChatHistory>(json)
+            ChatHistoryMappers.toDomain(stored)
         } catch (exception: IOException) {
             unreadable(file, exception)
         } catch (exception: RuntimeException) {
@@ -62,7 +62,7 @@ class FileChatHistoryStore(
 
     private suspend fun write(vaultPath: String, conversation: Conversation) {
         val file = fileOf(vaultPath)
-        val json = Ghost.encodeToString(ChatHistoryMappers.toDto(conversation))
+        val json = Ghost.encodeToString(ChatHistoryMappers.toStored(conversation))
 
         try {
             fileSystem.createDirectories(folder)

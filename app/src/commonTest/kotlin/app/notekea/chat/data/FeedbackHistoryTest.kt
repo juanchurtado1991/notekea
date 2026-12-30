@@ -34,7 +34,7 @@ class FeedbackHistoryTest {
         )
 
         val read = ChatHistoryMappers.toDomain(
-            ChatHistoryMappers.toDto(Conversation(kept))
+            ChatHistoryMappers.toStored(Conversation(kept))
         )
 
         assertEquals(

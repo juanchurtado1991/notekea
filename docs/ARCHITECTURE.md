@@ -32,7 +32,7 @@ app.notekea
 └── <feature>           editor, tree, search, connections, graph, query, tasks, templates, vault, settings, ai,
                         chat
     ├── domain          Entities, <Feature>Error, repository interfaces, use cases
-    ├── data            Implementations of the domain interfaces, DTOs and mappers
+    ├── data            Implementations of the domain interfaces, JSON models and mappers
     ├── presentation    <Screen>State, <Screen>Intent, <Screen>Effect, <Screen>ViewModel, <Screen>Screen
     └── di              <Feature>Module (Koin)
 ```
@@ -57,8 +57,8 @@ type's subtypes stay in its package (Kotlin requires it), so `PropertyIntent` li
 - **`core.notes` holds only what two features use.** A file enters it when a second feature needs it, not before.
 - **New work starts as its own feature,** never inside an existing one. Features are packages, not Gradle modules, as
   long as a full compile stays short (`docs/history.md`, "Notes feature split spike").
-- One top-level class, interface or object per file, named after it; DTOs, interfaces and utility functions each in
-  their own file (`GUIDELINES.md` §2, "File organization").
+- One top-level class, interface or object per file, named after it; JSON models, interfaces and utility functions each
+  in their own file (`GUIDELINES.md` §2, "File organization").
 
 ## 2. Naming
 
@@ -68,8 +68,8 @@ type's subtypes stay in its package (Kotlin requires it), so `PropertyIntent` li
 | Domain interface | Noun, no prefix or suffix | `NoteRepository`, `VectorIndex`, `GitSync` |
 | Implementation | Named after the technology or source, never `Impl` | `FileSystemNoteRepository`, `LuceneVectorIndex`, `JGitSync` |
 | Domain error | `<Feature>Error` sealed interface | `VaultError`, `ChatError` |
-| DTO | `<Name>Dto`, only in `data` | `ModelCatalogDto` |
-| Mapper | Extension function `toDomain()` / `toDto()` in `data` | `ModelCatalogDto.toDomain()` |
+| JSON model | The plain name, only in `data`. Where the domain has that name, or it is a reply of the model: `Stored<Name>` for what a file of the app keeps, `<Name>Json` for what is only read | `OEmbed`, `StoredChatTurn`, `ModelCatalogJson` |
+| Mapper | Function `toDomain()` / `toStored()` in `data` | `ModelCatalogJson.toDomain()` |
 | MVI contract | `<Screen>State`, `<Screen>Intent`, `<Screen>Effect`, one file each | `WelcomeState.kt` |
 | ViewModel | `<Screen>ViewModel` | `WelcomeViewModel` |
 | Composables | `<Screen>Screen` (stateful, takes the ViewModel), `<Screen>Content` (stateless) | `WelcomeScreen`, `WelcomeContent` |
@@ -153,7 +153,7 @@ abstract class BaseViewModel<S, I, E>(
   (`EditorFind`, `EditorFiles`, `TreeBookmarks`…) that shares the state through a small `internal` host interface that
   extends `ViewModelHost` (the state, `reduce`, `emit`, `launch`) and the ViewModel implements with a private object
   delegating to `hostOf` (`EditorHost`, `TreeHost`, `WelcomeHost`). Parts never hold another copy of the state. A screen
-  is split the same way: one `internal` composable per section, each with its preview.
+  is split the same way: one `internal` composable per section.
 - Long editable text is the one exception to "everything in `State`": the note editor's body lives in a
   `TextFieldState` owned by the ViewModel (`EditorViewModel.buffer`), which the text field edits directly and the
   ViewModel observes, so a keystroke does not copy the whole note into `State`. `State` keeps what the UI shows about
@@ -212,11 +212,11 @@ abstract class BaseViewModel<S, I, E>(
 
 - **Architecture tests** (`app/src/jvmTest/.../architecture/ArchitectureTest.kt`, `./gradlew :app:architectureTest`) enforce: domain imports
   no other layer and no framework (Compose, Koin, Okio, Ktor, JGit, Lucene, llama.cpp, `java.io`/`java.nio`);
-  presentation does not import data; `<Feature>Error` types are sealed and live in domain; DTOs live in data;
+  presentation does not import data; `<Feature>Error` types are sealed and live in domain; JSON models live in data;
   no `Impl` classes; interfaces have no default bodies and are not extended with extension functions or properties; use cases live in domain with a single `operator fun invoke`; ViewModels extend
   `BaseViewModel` and live in presentation; no `KoinComponent`; no direct `Dispatchers.*` outside
   `JvmAppDispatchers`; no `Clock.System` outside `di`; no `Color(0x…)` outside the theme package; no Material 3 component
-  outside the design system (§11); every UI composable has a `@Preview` in its file; one top-level
+  outside the design system (§11); every `<Screen>Content` has a `@Preview` in its file; one top-level
   class, interface or object per file; no public top-level functions in files that declare a type; constants in
   the class's `companion object`, which is the last element of the class (these file-structure rules also cover
   tests and the `:ktlint-rules` module).
@@ -300,8 +300,7 @@ themselves.
   file imports the icon library (Lucide, `LIBRARIES.md` §2). Enforced by Konsist.
 - **Missing piece? Add it to the design system**, not to the feature: a new file in `core.presentation.designsystem.components`
   named `Notekea<Element>` (or a descriptive name such as `EmptyState`), colors and sizes from the theme, optional
-  parts as nullable slots, a `@Preview` of its variants in the same file, and a sample in the gallery in the same
-  pull request, in the components/ folder of its kind. Example still to come: snackbars.
+  parts as nullable slots, and a sample in the gallery in the same pull request, in the components/ folder of its kind. Example still to come: snackbars.
 - **Enforced by Konsist:** outside `core.presentation.designsystem.components` and `core.presentation.designsystem.theme`, importing a
   Material 3 component (`Button`, `OutlinedTextField`, `Tab`, `TabRow`, `Badge`, `AlertDialog`, `Card`, chips,
   `Checkbox`, `Switch`, `DropdownMenu`, `Snackbar`… or `androidx.compose.material3.*`) fails the build.

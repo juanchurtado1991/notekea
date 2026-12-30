@@ -7,7 +7,7 @@ import com.ghost.serialization.annotations.GhostSerialization
  * [item] added.
  */
 @GhostSerialization
-data class ChosenDto(
+data class StoredChosen(
     val option: String,
     val note: String,
     val line: String? = null,
