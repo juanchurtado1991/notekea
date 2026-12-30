@@ -990,7 +990,7 @@
     <string name="chat_action_cancel">Cancelar</string>
     <string name="chat_action_undo">Deshacer</string>
     <string name="chat_action_running">Haciéndolo…</string>
-    <string name="chat_action_trash_note">Las notas enviadas a la papelera se recuperan desde la papelera del sistema, no con Deshacer.</string>
+    <string name="chat_action_trash_note">Las notas enviadas a la papelera se recuperan desde la papelera del sistema, o desde la carpeta .trash de esta bóveda si la unidad no tiene una, no con Deshacer.</string>
     <string name="chat_action_create_note">Crear nota</string>
     <string name="chat_action_write_from_notes">Escribir nota</string>
     <string name="chat_action_notes_from_text">Crear notas</string>

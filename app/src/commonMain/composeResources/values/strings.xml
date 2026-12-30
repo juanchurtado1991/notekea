@@ -990,7 +990,7 @@
     <string name="chat_action_cancel">Cancel</string>
     <string name="chat_action_undo">Undo</string>
     <string name="chat_action_running">Doing it…</string>
-    <string name="chat_action_trash_note">Notes sent to the trash come back from the system's trash, not with Undo.</string>
+    <string name="chat_action_trash_note">Notes sent to the trash come back from the system’s trash, or from this vault’s .trash folder on a drive that has none, not with Undo.</string>
     <string name="chat_action_create_note">Create note</string>
     <string name="chat_action_write_from_notes">Write note</string>
     <string name="chat_action_notes_from_text">Create notes</string>
