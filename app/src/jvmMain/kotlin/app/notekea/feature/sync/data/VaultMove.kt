@@ -320,8 +320,8 @@ internal class VaultMove(private val git: Git) {
 
             checkout.checkout(entry, metadata, walk.objectReader, room.freshPath)
 
-            val isPersonsHere = path in here && isPersons(path)
-            if ((isPersonsHere && isStaying(path)) || !isEntered(path)) persons.trashOf(path)?.let { room.setFreshAside(File(it, path)) }
+            val isKeptOut = isPersonsHere(path) && isStaying(path)
+            if (isKeptOut || !isEntered(path)) persons.trashOf(path)?.let { room.setFreshAside(File(it, path)) }
             room.letGo(path)
         }
 
@@ -384,6 +384,8 @@ internal class VaultMove(private val git: Git) {
         }
 
         private fun isSavedSince(path: String, taken: File): Boolean = here[path]?.text != MoveRoom.textOf(taken)
+
+        private fun isPersonsHere(path: String): Boolean = path in here && isPersons(path)
 
         private fun isPersons(path: String): Boolean = !isAsBefore(path) && here[path]?.blob != after[path]?.blob
     }
