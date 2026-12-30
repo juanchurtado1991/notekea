@@ -128,7 +128,7 @@ private fun SuiteBuilder.sidePanelHides() {
         expectNoSidePanel()
         clickIcon("Side panel")
         expectSidePanel()
-        press(Mod + Shift + Key.Backslash)
+        press(Mod + Shift + Key.L)
         expectNoSidePanel()
         relaunch()
 

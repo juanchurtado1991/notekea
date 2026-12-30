@@ -64,8 +64,8 @@ primary modifier and resolved per platform.
 | Italic | `Cmd+I` | `Ctrl+I` |
 | Link to a note | `Cmd+K` | `Ctrl+K` |
 | Web link | `Cmd+Shift+K` | `Ctrl+Shift+K` |
-| Show or hide Files (the sidebar) | `Cmd+\` | `Ctrl+\` |
-| Show or hide the side panel | `Cmd+Shift+\` | `Ctrl+Shift+\` |
+| Show or hide Files (the sidebar) | `Cmd+Shift+E` (also `Cmd+\`) | `Ctrl+Shift+E` (also `Ctrl+\`) |
+| Show or hide the side panel | `Cmd+Shift+L` (also `Cmd+Shift+\`) | `Ctrl+Shift+L` (also `Ctrl+Shift+\`) |
 | Source (the note as written) | `Cmd+E` | `Ctrl+E` |
 | Go to the outline | `Cmd+Shift+O` | `Ctrl+Shift+O` |
 | Ask your notes (the chat) | `Cmd+L` | `Ctrl+L` |
@@ -73,7 +73,7 @@ primary modifier and resolved per platform.
 | Previous / next daily note | `Cmd+Option+←` / `Cmd+Option+→` | `Ctrl+Alt+←` / `Ctrl+Alt+→` |
 | Insert template | `Cmd+T` | `Ctrl+T` |
 | Bookmark the active note, folder or file | `Cmd+Shift+B` | `Ctrl+Shift+B` |
-| Zoom in / zoom out / actual size (the whole window, remembered) | `Cmd+=` / `Cmd+-` / `Cmd+0` | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
+| Zoom in / zoom out / actual size (the whole window, remembered) | `Cmd++` / `Cmd+-` / `Cmd+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Settings | `Cmd+,` | `Ctrl+,` |
 | Close tab | `Cmd+W` | `Ctrl+W` |
 | Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
@@ -81,6 +81,11 @@ primary modifier and resolved per platform.
 | Split right | `Cmd+Shift+D` | `Ctrl+Shift+D` |
 | Close window | `Cmd+Shift+W` | `Ctrl+Shift+W` |
 | Quit | `Cmd+Q` | `Alt+F4` on Windows, `Ctrl+Q` on Linux |
+
+The shortcut shown is one every keyboard has: a letter, a digit or `+` and `-`, never `\` or `=`, which are typed
+with AltGr or Shift on Spanish and German keyboards. A shortcut's `alternates` do the same and are not
+shown: `\` for the two panels, and for the zoom `=`, `Shift+=` and the number pad's keys. On a French keyboard `-` is
+the 6 key, which goes to tab 6, so zooming out there takes the number pad's `-`.
 
 Never reuse a shortcut the operating system reserves (e.g. `Cmd+H` / `Cmd+M` on macOS). About lists every shortcut
 of the platform as keycaps, so a new shortcut is added there too (`AboutShortcuts`).
