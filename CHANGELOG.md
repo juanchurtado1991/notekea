@@ -205,6 +205,12 @@ Everything done so far, in detail.
 
 ### Fixed
 
+- The Linux installer installs on Ubuntu 22.04, Pop!_OS 22.04 and Debian 12, the oldest systems supported. It asked for
+  packages that only newer ones have.
+- With a graphics card the AI cannot use, as on a Linux older than Ubuntu 24.04, Notekea says that it runs on the
+  processor and suggests a model for it. It counted on the card.
+- A crash report holds no error's message, which could name a note or your home folder: only what failed and where.
+- A crash report that was saved is no longer said to be lost when an older one cannot be deleted.
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
 - An AI model that no longer fits the computer asks for a smaller one, instead of saying that the AI does not fit.
 - Bringing a repository from the welcome screen says which names clash, that the connection is not secure, that the files
