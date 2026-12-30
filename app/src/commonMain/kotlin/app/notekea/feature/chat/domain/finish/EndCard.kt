@@ -6,6 +6,7 @@ import app.notekea.feature.chat.domain.actions.ActionContext
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.guards.FolderMembers
 import app.notekea.feature.chat.domain.language.SpokenLanguage
 import app.notekea.feature.chat.domain.loop.web.WebAsked
 import app.notekea.feature.chat.domain.prompt.ToolTraces
@@ -49,6 +50,7 @@ internal class EndCard(
             listOfNotNull(
                 unasked.takeIf { it.isNotEmpty() }?.let { ActionProblem.NotesUnasked(it) },
                 ActionProblem.NotesUnreviewed.takeIf { review.isLeftUndone(state) },
+                ActionProblem.MembersUnread.takeIf { FolderMembers.of(state)?.areOthersUnread == true },
                 ActionProblem.EndedEarly.takeIf { isCut }
             ),
             report

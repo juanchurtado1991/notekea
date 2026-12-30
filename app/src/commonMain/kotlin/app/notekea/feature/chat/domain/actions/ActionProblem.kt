@@ -57,6 +57,8 @@ sealed interface ActionProblem {
 
     data object NotesUnreviewed : ActionProblem
 
+    data object MembersUnread : ActionProblem
+
     data object EndedEarly : ActionProblem
 
     data object NotBacked : ActionProblem
