@@ -5,6 +5,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.ui.mvi.ViewModelTestBase
 import app.notekea.core.ui.mvi.effectsOf
+import app.notekea.feature.editor.domain.editing.FormatAction
 import app.notekea.feature.editor.presentation.model.EditorEffect
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import kotlin.test.BeforeTest
@@ -104,6 +105,20 @@ class EditorTemplatesTest : ViewModelTestBase() {
             NotesError.EntryMissing(path = missing.value) to AREPAS_BODY,
             viewModel.state.value.actionError to viewModel.buffer.text.toString()
         )
+    }
+
+    @Test
+    fun `after a template not read, the next format goes where the cursor is`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+        viewModel.buffer.edit { selection = TextRange(2, 8) }
+        send(EditorIntent.OnTemplateRequest)
+        send(EditorIntent.OnTemplateInsert(RelativePath("Templates/Gone.md")))
+
+        val start = AREPAS_BODY.indexOf("Mix")
+        viewModel.buffer.edit { selection = TextRange(start, start + 3) }
+        send(EditorIntent.OnFormat(FormatAction.Wrap("**", "bold")))
+
+        assertEquals("# Arepas\n\n**Mix**.\n", viewModel.buffer.text.toString())
     }
 
     private fun TestScope.open(path: RelativePath) {
