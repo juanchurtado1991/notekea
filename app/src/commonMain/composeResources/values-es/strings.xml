@@ -836,6 +836,7 @@
     <string name="graph_depth_one">1</string>
     <string name="graph_depth_two">2</string>
     <string name="graph_empty_message">Enlaza notas con [[ ]] para verlas conectadas aquí.</string>
+    <string name="graph_hidden_message">Las notas que quedan no se enlazan entre sí. Haz clic en una carpeta tachada de abajo para volver a mostrar sus notas.</string>
     <string name="graph_empty_title">Todavía no hay nada conectado</string>
     <string name="graph_index_not_ready">Las notas relacionadas aparecen cuando tus notas estén listas para buscar.</string>
     <string name="graph_inspector_empty">Selecciona una nota en el grafo para verla aquí.</string>

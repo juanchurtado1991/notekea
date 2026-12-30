@@ -46,4 +46,7 @@ data class GraphState(
                 !needsNote &&
                 lines.isEmpty() &&
                 (dots.size <= 1 || !showsOrphans)
+
+    val hidesFolders: Boolean
+        get() = folders.any { it in excludedFolders }
 }
