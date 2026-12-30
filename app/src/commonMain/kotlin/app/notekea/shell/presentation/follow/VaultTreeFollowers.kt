@@ -101,9 +101,7 @@ internal fun FollowWorkspace(
                 }
 
                 WorkspaceEffect.UnexpectedError -> {
-                    viewModels.tree.onIntent(
-                        VaultTreeIntent.OnUnexpectedError
-                    )
+                    viewModels.tree.onIntent(VaultTreeIntent.OnUnexpectedError)
                 }
             }
         }
@@ -143,12 +141,7 @@ internal fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) 
     }
 
     LaunchedEffect(state.tree, state.isLoading) {
-        workspaceViewModel.onIntent(
-            WorkspaceIntent.OnTreeChange(
-                state.tree,
-                state.isLoaded
-            )
-        )
+        workspaceViewModel.onIntent(WorkspaceIntent.OnTreeChange(state.tree, state.isLoaded))
     }
 
     val activePath = workspaceState.workspace.activePath
@@ -221,18 +214,11 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
 
     when (effect) {
         is VaultTreeEffect.OpenEntry -> {
-            workspace.onIntent(
-                WorkspaceIntent.OnOpen(
-                    effect.path,
-                    effect.inBackground
-                )
-            )
+            workspace.onIntent(WorkspaceIntent.OnOpen(effect.path, effect.inBackground))
         }
 
         is VaultTreeEffect.EntryDeleted -> {
-            workspace.onIntent(
-                WorkspaceIntent.OnDeleted(effect.path)
-            )
+            workspace.onIntent(WorkspaceIntent.OnDeleted(effect.path))
         }
 
         is VaultTreeEffect.EntryRenamed -> {
@@ -249,9 +235,7 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
         }
 
         is VaultTreeEffect.ChooseTemplate -> {
-            viewModels.onTemplatePicker(
-                TemplatePickerIntent.OnOpen(TemplateTarget.NewNote(effect.folder))
-            )
+            viewModels.onTemplatePicker(TemplatePickerIntent.OnOpen(TemplateTarget.NewNote(effect.folder)))
         }
     }
 }
@@ -325,10 +309,7 @@ internal fun followSwitcherEffect(
  * `Mod+D` opens today's daily note; `Mod+Alt+←` and `Mod+Alt+→` step to the daily note before or after the open one.
  */
 @Composable
-private fun DailyNoteShortcuts(
-    platformConventions: PlatformConventions,
-    onIntent: (VaultTreeIntent) -> Unit
-) {
+private fun DailyNoteShortcuts(platformConventions: PlatformConventions, onIntent: (VaultTreeIntent) -> Unit) {
     WindowShortcut(platformConventions.todayShortcut) {
         onIntent(VaultTreeIntent.OnTodayClick)
     }
@@ -344,10 +325,7 @@ private fun DailyNoteShortcuts(
 
 /** `Mod+P` opens the palette on note names, `Mod+Shift+F` on note content, whatever has focus. */
 @Composable
-private fun QuickSwitcherShortcuts(
-    platformConventions: PlatformConventions,
-    onIntent: (QuickSwitcherIntent) -> Unit
-) {
+private fun QuickSwitcherShortcuts(platformConventions: PlatformConventions, onIntent: (QuickSwitcherIntent) -> Unit) {
     WindowShortcut(platformConventions.quickSwitcherShortcut) {
         onIntent(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
     }
@@ -368,9 +346,7 @@ internal fun FollowTagPicker(
     notes: Collection<NoteEntry>
 ) {
     LaunchedEffect(tagPicker, notes) {
-        tagPicker.onIntent(
-            TagPickerIntent.OnTagsChange(TagRanking().byUse(notes))
-        )
+        tagPicker.onIntent(TagPickerIntent.OnTagsChange(TagRanking().byUse(notes)))
     }
 
     val currentEditor by rememberUpdatedState(editor)
@@ -379,9 +355,7 @@ internal fun FollowTagPicker(
         tagPicker.effects.collect { effect ->
             val intent = when (effect) {
                 is TagPickerEffect.TagChosen -> {
-                    EditorIntent.OnFormat(
-                        FormatAction.Tag(effect.name)
-                    )
+                    EditorIntent.OnFormat(FormatAction.Tag(effect.name))
                 }
 
                 TagPickerEffect.Dismissed -> {
@@ -421,9 +395,7 @@ internal fun FollowTemplatePicker(
                 is TemplatePickerEffect.TemplateChosen -> {
                     when (val target = effect.target) {
                         TemplateTarget.CurrentNote -> {
-                            currentEditor.onIntent(
-                                EditorIntent.OnTemplateInsert(effect.template)
-                            )
+                            currentEditor.onIntent(EditorIntent.OnTemplateInsert(effect.template))
                         }
 
                         is TemplateTarget.NewNote -> {

@@ -83,9 +83,7 @@ private fun SuiteBuilder.recentVaults() {
         val order = listOf("Empty Vault", "Work Obsidian", PERSONAL_NOTES).map { top(it) }
 
         if (order != order.sorted()) {
-            throw CaseFailure(
-                "expected Empty Vault, Work Obsidian, Personal Notes in that order"
-            )
+            throw CaseFailure("expected Empty Vault, Work Obsidian, Personal Notes in that order")
         }
     }
 }
@@ -118,10 +116,7 @@ private fun SuiteBuilder.movedVault() {
         relaunch {
             Files.move(folders.data.resolve("Movable Vault"), folders.data.resolve("Moved Vault"))
 
-            Files.move(
-                folders.data.resolve(PERSONAL_NOTES),
-                folders.data.resolve("Personal Notes moved")
-            )
+            Files.move(folders.data.resolve(PERSONAL_NOTES), folders.data.resolve("Personal Notes moved"))
         }
 
         expectText(NOT_FOUND)
@@ -174,16 +169,12 @@ private fun SuiteBuilder.badVaultName() {
         type("a/b")
         click(CREATE_CONFIRM)
 
-        expectText(
-            "Enter a name that is not too long and has no characters like / : * ? or quotes."
-        )
+        expectText("Enter a name that is not too long and has no characters like / : * ? or quotes.")
 
         click("a/b")
         type("c")
 
-        expectNoText(
-            "Enter a name that is not too long and has no characters like / : * ? or quotes."
-        )
+        expectNoText("Enter a name that is not too long and has no characters like / : * ? or quotes.")
     }
 }
 

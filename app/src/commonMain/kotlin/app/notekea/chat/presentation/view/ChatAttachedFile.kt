@@ -62,18 +62,9 @@ private const val CARD_SCALE = 0.92f
 private val LANDING = spring<IntOffset>(Spring.DampingRatioMediumBouncy)
 
 private val ACTIONS = listOf(
-    AttachedAction(
-        Res.string.chat_attached_note,
-        Res.string.chat_attached_note_request
-    ),
-    AttachedAction(
-        Res.string.chat_attached_topics,
-        Res.string.chat_attached_topics_request
-    ),
-    AttachedAction(
-        Res.string.chat_attached_cards,
-        Res.string.chat_attached_cards_request
-    )
+    AttachedAction(Res.string.chat_attached_note, Res.string.chat_attached_note_request),
+    AttachedAction(Res.string.chat_attached_topics, Res.string.chat_attached_topics_request),
+    AttachedAction(Res.string.chat_attached_cards, Res.string.chat_attached_cards_request)
 )
 
 /**
@@ -118,10 +109,7 @@ private fun AttachedCard(
     language: ReplyLanguage?
 ) {
     NotekeaCard(Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingM),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
+        Column(Modifier.padding(NotekeaDimensions.SpacingM), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             FileLine(attached, onRemove)
 
             FlowRow(

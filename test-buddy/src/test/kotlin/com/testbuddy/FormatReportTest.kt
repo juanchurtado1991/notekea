@@ -64,9 +64,7 @@ class FormatReportTest {
         val report = formatReport(
             suite,
             environment,
-            listOf(
-                CaseResult.Passed("1.6-04", 42.seconds)
-            ),
+            listOf(CaseResult.Passed("1.6-04", 42.seconds)),
             emptyList()
         )
 

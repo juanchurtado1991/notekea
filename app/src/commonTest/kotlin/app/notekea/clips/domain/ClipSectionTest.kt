@@ -53,19 +53,14 @@ class ClipSectionTest {
         val all = SectionLinks.within(page.url, SectionLinks.linksIn(page))
         val links = all.capped(all.urls)
 
-        assertEquals(
-            30 to 4,
-            links.urls.size to links.more
-        )
+        assertEquals(30 to 4, links.urls.size to links.more)
     }
 
     @Test
     fun `each page is clipped in turn, one that is no article is skipped, and the page is their index`() = runTest {
         val clip = ClipWebPageUseCase(
             { url ->
-                Outcome.Success(
-                    FetchedPage(url, "<html>$url</html>")
-                )
+                Outcome.Success(FetchedPage(url, "<html>$url</html>"))
             },
             { page ->
                 when {
@@ -88,10 +83,7 @@ class ClipSectionTest {
             0
         )
 
-        val steps = ClipSectionUseCase(clipWebPage = clip)(
-            "https://x.com/docs/overview",
-            links
-        ).toList()
+        val steps = ClipSectionUseCase(clipWebPage = clip)("https://x.com/docs/overview", links).toList()
 
         val done = steps.last() as SectionStep.Done
 
@@ -167,10 +159,7 @@ class ClipSectionTest {
             "2026-11-11"
         )
 
-        assertEquals(
-            true,
-            INDEXED in notes.first().second
-        )
+        assertEquals(true, INDEXED in notes.first().second)
     }
 
     // Two pages of three with the same heading or the same command lost it, as the site's menu.

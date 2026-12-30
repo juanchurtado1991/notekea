@@ -68,25 +68,13 @@ class DownloadsOnDiskTest {
 
         val installed = storage.verifyAndInstall(file)
 
-        assertEquals(
-            DownloadStep.Finished(Outcome.Success(Unit)),
-            finished
-        )
+        assertEquals(DownloadStep.Finished(Outcome.Success(Unit)), finished)
 
-        assertEquals(
-            Outcome.Success(Unit),
-            installed
-        )
+        assertEquals(Outcome.Success(Unit), installed)
 
-        assertContentEquals(
-            bytes,
-            Files.readAllBytes(folder.installed(file))
-        )
+        assertContentEquals(bytes, Files.readAllBytes(folder.installed(file)))
 
-        assertEquals(
-            true to 0L,
-            storage.isInstalled(file = file) to storage.partialBytes(file)
-        )
+        assertEquals(true to 0L, storage.isInstalled(file = file) to storage.partialBytes(file))
     }
 
     @Test
@@ -110,50 +98,27 @@ class DownloadsOnDiskTest {
 
         downloader.download(file, kept).last()
 
-        assertEquals(
-            DownloadStep.Finished(
-                Outcome.Failure(DownloadError.Network)
-            ),
-            dropped
-        )
+        assertEquals(DownloadStep.Finished(Outcome.Failure(DownloadError.Network)), dropped)
 
         // What reaches the disk before the cut depends on the machine's buffers, never more than was sent.
-        assertTrue(
-            kept in 0L..100_000L,
-            "kept $kept bytes"
-        )
+        assertTrue(kept in 0L..100_000L, "kept $kept bytes")
 
-        assertEquals(
-            listOf(
-                null,
-                "bytes=$kept-".takeIf { kept > 0 }
-            ),
-            server.ranges
-        )
+        assertEquals(listOf(null, "bytes=$kept-".takeIf { kept > 0 }), server.ranges)
 
-        assertEquals(
-            Outcome.Success(Unit),
-            storage.verifyAndInstall(file)
-        )
+        assertEquals(Outcome.Success(Unit), storage.verifyAndInstall(file))
     }
 
     @Test
     fun `a server that ignores the range sends the whole file, which starts over`() = runBlocking {
         Files.createDirectories(folder.root)
 
-        Files.write(
-            folder.partial(file),
-            bytes.copyOfRange(0, 1_000)
-        )
+        Files.write(folder.partial(file), bytes.copyOfRange(0, 1_000))
 
         server.ignoresRange = true
 
         downloader.download(file, 1_000).last()
 
-        assertContentEquals(
-            bytes,
-            Files.readAllBytes(folder.partial(file))
-        )
+        assertContentEquals(bytes, Files.readAllBytes(folder.partial(file)))
     }
 
     @Test
@@ -162,15 +127,9 @@ class DownloadsOnDiskTest {
 
         val finished = downloader.download(file, 0).last()
 
-        assertEquals(
-            DownloadStep.Finished(Outcome.Failure(DownloadError.Network)),
-            finished
-        )
+        assertEquals(DownloadStep.Finished(Outcome.Failure(DownloadError.Network)), finished)
 
-        assertEquals(
-            0L,
-            storage.partialBytes(file)
-        )
+        assertEquals(0L, storage.partialBytes(file))
     }
 
     @Test
@@ -181,15 +140,9 @@ class DownloadsOnDiskTest {
 
         val installed = storage.verifyAndInstall(wrong)
 
-        assertEquals(
-            Outcome.Failure(DownloadError.ChecksumMismatch),
-            installed
-        )
+        assertEquals(Outcome.Failure(DownloadError.ChecksumMismatch), installed)
 
-        assertEquals(
-            false to 0L,
-            storage.isInstalled(file = wrong) to storage.partialBytes(wrong)
-        )
+        assertEquals(false to 0L, storage.isInstalled(file = wrong) to storage.partialBytes(wrong))
     }
 
     @Test
@@ -200,15 +153,9 @@ class DownloadsOnDiskTest {
 
         storage.delete(file)
 
-        assertEquals(
-            false,
-            storage.isInstalled(file)
-        )
+        assertEquals(false, storage.isInstalled(file))
 
-        assertEquals(
-            true,
-            requireNotNull(storage.freeBytes().valueOrNull()) > 0
-        )
+        assertEquals(true, requireNotNull(storage.freeBytes().valueOrNull()) > 0)
     }
 
     @Test
@@ -217,12 +164,7 @@ class DownloadsOnDiskTest {
 
         val finished = downloader.download(file, 0).last()
 
-        assertEquals(
-            DownloadStep.Finished(
-                Outcome.Failure(DownloadError.Storage)
-            ),
-            finished
-        )
+        assertEquals(DownloadStep.Finished(Outcome.Failure(DownloadError.Storage)), finished)
 
         assertEquals<Any>(
             listOf(false, 0L, Outcome.Failure(DownloadError.Storage)),

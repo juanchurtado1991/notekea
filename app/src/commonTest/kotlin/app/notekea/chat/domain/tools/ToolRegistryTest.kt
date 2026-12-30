@@ -72,10 +72,7 @@ class ToolRegistryTest {
 
     @Test
     fun `a tool is found by its name, and a name no tool has by none`() = runTest {
-        val call = ToolCall(
-            "read",
-            mapOf("note" to " Arepas ")
-        )
+        val call = ToolCall("read", mapOf("note" to " Arepas "))
 
         assertEquals(
             listOf<Any?>("read Arepas", null, "Arepas"),
@@ -89,15 +86,9 @@ class ToolRegistryTest {
 
     @Test
     fun `a call made twice is told by its tool and what it acts on, however it is written`() = runTest {
-        val named = ToolCall(
-            "read",
-            mapOf("note" to "arepas")
-        )
+        val named = ToolCall("read", mapOf("note" to "arepas"))
 
-        val byPath = ToolCall(
-            "read",
-            mapOf("note" to "Recipes/Arepas.md")
-        )
+        val byPath = ToolCall("read", mapOf("note" to "Recipes/Arepas.md"))
 
         assertEquals(
             listOf("read:recipes/arepas", "read:recipes/arepas", "tasks:"),
@@ -134,10 +125,7 @@ class ToolRegistryTest {
         val figures = FakeTool(
             "tally",
             "figures.",
-            listOf(
-                ToolArgument("why", isReason = true),
-                ToolArgument("how")
-            )
+            listOf(ToolArgument("why", isReason = true), ToolArgument("how"))
         )
 
         val reason = "{\"type\":\"string\",\"maxLength\":240}"

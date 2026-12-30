@@ -90,9 +90,8 @@ class KDocLinksTest : ArchitectureTestBase() {
         /** The names in `[Name]` links, those of code written in backticks and of Markdown links left out. */
         fun links(): List<String> = docs.flatMap { doc ->
             LINK
-                .findAll(
-                    input = doc.replace(CODE_SPAN, "")
-                ).map {
+                .findAll(input = doc.replace(CODE_SPAN, ""))
+                .map {
                     it.groupValues[1]
                 }
         }

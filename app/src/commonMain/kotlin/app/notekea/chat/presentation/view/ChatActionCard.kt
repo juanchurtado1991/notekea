@@ -153,10 +153,7 @@ private fun CardFooter(
 ) {
     Row(
         Modifier.fillMaxWidth(),
-        Arrangement.spacedBy(
-            NotekeaDimensions.SpacingS,
-            Alignment.End
-        ),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS, Alignment.End),
         Alignment.CenterVertically
     ) {
         when (status) {
@@ -227,10 +224,7 @@ private fun StepLine(
     val isLeftOut = checked == false
     val decoration = if (isLeftOut) TextDecoration.LineThrough else null
 
-    Column(
-        Modifier.alpha(if (isLeftOut) LEFT_OUT_ALPHA else 1f),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Column(Modifier.alpha(if (isLeftOut) LEFT_OUT_ALPHA else 1f), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.Top

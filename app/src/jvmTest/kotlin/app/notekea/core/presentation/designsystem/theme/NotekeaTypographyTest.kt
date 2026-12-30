@@ -40,10 +40,7 @@ class NotekeaTypographyTest {
             }.use { it.render() }
         }
 
-        assertEquals(
-            listOf(1, 1, false),
-            listOf(note.size, ui.size, note.first() == ui.first())
-        )
+        assertEquals(listOf(1, 1, false), listOf(note.size, ui.size, note.first() == ui.first()))
     }
 
     private companion object {

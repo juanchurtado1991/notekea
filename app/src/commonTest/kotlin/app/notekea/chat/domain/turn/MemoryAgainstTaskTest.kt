@@ -39,10 +39,7 @@ class MemoryAgainstTaskTest {
     // one is not given, so it cannot pull the turn back to it. When the frame says the remembered one, it is given.
     @Test
     fun `a memory line naming a note the frame says the task does not mean is not given to the loop`() {
-        assertEquals(
-            listOf(emptyList(), listOf(budget)),
-            listOf(given(home), given(work))
-        )
+        assertEquals(listOf(emptyList(), listOf(budget)), listOf(given(home), given(work)))
     }
 
     // Every line is given now: a step for each said the turn had used what it only had.
@@ -91,9 +88,6 @@ class MemoryAgainstTaskTest {
         // The answer's call, the last: the question of whether what was found answers comes first.
         val asked = engine.generated.last().joinToString("\n") { it.text }
 
-        assertEquals(
-            true,
-            "- \"my sister\" is [[Rosa Quesada]]" in asked
-        )
+        assertEquals(true, "- \"my sister\" is [[Rosa Quesada]]" in asked)
     }
 }

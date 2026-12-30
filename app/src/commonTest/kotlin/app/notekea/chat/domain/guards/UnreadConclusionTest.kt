@@ -27,25 +27,16 @@ class UnreadConclusionTest {
         state.turn.reads.add(RelativePath("Studio/Suppliers.md"))
         state.found += foundRead("Suppliers", (1..LINES).joinToString("\n") { "- BL-$it: 1,350 pending" })
 
-        val call = ToolCall(
-            AnswerTool.NAME,
-            mapOf(AnswerTool.TEXT to "1,350 is pending.")
-        )
+        val call = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "1,350 is pending."))
 
         val (read, took) = measureTimedValue { UnreadConclusion.noteOf(call, state) }
 
-        assertEquals(
-            listOf(null, true),
-            listOf(read, took < 1.seconds)
-        )
+        assertEquals(listOf(null, true), listOf(read, took < 1.seconds))
     }
 
     @Test
     fun `a template named unread asks no read, another note named in lower case does`() {
-        val notes = listOf(
-            entry("Templates/Meeting.md"),
-            entry("Projects/Garden.md")
-        )
+        val notes = listOf(entry("Templates/Meeting.md"), entry("Projects/Garden.md"))
 
         val state = stateOf(notes)
 
@@ -54,10 +45,7 @@ class UnreadConclusionTest {
             "The garden plan waits."
         ).map { readOf(state, it) }
 
-        assertEquals(
-            listOf(null, "Projects/Garden"),
-            reads
-        )
+        assertEquals(listOf(null, "Projects/Garden"), reads)
     }
 
     // The review of 2026-12-28: a note of three letters or fewer was never read before what it says was concluded.
@@ -70,10 +58,7 @@ class UnreadConclusionTest {
 
     // The note the loop reads before [answer], if any.
     private fun readOf(state: TurnState, answer: String): String? {
-        val call = ToolCall(
-            AnswerTool.NAME,
-            mapOf(AnswerTool.TEXT to answer)
-        )
+        val call = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to answer))
 
         return UnreadConclusion
             .noteOf(call, state)

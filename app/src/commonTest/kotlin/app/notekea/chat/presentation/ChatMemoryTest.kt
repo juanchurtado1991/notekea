@@ -49,10 +49,7 @@ class ChatMemoryTest {
     fun `a compaction that fails forgets no exchange`() = runTest {
         val memory = ConversationMemory(CompactChatUseCase(engine))
 
-        val chat = chatOf(
-            12,
-            "A long answer about the notes. ".repeat(20)
-        )
+        val chat = chatOf(12, "A long answer about the notes. ".repeat(20))
 
         engine.failure = LlmError.EngineFailed
 
@@ -73,10 +70,7 @@ class ChatMemoryTest {
 
         assertEquals(
             listOf(true, true),
-            listOf(
-                memory.usageOf(conversation = after) <= before,
-                after.summary?.endsWith(".") ?: true
-            )
+            listOf(memory.usageOf(conversation = after) <= before, after.summary?.endsWith(".") ?: true)
         )
     }
 
@@ -84,10 +78,7 @@ class ChatMemoryTest {
     fun `compacting a long chat gives the model only its latest exchanges that fit`() = runTest {
         CompactChatUseCase(llmEngine = engine)(
             (1..100).map {
-                ChatExchange(
-                    "question $it",
-                    "A long answer about the notes. ".repeat(20)
-                )
+                ChatExchange("question $it", "A long answer about the notes. ".repeat(20))
             },
             "Earlier they asked about arepas."
         )
@@ -111,12 +102,7 @@ class ChatMemoryTest {
     @Test
     fun `compacting writes the earlier chat short, in the person's language`() = runTest {
         val written = CompactChatUseCase(llmEngine = engine)(
-            listOf(
-                ChatExchange(
-                    "¿Cuánta agua llevan las arepas?",
-                    "Dos tazas y media."
-                )
-            ),
+            listOf(ChatExchange("¿Cuánta agua llevan las arepas?", "Dos tazas y media.")),
             null
         )
 
@@ -127,10 +113,7 @@ class ChatMemoryTest {
 
         assertEquals(
             listOf(true, true),
-            listOf(
-                "Person: ¿Cuánta agua llevan las arepas?" in said,
-                written is Outcome.Success
-            )
+            listOf("Person: ¿Cuánta agua llevan las arepas?" in said, written is Outcome.Success)
         )
     }
 

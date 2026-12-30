@@ -40,9 +40,7 @@ fun WithSidePanel(
         NotekeaSplitPane(
             minOf(preferences.widthDp.dp, maxPanelWidth),
             {
-                sidePanel.onIntent(
-                    WorkspaceIntent.OnSidePanelResize(it.value.roundToInt())
-                )
+                sidePanel.onIntent(WorkspaceIntent.OnSidePanelResize(it.value.roundToInt()))
             },
             if (isOverlay) sidePanel.isOverlayOpen else preferences.isVisible,
             SidePanelPreferences.MIN_WIDTH_DP.dp,

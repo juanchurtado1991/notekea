@@ -47,27 +47,15 @@ fun ConflictDialog(
     onDismiss: () -> Unit
 ) {
     NotekeaFormDialog(
-        stringResource(
-            resource = Res.string.sync_conflict_title,
-            review.note.nameWithoutExtension
-        ),
+        stringResource(resource = Res.string.sync_conflict_title, review.note.nameWithoutExtension),
         onDismiss,
         Modifier.size(DIALOG_WIDTH_DP.dp, DIALOG_HEIGHT_DP.dp),
         stringResource(Res.string.sync_conflict_explain)
     ) {
-        Row(
-            Modifier.weight(1f),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-        ) {
-            Version(
-                stringResource(Res.string.sync_conflict_mine),
-                review.mine
-            )
+        Row(Modifier.weight(1f), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
+            Version(stringResource(Res.string.sync_conflict_mine), review.mine)
 
-            Version(
-                stringResource(Res.string.sync_conflict_theirs),
-                review.theirs
-            )
+            Version(stringResource(Res.string.sync_conflict_theirs), review.theirs)
         }
 
         Choices(onChoose)
@@ -76,10 +64,7 @@ fun ConflictDialog(
 
 @Composable
 private fun RowScope.Version(title: String, text: String) {
-    Column(
-        Modifier.weight(1f).fillMaxHeight(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
             title,
             style = MaterialTheme.typography.labelLarge,
@@ -117,10 +102,7 @@ private fun Choices(onChoose: (ConflictChoice) -> Unit) {
                 )
             },
             {
-                NotekeaButton(
-                    stringResource(Res.string.sync_keep_mine),
-                    { onChoose(ConflictChoice.MINE) }
-                )
+                NotekeaButton(stringResource(Res.string.sync_keep_mine), { onChoose(ConflictChoice.MINE) })
             }
         ),
         Modifier.fillMaxWidth()

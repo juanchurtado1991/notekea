@@ -40,10 +40,7 @@ class MoveTasksToTodayUseCase(
         val isTaken = applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = taken) != null
         if (isTaken) return TasksMove.Moved(listOf(added, taken))
 
-        applyLinkUpdates.ifUnchanged(
-            vaultPath,
-            added.reversed()
-        )
+        applyLinkUpdates.ifUnchanged(vaultPath, added.reversed())
 
         return TasksMove.Unmoved
     }
@@ -76,20 +73,14 @@ class MoveTasksToTodayUseCase(
         var blockEnd = end
 
         while (blockEnd < body.length) {
-            val next = body.substring(
-                blockEnd + 1,
-                body.lineEndAt(blockEnd + 1)
-            )
+            val next = body.substring(blockEnd + 1, body.lineEndAt(blockEnd + 1))
 
             val isUnder = next.isNotBlank() && next.length - next.trimStart().length > indent
             if (!isUnder) break
             blockEnd += next.length + 1
         }
 
-        return TaskBlock(
-            start until blockEnd,
-            indent
-        )
+        return TaskBlock(start until blockEnd, indent)
     }
 
     // The block's lines, as indented as they were under the task, the task at the start of its line.
@@ -125,10 +116,7 @@ class MoveTasksToTodayUseCase(
         }
 
     // A task's lines in its note, and how far its own line is indented.
-    private data class TaskBlock(
-        val range: IntRange,
-        val indent: Int
-    )
+    private data class TaskBlock(val range: IntRange, val indent: Int)
 
     private companion object {
         const val OPEN = ' '

@@ -45,10 +45,7 @@ class ChatActionCardLeaveOutTest {
     }
 
     private fun ComposeUiTest.clickBox(index: Int) {
-        val box = SemanticsMatcher.expectValue(
-            SemanticsProperties.Role,
-            Role.Checkbox
-        )
+        val box = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox)
 
         onAllNodes(matcher = box)[index].performClick()
         waitForIdle()

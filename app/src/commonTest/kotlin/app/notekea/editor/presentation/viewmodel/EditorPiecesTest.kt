@@ -72,10 +72,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         send(EditorIntent.OnPieceEdit(rangeOf(LINK)))
         send(EditorIntent.OnLinkRemove)
 
-        assertEquals(
-            BODY.replace(LINK, "a site"),
-            text
-        )
+        assertEquals(BODY.replace(LINK, "a site"), text)
     }
 
     @Test
@@ -110,10 +107,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         val draft = viewModel.state.value.pieceDraft
         val isPicking = viewModel.state.value.pickerPurpose == PickerPurpose.PIECE_LINK
 
-        assertEquals(
-            typed to false,
-            draft?.content to isPicking
-        )
+        assertEquals(typed to false, draft?.content to isPicking)
     }
 
     @Test
@@ -124,10 +118,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         send(EditorIntent.OnCardRemove(range))
 
         assertEquals(
-            listOf(
-                BODY.replace(FILE, "![[photo.png|200]]"),
-                BODY.replace("$FILE\n", "")
-            ),
+            listOf(BODY.replace(FILE, "![[photo.png|200]]"), BODY.replace("$FILE\n", "")),
             listOf(resized, text)
         )
     }
@@ -162,10 +153,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         val link = PieceContent.Link("End", "https://a.org", false)
         send(EditorIntent.OnPieceSave(link))
 
-        assertEquals(
-            link.copy(address = "") to BODY.replace("End", "[End](https://a.org)"),
-            opened to text
-        )
+        assertEquals(link.copy(address = "") to BODY.replace("End", "[End](https://a.org)"), opened to text)
     }
 
     @Test
@@ -176,10 +164,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         val link = PieceContent.Link("", VIDEO, false)
         send(EditorIntent.OnPieceSave(link))
 
-        assertEquals(
-            "![A video]($VIDEO)",
-            text.trim().lines().last()
-        )
+        assertEquals("![A video]($VIDEO)", text.trim().lines().last())
     }
 
     // Any line that began with a pipe was taken for a table's row.
@@ -204,10 +189,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         val video = PieceContent.Title("Old", VIDEO)
         send(EditorIntent.OnPieceSave(video))
 
-        assertEquals(
-            "$BODY\n\n![Old]($VIDEO)" to listOf("abcdefghijk"),
-            text to fixture.youTube.fetched
-        )
+        assertEquals("$BODY\n\n![Old]($VIDEO)" to listOf("abcdefghijk"), text to fixture.youTube.fetched)
     }
 
     @Test
@@ -228,10 +210,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         select(rangeOf(FILE))
         send(EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold")))
 
-        assertEquals(
-            BODY.replace(FILE, "$FILE\n**bold**"),
-            text
-        )
+        assertEquals(BODY.replace(FILE, "$FILE\n**bold**"), text)
     }
 
     @Test
@@ -287,10 +266,7 @@ class EditorPiecesTest : ViewModelTestBase() {
         val row = " |  |\n\nTwo"
 
         assertEquals(
-            listOf(
-                "One\n\n| a | b |\n| --- | --- |\n| $row" to row,
-                "One\n\n![]($VIDEO)\n\nTwo" to "\nTwo"
-            ),
+            listOf("One\n\n| a | b |\n| --- | --- |\n| $row" to row, "One\n\n![]($VIDEO)\n\nTwo" to "\nTwo"),
             written
         )
     }
@@ -316,10 +292,7 @@ class EditorPiecesTest : ViewModelTestBase() {
     }
 
     private fun select(range: IntRange) = viewModel.buffer.edit {
-        selection = TextRange(
-            range.first,
-            range.last + 1
-        )
+        selection = TextRange(range.first, range.last + 1)
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */

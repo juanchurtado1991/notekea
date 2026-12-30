@@ -40,10 +40,7 @@ class AttachFileUseCaseTest {
             )
 
             assertEquals(
-                listOf(
-                    "attachments/Pasted image 20261026143005.png",
-                    "attachments/Pasted image 20261026143005 1.png"
-                ),
+                listOf("attachments/Pasted image 20261026143005.png", "attachments/Pasted image 20261026143005 1.png"),
                 listOf(first, second).map { (it as Outcome.Success).value.value }
             )
         }
@@ -53,10 +50,7 @@ class AttachFileUseCaseTest {
         val chart = AttachmentSource.Content("Orders.canvas", PNG)
         val made = attachFile(VAULT, NOTE, chart)
 
-        assertEquals(
-            "charts/Orders.canvas",
-            (made as Outcome.Success).value.value
-        )
+        assertEquals("charts/Orders.canvas", (made as Outcome.Success).value.value)
     }
 
     @Test
@@ -81,10 +75,7 @@ class AttachFileUseCaseTest {
             listOf(copied, inside).map { (it as Outcome.Success).value.value }
         )
 
-        assertEquals(
-            setOf(RelativePath("Recipes/menu.pdf")),
-            store.contents.keys
-        )
+        assertEquals(setOf(RelativePath("Recipes/menu.pdf")), store.contents.keys)
     }
 
     // A file such as `Game [0100][v0].nsp` cannot be embedded as `![[Game [0100][v0].nsp]]`: the first `]]` ends
@@ -96,15 +87,10 @@ class AttachFileUseCaseTest {
         val copied = attachFile(
             VAULT,
             NOTE,
-            AttachmentSource.File(
-                "/home/ana/Downloads/Game [0100][v0] #1 | demo.nsp"
-            )
+            AttachmentSource.File("/home/ana/Downloads/Game [0100][v0] #1 | demo.nsp")
         )
 
-        assertEquals(
-            "attachments/Game (0100)(v0) 1 demo.nsp",
-            (copied as Outcome.Success).value.value
-        )
+        assertEquals("attachments/Game (0100)(v0) 1 demo.nsp", (copied as Outcome.Success).value.value)
     }
 
     // "Report: May.pdf" kept its colon, which no name on Windows takes: a vault synced there could not hold it.

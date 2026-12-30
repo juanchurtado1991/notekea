@@ -17,9 +17,7 @@ class SmokeVaultTreeTest {
     private val testDispatcher = StandardTestDispatcher()
 
     @Test
-    fun `the personal notes vault lists its twelve notes with their frontmatter`() = runTest(
-        testDispatcher
-    ) {
+    fun `the personal notes vault lists its twelve notes with their frontmatter`() = runTest(testDispatcher) {
         val tree = loadTree()
 
         assertEquals(12, tree.notes.size)

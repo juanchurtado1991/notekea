@@ -51,9 +51,7 @@ class ManagerContentTest {
     fun `in a short window a case's buttons stay whole inside it`() = runComposeUiTest {
         setContent {
             AutoTestTheme {
-                Box(
-                    Modifier.size(WIDTH_DP.dp, SHORT_HEIGHT_DP.dp)
-                ) {
+                Box(Modifier.size(WIDTH_DP.dp, SHORT_HEIGHT_DP.dp)) {
                     ManagerContent(
                         suite,
                         "Linux · 1920×1080",

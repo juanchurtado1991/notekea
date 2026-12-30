@@ -81,9 +81,7 @@ internal fun ComposeUiTest.measureVault(
     waitForIdle()
 
     waitUntil(timeoutMillis = openMillis) {
-        onAllNodes(
-            hasContentDescription(SWITCH_VAULT)
-        ).fetchSemanticsNodes().isNotEmpty()
+        onAllNodes(hasContentDescription(SWITCH_VAULT)).fetchSemanticsNodes().isNotEmpty()
     }
 
     SmokeRunReport.sample(run, "reopened")
@@ -141,12 +139,7 @@ private fun ComposeUiTest.scrollDownTo(end: String) {
 /** One turn of the mouse wheel over the middle of the window, where the note is. */
 private fun ComposeUiTest.scrollDown() {
     window().performMouseInput {
-        moveTo(
-            Offset(
-                width * 0.6f,
-                height * 0.5f
-            )
-        )
+        moveTo(Offset(width * 0.6f, height * 0.5f))
 
         scroll(SCROLL_TICKS)
     }

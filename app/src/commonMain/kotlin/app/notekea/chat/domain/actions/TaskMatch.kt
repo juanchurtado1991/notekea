@@ -167,10 +167,7 @@ sealed interface TaskMatch {
 
                 if (isOpen && isClosed) return true
 
-                start = text.indexOf(
-                    part,
-                    start + 1
-                )
+                start = text.indexOf(part, start + 1)
             }
 
             return false

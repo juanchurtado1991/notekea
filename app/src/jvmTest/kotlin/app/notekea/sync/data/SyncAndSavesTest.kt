@@ -76,10 +76,7 @@ class SyncAndSavesTest : TwoComputers("notekea-saves") {
     }
 
     // What [seen] sees once [change] went as far as it can while a save is under way; then the change ends well.
-    private suspend fun <T> TestScope.duringASave(
-        change: suspend () -> Outcome<Unit, SyncError>,
-        seen: () -> T
-    ): T {
+    private suspend fun <T> TestScope.duringASave(change: suspend () -> Outcome<Unit, SyncError>, seen: () -> T): T {
         val (changing, during) = locks.writing(RelativePath(PLAN)) {
             val changing = async { change() }
             advanceUntilIdle()

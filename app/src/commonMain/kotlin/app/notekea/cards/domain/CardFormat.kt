@@ -151,10 +151,7 @@ object CardFormat {
         marks = marks,
         isTwoWay = isTwoWay
     ) + " " +
-        SOURCE_OPEN + clean(card.sentence).replace(
-            "--",
-            "-"
-        ) + SOURCE_CLOSE
+        SOURCE_OPEN + clean(card.sentence).replace("--", "-") + SOURCE_CLOSE
 
     /** Whether [line] is a card's or its schedule's, as [cardsOf] reads a note. */
     fun isCardLine(line: String): Boolean = SEPARATOR in line || CardLine.isSchedule(line)

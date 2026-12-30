@@ -19,9 +19,7 @@ import kotlin.test.assertEquals
 class OkioNoteFileOperationsTest {
     private val testDispatcher = StandardTestDispatcher()
     private val fakeFileSystem = FakeFileSystem().apply {
-        createDirectories(
-            VAULT.toPath() / IDEAS
-        )
+        createDirectories(VAULT.toPath() / IDEAS)
     }
 
     // Audit: a path with `..` wrote outside the vault, Okio taking `\\` for a separator as well.
@@ -38,31 +36,19 @@ class OkioNoteFileOperationsTest {
             operations().move(VAULT, note, path("../evil.md"))
         )
 
-        assertEquals(
-            List(4) { Outcome.Failure(NotesError.InvalidName) },
-            outcomes
-        )
+        assertEquals(List(4) { Outcome.Failure(NotesError.InvalidName) }, outcomes)
 
-        assertEquals(
-            true,
-            fakeFileSystem.exists(vaultPath("$IDEAS/Note.md"))
-        )
+        assertEquals(true, fakeFileSystem.exists(vaultPath("$IDEAS/Note.md")))
     }
 
     @Test
     fun `an empty note and an empty folder are created where they were asked`() = runTest(testDispatcher) {
         val outcomes = listOf(
-            operations().createFile(
-                VAULT,
-                path("$IDEAS/New note.md")
-            ),
+            operations().createFile(VAULT, path("$IDEAS/New note.md")),
             operations().createFolder(VAULT, path("Drafts"))
         )
 
-        assertEquals(
-            listOf(Outcome.Success(Unit), Outcome.Success(Unit)),
-            outcomes
-        )
+        assertEquals(listOf(Outcome.Success(Unit), Outcome.Success(Unit)), outcomes)
 
         assertEquals(
             listOf("", "true"),
@@ -94,10 +80,7 @@ class OkioNoteFileOperationsTest {
             )
         )
 
-        assertEquals(
-            CONTENT,
-            fakeFileSystem.read(vaultPath("$IDEAS/Taken.md")) { readUtf8() }
-        )
+        assertEquals(CONTENT, fakeFileSystem.read(vaultPath("$IDEAS/Taken.md")) { readUtf8() })
     }
 
     @Test
@@ -109,10 +92,7 @@ class OkioNoteFileOperationsTest {
                 Outcome.Failure(NotesError.OperationFailed("New note.md")),
                 Outcome.Failure(NotesError.OperationFailed("Drafts"))
             ),
-            listOf(
-                operations.createFile(VAULT, path("New note.md")),
-                operations.createFolder(VAULT, path("Drafts"))
-            )
+            listOf(operations.createFile(VAULT, path("New note.md")), operations.createFolder(VAULT, path("Drafts")))
         )
     }
 

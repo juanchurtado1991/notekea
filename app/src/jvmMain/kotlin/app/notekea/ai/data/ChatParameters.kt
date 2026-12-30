@@ -40,10 +40,7 @@ internal object ChatParameters {
         val parameters = InferenceParameters("")
             .withMessages(
                 messages.map {
-                    LlamaMessage(
-                        it.role.name.lowercase(),
-                        it.text
-                    )
+                    LlamaMessage(it.role.name.lowercase(), it.text)
                 }
             ).withNPredict(options.maxTokens)
             .withTemperature(options.temperature)

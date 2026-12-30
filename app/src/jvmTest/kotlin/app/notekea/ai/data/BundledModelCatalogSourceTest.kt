@@ -15,10 +15,7 @@ class BundledModelCatalogSourceTest {
         val catalog = BundledModelCatalogSource(JvmAppDispatchers()).load()
         val files = catalog.models.map { it.file } + catalog.reranker
 
-        assertEquals(
-            ModelSize.entries,
-            catalog.models.map { it.size }
-        )
+        assertEquals(ModelSize.entries, catalog.models.map { it.size })
 
         assertTrue(
             files.all {
@@ -33,10 +30,7 @@ class BundledModelCatalogSourceTest {
             }
         )
 
-        assertEquals(
-            listOf(16, 32, 48, 64),
-            catalog.models.map { it.minimumMemoryGb }
-        )
+        assertEquals(listOf(16, 32, 48, 64), catalog.models.map { it.minimumMemoryGb })
     }
 
     // Measured on the 12B at 3 bits, 2026-12-11: all 48 layers took 8.2 GB, 34 took 6.0 GB, with ~0.4 GB the desktop's.
@@ -49,23 +43,16 @@ class BundledModelCatalogSourceTest {
             .first { it.size == ModelSize.COMPACT }
 
         val layers = listOf(8, 6).map { video ->
-            val share = compact.gpuShareOn(
-                Hardware(16, video)
-            )
+            val share = compact.gpuShareOn(Hardware(16, video))
 
             (LAYERS * share).toInt()
         }
 
-        assertEquals(
-            listOf(42, 30),
-            layers
-        )
+        assertEquals(listOf(42, 30), layers)
     }
 
     private companion object {
-        val PINNED_URL = Regex(
-            "https://huggingface\\.co/[\\w.-]+/[\\w.-]+/resolve/[0-9a-f]{40}/[\\w.-]+\\.gguf"
-        )
+        val PINNED_URL = Regex("https://huggingface\\.co/[\\w.-]+/[\\w.-]+/resolve/[0-9a-f]{40}/[\\w.-]+\\.gguf")
         val SHA_256 = Regex("[0-9a-f]{64}")
         const val LAYERS = 48
     }

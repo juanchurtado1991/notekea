@@ -22,10 +22,8 @@ internal object ParallelSections {
         }
 
         val sections = labelled
-            .groupBy(
-                keySelector = { it.first },
-                valueTransform = { it.second }
-            ).mapValues { it.value.toSet() }
+            .groupBy(keySelector = { it.first }, valueTransform = { it.second })
+            .mapValues { it.value.toSet() }
 
         return sections.keys.filterTo(HashSet()) { section ->
             sections.any { (other, labels) ->

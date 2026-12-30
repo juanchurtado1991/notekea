@@ -88,9 +88,6 @@ class MarkdownSyntaxTest {
             )
         )
 
-        assertEquals(
-            listOf(true, false, false),
-            listOf("#trip", "#", "trip").map { MarkdownSyntax.isTagWritten(it) }
-        )
+        assertEquals(listOf(true, false, false), listOf("#trip", "#", "trip").map { MarkdownSyntax.isTagWritten(it) })
     }
 }

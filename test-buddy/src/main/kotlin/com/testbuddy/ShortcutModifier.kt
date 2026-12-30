@@ -9,9 +9,7 @@ import androidx.compose.ui.input.key.Key
 public sealed class ShortcutModifier {
     public operator fun plus(key: Key): Shortcut = Shortcut(listOf(this), key)
 
-    public operator fun plus(other: ShortcutModifier): Chord = Chord(
-        listOf(this, other)
-    )
+    public operator fun plus(other: ShortcutModifier): Chord = Chord(listOf(this, other))
 
     internal abstract fun keyOn(system: HostSystem): Key
 

@@ -56,13 +56,7 @@ fun testSettingsViewModels(
     SuggestionSettingsViewModel(FakeSuggestionPreferencesStore()),
     PropertySettingsViewModel(FakePropertyPreferencesStore()),
     AboutViewModel(
-        GetDiagnosticsUseCase(
-            FakeSystemEnvironment(
-                "Linux",
-                "/home/ana"
-            ),
-            FakeLogStore()
-        ),
+        GetDiagnosticsUseCase(FakeSystemEnvironment("Linux", "/home/ana"), FakeLogStore()),
         FakeTextClipboard()
     ),
     SettingsHelpViewModel(

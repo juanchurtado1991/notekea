@@ -33,9 +33,7 @@ class LinksTool(
         "a note's name; you get the notes it links to and the notes that link to it. With no note, the " +
             "vault's broken links: the links that lead to no note."
 
-    override val arguments = listOf(
-        ToolArgument(NOTE, false)
-    )
+    override val arguments = listOf(ToolArgument(NOTE, false))
     override val effect = ToolEffect.READS
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String = context.shownName(call.text(NOTE))
@@ -44,10 +42,7 @@ class LinksTool(
         val name = call.text(NOTE)
 
         if (name.isBlank()) {
-            return foundRows.of(
-                ActionStep(ActionKind.LIST_BROKEN_LINKS),
-                context
-            )
+            return foundRows.of(ActionStep(ActionKind.LIST_BROKEN_LINKS), context)
         }
 
         val path = context.lookedNamed(name)

@@ -31,10 +31,7 @@ class GroundedWorkTest {
     private val note = RelativePath("Contract/contract.md")
     private val document = RelativePath("Contract/terms.docx")
 
-    private val notes = listOf(
-        entry(note.value),
-        entry(document.value)
-    )
+    private val notes = listOf(entry(note.value), entry(document.value))
 
     private val compose = ComposeNotesUseCase(
         engine,
@@ -45,10 +42,7 @@ class GroundedWorkTest {
     private val planned = listOf(
         PlannedStep(
             ActionKind.WRITE_FROM_NOTES,
-            mapOf(
-                ActionField.TITLE to "Pros and cons",
-                ActionField.TEXT to "a table of pros and cons"
-            ),
+            mapOf(ActionField.TITLE to "Pros and cons", ActionField.TEXT to "a table of pros and cons"),
             listOf("Contract/contract")
         )
     )
@@ -143,10 +137,7 @@ class GroundedWorkTest {
             notes
         )
 
-        assertEquals(
-            true,
-            "figures the notes do not write: 4500" in bodyPrompts().last()
-        )
+        assertEquals(true, "figures the notes do not write: 4500" in bodyPrompts().last())
     }
 
     // The review of 2026-12-28: only the first writing was checked, so one made up twice went unsaid.
@@ -190,10 +181,7 @@ class GroundedWorkTest {
 
         val read = engine.generated.last().sumOf { it.text.length } / 3
 
-        assertEquals(
-            listOf(30, true, true),
-            listOf(engine.options.size - 1, digests <= 2_200, written + read <= 4_096)
-        )
+        assertEquals(listOf(30, true, true), listOf(engine.options.size - 1, digests <= 2_200, written + read <= 4_096))
     }
 
     // `docs/agent-loop.md`, step 2: 12,000 characters are 3,000 tokens, more than a 4,096 context reads at once and
@@ -214,9 +202,7 @@ class GroundedWorkTest {
         compose(step, TurnTask("summarize it"), VAULT, listOf(entry(long.value)))
         val narrow = engine.generated.size
 
-        engine.readiness = Outcome.Success(
-            LlmModelInfo(contextTokens = 16_384)
-        )
+        engine.readiness = Outcome.Success(LlmModelInfo(contextTokens = 16_384))
 
         compose(step, TurnTask("summarize it"), VAULT, listOf(entry(long.value)))
 
@@ -225,9 +211,11 @@ class GroundedWorkTest {
             listOf(
                 narrow,
                 engine.generated.size - narrow,
-                engine.generated.last().last().text.contains(
-                    store.texts.getValue(long).trim()
-                )
+                engine.generated
+                    .last()
+                    .last()
+                    .text
+                    .contains(store.texts.getValue(long).trim())
             )
         )
     }
@@ -273,23 +261,11 @@ class GroundedWorkTest {
         assertEquals(
             listOf(true, true, false, false, listOf("4500"), emptyList<String>()),
             listOf(
-                Placeholders.isIn(
-                    "| (Insertar pros de contrato) | (Insertar contras) |",
-                    listOf(TERMS)
-                ),
-                Placeholders.isIn(
-                    "## Risks\n- [Your first risk]\n",
-                    listOf(TERMS)
-                ),
-                Placeholders.isIn(
-                    "| Launch | (TBD) |",
-                    listOf("Launch date (tbd)")
-                ),
+                Placeholders.isIn("| (Insertar pros de contrato) | (Insertar contras) |", listOf(TERMS)),
+                Placeholders.isIn("## Risks\n- [Your first risk]\n", listOf(TERMS)),
+                Placeholders.isIn("| Launch | (TBD) |", listOf("Launch date (tbd)")),
                 Placeholders.isIn(TABLE, listOf(TERMS)),
-                BackedFigures.missingIn(
-                    "It lasts 12 months and costs 4500.",
-                    listOf(TERMS)
-                ),
+                BackedFigures.missingIn("It lasts 12 months and costs 4500.", listOf(TERMS)),
                 BackedFigures.missingIn(
                     "Ceilings of 2,6 m, 12 months, 3 rooms.",
                     listOf("The ceiling is 2.60 m high. $TERMS")
@@ -311,33 +287,16 @@ class GroundedWorkTest {
         val written = compose(step, TurnTask("make a note listing my unpaid invoices"), VAULT, notes)
 
         assertEquals(
-            listOf<Any>(
-                Outcome.Failure(
-                    ActionProblem.Missing(
-                        ActionKind.WRITE_FROM_NOTES,
-                        ActionField.NOTES
-                    )
-                ),
-                0
-            ),
+            listOf<Any>(Outcome.Failure(ActionProblem.Missing(ActionKind.WRITE_FROM_NOTES, ActionField.NOTES)), 0),
             listOf(written, engine.generated.size)
         )
     }
 
     @Test
     fun `a file of the vault planned as a page to clip is left to the step that reads it`() {
-        val clip = PlannedStep(
-            ActionKind.CLIP_URL,
-            mapOf(ActionField.URL to "Contract/terms.docx")
-        )
+        val clip = PlannedStep(ActionKind.CLIP_URL, mapOf(ActionField.URL to "Contract/terms.docx"))
 
-        assertEquals(
-            planned,
-            UrlsNamed.shaped(
-                listOf(clip) + planned,
-                "a table of the contract I pasted"
-            )
-        )
+        assertEquals(planned, UrlsNamed.shaped(listOf(clip) + planned, "a table of the contract I pasted"))
     }
 
     private companion object {

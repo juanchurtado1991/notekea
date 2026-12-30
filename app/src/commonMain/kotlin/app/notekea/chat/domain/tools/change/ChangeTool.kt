@@ -53,10 +53,7 @@ class ChangeTool(
 
     /** As [run], of the line at [place]; with none, the change it corrects is found by what it says. */
     internal suspend fun run(call: ToolCall, context: ToolContext, place: StepPlace?): ToolResult {
-        val titled = NewNoteTitle.placed(
-            calledOf(call, context, place?.section),
-            context.notes
-        )
+        val titled = NewNoteTitle.placed(calledOf(call, context, place?.section), context.notes)
 
         val words = AsWritten.wordsOf(titled, context)
 

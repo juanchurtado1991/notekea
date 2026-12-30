@@ -32,19 +32,13 @@ class AppendedTextTest {
 
             -
             """.trimIndent() + "\n",
-            AppendedText.of(
-                meeting,
-                "## Agenda\n- Go over the inspector panel"
-            )
+            AppendedText.of(meeting, "## Agenda\n- Go over the inspector panel")
         )
     }
 
     @Test
     fun `a part under a heading the note lacks, and text with none, go at the note's end`() {
-        val added = listOf(
-            "## Agenda\n- Go over the inspector panel\n\n## Risks\n- Late",
-            "Bring the mockups."
-        )
+        val added = listOf("## Agenda\n- Go over the inspector panel\n\n## Risks\n- Late", "Bring the mockups.")
 
         assertEquals(
             listOf(

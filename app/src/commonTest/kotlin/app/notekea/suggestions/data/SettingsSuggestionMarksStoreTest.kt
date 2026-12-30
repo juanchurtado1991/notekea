@@ -13,10 +13,7 @@ import kotlin.test.assertEquals
 class SettingsSuggestionMarksStoreTest {
     private val dispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
-    private val store = SettingsSuggestionMarksStore(
-        settings,
-        FakeAppDispatchers(dispatcher)
-    )
+    private val store = SettingsSuggestionMarksStore(settings, FakeAppDispatchers(dispatcher))
 
     // The code review of 2026-12-20 (X10): no mark left wrote an empty text, kept for good.
     @Test
@@ -26,10 +23,7 @@ class SettingsSuggestionMarksStoreTest {
 
         assertEquals(emptySet(), settings.keys)
 
-        assertEquals(
-            SuggestionMarks(),
-            store.read("/notes")
-        )
+        assertEquals(SuggestionMarks(), store.read("/notes"))
     }
 
     @Test
@@ -47,12 +41,6 @@ class SettingsSuggestionMarksStoreTest {
 
         store.write("/vaults/one", marks)
 
-        assertEquals(
-            listOf(marks, SuggestionMarks()),
-            listOf(
-                store.read("/vaults/one"),
-                store.read("/vaults/two")
-            )
-        )
+        assertEquals(listOf(marks, SuggestionMarks()), listOf(store.read("/vaults/one"), store.read("/vaults/two")))
     }
 }

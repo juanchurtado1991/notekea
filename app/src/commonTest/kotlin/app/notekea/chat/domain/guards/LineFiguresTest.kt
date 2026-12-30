@@ -41,9 +41,6 @@ class LineFiguresTest {
             foundWorked("tally sum of 5: 1050\nCounted:\n- 210: 1050", TallyTool.NAME)
         )
 
-        assertEquals(
-            emptyList(),
-            results.flatMap { LineFigures.workedOut(it) }
-        )
+        assertEquals(emptyList(), results.flatMap { LineFigures.workedOut(it) })
     }
 }

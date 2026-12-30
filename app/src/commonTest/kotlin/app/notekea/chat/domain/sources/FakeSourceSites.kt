@@ -41,10 +41,7 @@ class FakeSourceSites(
         clipped += pages.map { it.url }
 
         return pages.map {
-            ClippedPage(
-                RelativePath("Web sources/Docs/Store.md"),
-                "A store needs the shop plugin."
-            )
+            ClippedPage(RelativePath("Web sources/Docs/Store.md"), "A store needs the shop plugin.")
         }
     }
 }

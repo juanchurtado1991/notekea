@@ -189,10 +189,7 @@ class ChangeMarksTest {
         beside.turn.work.change(PlannedStep(ActionKind.APPEND_TEXT, added))
         beside.turn.work.change(PlannedStep(ActionKind.REMEMBER, mapOf(ActionField.TEXT to "I'm vegetarian")))
 
-        assertEquals(
-            List(2) { listOf("Clients/Fjord", "Clients/Harbor") },
-            listOf(state, beside).map { askedAt(it) }
-        )
+        assertEquals(List(2) { listOf("Clients/Fjord", "Clients/Harbor") }, listOf(state, beside).map { askedAt(it) })
 
         // One note added to another and then changed is no doubt of which of the two.
         mark()
@@ -300,10 +297,7 @@ class ChangeMarksTest {
 
         val asked = askedAt(changed("make a stew of the soup", "the soup", menu, "- Thursday: lentil soup"))
 
-        assertEquals(
-            listOf("- Thursday: lentil soup", "- Friday: fish soup") to 0,
-            asked to engine.generated.size
-        )
+        assertEquals(listOf("- Thursday: lentil soup", "- Friday: fish soup") to 0, asked to engine.generated.size)
     }
 
     @Test

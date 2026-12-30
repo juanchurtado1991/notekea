@@ -30,10 +30,7 @@ class ChunkNoteUseCaseTest {
             chunks.map { Triple(it.headingPath, it.text, it.range) }
         )
 
-        assertEquals(
-            chunks.map { it.text },
-            chunks.map { body.substring(it.range) }
-        )
+        assertEquals(chunks.map { it.text }, chunks.map { body.substring(it.range) })
     }
 
     @Test
@@ -84,10 +81,7 @@ class ChunkNoteUseCaseTest {
     fun `short sections stop joining before they would be larger than the maximum`() {
         val text = "# One\n${words(70)}\n# Two\n${words(100)}"
 
-        assertEquals(
-            listOf(listOf("One"), listOf("Two")),
-            chunkNote(note = NOTE, text = text).map { it.headingPath }
-        )
+        assertEquals(listOf(listOf("One"), listOf("Two")), chunkNote(note = NOTE, text = text).map { it.headingPath })
     }
 
     private companion object {

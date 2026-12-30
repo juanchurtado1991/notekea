@@ -39,10 +39,7 @@ internal fun GeneralSettings(
     spotlight: SettingsSpotlight?,
     modifier: Modifier = Modifier
 ) {
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_general),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_general), modifier) {
         WebUpdateSetting(preferences, onIntent)
 
         BrowserSetting()
@@ -110,9 +107,7 @@ private fun OpenLastVault(
 
 @Composable
 private fun ShowWelcome(onIntent: (PreferencesIntent) -> Unit, spotlight: SettingsSpotlight?) {
-    NotekeaSpotlight(
-        spotlight?.serialFor(SettingsPlace.GENERAL_SHOW_WELCOME)
-    ) {
+    NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.GENERAL_SHOW_WELCOME)) {
         NotekeaSettingsRow(stringResource(Res.string.settings_show_welcome)) {
             NotekeaButton(
                 stringResource(Res.string.settings_show_welcome_button),

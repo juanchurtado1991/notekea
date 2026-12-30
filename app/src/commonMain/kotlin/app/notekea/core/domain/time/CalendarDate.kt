@@ -53,17 +53,12 @@ data class CalendarDate(
             val isInEveryMonth = month in 1..MONTHS && day in 1..DAYS_IN_EVERY_MONTH
             if (isInEveryMonth) return LocalDate(year, month, day)
 
-            val counted = DatePeriod(
-                months = month - 1,
-                days = day - 1
-            )
+            val counted = DatePeriod(months = month - 1, days = day - 1)
 
             return LocalDate(year = year, month = 1, day = 1).plus(counted)
         }
 
-    fun plusDays(days: Long): CalendarDate = of(
-        localDate.plus(days, DateTimeUnit.DAY)
-    )
+    fun plusDays(days: Long): CalendarDate = of(localDate.plus(days, DateTimeUnit.DAY))
 
     /** The same day [months] later, or the month's last day when it has no such day. */
     fun plusMonths(months: Long): CalendarDate = of(localDate.plus(months, DateTimeUnit.MONTH))

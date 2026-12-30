@@ -22,10 +22,8 @@ import kotlinx.coroutines.coroutineScope
  * What long notes or documents say about a question, read part by part in separate calls, so the turn's context gets
  * only what matters of each part.
  */
-class DigestTool(
-    private val llmEngine: LlmEngine,
-    noteTextCache: NoteTextCache
-) : ChatTool,
+class DigestTool(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache) :
+    ChatTool,
     DistinctCalls {
     private val opener = NoteOpener(noteTextCache)
 
@@ -34,10 +32,7 @@ class DigestTool(
     override val description =
         "the names of long notes or documents and a question; you get what each says about it, read to its end."
 
-    override val arguments = listOf(
-        ToolArgument(NOTES, isList = true),
-        ToolArgument(QUESTION)
-    )
+    override val arguments = listOf(ToolArgument(NOTES, isList = true), ToolArgument(QUESTION))
 
     override val effect = ToolEffect.READS
 

@@ -104,10 +104,7 @@ class AskedOtherwiseTest {
                 replyOf(ChangeTools.append, context, "note" to "Trip", "text" to "Pack the bags")
         }
 
-        assertEquals(
-            listOf(true, false),
-            told
-        )
+        assertEquals(listOf(true, false), told)
     }
 
     // The review of 2026-12-16: what was asked before and never done was refused each time.
@@ -127,10 +124,7 @@ class AskedOtherwiseTest {
             ) != null
         }
 
-        assertEquals(
-            listOf(false, true),
-            told
-        )
+        assertEquals(listOf(false, true), told)
     }
 
     // "Tag Trip travel, and I have to pack the bags" read as a tag alone: the task was refused each time, unasked.
@@ -153,10 +147,7 @@ class AskedOtherwiseTest {
             }
         }
 
-        assertEquals(
-            listOf(listOf(true, true), listOf(false, false)),
-            added
-        )
+        assertEquals(listOf(listOf(true, true), listOf(false, false)), added)
     }
 
     // "Move it and tag it" with only the move made was told to propose.
@@ -172,10 +163,7 @@ class AskedOtherwiseTest {
             "holds what the task asks" in said.orEmpty()
         }
 
-        assertEquals(
-            listOf(false, true),
-            told
-        )
+        assertEquals(listOf(false, true), told)
     }
 
     // "Pasa lo de A a B y borra A", read as a text to add alone: the words are asked before it is refused for good.
@@ -193,19 +181,11 @@ class AskedOtherwiseTest {
                 words = SaidWords(trash to listOf(words))
             )
 
-            context.work.change(
-                PlannedStep(ActionKind.APPEND_TEXT, emptyMap())
-            )
+            context.work.change(PlannedStep(ActionKind.APPEND_TEXT, emptyMap()))
 
-            AskedOtherwise.heldOf(
-                step = PlannedStep(ActionKind.TRASH, emptyMap()),
-                context = context
-            ) != null
+            AskedOtherwise.heldOf(step = PlannedStep(ActionKind.TRASH, emptyMap()), context = context) != null
         }
 
-        assertEquals(
-            listOf(false, true),
-            told
-        )
+        assertEquals(listOf(false, true), told)
     }
 }

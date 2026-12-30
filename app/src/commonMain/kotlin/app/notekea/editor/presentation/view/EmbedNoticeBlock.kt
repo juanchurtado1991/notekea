@@ -50,9 +50,7 @@ internal fun EmbedNoticeBlock(
     val onAction = when (problem) {
         EmbedProblem.MISSING_NOTE -> {
             {
-                open(
-                    ReadLink.Note(name, LinkKind.WIKI)
-                )
+                open(ReadLink.Note(name, LinkKind.WIKI))
             }
         }
 

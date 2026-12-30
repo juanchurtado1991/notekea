@@ -6,10 +6,7 @@ import kotlinx.coroutines.Job
  * The work of the chat's turns, answers and clips alike, for [ChatViewModel]: what Stop and Clear end. A clip of an
  * older turn runs beside a new question.
  */
-internal class ChatTurnWork(
-    private val host: ChatHost,
-    private val keeping: ChatKeeping
-) {
+internal class ChatTurnWork(private val host: ChatHost, private val keeping: ChatKeeping) {
     private val turns = mutableListOf<Job>()
 
     fun track(turn: Job) {

@@ -40,20 +40,14 @@ class FindFailureTest {
                 "find \"notes tagged idea\": nothing found, as no property \"tagged\" in the vault.",
                 "find \"notes tagged idea\": nothing found, as it is not a choice by properties."
             ).map { "$it ${FoundRows.ELSEWHERE}" },
-            listOf(
-                found(ActionProblem.UnknownQuery("tagged")),
-                found(ActionProblem.UnknownQuery(null))
-            )
+            listOf(found(ActionProblem.UnknownQuery("tagged")), found(ActionProblem.UnknownQuery(null)))
         )
     }
 
     private suspend fun foundNear(nearby: NearbyNotes): ToolResult {
         runner.found = FoundNotes(query = "a query", nearby = nearby)
 
-        return FindTool(runner).run(
-            ToolCall(FindTool.NAME, mapOf(FindTool.QUERY to "songs with heard false")),
-            context
-        )
+        return FindTool(runner).run(ToolCall(FindTool.NAME, mapOf(FindTool.QUERY to "songs with heard false")), context)
     }
 
     // The conversations of 2026-12-27: told only which properties the books have, the model filtered by another, then
@@ -74,10 +68,7 @@ class FindFailureTest {
             "- \"Canciones/Alfonsina\" \n- \"Canciones/Volver\" \n" +
             "The notes it looked in have these properties: singer, year."
 
-        assertEquals(
-            listOf<Any>(ToolResult(said), emptyList<FoundNotes>()),
-            listOf(given, context.tables)
-        )
+        assertEquals(listOf<Any>(ToolResult(said), emptyList<FoundNotes>()), listOf(given, context.tables))
     }
 
     @Test
@@ -105,15 +96,10 @@ class FindFailureTest {
     fun `more rows than are shown are said, with how many in all`() = runTest {
         runner.problem = null
 
-        runner.found = FoundNotes(
-            rows = (1..31).map { FoundRow(RelativePath("Notes/N$it.md")) }
-        )
+        runner.found = FoundNotes(rows = (1..31).map { FoundRow(RelativePath("Notes/N$it.md")) })
 
         val said = replyOf(FindTool(runner), context, FindTool.QUERY to "notes with a status")
 
-        assertEquals(
-            "(1 more, 31 in all: narrow the request to see them.)",
-            said.substringAfterLast('\n')
-        )
+        assertEquals("(1 more, 31 in all: narrow the request to see them.)", said.substringAfterLast('\n'))
     }
 }

@@ -35,10 +35,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
                 viewModel.state.value.run { listOf(hasConflict, isDeleted, saveError) }
             )
 
-            assertEquals(
-                "mine\n",
-                viewModel.buffer.text.toString()
-            )
+            assertEquals("mine\n", viewModel.buffer.text.toString())
         }
 
     @Test
@@ -102,10 +99,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             type("hello")
             autosave()
 
-            assertEquals(
-                "---\ntitle: x\n---\nhello",
-                store.texts[TASKS]
-            )
+            assertEquals("---\ntitle: x\n---\nhello", store.texts[TASKS])
 
             assertEquals(3, viewModel.state.value.bodyStartLine)
         }
@@ -134,9 +128,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         store.readGate = slowDisk
         viewModel.onIntent(EditorIntent.OnSaveShortcut)
 
-        scanner.addNote(
-            file(AREPAS.value, 2L)
-        )
+        scanner.addNote(file(AREPAS.value, 2L))
 
         advanceTimeBy(TWO_SECONDS_MILLIS)
         slowDisk.complete(Unit)
@@ -296,10 +288,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             viewModel.onIntent(EditorIntent.OnNoteMoved(AREPAS, moved))
             autosave()
 
-            assertEquals(
-                "---\ntags: [recipe]\n---\nTyped",
-                store.texts[moved]
-            )
+            assertEquals("---\ntags: [recipe]\n---\nTyped", store.texts[moved])
         }
 
     @Test
@@ -351,10 +340,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
 
             val renamed = RelativePath("Recipes/Arepas reina.md")
 
-            assertEquals(
-                "---\ntags: [recipe]\n---\nSaved before the rename",
-                store.texts.getValue(AREPAS)
-            )
+            assertEquals("---\ntags: [recipe]\n---\nSaved before the rename", store.texts.getValue(AREPAS))
 
             assertEquals<Triple<Any?, Any?, Any?>>(
                 Triple(
@@ -449,10 +435,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         viewModel.onIntent(EditorIntent.OnSaveShortcut)
         runCurrent()
 
-        assertEquals(
-            null to true,
-            store.texts[AREPAS] to viewModel.state.value.isDeleted
-        )
+        assertEquals(null to true, store.texts[AREPAS] to viewModel.state.value.isDeleted)
     }
 
     private companion object {

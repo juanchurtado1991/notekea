@@ -32,10 +32,7 @@ class SearchIndexScreenTest {
 
     @Test
     fun `the status says how far a run is, how many notes are ready, or that search is unavailable`() {
-        val running = SearchIndexState(
-            true,
-            IndexProgress(1204, 337)
-        )
+        val running = SearchIndexState(true, IndexProgress(1204, 337))
 
         val ready = SearchIndexState(readyNotes = 1204)
 
@@ -81,25 +78,13 @@ class SearchIndexScreenTest {
             DetailsHost(start, intents)
         }
 
-        assertTrue(
-            "340 of 1,204 notes · about 2 minutes left" in opened,
-            opened.toString()
-        )
+        assertTrue("340 of 1,204 notes · about 2 minutes left" in opened, opened.toString())
 
-        assertTrue(
-            "Huge export.md — larger than 5 MB" in opened,
-            opened.toString()
-        )
+        assertTrue("Huge export.md — larger than 5 MB" in opened, opened.toString())
 
-        assertTrue(
-            "Rebuild index" !in closed,
-            closed.toString()
-        )
+        assertTrue("Rebuild index" !in closed, closed.toString())
 
-        assertEquals(
-            SearchIndexIntent.OnRebuildClick,
-            intents.last()
-        )
+        assertEquals(SearchIndexIntent.OnRebuildClick, intents.last())
     }
 
     /** The status with its details opening and closing as the ViewModel does on its intents. */
@@ -112,9 +97,7 @@ class SearchIndexScreenTest {
 
             state = when (intent) {
                 SearchIndexIntent.OnDetailsToggle -> {
-                    state.copy(
-                        isDetailsOpen = !state.isDetailsOpen
-                    )
+                    state.copy(isDetailsOpen = !state.isDetailsOpen)
                 }
 
                 SearchIndexIntent.OnDetailsDismiss -> {
@@ -138,18 +121,12 @@ class SearchIndexScreenTest {
 
         assertTrue(notice.any { it.startsWith("Notekea is reading your notes.") })
 
-        assertEquals(
-            listOf<SearchIndexIntent>(SearchIndexIntent.OnNoticeDismiss),
-            intents
-        )
+        assertEquals(listOf<SearchIndexIntent>(SearchIndexIntent.OnNoticeDismiss), intents)
     }
 
     private class Rendered(val texts: List<String>)
 
-    private fun render(
-        clicks: List<String> = emptyList(),
-        content: @Composable () -> Unit
-    ): Rendered {
+    private fun render(clicks: List<String> = emptyList(), content: @Composable () -> Unit): Rendered {
         var texts = emptyList<String>()
 
         UiThread.run {

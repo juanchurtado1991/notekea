@@ -17,10 +17,7 @@ fun SuiteBuilder.editorTableCases() {
 }
 
 private fun SuiteBuilder.cellsEdited() {
-    automated(
-        "1.5-14",
-        "A table is edited by cells: typing, Tab, and the bar's rows and columns"
-    ) {
+    automated("1.5-14", "A table is edited by cells: typing, Tab, and the bar's rows and columns") {
         openPlaygroundNote(LISBON, LISBON_TEXT)
         cursorAt("Day trip to Sintra", part = LISBON_TEXT)
         type(" and Pena a|b")
@@ -68,10 +65,7 @@ private fun SuiteBuilder.tableBarLook() {
 }
 
 private fun SuiteBuilder.drawnAgainUnder() {
-    automated(
-        "1.5-16",
-        "A list is drawn again once the cursor is two lines under it"
-    ) {
+    automated("1.5-16", "A list is drawn again once the cursor is two lines under it") {
         openFormatting()
         cursorAtEnd()
         type("\n\n- [ ] Knead the dough\n\n")

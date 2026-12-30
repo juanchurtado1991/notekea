@@ -44,14 +44,8 @@ internal fun ModelCard(
             Modifier
         }
 
-        Column(
-            bodyModifier,
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
-            ModelHeading(
-                row,
-                row.size == state.recommended
-            )
+        Column(bodyModifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+            ModelHeading(row, row.size == state.recommended)
 
             NotekeaMutedText(stringResource(hintOf(row.size)))
 

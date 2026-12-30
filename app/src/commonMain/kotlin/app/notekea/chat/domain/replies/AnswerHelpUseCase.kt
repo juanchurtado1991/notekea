@@ -12,10 +12,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
 /** Answers "how do I…" and "what can you do" from the app's guide with the person's shortcuts, never by acting. */
-class AnswerHelpUseCase(
-    private val llmEngine: LlmEngine,
-    private val guideSource: HelpGuideSource
-) {
+class AnswerHelpUseCase(private val llmEngine: LlmEngine, private val guideSource: HelpGuideSource) {
     private val topicReader = HelpTopicReader(llmEngine)
 
     /**
@@ -38,9 +35,7 @@ class AnswerHelpUseCase(
 
         // Of no topic, or not read: the guide's first is its tour.
         val found = topics.ifEmpty { guide.topics.take(1) }.map {
-            it.copy(
-                text = HelpGuide.filled(it.text, shortcuts)
-            )
+            it.copy(text = HelpGuide.filled(it.text, shortcuts))
         }
 
         found

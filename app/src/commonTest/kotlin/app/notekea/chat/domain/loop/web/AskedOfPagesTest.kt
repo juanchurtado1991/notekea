@@ -34,10 +34,7 @@ class AskedOfPagesTest {
         mapOf(
             WorkKind.WEB to listOf(
                 WebSearchTool { _, _ -> Outcome.Success(emptyList()) },
-                FetchTool(
-                    { Outcome.Success(TIMES) },
-                    pagePassagesOf(engine)
-                ),
+                FetchTool({ Outcome.Success(TIMES) }, pagePassagesOf(engine)),
                 AskUserTool(),
                 AnswerTool()
             )

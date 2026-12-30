@@ -47,10 +47,7 @@ class NewNoteFolderTest {
         )
 
         ChangeTools.createNote.run(
-            ToolCall(
-                ChangeTools.createNote.name,
-                mapOf("title" to "Pupusas", "template" to template)
-            ),
+            ToolCall(ChangeTools.createNote.name, mapOf("title" to "Pupusas", "template" to template)),
             context
         )
 

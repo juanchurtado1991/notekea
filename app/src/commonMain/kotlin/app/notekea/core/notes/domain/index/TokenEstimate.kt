@@ -23,9 +23,7 @@ object TokenEstimate {
         return maxOf(byCharacters, byWords)
     }
 
-    private fun isSign(
-        character: Char
-    ): Boolean = !character.isLetterOrDigit() && !character.isWhitespace()
+    private fun isSign(character: Char): Boolean = !character.isLetterOrDigit() && !character.isWhitespace()
 
     /** Whether [character] is of a script that writes no space between its words. */
     fun isUnspaced(character: Char): Boolean = character.code >= FIRST_UNSPACED && UNSPACED_SCRIPTS.any {

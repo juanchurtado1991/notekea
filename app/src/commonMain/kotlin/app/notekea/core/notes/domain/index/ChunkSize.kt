@@ -7,8 +7,5 @@ object ChunkSize {
     const val MAX = 400
     const val OVERLAP = 60
 
-    fun of(
-        body: String,
-        range: IntRange
-    ): Int = TokenEstimate.of(body.substring(range))
+    fun of(body: String, range: IntRange): Int = TokenEstimate.of(body.substring(range))
 }

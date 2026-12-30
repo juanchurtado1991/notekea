@@ -13,17 +13,12 @@ class NamedCardTest {
         answer: String = "01/11/2022",
         note: RelativePath = flat
     ): String = NamedCard
-        .of(
-            ProposedCard(question, answer, ""),
-            note
-        ).question
+        .of(ProposedCard(question, answer, ""), note)
+        .question
 
     @Test
     fun `a question that does not write its note's title gets the note's folders and title before it`() {
-        assertEquals(
-            "Pisos/Delicias 40: ¿Cuándo empezó el contrato?",
-            questionOf("¿Cuándo empezó el contrato?")
-        )
+        assertEquals("Pisos/Delicias 40: ¿Cuándo empezó el contrato?", questionOf("¿Cuándo empezó el contrato?"))
     }
 
     @Test
@@ -32,10 +27,7 @@ class NamedCardTest {
             listOf("¿Cuándo empezó el contrato de delicias 40?", "Which capital is Lima?"),
             listOf(
                 questionOf("¿Cuándo empezó el contrato de delicias 40?"),
-                questionOf(
-                    "Which capital is Lima?",
-                    note = RelativePath("Capitals.md")
-                )
+                questionOf("Which capital is Lima?", note = RelativePath("Capitals.md"))
             )
         )
     }

@@ -13,10 +13,7 @@ sealed interface MemorySettingsIntent {
     data object OnPagesAskToggle : MemorySettingsIntent
 
     /** A field left, or chosen, with [value] in it. */
-    data class OnFieldCommit(
-        val field: MemoryField,
-        val value: String
-    ) : MemorySettingsIntent
+    data class OnFieldCommit(val field: MemoryField, val value: String) : MemorySettingsIntent
 
     /** A learnt line removed, by its [text]. */
     data class OnForget(val text: String) : MemorySettingsIntent

@@ -28,10 +28,7 @@ class FindLinkersUseCaseTest {
         val linkers = findLinkers(
             VAULT,
             notes,
-            listOf(
-                RelativePath("Plans/Orders.canvas"),
-                RelativePath("Stock.canvas")
-            ),
+            listOf(RelativePath("Plans/Orders.canvas"), RelativePath("Stock.canvas")),
             setOf(RelativePath("Plans/Orders.canvas"))
         )
 

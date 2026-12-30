@@ -55,9 +55,7 @@ value class RelativePath(val value: String) {
             }
 
             SEPARATOR in value -> {
-                RelativePath(
-                    value.substringBeforeLast(SEPARATOR)
-                )
+                RelativePath(value.substringBeforeLast(SEPARATOR))
             }
 
             else -> {

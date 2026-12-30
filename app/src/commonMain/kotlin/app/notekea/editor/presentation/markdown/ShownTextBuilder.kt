@@ -28,10 +28,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
     }
 
     private fun build(source: String, window: TextRange, marks: ShownMarks): ShownText {
-        val reading = highlighter.read(
-            source,
-            marks != ShownMarks.HIDDEN_IN_CELL
-        )
+        val reading = highlighter.read(source, marks != ShownMarks.HIDDEN_IN_CELL)
 
         if (marks == ShownMarks.WRITTEN) {
             return ShownText(source, window, styled = reading.spans)
@@ -56,10 +53,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
                 it.first + window.min..it.last + window.min
             },
             glyphs.map {
-                IndexedValue(
-                    it.index + window.min,
-                    it.value
-                )
+                IndexedValue(it.index + window.min, it.value)
             },
             reading.elements.map { it.movedBy(window.min) },
             reading.lineMarks.map { it.movedBy(window.min) },
@@ -87,10 +81,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
 
         if (mark.callout != null) {
             ListGlyphs.ICON_ROOM.forEachIndexed { index, glyph ->
-                glyphs += IndexedValue(
-                    mark.quoteEnd + index,
-                    glyph
-                )
+                glyphs += IndexedValue(mark.quoteEnd + index, glyph)
             }
 
             hidden += mark.quoteEnd + ListGlyphs.ICON_ROOM.length until mark.end
@@ -120,10 +111,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
 
             // As the drawn list has it: the box is drawn over the brackets, as wide as they are.
             if (source[box + 1] == 'X') {
-                glyphs += IndexedValue(
-                    box + 1,
-                    'x'
-                )
+                glyphs += IndexedValue(box + 1, 'x')
             }
         }
     }

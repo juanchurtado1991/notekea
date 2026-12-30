@@ -77,10 +77,7 @@ class GivenLinesTest {
 
             readOf(state, BOLT)
 
-            assertEquals(
-                listOf(true, true, false),
-                before + isHeld("Pending total: 5,700")
-            )
+            assertEquals(listOf(true, true, false), before + isHeld("Pending total: 5,700"))
         }
 
     @Test
@@ -135,10 +132,7 @@ class GivenLinesTest {
             null
         ).toList().last()
 
-        assertEquals(
-            listOf("People/Dad"),
-            (end as AgentStep.Finished).sources.map { it.note.bare() }
-        )
+        assertEquals(listOf("People/Dad"), (end as AgentStep.Finished).sources.map { it.note.bare() })
     }
 
     @Test
@@ -170,10 +164,7 @@ class GivenLinesTest {
 
         val shown = readOf(state, ACME)
 
-        assertEquals(
-            listOf(true, false, true),
-            listOf("wood", "iron", "call Ana").map { it in shown }
-        )
+        assertEquals(listOf(true, false, true), listOf("wood", "iron", "call Ana").map { it in shown })
     }
 
     @Test
@@ -188,10 +179,7 @@ class GivenLinesTest {
 
         val shown = readOf(state, ACME)
 
-        assertEquals(
-            listOf(true, false),
-            listOf("Allergies to item", "everybody there").map { it in shown }
-        )
+        assertEquals(listOf(true, false), listOf("Allergies to item", "everybody there").map { it in shown })
     }
 
     @Test
@@ -207,10 +195,7 @@ class GivenLinesTest {
 
         val shown = listOf(ACME, "Clients/Zed").map { readOf(state, it) }
 
-        assertEquals(
-            listOf(3, 1),
-            shown.map { text -> codes.count { "$it waits" in text } }
-        )
+        assertEquals(listOf(3, 1), shown.map { text -> codes.count { "$it waits" in text } })
     }
 
     // A row given as "Weekly menu: Tuesday | …" was copied into the note's table with its heading.

@@ -28,30 +28,18 @@ class ShownTextLinksTest {
                 ReadLink.File("a.pdf")
             ),
             listOf("Riesgos", "the dough", "Top", "text", "site", "a.pdf").map {
-                linkAt(
-                    shown,
-                    shown.text.indexOf(string = it) + 1
-                )
+                linkAt(shown, shown.text.indexOf(string = it) + 1)
             }
         )
 
         val written = shown(note, ShownMarks.WRITTEN)
 
-        assertNull(
-            linkAt(
-                written,
-                written.text.indexOf(string = "Riesgos") + 1
-            ),
-            "In Source a link is text"
-        )
+        assertNull(linkAt(written, written.text.indexOf(string = "Riesgos") + 1), "In Source a link is text")
     }
 
     @Test
     fun `a link's first and last characters are on it, those beside it are not, and a table cell's names its note`() {
-        val shown = shown(
-            "see [[Note]]. | [[Recipes/Arepas\\|the arepas]] |\n",
-            ShownMarks.HIDDEN
-        )
+        val shown = shown("see [[Note]]. | [[Recipes/Arepas\\|the arepas]] |\n", ShownMarks.HIDDEN)
 
         val first = shown.text.indexOf("Note")
         val last = first + "Note".length - 1
@@ -81,14 +69,8 @@ class ShownTextLinksTest {
             ),
             listOf(
                 shown.text,
-                linkAt(
-                    shown,
-                    shown.text.indexOf("The")
-                ),
-                linkAt(
-                    shown,
-                    shown.text.indexOf("photo")
-                )
+                linkAt(shown, shown.text.indexOf("The")),
+                linkAt(shown, shown.text.indexOf("photo"))
             )
         )
 
@@ -111,10 +93,7 @@ class ShownTextLinksTest {
         )
 
         val links = listOf("a.org", "b.org", "c.org", "e.org").map {
-            linkAt(
-                shown,
-                shown.text.indexOf(it)
-            )
+            linkAt(shown, shown.text.indexOf(it))
         }
 
         assertEquals(

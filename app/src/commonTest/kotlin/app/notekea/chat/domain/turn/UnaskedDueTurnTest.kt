@@ -178,10 +178,7 @@ class UnaskedDueTurnTest {
         val task = "adiciona à viagem: reservar o barco até 8 de maio, ligar à Ana em 9 de maio"
         val read = ReadingReply.of(AskedChange.ADD_TASK, time = "8 de maio, 9 de maio")
 
-        assertEquals(
-            listOf(DAY, emptyList<ActionProblem>()),
-            cardOf("Levar botas.", task = task, read = read)
-        )
+        assertEquals(listOf(DAY, emptyList<ActionProblem>()), cardOf("Levar botas.", task = task, read = read))
     }
 
     // The suite of 2026-12-27: "mandame un recordatorio mañana a las 9" was a task for tomorrow, and the 9 was gone.
@@ -225,10 +222,7 @@ class UnaskedDueTurnTest {
         )
 
         assertEquals(
-            listOf(
-                listOf(DAY, listOf(ActionProblem.NoReminders)),
-                listOf(DAY, emptyList<ActionProblem>())
-            ),
+            listOf(listOf(DAY, listOf(ActionProblem.NoReminders)), listOf(DAY, emptyList<ActionProblem>())),
             listOf(
                 cardOf("reservar o barco", "reservar o barco (at 5)"),
                 cardOf("reservar o barco", "reservar o barco (at 5)", change = AskedChange.ADD_TASK)

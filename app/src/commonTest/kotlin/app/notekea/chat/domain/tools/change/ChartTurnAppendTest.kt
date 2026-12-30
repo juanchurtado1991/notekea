@@ -22,10 +22,7 @@ class ChartTurnAppendTest {
         )
 
         ChangeTools.append.run(
-            ToolCall(
-                ChangeTools.append.name,
-                mapOf("note" to "Recipes/Arepas", "text" to text)
-            ),
+            ToolCall(ChangeTools.append.name, mapOf("note" to "Recipes/Arepas", "text" to text)),
             context
         )
 

@@ -81,10 +81,7 @@ private fun SectionRow(section: SettingsSection, isChosen: Boolean, onClick: () 
             .focusBorder(color = colors.primary, shape = shape)
             .background(color = wash)
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(
-                NotekeaDimensions.SpacingS,
-                NotekeaDimensions.SpacingXs
-            ),
+            .padding(NotekeaDimensions.SpacingS, NotekeaDimensions.SpacingXs),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         Alignment.CenterVertically
     ) {

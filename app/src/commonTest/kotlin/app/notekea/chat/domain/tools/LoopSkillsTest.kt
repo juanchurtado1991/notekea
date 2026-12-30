@@ -40,20 +40,14 @@ class LoopSkillsTest {
         scope = scope
     )
 
-    private fun callOf(vararg arguments: Pair<String, String>) = ToolCall(
-        "",
-        arguments.toMap()
-    )
+    private fun callOf(vararg arguments: Pair<String, String>) = ToolCall("", arguments.toMap())
 
     @Test
     fun `list with the tag none and links with no note ask the app's own lists, and their tables are kept`() = runTest {
         runner.found = table
         val context = contextOf()
 
-        ListTool(actionRunner = runner).run(
-            callOf(ListTool.TAG to ListTool.NO_TAG),
-            context
-        )
+        ListTool(actionRunner = runner).run(callOf(ListTool.TAG to ListTool.NO_TAG), context)
 
         LinksTool(
             noteTextCache = cache,
@@ -62,10 +56,7 @@ class LoopSkillsTest {
         ).run(callOf(), context)
 
         assertEquals(
-            listOf<Any>(
-                listOf(ActionKind.LIST_UNTAGGED, ActionKind.LIST_BROKEN_LINKS),
-                listOf(table, table)
-            ),
+            listOf<Any>(listOf(ActionKind.LIST_UNTAGGED, ActionKind.LIST_BROKEN_LINKS), listOf(table, table)),
             listOf(runner.asked.map { it.kind }, context.tables)
         )
     }
@@ -75,10 +66,7 @@ class LoopSkillsTest {
         store.texts[lease] = "End it with two months' notice."
         val context = contextOf(setOf(arepas))
 
-        val read = ReadTool(noteTextCache = cache).run(
-            callOf(ReadTool.NOTE to "Lease"),
-            context
-        )
+        val read = ReadTool(noteTextCache = cache).run(callOf(ReadTool.NOTE to "Lease"), context)
 
         assertEquals(
             listOf<Any>(

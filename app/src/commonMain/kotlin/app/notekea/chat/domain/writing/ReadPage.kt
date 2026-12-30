@@ -6,10 +6,7 @@ import app.notekea.core.notes.domain.links.percentDecoded
 import app.notekea.core.web.domain.WebHost
 
 /** A web page a turn read, with the [text] read; a note written from it cites the page by its [address]. */
-data class ReadPage(
-    val address: String,
-    val text: String
-) {
+data class ReadPage(val address: String, val text: String) {
     /** The page's title: what its text begins with. */
     val title: String get() = text.substringBefore('\n')
 

@@ -10,14 +10,9 @@ class FuzzyMatcherTest {
 
     @Test
     fun `the letters must appear in order, not necessarily together`() {
-        assertEquals(
-            listOf(0..0, 8..10),
-            matcher.match("pfag", PASTA)?.ranges
-        )
+        assertEquals(listOf(0..0, 8..10), matcher.match("pfag", PASTA)?.ranges)
 
-        assertNull(
-            matcher.match("gafp", PASTA)
-        )
+        assertNull(matcher.match("gafp", PASTA))
     }
 
     @Test
@@ -45,10 +40,7 @@ class FuzzyMatcherTest {
 
     @Test
     fun `the best placement is highlighted, at the start of a word rather than the first letters found`() {
-        assertEquals(
-            listOf(17..18),
-            matcher.match("ar", CAFE)?.ranges
-        )
+        assertEquals(listOf(17..18), matcher.match("ar", CAFE)?.ranges)
     }
 
     @Test
@@ -67,10 +59,7 @@ class FuzzyMatcherTest {
 
     @Test
     fun `an empty search matches everything with no highlight`() {
-        assertEquals(
-            FuzzyMatch.EVERYTHING,
-            matcher.match("  ", AREPAS)
-        )
+        assertEquals(FuzzyMatch.EVERYTHING, matcher.match("  ", AREPAS))
     }
 
     companion object {

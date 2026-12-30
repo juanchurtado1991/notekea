@@ -29,17 +29,12 @@ class TalkAboutNoteTest {
 
         val talk = ConverseUseCase(llmEngine = engine, noteTextCache = cache)(
             message = "what do you think of it?",
-            history = listOf(
-                ChatExchange("How do I make arepas?", "Mix corn flour.")
-            ),
+            history = listOf(ChatExchange("How do I make arepas?", "Mix corn flour.")),
             vaultPath = VAULT,
             note = entry(AREPAS.value)
         ).toList().last() as AnswerStep.Done
 
-        assertEquals(
-            listOf(AREPAS),
-            talk.answer.sources.map { it.note }
-        )
+        assertEquals(listOf(AREPAS), talk.answer.sources.map { it.note })
     }
 
     @Test

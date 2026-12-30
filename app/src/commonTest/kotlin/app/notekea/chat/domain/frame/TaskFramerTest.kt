@@ -22,10 +22,7 @@ class TaskFramerTest {
     private val home = candidate("Home/Budget.md")
     private val work = candidate("Work/Budget.md")
 
-    private val dentist = candidate(
-        "Health/Dentist.md",
-        listOf("- 12/01 10:00 cleaning", "- 12/09 16:30 filling")
-    )
+    private val dentist = candidate("Health/Dentist.md", listOf("- 12/01 10:00 cleaning", "- 12/09 16:30 filling"))
 
     // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
@@ -195,10 +192,7 @@ class TaskFramerTest {
 
         assertEquals(
             listOf(plans[1].path, null),
-            listOf(
-                framed(asked)?.meant,
-                framed(asked.goingOn("tag the other plan too"), "the other")?.meant
-            )
+            listOf(framed(asked)?.meant, framed(asked.goingOn("tag the other plan too"), "the other")?.meant)
         )
     }
 
@@ -281,10 +275,7 @@ class TaskFramerTest {
     fun `notes of other kinds that share a word are no open set, and the model picks among them`() = runTest {
         val frame = frameOf(
             "when does Marco go on sabbatical?",
-            listOf(
-                candidate("Meetings/2026-10-28 Marco Brandt.md"),
-                candidate("People/Marco Brandt.md")
-            ),
+            listOf(candidate("Meetings/2026-10-28 Marco Brandt.md"), candidate("People/Marco Brandt.md")),
             mapOf(
                 FramePrompts.COUNT to """{"count":"one","words":"Marco","thing":"note"}""",
                 FramePrompts.PICK to """{"pick":"N1"}"""
@@ -922,10 +913,7 @@ class TaskFramerTest {
             )
         )
 
-        assertEquals(
-            listOf(berger.path, novak.path),
-            frame?.openNotes
-        )
+        assertEquals(listOf(berger.path, novak.path), frame?.openNotes)
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "add to yesterday's journal" picked the journal of the day before
@@ -935,10 +923,7 @@ class TaskFramerTest {
         frameOf(
             "move the appointment to 11:00",
             listOf(dentist),
-            mapOf(
-                FramePrompts.COUNT to appointment,
-                FramePrompts.PICK to """{"pick":"N1"}"""
-            ),
+            mapOf(FramePrompts.COUNT to appointment, FramePrompts.PICK to """{"pick":"N1"}"""),
             today = "2026-11-11"
         )
 
@@ -983,18 +968,9 @@ class TaskFramerTest {
                 baird.path
             ),
             listOf(
-                framed(
-                    listOf(baird, reid, tutorials),
-                    "N1"
-                )?.openNotes,
-                framed(
-                    listOf(baird, reid, tutorials),
-                    "N3"
-                )?.meant,
-                framed(
-                    listOf(baird, tutorials),
-                    "N1"
-                )?.meant
+                framed(listOf(baird, reid, tutorials), "N1")?.openNotes,
+                framed(listOf(baird, reid, tutorials), "N3")?.meant,
+                framed(listOf(baird, tutorials), "N1")?.meant
             )
         )
     }

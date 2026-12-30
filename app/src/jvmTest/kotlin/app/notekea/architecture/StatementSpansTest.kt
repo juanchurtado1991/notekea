@@ -12,16 +12,10 @@ class StatementSpansTest {
     @Test
     fun `a copy on a statement's next line is named by its declaration`() {
         val named = SPANS.map { code ->
-            GrammarCopies(
-                source = "package app.p\n$code",
-                core = emptyMap()
-            ).copies().map { it.declaration }
+            GrammarCopies(source = "package app.p\n$code", core = emptyMap()).copies().map { it.declaration }
         }
 
-        assertEquals(
-            SPANS.map { listOf("cells") },
-            named
-        )
+        assertEquals(SPANS.map { listOf("cells") }, named)
     }
 
     @Test

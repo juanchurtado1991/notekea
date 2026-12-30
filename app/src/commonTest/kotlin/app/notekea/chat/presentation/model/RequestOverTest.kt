@@ -14,20 +14,12 @@ class RequestOverTest {
     fun `a change made leaves the request open, a note shown ends it`() {
         val moved = ChatAction(
             ActionStatus.DONE,
-            steps = listOf(
-                ActionStep(ActionKind.MOVE, listOf(DUNE), target = FAVOURITES)
-            )
+            steps = listOf(ActionStep(ActionKind.MOVE, listOf(DUNE), target = FAVOURITES))
         )
 
-        val opened = ChatAction(
-            ActionStatus.DONE,
-            shown = listOf(ActionStep(ActionKind.OPEN_NOTE, listOf(DUNE)))
-        )
+        val opened = ChatAction(ActionStatus.DONE, shown = listOf(ActionStep(ActionKind.OPEN_NOTE, listOf(DUNE))))
 
-        assertEquals(
-            listOf(false, true),
-            listOf(moved.isOver, opened.isOver)
-        )
+        assertEquals(listOf(false, true), listOf(moved.isOver, opened.isOver))
     }
 
     private companion object {

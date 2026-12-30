@@ -20,9 +20,7 @@ class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
         val skipped = mutableListOf<String>()
 
         (listOf(url) + links.urls).forEachIndexed { index, page ->
-            emit(
-                SectionStep.Clipping(index, total, page)
-            )
+            emit(SectionStep.Clipping(index, total, page))
 
             when (val step = clipWebPage(url = page, withNotes = withNotes).last()) {
                 is ClipStep.Done -> {

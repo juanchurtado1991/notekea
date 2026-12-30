@@ -12,14 +12,8 @@ class GhostModelJsonTest {
     fun `a call is read from the model's JSON, lists a line an item, escapes undone, and what is no call is none`() {
         assertEquals(
             listOf(
-                ToolCall(
-                    "plan",
-                    mapOf("steps" to "Read \"A\"\nWrite it", "n" to "3")
-                ),
-                ToolCall(
-                    "answer",
-                    mapOf("text" to "Línea uno\nlínea dos é")
-                ),
+                ToolCall("plan", mapOf("steps" to "Read \"A\"\nWrite it", "n" to "3")),
+                ToolCall("answer", mapOf("text" to "Línea uno\nlínea dos é")),
                 null,
                 null
             ),
@@ -40,18 +34,13 @@ class GhostModelJsonTest {
     fun `a value that is no text is kept as written, and a list's too`() {
         assertEquals(
             mapOf("n" to "2.5", "done" to "true", "none" to "null", "mixed" to "a\n7\nfalse", "empty" to ""),
-            json.fields(
-                """{"n": 2.5, "done": true, "none": null, "mixed": ["a", 7, false], "empty": []}"""
-            )
+            json.fields("""{"n": 2.5, "done": true, "none": null, "mixed": ["a", 7, false], "empty": []}""")
         )
     }
 
     @Test
     fun `escapes are undone, a unicode one as well`() {
-        assertEquals(
-            mapOf("text" to "a\tb \\ / é \"q\""),
-            json.fields("""{"text": "a\tb \\ \/ é \"q\""}""")
-        )
+        assertEquals(mapOf("text" to "a\tb \\ / é \"q\""), json.fields("""{"text": "a\tb \\ \/ é \"q\""}"""))
     }
 
     @Test

@@ -68,10 +68,7 @@ class UnderHeadingsTest {
         assertEquals(
             tables.map { "$it---\n- new\n\n## Other\nx" },
             tables.map {
-                placed(
-                    "$it---\n\n## Other\nx",
-                    it.lineSequence().first() + "\n- new"
-                )
+                placed("$it---\n\n## Other\nx", it.lineSequence().first() + "\n- new")
             }
         )
     }
@@ -94,10 +91,7 @@ class UnderHeadingsTest {
     // and a quote's lazy line, a limit of the base.
     @Test
     fun `the base's reading, a rule under a table or a lazy row ends no section, a title after code starts below it`() {
-        val rules = listOf(
-            "- item\n| 1 | 2\n---\nbody",
-            "a | b\n| - | - |\n| 1 | 2 |\n---\nbody"
-        )
+        val rules = listOf("- item\n| 1 | 2\n---\nbody", "a | b\n| - | - |\n| 1 | 2 |\n---\nbody")
 
         val titles = listOf(
             "    npm run build\n" to "Release\n---\nbody",

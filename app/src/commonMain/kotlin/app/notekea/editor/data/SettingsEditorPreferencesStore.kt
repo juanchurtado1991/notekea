@@ -16,17 +16,12 @@ class SettingsEditorPreferencesStore(
 ) : EditorPreferencesStore {
     override suspend fun sidePanel(): SidePanelPreferences = withContext(dispatchers.io) {
         SidePanelPreferences(
-            settings.getInt(
-                SIDE_PANEL_WIDTH_KEY,
-                SidePanelPreferences.DEFAULT_WIDTH_DP
-            ),
+            settings.getInt(SIDE_PANEL_WIDTH_KEY, SidePanelPreferences.DEFAULT_WIDTH_DP),
             settings.getBoolean(SIDE_PANEL_VISIBLE_KEY, true)
         )
     }
 
-    override suspend fun setSidePanel(preferences: SidePanelPreferences) = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun setSidePanel(preferences: SidePanelPreferences) = withContext(dispatchers.io) {
         settings.putInt(SIDE_PANEL_WIDTH_KEY, preferences.widthDp)
         settings.putBoolean(SIDE_PANEL_VISIBLE_KEY, preferences.isVisible)
     }

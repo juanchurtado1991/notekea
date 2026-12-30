@@ -88,10 +88,7 @@ internal fun SuggestionCard(
             }
 
             // The words take the room the card has, so the buttons sit at the bottom of every card of a row.
-            NotekeaMutedText(
-                words.detail,
-                Modifier.weight(1f)
-            )
+            NotekeaMutedText(words.detail, Modifier.weight(1f))
 
             Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
                 NotekeaButton(
@@ -121,20 +118,14 @@ private fun wordsOf(suggestion: Suggestion): SuggestionWords {
     return when (suggestion) {
         is Suggestion.TasksLeft -> SuggestionWords(
             NotekeaIcons.Tasks,
-            stringResource(
-                resource = Res.string.suggestions_tasks_title,
-                readableDate(suggestion.date, false)
-            ),
+            stringResource(resource = Res.string.suggestions_tasks_title, readableDate(suggestion.date, false)),
             tasksOf(suggestion = suggestion) + "\n" + where,
             stringResource(Res.string.suggestions_tasks_action)
         )
 
         is Suggestion.DateComing -> SuggestionWords(
             NotekeaIcons.Calendar,
-            stringResource(
-                resource = Res.string.suggestions_date_title,
-                readableDate(suggestion.date)
-            ),
+            stringResource(resource = Res.string.suggestions_date_title, readableDate(suggestion.date)),
             suggestion.words + "\n" + where,
             stringResource(Res.string.suggestions_date_action)
         )
@@ -155,10 +146,7 @@ private fun wordsOf(suggestion: Suggestion): SuggestionWords {
 
         is Suggestion.Contradiction -> SuggestionWords(
             NotekeaIcons.CalloutWarning,
-            stringResource(
-                resource = Res.string.suggestions_fact_title,
-                suggestion.target.nameWithoutExtension
-            ),
+            stringResource(resource = Res.string.suggestions_fact_title, suggestion.target.nameWithoutExtension),
             suggestion.words + "\n" + where,
             stringResource(Res.string.suggestions_fact_action)
         )
@@ -186,10 +174,7 @@ private fun wordsOfNoCards(suggestion: Suggestion.NoCards) = SuggestionWords(
 @Composable
 private fun wordsOfFolder(suggestion: Suggestion.Folder) = SuggestionWords(
     NotekeaIcons.Folder,
-    stringResource(
-        resource = Res.string.suggestions_folder_title,
-        suggestion.folder.value
-    ),
+    stringResource(resource = Res.string.suggestions_folder_title, suggestion.folder.value),
     stringResource(
         resource = Res.string.suggestions_folder_body,
         suggestion.path.nameWithoutExtension,

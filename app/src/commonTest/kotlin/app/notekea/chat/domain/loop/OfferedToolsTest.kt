@@ -47,10 +47,7 @@ class OfferedToolsTest {
         val answered = listOf(AskUserTool.NAME, AnswerTool.NAME)
         val proposed = listOf(AskUserTool.NAME, ProposeTool.NAME)
 
-        assertEquals(
-            listOf(answered to proposed, answered to proposed),
-            offered
-        )
+        assertEquals(listOf(answered to proposed, answered to proposed), offered)
     }
 
     // Research ended with no search: "Compost needs greens and browns", from nothing.
@@ -67,9 +64,6 @@ class OfferedToolsTest {
         val asked = listOf(AskUserTool.NAME)
         val answered = asked + AnswerTool.NAME
 
-        assertEquals(
-            List(2) { listOf(asked, answered, answered) },
-            offered
-        )
+        assertEquals(List(2) { listOf(asked, answered, answered) }, offered)
     }
 }

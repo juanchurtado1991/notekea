@@ -15,10 +15,7 @@ internal data class GrammarCopy(
  * (a literal's or a constant's value, [SourceValues]) given to kotlin.text's read API ([TextReads.READ]), compared
  * (`==`, `in`, `when`) or set as a line's characters (`all { it == '-' }`). Writing is free.
  */
-internal class GrammarCopies(
-    source: String,
-    core: Map<String, SourceValue>
-) {
+internal class GrammarCopies(source: String, core: Map<String, SourceValue>) {
     private val values = SourceValues(KotlinSource(source), core)
     private val kotlin = values.kotlin
     private val tokens = kotlin.tokens
@@ -165,10 +162,7 @@ internal class GrammarCopies(
     // Any token a `{` follows, its block taken as a trailing lambda: a trim by a predicate (`trimStart { it == '*' }`);
     // a class body or an `else` block reads nothing, since `heldOf` keeps only a read call's name.
     private fun calledWithLambda(at: Int) {
-        cut(
-            at,
-            listOf(at + 2 to values.pairOf(at + 1))
-        )
+        cut(at, listOf(at + 2 to values.pairOf(at + 1)))
     }
 
     // A test of a line's start in an `||` chain: `l.first() == '*'`, `l.startsWith('-')`, from [start] to [end].
@@ -302,10 +296,7 @@ internal class GrammarCopies(
 
         // `"|" in line` is `line.contains("|")` ([ReadShapes]).
         val mark = left?.takeUnless { isCollection }?.let {
-            ReadShapes.heldOf(
-                CONTAINS,
-                ReadShapes.marksOf(values, it)
-            )
+            ReadShapes.heldOf(CONTAINS, ReadShapes.marksOf(values, it))
         }
 
         if (mark != null) add(at, listOf(mark), listOf(mark))
@@ -351,10 +342,7 @@ internal class GrammarCopies(
 
             if (!isElse) markerSet(start, subject = subject, ranges = conditions)
 
-            start = operands.branchEnd(
-                arrow + 1,
-                end
-            )
+            start = operands.branchEnd(arrow + 1, end)
         }
     }
 
@@ -445,12 +433,7 @@ internal class GrammarCopies(
                 SourceValues.statementEnd(tokens = tokens, from = it + 3) <= from
         } ?: return false
 
-        return isFirstChar(
-            declared + 3 to SourceValues.statementEnd(
-                tokens,
-                declared + 3
-            )
-        )
+        return isFirstChar(declared + 3 to SourceValues.statementEnd(tokens, declared + 3))
     }
 
     // A lambda's `it` called on a line's first character: `l.first().let { it == '*' }`.
@@ -466,10 +449,7 @@ internal class GrammarCopies(
             declarationOf(at),
             texts
                 .joinToString(separator = " | ")
-                .replace(
-                    SourceValues.UNKNOWN.toString(),
-                    "…"
-                ),
+                .replace(SourceValues.UNKNOWN.toString(), "…"),
             held.distinct()
         )
     }

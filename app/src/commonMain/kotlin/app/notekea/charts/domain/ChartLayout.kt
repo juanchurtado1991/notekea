@@ -39,10 +39,7 @@ object ChartLayout {
         val isAcross = tree.widest > MOST_ACROSS
 
         val boxes = names.associateWith { name ->
-            sizeOf(
-                name,
-                shapeOf(name, names, trimmed)
-            )
+            sizeOf(name, shapeOf(name, names, trimmed))
         }
 
         val places = Places(tree, boxes, isAcross).all()
@@ -87,10 +84,7 @@ object ChartLayout {
     private fun sizeOf(name: String, shape: ChartShape): Box {
         val letters = name.length * LETTER
 
-        val width = (letters + ROOM_ACROSS).coerceIn(
-            NARROWEST,
-            WIDEST
-        )
+        val width = (letters + ROOM_ACROSS).coerceIn(NARROWEST, WIDEST)
 
         val lines = max(1, ceil(letters.toDouble() / (width - ROOM_ACROSS)).toInt())
         val height = max(LOWEST, lines * LINE + ROOM_DOWN)

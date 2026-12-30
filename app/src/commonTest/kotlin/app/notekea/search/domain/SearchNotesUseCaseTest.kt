@@ -8,10 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SearchNotesUseCaseTest {
-    private val search = SearchNotesUseCase(
-        FuzzyMatcher(),
-        NaturalNameComparator()
-    )
+    private val search = SearchNotesUseCase(FuzzyMatcher(), NaturalNameComparator())
     private val notes = listOf(
         entry(AREPAS, 3),
         entry(
@@ -20,21 +17,13 @@ class SearchNotesUseCaseTest {
             NoteMetadata.NONE.copy(aliases = listOf("Morning coffee"))
         ),
         entry(PREPARE, 2),
-        entry(
-            WELCOME,
-            metadata = NoteMetadata.NONE.copy(title = "Start here")
-        )
+        entry(WELCOME, metadata = NoteMetadata.NONE.copy(title = "Start here"))
     )
 
     @Test
     fun `notes match by name, best first, down to letters scattered in an alias`() {
         // "Start here" (Welcome's title) holds a, r and e in order, far apart, so it comes last.
-        assertEquals(
-            listOf(AREPAS, CAFE, PREPARE, WELCOME),
-            paths(
-                search(notes, "are")
-            )
-        )
+        assertEquals(listOf(AREPAS, CAFE, PREPARE, WELCOME), paths(search(notes, "are")))
     }
 
     @Test
@@ -60,15 +49,9 @@ class SearchNotesUseCaseTest {
 
     @Test
     fun `the name wins over an alias that matches as well`() {
-        val note = entry(
-            AREPAS,
-            metadata = NoteMetadata.NONE.copy(aliases = listOf("Arepas reina"))
-        )
+        val note = entry(AREPAS, metadata = NoteMetadata.NONE.copy(aliases = listOf("Arepas reina")))
 
-        assertEquals(
-            NoteMatchField.NAME,
-            search(listOf(note), "arepas").single().field
-        )
+        assertEquals(NoteMatchField.NAME, search(listOf(note), "arepas").single().field)
     }
 
     @Test
@@ -88,15 +71,9 @@ class SearchNotesUseCaseTest {
     fun `an empty search lists the most recently modified notes, up to the limit`() {
         val results = search(notes, " ", 3)
 
-        assertEquals(
-            listOf(AREPAS, PREPARE, CAFE),
-            paths(results)
-        )
+        assertEquals(listOf(AREPAS, PREPARE, CAFE), paths(results))
 
-        assertEquals(
-            setOf(NoteMatchField.RECENT),
-            results.map { it.field }.toSet()
-        )
+        assertEquals(setOf(NoteMatchField.RECENT), results.map { it.field }.toSet())
     }
 
     private fun paths(results: List<NoteSearchResult>): List<String> = results.map {

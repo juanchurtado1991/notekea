@@ -44,9 +44,7 @@ internal class EditorVideos(
 
     /** Puts YouTube [video] in the note as pasting its address does; without a title, it gets its own. */
     fun add(video: PieceContent.Title) {
-        textEdits.format(
-            FormatAction.Embed(PieceText.write(video))
-        )
+        textEdits.format(FormatAction.Embed(PieceText.write(video)))
 
         describe(video)
     }
@@ -108,10 +106,7 @@ internal class EditorVideos(
             val isNearer = nearest < 0 || distance < abs(nearest + part.length - end)
             if (isNearer) nearest = at
 
-            at = text.indexOf(
-                part,
-                at + 1
-            )
+            at = text.indexOf(part, at + 1)
         }
 
         return nearest
@@ -131,10 +126,7 @@ internal class EditorVideos(
 
         val isVideo = AttachmentKind.of(name = name) == AttachmentKind.VIDEO
 
-        val isOver = isVideo && tools.videoCompressor.isOverLimit(
-            source.absolutePath,
-            FileLimits.MAX_SYNCED_BYTES
-        )
+        val isOver = isVideo && tools.videoCompressor.isOverLimit(source.absolutePath, FileLimits.MAX_SYNCED_BYTES)
 
         if (!isOver) return source
 
@@ -200,12 +192,7 @@ internal class EditorVideos(
 
     private fun showProgress(isDownloading: Boolean, fraction: Float) {
         host.reduce {
-            it.copy(
-                videoCompression = it.videoCompression?.copy(
-                    isDownloading = isDownloading,
-                    fraction = fraction
-                )
-            )
+            it.copy(videoCompression = it.videoCompression?.copy(isDownloading = isDownloading, fraction = fraction))
         }
     }
 }

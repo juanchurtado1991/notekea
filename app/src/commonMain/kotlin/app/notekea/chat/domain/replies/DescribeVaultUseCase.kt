@@ -59,10 +59,7 @@ class DescribeVaultUseCase(
         val context = ModelProfile.of(llmEngine).contextTokens
         val room = (context - llmEngine.countTokens(prompt)).coerceAtLeast(1)
 
-        val options = GenerationOptions(
-            (MAX_TOKENS + givenTokens).coerceAtMost(room),
-            0f
-        )
+        val options = GenerationOptions((MAX_TOKENS + givenTokens).coerceAtMost(room), 0f)
 
         // Only a layout sends notes anywhere, and none of its lines sends one where it is.
         val isLayout = ask.kinds.any {
@@ -82,10 +79,7 @@ class DescribeVaultUseCase(
     }
 
     // The notes' first words, so "resúmeme todo el vault" is not told from the names alone, "they seem to be recipes".
-    private suspend fun textsOf(
-        vaultPath: String,
-        notes: Collection<NoteEntry>
-    ): Map<RelativePath, String> {
+    private suspend fun textsOf(vaultPath: String, notes: Collection<NoteEntry>): Map<RelativePath, String> {
         val said = OverviewPrompt.saidNotes(notes)
         if (said.size > OverviewPrompt.MOST_SAID) return emptyMap()
 

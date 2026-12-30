@@ -121,22 +121,11 @@ internal class ChartEditing(private val chart: () -> Chart) {
         val scale = (current.scale * by).coerceIn(MIN_SCALE * density..MAX_SCALE * density)
         val kept = current.canvasOf(around)
 
-        view = ChartView(
-            Offset(
-                around.x - kept.x * scale,
-                around.y - kept.y * scale
-            ),
-            scale
-        )
+        view = ChartView(Offset(around.x - kept.x * scale, around.y - kept.y * scale), scale)
     }
 
     /** The middle of the canvas as it shows in [size], where a new box goes. */
-    fun middleOf(size: Size): Point? = view?.canvasOf(
-        Offset(
-            size.width / 2,
-            size.height / 2
-        )
-    )
+    fun middleOf(size: Size): Point? = view?.canvasOf(Offset(size.width / 2, size.height / 2))
 
     /** The chosen boxes, and the arrows between them, kept to paste. */
     fun copy() {

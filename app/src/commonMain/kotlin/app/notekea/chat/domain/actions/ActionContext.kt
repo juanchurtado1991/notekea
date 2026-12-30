@@ -58,10 +58,7 @@ data class ActionContext(
             latestNote?.let { "Last changed note: $it" },
             listed("Notes of the last answer", lastOnes.map(::toldOf)),
             listed(CHARTS, chartNames),
-            listed(
-                VAULT_CHARTS,
-                charts.map(ChartFile::withoutExtension)
-            ),
+            listed(VAULT_CHARTS, charts.map(ChartFile::withoutExtension)),
             "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
             listed("Folders", folders),
             listed("Notes", notes),

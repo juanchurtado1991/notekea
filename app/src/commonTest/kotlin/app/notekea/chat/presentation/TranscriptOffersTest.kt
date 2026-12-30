@@ -71,10 +71,7 @@ class TranscriptOffersTest {
         }
 
         assertEquals(
-            listOf(
-                "Shown: No encontré esto en tus notas.",
-                "Shown: I couldn't find this in your notes."
-            ),
+            listOf("Shown: No encontré esto en tus notas.", "Shown: I couldn't find this in your notes."),
             shown
         )
     }
@@ -137,10 +134,7 @@ class TranscriptOffersTest {
             null,
             TurnOutcome.ACTED,
             null,
-            ChatAction(
-                ActionStatus.DONE,
-                steps = listOf(ActionStep(ActionKind.MAKE_CARDS, text = cards))
-            )
+            ChatAction(ActionStatus.DONE, steps = listOf(ActionStep(ActionKind.MAKE_CARDS, text = cards)))
         )
 
         val written = transcript.of(ChatState(listOf(entry)))
@@ -150,10 +144,7 @@ class TranscriptOffersTest {
     // A fresh batch, 2026-12-13: a note written from notes showed as "writes Focus.md", its text nowhere.
     @Test
     fun `the transcript writes a new note's text whole`() = runTest {
-        val draft = NoteDraft(
-            RelativePath("Focus.md"),
-            "# Focus\n\nMeetings fragment deep work."
-        )
+        val draft = NoteDraft(RelativePath("Focus.md"), "# Focus\n\nMeetings fragment deep work.")
 
         val entry = ChatEntry(
             1,
@@ -167,9 +158,7 @@ class TranscriptOffersTest {
             null,
             ChatAction(
                 ActionStatus.PROPOSED,
-                steps = listOf(
-                    ActionStep(ActionKind.WRITE_FROM_NOTES, content = listOf(draft))
-                )
+                steps = listOf(ActionStep(ActionKind.WRITE_FROM_NOTES, content = listOf(draft)))
             )
         )
 

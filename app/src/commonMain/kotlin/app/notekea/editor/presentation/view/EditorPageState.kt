@@ -75,10 +75,7 @@ internal class EditorPageState(
 
         if (isSource() || block != window.last) return@derivedStateOf null
 
-        TableText.of(
-            items.textOf(buffer.text, block),
-            items.blocks.start(block)
-        )
+        TableText.of(items.textOf(buffer.text, block), items.blocks.start(block))
     }
 
     /** The cursor's block if it is always drawn as a card; never in Source, nor with several blocks selected. */
@@ -98,10 +95,7 @@ internal class EditorPageState(
 
         when {
             under != null -> {
-                FieldMode.Under(
-                    under,
-                    TextRange(under, shown.max)
-                )
+                FieldMode.Under(under, TextRange(under, shown.max))
             }
 
             table != null && cell != null -> {
@@ -237,10 +231,7 @@ internal class EditorPageState(
 
     /** Puts the cursor in the cell at [row] and [column] of the table [block] is, [x] into the cell's text. */
     fun clickCell(block: Int, row: Int, column: Int, x: Float) {
-        val table = TableText.of(
-            items.textOf(buffer.text, block),
-            items.blocks.start(block)
-        )
+        val table = TableText.of(items.textOf(buffer.text, block), items.blocks.start(block))
 
         val cell = table?.cell(row, column) ?: return
 
@@ -330,10 +321,7 @@ internal class EditorPageState(
 
     private fun wait(placement: Placement) {
         buffer.edit {
-            selection = TextRange(
-                placement.anchor ?: placement.reference,
-                placement.reference
-            )
+            selection = TextRange(placement.anchor ?: placement.reference, placement.reference)
         }
 
         this.placement = placement
@@ -347,9 +335,7 @@ internal class EditorPageState(
             !isBlockDrawn && items.isWindow(item)
         } ?: return 0f
 
-        return textInset.y + layout.getLineTop(
-            layout.getLineForOffset(shown.toShown(offset))
-        )
+        return textInset.y + layout.getLineTop(layout.getLineForOffset(shown.toShown(offset)))
     }
 
     /**
@@ -368,21 +354,12 @@ internal class EditorPageState(
         val bottom = layout.getLineBottom(layout.getLineForOffset(last))
         val inset = textInset
 
-        val position = Offset(
-            waiting.position.x - inset.x,
-            top + waiting.yIn(
-                bottom - top,
-                inset.y
-            )
-        )
+        val position = Offset(waiting.position.x - inset.x, top + waiting.yIn(bottom - top, inset.y))
 
         val offset = shown.toNote(layout.getOffsetForPosition(position))
 
         buffer.edit {
-            selection = TextRange(
-                waiting.anchor ?: offset,
-                offset
-            )
+            selection = TextRange(waiting.anchor ?: offset, offset)
         }
 
         placement = null

@@ -50,22 +50,14 @@ class ConnectionItemsScreenTest {
         val shown = render(mentions = MENTIONS)
         val empty = render(RelatedNotesState(isIndexReady = true))
 
-        val failed = render(
-            RelatedNotesState(isIndexReady = true, error = IndexRunError.Model)
-        )
+        val failed = render(RelatedNotesState(isIndexReady = true, error = IndexRunError.Model))
 
         val titles = listOf("Linked from", "Mentioned without a link", "Related")
 
-        assertTrue(
-            shown.containsAll(titles) && shown.count { it == "1" } == 3,
-            shown.toString()
-        )
+        assertTrue(shown.containsAll(titles) && shown.count { it == "1" } == 3, shown.toString())
 
         assertEquals(
-            listOf(
-                emptyList(),
-                listOf("Related", "Related notes need the search model, which could not be loaded.")
-            ),
+            listOf(emptyList(), listOf("Related", "Related notes need the search model, which could not be loaded.")),
             listOf(empty, failed)
         )
     }
@@ -76,10 +68,7 @@ class ConnectionItemsScreenTest {
         val withConnections = keys
         render(RelatedNotesState(isIndexReady = true))
 
-        assertEquals(
-            Pair<Any?, List<Any>>(FOOT_LINE_KEY, emptyList()),
-            withConnections.firstOrNull() to keys
-        )
+        assertEquals(Pair<Any?, List<Any>>(FOOT_LINE_KEY, emptyList()), withConnections.firstOrNull() to keys)
     }
 
     @Test
@@ -90,10 +79,7 @@ class ConnectionItemsScreenTest {
             textClicks = listOf("Tomato soup")
         )
 
-        assertEquals(
-            listOf("link $SOUP", "beside $SOUP", "open $SOUP"),
-            sent
-        )
+        assertEquals(listOf("link $SOUP", "beside $SOUP", "open $SOUP"), sent)
     }
 
     @Test
@@ -125,38 +111,23 @@ class ConnectionItemsScreenTest {
             textClicks = listOf("Link")
         )
 
-        assertEquals(
-            listOf<NoteMentionsIntent>(NoteMentionsIntent.OnLink(UNLINKED)),
-            intents
-        )
+        assertEquals(listOf<NoteMentionsIntent>(NoteMentionsIntent.OnLink(UNLINKED)), intents)
     }
 
     @Test
     fun `a row's menu opens its note, or opens it to the side`() {
         render(mentions = MENTIONS, onScene = ::openThenOpenBeside)
 
-        render(
-            RELATED.copy(
-                linked = listOf(RelativePath(MENU)),
-                isLinkedOpen = true
-            ),
-            onScene = ::openBeside
-        )
+        render(RELATED.copy(linked = listOf(RelativePath(MENU)), isLinkedOpen = true), onScene = ::openBeside)
 
-        assertEquals(
-            listOf("reveal $MENU 8..17", "beside $MENU", "beside $MENU"),
-            sent
-        )
+        assertEquals(listOf("reveal $MENU 8..17", "beside $MENU", "beside $MENU"), sent)
     }
 
     @Test
     fun `an unlinked row shows Link without the pointer on it`() {
         val shown = render(mentions = MENTIONS)
 
-        assertTrue(
-            "Link" in shown,
-            shown.toString()
-        )
+        assertTrue("Link" in shown, shown.toString())
     }
 
     @Test
@@ -165,9 +136,7 @@ class ConnectionItemsScreenTest {
         var related = emptyList<String>()
 
         render(
-            mentions = MENTIONS.copy(
-                mentions = NoteMentions(emptyList(), listOf(UNLINKED))
-            ),
+            mentions = MENTIONS.copy(mentions = NoteMentions(emptyList(), listOf(UNLINKED))),
             related = RelatedNotesState(),
             onScene = { unlinked = it.customActionLabels() }
         )
@@ -214,19 +183,11 @@ class ConnectionItemsScreenTest {
             UNLINKED.copy(RelativePath("Note $index.md"))
         }
 
-        val shown = render(
-            RelatedNotesState(),
-            NoteMentionsState(
-                mentions = NoteMentions(many, emptyList())
-            )
-        )
+        val shown = render(RelatedNotesState(), NoteMentionsState(mentions = NoteMentions(many, emptyList())))
 
         val rows = shown.count { it.startsWith("Note ") }
 
-        assertTrue(
-            rows in 1..MAX_COMPOSED_ROWS,
-            "$rows rows"
-        )
+        assertTrue(rows in 1..MAX_COMPOSED_ROWS, "$rows rows")
     }
 
     private fun openThenOpenBeside(scene: ImageComposeScene) {
@@ -299,10 +260,7 @@ class ConnectionItemsScreenTest {
                 ?.any { t -> t.text == text } == true
         }
 
-        scene.sendPointerEvent(
-            PointerEventType.Move,
-            node.boundsInRoot.center
-        )
+        scene.sendPointerEvent(PointerEventType.Move, node.boundsInRoot.center)
 
         clock.settle(scene)
     }

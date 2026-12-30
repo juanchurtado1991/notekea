@@ -75,9 +75,7 @@ internal object PageSources {
     }
 
     /** A site's name as an address writes it: "rome2rio.com", "www.cp.pt". */
-    val SITE = Regex(
-        "(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+${WebAddress.INNER_HOST_PARTS}\\.\\p{L}{2,}\\b"
-    )
+    val SITE = Regex("(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+${WebAddress.INNER_HOST_PARTS}\\.\\p{L}{2,}\\b")
 
     private const val MOST_TITLE = 100
     private val BRACKETS = Regex("[\\[\\]]")

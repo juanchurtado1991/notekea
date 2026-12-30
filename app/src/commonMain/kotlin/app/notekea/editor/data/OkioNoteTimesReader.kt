@@ -15,10 +15,7 @@ class OkioNoteTimesReader(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
 ) : NoteTimesReader {
-    override suspend fun times(
-        vaultPath: String,
-        path: RelativePath
-    ): NoteTimes = withContext(dispatchers.io) {
+    override suspend fun times(vaultPath: String, path: RelativePath): NoteTimes = withContext(dispatchers.io) {
         val metadata = try {
             fileSystem.metadataOrNull(vaultPath.toPath() / path.value)
         } catch (_: IOException) {

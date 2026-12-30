@@ -19,10 +19,7 @@ sealed interface PropertySettingsIntent {
     data class OnStatusDefault(val status: String) : PropertySettingsIntent
 
     /** A custom property made: [name], of [type]; nothing when the name is invalid or taken. */
-    data class OnCustomAdd(
-        val name: String,
-        val type: PropertyType
-    ) : PropertySettingsIntent
+    data class OnCustomAdd(val name: String, val type: PropertyType) : PropertySettingsIntent
 
     data class OnCustomRemove(val name: String) : PropertySettingsIntent
 
@@ -30,10 +27,7 @@ sealed interface PropertySettingsIntent {
     data class OnCustomToggle(val name: String) : PropertySettingsIntent
 
     /** The value a custom property starts at in new notes, as typed. */
-    data class OnCustomStart(
-        val name: String,
-        val text: String
-    ) : PropertySettingsIntent
+    data class OnCustomStart(val name: String, val text: String) : PropertySettingsIntent
 
     /** The window is about to close: [done] completes once what was changed is saved. */
     class OnFlushRequest(val done: CompletableDeferred<Unit>) : PropertySettingsIntent

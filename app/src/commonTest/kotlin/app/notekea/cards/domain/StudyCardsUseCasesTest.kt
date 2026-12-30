@@ -37,15 +37,9 @@ class StudyCardsUseCasesTest {
             it.copy(metadata = it.metadata.copy(textTags = listOf("flashcards")))
         }
 
-        val deck = ReadDeckUseCase(noteContentStore = store)(
-            VAULT,
-            listOf(tagged, entry("Other.md"))
-        )
+        val deck = ReadDeckUseCase(noteContentStore = store)(VAULT, listOf(tagged, entry("Other.md")))
 
-        assertEquals(
-            listOf("Capital of Peru"),
-            deck.map { it.question }
-        )
+        assertEquals(listOf("Capital of Peru"), deck.map { it.question })
     }
 
     @Test
@@ -53,20 +47,15 @@ class StudyCardsUseCasesTest {
         store.texts[note] = "#flashcards\nCapital of Peru::Lima"
 
         val card = CardFormat
-            .cardsOf(
-                note,
-                store.texts.getValue(note)
-            ).single()
+            .cardsOf(note, store.texts.getValue(note))
+            .single()
 
         store.texts[note] = "#flashcards\n\nA new first line\nCapital of Peru::Lima"
 
         val answered = AnswerCardUseCase(noteContentStore = store)(VAULT, card, CardAnswer.GOOD, today)
 
         assertEquals(
-            listOf<Any?>(
-                3,
-                "#flashcards\n\nA new first line\nCapital of Peru::Lima <!--SR:!2026-11-14,3,250-->"
-            ),
+            listOf<Any?>(3, "#flashcards\n\nA new first line\nCapital of Peru::Lima <!--SR:!2026-11-14,3,250-->"),
             listOf(answered?.line, store.texts[note])
         )
     }
@@ -76,19 +65,14 @@ class StudyCardsUseCasesTest {
         store.texts[note] = "#flashcards\nCapital of Peru::Lima"
 
         val card = CardFormat
-            .cardsOf(
-                note,
-                store.texts.getValue(note)
-            ).single()
+            .cardsOf(note, store.texts.getValue(note))
+            .single()
 
         store.texts[note] = "#flashcards\nCapital of Chile::Santiago"
 
         val answered = AnswerCardUseCase(noteContentStore = store)(VAULT, card, CardAnswer.EASY, today)
 
-        assertEquals(
-            listOf<Any?>(null, "#flashcards\nCapital of Chile::Santiago"),
-            listOf(answered, store.texts[note])
-        )
+        assertEquals(listOf<Any?>(null, "#flashcards\nCapital of Chile::Santiago"), listOf(answered, store.texts[note]))
     }
 
     // The answer was written over what was saved between the note's reading and its writing.
@@ -103,10 +87,7 @@ class StudyCardsUseCasesTest {
 
         val answered = AnswerCardUseCase(store)(VAULT, card, CardAnswer.GOOD, today)
 
-        assertEquals(
-            listOf<Any?>(null, saved),
-            listOf(answered, store.texts[note])
-        )
+        assertEquals(listOf<Any?>(null, saved), listOf(answered, store.texts[note]))
     }
 
     @Test
@@ -127,10 +108,7 @@ class StudyCardsUseCasesTest {
 
         val made = makeCards(VAULT, note)
 
-        assertEquals(
-            listOf("Capital of Peru?"),
-            (made as Outcome.Success).value.map { it.question }
-        )
+        assertEquals(listOf("Capital of Peru?"), (made as Outcome.Success).value.map { it.question })
     }
 
     // The developer's review of 2026-12-01: "How many nights at the B&B?" could not say which trip, the note's
@@ -145,9 +123,11 @@ class StudyCardsUseCasesTest {
 
         assertEquals(
             true,
-            engine.generated.single().last().text.startsWith(
-                "Note \"Trips/Norway 2023/Budget\":"
-            )
+            engine.generated
+                .single()
+                .last()
+                .text
+                .startsWith("Note \"Trips/Norway 2023/Budget\":")
         )
     }
 
@@ -163,10 +143,7 @@ class StudyCardsUseCasesTest {
             .first()
             .text
 
-        assertEquals(
-            true,
-            task.endsWith("Reply with the JSON alone, at once.")
-        )
+        assertEquals(true, task.endsWith("Reply with the JSON alone, at once."))
     }
 
     // The developer's review of 2026-12-02: a task and a row of a log are not studied; and the model points at a
@@ -185,10 +162,7 @@ class StudyCardsUseCasesTest {
 
         val judged = makeCards.judged(VAULT, note)
 
-        assertEquals(
-            listOf(CardVerdict.KEPT),
-            (judged as Outcome.Success).value.map { it.verdict }
-        )
+        assertEquals(listOf(CardVerdict.KEPT), (judged as Outcome.Success).value.map { it.verdict })
 
         assertEquals(
             "Note \"Capitals\":\n# Peru\n\n[1] The capital of Peru is Lima, on the coast.\n" +
@@ -300,9 +274,7 @@ class StudyCardsUseCasesTest {
             }
         ) { line ->
             if ("Rosa" in line) {
-                cardsOf(
-                    card("Who covers the kitchen of Peru on Thursday?", "Rosa")
-                )
+                cardsOf(card("Who covers the kitchen of Peru on Thursday?", "Rosa"))
             } else {
                 cardsOf(card("Capital of Peru?", "Lima"))
             }
@@ -322,10 +294,7 @@ class StudyCardsUseCasesTest {
 
         script(listOf(1)) { cardsOf(card("Its river?", "Rímac")) }
 
-        assertEquals(
-            Outcome.Failure(CardsProblem.NONE_BACKED),
-            makeCards(VAULT, note)
-        )
+        assertEquals(Outcome.Failure(CardsProblem.NONE_BACKED), makeCards(VAULT, note))
     }
 
     @Test

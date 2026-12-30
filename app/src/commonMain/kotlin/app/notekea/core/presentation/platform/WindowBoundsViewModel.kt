@@ -7,9 +7,7 @@ import app.notekea.core.presentation.BaseViewModel
 /** Keeps where the main window is left, for the next run; if that fails, the window opens at its default. */
 class WindowBoundsViewModel(
     private val windowBoundsStore: WindowBoundsStore
-) : BaseViewModel<WindowBoundsState, WindowBoundsIntent, Nothing>(
-        WindowBoundsState()
-    ) {
+) : BaseViewModel<WindowBoundsState, WindowBoundsIntent, Nothing>(WindowBoundsState()) {
 
     init {
         launchLogged(UNEXPECTED_ERROR_MESSAGE) {

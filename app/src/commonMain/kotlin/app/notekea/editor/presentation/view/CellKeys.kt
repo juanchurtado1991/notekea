@@ -16,10 +16,7 @@ import app.notekea.editor.presentation.model.EditorIntent
  * The keys of a table cell: Tab and Enter go to the next cell and the one below (a new row after the last), the arrows
  * cross cells and leave the table, and Backspace and Delete stop at the cell's edges.
  */
-internal class CellKeys(
-    private val page: EditorPageState,
-    private val onIntent: (EditorIntent) -> Unit
-) {
+internal class CellKeys(private val page: EditorPageState, private val onIntent: (EditorIntent) -> Unit) {
     /** False for a key that is not the table's, so the next one handles it. */
     fun onKey(event: KeyEvent): Boolean {
         val inCell = page.mode as? FieldMode.InCell
@@ -38,25 +35,13 @@ internal class CellKeys(
         val isAtStart = isPlain && isAtCellStart
         val isAtEnd = isPlain && isAtCellEnd
 
-        val above = table.cell(
-            cell.row - 1,
-            cell.column
-        )
+        val above = table.cell(cell.row - 1, cell.column)
 
-        val below = table.cell(
-            cell.row + 1,
-            cell.column
-        )
+        val below = table.cell(cell.row + 1, cell.column)
 
-        val previous = table.cell(
-            cell.row,
-            cell.column - 1
-        ) ?: table.rows.getOrNull(cell.row - 1)?.last()
+        val previous = table.cell(cell.row, cell.column - 1) ?: table.rows.getOrNull(cell.row - 1)?.last()
 
-        val next = table.cell(
-            cell.row,
-            cell.column + 1
-        ) ?: table.rows.getOrNull(cell.row + 1)?.first()
+        val next = table.cell(cell.row, cell.column + 1) ?: table.rows.getOrNull(cell.row + 1)?.first()
 
         return when (event.key) {
             Key.Tab -> {
@@ -118,9 +103,7 @@ internal class CellKeys(
 
     /** Out of the table to the line over it, if the note has one. */
     private fun leaveUp(table: TableText): Boolean {
-        go(
-            (table.start - 1).takeIf { it >= 0 }
-        )
+        go((table.start - 1).takeIf { it >= 0 })
 
         return true
     }

@@ -67,10 +67,7 @@ class CardChecks(private val llmEngine: LlmEngine) {
     }
 
     suspend fun isBacked(card: ProposedCard): Boolean {
-        val score = llmEngine.rerank(
-            "${card.question} ${card.answer}",
-            listOf(card.sentence)
-        )
+        val score = llmEngine.rerank("${card.question} ${card.answer}", listOf(card.sentence))
 
         val best = score.valueOrNull()?.firstOrNull() ?: Float.NEGATIVE_INFINITY
 

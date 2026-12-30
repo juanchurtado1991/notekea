@@ -18,9 +18,6 @@ class OrganizingToolsTest {
             .tools
             .map { it.name }
 
-        assertEquals(
-            listOf(true, true),
-            listOf(ChangeTools.rewriteNote.name in names, AnswerTool.NAME in names)
-        )
+        assertEquals(listOf(true, true), listOf(ChangeTools.rewriteNote.name in names, AnswerTool.NAME in names))
     }
 }

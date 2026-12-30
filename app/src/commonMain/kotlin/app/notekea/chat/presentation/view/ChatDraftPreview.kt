@@ -50,16 +50,10 @@ internal fun DraftPreview(draft: NoteDraft, shown: String, isWhole: Boolean = fa
             val scroll = rememberScrollState()
 
             NotekeaScrollArea(scroll, Modifier.heightIn(max = WHOLE_MAX_HEIGHT_DP.dp)) {
-                NotekeaMutedText(
-                    shown,
-                    Modifier.fillMaxWidth().verticalScroll(scroll)
-                )
+                NotekeaMutedText(shown, Modifier.fillMaxWidth().verticalScroll(scroll))
             }
         } else {
-            NotekeaMutedText(
-                shown,
-                maxLines = PREVIEW_LINES
-            )
+            NotekeaMutedText(shown, maxLines = PREVIEW_LINES)
         }
     }
 }

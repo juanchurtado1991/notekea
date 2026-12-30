@@ -24,10 +24,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
 
         fixture.putOnDisk(EMPTY, "")
 
-        fixture.putOnDisk(
-            TEMPLATE,
-            "---\ntags: [meal]\nsource: Grandma\n---\n## Notes for {{title}}, {{date}}\n"
-        )
+        fixture.putOnDisk(TEMPLATE, "---\ntags: [meal]\nsource: Grandma\n---\n## Notes for {{title}}, {{date}}\n")
     }
 
     @Test

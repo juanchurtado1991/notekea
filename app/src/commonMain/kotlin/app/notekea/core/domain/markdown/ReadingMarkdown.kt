@@ -43,10 +43,7 @@ class ReadingMarkdown {
 
         if (state?.value != UPPERCASE_DONE) return line
 
-        return line.replaceRange(
-            state.range,
-            MarkdownSyntax.TASK_DONE_STATE.toString()
-        )
+        return line.replaceRange(state.range, MarkdownSyntax.TASK_DONE_STATE.toString())
     }
 
     /** The code of a block [depth] quotes deep, without the `>` marks the renderer leaves at its line starts. */

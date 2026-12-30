@@ -14,23 +14,11 @@ import kotlin.test.assertEquals
 
 /** A property every note of the step already has is theirs, never a word the model chose. */
 class UnwrittenWordsTest {
-    private val rated = NoteMetadata.NONE.copy(
-        properties = listOf(
-            NoteProperty(
-                "rating",
-                PropertyValue.Number("4")
-            )
-        )
-    )
+    private val rated = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("rating", PropertyValue.Number("4"))))
 
-    private fun contextOf(
-        task: String = "ponle 5 estrellas a sapiens y a dune"
-    ): ToolContext = ToolContext(
+    private fun contextOf(task: String = "ponle 5 estrellas a sapiens y a dune"): ToolContext = ToolContext(
         VAULT,
-        listOf(
-            entry("Books/Sapiens.md", metadata = rated),
-            entry("Books/Dune.md")
-        ),
+        listOf(entry("Books/Sapiens.md", metadata = rated), entry("Books/Dune.md")),
         TurnTask(task),
         null
     )
@@ -44,10 +32,7 @@ class UnwrittenWordsTest {
                 .startsWith("set_property: added")
         }
 
-        assertEquals(
-            listOf(true, false),
-            added
-        )
+        assertEquals(listOf(true, false), added)
     }
 
     // "I finished reading Sapiens, mark it" (practice, 2026-12-16): "read" was taken as written, being in "reading".
@@ -74,14 +59,7 @@ class UnwrittenWordsTest {
     // The review of 2026-12-11: "rating" beside a note's "Rating" was added as a second key, the old value kept.
     @Test
     fun `a property spelt otherwise than the note spells it is asked, never a second key`() = runTest {
-        val capital = NoteMetadata.NONE.copy(
-            properties = listOf(
-                NoteProperty(
-                    "Rating",
-                    PropertyValue.Number("4")
-                )
-            )
-        )
+        val capital = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("Rating", PropertyValue.Number("4"))))
 
         val context = ToolContext(
             VAULT,
@@ -98,9 +76,6 @@ class UnwrittenWordsTest {
             "value" to "5"
         )
 
-        assertEquals(
-            false,
-            said.startsWith("set_property: added")
-        )
+        assertEquals(false, said.startsWith("set_property: added"))
     }
 }

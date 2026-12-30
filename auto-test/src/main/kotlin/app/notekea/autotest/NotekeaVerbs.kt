@@ -45,9 +45,7 @@ fun CaseScope.notekea(): CaseApp = CaseApps.of(folders.data)
  * changing files meanwhile) and launches it again on the same data, waiting until the new one is up.
  */
 fun CaseScope.relaunch(whileClosed: () -> Unit = {}) {
-    awaitNewNotekea(
-        CaseApps.quit(folders.data, whileClosed)
-    )
+    awaitNewNotekea(CaseApps.quit(folders.data, whileClosed))
 }
 
 /** Closes the window with [shortcut] (the open note is saved first) and waits until Notekea is up again. */
@@ -131,28 +129,20 @@ fun CaseScope.waitForResult(name: String) {
 fun CaseScope.expectNoResult(name: String) {
     step("Expect no result “$name”")
 
-    awaitNone(
-        paletteResult(name),
-        "expected the palette to stop listing \"$name\""
-    )
+    awaitNone(paletteResult(name), "expected the palette to stop listing \"$name\"")
 }
 
 /** Waits until the tree shows no row with [text]; the same name elsewhere (a tab, the note's foot) does not count. */
 fun CaseScope.expectNotInTree(text: String) {
     step("Expect no “$text” in the tree")
 
-    awaitNone(
-        inTree(text),
-        "expected \"$text\" to leave the tree, it stayed"
-    )
+    awaitNone(inTree(text), "expected \"$text\" to leave the tree, it stayed")
 }
 
 private fun paletteResult(name: String): SemanticsMatcher = hasText(text = name) and !hasSetTextAction() and
     hasAnyAncestor(hasTestTag(TestTags.PALETTE_RESULTS))
 
-private fun inTree(text: String): SemanticsMatcher = hasText(
-    text = text
-) and hasAnyAncestor(hasTestTag(TestTags.TREE))
+private fun inTree(text: String): SemanticsMatcher = hasText(text = text) and hasAnyAncestor(hasTestTag(TestTags.TREE))
 
 private fun CaseScope.awaitNone(matcher: SemanticsMatcher, failure: String) {
     waitFor(failure) { ui.shownNodes(matcher).isEmpty() }
@@ -188,10 +178,7 @@ fun CaseScope.rightClickInTree(text: String) {
  * is on disk a moment before its name is, and an Enter pressed in that moment goes to the tree.
  */
 fun CaseScope.expectNaming() {
-    ui.waitUntilAtLeastOneExists(
-        isFocused() and hasSetTextAction(),
-        NAMING_MILLIS
-    )
+    ui.waitUntilAtLeastOneExists(isFocused() and hasSetTextAction(), NAMING_MILLIS)
 }
 
 /** Renames the tree's [name] to [newName] from its menu, as a person would, and confirms with Enter. */
@@ -211,10 +198,7 @@ private fun CaseScope.clickUntilEditing(item: String) {
         click(item)
 
         val isEditing = runCatching {
-            ui.waitUntilAtLeastOneExists(
-                isFocused() and hasSetTextAction(),
-                MENU_MILLIS
-            )
+            ui.waitUntilAtLeastOneExists(isFocused() and hasSetTextAction(), MENU_MILLIS)
         }.isSuccess
 
         val isMenuOpen = ui.onAllNodes(hasText(item)).fetchSemanticsNodes().isNotEmpty()
@@ -235,9 +219,7 @@ internal fun CaseScope.scrollInNote(text: String, substring: Boolean = false) {
 fun CaseScope.noteText(part: String): SemanticsNodeInteraction {
     expectText(part, true)
 
-    return ui.onNode(
-        hasSetTextAction() and hasText(part, true)
-    )
+    return ui.onNode(hasSetTextAction() and hasText(part, true))
 }
 
 /**

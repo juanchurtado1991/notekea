@@ -45,10 +45,7 @@ class NotekeaOptionRowTest {
 
     @Test
     fun `the badge stays on one line in a narrow panel`() {
-        assertEquals(
-            badgeHeightAt(WIDE_DP),
-            badgeHeightAt(NARROW_DP)
-        )
+        assertEquals(badgeHeightAt(WIDE_DP), badgeHeightAt(NARROW_DP))
     }
 
     private companion object {

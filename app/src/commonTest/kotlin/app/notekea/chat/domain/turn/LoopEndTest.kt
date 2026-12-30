@@ -34,14 +34,7 @@ class LoopEndTest {
     private val cache = NoteTextCache(store)
     private val arepas = RelativePath("Recipes/Arepas.md")
 
-    private val toolsets = Toolsets(
-        mapOf(
-            WorkKind.ASK to listOf(
-                ReadTool(cache),
-                AnswerTool()
-            )
-        )
-    )
+    private val toolsets = Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool())))
 
     private suspend fun stepsOf(
         task: String,
@@ -184,10 +177,7 @@ class LoopEndTest {
             (last as AgentStep.Finished).isWebOffered
         }
 
-        assertEquals(
-            listOf(true, false),
-            offered
-        )
+        assertEquals(listOf(true, false), offered)
     }
 
     // The developer, 2026-12-10 (held-out web 1 and 2): the web is offered under an answer that says what the notes
@@ -224,10 +214,7 @@ class LoopEndTest {
         }
 
         // Holdout web 6, 2026-12-12: no web was asked, so nothing says a person is not searched.
-        assertEquals(
-            listOf(false to false, true to false, false to false),
-            offered
-        )
+        assertEquals(listOf(false to false, true to false, false to false), offered)
     }
 
     // Review, 2026-12-12: "busca en internet el teléfono de Marta y guárdalo en una nota" stays a write, its web a
@@ -295,10 +282,7 @@ class LoopEndTest {
     fun `a model that cannot be run ends the turn as its failure`() = runTest {
         engine.failure = LlmError.EngineFailed
 
-        assertEquals(
-            AgentStep.Failed(LlmError.EngineFailed),
-            stepsOf("how much water do the arepas take?").last()
-        )
+        assertEquals(AgentStep.Failed(LlmError.EngineFailed), stepsOf("how much water do the arepas take?").last())
     }
 
     // The review of 2026-12-19 (L1): the model failing on the final answer left it empty, which read as the notes
@@ -335,10 +319,7 @@ class LoopEndTest {
                 }
             }
 
-            assertEquals(
-                AgentStep.Failed(LlmError.EngineFailed),
-                stepsOf("how much water do the arepas take?").last()
-            )
+            assertEquals(AgentStep.Failed(LlmError.EngineFailed), stepsOf("how much water do the arepas take?").last())
         }
 
     private companion object {

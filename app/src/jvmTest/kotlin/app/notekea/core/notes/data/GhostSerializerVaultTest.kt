@@ -50,9 +50,7 @@ class GhostSerializerVaultTest {
 
         val invalid = notes
             .filter { (_, text) ->
-                reader.read(
-                    header = NoteDocument.fromText(text).header
-                ) is FrontmatterContent.Invalid
+                reader.read(header = NoteDocument.fromText(text).header) is FrontmatterContent.Invalid
             }.keys
 
         val incomplete = notes
@@ -60,10 +58,7 @@ class GhostSerializerVaultTest {
                 text.contains(SOURCE_PROPERTY) && SECTIONS.any { !text.contains(it) }
             }.keys
 
-        assertEquals(
-            emptySet<RelativePath>() to emptySet(),
-            invalid to incomplete
-        )
+        assertEquals(emptySet<RelativePath>() to emptySet(), invalid to incomplete)
     }
 
     companion object {

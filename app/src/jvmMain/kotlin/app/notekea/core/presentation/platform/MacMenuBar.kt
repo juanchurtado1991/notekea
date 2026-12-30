@@ -63,10 +63,7 @@ object MacMenuBar {
     }
 
     @Composable
-    private fun MenuBarScope.FileMenu(
-        conventions: PlatformConventions,
-        shortcuts: ShortcutDispatcher
-    ) {
+    private fun MenuBarScope.FileMenu(conventions: PlatformConventions, shortcuts: ShortcutDispatcher) {
         Menu(stringResource(Res.string.menu_file)) {
             item(
                 Res.string.about_shortcut_new_note,
@@ -97,10 +94,7 @@ object MacMenuBar {
     }
 
     @Composable
-    private fun MenuBarScope.NoteMenu(
-        conventions: PlatformConventions,
-        shortcuts: ShortcutDispatcher
-    ) {
+    private fun MenuBarScope.NoteMenu(conventions: PlatformConventions, shortcuts: ShortcutDispatcher) {
         Menu(stringResource(Res.string.menu_note)) {
             item(
                 Res.string.about_shortcut_template,
@@ -123,10 +117,7 @@ object MacMenuBar {
     }
 
     @Composable
-    private fun MenuBarScope.ViewMenu(
-        conventions: PlatformConventions,
-        shortcuts: ShortcutDispatcher
-    ) {
+    private fun MenuBarScope.ViewMenu(conventions: PlatformConventions, shortcuts: ShortcutDispatcher) {
         Menu(stringResource(Res.string.menu_view)) {
             item(
                 Res.string.about_shortcut_sidebar,
@@ -175,10 +166,7 @@ object MacMenuBar {
     }
 
     @Composable
-    private fun MenuBarScope.GoMenu(
-        conventions: PlatformConventions,
-        shortcuts: ShortcutDispatcher
-    ) {
+    private fun MenuBarScope.GoMenu(conventions: PlatformConventions, shortcuts: ShortcutDispatcher) {
         Menu(stringResource(Res.string.menu_go)) {
             item(
                 Res.string.about_shortcut_search_notes,
@@ -211,10 +199,7 @@ object MacMenuBar {
     @Composable
     private fun MenuBarScope.HelpMenu(dialogs: WindowDialogs) {
         Menu(stringResource(Res.string.menu_help)) {
-            Item(
-                stringResource(Res.string.about_shortcuts_title),
-                onClick = { dialogs.show(WindowDialog.SHORTCUTS) }
-            )
+            Item(stringResource(Res.string.about_shortcuts_title), onClick = { dialogs.show(WindowDialog.SHORTCUTS) })
         }
     }
 

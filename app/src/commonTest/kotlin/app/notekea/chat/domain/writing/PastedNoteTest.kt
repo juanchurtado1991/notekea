@@ -35,10 +35,7 @@ class PastedNoteTest {
         )
 
         assertEquals(
-            NoteDraft(
-                RelativePath("Install notes.md"),
-                "# Install notes\n\n$pasted\n"
-            ),
+            NoteDraft(RelativePath("Install notes.md"), "# Install notes\n\n$pasted\n"),
             (written as Outcome.Success).value.content.single()
         )
     }

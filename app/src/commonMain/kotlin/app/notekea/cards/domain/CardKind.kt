@@ -4,10 +4,7 @@ package app.notekea.cards.domain
  * What a card asks. Knowledge, what was set or agreed, health and what stays true of someone or something are worth
  * studying; the rest is not. The model sorts each card (reads [told], writes [id]); the code decides by [isStudied].
  */
-enum class CardKind(
-    val isStudied: Boolean,
-    val told: String
-) {
+enum class CardKind(val isStudied: Boolean, val told: String) {
     KNOWLEDGE(
         true,
         "something to know and use again: a definition, a finding, a parameter or a rate, a rule, how " +
@@ -29,27 +26,15 @@ enum class CardKind(
         "the notes' own data: a tag, when a note was made or changed, which note holds what, what a " +
             "note is about, a state that passes (pending, paid, drafting)"
     ),
-    CHANGING(
-        false,
-        "what changes by the week: what is left in stock, whose turn it is in a rota"
-    ),
+    CHANGING(false, "what changes by the week: what is left in stock, whose turn it is in a rota"),
     DAY_RECORD(
         false,
         "a record of a day gone by: a task done, a receipt, a purchase, one sale, a session, a payment " +
             "made, a row of a log or of a trip's diary"
     ),
-    TRIVIAL(
-        false,
-        "a trivial preference, a passing remark, a guess, a running total, an open question"
-    ),
-    LOOKUP(
-        false,
-        "what one only looks up when needed: a phone number, an address"
-    ),
-    YES_OR_NO(
-        false,
-        "only whether something is so or not: the whole answer is a yes or a no, in any language"
-    ),
+    TRIVIAL(false, "a trivial preference, a passing remark, a guess, a running total, an open question"),
+    LOOKUP(false, "what one only looks up when needed: a phone number, an address"),
+    YES_OR_NO(false, "only whether something is so or not: the whole answer is a yes or a no, in any language"),
     RESTATED(false, "the answer only says again what the question says");
 
     /** The word the model writes for it. */

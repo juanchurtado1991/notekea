@@ -97,9 +97,8 @@ fun NotekeaStatusLabel(
     val label = @Composable {
         Row(
             modifier
-                .then(
-                    other = click
-                ).padding(horizontal = NotekeaDimensions.SpacingS),
+                .then(other = click)
+                .padding(horizontal = NotekeaDimensions.SpacingS),
             Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
             Alignment.CenterVertically
         ) {
@@ -149,9 +148,8 @@ fun NotekeaStatusProgress(label: String) {
 
         LinearProgressIndicator(
             Modifier
-                .width(
-                    width = PROGRESS_WIDTH_DP.dp
-                ).height(PROGRESS_HEIGHT_DP.dp),
+                .width(width = PROGRESS_WIDTH_DP.dp)
+                .height(PROGRESS_HEIGHT_DP.dp),
             MaterialTheme.colorScheme.primary,
             MaterialTheme.colorScheme.surfaceVariant
         )

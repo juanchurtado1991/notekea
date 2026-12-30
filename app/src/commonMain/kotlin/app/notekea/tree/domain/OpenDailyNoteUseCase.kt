@@ -48,9 +48,7 @@ class OpenDailyNoteUseCase(
         val places = dailyNotes.pathsOf(day, settings).map { noteFileOperations.placeOf(vaultPath, it) }
 
         places.firstOrNull { noteFileOperations.exists(vaultPath, it) }?.let {
-            return Outcome.Success(
-                FollowedLink(it, false)
-            )
+            return Outcome.Success(FollowedLink(it, false))
         }
 
         val unclear = settings.unclear[day].orEmpty()

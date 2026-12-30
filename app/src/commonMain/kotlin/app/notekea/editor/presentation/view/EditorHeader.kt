@@ -198,10 +198,7 @@ private fun NoteMetaLine(info: NoteInfo) {
             }
         }
     ) {
-        NotekeaMutedText(
-            parts.joinToString(META_SEPARATOR),
-            Modifier.padding(top = NotekeaDimensions.SpacingS)
-        )
+        NotekeaMutedText(parts.joinToString(META_SEPARATOR), Modifier.padding(top = NotekeaDimensions.SpacingS))
     }
 }
 
@@ -231,9 +228,7 @@ private fun BookmarkStar(
         if (isBookmarked) NotekeaIcons.Bookmarked else NotekeaIcons.Bookmark,
         stringResource(label),
         { onIntent(EditorIntent.OnBookmarkToggle) },
-        shortcutHint = platformConventions.bookmarkShortcut.label(
-            platformConventions.operatingSystem
-        ),
+        shortcutHint = platformConventions.bookmarkShortcut.label(platformConventions.operatingSystem),
         takesFocus = false,
         tint = if (isBookmarked) NotekeaColors.bookmark else null
     )
@@ -253,9 +248,7 @@ private fun DayArrows(
         stringResource(Res.string.editor_previous_day),
         { onIntent(EditorIntent.OnDayStep(-1)) },
         enabled = neighbors.previous != null,
-        shortcutHint = platformConventions.previousDayShortcut.label(
-            operatingSystem
-        ),
+        shortcutHint = platformConventions.previousDayShortcut.label(operatingSystem),
         takesFocus = false
     )
 
@@ -294,10 +287,7 @@ internal fun NoteToolbar(
                 .parent
                 ?.takeUnless { it.isRoot }
                 ?.let { folder ->
-                    FolderPath(
-                        folder,
-                        { onIntent(EditorIntent.OnFolderReveal) }
-                    )
+                    FolderPath(folder, { onIntent(EditorIntent.OnFolderReveal) })
                 }
         }
     )

@@ -37,12 +37,7 @@ class CodeReviewToolsTest {
             entry(
                 lease.value,
                 metadata = NoteMetadata.NONE.copy(
-                    properties = listOf(
-                        NoteProperty(
-                            "keywords",
-                            PropertyValue.Number("3")
-                        )
-                    )
+                    properties = listOf(NoteProperty("keywords", PropertyValue.Number("3")))
                 )
             )
         ),
@@ -62,14 +57,8 @@ class CodeReviewToolsTest {
         runner.found = FoundNotes(
             isTasks = true,
             rows = listOf(
-                row(
-                    "water the plants",
-                    CalendarDate(2026, 11, 15)
-                ),
-                row(
-                    "renew the passport",
-                    CalendarDate(2027, 2, 3)
-                )
+                row("water the plants", CalendarDate(2026, 11, 15)),
+                row("renew the passport", CalendarDate(2027, 2, 3))
             )
         )
 
@@ -77,10 +66,7 @@ class CodeReviewToolsTest {
         val soon = said(tasks, "from" to "today", "to" to "tomorrow")
 
         assertEquals(
-            listOf(
-                listOf("water the plants"),
-                "tasks: I cannot tell which day soon is. Write it as 2026-12-06."
-            ),
+            listOf(listOf("water the plants"), "tasks: I cannot tell which day soon is. Write it as 2026-12-06."),
             listOf(
                 listOf("water the plants", "renew the passport").filter {
                     it in soon
@@ -94,25 +80,14 @@ class CodeReviewToolsTest {
     // tasks were late or undated. From today itself, late ones are kept (LateTasksTest); from another day, said so.
     @Test
     fun `a range that keeps no task says so, then lists every open task`() = runTest {
-        runner.found = FoundNotes(
-            isTasks = true,
-            rows = listOf(
-                row(
-                    "book the flights",
-                    CalendarDate(2026, 11, 1)
-                )
-            )
-        )
+        runner.found = FoundNotes(isTasks = true, rows = listOf(row("book the flights", CalendarDate(2026, 11, 1))))
 
         val tasks = TasksTool(runner)
         val pending = said(tasks, "from" to "2026-11-15", "to" to "2027-11-15")
 
         assertEquals(
             listOf(true, true),
-            listOf(
-                "No open task is dated 2026-11-15 to 2027-11-15." in pending,
-                "book the flights" in pending
-            )
+            listOf("No open task is dated 2026-11-15 to 2027-11-15." in pending, "book the flights" in pending)
         )
     }
 
@@ -146,10 +121,7 @@ class CodeReviewToolsTest {
             "question" to "how much is the rent?"
         )
 
-        assertEquals(
-            true,
-            "could not be read, as the model failed" in digest
-        )
+        assertEquals(true, "could not be read, as the model failed" in digest)
     }
 
     // The code review of 2026-11-22: "keywords" holds "words", so the property was counted as the notes' words.
@@ -163,8 +135,5 @@ class CodeReviewToolsTest {
         )
     }
 
-    private fun row(
-        text: String,
-        date: CalendarDate
-    ) = FoundRow(lease, listOf(text), due = "later", date = date)
+    private fun row(text: String, date: CalendarDate) = FoundRow(lease, listOf(text), due = "later", date = date)
 }

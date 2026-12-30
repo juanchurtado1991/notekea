@@ -43,9 +43,7 @@ private fun SuiteBuilder.todayButton() {
         val journal = Files.list(file("$PLAYGROUND/Journal")).use { it.count() }
 
         if (journal != 4L) {
-            throw CaseFailure(
-                "expected one note for today in Journal, it holds $journal notes"
-            )
+            throw CaseFailure("expected one note for today in Journal, it holds $journal notes")
         }
     }
 }
@@ -62,10 +60,7 @@ private fun SuiteBuilder.todayFromAnywhere() {
 }
 
 private fun SuiteBuilder.dayArrows() {
-    automated(
-        "1.10-03",
-        "The arrows and Mod+Alt+arrows step through the daily notes"
-    ) {
+    automated("1.10-03", "The arrows and Mod+Alt+arrows step through the daily notes") {
         openPlayground()
         openNote("2026-10-21", "#travel")
         clickIcon("Previous daily note")
@@ -83,18 +78,13 @@ private fun SuiteBuilder.dayArrows() {
 }
 
 private fun SuiteBuilder.dailyFromSettings() {
-    automated(
-        "1.10-04",
-        "Obsidian's daily note settings decide the folder, the name and the text"
-    ) {
+    automated("1.10-04", "Obsidian's daily note settings decide the folder, the name and the text") {
         openVault(DAILY_VAULT, "Diary")
 
         press(Mod + Key.D)
         val today = LocalDate.now()
 
-        val note = "$DAILY_VAULT/Diary/${today.year}/${month(
-            today
-        )}/${dailyName(today)}.md"
+        val note = "$DAILY_VAULT/Diary/${today.year}/${month(today)}/${dailyName(today)}.md"
 
         expectFile(note, containing = "# ${dailyName(today)}")
 
@@ -102,9 +92,7 @@ private fun SuiteBuilder.dailyFromSettings() {
 
         expectFile(
             note,
-            containing = "## Plan for ${today.format(
-                DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
-            )}"
+            containing = "## Plan for ${today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH))}"
         )
 
         expectFile(note, containing = "- [ ]")
@@ -164,9 +152,7 @@ private fun CaseScope.titleShows(name: String) {
     titleField(name)
 }
 
-private fun month(date: LocalDate): String = date.format(
-    DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH)
-)
+private fun month(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
 
 // Obsidian's "dddd, MMMM Do YYYY": Thursday, October 22nd 2026.
 private fun dailyName(date: LocalDate): String {

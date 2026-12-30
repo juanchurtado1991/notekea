@@ -24,9 +24,7 @@ class SqliteStepMemoryTest {
         )
 
         assertEquals(
-            listOf(
-                StepChunk(0, 1)
-            ),
+            listOf(StepChunk(0, 1)),
             memory.ranked(
                 "turn",
                 "investiga las mejores técnicas para memorizar",
@@ -82,10 +80,7 @@ class SqliteStepMemoryTest {
             listOf("read Concert", "The notes of the melody are high.", "The stage is small.", "Doors open at eight.")
         )
 
-        assertEquals(
-            listOf(StepChunk(0, 1), StepChunk(0, 2)),
-            memory.ranked("turn", "find the notes", setOf(0), 5)
-        )
+        assertEquals(listOf(StepChunk(0, 1), StepChunk(0, 2)), memory.ranked("turn", "find the notes", setOf(0), 5))
     }
 
     // A part under a fifth of the best one's rank was left out, though there was room for it.
@@ -163,10 +158,7 @@ class SqliteStepMemoryTest {
             memory.ranked("turn", "Tomaten Sonne Wasser Dünger", hidden, most)
         }
 
-        assertEquals(
-            listOf(listOf(StepChunk(0, 0), StepChunk(0, 1), StepChunk(1, 1)), listOf(StepChunk(1, 1))),
-            ranked
-        )
+        assertEquals(listOf(listOf(StepChunk(0, 0), StepChunk(0, 1), StepChunk(1, 1)), listOf(StepChunk(1, 1))), ranked)
     }
 
     // The evaluation runs four turns at once: one turn's parts weighed the words of another's (2026-12-01).
@@ -180,10 +172,7 @@ class SqliteStepMemoryTest {
         keptIn("b", other)
         val beside = rankedOfA()
 
-        assertEquals(
-            listOf(StepChunk(0, 0), StepChunk(0, 1)),
-            beside.takeIf { it == alone }
-        )
+        assertEquals(listOf(StepChunk(0, 0), StepChunk(0, 1)), beside.takeIf { it == alone })
     }
 
     private suspend fun keptIn(space: String, chunks: List<String>) = memory.keep(space, 0, chunks)

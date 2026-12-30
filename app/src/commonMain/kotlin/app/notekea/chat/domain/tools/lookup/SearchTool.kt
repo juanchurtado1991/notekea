@@ -17,20 +17,14 @@ import app.notekea.core.notes.domain.TextFolder
 /**
  * Note passages that match some words, notes whose properties hold one, and every note whose text writes them all.
  */
-class SearchTool(
-    private val passageSearch: PassageSearch,
-    private val noteTextCache: NoteTextCache
-) : ChatTool {
+class SearchTool(private val passageSearch: PassageSearch, private val noteTextCache: NoteTextCache) : ChatTool {
     override val name = NAME
     override val description =
         "words to look for in the notes; you get the passages that match and every note that writes them."
     override val arguments = listOf(ToolArgument(QUERY))
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(QUERY)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text(QUERY)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val query = call.text(QUERY)
@@ -78,9 +72,7 @@ class SearchTool(
 
         val said = words.joinToString(" ")
 
-        return listOf(
-            "Every note that writes \"$said\" (${names.size}): ${CutList.inLine(names, WRITING_NOTES)}"
-        )
+        return listOf("Every note that writes \"$said\" (${names.size}): ${CutList.inLine(names, WRITING_NOTES)}")
     }
 
     // The notes and charts whose name writes every word of the query: "Study Cards" is the chart "Ecosistema Qwen y
@@ -135,10 +127,8 @@ class SearchTool(
     // The words of a text, folded, split at every mark: split at spaces, commas, stops and "?" only, a word would
     // keep its quotes, its brackets or its "¿".
     private fun wordsOf(text: String): Set<String> = TextFolder
-        .words(
-            text,
-            MIN_WORD
-        ).toSet()
+        .words(text, MIN_WORD)
+        .toSet()
 
     // The index reads a note's text, not its frontmatter: notes whose properties hold a word of the query. One
     // already among the passages is listed too, as its passage may not say them. They are a few, as the passages are:

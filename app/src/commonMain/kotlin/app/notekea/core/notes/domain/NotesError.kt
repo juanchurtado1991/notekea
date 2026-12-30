@@ -14,10 +14,7 @@ sealed interface NotesError {
     data class ClipboardToolMissing(val tool: String) : NotesError
 
     /** [notes] may be [day]'s note, their names not read for certain: none is made beside them without asking. */
-    data class DayUnclear(
-        val day: CalendarDate,
-        val notes: List<RelativePath>
-    ) : NotesError
+    data class DayUnclear(val day: CalendarDate, val notes: List<RelativePath>) : NotesError
 
     /** Moved or deleted outside Notekea before the action ran. */
     data class EntryMissing(val path: String) : NotesError

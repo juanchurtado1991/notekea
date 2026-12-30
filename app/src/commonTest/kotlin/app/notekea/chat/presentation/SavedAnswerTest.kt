@@ -19,10 +19,7 @@ class SavedAnswerTest {
         ChatScope.VAULT,
         ChatStep.WRITING,
         "Tienes 2 libros: Dune [1] y Sapiens [2].",
-        listOf(
-            source(1, "Books/Dune.md"),
-            source(2, "Books/Sapiens.md")
-        ),
+        listOf(source(1, "Books/Dune.md"), source(2, "Books/Sapiens.md")),
         null,
         TurnOutcome.ANSWERED,
         null
@@ -33,10 +30,7 @@ class SavedAnswerTest {
         val request = SavedAnswer.requestOf(REQUEST, answered, emptyList())
 
         assertEquals(
-            listOf(
-                "Tienes 2 libros: Dune [1] y Sapiens [2].\n\n[1] [[Dune]]\n[2] [[Sapiens]]",
-                REQUEST
-            ),
+            listOf("Tienes 2 libros: Dune [1] y Sapiens [2].\n\n[1] [[Dune]]\n[2] [[Sapiens]]", REQUEST),
             listOf(request.given, request.words)
         )
     }

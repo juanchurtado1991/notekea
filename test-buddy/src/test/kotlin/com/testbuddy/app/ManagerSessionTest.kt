@@ -70,9 +70,7 @@ class ManagerSessionTest {
 
         send(
             session,
-            RunnerEvent.Ended(
-                CaseResult.Passed("1.1-01", 2.seconds)
-            ),
+            RunnerEvent.Ended(CaseResult.Passed("1.1-01", 2.seconds)),
             RunnerEvent.Ended(
                 CaseResult.Failed(
                     "1.1-02",
@@ -88,10 +86,7 @@ class ManagerSessionTest {
 
         assertEquals(false, session.state.value.isRunning)
 
-        assertEquals(
-            session.state.value.results,
-            session().state.value.results
-        )
+        assertEquals(session.state.value.results, session().state.value.results)
     }
 
     @Test
@@ -121,9 +116,7 @@ class ManagerSessionTest {
         send(
             session,
             RunnerEvent.Started("1.1-01"),
-            RunnerEvent.Ended(
-                CaseResult.Passed("1.1-01", 1.seconds)
-            )
+            RunnerEvent.Ended(CaseResult.Passed("1.1-01", 1.seconds))
         )
 
         end(1)
@@ -219,10 +212,7 @@ class ManagerSessionTest {
         val session = session()
         session.select(ManagerTab.MANUAL)
 
-        assertEquals(
-            listOf("Open the app.", "Look at it, closely."),
-            suite.manual.first().stepList
-        )
+        assertEquals(listOf("Open the app.", "Look at it, closely."), suite.manual.first().stepList)
 
         session.nextStep()
         session.nextStep()
@@ -237,10 +227,7 @@ class ManagerSessionTest {
             }
         )
 
-        assertEquals(
-            "first draft",
-            folders.data.resolve("notes/draft.txt").readText()
-        )
+        assertEquals("first draft", folders.data.resolve("notes/draft.txt").readText())
 
         assertEquals(mapOf("SAMPLE_CRASH_TEST" to "1"), session.launchEnvironment())
 
@@ -267,18 +254,11 @@ class ManagerSessionTest {
 
         assertEquals(ManagerTab.REPORT, session.state.value.tab)
 
-        assertEquals(
-            "png",
-            folders.report.resolve("1.2-02.png").readText()
-        )
+        assertEquals("png", folders.report.resolve("1.2-02.png").readText())
 
         val report = folders.report.resolve("report.txt").readText()
 
-        assertTrue(
-            report.contains(
-                "❌ 1.2-02 Opens the note: \"the note was empty\" (screenshot: 1.2-02.png)"
-            )
-        )
+        assertTrue(report.contains("❌ 1.2-02 Opens the note: \"the note was empty\" (screenshot: 1.2-02.png)"))
 
         assertTrue(report.contains("Last steps in Sample:"))
         assertTrue(report.contains(" Editor: OnOpen"))

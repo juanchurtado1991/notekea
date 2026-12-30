@@ -30,15 +30,9 @@ internal fun followChatVaultChange(change: ChatVaultChange, viewModels: Workspac
         is ChatVaultChange.Moved -> {
             viewModels.tree.onIntent(VaultTreeIntent.OnMovedByChat(change.from, change.to))
 
-            followTreeEffect(
-                VaultTreeEffect.EntryRenamed(change.from, change.to),
-                viewModels
-            )
+            followTreeEffect(VaultTreeEffect.EntryRenamed(change.from, change.to), viewModels)
 
-            followTreeEffect(
-                VaultTreeEffect.NotesRewritten(change.rewritten),
-                viewModels
-            )
+            followTreeEffect(VaultTreeEffect.NotesRewritten(change.rewritten), viewModels)
         }
 
         is ChatVaultChange.Rewritten -> {
@@ -48,10 +42,7 @@ internal fun followChatVaultChange(change: ChatVaultChange, viewModels: Workspac
         is ChatVaultChange.Trashed -> {
             viewModels.tree.onIntent(VaultTreeIntent.OnTrashedByChat(change.path))
 
-            followTreeEffect(
-                VaultTreeEffect.EntryDeleted(change.path),
-                viewModels
-            )
+            followTreeEffect(VaultTreeEffect.EntryDeleted(change.path), viewModels)
         }
 
         is ChatVaultChange.BookmarksChanged -> {

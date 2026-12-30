@@ -48,22 +48,10 @@ class PointedAppendTest {
         )
 
         made?.let {
-            ChangeTools.createNote.run(
-                ToolCall(
-                    ChangeTools.createNote.name,
-                    mapOf("title" to it)
-                ),
-                context
-            )
+            ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to it)), context)
         }
 
-        ChangeTools.append.run(
-            ToolCall(
-                ChangeTools.append.name,
-                mapOf("note" to note, "text" to "a line")
-            ),
-            context
-        )
+        ChangeTools.append.run(ToolCall(ChangeTools.append.name, mapOf("note" to note, "text" to "a line")), context)
 
         return context.work.changes.count { it.kind == ActionKind.APPEND_TEXT }
     }
@@ -74,10 +62,7 @@ class PointedAppendTest {
             listOf(0, 1, 1, 1, 1, 0, 0),
             listOf(
                 addedTo("Home", "remember that I am allergic to peanuts"),
-                addedTo(
-                    "Projects/Garden",
-                    "add to my garden plan that the beds need mulch"
-                ),
+                addedTo("Projects/Garden", "add to my garden plan that the beds need mulch"),
                 addedTo(
                     "Journal/2026-10-25",
                     "add to today's journal that I ran 5 km",
@@ -164,10 +149,7 @@ class PointedAppendTest {
 
             repeat(tries) {
                 ChangeTools.append.run(
-                    ToolCall(
-                        ChangeTools.append.name,
-                        mapOf("note" to "Projects/Trip to Lisbon", "text" to "2,55 €")
-                    ),
+                    ToolCall(ChangeTools.append.name, mapOf("note" to "Projects/Trip to Lisbon", "text" to "2,55 €")),
                     context
                 )
             }

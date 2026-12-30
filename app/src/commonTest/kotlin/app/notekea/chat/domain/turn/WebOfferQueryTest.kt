@@ -52,19 +52,13 @@ class WebOfferQueryTest {
 
     @Test
     fun `an answer the notes lack offers the web for what the request asks`() = runTest {
-        assertEquals(
-            true to "ranas",
-            offeredFor("ask", "investiga qué comen las ranas")
-        )
+        assertEquals(true to "ranas", offeredFor("ask", "investiga qué comen las ranas"))
     }
 
     // "crea notas sobre gemma 4" searched, found nothing and offered nothing (the developer, 2026-12-14).
     @Test
     fun `a note to write the notes have nothing for offers the web too`() = runTest {
-        assertEquals(
-            true to "ranas",
-            offeredFor("write", "crea notas sobre ranas")
-        )
+        assertEquals(true to "ranas", offeredFor("write", "crea notas sobre ranas"))
     }
 
     // "averigua cuántas páginas tiene dune y ponlo en su nota" (practice web, 2026-12-17) offered nothing.
@@ -73,10 +67,7 @@ class WebOfferQueryTest {
         assertEquals(
             listOf(true to "ranas", false to null, false to null),
             listOf(
-                offeredFor(
-                    "organize",
-                    "averigua qué comen las ranas y ponlo en Arepas"
-                ),
+                offeredFor("organize", "averigua qué comen las ranas y ponlo en Arepas"),
                 offeredFor("organize", "tag the note about frogs"),
                 offeredFor("organize", "add the tag frogs to my Berlin note")
             )

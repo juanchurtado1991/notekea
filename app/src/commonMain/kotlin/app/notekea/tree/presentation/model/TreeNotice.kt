@@ -9,17 +9,11 @@ sealed interface TreeNotice {
      * What could not be saved of the note named [note] was kept in the note named [copy], or apart until the note opens
      * again when even that could not be written (null).
      */
-    data class UnsavedKept(
-        val note: String,
-        val copy: String?
-    ) : TreeNotice
+    data class UnsavedKept(val note: String, val copy: String?) : TreeNotice
 
     /**
      * Links were updated after a rename in the notes named [notes] (by name, sorted); [skippedCount] notes changed
      * meanwhile and were left as they were.
      */
-    data class LinksUpdated(
-        val notes: List<String>,
-        val skippedCount: Int
-    ) : TreeNotice
+    data class LinksUpdated(val notes: List<String>, val skippedCount: Int) : TreeNotice
 }

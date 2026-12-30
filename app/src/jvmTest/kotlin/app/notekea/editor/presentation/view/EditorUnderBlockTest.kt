@@ -21,10 +21,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 class EditorUnderBlockTest {
-    private val buffer = TextFieldState(
-        BODY,
-        TextRange(BODY.length)
-    )
+    private val buffer = TextFieldState(BODY, TextRange(BODY.length))
 
     @Test
     fun `two lines under a callout it is drawn, and the field holds only the lines under it`() = runComposeUiTest {
@@ -40,10 +37,7 @@ class EditorUnderBlockTest {
         buffer.edit { selection = TextRange(BODY.length - 1) }
         waitForIdle()
 
-        assertEquals(
-            ListGlyphs.ICON_ROOM + "Tip\nRest the dough\n\n",
-            fieldText()
-        )
+        assertEquals(ListGlyphs.ICON_ROOM + "Tip\nRest the dough\n\n", fieldText())
     }
 
     @Test
@@ -54,10 +48,7 @@ class EditorUnderBlockTest {
             field().performTextInput("Next")
             waitForIdle()
 
-            assertEquals(
-                BODY + "Next" to "Next",
-                buffer.text.toString() to fieldText()
-            )
+            assertEquals(BODY + "Next" to "Next", buffer.text.toString() to fieldText())
 
             drawn(text = "Rest the dough")[0].performMouseInput { click() }
             waitForIdle()

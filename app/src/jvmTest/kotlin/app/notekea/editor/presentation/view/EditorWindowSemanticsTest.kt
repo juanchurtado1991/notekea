@@ -66,17 +66,11 @@ class EditorWindowSemanticsTest {
 
         field.performTextInput("Then: ")
 
-        assertEquals(
-            BODY.replace(SERVE, "Then: $SERVE"),
-            buffer.text.toString()
-        )
+        assertEquals(BODY.replace(SERVE, "Then: $SERVE"), buffer.text.toString())
 
         field.performTextReplacement("# Cachapas\r\n\r\nSweet corn.")
 
-        assertEquals(
-            "# Cachapas\n\nSweet corn.",
-            buffer.text.toString()
-        )
+        assertEquals("# Cachapas\n\nSweet corn.", buffer.text.toString())
     }
 
     companion object {

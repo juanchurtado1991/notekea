@@ -62,12 +62,7 @@ class GraphCanvasClipTest {
             press()
 
             repeat(STEPS) {
-                moveBy(
-                    Offset(
-                        0f,
-                        -height / STEPS.toFloat()
-                    )
-                )
+                moveBy(Offset(0f, -height / STEPS.toFloat()))
             }
 
             release()

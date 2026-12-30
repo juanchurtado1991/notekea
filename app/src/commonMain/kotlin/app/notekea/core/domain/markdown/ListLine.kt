@@ -27,10 +27,7 @@ data class ListLine(
 
             val hasSpace = prefix.getOrNull(index = end)?.let { StringPatterns.isIndent(it) } == true
 
-            return prefix.substring(
-                0,
-                if (hasSpace) end + 1 else end
-            )
+            return prefix.substring(0, if (hasSpace) end + 1 else end)
         }
 
     /** The indentation after any quote marks, which tells list levels apart. */

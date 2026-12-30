@@ -103,10 +103,7 @@ class FileChatHistoryStoreTest {
 
         store.save(VAULT, Conversation(listOf(turn)))
 
-        assertEquals(
-            Conversation() to listOf(turn),
-            damaged to store.load(VAULT).turns
-        )
+        assertEquals(Conversation() to listOf(turn), damaged to store.load(VAULT).turns)
     }
 
     // The review of 2026-12-28: the first turn after a damaged file, or one of a newer version, wrote over every turn.
@@ -124,10 +121,7 @@ class FileChatHistoryStoreTest {
         val aside = folder.listDirectoryEntries().filter { "unread" in it.name }.map { it.readText() }
         store.clear(VAULT)
 
-        assertEquals(
-            damaged.toSet() to 0,
-            aside.toSet() to folder.listDirectoryEntries().size
-        )
+        assertEquals(damaged.toSet() to 0, aside.toSet() to folder.listDirectoryEntries().size)
     }
 
     // `docs/agent-loop.md`, step 3: a chat reopened knows what it read and did, and what was compacted.
@@ -163,10 +157,7 @@ class FileChatHistoryStoreTest {
 
         store.save(VAULT, conversation)
 
-        assertEquals(
-            conversation,
-            store.load(VAULT)
-        )
+        assertEquals(conversation, store.load(VAULT))
     }
 
     // A history written before step 3 holds, for each turn, only its answer and its sources.
@@ -181,10 +172,7 @@ class FileChatHistoryStoreTest {
                 """water","headingPath":["Arepas","Ingredients"]}]}]}"""
         )
 
-        assertEquals(
-            Conversation(listOf(turn)),
-            store.load(VAULT)
-        )
+        assertEquals(Conversation(listOf(turn)), store.load(VAULT))
     }
 
     // A chat saved when an item could hold what a tool gave back, and where it came from.
@@ -230,10 +218,7 @@ class FileChatHistoryStoreTest {
             (1..SAVES)
                 .map { count ->
                     async {
-                        store.save(
-                            VAULT,
-                            Conversation(List(count) { turn })
-                        )
+                        store.save(VAULT, Conversation(List(count) { turn }))
                     }
                 }.awaitAll()
         } finally {
@@ -247,15 +232,9 @@ class FileChatHistoryStoreTest {
     // in place once, so a save while the chat read it was lost.
     @Test
     fun `a save the system refuses for a moment lands when tried again`() = runBlocking {
-        storeOn(FileSystem.SYSTEM.refusingMoves(2)).save(
-            VAULT,
-            Conversation(listOf(turn))
-        )
+        storeOn(FileSystem.SYSTEM.refusingMoves(2)).save(VAULT, Conversation(listOf(turn)))
 
-        assertEquals(
-            listOf(turn),
-            store.load(VAULT).turns
-        )
+        assertEquals(listOf(turn), store.load(VAULT).turns)
     }
 
     private fun storeOn(fileSystem: FileSystem) = FileChatHistoryStore(

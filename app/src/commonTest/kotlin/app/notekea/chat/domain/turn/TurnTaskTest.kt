@@ -92,10 +92,7 @@ class TurnTaskTest {
         val task = note.answered("¿Dónde?", "en Recipes").goingOn("créala").answered("¿Título?", "Ideas")
 
         assertEquals(
-            listOf(
-                TurnTask("créala").answered("¿Título?", "Ideas"),
-                note.answered("¿Dónde?", "en Recipes")
-            ),
+            listOf(TurnTask("créala").answered("¿Título?", "Ideas"), note.answered("¿Dónde?", "en Recipes")),
             listOf(task.newest, task.earlier)
         )
 

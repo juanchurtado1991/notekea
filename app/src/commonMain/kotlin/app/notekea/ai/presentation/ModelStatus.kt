@@ -10,10 +10,7 @@ sealed interface ModelStatus {
     /** Another size is installing, so this one cannot start. */
     data object Waiting : ModelStatus
 
-    data class Installing(
-        val progress: InstallProgress,
-        val isPaused: Boolean
-    ) : ModelStatus
+    data class Installing(val progress: InstallProgress, val isPaused: Boolean) : ModelStatus
 
     data class Failed(val error: DownloadError) : ModelStatus
 

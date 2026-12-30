@@ -101,36 +101,20 @@ class ChatLoopEndsTest : ViewModelTestBase() {
     fun `the notes a turn found show as a table under its answer`() = runTest(testDispatcher) {
         runner.found = table
 
-        val entry = asked(
-            """{"tool":"find","query":"recipes with corn"}""",
-            "which recipes use corn?"
-        ).entry
+        val entry = asked("""{"tool":"find","query":"recipes with corn"}""", "which recipes use corn?").entry
 
-        assertEquals(
-            listOf<Any?>(ANSWER, listOf(table)),
-            listOf(entry.answer, entry.action?.found)
-        )
+        assertEquals(listOf<Any?>(ANSWER, listOf(table)), listOf(entry.answer, entry.action?.found))
     }
 
     @Test
     fun `a note the answer read whole is a source that opens the note`() = runTest(testDispatcher) {
         store.texts[arepas] = "Mix 2½ cups of warm water with the flour."
 
-        val asked = asked(
-            """{"tool":"read","note":"Arepas"}""",
-            "how much water do the arepas take?"
-        )
+        val asked = asked("""{"tool":"read","note":"Arepas"}""", "how much water do the arepas take?")
 
-        asked.viewModel.onIntent(
-            ChatIntent.OnSourceClick(
-                asked.entry.sources.single()
-            )
-        )
+        asked.viewModel.onIntent(ChatIntent.OnSourceClick(asked.entry.sources.single()))
 
-        assertEquals(
-            ChatEffect.Open(arepas),
-            asked.viewModel.effects.first()
-        )
+        assertEquals(ChatEffect.Open(arepas), asked.viewModel.effects.first())
     }
 
     @Test
@@ -145,10 +129,7 @@ class ChatLoopEndsTest : ViewModelTestBase() {
             "Archive" in it.text
         }
 
-        assertEquals(
-            true,
-            told.isNotEmpty()
-        )
+        assertEquals(true, told.isNotEmpty())
     }
 
     @Test

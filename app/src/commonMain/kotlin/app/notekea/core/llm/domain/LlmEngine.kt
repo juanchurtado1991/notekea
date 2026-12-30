@@ -9,10 +9,7 @@ interface LlmEngine {
      * The reply to [messages], piece by piece. Cancelling the collector stops the model; a failure is an
      * [LlmException].
      */
-    fun generate(
-        messages: List<ChatMessage>,
-        options: GenerationOptions = GenerationOptions()
-    ): Flow<String>
+    fun generate(messages: List<ChatMessage>, options: GenerationOptions = GenerationOptions()): Flow<String>
 
     /** By the model's own tokenizer; an estimate from the length when no model can be loaded. */
     suspend fun countTokens(text: String): Int

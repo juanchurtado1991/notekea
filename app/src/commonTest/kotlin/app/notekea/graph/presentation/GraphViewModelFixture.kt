@@ -43,9 +43,7 @@ abstract class GraphViewModelFixture : ViewModelTestBase() {
         val dispatchers = FakeAppDispatchers(testDispatcher)
         val finder = JetBrainsMarkdownLinkFinder()
 
-        val cache = NoteTextCache(
-            store
-        )
+        val cache = NoteTextCache(store)
 
         GraphViewModel(
             VAULT,
@@ -77,10 +75,7 @@ abstract class GraphViewModelFixture : ViewModelTestBase() {
 
     protected suspend fun indexed(paths: List<RelativePath>) {
         paths.forEach { path ->
-            val chunks = chunkNote(
-                path,
-                store.texts.getValue(path)
-            )
+            val chunks = chunkNote(path, store.texts.getValue(path))
 
             val embedded = embedChunks(embedder, path.nameWithoutExtension, chunks)
 
@@ -102,11 +97,7 @@ abstract class GraphViewModelFixture : ViewModelTestBase() {
     ) = runViewModelTest(::viewModel) {
         prepare()
 
-        send(
-            GraphIntent.OnNotesChange(
-                listOf(AREPAS, MENU, TASKS, LONE).map { entry(it.value) }
-            )
-        )
+        send(GraphIntent.OnNotesChange(listOf(AREPAS, MENU, TASKS, LONE).map { entry(it.value) }))
 
         send(GraphIntent.OnShownChange(true))
         body()

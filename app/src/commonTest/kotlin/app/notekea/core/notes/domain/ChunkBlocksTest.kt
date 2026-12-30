@@ -13,10 +13,8 @@ class ChunkBlocksTest {
         assertEquals(
             listOf(code, "after"),
             ChunkBlocks
-                .of(
-                    body = body,
-                    range = body.indices
-                ).map { body.substring(it) }
+                .of(body = body, range = body.indices)
+                .map { body.substring(it) }
         )
     }
 }

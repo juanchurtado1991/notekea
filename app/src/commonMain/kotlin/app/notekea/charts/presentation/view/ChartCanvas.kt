@@ -68,10 +68,7 @@ internal fun ChartCanvas(
     // Read as each press starts: a key of the chart would end a drag at its first move, which changes the chart.
     val gestures = modifier
         .onSizeChanged {
-            editing.fit(
-                it.toSize(),
-                density
-            )
+            editing.fit(it.toSize(), density)
         }.semantics { contentDescription = description }
         .pointerInput(Unit) {
             awaitEachGesture {
@@ -119,15 +116,9 @@ internal fun ChartCanvas(
 }
 
 private fun DrawScope.drawGhost(shape: ChartShape, at: Offset, view: ChartView, paint: ChartPaint) {
-    val size = Size(
-        ChartLayout.WIDTH * view.scale,
-        ChartLayout.HEIGHT * view.scale
-    )
+    val size = Size(ChartLayout.WIDTH * view.scale, ChartLayout.HEIGHT * view.scale)
 
-    val topLeft = at - Offset(
-        size.width / 2,
-        size.height / 2
-    )
+    val topLeft = at - Offset(size.width / 2, size.height / 2)
 
     val outline = outlineOf(shape, topLeft, size)
     drawPath(outline, paint.chosen, style = Stroke(1.5f))
@@ -175,10 +166,7 @@ private fun DrawScope.drawHandles(
     val corner = cornerHandle(node, view)
 
     if (corner != null) {
-        val side = Size(
-            HANDLE_RADIUS * 2,
-            HANDLE_RADIUS * 2
-        )
+        val side = Size(HANDLE_RADIUS * 2, HANDLE_RADIUS * 2)
 
         drawRect(
             paint.chosen,
@@ -203,10 +191,8 @@ private fun cornerHandle(node: ChartNode, view: ChartView): Offset? {
     val isRoomy = node.height * view.scale / 2 > HANDLE_RADIUS * 4
 
     return view
-        .screenOf(
-            x = (node.x + node.width).toFloat(),
-            y = (node.y + node.height).toFloat()
-        ).takeIf { isRoomy }
+        .screenOf(x = (node.x + node.width).toFloat(), y = (node.y + node.height).toFloat())
+        .takeIf { isRoomy }
 }
 
 // What the press [down] does, by where it starts: the corner, a side's dot, a box, an arrow, or nothing.
@@ -294,11 +280,7 @@ private suspend fun AwaitPointerEventScope.chooseAndDrag(
     drag(down) { moved, delta, position ->
         when {
             moving.isNotEmpty() -> {
-                onEdit(
-                    ChartEdit.MoveAll(
-                        moving.map { moveOf(it, moved, view.scale) }
-                    )
-                )
+                onEdit(ChartEdit.MoveAll(moving.map { moveOf(it, moved, view.scale) }))
             }
 
             edge == null &&

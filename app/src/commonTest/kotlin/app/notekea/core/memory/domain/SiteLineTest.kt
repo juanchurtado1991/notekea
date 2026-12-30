@@ -10,10 +10,7 @@ class SiteLineTest {
         val lines = listOf(true, false).map { SiteLine.of("fao.org", it) }
 
         assertEquals(
-            listOf(
-                listOf("fao.org") to emptyList<String>(),
-                emptyList<String>() to listOf("fao.org")
-            ),
+            listOf(listOf("fao.org") to emptyList<String>(), emptyList<String>() to listOf("fao.org")),
             lines.map {
                 SiteLine.sitesOf(it, true) to SiteLine.sitesOf(it, false)
             }

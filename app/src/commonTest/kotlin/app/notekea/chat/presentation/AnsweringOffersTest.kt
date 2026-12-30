@@ -29,15 +29,7 @@ class AnsweringOffersTest : ViewModelTestBase() {
     private var calls = 0
 
     private val toolsets = Toolsets(
-        mapOf(
-            WorkKind.WEB to listOf(
-                FetchTool(
-                    { Outcome.Success(PAGE) },
-                    pagePassagesOf(engine)
-                ),
-                AnswerTool()
-            )
-        )
+        mapOf(WorkKind.WEB to listOf(FetchTool({ Outcome.Success(PAGE) }, pagePassagesOf(engine)), AnswerTool()))
     )
 
     private fun TestScope.answered(): ChatViewModel {

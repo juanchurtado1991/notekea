@@ -29,20 +29,14 @@ class ChatActionLeftTest {
 
     @Test
     fun `a note or a chart left out leaves out what changes it or links to it`() {
-        assertEquals(
-            listOf(setOf(0, 1, 2), setOf(1), setOf(4, 5)),
-            listOf(0, 1, 4).map { action.toggled(it).left }
-        )
+        assertEquals(listOf(setOf(0, 1, 2), setOf(1), setOf(4, 5)), listOf(0, 1, 4).map { action.toggled(it).left })
     }
 
     @Test
     fun `a change ticked again brings back the note it needs, and a note alone comes back alone`() {
         val left = action.toggled(0)
 
-        assertEquals(
-            listOf(setOf(2), setOf(1, 2)),
-            listOf(1, 0).map { left.toggled(it).left }
-        )
+        assertEquals(listOf(setOf(2), setOf(1, 2)), listOf(1, 0).map { left.toggled(it).left })
     }
 
     private val retro = RelativePath("Retro.md")
@@ -79,10 +73,7 @@ class ChatActionLeftTest {
             ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Archive/Ideas/Soup.md")), tag = "done")
         ).toggled(0)
 
-        assertEquals(
-            listOf(RelativePath("Ideas/Soup.md")),
-            left.chosen.single().notes
-        )
+        assertEquals(listOf(RelativePath("Ideas/Soup.md")), left.chosen.single().notes)
     }
 
     @Test
@@ -93,10 +84,7 @@ class ChatActionLeftTest {
             ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Report.md")), tag = "work")
         )
 
-        assertEquals(
-            listOf(setOf(0, 1, 2), setOf(1)),
-            listOf(0, 1).map { renamed.toggled(it).left }
-        )
+        assertEquals(listOf(setOf(0, 1, 2), setOf(1)), listOf(0, 1).map { renamed.toggled(it).left })
 
         assertEquals(
             listOf(summary),

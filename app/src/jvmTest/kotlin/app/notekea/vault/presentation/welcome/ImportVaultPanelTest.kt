@@ -65,10 +65,7 @@ class ImportVaultPanelTest {
 
         assertEquals(
             listOf<Any>(listOf(WelcomeIntent.OnImportCancel), 1),
-            listOf<Any>(
-                intents,
-                onAllNodesWithText("Bringing the repository…").fetchSemanticsNodes().size
-            )
+            listOf<Any>(intents, onAllNodesWithText("Bringing the repository…").fetchSemanticsNodes().size)
         )
     }
 
@@ -94,10 +91,7 @@ class ImportVaultPanelTest {
             .boundsInRoot
             .top
 
-        assertEquals(
-            true,
-            problem > token && problem < name
-        )
+        assertEquals(true, problem > token && problem < name)
     }
 
     private companion object {

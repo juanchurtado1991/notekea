@@ -19,10 +19,7 @@ fun NotekeaFieldFrame(modifier: Modifier = Modifier, content: @Composable () -> 
             .fillMaxWidth()
             .heightIn(min = NotekeaDimensions.CompactControlSize)
             .border(
-                BorderStroke(
-                    NotekeaDimensions.BorderWidth,
-                    MaterialTheme.colorScheme.outlineVariant
-                ),
+                BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
                 MaterialTheme.shapes.small
             ),
         Alignment.CenterStart

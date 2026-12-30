@@ -100,20 +100,13 @@ class DraftedConclusionTest {
         return loopTurn(
             engine = engine,
             cache = cache,
-            toolsets = Toolsets(
-                mapOf(
-                    WorkKind.ASK to listOf(ReadTool(cache), AnswerTool())
-                )
-            ),
+            toolsets = Toolsets(mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))),
             frames = FrameSource { _, _, _, _, _, _, _, _ -> frame }
         )(
             TurnTask("what is pending for the launch?"),
             VAULT,
             listOf(launch, trip).map { entry(it.value) },
-            ActionContext(
-                "2026-12-12",
-                notes = listOf(launch, trip).map { it.bare() }
-            ),
+            ActionContext("2026-12-12", notes = listOf(launch, trip).map { it.bare() }),
             null
         ).toList()
     }

@@ -17,9 +17,6 @@ class WebSourcesFolderTest {
 
         val starts = bodies.map { WebSourcesFolder.originalStartIn(it) }
 
-        assertEquals(
-            listOf(52, 7, null, 0, 0, 0),
-            starts
-        )
+        assertEquals(listOf(52, 7, null, 0, 0, 0), starts)
     }
 }

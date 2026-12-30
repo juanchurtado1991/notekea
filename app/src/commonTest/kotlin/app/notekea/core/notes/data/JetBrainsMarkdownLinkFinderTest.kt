@@ -30,10 +30,7 @@ class JetBrainsMarkdownLinkFinderTest {
 
         val link = finder.find(markdown).single()
 
-        assertEquals(
-            "Reading list",
-            markdown.substring(link.targetStart, link.targetEnd)
-        )
+        assertEquals("Reading list", markdown.substring(link.targetStart, link.targetEnd))
     }
 
     @Test
@@ -59,32 +56,17 @@ class JetBrainsMarkdownLinkFinderTest {
 
         val links = finder.find(markdown)
 
-        assertEquals(
-            listOf("Note", "Other"),
-            links.map { it.target }
-        )
+        assertEquals(listOf("Note", "Other"), links.map { it.target })
 
-        assertEquals(
-            "Note",
-            markdown.substring(
-                links[0].targetStart,
-                links[0].targetEnd
-            )
-        )
+        assertEquals("Note", markdown.substring(links[0].targetStart, links[0].targetEnd))
     }
 
     // Audit: an angle link with no `)` was found, and the mentions that looked for its end crashed.
     @Test
     fun `an angle link must be closed, and may carry a title`() {
-        assertEquals(
-            emptyList(),
-            finder.find("[x](<Target.md>")
-        )
+        assertEquals(emptyList(), finder.find("[x](<Target.md>"))
 
-        assertEquals(
-            listOf("Target.md"),
-            finder.find(markdown = "[x](<Target.md> \"A title\")").map { it.target }
-        )
+        assertEquals(listOf("Target.md"), finder.find(markdown = "[x](<Target.md> \"A title\")").map { it.target })
     }
 
     // Bug hunt 2026-11-17 (G5): `[text](Note)` opened the note on a click and was missing from the graph.
@@ -102,10 +84,7 @@ class JetBrainsMarkdownLinkFinderTest {
     // Bug hunt 2026-11-17 (G8): only the third kind of link was checked for a URL scheme.
     @Test
     fun `a web page in angle brackets is no note link, even when it ends in md`() {
-        assertEquals(
-            emptyList(),
-            finder.find("[site](<https://example.com/README.md>)")
-        )
+        assertEquals(emptyList(), finder.find("[site](<https://example.com/README.md>)"))
     }
 
     // Bug hunt 2026-11-17 (A5): links and embeds to attachments were never found, so a rename broke them.
@@ -119,18 +98,12 @@ class JetBrainsMarkdownLinkFinderTest {
             finder.findWithAttachments(markdown = markdown).map { it.target }
         )
 
-        assertEquals(
-            listOf("assets/pic.png"),
-            finder.find(markdown = markdown).map { it.target }
-        )
+        assertEquals(listOf("assets/pic.png"), finder.find(markdown = markdown).map { it.target })
     }
 
     @Test
     fun `a label with escaped brackets still makes a link`() {
-        assertEquals(
-            listOf("C%5B1%5D.md"),
-            finder.find(markdown = "[C\\[1\\]](C%5B1%5D.md)").map { it.target }
-        )
+        assertEquals(listOf("C%5B1%5D.md"), finder.find(markdown = "[C\\[1\\]](C%5B1%5D.md)").map { it.target })
     }
 
     // The third review of 2026-12-20: in angle brackets a target may hold any parenthesis, and without them one level.
@@ -159,19 +132,13 @@ class JetBrainsMarkdownLinkFinderTest {
             Inline `[[Code span]]` and [[Pasta e fagioli]].
             """.trimIndent()
 
-        assertEquals(
-            listOf("Arepas", "Pasta e fagioli"),
-            finder.find(markdown = markdown).map { it.target }
-        )
+        assertEquals(listOf("Arepas", "Pasta e fagioli"), finder.find(markdown = markdown).map { it.target })
     }
 
     @Test
     fun `links in frontmatter properties are found too`() {
         val markdown = "---\nrelated: \"[[Lisbon trip]]\"\n---\n\n# Packing\n"
 
-        assertEquals(
-            listOf("Lisbon trip"),
-            finder.find(markdown = markdown).map { it.target }
-        )
+        assertEquals(listOf("Lisbon trip"), finder.find(markdown = markdown).map { it.target })
     }
 }

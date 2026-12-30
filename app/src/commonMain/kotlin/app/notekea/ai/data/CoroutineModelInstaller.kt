@@ -77,10 +77,7 @@ class CoroutineModelInstaller(
     }
 
     /** The files an installation of [size] counted when it began, kept while it is paused or failed. */
-    private data class Counted(
-        val size: ModelSize,
-        val files: List<DownloadFile>
-    )
+    private data class Counted(val size: ModelSize, val files: List<DownloadFile>)
 
     /** Stops every download, keeping their bytes; the installer is not used after it. */
     fun close() = job.close()

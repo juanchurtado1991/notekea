@@ -41,10 +41,7 @@ class EditorTaskCheckboxTest {
             NotekeaTheme(false) {
                 EditorContent(
                     EditorState(RelativePath(NOTE)),
-                    TextFieldState(
-                        DRAWN_BODY,
-                        TextRange(0)
-                    ),
+                    TextFieldState(DRAWN_BODY, TextRange(0)),
                     PreviewPlatformConventions.linux,
                     {
                         if (it is EditorIntent.OnTaskToggle) toggles += it.stateIndex
@@ -79,10 +76,7 @@ class EditorTaskCheckboxTest {
             NotekeaTheme(false) {
                 EditorContent(
                     EditorState(RelativePath(NOTE)),
-                    TextFieldState(
-                        "# Tasks\n\n- [ ] Buy flour\n",
-                        TextRange(0)
-                    ),
+                    TextFieldState("# Tasks\n\n- [ ] Buy flour\n", TextRange(0)),
                     PreviewPlatformConventions.linux,
                     {}
                 )
@@ -93,9 +87,8 @@ class EditorTaskCheckboxTest {
             .fetchSemanticsNode()
             .boundsInRoot
 
-        val text = onNode(
-            hasText(text = "Buy flour", substring = true) and !hasSetTextAction()
-        ).fetchSemanticsNode()
+        val text = onNode(hasText(text = "Buy flour", substring = true) and !hasSetTextAction())
+            .fetchSemanticsNode()
             .boundsInRoot
 
         assertEquals(text.center.y, box.center.y, 1.5f)
@@ -110,10 +103,7 @@ class EditorTaskCheckboxTest {
                 NotekeaTheme(false) {
                     EditorContent(
                         EditorState(RelativePath(NOTE)),
-                        TextFieldState(
-                            BODY,
-                            TextRange(BODY.indexOf("Buy"))
-                        ),
+                        TextFieldState(BODY, TextRange(BODY.indexOf("Buy"))),
                         PreviewPlatformConventions.linux,
                         {
                             if (it is EditorIntent.OnTaskToggle) toggles += it.stateIndex
@@ -129,10 +119,7 @@ class EditorTaskCheckboxTest {
 
             onAllNodes(matcher = hasContentDescription("Task"))[0].performClick()
 
-            assertEquals(
-                listOf(BODY.indexOf(string = "[ ] Buy flour") + 1),
-                toggles
-            )
+            assertEquals(listOf(BODY.indexOf(string = "[ ] Buy flour") + 1), toggles)
 
             onAllNodes(matcher = hasSetTextAction())[1].assertIsFocused()
         }
@@ -168,14 +155,7 @@ class EditorTaskCheckboxTest {
             }
         }
 
-        assertEquals(
-            listOf(
-                EditorIntent.OnTaskToggle(
-                    BODY.indexOf(string = "[ ] Buy flour") + 1
-                )
-            ),
-            toggles
-        )
+        assertEquals(listOf(EditorIntent.OnTaskToggle(BODY.indexOf(string = "[ ] Buy flour") + 1)), toggles)
     }
 
     companion object {

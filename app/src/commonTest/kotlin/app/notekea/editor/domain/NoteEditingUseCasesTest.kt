@@ -26,15 +26,9 @@ class NoteEditingUseCasesTest {
             ORIGINAL
         )
 
-        assertEquals(
-            Outcome.Success("---\ntags: [recipe]\n---\n# Arepas reina\n"),
-            saved
-        )
+        assertEquals(Outcome.Success("---\ntags: [recipe]\n---\n# Arepas reina\n"), saved)
 
-        assertEquals(
-            "---\ntags: [recipe]\n---\n# Arepas reina\n",
-            store.texts.getValue(NOTE)
-        )
+        assertEquals("---\ntags: [recipe]\n---\n# Arepas reina\n", store.texts.getValue(NOTE))
     }
 
     @Test
@@ -76,15 +70,9 @@ class NoteEditingUseCasesTest {
             ORIGINAL
         )
 
-        assertEquals(
-            Outcome.Failure(NotesError.EntryMissing(NOTE.value)),
-            saved
-        )
+        assertEquals(Outcome.Failure(NotesError.EntryMissing(NOTE.value)), saved)
 
-        assertEquals(
-            null,
-            store.texts[NOTE]
-        )
+        assertEquals(null, store.texts[NOTE])
     }
 
     @Test
@@ -108,10 +96,7 @@ class NoteEditingUseCasesTest {
         )
 
         assertEquals(
-            listOf(
-                Outcome.Success(ORIGINAL),
-                Outcome.Failure(NotesError.OperationFailed(NOTE.value))
-            ),
+            listOf(Outcome.Success(ORIGINAL), Outcome.Failure(NotesError.OperationFailed(NOTE.value))),
             listOf(restored, refused)
         )
     }

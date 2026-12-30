@@ -50,18 +50,12 @@ class PointedRewriteTest {
     fun `the note just written is rewritten, never the one it was written from`() = runTest {
         val done = listOf(rewrittenOf("Books/Summary of Dune"), rewrittenOf("Books/Dune"))
 
-        assertEquals(
-            listOf<Any>(1, 0, true),
-            done + ("is Books/Summary of Dune: rewrite_note that one" in told.last())
-        )
+        assertEquals(listOf<Any>(1, 0, true), done + ("is Books/Summary of Dune: rewrite_note that one" in told.last()))
     }
 
     @Test
     fun `the refusal names no chart, and the very note written when two share its name`() = runTest {
-        rewrittenOf(
-            "Books/Dune",
-            lastNotes = listOf("Plan.canvas", "Books/Summary of Dune")
-        )
+        rewrittenOf("Books/Dune", lastNotes = listOf("Plan.canvas", "Books/Summary of Dune"))
 
         rewrittenOf("Books/Dune", listOf("Archive/Summary of Dune.md"))
 

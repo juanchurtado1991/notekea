@@ -6,21 +6,13 @@ import app.notekea.core.domain.AppDispatchers
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-class SettingsUiZoomStore(
-    private val settings: Settings,
-    private val dispatchers: AppDispatchers
-) : UiZoomStore {
+class SettingsUiZoomStore(private val settings: Settings, private val dispatchers: AppDispatchers) : UiZoomStore {
     override suspend fun scale(): Float = withContext(dispatchers.io) {
-        UiZoomLevels.clamp(
-            settings.getFloat(SCALE_KEY, UiZoomLevels.DEFAULT)
-        )
+        UiZoomLevels.clamp(settings.getFloat(SCALE_KEY, UiZoomLevels.DEFAULT))
     }
 
     override suspend fun setScale(scale: Float) = withContext(dispatchers.io) {
-        settings.putFloat(
-            SCALE_KEY,
-            UiZoomLevels.clamp(scale)
-        )
+        settings.putFloat(SCALE_KEY, UiZoomLevels.clamp(scale))
     }
 
     private companion object {

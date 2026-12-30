@@ -53,10 +53,7 @@ private fun SuiteBuilder.deleteNoteAndFolder() {
 }
 
 private fun SuiteBuilder.showInFiles() {
-    automated(
-        "1.4-08",
-        "Show in Files asks the file manager for the note, from the right click and from Shift+F10"
-    ) {
+    automated("1.4-08", "Show in Files asks the file manager for the note, from the right click and from Shift+F10") {
         openPlayground()
 
         // Each system names its file manager (Show in Finder, Show in File Explorer).

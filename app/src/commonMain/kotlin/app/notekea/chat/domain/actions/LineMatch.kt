@@ -38,10 +38,7 @@ sealed interface LineMatch {
             val written = changeable.filter { (_, line) -> line.trim() == wanted.trim() }
             if (written.isNotEmpty()) return One(written.first().index, written.first().value, written.size)
 
-            val tier = TaskMatch.closest(
-                changeable,
-                LineEdit.textOf(wanted)
-            ) { LineEdit.textOf(it.value) }
+            val tier = TaskMatch.closest(changeable, LineEdit.textOf(wanted)) { LineEdit.textOf(it.value) }
 
             val box = LineEdit.boxOf(wanted)
 

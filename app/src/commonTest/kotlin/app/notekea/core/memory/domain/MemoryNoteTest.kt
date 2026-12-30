@@ -75,10 +75,7 @@ class MemoryNoteTest {
     fun `a line the person wrote is read whatever its words`() {
         val said = listOf("My backup runs automatically on Sundays", "Mi hija entra sin avisar")
 
-        assertEquals(
-            said,
-            MemoryNote.linesOf("## About me\n- ${said.joinToString("\n- ")}").map { it.text }
-        )
+        assertEquals(said, MemoryNote.linesOf("## About me\n- ${said.joinToString("\n- ")}").map { it.text })
     }
 
     @Test
@@ -87,12 +84,8 @@ class MemoryNoteTest {
 
         assertEquals(
             listOf(
-                listOf(
-                    MemoryLine.Named("Laura", "Laura Castro")
-                ),
-                listOf(
-                    MemoryLine.Named("el presu", "Budget 2027 (work)")
-                ),
+                listOf(MemoryLine.Named("Laura", "Laura Castro")),
+                listOf(MemoryLine.Named("el presu", "Budget 2027 (work)")),
                 emptyList(),
                 emptyList(),
                 emptyList()

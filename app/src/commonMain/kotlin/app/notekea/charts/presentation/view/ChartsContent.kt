@@ -60,18 +60,12 @@ fun ChartsContent(
         Arrangement.spacedBy(NotekeaDimensions.SpacingL)
     ) {
         if (isEmpty) {
-            Box(
-                Modifier.fillMaxSize(),
-                Alignment.Center
-            ) {
+            Box(Modifier.fillMaxSize(), Alignment.Center) {
                 EmptyState(
                     stringResource(Res.string.charts_empty_title),
                     stringResource(Res.string.charts_empty_message),
                     action = {
-                        NotekeaButton(
-                            stringResource(Res.string.charts_new),
-                            onCreate
-                        )
+                        NotekeaButton(stringResource(Res.string.charts_new), onCreate)
                     }
                 )
             }

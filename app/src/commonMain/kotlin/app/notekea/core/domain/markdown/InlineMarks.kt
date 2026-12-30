@@ -15,10 +15,7 @@ object InlineMarks {
     val HIGHLIGHT = paired(HIGHLIGHT_MARKS)
 
     /** Bold, strikethrough or highlight as plain text reads them: a mark after a `\` opens one too. */
-    val PAIRED_PLAIN = paired(
-        "$BOLD_MARKS|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS",
-        false
-    )
+    val PAIRED_PLAIN = paired("$BOLD_MARKS|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS", false)
 
     private val LABEL = Regex("^[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
 
@@ -55,10 +52,7 @@ object InlineMarks {
         val boldItalic = BOLD_ITALIC.findAll(text).toList()
 
         val rest = boldItalic.fold(text) { blanked, span ->
-            blanked.replaceRange(
-                span.range,
-                " ".repeat(span.value.length)
-            )
+            blanked.replaceRange(span.range, " ".repeat(span.value.length))
         }
 
         return (boldItalic + BOLD.findAll(rest))
@@ -108,8 +102,6 @@ object InlineMarks {
     private fun italic(isPlainRead: Boolean): Regex = if (isPlainRead) {
         Regex("(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")
     } else {
-        Regex(
-            "((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))"
-        )
+        Regex("((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))")
     }
 }

@@ -7,19 +7,13 @@ import app.notekea.editor.domain.NoteBlocks
  * The note's [blocks] as list items: one per block, except the blocks of the [window], which share the text field's
  * item.
  */
-internal data class BlockItems(
-    val blocks: NoteBlocks,
-    val window: IntRange
-) {
+internal data class BlockItems(val blocks: NoteBlocks, val window: IntRange) {
     private val span: Int get() = window.last - window.first
 
     val count: Int get() = blocks.size - span
 
     val shown: TextRange
-        get() = TextRange(
-            blocks.start(window.first),
-            blocks.textEnd(window)
-        )
+        get() = TextRange(blocks.start(window.first), blocks.textEnd(window))
 
     fun isWindow(item: Int): Boolean = item == window.first
 

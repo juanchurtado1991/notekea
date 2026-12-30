@@ -26,10 +26,7 @@ class DownloadSpeedMeterTest {
             after(1_500, 50_000_000)
         )
 
-        assertEquals(
-            listOf(null, null, 20_000_000L, 20_000_000L, 15_000_000L),
-            speeds
-        )
+        assertEquals(listOf(null, null, 20_000_000L, 20_000_000L, 15_000_000L), speeds)
     }
 
     @Test
@@ -38,14 +35,8 @@ class DownloadSpeedMeterTest {
 
         after(1_000, 10_000_000)
 
-        val speeds = listOf(
-            after(100, 0),
-            after(2_000, 4_000_000)
-        )
+        val speeds = listOf(after(100, 0), after(2_000, 4_000_000))
 
-        assertEquals(
-            listOf(10_000_000L, 2_000_000L),
-            speeds
-        )
+        assertEquals(listOf(10_000_000L, 2_000_000L), speeds)
     }
 }

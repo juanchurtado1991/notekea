@@ -11,10 +11,7 @@ import java.nio.file.Path
  * The real app for an automated smoke run: a [CaseApp] on copies of the smoke vaults named
  * [vaults] (and what [prepare] writes into their folder), with its data in a temporary folder instead of the user's.
  */
-internal class SmokeRunApp(
-    vaults: List<String>,
-    prepare: (vaults: File) -> Unit = {}
-) : AutoCloseable {
+internal class SmokeRunApp(vaults: List<String>, prepare: (vaults: File) -> Unit = {}) : AutoCloseable {
     private val root: Path = Files.createTempDirectory(TEMP_PREFIX)
     private val app: CaseApp
 
@@ -30,10 +27,7 @@ internal class SmokeRunApp(
 
         prepare(root.resolve(VAULTS).toFile())
 
-        app = CaseApp(
-            root.resolve(APP_DATA),
-            root.resolve(VAULTS)
-        )
+        app = CaseApp(root.resolve(APP_DATA), root.resolve(VAULTS))
     }
 
     val folderPicker get() = app.folderPicker

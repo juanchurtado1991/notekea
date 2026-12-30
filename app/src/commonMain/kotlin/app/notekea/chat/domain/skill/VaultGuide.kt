@@ -106,10 +106,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         .filter { it.isNotEmpty() }
 
     /** The text of each of [notes] that can be read, without its frontmatter's edges of blank space. */
-    suspend fun textsOf(
-        vaultPath: String,
-        notes: List<NoteEntry>
-    ): Map<RelativePath, String> = noteTextCache
+    suspend fun textsOf(vaultPath: String, notes: List<NoteEntry>): Map<RelativePath, String> = noteTextCache
         .textsOf(vaultPath = vaultPath, notes = notes)
         .mapValues { it.value.body.trim() }
 

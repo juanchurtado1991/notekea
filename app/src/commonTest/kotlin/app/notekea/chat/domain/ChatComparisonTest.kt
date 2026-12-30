@@ -18,12 +18,7 @@ class ChatComparisonTest {
         val dune = app.notekea.core.notes.domain.NoteFixtures.entry(
             "Books/Dune.md",
             metadata = app.notekea.core.notes.domain.NoteMetadata.NONE.copy(
-                properties = listOf(
-                    NoteProperty(
-                        "finished",
-                        PropertyValue.Checkbox(true)
-                    )
-                )
+                properties = listOf(NoteProperty("finished", PropertyValue.Checkbox(true)))
             )
         )
 
@@ -44,19 +39,11 @@ class ChatComparisonTest {
         val launch = app.notekea.core.notes.domain.NoteFixtures.entry(
             "Projects/Notekea launch.md",
             metadata = app.notekea.core.notes.domain.NoteMetadata.NONE.copy(
-                properties = listOf(
-                    NoteProperty(
-                        "priority",
-                        PropertyValue.Number("1")
-                    )
-                )
+                properties = listOf(NoteProperty("priority", PropertyValue.Number("1")))
             )
         )
 
-        assertEquals(
-            true,
-            MARKED in OverviewPrompt.mapOf(listOf(launch))
-        )
+        assertEquals(true, MARKED in OverviewPrompt.mapOf(listOf(launch)))
     }
 
     // Held-out 12 (2026-12-11): the journal said as "October 2026", not from its first day to its last.
@@ -86,18 +73,12 @@ class ChatComparisonTest {
 
         val map = OverviewPrompt.mapOf(files)
 
-        assertEquals(
-            listOf("2 notes.", false),
-            listOf(map.lines().first(), "Weekly menu" in map)
-        )
+        assertEquals(listOf("2 notes.", false), listOf(map.lines().first(), "Weekly menu" in map))
     }
 
     @Test
     fun `how many books asked in Spanish is answered in Spanish`() {
-        assertEquals(
-            "Spanish",
-            SpokenLanguage.of("cuántos libros terminé?")
-        )
+        assertEquals("Spanish", SpokenLanguage.of("cuántos libros terminé?"))
     }
 
     private companion object {

@@ -65,22 +65,13 @@ private fun SuiteBuilder.splitRight() {
 }
 
 private fun SuiteBuilder.tabBetweenPanes() {
-    automated(
-        "1.11-08",
-        "A tab dragged to the other pane moves there, and an empty pane closes"
-    ) {
+    automated("1.11-08", "A tab dragged to the other pane moves there, and an empty pane closes") {
         openTwoNotes()
         press(Mod + Shift + Key.D)
         expectShown(AREPAS_FLOUR)
         val target = tab("Arepas").fetchSemanticsNode().boundsInRoot
 
-        dragTab(
-            WELCOME,
-            Offset(
-                target.right + DROP_MARGIN - tabCenterX(WELCOME),
-                0f
-            )
-        )
+        dragTab(WELCOME, Offset(target.right + DROP_MARGIN - tabCenterX(WELCOME), 0f))
 
         expectTabOrder(listOf("Arepas", WELCOME))
         expectShown(WELCOME_TEXT)
@@ -101,10 +92,7 @@ private fun SuiteBuilder.placeKept() {
 }
 
 private fun SuiteBuilder.sessionKept() {
-    automated(
-        "1.11-10",
-        "The tabs and the split come back, without a note deleted while closed"
-    ) {
+    automated("1.11-10", "The tabs and the split come back, without a note deleted while closed") {
         openTwoNotes()
         press(Mod + Shift + Key.D)
         expectShown(AREPAS_FLOUR)
@@ -120,10 +108,7 @@ private fun SuiteBuilder.sessionKept() {
 }
 
 private fun SuiteBuilder.folderCards() {
-    automated(
-        "1.11-11",
-        "A folder opens as a grid of cards that open what they show"
-    ) {
+    automated("1.11-11", "A folder opens as a grid of cards that open what they show") {
         openPlayground()
 
         clickInTree("Editor")
@@ -209,23 +194,11 @@ private fun SuiteBuilder.reorderTabs() {
         clickInTree("Ideas")
         expectTabOrder(listOf(WELCOME, "Arepas", "Ideas"))
 
-        dragTab(
-            WELCOME,
-            Offset(
-                tabLeft(name = "Ideas") - DROP_MARGIN - tabCenterX(WELCOME),
-                0f
-            )
-        )
+        dragTab(WELCOME, Offset(tabLeft(name = "Ideas") - DROP_MARGIN - tabCenterX(WELCOME), 0f))
 
         expectTabOrder(listOf("Arepas", WELCOME, "Ideas"))
 
-        dragTab(
-            "Ideas",
-            Offset(
-                tabLeft(name = WELCOME) - DROP_MARGIN - tabCenterX("Ideas"),
-                0f
-            )
-        )
+        dragTab("Ideas", Offset(tabLeft(name = WELCOME) - DROP_MARGIN - tabCenterX("Ideas"), 0f))
 
         expectTabOrder(listOf("Arepas", "Ideas", WELCOME))
         // Dropping a tab in the first place does not register with synthetic mouse input, though it does with a

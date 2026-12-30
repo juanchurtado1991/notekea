@@ -42,12 +42,7 @@ class TurnStartTest {
 
         val router = TurnRouter(engine, GhostModelJson())
 
-        val route = router.route(
-            TurnTask("write a note about soil"),
-            listOf(
-                Skill(name, "A way.", "")
-            )
-        )
+        val route = router.route(TurnTask("write a note about soil"), listOf(Skill(name, "A way.", "")))
 
         val options = engine.options.first {
             "\"work\"" in it.jsonSchema.orEmpty()
@@ -125,10 +120,7 @@ class TurnStartTest {
                 if (isWorkAsked) routed else """{"web":"yes","person":"yes"}"""
             }
 
-            val route = router.route(
-                TurnTask("find my neighbour's home address"),
-                emptyList()
-            )
+            val route = router.route(TurnTask("find my neighbour's home address"), emptyList())
 
             listOf(route.kind, route.isWeb)
         }
@@ -177,10 +169,7 @@ class TurnStartTest {
             trusts += listOf("www.fao.org", "x.com").map { state.turn.trust.of(it) }
         }.collect()
 
-        assertEquals(
-            listOf(SourceTrust.Trust.TRUSTED, SourceTrust.Trust.NEW),
-            trusts
-        )
+        assertEquals(listOf(SourceTrust.Trust.TRUSTED, SourceTrust.Trust.NEW), trusts)
     }
 
     // The web's exams of 2026-12-02: a retired teacher "from Bristol, England" who lives in Lisbon.
@@ -221,9 +210,6 @@ class TurnStartTest {
             )
         }
 
-        assertEquals(
-            listOf(true, true, false),
-            asked
-        )
+        assertEquals(listOf(true, true, false), asked)
     }
 }

@@ -35,19 +35,14 @@ class IndexVaultUseCase(
     // What a note's vectors come from, beside its text.
     private val embeddingVersion: String get() = "${textEmbedder.modelId}/chunks-$CHUNKING_VERSION"
 
-    operator fun invoke(
-        vaultPath: String,
-        notes: Collection<NoteFile>
-    ): Flow<IndexProgress> = flow {
+    operator fun invoke(vaultPath: String, notes: Collection<NoteFile>): Flow<IndexProgress> = flow {
         val held = indexStateStore.read(vaultPath)
 
         val plan = planIndex(notes, held, version)
 
         plan.remove.forEach { path ->
             if (vectorIndex.remove(vaultPath = vaultPath, note = path) is Outcome.Failure) {
-                return@flow emit(
-                    IndexProgress(notes.size, error = IndexRunError.Index)
-                )
+                return@flow emit(IndexProgress(notes.size, error = IndexRunError.Index))
             }
 
             indexStateStore.delete(vaultPath, path)
@@ -117,10 +112,7 @@ class IndexVaultUseCase(
         }
 
         if (step is NoteStep.Indexed || step is NoteStep.Unchanged) {
-            indexStateStore.save(
-                vaultPath,
-                IndexedNote(file, hash, version)
-            )
+            indexStateStore.save(vaultPath, IndexedNote(file, hash, version))
         }
 
         val isTooLong = step is NoteStep.Skipped && step.reason == SkipReason.TOO_LONG
@@ -196,22 +188,10 @@ class IndexVaultUseCase(
         else -> NoteStep.Failed(IndexRunError.Model)
     }
 
-    private fun IndexProgress.after(
-        step: NoteStep,
-        path: RelativePath
-    ): IndexProgress = when (step) {
-        NoteStep.Indexed -> copy(
-            done = done + 1,
-            indexed = indexed + 1
-        )
-
+    private fun IndexProgress.after(step: NoteStep, path: RelativePath): IndexProgress = when (step) {
+        NoteStep.Indexed -> copy(done = done + 1, indexed = indexed + 1)
         NoteStep.Unchanged -> copy(done = done + 1)
-
-        is NoteStep.Skipped -> copy(
-            done = done + 1,
-            skipped = skipped + SkippedNote(path, step.reason, step.cause)
-        )
-
+        is NoteStep.Skipped -> copy(done = done + 1, skipped = skipped + SkippedNote(path, step.reason, step.cause))
         is NoteStep.Failed -> copy(error = step.error)
     }
 
@@ -220,10 +200,7 @@ class IndexVaultUseCase(
 
         data object Unchanged : NoteStep
 
-        data class Skipped(
-            val reason: SkipReason,
-            val cause: Throwable? = null
-        ) : NoteStep
+        data class Skipped(val reason: SkipReason, val cause: Throwable? = null) : NoteStep
 
         data class Failed(val error: IndexRunError) : NoteStep
     }

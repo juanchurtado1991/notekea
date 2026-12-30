@@ -23,15 +23,9 @@ internal object RewriteKept {
             it.value in written
         }
 
-        val isOpen = countOf(
-            text = body,
-            isCounted = ::isOpenTask
-        ) == countOf(written, ::isOpenTask)
+        val isOpen = countOf(text = body, isCounted = ::isOpenTask) == countOf(written, ::isOpenTask)
 
-        val isDone = countOf(
-            text = body,
-            isCounted = LineMarks::isDone
-        ) == countOf(written, LineMarks::isDone)
+        val isDone = countOf(text = body, isCounted = LineMarks::isDone) == countOf(written, LineMarks::isDone)
 
         return isMarked &&
             isOpen &&
@@ -71,10 +65,7 @@ internal object RewriteKept {
         val boxes = MarkdownCode
             .linesOutsideFences(body)
             .filter { LineEdit.boxOf(it).isNotEmpty() }
-            .groupBy(
-                { LineEdit.textOf(it) },
-                { LineEdit.boxOf(it) }
-            )
+            .groupBy({ LineEdit.textOf(it) }, { LineEdit.boxOf(it) })
 
         val fences = FenceTracker()
 
@@ -107,9 +98,7 @@ internal object RewriteKept {
         .lines()
         .count { isCounted(LineMarks.of(it)) }
 
-    private fun isOpenTask(
-        marks: LineMarks
-    ): Boolean = marks.taskState == MarkdownSyntax.TASK_OPEN_STATE
+    private fun isOpenTask(marks: LineMarks): Boolean = marks.taskState == MarkdownSyntax.TASK_OPEN_STATE
 
     /** [text] out of the one fence a small model may wrap it in, and trimmed. */
     fun unwrapped(text: String): String {

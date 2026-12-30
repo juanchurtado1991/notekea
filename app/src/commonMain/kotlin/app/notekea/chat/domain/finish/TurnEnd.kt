@@ -162,10 +162,7 @@ internal class TurnEnd(
         state,
         summary,
         report,
-        answer.fittedOf(state) + Found(
-            NOTHING_CHANGED,
-            FoundOrigin.NO_CHANGE
-        ),
+        answer.fittedOf(state) + Found(NOTHING_CHANGED, FoundOrigin.NO_CHANGE),
         isUnchanged = true
     )
 

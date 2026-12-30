@@ -83,10 +83,7 @@ class PdfBoxPagesTest {
         pages.release(vault.path, path)
         val afterItsOwn = settledOpen()
 
-        assertEquals(
-            listOf(true, false),
-            listOf(afterOther, afterItsOwn)
-        )
+        assertEquals(listOf(true, false), listOf(afterOther, afterItsOwn))
     }
 
     // The code review of 2026-12-11: a PDF changed on disk opened as a new one, and the old version stayed open.

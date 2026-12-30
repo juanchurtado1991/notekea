@@ -30,10 +30,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 @Composable
 internal fun MarkdownSection() {
     NotekeaCard {
-        NotekeaMarkdown(
-            MARKDOWN_SAMPLE,
-            Modifier.padding(NotekeaDimensions.SpacingM)
-        )
+        NotekeaMarkdown(MARKDOWN_SAMPLE, Modifier.padding(NotekeaDimensions.SpacingM))
     }
 }
 
@@ -70,10 +67,7 @@ internal fun ContextMenuSection() {
 
     NotekeaContextMenuArea(sections) {
         NotekeaCard {
-            Text(
-                MENU_AREA,
-                Modifier.padding(NotekeaDimensions.SpacingM)
-            )
+            Text(MENU_AREA, Modifier.padding(NotekeaDimensions.SpacingM))
         }
     }
 
@@ -188,16 +182,10 @@ internal fun SplitPaneSection() {
             SPLIT_MIN_DP.dp,
             SPLIT_MAX_DP.dp,
             {
-                Text(
-                    SPLIT_START,
-                    Modifier.padding(NotekeaDimensions.SpacingS)
-                )
+                Text(SPLIT_START, Modifier.padding(NotekeaDimensions.SpacingS))
             },
             {
-                Text(
-                    SPLIT_END,
-                    Modifier.padding(NotekeaDimensions.SpacingS)
-                )
+                Text(SPLIT_END, Modifier.padding(NotekeaDimensions.SpacingS))
             },
             Modifier.height(SPLIT_HEIGHT_DP.dp),
             side,

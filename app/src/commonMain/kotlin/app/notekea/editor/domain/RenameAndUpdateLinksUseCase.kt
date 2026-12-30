@@ -50,9 +50,7 @@ class RenameAndUpdateLinksUseCase(
                     )
                 }
 
-                Outcome.Success(
-                    RenamedEntry(renamed.value, links)
-                )
+                Outcome.Success(RenamedEntry(renamed.value, links))
             }
         }
     }

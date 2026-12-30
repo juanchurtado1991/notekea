@@ -19,10 +19,7 @@ class TemplatesTest {
 
     @Test
     fun `the notes of the templates folder and its subfolders are the templates, in natural order`() {
-        val listing = templates.listing(
-            tree = tree,
-            settings = TemplateSettings.DEFAULT
-        ) as TemplateListing.Found
+        val listing = templates.listing(tree = tree, settings = TemplateSettings.DEFAULT) as TemplateListing.Found
 
         assertEquals(
             listOf("Day 9", "Day 10", "Meeting notes", "Work/Weekly review"),
@@ -56,10 +53,7 @@ class TemplatesTest {
             ),
             listOf(
                 templates.listing(tree, elsewhere),
-                templates.listing(
-                    tree.withFolder(RelativePath("Snippets")),
-                    elsewhere
-                ),
+                templates.listing(tree.withFolder(RelativePath("Snippets")), elsewhere),
                 (
                     templates.listing(tree = tree, settings = root) as TemplateListing.Found
                 ).templates.size

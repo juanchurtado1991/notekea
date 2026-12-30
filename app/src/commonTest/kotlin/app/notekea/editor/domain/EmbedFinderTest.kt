@@ -27,10 +27,7 @@ class EmbedFinderTest {
             finder.embeds(text = text).map { Triple(it.target, it.width, it.isOwnLine) }
         )
 
-        assertEquals(
-            listOf(null, null, "The manual", "A plate", null),
-            finder.embeds(text = text).map { it.label }
-        )
+        assertEquals(listOf(null, null, "The manual", "A plate", null), finder.embeds(text = text).map { it.label })
     }
 
     @Test
@@ -49,17 +46,12 @@ class EmbedFinderTest {
 
         val embeds = finder.embeds(text)
 
-        assertEquals(
-            listOf("![[end.png]]"),
-            embeds.map { text.substring(it.range) }
-        )
+        assertEquals(listOf("![[end.png]]"), embeds.map { text.substring(it.range) })
     }
 
     @Test
     fun `an embed in a table cell, its pipe escaped, keeps its file and width`() {
-        val embeds = finder.embeds(
-            "| Dish | Photo |\n| --- | --- |\n| Arepas | ![[Arepas plate.png\\|80]] |"
-        )
+        val embeds = finder.embeds("| Dish | Photo |\n| --- | --- |\n| Arepas | ![[Arepas plate.png\\|80]] |")
 
         assertEquals(
             listOf(Triple("Arepas plate.png", 80 as Int?, false)),
@@ -81,10 +73,7 @@ class EmbedFinderTest {
     fun `a shorter fence inside a longer one does not end the code`() {
         val text = "````\n```\n![[inside.png]]\n````\n![[outside.png]]"
 
-        assertEquals(
-            listOf("outside.png"),
-            EmbedFinder().embeds(text = text).map { it.target }
-        )
+        assertEquals(listOf("outside.png"), EmbedFinder().embeds(text = text).map { it.target })
     }
 
     @Test

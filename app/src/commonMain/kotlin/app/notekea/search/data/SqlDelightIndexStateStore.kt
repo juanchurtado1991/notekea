@@ -16,16 +16,11 @@ import kotlin.time.Instant
  * A database error only costs time: reads answer empty (the notes are indexed again) and a failed write is skipped,
  * both logged without note content.
  */
-class SqlDelightIndexStateStore(
-    database: NotekeaDatabase,
-    private val dispatchers: AppDispatchers
-) : IndexStateStore {
+class SqlDelightIndexStateStore(database: NotekeaDatabase, private val dispatchers: AppDispatchers) : IndexStateStore {
     private val logger = Logger.withTag(LOG_TAG)
     private val queries = database.noteIndexStateQueries
 
-    override suspend fun read(vaultPath: String): List<IndexedNote> = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun read(vaultPath: String): List<IndexedNote> = withContext(dispatchers.io) {
         guarded(logger, FAILED_MESSAGE, emptyList()) {
             queries
                 .selectStates(vault = vaultPath)
@@ -47,10 +42,7 @@ class SqlDelightIndexStateStore(
         }
     }
 
-    override suspend fun save(
-        vaultPath: String,
-        note: IndexedNote
-    ) = withContext(dispatchers.io) {
+    override suspend fun save(vaultPath: String, note: IndexedNote) = withContext(dispatchers.io) {
         guarded<Unit>(logger, FAILED_MESSAGE, Unit) {
             queries.upsertState(
                 vaultPath,
@@ -64,10 +56,7 @@ class SqlDelightIndexStateStore(
         }
     }
 
-    override suspend fun delete(
-        vaultPath: String,
-        path: RelativePath
-    ) = withContext(dispatchers.io) {
+    override suspend fun delete(vaultPath: String, path: RelativePath) = withContext(dispatchers.io) {
         guarded<Unit>(logger, FAILED_MESSAGE, Unit) { queries.deleteState(vaultPath, path.value) }
     }
 

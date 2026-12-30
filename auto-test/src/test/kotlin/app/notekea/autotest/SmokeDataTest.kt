@@ -31,10 +31,7 @@ class SmokeDataTest {
             it.startsWith(temp) || it.contains(TEMP_PREFIX)
         }
 
-        assertEquals(
-            listOf(true, 0, false),
-            listOf(isDone, process.exitValue(), File(built).parentFile.exists())
-        )
+        assertEquals(listOf(true, 0, false), listOf(isDone, process.exitValue(), File(built).parentFile.exists()))
     }
 
     private companion object {

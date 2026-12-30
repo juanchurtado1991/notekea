@@ -44,10 +44,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         val older = remembered(conversation = conversation).dropLast(KEPT)
         if (older.isEmpty()) return conversation
 
-        val compacted = compactChat(
-            older.map { exchangeOf(it) },
-            conversation.summary
-        )
+        val compacted = compactChat(older.map { exchangeOf(it) }, conversation.summary)
 
         val replaced = conversation
             .summary
@@ -96,10 +93,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
 
     // The exchanges of [turns], the last one's answer whole.
     private fun exchangesOf(turns: List<ChatTurn>): List<ChatExchange> = turns.mapIndexed { index, turn ->
-        exchangeOf(
-            turn,
-            index == turns.lastIndex
-        )
+        exchangeOf(turn, index == turns.lastIndex)
     }
 
     private fun exchangeOf(turn: ChatTurn, isLast: Boolean = false) = ChatExchange(

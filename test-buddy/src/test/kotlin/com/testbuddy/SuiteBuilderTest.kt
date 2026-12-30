@@ -31,13 +31,7 @@ class SuiteBuilderTest {
         assertEquals(listOf("1.1-01", "1.1-02"), suite.automated.map { it.id })
         assertEquals(listOf(2.minutes, 30.seconds), suite.automated.map { it.timeout })
 
-        assertEquals(
-            listOf(
-                null,
-                WindowSize(400, 300)
-            ),
-            suite.automated.map { it.window }
-        )
+        assertEquals(listOf(null, WindowSize(400, 300)), suite.automated.map { it.window })
 
         val manual = suite.manual.single()
         assertEquals(listOf("Personal Notes", "Work"), manual.data)
@@ -49,10 +43,7 @@ class SuiteBuilderTest {
 
         assertEquals("Sample", suite.appName)
 
-        assertEquals(
-            WindowSize(640, 480),
-            suite.window
-        )
+        assertEquals(WindowSize(640, 480), suite.window)
     }
 
     @Test
@@ -118,10 +109,7 @@ class SuiteBuilderTest {
         assertEquals(listOf("Passed", "Failed"), listOf(plain.passLabel, plain.failLabel))
         assertEquals(emptyMap(), plain.launchEnvironment)
 
-        assertEquals(
-            listOf("Nothing odd", "I found something"),
-            listOf(freeUse.passLabel, freeUse.failLabel)
-        )
+        assertEquals(listOf("Nothing odd", "I found something"), listOf(freeUse.passLabel, freeUse.failLabel))
 
         assertEquals(mapOf("SAMPLE_CRASH_TEST" to "1"), freeUse.launchEnvironment)
     }
@@ -158,17 +146,11 @@ class SuiteBuilderTest {
             diagnostics { "Recent log: saved" }
         }
 
-        assertEquals(
-            "Recent log: saved",
-            suite.shard(0, 2).diagnostics()
-        )
+        assertEquals("Recent log: saved", suite.shard(0, 2).diagnostics())
     }
 
     @Test
     fun `manual reasons read as the case list writes them`() {
-        assertEquals(
-            listOf("eyes", "system", "packaged", "costly"),
-            ManualReason.entries.map { it.label }
-        )
+        assertEquals(listOf("eyes", "system", "packaged", "costly"), ManualReason.entries.map { it.label })
     }
 }

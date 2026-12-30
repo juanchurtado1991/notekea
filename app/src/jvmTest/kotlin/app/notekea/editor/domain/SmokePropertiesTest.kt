@@ -28,9 +28,7 @@ class SmokePropertiesTest {
                 "status" to PropertyValue.Text("draft"),
                 "rating" to PropertyValue.Number("4"),
                 "done" to PropertyValue.Checkbox(false),
-                "due" to PropertyValue.Date(
-                    CalendarDate(2026, 11, 2)
-                ),
+                "due" to PropertyValue.Date(CalendarDate(2026, 11, 2)),
                 "tags" to PropertyValue.Items(listOf("recipe", "weekend")),
                 "aliases" to PropertyValue.Items(listOf("Practice", "Form test")),
                 "source" to
@@ -50,9 +48,7 @@ class SmokePropertiesTest {
             "status" to PropertyValue.Text("ready"),
             "rating" to PropertyValue.Number("5"),
             "done" to PropertyValue.Checkbox(true),
-            "due" to PropertyValue.Date(
-                CalendarDate(2026, 11, 9)
-            ),
+            "due" to PropertyValue.Date(CalendarDate(2026, 11, 9)),
             "tags" to PropertyValue.Items(listOf("recipe", "weekend", "brunch")),
             "aliases" to PropertyValue.Items(listOf("Form test", "Notekea"))
         )

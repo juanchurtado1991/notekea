@@ -28,10 +28,7 @@ class SwitchVaultDialogTest {
                         }
                     )
 
-                    Text(
-                        RAIL_BUTTON,
-                        Modifier.clickable(onClick = ask)
-                    )
+                    Text(RAIL_BUTTON, Modifier.clickable(onClick = ask))
                 }
             }
 
@@ -45,10 +42,7 @@ class SwitchVaultDialogTest {
             onNodeWithText("Open another vault").performClick()
             waitForIdle()
 
-            assertEquals(
-                listOf(0, 0, 1),
-                listOf(afterAsking, afterCancel, left)
-            )
+            assertEquals(listOf(0, 0, 1), listOf(afterAsking, afterCancel, left))
         }
 
     private companion object {

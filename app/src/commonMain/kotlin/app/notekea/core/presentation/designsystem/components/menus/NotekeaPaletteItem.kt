@@ -45,10 +45,7 @@ fun NotekeaPaletteItem(
         Column(
             Modifier
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(
-                    NotekeaDimensions.SpacingM,
-                    NotekeaDimensions.SpacingS
-                ),
+                .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
             Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
             TitleLine(title, titleHighlights, supportingText)

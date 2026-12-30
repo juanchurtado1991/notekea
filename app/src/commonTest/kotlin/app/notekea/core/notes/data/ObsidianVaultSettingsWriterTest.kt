@@ -23,16 +23,11 @@ class ObsidianVaultSettingsWriterTest {
     @Test
     fun `a write that fails leaves the settings file as it was and no temporary file behind`() =
         runTest(testDispatcher) {
-            val outcome = writer(fileSystem = disk.refusingMoves()).setAttachmentFolder(
-                VAULT,
-                "Files"
-            )
+            val outcome = writer(fileSystem = disk.refusingMoves()).setAttachmentFolder(VAULT, "Files")
 
             assertEquals(
                 listOf(
-                    Outcome.Failure(
-                        NotesError.OperationFailed(".obsidian/app.json")
-                    ),
+                    Outcome.Failure(NotesError.OperationFailed(".obsidian/app.json")),
                     ORIGINAL,
                     listOf(APP_FILE)
                 ),
@@ -47,10 +42,7 @@ class ObsidianVaultSettingsWriterTest {
     // The code review of 2026-11-22: one refusal, as Windows gives while Obsidian reads, failed it.
     @Test
     fun `a move refused for a moment is tried again, and the field is set`() = runTest(testDispatcher) {
-        val outcome = writer(fileSystem = disk.refusingMoves(2)).setAttachmentFolder(
-            VAULT,
-            "Files"
-        )
+        val outcome = writer(fileSystem = disk.refusingMoves(2)).setAttachmentFolder(VAULT, "Files")
 
         assertEquals(
             listOf(Outcome.Success(Unit), true, listOf(APP_FILE)),

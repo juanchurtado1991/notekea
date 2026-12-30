@@ -41,9 +41,7 @@ class ShortcutDispatcher(private val clock: TimeSource = TimeSource.Monotonic) {
 
         if (wasJustPressed) return true
 
-        return run(
-            actions.lastOrNull { it.shortcut == shortcut }
-        )
+        return run(actions.lastOrNull { it.shortcut == shortcut })
     }
 
     /** Adds [shortcut] and returns the function that removes it. */
@@ -58,10 +56,7 @@ class ShortcutDispatcher(private val clock: TimeSource = TimeSource.Monotonic) {
         return action != null
     }
 
-    private class Action(
-        val shortcut: Shortcut,
-        val onTrigger: () -> Unit
-    )
+    private class Action(val shortcut: Shortcut, val onTrigger: () -> Unit)
 
     private companion object {
         val SAME_PRESS = 250.milliseconds

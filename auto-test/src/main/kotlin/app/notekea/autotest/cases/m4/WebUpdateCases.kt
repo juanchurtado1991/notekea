@@ -17,10 +17,7 @@ private const val MINE = "My own line about page 3."
  * what the person wrote above it.
  */
 internal fun SuiteBuilder.webUpdateCases() {
-    automated(
-        "4.4-05",
-        "Update from the web, in the menu of web sources, rewrites a clipped note whose page changed"
-    ) {
+    automated("4.4-05", "Update from the web, in the menu of web sources, rewrites a clipped note whose page changed") {
         val page = StandInDocsSite.ADDRESS.replace("intro", "page-3")
 
         Files.createDirectories(file("$PLAYGROUND/$FOLDER"))

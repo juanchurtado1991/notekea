@@ -16,13 +16,8 @@ import kotlinx.coroutines.withContext
  * `/<active tab>` followed by its tabs' paths, one per line. A path never starts with `/`, so the two never mix.
  * Anything unreadable is no workspace.
  */
-class SettingsWorkspaceStore(
-    private val settings: Settings,
-    private val dispatchers: AppDispatchers
-) : WorkspaceStore {
-    override suspend fun read(vaultPath: String): Workspace? = withContext(
-        dispatchers.io
-    ) {
+class SettingsWorkspaceStore(private val settings: Settings, private val dispatchers: AppDispatchers) : WorkspaceStore {
+    override suspend fun read(vaultPath: String): Workspace? = withContext(dispatchers.io) {
         val lines = settings.getLines(keyOf(vaultPath))
         val activePane = lines.firstOrNull()?.toIntOrNull() ?: return@withContext null
         val panes = mutableListOf<EditorPane>()
@@ -46,10 +41,7 @@ class SettingsWorkspaceStore(
         workspaceOf(panes, activePane)
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        workspace: Workspace
-    ) = withContext(dispatchers.io) {
+    override suspend fun write(vaultPath: String, workspace: Workspace) = withContext(dispatchers.io) {
         val lines = buildList {
             add(workspace.activePane.toString())
 
@@ -79,10 +71,7 @@ class SettingsWorkspaceStore(
         }
     }
 
-    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        KEY_PREFIX,
-        vaultPath
-    )
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(KEY_PREFIX, vaultPath)
 
     companion object {
         private const val KEY_PREFIX = "workspace."

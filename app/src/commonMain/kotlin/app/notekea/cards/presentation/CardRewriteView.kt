@@ -61,10 +61,7 @@ internal fun CardRewrite(
                     Res.string.study_struggling
                 }
 
-                NotekeaMutedText(
-                    stringResource(said),
-                    Modifier.weight(1f)
-                )
+                NotekeaMutedText(stringResource(said), Modifier.weight(1f))
 
                 if (!isRewriteFailed) {
                     NotekeaButton(
@@ -92,10 +89,7 @@ private fun Proposal(rewrite: ProposedCard, onUse: () -> Unit, onKeep: () -> Uni
         Text(rewrite.answer, style = MaterialTheme.typography.bodyMedium)
 
         Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            NotekeaButton(
-                stringResource(Res.string.study_use_new),
-                onUse
-            )
+            NotekeaButton(stringResource(Res.string.study_use_new), onUse)
 
             NotekeaButton(
                 stringResource(Res.string.study_keep_old),

@@ -40,10 +40,7 @@ class ListedLineTest {
                 ListedLine.of("Rest it", it)
             }
 
-        assertEquals(
-            listOf("11. Rest it", "100000000. Rest it", "Rest it"),
-            written
-        )
+        assertEquals(listOf("11. Rest it", "100000000. Rest it", "Rest it"), written)
     }
 
     @Test
@@ -61,10 +58,7 @@ class ListedLineTest {
             "Two lines\nof a poem" to list
         )
 
-        assertEquals(
-            kept.map { it.first },
-            kept.map { (text, body) -> ListedLine.of(text, body) }
-        )
+        assertEquals(kept.map { it.first }, kept.map { (text, body) -> ListedLine.of(text, body) })
     }
 
     // The first batch's web 6 (2026-12-16): the books added to the reading list were plain bullets under its boxes.
@@ -97,9 +91,6 @@ class ListedLineTest {
     fun `a remark under a list with boxes is no task`() {
         val remark = "- Ana recommended it."
 
-        assertEquals(
-            remark,
-            ListedLine.of(remark, "- [ ] [[Dune]]\n- [x] [[Sapiens]]")
-        )
+        assertEquals(remark, ListedLine.of(remark, "- [ ] [[Dune]]\n- [x] [[Sapiens]]"))
     }
 }

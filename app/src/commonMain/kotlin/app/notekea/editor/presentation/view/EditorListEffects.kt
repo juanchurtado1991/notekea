@@ -84,10 +84,7 @@ internal fun FollowWindow(page: EditorPageState) {
                 block < items.blocks.size
 
         if (isFieldMoved) {
-            list.requestScrollToItem(
-                LEADING_ITEMS + items.itemOf(block),
-                list.firstVisibleItemScrollOffset
-            )
+            list.requestScrollToItem(LEADING_ITEMS + items.itemOf(block), list.firstVisibleItemScrollOffset)
         }
     }
 }
@@ -106,10 +103,7 @@ internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: O
         tracker.onReveal { heading ->
             if (heading.offset > page.buffer.text.length) return@onReveal
 
-            page.show(
-                heading.offset,
-                page.toolbarHeight + margin
-            )
+            page.show(heading.offset, page.toolbarHeight + margin)
 
             revealed.value = currentState.value.outline.indexOf(element = heading) to page.place()
         }
@@ -124,10 +118,7 @@ internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: O
                 ?.takeIf {
                     it.second == page.place() && it.first in outline.indices
                 }?.first
-                ?: page.headingAt(
-                    outline,
-                    page.toolbarHeight + margin + 1
-                )
+                ?: page.headingAt(outline, page.toolbarHeight + margin + 1)
         }.collect { tracker.current = it }
     }
 }
@@ -175,10 +166,7 @@ private suspend fun EditorPageState.show(offset: Int, top: Float, isAnimated: Bo
     val isFieldOutOfView = items.isWindow(item) && currentLayout() == null
 
     if (isFieldOutOfView) {
-        listState.scrollToItem(
-            index,
-            (padding - top).roundToInt()
-        )
+        listState.scrollToItem(index, (padding - top).roundToInt())
     }
 
     val inItem = topIn(item, offset)
@@ -210,15 +198,9 @@ private suspend fun EditorPageState.showCursor(margin: Float) {
         val info = listState.layoutInfo
         val offset = info.beforeContentPadding - info.viewportSize.height + margin
 
-        listState.scrollToItem(
-            index,
-            offset.roundToInt()
-        )
+        listState.scrollToItem(index, offset.roundToInt())
     } else {
-        show(
-            buffer.selection.start,
-            toolbarHeight + margin
-        )
+        show(buffer.selection.start, toolbarHeight + margin)
     }
 }
 
@@ -238,9 +220,7 @@ private fun EditorPageState.headingAt(outline: List<OutlineHeading>, line: Float
 
             val limit = if (items.isWindow(item)) {
                 val inField = currentLayout()?.let {
-                    val lineIndex = it.getLineForVerticalPosition(
-                        line - info.offset - padding
-                    )
+                    val lineIndex = it.getLineForVerticalPosition(line - info.offset - padding)
 
                     it.getLineEnd(lineIndex)
                 }

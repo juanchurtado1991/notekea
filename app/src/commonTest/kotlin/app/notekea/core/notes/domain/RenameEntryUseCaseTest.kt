@@ -9,10 +9,7 @@ import kotlin.test.assertEquals
 
 class RenameEntryUseCaseTest {
     private val operations = FakeNoteFileOperations()
-    private val renameEntry = RenameEntryUseCase(
-        operations,
-        ValidateFileNameUseCase()
-    )
+    private val renameEntry = RenameEntryUseCase(operations, ValidateFileNameUseCase())
 
     @Test
     fun `a note is renamed without typing its extension, and a typed one is not doubled`() = runTest {
@@ -79,10 +76,7 @@ class RenameEntryUseCaseTest {
         val taken = renameEntry(VAULT, AREPAS, "Pasta e fagioli")
 
         assertEquals(
-            listOf(
-                Outcome.Success(AREPAS),
-                Outcome.Failure(NotesError.NameTaken("Pasta e fagioli.md"))
-            ),
+            listOf(Outcome.Success(AREPAS), Outcome.Failure(NotesError.NameTaken("Pasta e fagioli.md"))),
             listOf(unchanged, taken)
         )
 

@@ -61,10 +61,7 @@ class ChartComposeTest {
 
         val shown = listOf(draft.path.value) + boxes.orEmpty()
 
-        assertEquals(
-            listOf("Tienda/Pedidos.canvas", "Pedido", "¿Pagó?", "Enviar"),
-            shown
-        )
+        assertEquals(listOf("Tienda/Pedidos.canvas", "Pedido", "¿Pagó?", "Enviar"), shown)
     }
 
     @Test

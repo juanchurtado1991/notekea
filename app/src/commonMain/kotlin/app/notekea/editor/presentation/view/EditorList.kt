@@ -92,9 +92,7 @@ private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier = layout { me
 
     val width = chosen.coerceAtMost(constraints.maxWidth)
 
-    val placeable = measurable.measure(
-        constraints.copy(width, width)
-    )
+    val placeable = measurable.measure(constraints.copy(width, width))
 
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
@@ -264,10 +262,7 @@ private fun LazyListScope.blocks(
         val block = items.blockOf(item)
         val top = if (item == firstDrawn) NotekeaDimensions.SpacingL else 0.dp
 
-        PageItem(
-            bringIntoView,
-            Modifier.padding(top = top)
-        ) {
+        PageItem(bringIntoView, Modifier.padding(top = top)) {
             if (items.isWindow(item)) {
                 EditorWindowItem(
                     page,
@@ -358,10 +353,7 @@ private fun PageItem(
     inset: Dp = NotekeaDimensions.SpacingXxl,
     content: @Composable () -> Unit
 ) {
-    Box(
-        modifier.fillMaxWidth(),
-        Alignment.TopCenter
-    ) {
+    Box(modifier.fillMaxWidth(), Alignment.TopCenter) {
         val column = Modifier
             .readableWidth(lineWidth = LocalAppPreferences.current.lineWidth)
             .padding(horizontal = inset)
@@ -374,10 +366,7 @@ private fun PageItem(
 
 @Composable
 private fun EditorSkeleton() {
-    Column(
-        Modifier.padding(top = NotekeaDimensions.SpacingL),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(Modifier.padding(top = NotekeaDimensions.SpacingL), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         SKELETON_WIDTHS.forEach { NotekeaSkeletonRow(it) }
     }
 }
@@ -394,9 +383,6 @@ private fun rememberTitleHidden(page: EditorPageState, title: String?): State<Bo
         title != null &&
             items.count > 0 &&
             !items.isWindow(0) &&
-            TitleHeading.isAlone(
-                items.textOf(page.buffer.text, 0),
-                title
-            )
+            TitleHeading.isAlone(items.textOf(page.buffer.text, 0), title)
     }
 }

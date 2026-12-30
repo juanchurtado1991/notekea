@@ -26,10 +26,7 @@ class FakeLlmEngine : LlmEngine {
     var failure: LlmError? = null
     var readiness: Outcome<LlmModelInfo, LlmError> = Outcome.Success(LlmModelInfo())
 
-    override fun generate(
-        messages: List<ChatMessage>,
-        options: GenerationOptions
-    ): Flow<String> = flow {
+    override fun generate(messages: List<ChatMessage>, options: GenerationOptions): Flow<String> = flow {
         generated += messages
         this@FakeLlmEngine.options += options
 
@@ -59,10 +56,7 @@ class FakeLlmEngine : LlmEngine {
             tokensOf(it) <= most
         }
 
-    override suspend fun rerank(
-        query: String,
-        texts: List<String>
-    ): Outcome<List<Float>, LlmError> {
+    override suspend fun rerank(query: String, texts: List<String>): Outcome<List<Float>, LlmError> {
         failure?.let {
             return Outcome.Failure(it)
         }

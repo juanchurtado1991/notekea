@@ -5,7 +5,4 @@ import app.notekea.core.preferences.domain.CustomProperty
 
 /** What "Add property" chooses from: the note's property [keys], not offered again, and the [custom] ones. */
 @Immutable
-data class PropertyChoices(
-    val keys: List<String> = emptyList(),
-    val custom: List<CustomProperty> = emptyList()
-)
+data class PropertyChoices(val keys: List<String> = emptyList(), val custom: List<CustomProperty> = emptyList())

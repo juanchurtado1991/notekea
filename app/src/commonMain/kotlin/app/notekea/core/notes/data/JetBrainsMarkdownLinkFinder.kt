@@ -13,10 +13,7 @@ import app.notekea.core.notes.domain.links.NoteLink
 class JetBrainsMarkdownLinkFinder : LinkFinder {
     private val codeRanges = MarkdownCodeRanges()
 
-    override fun find(markdown: String): List<NoteLink> = linksIn(
-        markdown,
-        ::isNoteTarget
-    )
+    override fun find(markdown: String): List<NoteLink> = linksIn(markdown, ::isNoteTarget)
 
     override fun findWithAttachments(markdown: String): List<NoteLink> = linksIn(
         markdown,
@@ -66,12 +63,7 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         .mapNotNull { link ->
             val written = link.groups[MarkdownPatterns.TARGET_GROUP] ?: return@mapNotNull null
 
-            val name = MarkdownPatterns.withoutTableEscape(
-                MarkdownPatterns.noteOfTarget(
-                    written.value,
-                    true
-                )
-            )
+            val name = MarkdownPatterns.withoutTableEscape(MarkdownPatterns.noteOfTarget(written.value, true))
 
             linkOf(written.range.first, name, LinkKind.WIKI, MarkdownPatterns.isEmbed(link))
         }.toList()

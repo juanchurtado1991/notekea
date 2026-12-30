@@ -13,32 +13,20 @@ sealed interface ActionProblem {
     data class UnknownFolder(val name: String) : ActionProblem
 
     /** A name several notes or folders share, those at [paths]: which one is meant is asked, never the first taken. */
-    data class SharedName(
-        val name: String,
-        val paths: List<String>
-    ) : ActionProblem
+    data class SharedName(val name: String, val paths: List<String>) : ActionProblem
 
     /** A web page named as a note's source that the turn did not read: a note is never written from an address. */
     data class PageUnread(val url: String) : ActionProblem
 
-    data class Missing(
-        val kind: ActionKind,
-        val field: ActionField
-    ) : ActionProblem
+    data class Missing(val kind: ActionKind, val field: ActionField) : ActionProblem
 
-    data class TooManyNotes(
-        val count: Int,
-        val most: Int = CheckPlanUseCase.MAX_NOTES
-    ) : ActionProblem
+    data class TooManyNotes(val count: Int, val most: Int = CheckPlanUseCase.MAX_NOTES) : ActionProblem
 
     /**
      * One of [notes] may be that of [day], today when it was asked, its date not read for certain: which one takes the
      * change is asked first.
      */
-    data class DayUnclear(
-        val day: CalendarDate,
-        val notes: List<RelativePath>
-    ) : ActionProblem
+    data class DayUnclear(val day: CalendarDate, val notes: List<RelativePath>) : ActionProblem
 
     /** A note the plan would create is already there. */
     data class Exists(val path: RelativePath) : ActionProblem
@@ -116,13 +104,8 @@ sealed interface ActionProblem {
     data object CannotUndo : ActionProblem
 
     /** A web page could not be clipped, for [reason]; no note was written of it, named by its [url]. */
-    data class PageFailed(
-        val reason: PageProblem,
-        val url: String? = null
-    ) : ActionProblem
+    data class PageFailed(val reason: PageProblem, val url: String? = null) : ActionProblem
 
     /** A pasted page links pages under its path: the chat asks whether to clip only it or them too; nothing written. */
-    data class SectionAsked(
-        val section: app.notekea.chat.domain.writing.SectionAsked
-    ) : ActionProblem
+    data class SectionAsked(val section: app.notekea.chat.domain.writing.SectionAsked) : ActionProblem
 }

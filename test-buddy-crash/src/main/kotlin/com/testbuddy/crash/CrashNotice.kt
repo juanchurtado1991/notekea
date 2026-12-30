@@ -27,9 +27,7 @@ public fun CrashNotice(
 
     DialogWindow(
         crashBuddy::close,
-        rememberDialogState(
-            size = DpSize(WIDTH_DP.dp, HEIGHT_DP.dp)
-        ),
+        rememberDialogState(size = DpSize(WIDTH_DP.dp, HEIGHT_DP.dp)),
         title = crashBuddy.config.texts.title,
         resizable = false
     ) {

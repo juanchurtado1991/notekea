@@ -33,10 +33,7 @@ class DailyNoteScreenTest {
         UiThread.run {
             ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
-                    DailyNoteWorkspace(
-                        { treeIntents += it },
-                        { editorIntents += it }
-                    )
+                    DailyNoteWorkspace({ treeIntents += it }, { editorIntents += it })
                 }
             }.use { scene ->
                 scene.render(0L)
@@ -63,10 +60,7 @@ class DailyNoteScreenTest {
 
     /** The sidebar beside the daily note of 2026-10-22, which has a note the day before and none after. */
     @Composable
-    private fun DailyNoteWorkspace(
-        onTreeIntent: (VaultTreeIntent) -> Unit,
-        onEditorIntent: (EditorIntent) -> Unit
-    ) {
+    private fun DailyNoteWorkspace(onTreeIntent: (VaultTreeIntent) -> Unit, onEditorIntent: (EditorIntent) -> Unit) {
         VaultTreeContent(
             TreePreviewData.state(),
             VAULT_NAME,

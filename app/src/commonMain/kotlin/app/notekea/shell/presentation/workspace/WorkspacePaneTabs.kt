@@ -78,14 +78,10 @@ internal fun PaneTabs(
         stringResource(Res.string.tab_close),
         allTabsLabel = stringResource(Res.string.tab_all),
         onSelect = {
-            onIntent(
-                WorkspaceIntent.OnTabSelect(index, it)
-            )
+            onIntent(WorkspaceIntent.OnTabSelect(index, it))
         },
         onClose = {
-            onIntent(
-                WorkspaceIntent.OnTabClose(index, it)
-            )
+            onIntent(WorkspaceIntent.OnTabClose(index, it))
         },
         onDrop = { tab, position -> onDrop(pane.tabs[tab], position) },
         onReorder = { from, to ->
@@ -104,9 +100,7 @@ internal fun PaneTabs(
             NotekeaIcons.NewTab,
             stringResource(Res.string.tab_new),
             onNewTab,
-            shortcutHint = platformConventions.quickSwitcherShortcut.label(
-                operatingSystem
-            ),
+            shortcutHint = platformConventions.quickSwitcherShortcut.label(operatingSystem),
             takesFocus = false
         )
     }
@@ -152,13 +146,9 @@ private fun tabMenu(
             NotekeaMenuItem(
                 split,
                 {
-                    onIntent(
-                        WorkspaceIntent.OnTabMove(path, 1, 0)
-                    )
+                    onIntent(WorkspaceIntent.OnTabMove(path, 1, 0))
                 },
-                shortcutHint = platformConventions.splitRightShortcut.label(
-                    operatingSystem
-                )
+                shortcutHint = platformConventions.splitRightShortcut.label(operatingSystem)
             )
         }
 
@@ -167,20 +157,14 @@ private fun tabMenu(
                 NotekeaMenuItem(
                     close,
                     {
-                        onIntent(
-                            WorkspaceIntent.OnTabClose(pane, tab)
-                        )
+                        onIntent(WorkspaceIntent.OnTabClose(pane, tab))
                     },
-                    shortcutHint = platformConventions.closeTabShortcut.label(
-                        operatingSystem
-                    )
+                    shortcutHint = platformConventions.closeTabShortcut.label(operatingSystem)
                 ),
                 NotekeaMenuItem(
                     closeOthers,
                     {
-                        onIntent(
-                            WorkspaceIntent.OnCloseOthers(pane, tab)
-                        )
+                        onIntent(WorkspaceIntent.OnCloseOthers(pane, tab))
                     },
                     enabled = workspace.panes[pane].tabs.size > 1
                 )
@@ -204,10 +188,7 @@ private fun tabMenu(
 
 /** A tab's name, as its tab and the status bar show it; null [kind] for a path not known yet. */
 @Composable
-internal fun tabLabelOf(
-    path: RelativePath,
-    kind: TabKind?
-): String = when (kind) {
+internal fun tabLabelOf(path: RelativePath, kind: TabKind?): String = when (kind) {
     TabKind.NOTE -> path.nameWithoutExtension
     TabKind.GRAPH -> stringResource(Res.string.tab_graph)
     TabKind.QUERY -> stringResource(Res.string.tab_kanban)
@@ -219,10 +200,7 @@ internal fun tabLabelOf(
     else -> path.name
 }
 
-internal fun tabIconOf(
-    path: RelativePath,
-    kind: TabKind?
-): ImageVector = when (kind) {
+internal fun tabIconOf(path: RelativePath, kind: TabKind?): ImageVector = when (kind) {
     TabKind.NOTE -> NotekeaIcons.Note
     TabKind.FOLDER -> NotekeaIcons.Folder
     TabKind.GRAPH -> NotekeaIcons.Graph

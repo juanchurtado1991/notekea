@@ -28,10 +28,7 @@ import kotlinx.coroutines.coroutineScope
  * fit, else digested part by part. With nothing to read it writes nothing ([ActionProblem.NothingToRead]); a body of
  * placeholders is written again, then refused, and one with figures its sources lack is written again, then told.
  */
-internal class NotesWriter(
-    private val llmEngine: LlmEngine,
-    noteTextCache: NoteTextCache
-) {
+internal class NotesWriter(private val llmEngine: LlmEngine, noteTextCache: NoteTextCache) {
     private val heldReader = HeldReader(llmEngine)
 
     private val attachedTexts = AttachedTexts(noteTextCache)
@@ -81,10 +78,7 @@ internal class NotesWriter(
             request,
             step.text.orEmpty(),
             given,
-            WritePrompt.askedFor(
-                words,
-                chars + request.text.length
-            ),
+            WritePrompt.askedFor(words, chars + request.text.length),
             isGeneral
         )
 
@@ -163,10 +157,7 @@ internal class NotesWriter(
         if (AnswerPrompt.opensNotFound(text)) return true
         if (body.sumOf { it.length } > SHORT_BODY) return false
 
-        val held = heldReader.of(
-            request,
-            sources.map { (name, written) -> "read \"$name\":\n$written" }
-        )
+        val held = heldReader.of(request, sources.map { (name, written) -> "read \"$name\":\n$written" })
 
         return held == Held.NOTHING
     }
@@ -175,10 +166,7 @@ internal class NotesWriter(
     private fun hasPlaceholders(text: String, sources: List<Pair<String, String>>): Boolean {
         val (backed, general) = GeneralPart.split(text)
 
-        return Placeholders.isIn(
-            "$backed\n${general.orEmpty()}",
-            sources.map { it.second }
-        )
+        return Placeholders.isIn("$backed\n${general.orEmpty()}", sources.map { it.second })
     }
 
     // The texts of the notes and of the pages the turn read, each as the note cites it ([[a note]], [site](address)
@@ -197,9 +185,7 @@ internal class NotesWriter(
         val known = found.map { (path, _) -> path }
 
         // As the vault is once the steps before this one are made, the new note in it.
-        val links = LinkResolver.of(
-            PlanPaths.filesAfter(earlier + step, notes.map { it.file.path }) + known
-        )
+        val links = LinkResolver.of(PlanPaths.filesAfter(earlier + step, notes.map { it.file.path }) + known)
 
         val read = found.map { (path, note) ->
             val text = attachedTexts.of(vaultPath, note, notes)
@@ -312,18 +298,9 @@ internal class NotesWriter(
     ): String {
         val (backed, general) = GeneralPart.split(text)
 
-        val once = CitedOnce.of(
-            whole(backed),
-            sources.map { it.first }
-        )
+        val once = CitedOnce.of(whole(backed), sources.map { it.first })
 
-        val cited = PageCited.tablesOf(
-            PageCited.of(
-                SiteLinks.of(once, pages),
-                pages
-            ),
-            pages
-        )
+        val cited = PageCited.tablesOf(PageCited.of(SiteLinks.of(once, pages), pages), pages)
 
         // Not about anything the request asks and the notes lack: left out, never added as if asked.
         if (general == null || request == null) return cited

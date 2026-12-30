@@ -74,10 +74,7 @@ internal class ChartTree private constructor(
                         }
 
                         !in seen -> {
-                            visit(
-                                arrow.to,
-                                path + arrow.to
-                            )
+                            visit(arrow.to, path + arrow.to)
                         }
                     }
                 }

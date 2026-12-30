@@ -105,10 +105,7 @@ class LineMarksTest {
     fun `a callout's header has a type with no space, as the callout parser reads it`() {
         val lines = listOf("> [!tip]- Soak", "> [!my-type]", "> [!]", "> [!two words]")
 
-        assertEquals(
-            listOf(true, true, false, false),
-            lines.map { LineMarks.of(it).isCallout }
-        )
+        assertEquals(listOf(true, true, false, false), lines.map { LineMarks.of(it).isCallout })
 
         assertEquals(
             lines.map { LineMarks.of(it).isCallout },
@@ -139,10 +136,7 @@ class LineMarksTest {
             "Rent"
         )
 
-        assertEquals(
-            List(size = 11) { true } + listOf(false, false, false),
-            lines.map { LineMarks.isOnlyMarks(it) }
-        )
+        assertEquals(List(size = 11) { true } + listOf(false, false, false), lines.map { LineMarks.isOnlyMarks(it) })
     }
 
     // The seventh review of 2026-12-20: escaped and unescaped called each other once per backslash, and a long run
@@ -152,10 +146,7 @@ class LineMarksTest {
         val words = "\\".repeat(n = 10_000) + "- x"
         val escaped = LineMarks.escaped(words)
 
-        assertEquals(
-            listOf(words.length + 1, words),
-            listOf(escaped.length, LineMarks.unescaped(escaped))
-        )
+        assertEquals(listOf(words.length + 1, words), listOf(escaped.length, LineMarks.unescaped(escaped)))
     }
 
     // The eighth review of 2026-12-20: the loop over a run of backslashes dropped a backslash wherever it stood, so
@@ -164,15 +155,9 @@ class LineMarksTest {
     fun `a backslash escaped would not have written stays, so words read back as stored`() {
         val words = listOf("\\1. Step", "1\\2. x", "\\ - x", "1\\. Step", "\\- x")
 
-        assertEquals(
-            listOf("\\1. Step", "1\\2. x", "\\ - x", "1. Step", "- x"),
-            words.map { LineMarks.unescaped(it) }
-        )
+        assertEquals(listOf("\\1. Step", "1\\2. x", "\\ - x", "1. Step", "- x"), words.map { LineMarks.unescaped(it) })
 
-        assertEquals(
-            words,
-            words.map { LineMarks.unescaped(LineMarks.escaped(it)) }
-        )
+        assertEquals(words, words.map { LineMarks.unescaped(LineMarks.escaped(it)) })
     }
 
     // The seventh review of 2026-12-20: a clip's headings were found as written, `## Pages` and nothing else.
@@ -190,14 +175,8 @@ class LineMarksTest {
             "## Pagesx"
         )
 
-        assertEquals(
-            List(size = 5) { true } + List(4) { false },
-            lines.map { LineMarks.isHeadingLine(it, "## Pages") }
-        )
+        assertEquals(List(size = 5) { true } + List(4) { false }, lines.map { LineMarks.isHeadingLine(it, "## Pages") })
 
-        assertEquals(
-            2..10,
-            LineMarks.headingLineIn("a\n## Pages\r\nb", "## Pages")
-        )
+        assertEquals(2..10, LineMarks.headingLineIn("a\n## Pages\r\nb", "## Pages"))
     }
 }

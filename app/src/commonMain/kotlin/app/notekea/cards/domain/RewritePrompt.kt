@@ -22,9 +22,6 @@ object RewritePrompt {
 
     fun messages(sentence: String, card: StudyCard): List<ChatMessage> = listOf(
         ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
-        ChatMessage(
-            ChatRole.USER,
-            "Sentence: $sentence\nOld question: ${card.question}\nOld answer: ${card.answer}"
-        )
+        ChatMessage(ChatRole.USER, "Sentence: $sentence\nOld question: ${card.question}\nOld answer: ${card.answer}")
     )
 }

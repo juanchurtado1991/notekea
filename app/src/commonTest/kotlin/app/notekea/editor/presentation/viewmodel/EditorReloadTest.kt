@@ -29,10 +29,7 @@ class EditorReloadTest : EditorViewModelTestBase() {
             Snapshot.sendApplyNotifications()
             autosave()
 
-            assertEquals(
-                SYNCED,
-                store.texts[AREPAS]
-            )
+            assertEquals(SYNCED, store.texts[AREPAS])
         }
 
     @Test
@@ -42,10 +39,7 @@ class EditorReloadTest : EditorViewModelTestBase() {
 
         changeOutside("---\ntags: [recipe]\n---\nIntro\n# Arepas\n")
 
-        assertEquals(
-            TextRange("Intro\n# ".length),
-            viewModel.buffer.selection
-        )
+        assertEquals(TextRange("Intro\n# ".length), viewModel.buffer.selection)
     }
 
     @Test
@@ -54,17 +48,12 @@ class EditorReloadTest : EditorViewModelTestBase() {
             open(AREPAS)
             advanceTimeBy(HALF_SECOND_MILLIS)
 
-            viewModel.onIntent(
-                PropertyIntent.OnSourceEdit(AREPAS, "tags: [done]")
-            )
+            viewModel.onIntent(PropertyIntent.OnSourceEdit(AREPAS, "tags: [done]"))
 
             // Seen at the next check, before the typed YAML's own write is due.
             changeOutside(TAGGED_OUTSIDE)
 
-            assertEquals(
-                true to TAGGED_OUTSIDE,
-                viewModel.state.value.hasConflict to store.texts[AREPAS]
-            )
+            assertEquals(true to TAGGED_OUTSIDE, viewModel.state.value.hasConflict to store.texts[AREPAS])
         }
 
     @Test
@@ -110,10 +99,7 @@ class EditorReloadTest : EditorViewModelTestBase() {
             store.readGate = null
             runCurrent()
 
-            assertEquals(
-                WELCOME to "# Welcome\n",
-                viewModel.state.value.notePath to viewModel.buffer.text.toString()
-            )
+            assertEquals(WELCOME to "# Welcome\n", viewModel.state.value.notePath to viewModel.buffer.text.toString())
         }
 
     @Test

@@ -7,10 +7,7 @@ import app.notekea.core.notes.domain.RelativePath
  * open in one tab at most, so two editors never write the same note. Changes return a new workspace; a second pane left
  * without tabs closes.
  */
-data class Workspace(
-    val panes: List<EditorPane> = listOf(EditorPane()),
-    val activePane: Int = 0
-) {
+data class Workspace(val panes: List<EditorPane> = listOf(EditorPane()), val activePane: Int = 0) {
     /** The file shown in the active pane, or null when it has no tab. */
     val activePath: RelativePath?
         get() = panes.getOrNull(activePane)?.activePath
@@ -53,20 +50,14 @@ data class Workspace(
         val isActiveKept = inBackground && pane.active != EditorPane.NONE
         val active = if (isActiveKept) pane.active else index
 
-        return withPane(
-            activePane,
-            EditorPane(tabs, active)
-        )
+        return withPane(activePane, EditorPane(tabs, active))
     }
 
     fun select(pane: Int, tab: Int): Workspace {
         val target = panes.getOrNull(pane) ?: return this
         if (tab !in target.tabs.indices) return this
 
-        return withPane(
-            index = pane,
-            pane = target.copy(active = tab)
-        ).copy(activePane = pane)
+        return withPane(index = pane, pane = target.copy(active = tab)).copy(activePane = pane)
     }
 
     /** The active pane's tab [step] places away, wrapping around at both ends. */
@@ -74,10 +65,7 @@ data class Workspace(
         val pane = panes[activePane]
         if (pane.tabs.isEmpty()) return this
 
-        return select(
-            activePane,
-            (pane.active + step).mod(pane.tabs.size)
-        )
+        return select(activePane, (pane.active + step).mod(pane.tabs.size))
     }
 
     /** The active pane's [number]th tab; 9 is always the last one, as in browsers. */
@@ -101,10 +89,7 @@ data class Workspace(
             else -> target.active
         }
 
-        return withPane(
-            pane,
-            EditorPane(tabs, active)
-        ).withoutEmptyPanes()
+        return withPane(pane, EditorPane(tabs, active)).withoutEmptyPanes()
     }
 
     fun closeOthers(pane: Int, tab: Int): Workspace {
@@ -113,10 +98,7 @@ data class Workspace(
             ?.tabs
             ?.getOrNull(index = tab) ?: return this
 
-        return withPane(
-            index = pane,
-            pane = EditorPane(listOf(path), 0)
-        ).copy(activePane = pane)
+        return withPane(index = pane, pane = EditorPane(listOf(path), 0)).copy(activePane = pane)
     }
 
     /**
@@ -136,10 +118,8 @@ data class Workspace(
         val tabs = target.tabs.toMutableList().apply { add(index, path) }
 
         return split
-            .withPane(
-                index = other,
-                pane = EditorPane(tabs, index)
-            ).copy(activePane = other)
+            .withPane(index = other, pane = EditorPane(tabs, index))
+            .copy(activePane = other)
     }
 
     /** Shows [path] and [other] side by side, [other] moved to the other pane when one pane holds both. */
@@ -172,10 +152,7 @@ data class Workspace(
 
                 val active = if (pane.active > fromTab) pane.active - 1 else pane.active
 
-                EditorPane(
-                    tabs,
-                    active.coerceAtMost(tabs.lastIndex)
-                )
+                EditorPane(tabs, active.coerceAtMost(tabs.lastIndex))
             }
         )
 
@@ -192,10 +169,8 @@ data class Workspace(
         val tabs = target.tabs.toMutableList().apply { add(index, path) }
 
         val moved = Workspace(panes = panesBefore, activePane = activePane)
-            .withPane(
-                index = toPane,
-                pane = EditorPane(tabs, index)
-            ).copy(activePane = toPane)
+            .withPane(index = toPane, pane = EditorPane(tabs, index))
+            .copy(activePane = toPane)
 
         return moved.withoutEmptyPanes()
     }
@@ -262,10 +237,7 @@ data class Workspace(
 
         val active = kept.indexOfFirst { it.index == activePane }.takeIf { it >= 0 } ?: 0
 
-        return Workspace(
-            kept.map { it.value },
-            active
-        )
+        return Workspace(kept.map { it.value }, active)
     }
 
     companion object {

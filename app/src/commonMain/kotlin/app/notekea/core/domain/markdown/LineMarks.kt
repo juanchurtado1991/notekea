@@ -4,10 +4,7 @@ package app.notekea.core.domain.markdown
  * What opens a Markdown line before its words, for every reader but the editor: indent, quote marks with a callout
  * header, then a heading's marks, a list marker with a task box, or a table's pipe.
  */
-class LineMarks private constructor(
-    private val line: String,
-    private val match: MatchResult
-) {
+class LineMarks private constructor(private val line: String, private val match: MatchResult) {
     val indent: String get() = groupOf(INDENT)
 
     val quoteDepth: Int get() = groupOf(index = QUOTES).count { it == MarkdownSyntax.QUOTE_MARK }
@@ -130,10 +127,7 @@ class LineMarks private constructor(
 
             val at = escapeAt(words)
 
-            return words.substring(
-                startIndex = 0,
-                endIndex = at
-            ) + ESCAPE + words.substring(at)
+            return words.substring(startIndex = 0, endIndex = at) + ESCAPE + words.substring(at)
         }
 
         /** The exact inverse of [escaped]: a backslash it would not have written (`\*Note\*:`, `1\.5 kg`) stays. */
@@ -142,10 +136,7 @@ class LineMarks private constructor(
 
             if (!words.startsWith(ESCAPE, at)) return words
 
-            val written = words.removeRange(
-                at,
-                at + ESCAPE.length
-            )
+            val written = words.removeRange(at, at + ESCAPE.length)
 
             val isWritten = isEscapeNeeded(written, marks) &&
                 escapeAt(words = written) == at
@@ -164,10 +155,7 @@ class LineMarks private constructor(
                 val at = escapeAt(read)
                 if (!read.startsWith(ESCAPE, at)) return false
 
-                read = read.removeRange(
-                    at,
-                    at + ESCAPE.length
-                )
+                read = read.removeRange(at, at + ESCAPE.length)
 
                 // `\1. Step` is no escape [escaped] writes: it puts the backslash past the digits, `1\. Step`.
                 if (escapeAt(words = read) != at) return false
@@ -232,9 +220,6 @@ class LineMarks private constructor(
             return words.none { it.isLetterOrDigit() }
         }
 
-        fun withoutClosingMarks(text: String): String = CLOSING_MARKS.replace(
-            text,
-            ""
-        )
+        fun withoutClosingMarks(text: String): String = CLOSING_MARKS.replace(text, "")
     }
 }

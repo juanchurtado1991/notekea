@@ -14,10 +14,7 @@ enum class MemorySection(val heading: String) {
 
     companion object {
         fun of(heading: String): MemorySection = entries.firstOrNull {
-            it != OTHER && it.heading.equals(
-                heading.trim(),
-                true
-            )
+            it != OTHER && it.heading.equals(heading.trim(), true)
         } ?: OTHER
 
         /**

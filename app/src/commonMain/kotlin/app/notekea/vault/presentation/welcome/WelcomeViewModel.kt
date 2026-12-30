@@ -37,9 +37,7 @@ class WelcomeViewModel(
     private val preferencesStore: AppPreferencesStore,
     private val sampleVault: SampleVaultSource,
     importVault: ImportVaultUseCase
-) : BaseViewModel<WelcomeState, WelcomeIntent, Nothing>(
-        WelcomeState(platformConventions)
-    ) {
+) : BaseViewModel<WelcomeState, WelcomeIntent, Nothing>(WelcomeState(platformConventions)) {
 
     /** What the open vault's screens still hold: nothing takes its place or closes it before [leaving] asked here. */
     val openVaultGuard = WindowCloseGuard()
@@ -47,9 +45,7 @@ class WelcomeViewModel(
     private val host = object :
         WelcomeHost,
         ViewModelHost<WelcomeState, Nothing> by hostOf(::showUnexpectedError) {
-        override suspend fun open(
-            open: suspend () -> Outcome<Vault, VaultError>
-        ) = openNow(open)
+        override suspend fun open(open: suspend () -> Outcome<Vault, VaultError>) = openNow(open)
     }
 
     private val importing = WelcomeImport(
@@ -83,9 +79,7 @@ class WelcomeViewModel(
 
         when (intent) {
             is WelcomeIntent.OnCreateVaultClick -> {
-                startNewVault(
-                    intent.suggestedName
-                )
+                startNewVault(intent.suggestedName)
             }
 
             WelcomeIntent.OnErrorDismiss -> {

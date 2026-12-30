@@ -27,10 +27,7 @@ fun NotekeaSettingsRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = ROW_MIN_HEIGHT_DP.dp)
-            .padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingS
-            ),
+            .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
         Arrangement.spacedBy(NotekeaDimensions.SpacingM),
         Alignment.CenterVertically
     ) {

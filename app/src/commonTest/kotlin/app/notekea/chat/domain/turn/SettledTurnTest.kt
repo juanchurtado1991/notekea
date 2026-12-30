@@ -64,10 +64,7 @@ class SettledTurnTest {
     fun `the note the frame says is told first, and read by the loop when the answer is from the other`() = runTest {
         val people = listOf(
             entry("People/Tomás Herrera.md"),
-            entry(
-                "People/Tomás Vargas.md",
-                metadata = tags("people", "club")
-            )
+            entry("People/Tomás Vargas.md", metadata = tags("people", "club"))
         )
 
         store.texts[people[0].file.path] = "# Tomás Herrera\n\nphone: 8890-3317"
@@ -194,10 +191,7 @@ class SettledTurnTest {
             TurnTask(task),
             VAULT,
             notes,
-            ActionContext(
-                "2026-11-16",
-                notes = notes.map { it.file.path.bare() }
-            ),
+            ActionContext("2026-11-16", notes = notes.map { it.file.path.bare() }),
             null
         ).toList()
 

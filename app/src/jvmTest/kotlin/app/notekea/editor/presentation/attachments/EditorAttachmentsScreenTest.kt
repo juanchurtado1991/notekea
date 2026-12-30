@@ -80,10 +80,7 @@ class EditorAttachmentsScreenTest {
                 NotekeaTheme(false) {
                     EditorContent(
                         EditorState(NOTE, attachments = views()),
-                        TextFieldState(
-                            TEXT,
-                            TextRange(0)
-                        ),
+                        TextFieldState(TEXT, TextRange(0)),
                         PreviewPlatformConventions.linux,
                         { intents += it }
                     )
@@ -101,10 +98,7 @@ class EditorAttachmentsScreenTest {
         val embeds = EmbedFinder().embeds(TEXT)
 
         val picture = ImageBitmap(width = IMAGE_WIDTH, height = IMAGE_HEIGHT).also {
-            Canvas(image = it).drawRect(
-                Rect(0f, 0f, 600f, 300f),
-                Paint()
-            )
+            Canvas(image = it).drawRect(Rect(0f, 0f, 600f, 300f), Paint())
         }
 
         return listOf(

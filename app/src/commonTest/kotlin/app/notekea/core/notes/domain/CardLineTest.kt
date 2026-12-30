@@ -22,10 +22,7 @@ class CardLineTest {
     fun `a card written again stays one line with one separator`() {
         val line = CardLine.rewritten("Q::A", "std::move?", "It\nmoves")
 
-        assertEquals(
-            "std:move?::It moves" to CardLine("std:move?", "It moves"),
-            line to CardLine.of(line)
-        )
+        assertEquals("std:move?::It moves" to CardLine("std:move?", "It moves"), line to CardLine.of(line))
     }
 
     // The code review of 2026-12-11: `Q:::A`, a two-way card, asked `Q` with the answer `:A`; written again in the
@@ -62,10 +59,7 @@ class CardLineTest {
             "  2) Q::A <!--SR:!2026-12-01,3,250-->"
         )
 
-        assertEquals(
-            List(lines.size) { CardLine("Q", "A") },
-            lines.map { CardLine.of(it) }
-        )
+        assertEquals(List(lines.size) { CardLine("Q", "A") }, lines.map { CardLine.of(it) })
 
         assertEquals(
             listOf(
@@ -80,10 +74,7 @@ class CardLineTest {
             // Read, then written back edited, as the editor does: read again, it is the edited card.
             lines.map { line ->
                 CardLine.rewritten(line = line, question = "New", answer = "B").also {
-                    assertEquals(
-                        CardLine("New", "B"),
-                        CardLine.of(it)
-                    )
+                    assertEquals(CardLine("New", "B"), CardLine.of(it))
                 }
             }
         )
@@ -96,9 +87,7 @@ class CardLineTest {
 
         val read = questions.flatMap { question ->
             listOf("Q::A", "1. Q::A", "> Q::A").map { line ->
-                CardLine.of(
-                    CardLine.rewritten(line, question, "B")
-                )
+                CardLine.of(CardLine.rewritten(line, question, "B"))
             }
         }
 
@@ -109,10 +98,7 @@ class CardLineTest {
             read
         )
 
-        assertEquals(
-            "1\\. Step one::B",
-            CardLine.rewritten("Q::A", "1. Step one", "B")
-        )
+        assertEquals("1\\. Step one::B", CardLine.rewritten("Q::A", "1. Step one", "B"))
     }
 
     // The sixth review of 2026-12-20: a backslash that escaped no mark was dropped when read and lost when saved.
@@ -134,10 +120,7 @@ class CardLineTest {
             CardLine.rewritten(line, card.question, card.answer)
         }
 
-        assertEquals(
-            listOf("\\*Note\\*: x", "1\\.5 kg", "\\-5 C", "- not a list", "> x", "\\- twice"),
-            read
-        )
+        assertEquals(listOf("\\*Note\\*: x", "1\\.5 kg", "\\-5 C", "- not a list", "> x", "\\- twice"), read)
 
         assertEquals(stored, saved)
     }
@@ -150,9 +133,8 @@ class CardLineTest {
         val read = questions.flatMap { question ->
             listOf("- Q::A", "1. Q::A", "> - Q::A", "Q::A").map { line ->
                 CardLine
-                    .of(
-                        CardLine.rewritten(line, question, "B")
-                    )?.question
+                    .of(CardLine.rewritten(line, question, "B"))
+                    ?.question
             }
         }
 
@@ -172,10 +154,7 @@ class CardLineTest {
             )
         )
 
-        assertEquals(
-            "[1] Smith::B",
-            CardLine.rewritten("Q::A", "[1] Smith", "B")
-        )
+        assertEquals("[1] Smith::B", CardLine.rewritten("Q::A", "[1] Smith", "B"))
     }
 
     // The seventh review of 2026-12-20: reading a card after a long run of backslashes overflowed the stack.
@@ -183,10 +162,7 @@ class CardLineTest {
     fun `a card after ten thousand backslashes reads without overflowing`() {
         val line = "\\".repeat(n = 10_000) + "- x::A"
 
-        assertEquals(
-            "\\".repeat(n = 9_999) + "- x",
-            CardLine.of(line)?.question
-        )
+        assertEquals("\\".repeat(n = 9_999) + "- x", CardLine.of(line)?.question)
     }
 
     // The seventh review of 2026-12-20: a question that opens with a mark after the line's own is saved as CommonMark
@@ -201,10 +177,7 @@ class CardLineTest {
             card.answer
         )
 
-        assertEquals(
-            listOf("- x", "- \\- x::A", card),
-            listOf(card.question, saved, CardLine.of(saved))
-        )
+        assertEquals(listOf("- x", "- \\- x::A", card), listOf(card.question, saved, CardLine.of(saved)))
     }
 
     // Correcting the question of a card on C++ wrote its answer "std::vector" as "std:vector".

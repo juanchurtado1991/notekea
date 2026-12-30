@@ -52,10 +52,7 @@ fun wikiAsMarkdown(
     val span = linkSpan(body, link)
 
     // What follows the target inside the brackets: `#heading` or `^block`, then `|alias` (`\|` in a table).
-    val rest = body.substring(
-        link.targetEnd,
-        span.last - 1
-    )
+    val rest = body.substring(link.targetEnd, span.last - 1)
 
     val alias = rest.substringAfter(BAR, "")
 
@@ -109,10 +106,7 @@ private fun openingBracket(body: String, before: Int): Int {
     var index = before + 1
 
     do {
-        index = body.lastIndexOf(
-            MARKDOWN_OPEN,
-            index - 1
-        )
+        index = body.lastIndexOf(MARKDOWN_OPEN, index - 1)
     } while (isEscaped(body, index))
 
     return index

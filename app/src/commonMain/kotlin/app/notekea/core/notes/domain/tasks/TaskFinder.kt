@@ -14,10 +14,7 @@ class TaskFinder {
         val tasks = mutableListOf<TaskMarker>()
 
         text.forEachLineOutsideCode { start, end ->
-            markerIn(
-                text.substring(start, end),
-                start
-            )?.let { tasks += it }
+            markerIn(text.substring(start, end), start)?.let { tasks += it }
         }
 
         return tasks
@@ -29,10 +26,7 @@ class TaskFinder {
         ?.groups
         ?.get(index = 1)
         ?.let { state ->
-            TaskMarker(
-                lineStart + state.range.first,
-                state.value.single() != MarkdownSyntax.TASK_OPEN_STATE
-            )
+            TaskMarker(lineStart + state.range.first, state.value.single() != MarkdownSyntax.TASK_OPEN_STATE)
         }
 
     /** Null when the line holding [offset] is not a task. */

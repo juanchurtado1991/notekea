@@ -15,10 +15,7 @@ import kotlinx.coroutines.flow.toList
  * Which things of a kind a request may mean: the model marks each, all in one call, and of each kind [MOST] times a
  * turn at most. The same question is not asked twice in a turn.
  */
-internal class MarkQuestion(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) {
+internal class MarkQuestion(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     /** What an option stands for ([chosen]), as the model is shown it ([text]); [at] is its place in its note. */
     class Alike(val chosen: Chosen, val text: String, val at: Int = 0)
 

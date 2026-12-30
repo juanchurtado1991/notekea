@@ -25,22 +25,14 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
 
     private fun viewModel() = NoteMentionsViewModel(
         VAULT,
-        FindMentionsUseCase(
-            JetBrainsMarkdownLinkFinder(),
-            JetBrainsMarkdownMentionFinder()
-        ),
-        LinkMentionUseCase(
-            contents,
-            ApplyLinkUpdatesUseCase(contents)
-        ),
+        FindMentionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder()),
+        LinkMentionUseCase(contents, ApplyLinkUpdatesUseCase(contents)),
         NoteTextCache(contents),
         FakeAppDispatchers(testDispatcher)
     )
 
     @Test
-    fun `opening a note lists the notes that link to it and those that only name it`() = runTest(
-        testDispatcher
-    ) {
+    fun `opening a note lists the notes that link to it and those that only name it`() = runTest(testDispatcher) {
         val viewModel = started()
 
         assertEquals(
@@ -66,9 +58,7 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
 
         advanceUntilIdle()
 
-        viewModel.onIntent(
-            NoteMentionsIntent.OnNotesChange(notes(LISBON))
-        )
+        viewModel.onIntent(NoteMentionsIntent.OnNotesChange(notes(LISBON)))
 
         advanceUntilIdle()
 
@@ -88,9 +78,7 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a mention whose note changed meanwhile is not linked, and says so`() = runTest(
-        testDispatcher
-    ) {
+    fun `a mention whose note changed meanwhile is not linked, and says so`() = runTest(testDispatcher) {
         val viewModel = started()
 
         val mention = viewModel.state.value.mentions.unlinked
@@ -108,17 +96,13 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a search that fails says so and keeps what it found, and Try again finds it`() = runTest(
-        testDispatcher
-    ) {
+    fun `a search that fails says so and keeps what it found, and Try again finds it`() = runTest(testDispatcher) {
         val viewModel = started()
         val found = viewModel.state.value.mentions
 
         contents.onRead = { error("The disk went away") }
 
-        viewModel.onIntent(
-            NoteMentionsIntent.OnNotesChange(notes(LISBON))
-        )
+        viewModel.onIntent(NoteMentionsIntent.OnNotesChange(notes(LISBON)))
 
         advanceUntilIdle()
         val failed = viewModel.state.value
@@ -153,10 +137,7 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
         WELCOME,
         LISBON
     ).associateWith { path ->
-        entry(
-            path.value,
-            if (path == changed) CHANGE_MILLIS else 0L
-        )
+        entry(path.value, if (path == changed) CHANGE_MILLIS else 0L)
     }
 
     private companion object {

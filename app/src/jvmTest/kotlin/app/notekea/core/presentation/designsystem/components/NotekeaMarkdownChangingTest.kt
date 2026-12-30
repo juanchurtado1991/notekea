@@ -77,10 +77,7 @@ class NotekeaMarkdownChangingTest {
         val beforeRead = clicks.toList()
         clickTaskAndLink("another")
 
-        assertEquals(
-            emptyList<String>() to listOf("task 0 of 1", "link 0 of 1"),
-            beforeRead to clicks.toList()
-        )
+        assertEquals(emptyList<String>() to listOf("task 0 of 1", "link 0 of 1"), beforeRead to clicks.toList())
     }
 
     private fun ComposeUiTest.clickTaskAndLink(link: String) {

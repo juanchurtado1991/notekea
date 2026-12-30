@@ -43,10 +43,7 @@ class NotekeaAppLocalsTest {
         systemMotion = object : SystemMotion {
             override suspend fun isReduced(): Boolean = true
         },
-        systemEnvironment = FakeSystemEnvironment(
-            "Linux",
-            "/home/ana"
-        ),
+        systemEnvironment = FakeSystemEnvironment("Linux", "/home/ana"),
         appearanceStore = FakeAppearanceStore(appearance),
         preferencesStore = FakeAppPreferencesStore()
     )
@@ -69,10 +66,7 @@ class NotekeaAppLocalsTest {
             fileDrop = LocalFileDrop.current(FileDropHandlers({}))
         }
 
-        assertEquals(
-            listOf(true, true, appearance, "1.0.0"),
-            seen
-        )
+        assertEquals(listOf(true, true, appearance, "1.0.0"), seen)
 
         assertNotEquals(PointerIcon.Hand, cursor)
 

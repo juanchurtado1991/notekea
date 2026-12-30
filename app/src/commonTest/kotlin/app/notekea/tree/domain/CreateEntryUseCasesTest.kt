@@ -29,13 +29,7 @@ class CreateEntryUseCasesTest {
 
         val second = createNote(VAULT, IDEAS, UNTITLED)
 
-        assertEquals(
-            listOf(
-                success("Ideas/Untitled.md"),
-                success("Ideas/Untitled 2.md")
-            ),
-            listOf(first, second)
-        )
+        assertEquals(listOf(success("Ideas/Untitled.md"), success("Ideas/Untitled 2.md")), listOf(first, second))
     }
 
     // The developer's request of 2026-11-14: a new note starts with the day it was created and its tags.
@@ -46,18 +40,12 @@ class CreateEntryUseCasesTest {
         val create = CreateNoteUseCase(
             operations,
             store,
-            NewNoteDefaults(
-                FakeLocalCalendar(),
-                FakeClock(Instant.parse("2026-11-14T09:00:00Z"))
-            )
+            NewNoteDefaults(FakeLocalCalendar(), FakeClock(Instant.parse("2026-11-14T09:00:00Z")))
         )
 
         create(VAULT, IDEAS, UNTITLED)
 
-        assertEquals(
-            "---\ncreated: 2026-11-14\n---\n",
-            store.texts[IDEAS.child("Untitled.md")]
-        )
+        assertEquals("---\ncreated: 2026-11-14\n---\n", store.texts[IDEAS.child("Untitled.md")])
     }
 
     @Test
@@ -78,10 +66,7 @@ class CreateEntryUseCasesTest {
     fun `a name taken while creating moves on to the next one`() = runTest {
         operations.takenOnCreate += IDEAS.child("Untitled.md")
 
-        assertEquals(
-            success("Ideas/Untitled 1.md"),
-            createNote(VAULT, IDEAS, UNTITLED)
-        )
+        assertEquals(success("Ideas/Untitled 1.md"), createNote(VAULT, IDEAS, UNTITLED))
     }
 
     @Test
@@ -100,16 +85,11 @@ class CreateEntryUseCasesTest {
                 Outcome.Failure(NotesError.EntryMissing(IDEAS.value)),
                 Outcome.Failure(NotesError.NameTaken("x.md"))
             ),
-            listOf(
-                missingFolder,
-                createNote(VAULT, IDEAS, "x")
-            )
+            listOf(missingFolder, createNote(VAULT, IDEAS, "x"))
         )
     }
 
-    private fun success(path: String): Outcome<RelativePath, NotesError> = Outcome.Success(
-        RelativePath(path)
-    )
+    private fun success(path: String): Outcome<RelativePath, NotesError> = Outcome.Success(RelativePath(path))
 
     companion object {
         private const val UNTITLED = "Untitled"

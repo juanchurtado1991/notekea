@@ -16,10 +16,7 @@ import app.notekea.editor.presentation.model.EditorIntent
  * The keys of a selected card, never edited as text: an arrow leaves it (Shift selects on), Enter adds a line under it,
  * Backspace or Delete removes it with its line.
  */
-internal class CardKeys(
-    private val page: EditorPageState,
-    private val onIntent: (EditorIntent) -> Unit
-) {
+internal class CardKeys(private val page: EditorPageState, private val onIntent: (EditorIntent) -> Unit) {
     /** False while no card is selected, and for the keys that are not the card's. */
     fun onKey(event: KeyEvent): Boolean {
         val card = (page.mode as? FieldMode.OnCard)?.card ?: return false
@@ -31,17 +28,11 @@ internal class CardKeys(
 
         when (event.key) {
             Key.DirectionLeft, Key.DirectionUp -> {
-                go(
-                    card.start - 1,
-                    card.end.takeIf { isExtending }
-                )
+                go(card.start - 1, card.end.takeIf { isExtending })
             }
 
             Key.DirectionRight, Key.DirectionDown -> {
-                go(
-                    card.end + 1,
-                    card.start.takeIf { isExtending }
-                )
+                go(card.end + 1, card.start.takeIf { isExtending })
             }
 
             Key.Enter, Key.NumPadEnter -> {
@@ -68,10 +59,7 @@ internal class CardKeys(
         if (to !in 0..page.buffer.text.length) return
 
         page.buffer.edit {
-            selection = TextRange(
-                from ?: to,
-                to
-            )
+            selection = TextRange(from ?: to, to)
         }
     }
 

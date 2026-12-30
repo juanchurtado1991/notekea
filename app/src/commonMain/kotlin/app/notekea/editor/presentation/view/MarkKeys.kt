@@ -80,10 +80,7 @@ internal class MarkKeys(private val page: EditorPageState) {
         val mark = page.shown.lineMarkAt(cursor) ?: return false
 
         if (mark.start > 0) {
-            go(
-                mark.start - 1,
-                event.isShiftPressed
-            )
+            go(mark.start - 1, event.isShiftPressed)
         }
 
         return true
@@ -128,10 +125,7 @@ internal class MarkKeys(private val page: EditorPageState) {
                     ).count { char -> char == NEW_LINE_CHAR } == 1
         }
 
-        return TextRange(
-            if (isUnderQuote) mark.start - 1 else mark.start,
-            mark.end
-        )
+        return TextRange(if (isUnderQuote) mark.start - 1 else mark.start, mark.end)
     }
 
     /** Ends the formats around the cursor and opens them again after it, where Enter then breaks the line. */
@@ -183,9 +177,6 @@ internal class MarkKeys(private val page: EditorPageState) {
     }
 
     private fun go(to: Int, isExtending: Boolean = false) = page.buffer.edit {
-        selection = TextRange(
-            if (isExtending) selection.start else to,
-            to
-        )
+        selection = TextRange(if (isExtending) selection.start else to, to)
     }
 }

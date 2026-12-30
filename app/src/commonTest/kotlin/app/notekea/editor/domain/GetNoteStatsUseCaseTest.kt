@@ -12,13 +12,7 @@ class GetNoteStatsUseCaseTest {
         val body = "# Arepas\n\nMix the [[Flour]] and [salt](Salt.md) #recipe #Recipe.\n\n" +
             "- [x] Knead\n- [ ] Rest #weekend\n\n```\n[[Not a link]]\n```\n"
 
-        assertEquals(
-            NoteStats(14, 2, 3, 2, 1),
-            getNoteStats(
-                body,
-                listOf("breakfast", "weekend")
-            )
-        )
+        assertEquals(NoteStats(14, 2, 3, 2, 1), getNoteStats(body, listOf("breakfast", "weekend")))
     }
 
     @Test

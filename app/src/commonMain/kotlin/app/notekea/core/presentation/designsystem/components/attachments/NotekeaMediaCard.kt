@@ -52,9 +52,7 @@ fun NotekeaMediaCard(
         ) {
             lead()
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.bodyMedium,

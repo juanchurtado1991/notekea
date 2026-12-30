@@ -52,20 +52,14 @@ class AnswerMarkdownTest {
             true
         )
 
-        assertEquals(
-            listOf("Rest it[​](inline:caret)", "```kotlin\nval a"),
-            listOf(written, code)
-        )
+        assertEquals(listOf("Rest it[​](inline:caret)", "```kotlin\nval a"), listOf(written, code))
     }
 
     @Test
     fun `a fence of the other character does not close a block of code, and an embed's name loses its mark`() {
         val text = "```\n~~~\n[[Not a link]]\n```\nSee ![[Arepas]]."
 
-        assertEquals(
-            "```\n~~~\n[[Not a link]]\n```\nSee **Arepas**.",
-            AnswerMarkdown.of(text, emptySet(), false)
-        )
+        assertEquals("```\n~~~\n[[Not a link]]\n```\nSee **Arepas**.", AnswerMarkdown.of(text, emptySet(), false))
     }
 
     @Test
@@ -79,9 +73,6 @@ class AnswerMarkdownTest {
             .changedBy { it.copy(outcome = TurnOutcome.ANSWERED) }
             .changedBy { it.copy(step = ChatStep.COMPOSING) }
 
-        assertEquals(
-            listOf(ChatStep.PLANNING, ChatStep.WORKING, ChatStep.WRITING),
-            entry.passed
-        )
+        assertEquals(listOf(ChatStep.PLANNING, ChatStep.WORKING, ChatStep.WRITING), entry.passed)
     }
 }

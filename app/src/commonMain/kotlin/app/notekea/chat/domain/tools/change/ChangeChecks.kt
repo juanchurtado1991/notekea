@@ -21,10 +21,7 @@ internal object ChangeChecks {
     private const val MOST_TRASHED = 10
 
     // `{"value": 2}`, `{ "priority" : "high" }`: an object around the value a broken call wrote.
-    private val OBJECT = Regex(
-        "^\\{\\s*[\"']?[^\"'{}:]+[\"']?\\s*:\\s*(.*?)\\s*}$",
-        RegexOption.DOT_MATCHES_ALL
-    )
+    private val OBJECT = Regex("^\\{\\s*[\"']?[^\"'{}:]+[\"']?\\s*:\\s*(.*?)\\s*}$", RegexOption.DOT_MATCHES_ALL)
 
     private val WRAPPERS = listOf('{' to '}', '"' to '"', '\'' to '\'')
     private val WRAPPING = WRAPPERS.flatMap { listOf(it.first, it.second) } + ' '
@@ -255,10 +252,7 @@ internal object ChangeChecks {
      * The change [step] corrects, put in its place rather than beside it: one of the same kind and fields whose notes
      * it narrows or widens ("set status on A", then "on A and B"), or the new note of the same title.
      */
-    fun corrected(
-        step: PlannedStep,
-        changes: List<PlannedStep>
-    ): PlannedStep? = changes.lastOrNull { earlier ->
+    fun corrected(step: PlannedStep, changes: List<PlannedStep>): PlannedStep? = changes.lastOrNull { earlier ->
         val isAlike = earlier.kind == step.kind && earlier.fields == step.fields
         val notes = namedOf(step)
         val others = namedOf(earlier)
@@ -297,10 +291,7 @@ internal object ChangeChecks {
     private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
         val isSameKind = earlier.kind == step.kind
 
-        val isSameNote = isSameNote(
-            earlier[ActionField.NOTE],
-            step[ActionField.NOTE]
-        )
+        val isSameNote = isSameNote(earlier[ActionField.NOTE], step[ActionField.NOTE])
 
         val isWrittenOver = when (step.kind) {
             ActionKind.APPEND_TEXT -> {

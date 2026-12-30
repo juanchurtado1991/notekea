@@ -19,10 +19,7 @@ import app.notekea.core.notes.domain.OutlineFinder
  * Rewrites a note's own text as asked (`rewrite_note`), kept in [ActionStep.line] so Do it sees whether the note
  * changed since; what the note holds must survive ([RewriteKept]), else [ActionProblem.NotKept].
  */
-internal class NoteRewriter(
-    private val llmEngine: LlmEngine,
-    private val noteTextCache: NoteTextCache
-) {
+internal class NoteRewriter(private val llmEngine: LlmEngine, private val noteTextCache: NoteTextCache) {
     private val sections = NoteSections(OutlineFinder())
 
     suspend fun of(
@@ -62,10 +59,7 @@ internal class NoteRewriter(
             }.joinToString(PARAGRAPH)
 
         // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
-        val written = RewriteKept.restored(
-            RewriteKept.boxed(drafted, body),
-            body
-        )
+        val written = RewriteKept.restored(RewriteKept.boxed(drafted, body), body)
 
         // No figure added, each link, picture, block id, tag and task as it was. A figure left out is shown on the
         // card, as the person may have asked for it: "sin los números de página" takes "13" out of "Page 2 of 13".
@@ -86,12 +80,7 @@ internal class NoteRewriter(
             fewerLines = GoneLines.fewerIn(written, body),
             isReplaced = GoneLines.isReplaced(written, body),
             line = body,
-            content = listOf(
-                NoteDraft(
-                    path,
-                    written + "\n"
-                )
-            )
+            content = listOf(NoteDraft(path, written + "\n"))
         )
     }
 
@@ -131,10 +120,7 @@ internal class NoteRewriter(
         val reply = ReplyText.of(
             llmEngine,
             RewritePrompt.messages(text, what, place, lost),
-            GenerationOptions(
-                llmEngine.countTokens(text = text) * GROWTH + MORE_TOKENS,
-                0f
-            )
+            GenerationOptions(llmEngine.countTokens(text = text) * GROWTH + MORE_TOKENS, 0f)
         )
 
         val isFenced = RewriteKept.unwrapped(text = text) != text.trim()

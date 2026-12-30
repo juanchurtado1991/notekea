@@ -29,10 +29,7 @@ class VaultFixture {
         DescribeElapsedTimeUseCase(clock)
     )
     val removeRecentVault = RemoveRecentVaultUseCase(store)
-    val locateVault = LocateVaultUseCase(
-        openVault,
-        removeRecentVault
-    )
+    val locateVault = LocateVaultUseCase(openVault, removeRecentVault)
 
     /** Import from a repository over this fixture's folders, [importer] standing for the sync feature. */
     fun importVault(importer: VaultImporter): ImportVaultUseCase = ImportVaultUseCase(
@@ -48,10 +45,7 @@ class VaultFixture {
         fileSystem.folders[path] = access
     }
 
-    fun recent(path: String): RecentVault = RecentVault(
-        path,
-        clock.currentTime
-    )
+    fun recent(path: String): RecentVault = RecentVault(path, clock.currentTime)
 
     companion object {
         const val ARCHIVE = "/home/ana/Old/Archive"

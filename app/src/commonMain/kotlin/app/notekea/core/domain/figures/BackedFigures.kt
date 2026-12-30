@@ -34,10 +34,7 @@ internal object BackedFigures {
                 figure in it
             }
 
-        return WorkedFigures.isAmong(
-            value,
-            held
-        ) || WorkedFigures.isWorked(
+        return WorkedFigures.isAmong(value, held) || WorkedFigures.isWorked(
             value,
             line,
             text,

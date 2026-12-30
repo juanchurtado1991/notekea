@@ -76,10 +76,7 @@ internal class EditorCharts(
             return
         }
 
-        val empty = AttachmentSource.Content(
-            fileName,
-            ChartFile.EMPTY.encodeToByteArray()
-        )
+        val empty = AttachmentSource.Content(fileName, ChartFile.EMPTY.encodeToByteArray())
 
         // Enter, then Create, would attach two charts.
         if (creating?.isActive == true) return

@@ -36,10 +36,7 @@ class ChartPlacedTest {
                         }
                     )
 
-                ChangeTools.makeChart.run(
-                    ToolCall(ChangeTools.makeChart.name, arguments),
-                    context
-                )
+                ChangeTools.makeChart.run(ToolCall(ChangeTools.makeChart.name, arguments), context)
             }
 
             context.work.changes.map {
@@ -47,10 +44,7 @@ class ChartPlacedTest {
             }
         }
 
-        assertEquals(
-            listOf(listOf(DRAWN to "Projects"), listOf(DRAWN to "Projects")),
-            folders
-        )
+        assertEquals(listOf(listOf(DRAWN to "Projects"), listOf(DRAWN to "Projects")), folders)
     }
 
     private companion object {

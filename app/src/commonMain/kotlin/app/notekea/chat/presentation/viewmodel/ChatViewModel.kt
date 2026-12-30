@@ -57,10 +57,7 @@ class ChatViewModel(
     vaultGuide: VaultGuide
 ) : BaseViewModel<ChatState, ChatIntent, ChatEffect>(ChatState()) {
 
-    private val host = ChatHost(
-        hostOf { logger.e(it) { UNEXPECTED_ERROR_MESSAGE } },
-        logger
-    )
+    private val host = ChatHost(hostOf { logger.e(it) { UNEXPECTED_ERROR_MESSAGE } }, logger)
 
     private val modelCheck = ChatModelCheck(llmEngine, host)
 

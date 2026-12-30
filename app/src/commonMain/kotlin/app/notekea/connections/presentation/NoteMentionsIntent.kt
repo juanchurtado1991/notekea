@@ -10,9 +10,7 @@ sealed interface NoteMentionsIntent {
     data class OnNoteChange(val note: RelativePath?) : NoteMentionsIntent, FeedIntent
 
     /** The vault's notes changed: one added, removed, renamed or edited here or by another app. */
-    data class OnNotesChange(
-        val notes: Map<RelativePath, NoteEntry>
-    ) : NoteMentionsIntent, FeedIntent
+    data class OnNotesChange(val notes: Map<RelativePath, NoteEntry>) : NoteMentionsIntent, FeedIntent
 
     /** Link was clicked on an unlinked [mention]: its words become a link to the open note. */
     data class OnLink(val mention: NoteMention) : NoteMentionsIntent

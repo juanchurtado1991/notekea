@@ -15,10 +15,7 @@ import app.notekea.core.notes.domain.RelativePath
  * in the Trips folder" is one, whichever of its notes it is. It is asked by the grammar of the request, once a turn,
  * and only of such a change. A reply that cannot be read, or cannot tell, is no word for several.
  */
-internal class OneOrMore(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) {
+internal class OneOrMore(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     /** The notes the turn of [state] changes when the request is of one of them; empty when it is not in doubt. */
     suspend fun openIn(state: TurnState): List<RelativePath> {
         val frame = state.frame?.takeIf { it.isEvery } ?: return emptyList()

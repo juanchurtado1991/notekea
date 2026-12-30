@@ -56,10 +56,7 @@ class RewriteCardsTest {
             if ("Lima" in query || "million" in query) 2f else -8f
         }
 
-        val rewrite = RewriteCardUseCase(
-            llmEngine = engine,
-            reader = GhostCardsReader()
-        )(hard)
+        val rewrite = RewriteCardUseCase(llmEngine = engine, reader = GhostCardsReader())(hard)
 
         assertEquals(
             ProposedCard(
@@ -82,10 +79,7 @@ class RewriteCardsTest {
         engine.readiness = Outcome.Failure(LlmError.NoModel)
         val unready = rewriteCard(hard)
 
-        assertEquals(
-            listOf<Any?>(null, null, null, 0),
-            listOf(unsourced, outdated, unready, engine.generated.size)
-        )
+        assertEquals(listOf<Any?>(null, null, null, 0), listOf(unsourced, outdated, unready, engine.generated.size))
     }
 
     @Test

@@ -10,8 +10,5 @@ private const val PREVIEW_BODY = "Planting starts in March.\n\n- [ ] Buy **seeds
 /** What the main area shows for a note at [path] in previews: sample text, so the tree needs no editor. */
 @Composable
 internal fun PreviewNoteContent(path: RelativePath?) {
-    Text(
-        path?.nameWithoutExtension.orEmpty() + "\n\n" + PREVIEW_BODY,
-        style = MaterialTheme.typography.bodyLarge
-    )
+    Text(path?.nameWithoutExtension.orEmpty() + "\n\n" + PREVIEW_BODY, style = MaterialTheme.typography.bodyLarge)
 }

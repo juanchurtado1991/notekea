@@ -87,9 +87,7 @@ fun EditorContent(
         withModClicks(pressed, onIntent)
     }
 
-    val fileDrop = LocalFileDrop.current(
-        FileDropHandlers({ paths -> onIntent(EditorIntent.OnFilesDrop(paths)) })
-    )
+    val fileDrop = LocalFileDrop.current(FileDropHandlers({ paths -> onIntent(EditorIntent.OnFilesDrop(paths)) }))
 
     FollowScroll(state, page, scrollMemory)
 
@@ -175,9 +173,7 @@ private fun withModClicks(
 ): (EditorIntent) -> Unit = { intent ->
     onIntent(
         if (intent is EditorIntent.OnLinkClick) {
-            intent.copy(
-                inBackground = pressed.isModPressed
-            )
+            intent.copy(inBackground = pressed.isModPressed)
         } else {
             intent
         }
@@ -210,9 +206,7 @@ private fun EditorFindBar(find: FindState, onIntent: (EditorIntent) -> Unit) {
 @Composable
 private fun EditorPreviewFrame(state: EditorState) {
     NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) {
             EditorContent(
                 state,
                 EditorPreviewData.buffer(),
@@ -282,8 +276,6 @@ private fun EditorContentErrorsPreview() {
 @Composable
 private fun EditorContentLoadErrorPreview() {
     EditorPreviewFrame(
-        EditorPreviewData.state().copy(
-            loadError = NotesError.OperationFailed(EditorPreviewData.path.value)
-        )
+        EditorPreviewData.state().copy(loadError = NotesError.OperationFailed(EditorPreviewData.path.value))
     )
 }

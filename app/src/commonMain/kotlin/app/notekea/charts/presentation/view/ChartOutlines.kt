@@ -33,12 +33,7 @@ internal fun outlineOf(shape: ChartShape, topLeft: Offset, size: Size): Path {
 
         ChartShape.ROUNDED -> {
             Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        box,
-                        CornerRadius(size.height * HALF)
-                    )
-                )
+                addRoundRect(RoundRect(box, CornerRadius(size.height * HALF)))
             }
         }
 
@@ -77,10 +72,7 @@ internal fun outlineOf(shape: ChartShape, topLeft: Offset, size: Size): Path {
 }
 
 private fun polygon(points: List<Offset>): Path = Path().apply {
-    moveTo(
-        points.first().x,
-        points.first().y
-    )
+    moveTo(points.first().x, points.first().y)
 
     points.drop(n = 1).forEach { lineTo(it.x, it.y) }
     close()
@@ -92,15 +84,9 @@ private fun diamond(box: Rect): Path = polygon(listOf(box.topCenter, box.centerR
 private fun slanted(box: Rect): Path {
     val slant = box.height * SLANT
 
-    val topLeft = Offset(
-        box.left + slant,
-        box.top
-    )
+    val topLeft = Offset(box.left + slant, box.top)
 
-    val bottomRight = Offset(
-        box.right - slant,
-        box.bottom
-    )
+    val bottomRight = Offset(box.right - slant, box.bottom)
 
     return polygon(listOf(topLeft, box.topRight, bottomRight, box.bottomLeft))
 }
@@ -113,23 +99,11 @@ private fun hexagon(box: Rect): Path {
 
     return polygon(
         listOf(
-            Offset(
-                box.left + inset,
-                top
-            ),
-            Offset(
-                box.right - inset,
-                top
-            ),
+            Offset(box.left + inset, top),
+            Offset(box.right - inset, top),
             box.centerRight,
-            Offset(
-                box.right - inset,
-                bottom
-            ),
-            Offset(
-                box.left + inset,
-                bottom
-            ),
+            Offset(box.right - inset, bottom),
+            Offset(box.left + inset, bottom),
             box.centerLeft
         )
     )
@@ -160,15 +134,9 @@ private fun document(box: Rect): Path = Path().apply {
 private fun database(box: Rect): Path = Path().apply {
     val lid = box.height * LID
 
-    moveTo(
-        box.left,
-        box.top + lid
-    )
+    moveTo(box.left, box.top + lid)
 
-    lineTo(
-        box.left,
-        box.bottom - lid
-    )
+    lineTo(box.left, box.bottom - lid)
 
     arcTo(
         Rect(box.left, box.bottom - lid * 2, box.right, box.bottom),
@@ -177,10 +145,7 @@ private fun database(box: Rect): Path = Path().apply {
         false
     )
 
-    lineTo(
-        box.right,
-        box.top + lid
-    )
+    lineTo(box.right, box.top + lid)
 
     addOval(Rect(box.left, box.top, box.right, box.top + lid * 2))
 }

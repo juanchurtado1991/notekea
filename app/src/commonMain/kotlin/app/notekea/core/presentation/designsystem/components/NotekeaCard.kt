@@ -21,9 +21,6 @@ fun NotekeaCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
         colors.onSurface,
         border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingXs),
-            content = content
-        )
+        Column(Modifier.padding(NotekeaDimensions.SpacingXs), content = content)
     }
 }

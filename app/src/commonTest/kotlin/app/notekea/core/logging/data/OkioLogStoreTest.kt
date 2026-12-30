@@ -22,10 +22,7 @@ class OkioLogStoreTest {
 
         write("notekea.log", "c1\nc2\n")
 
-        assertEquals(
-            listOf("a2", "b1", "b2", "c1", "c2"),
-            store().recentLines(5)
-        )
+        assertEquals(listOf("a2", "b1", "b2", "c1", "c2"), store().recentLines(5))
     }
 
     @Test

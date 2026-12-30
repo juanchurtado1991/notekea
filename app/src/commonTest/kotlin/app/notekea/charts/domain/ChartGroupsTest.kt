@@ -71,20 +71,14 @@ class ChartGroupsTest {
             it.y + it.height
         }
 
-        assertEquals(
-            true to emptyList(),
-            (groups.drop(n = 2).all { it.y > first }) to chart?.edges
-        )
+        assertEquals(true to emptyList(), (groups.drop(n = 2).all { it.y > first }) to chart?.edges)
     }
 
     @Test
     fun `with arrows a heading is no step, and headings with no idea are no chart`() {
         val flow = ChartScript.chartOf("## Pasos\nPedido -> Envío")
 
-        assertEquals(
-            listOf("Pedido", "Envío"),
-            flow?.nodes?.map { it.text }
-        )
+        assertEquals(listOf("Pedido", "Envío"), flow?.nodes?.map { it.text })
 
         assertNull(ChartScript.chartOf("## Fortalezas\n## Debilidades"))
     }

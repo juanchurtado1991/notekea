@@ -25,10 +25,7 @@ class WorkToolsTest {
 
         val call = ToolCall(
             ask.name,
-            mapOf(
-                "question" to "Which lease?",
-                "options" to "1\n2\n1\n3\n4\n5\n6\nAll of them\n8\n9"
-            )
+            mapOf("question" to "Which lease?", "options" to "1\n2\n1\n3\n4\n5\n6\nAll of them\n8\n9")
         )
 
         assertEquals(

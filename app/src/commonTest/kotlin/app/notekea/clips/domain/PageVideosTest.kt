@@ -16,10 +16,7 @@ class PageVideosTest {
             """.trimIndent()
 
         assertEquals(
-            listOf(
-                PageVideo(ID, "How to make arepas"),
-                PageVideo(OTHER, "Masa al punto")
-            ),
+            listOf(PageVideo(ID, "How to make arepas"), PageVideo(OTHER, "Masa al punto")),
             PageVideos.of(html)
         )
     }
@@ -31,10 +28,7 @@ class PageVideosTest {
             "Arepas",
             "",
             Article("Arepas", listOf("Mix the flour.")),
-            listOf(
-                PageVideo(ID, "How [to] make arepas"),
-                PageVideo(OTHER, null)
-            )
+            listOf(PageVideo(ID, "How [to] make arepas"), PageVideo(OTHER, null))
         )
 
         val text = WebClipNote.textOf(clip, "2026-11-11")
@@ -42,10 +36,7 @@ class PageVideosTest {
         assertEquals(
             "## Videos\n\n![How  to  make arepas](https://www.youtube.com/watch?v=$ID)\n\n" +
                 "![](https://www.youtube.com/watch?v=$OTHER)\n\n## Original text",
-            text.substring(
-                text.indexOf("## Videos"),
-                text.indexOf("## Original text") + "## Original text".length
-            )
+            text.substring(text.indexOf("## Videos"), text.indexOf("## Original text") + "## Original text".length)
         )
     }
 

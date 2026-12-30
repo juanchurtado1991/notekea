@@ -141,10 +141,8 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (host.state.value.notePath == null) return
 
         taskFinder
-            .taskAt(
-                host.buffer.text.toString(),
-                host.buffer.selection.start
-            )?.let { toggle(it) }
+            .taskAt(host.buffer.text.toString(), host.buffer.selection.start)
+            ?.let { toggle(it) }
     }
 
     private fun toggle(task: TaskMarker) {
@@ -212,10 +210,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
         if (!isInside) return null
 
-        return text.substring(
-            range.first,
-            range.last + 1
-        )
+        return text.substring(range.first, range.last + 1)
     }
 
     /**

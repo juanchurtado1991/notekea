@@ -50,9 +50,7 @@ internal object TreePreviewData {
             NoteMetadata.NONE
         }
 
-        tree.withNote(
-            NoteEntry(file, metadata)
-        )
+        tree.withNote(NoteEntry(file, metadata))
     }
 
     fun state(

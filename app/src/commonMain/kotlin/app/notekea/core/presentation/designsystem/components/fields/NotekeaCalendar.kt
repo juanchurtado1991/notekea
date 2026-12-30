@@ -70,10 +70,7 @@ fun NotekeaCalendar(
             ).padding(NotekeaDimensions.SpacingM),
         Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
-        MonthHeader(
-            month,
-            { month = it }
-        )
+        MonthHeader(month, { month = it })
 
         WeekdayRow()
 
@@ -100,10 +97,7 @@ fun NotekeaCalendar(
 private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
     val name = stringArrayResource(resource = Res.array.calendar_months)[month.month - 1]
 
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             name + MONTH_YEAR_SEPARATOR + month.year,
             Modifier.weight(weight = 1f).padding(start = NotekeaDimensions.SpacingXs),
@@ -115,12 +109,7 @@ private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
             NotekeaIcons.PreviousMonth,
             stringResource(Res.string.calendar_previous_month),
             {
-                onMove(
-                    shifted(
-                        month,
-                        -1
-                    )
-                )
+                onMove(shifted(month, -1))
             },
             takesFocus = false
         )
@@ -129,9 +118,7 @@ private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
             NotekeaIcons.NextMonth,
             stringResource(Res.string.calendar_next_month),
             {
-                onMove(
-                    shifted(month, 1)
-                )
+                onMove(shifted(month, 1))
             },
             takesFocus = false
         )
@@ -142,10 +129,7 @@ private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
 private fun WeekdayRow() {
     Row {
         stringArrayResource(resource = Res.array.calendar_weekdays).forEach { initials ->
-            Box(
-                Modifier.size(DAY_CELL_DP.dp),
-                Alignment.Center
-            ) {
+            Box(Modifier.size(DAY_CELL_DP.dp), Alignment.Center) {
                 Text(
                     initials,
                     style = MaterialTheme.typography.labelSmall,
@@ -194,9 +178,7 @@ private fun DayCell(
 
             Text(
                 date.day.toString(),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontWeight = fontWeight
-                ),
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = fontWeight),
                 color = textColor
             )
         }

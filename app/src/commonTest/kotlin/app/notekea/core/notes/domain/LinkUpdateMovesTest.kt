@@ -50,10 +50,7 @@ class LinkUpdateMovesTest {
             path("Plan.md")
         )
 
-        assertEquals(
-            "[[../Plan]] ![[../Plan#Steps|steps]] [x](../Plan.md) [[./Plan]]",
-            rewrites.single().updated
-        )
+        assertEquals("[[../Plan]] ![[../Plan#Steps|steps]] [x](../Plan.md) [[./Plan]]", rewrites.single().updated)
     }
 
     @Test
@@ -127,10 +124,7 @@ class LinkUpdateMovesTest {
             path("assets/photo.png")
         )
 
-        assertEquals(
-            "![[photo.png]] ![](assets/photo.png) ![[assets/photo.png|200]]",
-            rewrites.single().updated
-        )
+        assertEquals("![[photo.png]] ![](assets/photo.png) ![[assets/photo.png|200]]", rewrites.single().updated)
     }
 
     // A5: a renamed folder of attachments left the links into it pointing at the old folder.
@@ -146,10 +140,7 @@ class LinkUpdateMovesTest {
             path("media")
         )
 
-        assertEquals(
-            "![[media/pic.png]] ![](media/pic.png) [doc](media/a.pdf) ![[pic.png]]",
-            rewrites.single().updated
-        )
+        assertEquals("![[media/pic.png]] ![](media/pic.png) [doc](media/a.pdf) ![[pic.png]]", rewrites.single().updated)
     }
 
     // A5: a bare name two pictures share was rewritten to the renamed one, which it may not have meant; left as
@@ -212,10 +203,7 @@ class LinkUpdateMovesTest {
     @Test
     fun `a wiki link to a note renamed with a hash becomes a Markdown link, keeping its embed, heading and alias`() =
         runTest {
-            val rewrites = renameArepas(
-                "Recipes/C# arepas.md",
-                "[[Arepas]] and ![[Arepas#Dough|the dough]]"
-            )
+            val rewrites = renameArepas("Recipes/C# arepas.md", "[[Arepas]] and ![[Arepas#Dough|the dough]]")
 
             assertEquals(
                 "[C# arepas](Recipes/C%23%20arepas.md) and " +
@@ -227,15 +215,9 @@ class LinkUpdateMovesTest {
     // G5 and G7: a link with no extension was not found, and a leading slash was lost.
     @Test
     fun `a Markdown link with no extension or a leading slash keeps its form`() = runTest {
-        val rewrites = renameArepas(
-            "Recipes/Arepas reina.md",
-            "[x](Recipes/Arepas) [y](/Recipes/Arepas.md)"
-        )
+        val rewrites = renameArepas("Recipes/Arepas reina.md", "[x](Recipes/Arepas) [y](/Recipes/Arepas.md)")
 
-        assertEquals(
-            "[x](Recipes/Arepas%20reina) [y](/Recipes/Arepas%20reina.md)",
-            rewrites.single().updated
-        )
+        assertEquals("[x](Recipes/Arepas%20reina) [y](/Recipes/Arepas%20reina.md)", rewrites.single().updated)
     }
 
     private suspend fun renameArepas(to: String, text: String): List<NoteRewrite> {

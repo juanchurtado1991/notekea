@@ -24,14 +24,9 @@ public object Breadcrumbs {
             val last = steps.lastOrNull()
 
             if (last?.name == step) {
-                steps[steps.lastIndex] = last.copy(
-                    time,
-                    count = last.count + 1
-                )
+                steps[steps.lastIndex] = last.copy(time, count = last.count + 1)
             } else {
-                steps.addLast(
-                    Step(time, step, 1)
-                )
+                steps.addLast(Step(time, step, 1))
             }
 
             while (steps.size > MAX_STEPS) steps.removeFirst()

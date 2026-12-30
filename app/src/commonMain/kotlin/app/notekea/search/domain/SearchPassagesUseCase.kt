@@ -123,10 +123,7 @@ class SearchPassagesUseCase(
             .filterNot {
                 it in headings
             }.maxByOrNull { range ->
-                sharedWords(
-                    passage.substring(range),
-                    words
-                )
+                sharedWords(passage.substring(range), words)
             }
             ?: lines.first()
 
@@ -139,10 +136,7 @@ class SearchPassagesUseCase(
 
         val offset = hit.range.first
 
-        val (snippet, ranges) = snippetOf(
-            passage.substring(best),
-            words
-        )
+        val (snippet, ranges) = snippetOf(passage.substring(best), words)
 
         return PassageResult(
             note,
@@ -192,10 +186,7 @@ class SearchPassagesUseCase(
         return headings
     }
 
-    private fun sharedWords(
-        line: String,
-        words: List<String>
-    ): Int = TextFolder.fold(text = line).let { folded ->
+    private fun sharedWords(line: String, words: List<String>): Int = TextFolder.fold(text = line).let { folded ->
         words.count {
             foundPart(folded = folded, word = it) != null
         }

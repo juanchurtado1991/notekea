@@ -24,10 +24,7 @@ import app.notekea.core.memory.domain.MemoryLine
  * A name that has a word only alike stands in 3 and 4 by what the model writes as the form of both ([NoteForms]). Then
  * come the entries of an item ([MeantEntries]). There is no frame when nothing is shown or the first reply is unread.
  */
-class TaskFramer(
-    llmEngine: LlmEngine,
-    modelJson: ModelJson
-) {
+class TaskFramer(llmEngine: LlmEngine, modelJson: ModelJson) {
     private val asking = FrameQuestions(llmEngine, modelJson)
 
     internal suspend fun frameOf(

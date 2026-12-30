@@ -95,19 +95,13 @@ fun ChatPanel(
 
     // A file dragged onto the chat is taken whole by it (`ChatAttaching`), the panel saying so while it is over it.
     val fileDrop = LocalFileDrop.current(
-        FileDropHandlers(
-            { onIntent(ChatIntent.OnFilesDrop(it)) },
-            { onIntent(ChatIntent.OnDropOver(it)) }
-        )
+        FileDropHandlers({ onIntent(ChatIntent.OnFilesDrop(it)) }, { onIntent(ChatIntent.OnDropOver(it)) })
     )
 
     Box(modifier.fillMaxSize().then(if (isReady) fileDrop else Modifier)) {
         ChatColumn(state, onIntent, inputFocus, isReady)
 
-        ChatDropZone(
-            isReady && state.isDropping,
-            state.isReading
-        )
+        ChatDropZone(isReady && state.isDropping, state.isReading)
     }
 }
 
@@ -139,10 +133,7 @@ private fun ChatColumn(
                     ChatMessages(state.entries, onIntent)
                 }
             } else {
-                ChatNotice(
-                    state.model,
-                    { onIntent(ChatIntent.OnModelSettingsOpen) }
-                )
+                ChatNotice(state.model, { onIntent(ChatIntent.OnModelSettingsOpen) })
             }
         }
 
@@ -194,10 +185,7 @@ private fun ChatHeader(
     folderName: String?
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(
-            NotekeaDimensions.SpacingM,
-            NotekeaDimensions.SpacingXs
-        ),
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ScopePicker(
@@ -377,10 +365,7 @@ private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelSize?
     ) {
         tier?.let { ChatModelLabel(it) }
 
-        Box(
-            Modifier.fillMaxHeight().width(RING_SLOT_DP.dp),
-            Alignment.Center
-        ) {
+        Box(Modifier.fillMaxHeight().width(RING_SLOT_DP.dp), Alignment.Center) {
             // The model's own inner padding to the left: centered on what is seen, not on its box.
             ChatMemoryRing(
                 usage,
@@ -395,9 +380,7 @@ private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelSize?
 @Composable
 private fun ChatPanelPreview() {
     NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) {
             ChatPanel(
                 ChatPreviewData.state,
                 {},

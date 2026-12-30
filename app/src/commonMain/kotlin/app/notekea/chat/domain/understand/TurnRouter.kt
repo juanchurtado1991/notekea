@@ -24,10 +24,7 @@ import kotlinx.coroutines.withContext
  * A turn's first, cheap call: the request's kind of work, so the loop gets only its tools, its skill, and whether it
  * needs the web, never for a private person. An unread reply is [WorkKind.ASK].
  */
-class TurnRouter(
-    private val llmEngine: LlmEngine,
-    private val modelJson: ModelJson
-) {
+class TurnRouter(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     private val reader = RequestReader(llmEngine, modelJson)
 
     /**
@@ -38,10 +35,7 @@ class TurnRouter(
         if (earlier == null || earlier.text.isBlank()) return task
 
         val isFollowing = withContext(LongText.of(earlier.file)) {
-            saysYes(
-                RouterQuestions.followsOf(task.text, earlier.text),
-                FOLLOWS
-            )
+            saysYes(RouterQuestions.followsOf(task.text, earlier.text), FOLLOWS)
         }
 
         return if (isFollowing) earlier.goingOn(task.text) else task
@@ -102,10 +96,7 @@ class TurnRouter(
         }
 
         // A private person's life is never looked up on the web either, nor offered: the notes hold it or do not.
-        return route.copy(
-            if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind,
-            aboutPerson = aboutPerson
-        )
+        return route.copy(if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind, aboutPerson = aboutPerson)
     }
 
     /**
@@ -119,17 +110,11 @@ class TurnRouter(
     }
 
     /** Whether [task] asks to keep the chat's last [answer] as a note, word for word: "ok save that", "guárdalo". */
-    suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(
-        RouterQuestions.saveOf(task, answer),
-        SAVE
-    )
+    suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(RouterQuestions.saveOf(task, answer), SAVE)
 
     /** Whether [task] takes the chat's offer to search the web for [question], in any words: "dale", "yes please". */
     suspend fun isSearchTaken(task: String, question: TurnTask): Boolean = withContext(LongText.of(question.file)) {
-        saysYes(
-            RouterQuestions.searchesOf(task, question.text),
-            SEARCHES
-        )
+        saysYes(RouterQuestions.searchesOf(task, question.text), SEARCHES)
     }
 
     private suspend fun workOf(task: TurnTask, skills: List<Skill>, asked: Asked?): TurnRoute {

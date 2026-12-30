@@ -34,10 +34,7 @@ class CutListsSaidTest {
             LinksTool.NOTE to "Index"
         ).lines()
 
-        assertEquals(
-            listOf("It links to: ${namesOf(40)}", "Linked from: ${namesOf(40)}, and 5 more"),
-            said.drop(1)
-        )
+        assertEquals(listOf("It links to: ${namesOf(40)}", "Linked from: ${namesOf(40)}, and 5 more"), said.drop(1))
     }
 
     @Test

@@ -227,10 +227,7 @@ class FrameTurnTest {
 
     @Test
     fun `an option that reads like two lines and is written as neither stands for none`() = runTest {
-        assertEquals(
-            emptyMap(),
-            callsAsked("- [ ] Call mom 📅 2026-12-30\n\n# Family\n- [ ] Call mom 📅 2027-01-02")
-        )
+        assertEquals(emptyMap(), callsAsked("- [ ] Call mom 📅 2026-12-30\n\n# Family\n- [ ] Call mom 📅 2027-01-02"))
     }
 
     private suspend fun callsAsked(text: String): Map<String, Chosen>? = placesAsked(
@@ -459,10 +456,7 @@ class FrameTurnTest {
 
         assertEquals(
             listOf(true, false),
-            listOf(
-                end is AgentStep.Finished,
-                engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
-            )
+            listOf(end is AgentStep.Finished, engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() })
         )
     }
 
@@ -479,10 +473,7 @@ class FrameTurnTest {
             engine.options.any { "\"ask_user\"" in it.jsonSchema.orEmpty() }
         }
 
-        assertEquals(
-            listOf(false, true),
-            isOffered
-        )
+        assertEquals(listOf(false, true), isOffered)
     }
 
     @Test
@@ -491,10 +482,7 @@ class FrameTurnTest {
 
         val guessed = TaskFrame(listOf(FrameTarget(work, isGuessed = true)), FrameCount.ONE, listOf(home, work))
 
-        assertEquals(
-            true,
-            run(guessed).last() is AgentStep.Asked
-        )
+        assertEquals(true, run(guessed).last() is AgentStep.Asked)
     }
 
     // No word of the request names a note, so there is no frame: the note was only found by a search.

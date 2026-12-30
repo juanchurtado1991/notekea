@@ -77,10 +77,7 @@ internal fun ChatMessages(
 
     FollowNewest(list, entries)
 
-    NotekeaLazyScrollArea(
-        list,
-        modifier.fillMaxSize()
-    ) {
+    NotekeaLazyScrollArea(list, modifier.fillMaxSize()) {
         LazyColumn(
             state = list,
             modifier = Modifier.fillMaxSize(),
@@ -146,20 +143,14 @@ private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
  */
 @Composable
 private fun QuestionBubble(text: String) {
-    Box(
-        Modifier.fillMaxWidth().padding(start = NotekeaDimensions.SpacingXl),
-        Alignment.CenterEnd
-    ) {
+    Box(Modifier.fillMaxWidth().padding(start = NotekeaDimensions.SpacingXl), Alignment.CenterEnd) {
         Text(
             text,
             Modifier
                 .background(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = MaterialTheme.shapes.medium
-                ).padding(
-                    NotekeaDimensions.SpacingM,
-                    NotekeaDimensions.SpacingS
-                ),
+                ).padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -172,10 +163,7 @@ private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 
     // The answer reads as the note's own text under its question.
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-        ChatTasks(
-            entry,
-            { onIntent(ChatIntent.OnMemoryForget(it)) }
-        )
+        ChatTasks(entry, { onIntent(ChatIntent.OnMemoryForget(it)) })
 
         AnswerContent(entry, isWriting, onIntent)
 
@@ -224,10 +212,7 @@ private fun AnswerContent(
             AnswerBeside(entry, onIntent)
             ChatWebLines(entry)
 
-            NotekeaMutedText(
-                replyString(actedOf(entry.proposal?.outcome)),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            NotekeaMutedText(replyString(actedOf(entry.proposal?.outcome)), style = MaterialTheme.typography.bodyMedium)
         }
 
         entry.isAnswering &&
@@ -249,10 +234,7 @@ private fun AnswerContent(
         }
 
         entry.outcome == TurnOutcome.FAILED -> {
-            ChatFailed(
-                entry.error,
-                { onIntent(ChatIntent.OnRetry(entry.id)) }
-            )
+            ChatFailed(entry.error, { onIntent(ChatIntent.OnRetry(entry.id)) })
         }
 
         entry.sectionAsked != null -> {
@@ -346,10 +328,7 @@ private fun Written(
         }
 
         if (entry.outcome == TurnOutcome.STOPPED) {
-            NotekeaMutedText(
-                replyString(Res.string.chat_stopped),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            NotekeaMutedText(replyString(Res.string.chat_stopped), style = MaterialTheme.typography.bodyMedium)
         }
 
         if (entry.options.isNotEmpty()) {

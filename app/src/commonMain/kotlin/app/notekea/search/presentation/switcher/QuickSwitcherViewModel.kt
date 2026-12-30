@@ -25,9 +25,7 @@ class QuickSwitcherViewModel(
     private val searchNoteContent: SearchNoteContentUseCase,
     private val searchPassages: SearchPassagesUseCase,
     private val dispatchers: AppDispatchers
-) : BaseViewModel<QuickSwitcherState, QuickSwitcherIntent, QuickSwitcherEffect>(
-        QuickSwitcherState()
-    ) {
+) : BaseViewModel<QuickSwitcherState, QuickSwitcherIntent, QuickSwitcherEffect>(QuickSwitcherState()) {
     private var notes: Collection<NoteEntry> = emptyList()
     private var searchJob: Job? = null
     private var confirmJob: Job? = null

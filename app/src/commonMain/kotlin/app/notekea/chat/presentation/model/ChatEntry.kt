@@ -141,9 +141,7 @@ data class ChatEntry(
 
         val proposal = action?.let { proposalOf(it) } ?: this.proposal
 
-        val said = ChatTurn.saidOf(
-            TurnItem.Text(answer, sources, pages, unbacked, webProblem, isAnswered, assumed)
-        )
+        val said = ChatTurn.saidOf(TurnItem.Text(answer, sources, pages, unbacked, webProblem, isAnswered, assumed))
 
         // Still being answered when it is kept: closed there, the app shows it as stopped.
         return ChatTurn(

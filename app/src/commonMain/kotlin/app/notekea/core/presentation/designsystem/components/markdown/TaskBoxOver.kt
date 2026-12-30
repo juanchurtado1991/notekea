@@ -46,10 +46,7 @@ internal fun TaskBoxOver(
     Box(
         Modifier
             .offset {
-                IntOffset(
-                    open.left.roundToInt(),
-                    open.top.roundToInt()
-                )
+                IntOffset(open.left.roundToInt(), open.top.roundToInt())
             }.size(width = width, height = height)
             .background(color = background)
             // The focus stays in the text, where the person was writing.

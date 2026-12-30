@@ -60,10 +60,7 @@ class WholeLinesTest {
             "Fin: 31/10/2027"
         )
 
-        assertEquals(
-            lines,
-            WholeLines.of(lines)
-        )
+        assertEquals(lines, WholeLines.of(lines))
     }
 
     // A CV's PDF, in narrow columns: the card's quote and answer stopped at "de todos los" (dogfood 2026-12-08).
@@ -100,9 +97,6 @@ class WholeLinesTest {
             "para el presupuesto."
         )
 
-        assertEquals(
-            lines,
-            WholeLines.of(lines)
-        )
+        assertEquals(lines, WholeLines.of(lines))
     }
 }

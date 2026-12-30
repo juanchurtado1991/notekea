@@ -33,10 +33,7 @@ class ToolsetsTest {
             Toolsets(mapOf(WorkKind.ORGANIZE to toolsNamed(LARGEST + 1)))
         }.isFailure
 
-        assertEquals(
-            listOf(true, true),
-            listOf(offered.tools.size <= Toolsets.MOST_TOOLS, isRefused)
-        )
+        assertEquals(listOf(true, true), listOf(offered.tools.size <= Toolsets.MOST_TOOLS, isRefused))
     }
 
     // The web exams of 2026-12-01: 33 questions that needed the web never reached it, answered from a note alone.
@@ -46,18 +43,13 @@ class ToolsetsTest {
             NamedTool(it)
         }
 
-        val toolsets = Toolsets(
-            mapOf(WorkKind.ASK to toolsNamed(2), WorkKind.WEB to web)
-        )
+        val toolsets = Toolsets(mapOf(WorkKind.ASK to toolsNamed(2), WorkKind.WEB to web))
 
         val asked = toolsets.of(WorkKind.ASK, TurnTask("who won the final?"), true)
         val notes = toolsets.of(WorkKind.ASK, TurnTask("what did I pay?"), false)
 
         assertEquals(
-            listOf(
-                listOf("tool_1", "tool_2", WebSearchTool.NAME, FetchTool.NAME),
-                listOf("tool_1", "tool_2")
-            ),
+            listOf(listOf("tool_1", "tool_2", WebSearchTool.NAME, FetchTool.NAME), listOf("tool_1", "tool_2")),
             listOf(asked.tools.map { it.name }, notes.tools.map { it.name })
         )
     }
@@ -66,11 +58,7 @@ class ToolsetsTest {
     // note. Its turn is given no tool that writes; one asked to be kept, added or made a note keeps them.
     @Test
     fun `a research asked only as a question gets no tool that writes, one asked as a note does`() {
-        val toolsets = Toolsets(
-            mapOf(
-                WorkKind.WEB to listOf(NamedTool(WebSearchTool.NAME), ChangeTools.writeNote)
-            )
-        )
+        val toolsets = Toolsets(mapOf(WorkKind.WEB to listOf(NamedTool(WebSearchTool.NAME), ChangeTools.writeNote)))
 
         // What each request asks written is the model's to say, in any language: `WritesEvalChatModelTest`.
         val named = listOf(Writes.NOTHING, Writes.NEW_NOTE, Writes.IN_A_NOTE, null).map { writes ->
@@ -91,10 +79,7 @@ class ToolsetsTest {
             ).tools
             .any { it.name == ChangeTools.writeNote.name }
 
-        assertEquals(
-            listOf(false, true, true, true, true),
-            named + tagged
-        )
+        assertEquals(listOf(false, true, true, true, true), named + tagged)
     }
 
     // Organizing's set is full: the web's tools take the places of those nothing read on the web asks for.
@@ -175,10 +160,7 @@ class ToolsetsTest {
             }
         }
 
-        assertEquals(
-            List(3) { listOf(false, true) },
-            clipping
-        )
+        assertEquals(List(3) { listOf(false, true) }, clipping)
     }
 
     // The review of 2026-12-17: an address alone took "trash" from a note to delete, and gave a search none asked.
@@ -221,10 +203,7 @@ class ToolsetsTest {
 
         override suspend fun targetOf(call: ToolCall, context: ToolContext): String = ""
 
-        override suspend fun run(
-            call: ToolCall,
-            context: ToolContext
-        ): ToolResult = ToolResult("")
+        override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = ToolResult("")
     }
 
     private companion object {

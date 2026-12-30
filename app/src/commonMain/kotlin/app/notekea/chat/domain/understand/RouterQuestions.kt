@@ -56,10 +56,7 @@ internal object RouterQuestions {
                 "anything else: a question, a change, a note of something else, or the answer written again " +
                 "another way."
         ),
-        ChatMessage(
-            ChatRole.USER,
-            "Last answer: ${answer.take(ANSWER_SHOWN)}\nMessage: $task"
-        )
+        ChatMessage(ChatRole.USER, "Last answer: ${answer.take(ANSWER_SHOWN)}\nMessage: $task")
     )
 
     fun searchesOf(task: String, question: String): List<ChatMessage> = listOf(

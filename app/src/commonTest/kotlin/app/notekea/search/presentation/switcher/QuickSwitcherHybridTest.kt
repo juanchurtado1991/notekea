@@ -27,10 +27,7 @@ class QuickSwitcherHybridTest {
             Outcome.Success(listOf(passage(AREPAS)))
         )
 
-        assertEquals(
-            listOf(AREPAS, SONG, ARANCINI),
-            answered.rows.map { it.path }
-        )
+        assertEquals(listOf(AREPAS, SONG, ARANCINI), answered.rows.map { it.path })
 
         assertEquals(
             Triple(2, "Recipes › Dough", 4..8),
@@ -56,10 +53,7 @@ class QuickSwitcherHybridTest {
 
         val answered = reduceHybridAnswer(state, tenExact, Outcome.Success(byMeaning))
 
-        assertEquals(
-            tenExact.map { it.path },
-            answered.rows.map { it.path }
-        )
+        assertEquals(tenExact.map { it.path }, answered.rows.map { it.path })
     }
 
     @Test
@@ -100,10 +94,7 @@ class QuickSwitcherHybridTest {
         )
     }
 
-    private fun row(path: RelativePath) = QuickSwitcherRow(
-        path,
-        path.nameWithoutExtension
-    )
+    private fun row(path: RelativePath) = QuickSwitcherRow(path, path.nameWithoutExtension)
 
     private fun passage(path: RelativePath) = PassageResult(
         entry(path.value),

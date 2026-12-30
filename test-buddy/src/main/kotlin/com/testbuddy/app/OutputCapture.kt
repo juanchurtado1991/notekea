@@ -15,25 +15,12 @@ internal object OutputCapture {
         Files.createDirectories(file.parent)
         val copy = FileOutputStream(file.toFile(), true)
 
-        System.setOut(
-            PrintStream(
-                Both(System.out, copy),
-                true
-            )
-        )
+        System.setOut(PrintStream(Both(System.out, copy), true))
 
-        System.setErr(
-            PrintStream(
-                Both(System.err, copy),
-                true
-            )
-        )
+        System.setErr(PrintStream(Both(System.err, copy), true))
     }
 
-    private class Both(
-        private val first: OutputStream,
-        private val second: OutputStream
-    ) : OutputStream() {
+    private class Both(private val first: OutputStream, private val second: OutputStream) : OutputStream() {
         override fun write(byte: Int) {
             first.write(byte)
             second.write(byte)

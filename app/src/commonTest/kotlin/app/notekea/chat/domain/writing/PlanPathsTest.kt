@@ -20,10 +20,7 @@ import kotlin.test.assertEquals
 class PlanPathsTest {
     private val check = CheckPlanUseCase()
 
-    private val notes = listOf(
-        entry("Retro.md"),
-        entry("Trips/Lisbon.md", metadata = tags("Road-Trip"))
-    )
+    private val notes = listOf(entry("Retro.md"), entry("Trips/Lisbon.md", metadata = tags("Road-Trip")))
 
     private fun pathsOf(vararg steps: PlannedStep): List<List<String>> = (
         check(
@@ -259,10 +256,7 @@ class PlanPathsTest {
             runCatching { names.noteOf(it).value }.getOrNull()
         }
 
-        assertEquals(
-            listOf("Projects/Payouts v2.md", "Projects/Payouts v2.md", null),
-            found
-        )
+        assertEquals(listOf("Projects/Payouts v2.md", "Projects/Payouts v2.md", null), found)
     }
 
     private companion object {

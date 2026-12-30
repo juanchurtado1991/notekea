@@ -10,9 +10,7 @@ import java.nio.file.StandardCopyOption
  * A folder the build bundles into the app's resources at [root], with an `index.txt` of its files, since a jar cannot
  * list a folder.
  */
-class BundledFolder(
-    private val root: String
-) {
+class BundledFolder(private val root: String) {
     /** Copies every file as it is, over one already there. */
     @Throws(IOException::class)
     fun copyTo(target: Path) {

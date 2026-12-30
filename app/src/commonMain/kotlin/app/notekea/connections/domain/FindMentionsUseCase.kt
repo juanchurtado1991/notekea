@@ -17,10 +17,7 @@ import app.notekea.core.notes.domain.nameKeyOf
  * ([MentionFinder]), never both, the note itself left out. Only texts holding the name are parsed, for speed in large
  * vaults.
  */
-class FindMentionsUseCase(
-    private val linkFinder: LinkFinder,
-    private val mentionFinder: MentionFinder
-) {
+class FindMentionsUseCase(private val linkFinder: LinkFinder, private val mentionFinder: MentionFinder) {
     operator fun invoke(
         note: NoteEntry,
         notes: Collection<RelativePath>,
@@ -38,10 +35,7 @@ class FindMentionsUseCase(
         val unlinked = mutableListOf<NoteMention>()
 
         texts.forEach { (source, text) ->
-            val isSkipped = source == path || !mayName(
-                text.body,
-                names
-            )
+            val isSkipped = source == path || !mayName(text.body, names)
 
             if (isSkipped) return@forEach
 
@@ -61,10 +55,7 @@ class FindMentionsUseCase(
             if (links.isEmpty()) unlinked += mention else linked += mention
         }
 
-        return NoteMentions(
-            linked.sortedWith(order),
-            unlinked.sortedWith(order)
-        )
+        return NoteMentions(linked.sortedWith(order), unlinked.sortedWith(order))
     }
 
     /** Where [body] links to [target]: each whole link, from its first bracket (or `!`) to its last. */

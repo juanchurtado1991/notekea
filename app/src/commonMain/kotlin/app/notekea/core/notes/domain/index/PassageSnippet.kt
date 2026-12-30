@@ -90,10 +90,7 @@ data class PassageSnippet(
                 }.map { it.first }
         }
 
-        private fun sharedWords(
-            sentence: String,
-            words: Set<String>
-        ): Int = WORD.findAll(input = sentence).count {
+        private fun sharedWords(sentence: String, words: Set<String>): Int = WORD.findAll(input = sentence).count {
             it.value in words
         }
 

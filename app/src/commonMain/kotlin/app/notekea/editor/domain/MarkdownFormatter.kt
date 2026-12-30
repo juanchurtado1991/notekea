@@ -124,10 +124,7 @@ class MarkdownFormatter {
         val selected = text.substring(from, to)
 
         if (InlineMarks.isWrapped(selected, mark)) {
-            val inner = selected.substring(
-                mark.length,
-                selected.length - mark.length
-            )
+            val inner = selected.substring(mark.length, selected.length - mark.length)
 
             return insert(from, to, inner)
         }
@@ -246,10 +243,7 @@ class MarkdownFormatter {
                 }
 
                 else -> {
-                    style.add(
-                        line,
-                        ++number
-                    )
+                    style.add(line, ++number)
                 }
             }
         }
@@ -266,9 +260,7 @@ class MarkdownFormatter {
             )
         }
 
-        val cursor = (start + styled.first().length - lines.first().length).coerceAtLeast(
-            lineStart
-        )
+        val cursor = (start + styled.first().length - lines.first().length).coerceAtLeast(lineStart)
 
         return TextEdit(
             lineStart,

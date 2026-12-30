@@ -31,18 +31,13 @@ class OkioNoteContentStore(
             val bytes = fileSystem.read(file) { readByteArray() }
             Outcome.Success(bytes.decodeToString(throwOnInvalidSequence = true))
         } catch (_: IOException) {
-            Outcome.Failure(
-                fileSystem.readFailureOf(file, path)
-            )
+            Outcome.Failure(fileSystem.readFailureOf(file, path))
         } catch (_: CharacterCodingException) {
             Outcome.Failure(NotesError.Unreadable(path.value))
         }
     }
 
-    override suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): String? = readText(vaultPath, path).valueOrNull()
+    override suspend fun read(vaultPath: String, path: RelativePath): String? = readText(vaultPath, path).valueOrNull()
 
     override suspend fun replace(
         vaultPath: String,
@@ -81,10 +76,7 @@ class OkioNoteContentStore(
                 file,
                 content,
                 { temporary ->
-                    attributes.copy(
-                        file.toString(),
-                        temporary.toString()
-                    )
+                    attributes.copy(file.toString(), temporary.toString())
                 }
             )
 
@@ -95,8 +87,5 @@ class OkioNoteContentStore(
     }
 
     // By its exact name: "Ideas.md" gone, the text for it is never taken from nor written over "ideas.md".
-    private fun fileOf(
-        vaultPath: String,
-        path: RelativePath
-    ): Path = vaultPath.toPath() / path.value
+    private fun fileOf(vaultPath: String, path: RelativePath): Path = vaultPath.toPath() / path.value
 }

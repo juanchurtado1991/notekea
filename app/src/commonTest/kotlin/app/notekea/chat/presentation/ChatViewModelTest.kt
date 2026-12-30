@@ -123,17 +123,11 @@ class ChatViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(ChatIntent.OnQuestionChange("Hi"))
         advanceUntilIdle()
 
-        assertEquals(
-            ModelReadiness.NO_MODEL to false,
-            viewModel.state.value.model to viewModel.state.value.canSend
-        )
+        assertEquals(ModelReadiness.NO_MODEL to false, viewModel.state.value.model to viewModel.state.value.canSend)
 
         viewModel.onIntent(ChatIntent.OnModelSettingsOpen)
 
-        assertEquals(
-            ChatEffect.OpenModelSettings,
-            viewModel.effects.first()
-        )
+        assertEquals(ChatEffect.OpenModelSettings, viewModel.effects.first())
 
         engine.readiness = Outcome.Success(LlmModelInfo(ModelSize.COMPACT))
         viewModel.onIntent(ChatIntent.OnShown)
@@ -166,10 +160,7 @@ class ChatViewModelTest : ViewModelTestBase() {
         val entry = viewModel.state.value.entries
             .single()
 
-        assertEquals(
-            listOf(BEANS) to "Black beans",
-            entry.sources.map { it.note } to entry.scopeName
-        )
+        assertEquals(listOf(BEANS) to "Black beans", entry.sources.map { it.note } to entry.scopeName)
 
         // The search of the note's turn sees only the open note: no prompt holds the arepas' corn.
         assertFalse(
@@ -182,10 +173,7 @@ class ChatViewModelTest : ViewModelTestBase() {
 
         viewModel.onIntent(ChatIntent.OnSourceClick(entry.sources.single()))
 
-        assertEquals(
-            ChatEffect.Reveal(BEANS, BEANS_BODY.indices),
-            viewModel.effects.first()
-        )
+        assertEquals(ChatEffect.Reveal(BEANS, BEANS_BODY.indices), viewModel.effects.first())
     }
 
     @Test
@@ -200,10 +188,7 @@ class ChatViewModelTest : ViewModelTestBase() {
         val failed = viewModel.state.value.entries
             .single()
 
-        assertEquals(
-            TurnOutcome.FAILED to ModelReadiness.FAILED,
-            failed.outcome to viewModel.state.value.model
-        )
+        assertEquals(TurnOutcome.FAILED to ModelReadiness.FAILED, failed.outcome to viewModel.state.value.model)
 
         engine.failure = null
 

@@ -46,9 +46,7 @@ internal fun StatusValue(
         isAdding = false
 
         if (typed.isNotBlank()) {
-            onIntent(
-                PropertyIntent.OnStatusAdd(key, typed)
-            )
+            onIntent(PropertyIntent.OnStatusAdd(key, typed))
         }
     }
 
@@ -61,12 +59,7 @@ internal fun StatusValue(
         NotekeaMenuItem(
             it,
             {
-                onIntent(
-                    PropertyIntent.OnValueChange(
-                        key,
-                        PropertyValue.Text(it)
-                    )
-                )
+                onIntent(PropertyIntent.OnValueChange(key, PropertyValue.Text(it)))
             },
             isChecked = it == status
         )

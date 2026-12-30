@@ -13,13 +13,8 @@ import androidx.compose.ui.unit.Constraints
  * the scrollbar against an endless height.
  */
 internal object ScrollAreaMeasurePolicy : MeasurePolicy {
-    override fun MeasureScope.measure(
-        measurables: List<Measurable>,
-        constraints: Constraints
-    ): MeasureResult {
-        val content = measurables.first().measure(
-            constraints.copy(0, minHeight = 0)
-        )
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val content = measurables.first().measure(constraints.copy(0, minHeight = 0))
 
         val width = maxOf(content.width, constraints.minWidth)
         val height = maxOf(content.height, constraints.minHeight)
@@ -28,10 +23,7 @@ internal object ScrollAreaMeasurePolicy : MeasurePolicy {
         return layout(width, height) {
             content.placeRelative(0, 0)
 
-            bar.placeRelative(
-                width - bar.width,
-                0
-            )
+            bar.placeRelative(width - bar.width, 0)
         }
     }
 

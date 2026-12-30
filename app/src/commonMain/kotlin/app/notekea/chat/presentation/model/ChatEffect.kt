@@ -5,10 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 sealed interface ChatEffect {
     /** Opens [note] with [range] of its body selected. */
-    data class Reveal(
-        val note: RelativePath,
-        val range: IntRange
-    ) : ChatEffect
+    data class Reveal(val note: RelativePath, val range: IntRange) : ChatEffect
 
     data object OpenModelSettings : ChatEffect
 

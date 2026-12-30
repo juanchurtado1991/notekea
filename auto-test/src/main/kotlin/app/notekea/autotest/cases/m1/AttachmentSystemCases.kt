@@ -29,10 +29,7 @@ internal fun SuiteBuilder.attachmentSystemCases() {
 
 // The developer's smoke of 2026-11-13: a PDF opens in a tab of Notekea, as a double click in Files opens it.
 private fun SuiteBuilder.pdfOpens() {
-    automated(
-        "1.8-03",
-        "A PDF's card and a link to it open the PDF in a tab of Notekea, not with the system's app"
-    ) {
+    automated("1.8-03", "A PDF's card and a link to it open the PDF in a tab of Notekea, not with the system's app") {
         openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
 
         cursorToNoteStart()
@@ -52,10 +49,7 @@ private fun SuiteBuilder.pdfOpens() {
 }
 
 private fun SuiteBuilder.locateMissing() {
-    automated(
-        "1.8-04",
-        "Locate… points a missing picture at the file chosen, copied into the attachments folder"
-    ) {
+    automated("1.8-04", "Locate… points a missing picture at the file chosen, copied into the attachments folder") {
         openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
         notekea().attachmentPicker.nextPick = outside("Found plate.png")
         cursorToNoteStart()
@@ -68,10 +62,7 @@ private fun SuiteBuilder.locateMissing() {
 }
 
 private fun SuiteBuilder.attachFromMenu() {
-    automated(
-        "1.8-05",
-        "More › Image or file attaches the file chosen and embeds it on a line of its own"
-    ) {
+    automated("1.8-05", "More › Image or file attaches the file chosen and embeds it on a line of its own") {
         openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
         notekea().attachmentPicker.nextPick = outside("Shopping list.pdf")
         cursorToNoteStart()

@@ -43,10 +43,8 @@ val jvmCoreNotesModule = module {
     single<VectorIndex> {
         LuceneVectorIndex(
             indexRoot = Path
-                .of(
-                    get<PlatformConventions>().appDataDirectory,
-                    INDEX_FOLDER
-                ).toString(),
+                .of(get<PlatformConventions>().appDataDirectory, INDEX_FOLDER)
+                .toString(),
             dispatchers = get()
         )
     }

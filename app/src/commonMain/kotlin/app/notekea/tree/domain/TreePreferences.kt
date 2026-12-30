@@ -20,9 +20,6 @@ data class TreePreferences(
         const val SIDEBAR_OVERLAY_BELOW_DP = 760
         val DEFAULT = TreePreferences(emptySet(), TreeSort.NAME)
 
-        fun clampSidebarWidth(widthDp: Int): Int = widthDp.coerceIn(
-            MIN_SIDEBAR_WIDTH_DP,
-            MAX_SIDEBAR_WIDTH_DP
-        )
+        fun clampSidebarWidth(widthDp: Int): Int = widthDp.coerceIn(MIN_SIDEBAR_WIDTH_DP, MAX_SIDEBAR_WIDTH_DP)
     }
 }

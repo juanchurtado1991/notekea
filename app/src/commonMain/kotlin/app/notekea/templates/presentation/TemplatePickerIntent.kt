@@ -20,10 +20,7 @@ sealed interface TemplatePickerIntent {
     data class OnSelectionMove(val step: Int) : TemplatePickerIntent
 
     /** "Create" with no templates folder: makes it with the example template [exampleName] holding [exampleText]. */
-    data class OnCreateFolderClick(
-        val exampleName: String,
-        val exampleText: String
-    ) : TemplatePickerIntent
+    data class OnCreateFolderClick(val exampleName: String, val exampleText: String) : TemplatePickerIntent
 
     data class OnTreeChange(val tree: VaultTree) :
         TemplatePickerIntent,

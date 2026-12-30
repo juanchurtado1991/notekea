@@ -15,10 +15,7 @@ import kotlin.time.Duration.Companion.seconds
  * A browser that is running, each page read in a context that shares nothing with the others. It asks for no image,
  * video, sound or font of any page or frame, takes no download, and reaches the network by its [guard] alone.
  */
-internal class RunningBrowser private constructor(
-    private val process: BrowserProcess,
-    private val guard: PageGuard
-) {
+internal class RunningBrowser private constructor(private val process: BrowserProcess, private val guard: PageGuard) {
     private val devTools = DevTools(process.orders, process.replies, ::onEvent, ::onEnd)
 
     // The events of each page being read, by its session and by its frame.

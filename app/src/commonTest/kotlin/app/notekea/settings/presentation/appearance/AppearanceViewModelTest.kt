@@ -14,9 +14,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppearanceViewModelTest : ViewModelTestBase() {
     @Test
-    fun `a choice that cannot be kept says so, until the next one is`() = runTest(
-        testDispatcher
-    ) {
+    fun `a choice that cannot be kept says so, until the next one is`() = runTest(testDispatcher) {
         val store = FakeAppearanceStore().apply { failure = IllegalStateException("bug") }
 
         val viewModel = AppearanceViewModel(store)
@@ -29,10 +27,7 @@ class AppearanceViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(AppearanceIntent.OnThemeChoose(ColorTheme.FOREST))
         advanceUntilIdle()
 
-        assertEquals(
-            true to false,
-            failed to viewModel.state.value.hasSaveFailed
-        )
+        assertEquals(true to false, failed to viewModel.state.value.hasSaveFailed)
     }
 
     @Test
@@ -46,9 +41,7 @@ class AppearanceViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `reduce motion is kept with the theme, and off again on a second click`() = runTest(
-        testDispatcher
-    ) {
+    fun `reduce motion is kept with the theme, and off again on a second click`() = runTest(testDispatcher) {
         val store = FakeAppearanceStore(Appearance(ColorTheme.FOREST))
         val viewModel = AppearanceViewModel(store)
         advanceUntilIdle()
@@ -60,10 +53,7 @@ class AppearanceViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(
-            listOf(
-                Appearance(ColorTheme.FOREST, reduceMotion = true),
-                Appearance(ColorTheme.FOREST)
-            ),
+            listOf(Appearance(ColorTheme.FOREST, reduceMotion = true), Appearance(ColorTheme.FOREST)),
             listOf(turnedOn, store.kept)
         )
     }
@@ -80,19 +70,11 @@ class AppearanceViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(AppearanceIntent.OnSystemAccentToggle)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(
-                Appearance(usesSystemAccent = true),
-                Appearance()
-            ),
-            listOf(turnedOn, store.kept)
-        )
+        assertEquals(listOf(Appearance(usesSystemAccent = true), Appearance()), listOf(turnedOn, store.kept))
     }
 
     @Test
-    fun `it shows the kept appearance, and a theme and a mode chosen are kept together`() = runTest(
-        testDispatcher
-    ) {
+    fun `it shows the kept appearance, and a theme and a mode chosen are kept together`() = runTest(testDispatcher) {
         val store = FakeAppearanceStore(Appearance(ColorTheme.FOREST))
         val viewModel = AppearanceViewModel(store)
         advanceUntilIdle()

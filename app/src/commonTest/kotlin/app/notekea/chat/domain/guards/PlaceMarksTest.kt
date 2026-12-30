@@ -29,9 +29,7 @@ class PlaceMarksTest {
     private val engine = FakeLlmEngine()
     private var body = ""
 
-    private val settings = FakeVaultSettingsReader(
-        dailyNotes = DailyNoteSettings("Dagbok", "DD.MM.YYYY", null)
-    )
+    private val settings = FakeVaultSettingsReader(dailyNotes = DailyNoteSettings("Dagbok", "DD.MM.YYYY", null))
 
     private val marks = ChangeMarks(
         MarkQuestion(engine, GhostModelJson()),
@@ -202,10 +200,7 @@ class PlaceMarksTest {
         val state = added(TurnTask("Can da geliyor"), LIST, "| Can | 1 |")
         val asked = askedAt(state)
 
-        assertEquals(
-            Triple(emptyList(), "## Misafirler\n| Can | 1 |", 0),
-            Triple(asked, textIn(state), engine.calls)
-        )
+        assertEquals(Triple(emptyList(), "## Misafirler\n| Can | 1 |", 0), Triple(asked, textIn(state), engine.calls))
     }
 
     @Test

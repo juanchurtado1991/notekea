@@ -23,10 +23,7 @@ class NoteSections(private val outlineFinder: OutlineFinder) {
             .map { index ->
                 val headingPath = if (index == 0) emptyList() else paths[index - 1]
 
-                NoteSection(
-                    headingPath,
-                    starts[index] until ends[index]
-                )
+                NoteSection(headingPath, starts[index] until ends[index])
             }.filter { section -> body.substring(section.range).isNotBlank() }
     }
 }

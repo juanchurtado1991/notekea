@@ -58,10 +58,7 @@ fun FolderGrid(
     cardMenu: @Composable (TreeRow, @Composable () -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
-    ) {
+    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(NotekeaDimensions.SpacingXl)) {
             Text(folder.name, style = MaterialTheme.typography.headlineSmall)
 
@@ -75,10 +72,7 @@ fun FolderGrid(
             )
 
             if (cards.isEmpty()) {
-                Box(
-                    Modifier.fillMaxSize(),
-                    Alignment.TopCenter
-                ) {
+                Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
                     EmptyState(
                         stringResource(Res.string.folder_empty_title),
                         stringResource(Res.string.folder_empty_message)
@@ -109,10 +103,7 @@ private fun Cards(
 ) {
     // The largest a card is drawn, in pixels: below twice the narrowest card, or the grid would fit another column.
     val coverSize = with(LocalDensity.current) {
-        IntSize(
-            CARD_MAX_WIDTH_DP.dp.roundToPx(),
-            (CARD_MAX_WIDTH_DP / CARD_RATIO).dp.roundToPx()
-        )
+        IntSize(CARD_MAX_WIDTH_DP.dp.roundToPx(), (CARD_MAX_WIDTH_DP / CARD_RATIO).dp.roundToPx())
     }
 
     LazyVerticalGrid(
@@ -121,10 +112,7 @@ private fun Cards(
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM),
         verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
-        items(
-            cards,
-            { it.path.value }
-        ) { card ->
+        items(cards, { it.path.value }) { card ->
             val hasCover = when (card) {
                 is TreeRow.Folder -> false
                 is TreeRow.Note -> true

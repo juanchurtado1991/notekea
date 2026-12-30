@@ -11,10 +11,7 @@ class TaskFinderTest {
     fun `tasks are found in every kind of list, quotes included, checked or not`() {
         val text = "- [ ] Buy flour\n* [x] Soak beans\n+ [X] Done\n1. [ ] First\n  - [ ] Nested\n> - [ ] In a quote\n"
 
-        assertEquals(
-            listOf(false, true, true, false, false, false),
-            finder.tasks(text = text).map { it.isDone }
-        )
+        assertEquals(listOf(false, true, true, false, false, false), finder.tasks(text = text).map { it.isDone })
 
         assertEquals(
             List(6) { '[' },
@@ -28,10 +25,7 @@ class TaskFinderTest {
     fun `brackets that are not a task, and tasks in code, are left alone`() {
         val text = "[ ] Not a list item\n- [link](url)\n- [ ]no space\n```\n- [ ] In code\n```\n- [ ] Real\n"
 
-        assertEquals(
-            listOf(text.indexOf(string = "- [ ] Real") + 3),
-            finder.tasks(text = text).map { it.stateIndex }
-        )
+        assertEquals(listOf(text.indexOf(string = "- [ ] Real") + 3), finder.tasks(text = text).map { it.stateIndex })
     }
 
     @Test
@@ -50,9 +44,6 @@ class TaskFinderTest {
     fun `a shorter fence inside a longer one does not end the code`() {
         val text = "````\n```\n- [ ] inside\n````\n- [ ] outside"
 
-        assertEquals(
-            listOf(text.lastIndexOf(string = "[ ]") + 1),
-            finder.tasks(text = text).map { it.stateIndex }
-        )
+        assertEquals(listOf(text.lastIndexOf(string = "[ ]") + 1), finder.tasks(text = text).map { it.stateIndex })
     }
 }

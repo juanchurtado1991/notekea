@@ -106,10 +106,7 @@ class RunQueryUseCase {
     }
 
     // A hand-written "books" means the folder Books, but only at a folder's end: "Book" is not "Books/".
-    private fun isInFolder(
-        note: NoteEntry,
-        folder: String
-    ): Boolean = nameKeyOf(note.file.path.value).startsWith(
+    private fun isInFolder(note: NoteEntry, folder: String): Boolean = nameKeyOf(note.file.path.value).startsWith(
         nameKeyOf(folder.trim().trim(FOLDER_MARK) + FOLDER_MARK)
     )
 
@@ -118,20 +115,11 @@ class RunQueryUseCase {
         other: String
     ): Boolean = values.compare(value = value, other = other) == 0 ||
         value.texts.any {
-            it.equals(
-                other.trim(),
-                true
-            )
+            it.equals(other.trim(), true)
         }
 
-    private fun contains(
-        value: PropertyValue,
-        other: String
-    ): Boolean = value.texts.any {
-        it.contains(
-            other.trim(),
-            true
-        )
+    private fun contains(value: PropertyValue, other: String): Boolean = value.texts.any {
+        it.contains(other.trim(), true)
     }
 
     private fun compare(
@@ -171,10 +159,7 @@ class RunQueryUseCase {
         if (rank != 0) return rank
         val written = writtenOf(b)
 
-        return values.compare(
-            a,
-            written
-        ) ?: names.compare(writtenOf(a), written)
+        return values.compare(a, written) ?: names.compare(writtenOf(a), written)
     }
 
     private fun rankOf(value: PropertyValue): Int = when {

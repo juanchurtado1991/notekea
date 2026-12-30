@@ -37,10 +37,7 @@ internal fun ComposeUiTest.waitForText(
     text: String,
     substring: Boolean = false,
     timeoutMillis: Long = WAIT_MILLIS
-) = waitUntilAtLeastOneExists(
-    hasText(text, substring),
-    timeoutMillis
-)
+) = waitUntilAtLeastOneExists(hasText(text, substring), timeoutMillis)
 
 /** Leaves the open vault: the rail's Open another vault, then the dialog's own Open another vault. */
 internal fun ComposeUiTest.leaveVault() {
@@ -135,10 +132,7 @@ internal fun ComposeUiTest.openNote(
     onNode(matcher = hasSetTextAction() and hasText(FIND_NOTE)).performTextInput(name)
 
     // The name typed is in the search field at once: wait for it outside the field, as a result, before Enter.
-    waitUntilAtLeastOneExists(
-        hasText(text = name) and !hasSetTextAction(),
-        timeoutMillis
-    )
+    waitUntilAtLeastOneExists(hasText(text = name) and !hasSetTextAction(), timeoutMillis)
 
     onNode(matcher = hasSetTextAction() and hasText(name)).performKeyInput {
         pressKey(Key.Enter)
@@ -148,9 +142,7 @@ internal fun ComposeUiTest.openNote(
 }
 
 /** The note's text field, found by a part of its text. */
-internal fun ComposeUiTest.editor(textPart: String) = onNode(
-    hasSetTextAction() and hasText(textPart, true)
-)
+internal fun ComposeUiTest.editor(textPart: String) = onNode(hasSetTextAction() and hasText(textPart, true))
 
 /** Waits until the file [path] of the vault copy holds [part], as an autosave writes it. */
 internal fun ComposeUiTest.waitForFile(

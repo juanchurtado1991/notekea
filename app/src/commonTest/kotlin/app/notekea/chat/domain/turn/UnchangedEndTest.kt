@@ -34,9 +34,7 @@ import kotlin.test.assertTrue
 class UnchangedEndTest {
     private val engine = FakeLlmEngine()
 
-    private val cache = NoteTextCache(
-        FakeNoteContentStore()
-    )
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val runTurn = loopTurn(
         engine,
@@ -91,10 +89,7 @@ class UnchangedEndTest {
 
     @Test
     fun `an empty proposal ends on an answer written knowing nothing was changed, not on its summary`() = runTest {
-        assertEquals(
-            AgentStep.Finished(SAID) to true,
-            endOf(PROPOSE, AskedChange.PROPERTY)
-        )
+        assertEquals(AgentStep.Finished(SAID) to true, endOf(PROPOSE, AskedChange.PROPERTY))
     }
 
     // "I have lowered the rating", with no change tried: only a change refused was told to the answer.

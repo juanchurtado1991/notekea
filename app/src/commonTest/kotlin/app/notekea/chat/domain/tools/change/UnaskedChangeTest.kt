@@ -44,20 +44,11 @@ class UnaskedChangeTest {
     @Test
     fun `a task is not added where the task asks to tag, each time it is tried, and is where it asks for one`() =
         runTest {
-            val tagging = contextOf(
-                "tag the notes about my home renovation with house",
-                asked = setOf(AskedChange.TAG)
-            )
+            val tagging = contextOf("tag the notes about my home renovation with house", asked = setOf(AskedChange.TAG))
 
-            val asking = contextOf(
-                "add a task to Home to call the plumber",
-                asked = setOf(AskedChange.ADD_TASK)
-            )
+            val asking = contextOf("add a task to Home to call the plumber", asked = setOf(AskedChange.ADD_TASK))
 
-            val task = mapOf(
-                "note" to "Home",
-                "text" to "Tag home renovation notes with house"
-            )
+            val task = mapOf("note" to "Home", "text" to "Tag home renovation notes with house")
 
             assertEquals(
                 listOf("add_task: not added", "add_task: not added", "add_task: added"),
@@ -84,10 +75,7 @@ class UnaskedChangeTest {
             "call complete_task now" in result.forModel
         }
 
-        assertEquals(
-            listOf(false, true),
-            told
-        )
+        assertEquals(listOf(false, true), told)
     }
 
     @Test
@@ -139,10 +127,7 @@ class UnaskedChangeTest {
                         }
                     )
                 ),
-                mapOf(
-                    "notes" to "Home\nProjects/Trip to Lisbon",
-                    "tag" to "urgent"
-                )
+                mapOf("notes" to "Home\nProjects/Trip to Lisbon", "tag" to "urgent")
             )
         )
     }
@@ -156,9 +141,6 @@ class UnaskedChangeTest {
         .last()
 
     private companion object {
-        val TRAVEL = mapOf(
-            "notes" to "Projects/Trip to Lisbon",
-            "tag" to "travel"
-        )
+        val TRAVEL = mapOf("notes" to "Projects/Trip to Lisbon", "tag" to "travel")
     }
 }

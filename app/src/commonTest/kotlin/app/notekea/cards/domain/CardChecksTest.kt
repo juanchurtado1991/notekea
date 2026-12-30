@@ -39,10 +39,7 @@ class CardChecksTest {
 
         assertEquals(
             listOf(true, false),
-            listOf(
-                checks.isNamed(named, headings, written),
-                checks.isNamed(prefixed, headings, bare)
-            )
+            listOf(checks.isNamed(named, headings, written), checks.isNamed(prefixed, headings, bare))
         )
     }
 
@@ -56,10 +53,7 @@ class CardChecksTest {
 
         assertEquals(
             listOf(true, false),
-            listOf(
-                checks.isNamed(book, listOf("Deep Work"), written),
-                checks.isNamed(rent, listOf("Flats"), asked)
-            )
+            listOf(checks.isNamed(book, listOf("Deep Work"), written), checks.isNamed(rent, listOf("Flats"), asked))
         )
     }
 
@@ -87,10 +81,7 @@ class CardChecksTest {
     // The developer's review of 2026-12-02: an open question of the note was a card, its answer the question again.
     @Test
     fun `an answer that says the question again is an echo, whatever its marks`() {
-        val echo = card(
-            "Is one bucket enough, or one per card too?",
-            "is one bucket enough or one per card too"
-        )
+        val echo = card("Is one bucket enough, or one per card too?", "is one bucket enough or one per card too")
 
         val answered = card("Is one bucket enough?", "One per merchant")
         assertTrue(checks.isEcho(echo))
@@ -101,20 +92,14 @@ class CardChecksTest {
     // (a link's name asked and given, a sentence turned round), and none of the six was worth studying.
     @Test
     fun `an answer of the question's own words is an echo, and one that adds a word is not`() {
-        val linked = card(
-            "Home: What is the renovation budget?",
-            "Renovation budget"
-        )
+        val linked = card("Home: What is the renovation budget?", "Renovation budget")
 
         val turned = card(
             "What is her main evidence for leading the cutover?",
             "Leading the cutover is her main evidence."
         )
 
-        val counted = card(
-            "How many runs are added per week?",
-            "one run per week"
-        )
+        val counted = card("How many runs are added per week?", "one run per week")
 
         assertTrue(checks.isEcho(linked))
         assertTrue(checks.isEcho(turned))

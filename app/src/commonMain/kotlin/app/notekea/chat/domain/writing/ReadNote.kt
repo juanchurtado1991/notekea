@@ -15,7 +15,5 @@ data class ReadNote(
      * Whether the note at [path] holds text Notekea cannot read: a document such as a scanned PDF, or a note of
      * documents none of which has text. A note with nothing written is empty, not unreadable.
      */
-    fun isUnreadable(
-        path: RelativePath
-    ): Boolean = text.isBlank() && (unread.isNotEmpty() || !path.isMarkdown)
+    fun isUnreadable(path: RelativePath): Boolean = text.isBlank() && (unread.isNotEmpty() || !path.isMarkdown)
 }

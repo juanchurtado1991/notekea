@@ -22,9 +22,7 @@ class BreadcrumbsTest {
         assertEquals(Breadcrumbs.MAX_STEPS, steps.size)
         assertTrue(steps.first().endsWith(" step 5"))
 
-        assertTrue(
-            Regex("\\d\\d:\\d\\d:\\d\\d step ${Breadcrumbs.MAX_STEPS + 4}").matches(steps.last())
-        )
+        assertTrue(Regex("\\d\\d:\\d\\d:\\d\\d step ${Breadcrumbs.MAX_STEPS + 4}").matches(steps.last()))
     }
 
     @Test

@@ -30,10 +30,8 @@ internal object SearchTerms {
         text.indexOf(word)
     ) { previous ->
         text
-            .indexOf(
-                string = word,
-                startIndex = previous + word.length
-            ).takeIf { it >= 0 }
+            .indexOf(string = word, startIndex = previous + word.length)
+            .takeIf { it >= 0 }
     }.takeWhile { it >= 0 }
         .map {
             it until it + word.length

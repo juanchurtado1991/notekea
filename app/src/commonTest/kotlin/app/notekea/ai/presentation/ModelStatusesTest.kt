@@ -14,10 +14,7 @@ class ModelStatusesTest {
     @Test
     fun `a failure belongs to its size, and the others can still be downloaded`() {
         val state = ModelManagerSamples.notInstalled.copy(
-            session = InstallSession(
-                ModelSize.STANDARD,
-                InstallProgress.Failed(DownloadError.Network)
-            )
+            session = InstallSession(ModelSize.STANDARD, InstallProgress.Failed(DownloadError.Network))
         )
 
         assertEquals(
@@ -37,10 +34,7 @@ class ModelStatusesTest {
             formatBytes(it)
         }
 
-        assertEquals(
-            listOf("2.7 GB", "438 MB", "5.7 GB", "42 MB", "0 MB"),
-            texts
-        )
+        assertEquals(listOf("2.7 GB", "438 MB", "5.7 GB", "42 MB", "0 MB"), texts)
     }
 
     @Test
@@ -49,10 +43,7 @@ class ModelStatusesTest {
             formatSpeed(it)
         }
 
-        assertEquals(
-            listOf("24.5 MB/s", "1.3 GB/s", "850 KB/s", "1 KB/s"),
-            texts
-        )
+        assertEquals(listOf("24.5 MB/s", "1.3 GB/s", "850 KB/s", "1 KB/s"), texts)
     }
 
     @Test
@@ -64,9 +55,7 @@ class ModelStatusesTest {
             isRerankerInstalled = true
         )
 
-        val notLast = last.copy(
-            models = listOf(ModelManagerSamples.small.copy(isInstalled = true), medium)
-        )
+        val notLast = last.copy(models = listOf(ModelManagerSamples.small.copy(isInstalled = true), medium))
 
         assertEquals(
             listOf(medium.downloadBytes + last.rerankerBytes, medium.downloadBytes),

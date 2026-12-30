@@ -46,15 +46,9 @@ class TextMarksTest {
                 word.value = ""
                 val none = marked(scene)
 
-                assertTrue(
-                    corn > 0,
-                    "No mark was painted"
-                )
+                assertTrue(corn > 0, "No mark was painted")
 
-                assertTrue(
-                    sentence > corn * 2,
-                    "The marks did not follow their state: $corn, then $sentence"
-                )
+                assertTrue(sentence > corn * 2, "The marks did not follow their state: $corn, then $sentence")
 
                 assertEquals(0, none)
             }

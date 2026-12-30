@@ -93,10 +93,7 @@ class UnsettledEndTest {
             askedAt(stateOf(step)).isNotEmpty()
         }
 
-        assertEquals(
-            listOf(false, true, false),
-            held
-        )
+        assertEquals(listOf(false, true, false), held)
     }
 
     // The measurement of 2026-12-25: a row added, and a heading renamed, asked which of the rows and tasks.
@@ -111,10 +108,7 @@ class UnsettledEndTest {
 
         val ends = listOf(stateOf(row, AskedChange.ADD_TEXT), stateOf(row), stateOf(renamed), stateOf(taken), none)
 
-        assertEquals(
-            listOf(false, true, false, true, true),
-            ends.map { askedAt(it).isNotEmpty() }
-        )
+        assertEquals(listOf(false, true, false, true, true), ends.map { askedAt(it).isNotEmpty() })
     }
 
     private fun readOf(note: String) = Found(ToolResult("read", notes = listOf(note)), FoundOrigin.RESULT)

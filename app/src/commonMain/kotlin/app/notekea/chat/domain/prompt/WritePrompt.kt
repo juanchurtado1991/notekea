@@ -65,10 +65,7 @@ object WritePrompt {
     )
 
     /** Words asked for a note written from [notes] notes of [chars] characters; grows with both, up to [MAX_WORDS]. */
-    fun wordsFor(
-        notes: Int,
-        chars: Int = 0
-    ): Int = (BASE_WORDS + WORDS_PER_NOTE * notes + chars / CHARS_PER_WORD)
+    fun wordsFor(notes: Int, chars: Int = 0): Int = (BASE_WORDS + WORDS_PER_NOTE * notes + chars / CHARS_PER_WORD)
         .coerceAtMost(MAX_WORDS)
 
     /**
@@ -102,10 +99,7 @@ object WritePrompt {
 
     /** A body written from the request alone (a note "with a simple recipe"). */
     fun fromRequest(request: String, what: String): List<ChatMessage> = listOf(
-        ChatMessage(
-            ChatRole.SYSTEM,
-            FROM_REQUEST.replace("%d", FREE_WORDS.toString())
-        ),
+        ChatMessage(ChatRole.SYSTEM, FROM_REQUEST.replace("%d", FREE_WORDS.toString())),
         ChatMessage(ChatRole.USER, "Request: $request\nWhat to write: $what")
     )
 

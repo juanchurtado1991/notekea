@@ -12,10 +12,7 @@ import app.notekea.core.notes.domain.links.EmbedTarget
  * The formats and links of one [line], which starts [offset] characters into the note, in order of precedence: what
  * code or a link target covers is not searched again.
  */
-internal class InlineMarkdown(
-    private val line: String,
-    private val offset: Int
-) {
+internal class InlineMarkdown(private val line: String, private val offset: Int) {
     private val spans = mutableListOf<HighlightSpan>()
     private val elements = mutableListOf<MarkdownElement>()
     private val covered = mutableListOf<IntRange>()

@@ -9,6 +9,4 @@ import androidx.compose.runtime.Stable
  * width. Only the active pane's note has one.
  */
 @Stable
-class NoteFooter(
-    val items: LazyListScope.(page: @Composable (content: @Composable () -> Unit) -> Unit) -> Unit
-)
+class NoteFooter(val items: LazyListScope.(page: @Composable (content: @Composable () -> Unit) -> Unit) -> Unit)

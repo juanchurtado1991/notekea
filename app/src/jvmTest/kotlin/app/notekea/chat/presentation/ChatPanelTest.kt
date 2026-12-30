@@ -34,14 +34,9 @@ import kotlin.test.assertEquals
  */
 @OptIn(ExperimentalTestApi::class)
 class ChatPanelTest {
-    private fun ComposeUiTest.show(
-        state: ChatState,
-        intents: MutableList<ChatIntent>
-    ) = setContent {
+    private fun ComposeUiTest.show(state: ChatState, intents: MutableList<ChatIntent>) = setContent {
         NotekeaTheme(false) {
-            Box(
-                Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)
-            ) {
+            Box(Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)) {
                 ChatPanel(
                     state,
                     {
@@ -63,39 +58,25 @@ class ChatPanelTest {
         onNodeWithText(MODEL_ACTION).performClick()
         val fields = onAllNodes(hasSetTextAction()).fetchSemanticsNodes()
 
-        assertEquals(
-            listOf<ChatIntent>(ChatIntent.OnModelSettingsOpen) to 0,
-            intents to fields.size
-        )
+        assertEquals(listOf<ChatIntent>(ChatIntent.OnModelSettingsOpen) to 0, intents to fields.size)
     }
 
     @Test
     fun `a source of an answer opens its passage`() = runComposeUiTest {
         val intents = mutableListOf<ChatIntent>()
 
-        show(
-            ChatPreviewData.state.copy(listOf(ChatPreviewData.answered)),
-            intents
-        )
+        show(ChatPreviewData.state.copy(listOf(ChatPreviewData.answered)), intents)
 
         onAllNodesWithText(text = STEPS_PLACE)[0].performClick()
 
-        assertEquals(
-            listOf<ChatIntent>(
-                ChatIntent.OnSourceClick(ChatPreviewData.sources[1])
-            ),
-            intents
-        )
+        assertEquals(listOf<ChatIntent>(ChatIntent.OnSourceClick(ChatPreviewData.sources[1])), intents)
     }
 
     @Test
     fun `Enter sends the question and Shift+Enter does not`() = runComposeUiTest {
         val intents = mutableListOf<ChatIntent>()
 
-        show(
-            ChatPreviewData.state.copy(emptyList(), QUESTION),
-            intents
-        )
+        show(ChatPreviewData.state.copy(emptyList(), QUESTION), intents)
 
         onNode(matcher = hasSetTextAction()).run {
             performClick()
@@ -109,28 +90,16 @@ class ChatPanelTest {
             performKeyInput { pressKey(Key.Enter) }
         }
 
-        assertEquals(
-            ChatIntent.OnSend,
-            intents.last()
-        )
+        assertEquals(ChatIntent.OnSend, intents.last())
 
-        assertEquals(
-            1,
-            intents.count { it == ChatIntent.OnSend }
-        )
+        assertEquals(1, intents.count { it == ChatIntent.OnSend })
     }
 
     @Test
     fun `the model in use shows at the field's bottom`() = runComposeUiTest {
-        show(
-            ChatPreviewData.state.copy(tier = ModelSize.STANDARD),
-            mutableListOf()
-        )
+        show(ChatPreviewData.state.copy(tier = ModelSize.STANDARD), mutableListOf())
 
-        assertEquals(
-            1,
-            onAllNodesWithText("Standard").fetchSemanticsNodes().size
-        )
+        assertEquals(1, onAllNodesWithText("Standard").fetchSemanticsNodes().size)
     }
 
     @Test
@@ -143,17 +112,11 @@ class ChatPanelTest {
             error = ChatError.Model(LlmError.EngineFailed)
         )
 
-        show(
-            ChatState(model = ModelReadiness.FAILED, entries = listOf(failed)),
-            intents
-        )
+        show(ChatState(model = ModelReadiness.FAILED, entries = listOf(failed)), intents)
 
         onNodeWithText(RETRY).performClick()
 
-        assertEquals(
-            listOf<ChatIntent>(ChatIntent.OnRetry(failed.id)),
-            intents
-        )
+        assertEquals(listOf<ChatIntent>(ChatIntent.OnRetry(failed.id)), intents)
     }
 
     private companion object {

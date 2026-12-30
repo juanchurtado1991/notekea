@@ -35,13 +35,7 @@ class TopicNotesTest {
             null
         )
 
-        ReadTool(noteTextCache = NoteTextCache(store)).run(
-            ToolCall(
-                "read",
-                mapOf(ReadTool.NOTE to READ)
-            ),
-            context
-        )
+        ReadTool(noteTextCache = NoteTextCache(store)).run(ToolCall("read", mapOf(ReadTool.NOTE to READ)), context)
 
         return context.reads.related.isNotEmpty()
     }
@@ -54,10 +48,7 @@ class TopicNotesTest {
             "# Calls\n\n## [[Design review]]"
         ).map { isRelated(it) }
 
-        assertEquals(
-            listOf(false, true, true),
-            found
-        )
+        assertEquals(listOf(false, true, true), found)
     }
 
     // "Read Work/Budget too, it is about the same topic", of a task about the home budget.
@@ -85,10 +76,7 @@ class TopicNotesTest {
             context.reads.related
         }
 
-        assertEquals(
-            listOf(emptySet(), setOf(work)),
-            related
-        )
+        assertEquals(listOf(emptySet(), setOf(work)), related)
     }
 
     // "Papá is not allergic to anything", said from his own note, while the care plan with the same tag says he is.

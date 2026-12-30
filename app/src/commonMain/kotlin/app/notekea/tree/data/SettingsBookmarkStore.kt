@@ -16,31 +16,20 @@ import kotlinx.coroutines.withContext
  * One key per vault (`bookmarks.<hash>`, [VaultKeyHash]), the paths one per line in order; no bookmarks removes the
  * key.
  */
-class SettingsBookmarkStore(
-    private val settings: Settings,
-    private val dispatchers: AppDispatchers
-) : BookmarkStore {
+class SettingsBookmarkStore(private val settings: Settings, private val dispatchers: AppDispatchers) : BookmarkStore {
     private val updating = Mutex()
 
-    override suspend fun read(vaultPath: String): Bookmarks = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun read(vaultPath: String): Bookmarks = withContext(dispatchers.io) {
         saved(vaultPath)
     }
 
-    override suspend fun update(
-        vaultPath: String,
-        transform: (Bookmarks) -> Bookmarks
-    ): Bookmarks = updating.withLock {
+    override suspend fun update(vaultPath: String, transform: (Bookmarks) -> Bookmarks): Bookmarks = updating.withLock {
         withContext(dispatchers.io) {
             val stored = saved(vaultPath)
             val changed = transform(stored)
 
             if (changed != stored) {
-                settings.putLinesOrRemove(
-                    keyOf(vaultPath),
-                    changed.paths.map { it.value }
-                )
+                settings.putLinesOrRemove(keyOf(vaultPath), changed.paths.map { it.value })
             }
 
             changed
@@ -55,10 +44,7 @@ class SettingsBookmarkStore(
         return Bookmarks(paths.distinct())
     }
 
-    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        KEY_PREFIX,
-        vaultPath
-    )
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(KEY_PREFIX, vaultPath)
 
     companion object {
         private const val KEY_PREFIX = "bookmarks."

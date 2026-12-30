@@ -19,10 +19,7 @@ import kotlinx.coroutines.flow.flow
  * Replies that talk rather than answer from the notes (a greeting, thanks, advice); about a [note], it reads it first
  * and shows it as the source.
  */
-class ConverseUseCase(
-    private val llmEngine: LlmEngine,
-    private val noteTextCache: NoteTextCache
-) {
+class ConverseUseCase(private val llmEngine: LlmEngine, private val noteTextCache: NoteTextCache) {
     private val attachedTexts = AttachedTexts(noteTextCache)
 
     operator fun invoke(

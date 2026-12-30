@@ -38,10 +38,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = listOf(WHAT, OF, WHERE)
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = listOf(WHAT, OF, WHERE)
         .map { call.text(it) }
         .filter { it.isNotEmpty() }
         .joinToString(" ")
@@ -60,10 +57,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val where = if (isMadeUp) "" else written
         val place = if (isMadeUp) "the whole vault, which has no \"$written\"" else where.ifEmpty { "the vault" }
 
-        val notes = notesIn(
-            where,
-            context
-        ) ?: return ToolResult("count: no folder, tag or note \"$where\".")
+        val notes = notesIn(where, context) ?: return ToolResult("count: no folder, tag or note \"$where\".")
 
         val tasks = notes.flatMap { it.metadata.tasks }
 
@@ -98,10 +92,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         notes: List<NoteEntry>,
         context: ToolContext
     ): String? {
-        val vault = noteTextCache.textsOf(
-            context.vaultPath,
-            context.notes.filter { it.file.path.isMarkdown }
-        )
+        val vault = noteTextCache.textsOf(context.vaultPath, context.notes.filter { it.file.path.isMarkdown })
 
         val texts = notes.mapNotNull { note ->
             vault[note.file.path]?.let { note.file.path.nameWithoutExtension to it.body }

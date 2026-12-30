@@ -18,10 +18,7 @@ class StringResourcesTest {
         val english = namesIn("values")
         val spanish = namesIn("values-es")
 
-        assertEquals(
-            emptySet<String>() to emptySet(),
-            (english - spanish) to (spanish - english)
-        )
+        assertEquals(emptySet<String>() to emptySet(), (english - spanish) to (spanish - english))
     }
 
     private companion object {

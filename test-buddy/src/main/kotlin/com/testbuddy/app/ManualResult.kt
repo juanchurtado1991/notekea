@@ -49,10 +49,7 @@ internal fun ManualResult(
                 modifier = Modifier.fillMaxWidth()
             ) { Text(texts.saveAndNext) }
         } else {
-            OutlinedButton(
-                actions.onPreviousStep,
-                Modifier.fillMaxWidth()
-            ) { Text(texts.backToSteps) }
+            OutlinedButton(actions.onPreviousStep, Modifier.fillMaxWidth()) { Text(texts.backToSteps) }
         }
 
         otherCases()
@@ -115,15 +112,9 @@ private fun WhatYouSaw(
 
     val texts = LocalTesterTexts.current
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(onPickScreenshot) {
-            Text(
-                if (hasScreenshot) texts.screenshotAdded else texts.addScreenshot,
-                fontSize = 12.sp
-            )
+            Text(if (hasScreenshot) texts.screenshotAdded else texts.addScreenshot, fontSize = 12.sp)
         }
 
         Text(texts.lastStepsAdded, fontSize = 10.sp, color = AutoTestColors.Muted)

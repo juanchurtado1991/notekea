@@ -25,9 +25,7 @@ import kotlin.test.assertEquals
 class OkioNoteContentStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val fakeFileSystem = FakeFileSystem().apply {
-        createDirectories(
-            VAULT.toPath() / FOLDER
-        )
+        createDirectories(VAULT.toPath() / FOLDER)
     }
     private val attributes = FakeNoteFileAttributes()
 
@@ -38,15 +36,9 @@ class OkioNoteContentStoreTest {
 
         val written = store().write(VAULT, NOTE, text)
 
-        assertEquals(
-            Outcome.Success(value = Unit) to text,
-            written to store().read(VAULT, NOTE)
-        )
+        assertEquals(Outcome.Success(value = Unit) to text, written to store().read(VAULT, NOTE))
 
-        assertEquals(
-            listOf("Arepas.md"),
-            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
-        )
+        assertEquals(listOf("Arepas.md"), fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name })
     }
 
     @Test
@@ -78,10 +70,7 @@ class OkioNoteContentStoreTest {
             outcome to store().read(VAULT, NOTE)
         )
 
-        assertEquals(
-            listOf("Arepas.md"),
-            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
-        )
+        assertEquals(listOf("Arepas.md"), fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name })
     }
 
     @Test
@@ -99,10 +88,7 @@ class OkioNoteContentStoreTest {
         runCurrent()
         write.cancelAndJoin()
 
-        assertEquals(
-            listOf("Arepas.md"),
-            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
-        )
+        assertEquals(listOf("Arepas.md"), fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name })
     }
 
     @Test
@@ -119,10 +105,7 @@ class OkioNoteContentStoreTest {
             TEXT
         )
 
-        assertEquals(
-            Outcome.Failure(NotesError.OperationFailed(NOTE.value)),
-            outcome
-        )
+        assertEquals(Outcome.Failure(NotesError.OperationFailed(NOTE.value)), outcome)
     }
 
     @Test
@@ -136,15 +119,9 @@ class OkioNoteContentStoreTest {
                 TEXT
             )
 
-            assertEquals(
-                Outcome.Success(value = Unit) to TEXT,
-                outcome to store().read(VAULT, NOTE)
-            )
+            assertEquals(Outcome.Success(value = Unit) to TEXT, outcome to store().read(VAULT, NOTE))
 
-            assertEquals(
-                listOf("Arepas.md"),
-                fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
-            )
+            assertEquals(listOf("Arepas.md"), fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name })
         }
 
     @Test
@@ -175,15 +152,9 @@ class OkioNoteContentStoreTest {
 
             store(fileSystem = recording).write(VAULT, NOTE, TEXT)
 
-            assertEquals(
-                listOf("flush", "move"),
-                steps
-            )
+            assertEquals(listOf("flush", "move"), steps)
 
-            assertEquals(
-                TEXT,
-                store().read(VAULT, NOTE)
-            )
+            assertEquals(TEXT, store().read(VAULT, NOTE))
         }
 
     @Test
@@ -197,10 +168,7 @@ class OkioNoteContentStoreTest {
 
         store().write(VAULT, NOTE, TEXT)
 
-        assertEquals(
-            "$VAULT/${NOTE.value}",
-            attributes.copies.single().first
-        )
+        assertEquals("$VAULT/${NOTE.value}", attributes.copies.single().first)
 
         assertEquals(
             "$VAULT/$FOLDER",
@@ -236,10 +204,7 @@ class OkioNoteContentStoreTest {
 
         assertEquals(
             Outcome.Failure(error = NotesError.EntryMissing("Gone.md")) to null,
-            store().readText(vaultPath = VAULT, path = gone) to store().read(
-                VAULT,
-                gone
-            )
+            store().readText(vaultPath = VAULT, path = gone) to store().read(VAULT, gone)
         )
     }
 
@@ -250,10 +215,7 @@ class OkioNoteContentStoreTest {
 
             fakeFileSystem.write(VAULT.toPath() / NOTE.value) { write(latin1) }
 
-            assertEquals(
-                Outcome.Failure(NotesError.Unreadable(NOTE.value)),
-                store().readText(VAULT, NOTE)
-            )
+            assertEquals(Outcome.Failure(NotesError.Unreadable(NOTE.value)), store().readText(VAULT, NOTE))
         }
 
     private fun store(fileSystem: FileSystem = fakeFileSystem): OkioNoteContentStore = OkioNoteContentStore(

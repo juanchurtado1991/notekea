@@ -33,9 +33,7 @@ class BookmarksOnDiskTest {
     }
 
     @Test
-    fun `the bookmarks of one run are back in the next, in their order`() = runTest(
-        testDispatcher
-    ) {
+    fun `the bookmarks of one run are back in the next, in their order`() = runTest(testDispatcher) {
         val bookmarks = Bookmarks(
             listOf(
                 "Recipes/Café con leche.md",

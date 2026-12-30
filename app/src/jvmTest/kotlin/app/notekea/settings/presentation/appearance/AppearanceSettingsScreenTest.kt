@@ -63,13 +63,9 @@ class AppearanceSettingsScreenTest {
 
                 focusCard(scene, "Paper")
 
-                scene.sendKeyEvent(
-                    KeyEvent(Key.Enter, KeyEventType.KeyDown)
-                )
+                scene.sendKeyEvent(KeyEvent(Key.Enter, KeyEventType.KeyDown))
 
-                scene.sendKeyEvent(
-                    KeyEvent(Key.Enter, KeyEventType.KeyUp)
-                )
+                scene.sendKeyEvent(KeyEvent(Key.Enter, KeyEventType.KeyUp))
 
                 clock.settle(scene)
                 kept += store.kept

@@ -45,9 +45,7 @@ internal class ChatActions(
         ) {
             is Outcome.Success -> {
                 host.update(entry.id) {
-                    it.copy(
-                        action = action.copy(ActionStatus.DONE, done = done.value)
-                    )
+                    it.copy(action = action.copy(ActionStatus.DONE, done = done.value))
                 }
 
                 done.value.opened?.let { host.emit(ChatEffect.Open(it)) }
@@ -65,9 +63,7 @@ internal class ChatActions(
                 val status = if (isAsked) ActionStatus.PROPOSED else ActionStatus.FAILED
 
                 host.update(entry.id) {
-                    it.copy(
-                        action = action.copy(status, problem = done.error)
-                    )
+                    it.copy(action = action.copy(status, problem = done.error))
                 }
             }
         }

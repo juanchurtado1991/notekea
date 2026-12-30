@@ -126,10 +126,7 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
         )
 
         if (state.needsNote) {
-            NoNote(
-                onIntent,
-                Modifier.align(Alignment.Center)
-            )
+            NoNote(onIntent, Modifier.align(Alignment.Center))
         }
 
         // The note's own dot and name sit in the middle; what the tab says goes below them, never over them.
@@ -163,9 +160,8 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
                 state,
                 onIntent,
                 Modifier
-                    .align(
-                        alignment = Alignment.TopEnd
-                    ).padding(NotekeaDimensions.SpacingS)
+                    .align(alignment = Alignment.TopEnd)
+                    .padding(NotekeaDimensions.SpacingS)
             )
         }
     }
@@ -180,10 +176,7 @@ private fun InspectorCard(state: GraphState, onIntent: (GraphIntent) -> Unit, mo
             .heightIn(max = INSPECTOR_MAX_HEIGHT_DP.dp),
         MaterialTheme.shapes.medium,
         MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            NotekeaDimensions.BorderWidth,
-            MaterialTheme.colorScheme.outlineVariant
-        ),
+        border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = NotekeaDimensions.SpacingS
     ) {
         GraphInspector(
@@ -201,10 +194,7 @@ private fun NoNote(onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
         stringResource(Res.string.graph_no_note_message),
         modifier,
         {
-            NotekeaButton(
-                stringResource(Res.string.graph_find),
-                { onIntent(GraphIntent.OnSearchOpen) }
-            )
+            NotekeaButton(stringResource(Res.string.graph_find), { onIntent(GraphIntent.OnSearchOpen) })
         }
     )
 }
@@ -244,10 +234,7 @@ private fun SearchBar(state: GraphState, onIntent: (GraphIntent) -> Unit, modifi
         }
 
         else -> {
-            matchCount(
-                maxOf(state.matchIndex, 0),
-                state.matches.size
-            )
+            matchCount(maxOf(state.matchIndex, 0), state.matches.size)
         }
     }
 
@@ -264,10 +251,7 @@ private fun SearchBar(state: GraphState, onIntent: (GraphIntent) -> Unit, modifi
 }
 
 @Composable
-private fun matchCount(
-    index: Int,
-    count: Int
-): String = stringResource(Res.string.editor_find_count, index + 1, count)
+private fun matchCount(index: Int, count: Int): String = stringResource(Res.string.editor_find_count, index + 1, count)
 
 /** The legend, and notices: the index is not ready, or the vault is too large. */
 @Composable
@@ -315,10 +299,7 @@ private fun LegendItem(
         Box(
             Modifier
                 .size(size = LEGEND_DOT_DP.dp)
-                .background(
-                    color.copy(if (isExcluded) EXCLUDED_ALPHA else 1f),
-                    CircleShape
-                )
+                .background(color.copy(if (isExcluded) EXCLUDED_ALPHA else 1f), CircleShape)
         )
 
         Text(

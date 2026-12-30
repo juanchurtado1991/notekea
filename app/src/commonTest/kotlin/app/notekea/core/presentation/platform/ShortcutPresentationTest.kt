@@ -9,10 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ShortcutPresentationTest {
-    private val everyModifier = Shortcut(
-        ShortcutKey.O,
-        ShortcutModifier.entries.toSet()
-    )
+    private val everyModifier = Shortcut(ShortcutKey.O, ShortcutModifier.entries.toSet())
 
     @Test
     fun `labels follow each platform's notation and modifier order`() {
@@ -29,10 +26,7 @@ class ShortcutPresentationTest {
     @Test
     fun `keys are listed one by one for keycaps, in the platform's order`() {
         assertEquals(
-            listOf(
-                listOf("⌃", "⌥", "⇧", "⌘", "O"),
-                listOf("Ctrl", "Alt", "Shift", "Win", "O")
-            ),
+            listOf(listOf("⌃", "⌥", "⇧", "⌘", "O"), listOf("Ctrl", "Alt", "Shift", "Win", "O")),
             listOf(OperatingSystem.MACOS, OperatingSystem.WINDOWS).map {
                 everyModifier.keys(it)
             }
@@ -55,10 +49,7 @@ class ShortcutPresentationTest {
     @Test
     fun `search in all notes reads as each platform writes it`() {
         val search = { modifier: ShortcutModifier ->
-            Shortcut(
-                ShortcutKey.F,
-                setOf(modifier, ShortcutModifier.SHIFT)
-            )
+            Shortcut(ShortcutKey.F, setOf(modifier, ShortcutModifier.SHIFT))
         }
 
         assertEquals(
@@ -80,10 +71,7 @@ class ShortcutPresentationTest {
             Shortcut(ShortcutKey.F2, emptySet())
         )
 
-        assertEquals(
-            listOf("↩", "⌘⌫", "⌦", "⌘\\", "F2"),
-            shortcuts.map { it.label(OperatingSystem.MACOS) }
-        )
+        assertEquals(listOf("↩", "⌘⌫", "⌦", "⌘\\", "F2"), shortcuts.map { it.label(OperatingSystem.MACOS) })
 
         assertEquals(
             listOf("Enter", "Win+Backspace", "Delete", "Win+\\", "F2"),
@@ -122,10 +110,7 @@ class ShortcutPresentationTest {
         assertEquals(
             List(keys.size) { true },
             keys.zip(pressed).map { (key, composeKey) ->
-                Shortcut(key = key, modifiers = emptySet()).matches(
-                    composeKey,
-                    emptySet()
-                )
+                Shortcut(key = key, modifiers = emptySet()).matches(composeKey, emptySet())
             }
         )
     }
@@ -142,10 +127,7 @@ class ShortcutPresentationTest {
                 openFolder.matches(Key.O, control),
                 openFolder.matches(Key.Q, control),
                 openFolder.matches(Key.O, emptySet()),
-                openFolder.matches(
-                    Key.O,
-                    control + ShortcutModifier.SHIFT
-                )
+                openFolder.matches(Key.O, control + ShortcutModifier.SHIFT)
             )
         )
 
@@ -156,10 +138,7 @@ class ShortcutPresentationTest {
                     Key.F4,
                     setOf(ShortcutModifier.ALT)
                 ),
-                Shortcut(key = ShortcutKey.Q, modifiers = emptySet()).matches(
-                    Key.Q,
-                    emptySet()
-                )
+                Shortcut(key = ShortcutKey.Q, modifiers = emptySet()).matches(Key.Q, emptySet())
             )
         )
     }

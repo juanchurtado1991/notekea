@@ -45,10 +45,7 @@ class EmptyVaultScreenTest {
         }
 
         assertEquals(
-            listOf(
-                VaultTreeIntent.OnNewNoteClick("Untitled"),
-                VaultTreeIntent.OnNewFolderClick("Untitled folder")
-            ),
+            listOf(VaultTreeIntent.OnNewNoteClick("Untitled"), VaultTreeIntent.OnNewFolderClick("Untitled folder")),
             intents.filter {
                 it is VaultTreeIntent.OnNewNoteClick || it is VaultTreeIntent.OnNewFolderClick
             }

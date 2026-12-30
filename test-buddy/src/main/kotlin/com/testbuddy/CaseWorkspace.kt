@@ -8,10 +8,7 @@ import kotlin.io.path.deleteRecursively
 
 /** Makes each case's [CaseFolders] under [workFolder], with a fresh copy of [dataSources], and deletes them after. */
 @OptIn(ExperimentalPathApi::class)
-internal class CaseWorkspace(
-    private val workFolder: Path,
-    private val dataSources: List<Path>
-) {
+internal class CaseWorkspace(private val workFolder: Path, private val dataSources: List<Path>) {
     fun prepare(caseId: String): CaseFolders {
         val root = caseRoot(caseId)
         root.deleteRecursively()
@@ -51,19 +48,14 @@ internal class CaseWorkspace(
     }
 
     fun screenshotFile(caseId: String): Path = Files
-        .createDirectories(
-            workFolder.resolve(SCREENSHOTS)
-        ).resolve("${fileName(caseId)}.png")
+        .createDirectories(workFolder.resolve(SCREENSHOTS))
+        .resolve("${fileName(caseId)}.png")
 
     private fun caseRoot(caseId: String): Path = workFolder
-        .resolve(
-            CASES
-        ).resolve(fileName(caseId))
+        .resolve(CASES)
+        .resolve(fileName(caseId))
 
-    private fun fileName(caseId: String): String = caseId.replace(
-        Regex("[^A-Za-z0-9._-]"),
-        "_"
-    )
+    private fun fileName(caseId: String): String = caseId.replace(Regex("[^A-Za-z0-9._-]"), "_")
 
     private companion object {
         const val CASES = "cases"

@@ -55,9 +55,7 @@ class ChatAgentTest : ViewModelTestBase() {
     }
 
     private fun TestScope.started(): ChatViewModel {
-        engine.readiness = Outcome.Success(
-            LlmModelInfo()
-        )
+        engine.readiness = Outcome.Success(LlmModelInfo())
 
         return ready(chatViewModel(engine, store, runner = runner), listOf(entry("Books/Dune.md")))
     }
@@ -97,16 +95,10 @@ class ChatAgentTest : ViewModelTestBase() {
     fun `the vault's overview is the chat's own reply, with no move of the agent`() = runTest(testDispatcher) {
         route = RouteReply.of("overview")
 
-        val entry = asked(
-            started(),
-            "me podes contar de que tratan las notas?"
-        )
+        val entry = asked(started(), "me podes contar de que tratan las notas?")
 
         assertEquals(
-            listOf<Any?>(
-                "Books, mostly science fiction.",
-                emptyList<AgentMoveLine>()
-            ),
+            listOf<Any?>("Books, mostly science fiction.", emptyList<AgentMoveLine>()),
             listOf(entry.answer, entry.moves)
         )
     }
@@ -120,10 +112,7 @@ class ChatAgentTest : ViewModelTestBase() {
 
         val entry = asked(started(), "When is my dentist appointment?")
 
-        assertEquals(
-            listOf<Any?>(TurnOutcome.NOT_FOUND, ""),
-            listOf(entry.outcome, entry.answer)
-        )
+        assertEquals(listOf<Any?>(TurnOutcome.NOT_FOUND, ""), listOf(entry.outcome, entry.answer))
     }
 
     private companion object {

@@ -54,26 +54,17 @@ internal fun AboutSettings(
     spotlight: SettingsSpotlight?,
     modifier: Modifier = Modifier
 ) {
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_about),
-        modifier
-    ) {
-        NotekeaSpotlight(
-            spotlight?.serialFor(SettingsPlace.ABOUT_VERSION)
-        ) { Identity() }
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_about), modifier) {
+        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_VERSION)) { Identity() }
 
-        NotekeaSpotlight(
-            spotlight?.serialFor(SettingsPlace.ABOUT_DIAGNOSTICS)
-        ) {
+        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_DIAGNOSTICS)) {
             NotekeaSettingsGroup(
                 listOf({ Diagnostics(state, onIntent) }),
                 footnote = stringResource(Res.string.settings_about_diagnostics_hint)
             )
         }
 
-        NotekeaSpotlight(
-            spotlight?.serialFor(SettingsPlace.ABOUT_PRIVACY)
-        ) { PrivacyAndLicenses() }
+        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_PRIVACY)) { PrivacyAndLicenses() }
     }
 }
 

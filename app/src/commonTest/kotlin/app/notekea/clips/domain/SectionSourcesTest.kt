@@ -12,9 +12,7 @@ import kotlin.test.assertEquals
 class SectionSourcesTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->
         pages[url]?.let {
-            Outcome.Success(
-                FetchedPage(url, it)
-            )
+            Outcome.Success(FetchedPage(url, it))
         }
             ?: Outcome.Failure(PageProblem.REFUSED)
     }
@@ -32,10 +30,7 @@ class SectionSourcesTest {
 
         val found = findSectionWith(fetcher(pages))("https://x.com/docs/integrations/introduction")
 
-        assertEquals(
-            listOf("https://x.com/docs/integrations/axiom.md"),
-            (found as Outcome.Success).value.urls
-        )
+        assertEquals(listOf("https://x.com/docs/integrations/axiom.md"), (found as Outcome.Success).value.urls)
     }
 
     @Test
@@ -57,10 +52,7 @@ class SectionSourcesTest {
         val fromLinks = findSectionWith(alone)(url = page) as Outcome.Success
 
         assertEquals(
-            listOf(
-                listOf("https://x.com/develop/ui"),
-                listOf("https://x.com/develop/ui", "https://x.com/develop/xr")
-            ),
+            listOf(listOf("https://x.com/develop/ui"), listOf("https://x.com/develop/ui", "https://x.com/develop/xr")),
             listOf(fromSitemap.value.urls, fromLinks.value.urls)
         )
     }
@@ -112,10 +104,7 @@ class SectionSourcesTest {
 
         val clipped = findSectionWith(site)(pages.keys.first(), isClipped = true) as Outcome.Success
 
-        assertEquals(
-            listOf(0, 0, 0, 1) to 1,
-            counts to clipped.value.urls.size
-        )
+        assertEquals(listOf(0, 0, 0, 1) to 1, counts to clipped.value.urls.size)
     }
 
     @Test
@@ -124,10 +113,7 @@ class SectionSourcesTest {
         val html = (1..250).joinToString("") { "<a href=\"/docs/handbook/page-$it\">P</a>" }
         val section = findSectionWith(fetcher(mapOf(url to html)))(url) as Outcome.Success
 
-        assertEquals(
-            listOf(30, 220),
-            listOf(section.value.urls.size, section.value.more)
-        )
+        assertEquals(listOf(30, 220), listOf(section.value.urls.size, section.value.more))
     }
 
     @Test
@@ -162,10 +148,7 @@ class SectionSourcesTest {
             .FakeTextEmbedder()
 
         val ranked = SectionRanker(textEmbedder = embedder).ranked(
-            FetchedPage(
-                "https://x.com/docs/android",
-                "<title>Android</title>"
-            ),
+            FetchedPage("https://x.com/docs/android", "<title>Android</title>"),
             links
         )
 
@@ -194,10 +177,7 @@ class SectionSourcesTest {
 
         val every = capped.everyPage()
 
-        assertEquals(
-            listOf(30, 4, 34, 0),
-            listOf(capped.urls.size, capped.rest.size, every.urls.size, every.more)
-        )
+        assertEquals(listOf(30, 4, 34, 0), listOf(capped.urls.size, capped.rest.size, every.urls.size, every.more))
     }
 
     private companion object {

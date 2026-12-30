@@ -32,14 +32,8 @@ class ModelChangesTest {
         installer.current.value = null
         models.save(ModelSize.STANDARD)
 
-        assertEquals(
-            listOf(0, 0, 2),
-            listOf(atStart, whileInstalling, changes)
-        )
+        assertEquals(listOf(0, 0, 2), listOf(atStart, whileInstalling, changes))
     }
 
-    private fun session(progress: InstallProgress) = InstallSession(
-        ModelSize.STANDARD,
-        progress
-    )
+    private fun session(progress: InstallProgress) = InstallSession(ModelSize.STANDARD, progress)
 }

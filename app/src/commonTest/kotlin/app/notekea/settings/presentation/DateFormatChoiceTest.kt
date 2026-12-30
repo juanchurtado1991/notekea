@@ -9,10 +9,7 @@ import kotlin.test.assertEquals
 class DateFormatChoiceTest {
     @Test
     fun `day first and month first are told apart whatever today is`() {
-        val early = DateFormatChoice.choicesOf(
-            CalendarDate(2026, 4, 3),
-            ""
-        )
+        val early = DateFormatChoice.choicesOf(CalendarDate(2026, 4, 3), "")
 
         assertEquals(
             listOf("25-04-2026", "04-25-2026"),

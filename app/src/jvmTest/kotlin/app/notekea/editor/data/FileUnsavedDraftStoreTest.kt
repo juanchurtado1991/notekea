@@ -40,10 +40,7 @@ class FileUnsavedDraftStoreTest {
 
         nextRun.delete(VAULT, NOTE)
 
-        assertEquals(
-            listOf(true, draft, null, null, null),
-            listOf<Any?>(isWritten) + read + nextRun.read(VAULT, NOTE)
-        )
+        assertEquals(listOf(true, draft, null, null, null), listOf<Any?>(isWritten) + read + nextRun.read(VAULT, NOTE))
     }
 
     @Test

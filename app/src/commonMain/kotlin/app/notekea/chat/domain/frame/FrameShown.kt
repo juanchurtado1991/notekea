@@ -4,10 +4,7 @@ package app.notekea.chat.domain.frame
  * What the frame's model is shown for one question, the notes by number (N1, N2…), the grammar that lets it name
  * only those or one of [extra], and its reply read back.
  */
-internal class FrameShown(
-    private val notes: List<FrameCandidates.Candidate>,
-    private val extra: List<String>
-) {
+internal class FrameShown(private val notes: List<FrameCandidates.Candidate>, private val extra: List<String>) {
     /** The notes with their first line and the lines that write the task's words. */
     val text: String = notesText()
 

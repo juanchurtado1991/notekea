@@ -104,17 +104,13 @@ object MarkdownSyntax {
      * A list item, also in a quote: group 1 holds its prefix, 2 its marker, 3 the blanks after it and 4 a task's box
      * with the blanks after it.
      */
-    val LIST_ITEM = Regex(
-        "^($QUOTE_PREFIX_PATTERN)($LIST_MARKER_PATTERN)([ \\t]+)(\\[[ xX]][ \\t]+)?"
-    )
+    val LIST_ITEM = Regex("^($QUOTE_PREFIX_PATTERN)($LIST_MARKER_PATTERN)([ \\t]+)(\\[[ xX]][ \\t]+)?")
 
     /**
      * A task as Obsidian reads it, also in a quote or callout: `[ ]`, `[x]` or `[X]` then a blank or the line's end.
      * Group 1 holds its state.
      */
-    val TASK_LINE = Regex(
-        "^$QUOTE_PREFIX_PATTERN$LIST_MARKER_PATTERN[ \\t]+\\[([ xX])](?=[ \\t]|$)"
-    )
+    val TASK_LINE = Regex("^$QUOTE_PREFIX_PATTERN$LIST_MARKER_PATTERN[ \\t]+\\[([ xX])](?=[ \\t]|$)")
 
     /** Three or more `-`, `*` or `_` alone, spaces between them allowed. */
     val RULE_LINE = Regex("^[ \\t]{0,3}(?:(?:-[ \\t]*){3,}+|(?:\\*[ \\t]*){3,}+|(?:_[ \\t]*){3,}+)$")

@@ -69,10 +69,7 @@ private fun SuiteBuilder.toolbarButtons() {
 }
 
 private fun SuiteBuilder.headingAndEmphasis() {
-    automated(
-        "1.17-02",
-        "Heading, Bold and Italic format the line or the words, and undo themselves"
-    ) {
+    automated("1.17-02", "Heading, Bold and Italic format the line or the words, and undo themselves") {
         openFormatting()
         heading("Large heading")
         expectInNote("\n# Weekend arepas\n")
@@ -124,9 +121,7 @@ private fun SuiteBuilder.listButtons() {
         clickIcon("Checklist")
         expectInNote("- [ ] Buy corn flour\n- [ ] Buy fresh cheese\n- [ ] Soak the beans")
 
-        val tasks = ui.onAllNodes(
-            hasContentDescription(value = "Task") and hasStateDescription("not checked")
-        )
+        val tasks = ui.onAllNodes(hasContentDescription(value = "Task") and hasStateDescription("not checked"))
 
         ui.waitUntil(timeoutMillis = waitMillis) {
             tasks.fetchSemanticsNodes().size == 3
@@ -144,10 +139,7 @@ private fun SuiteBuilder.listButtons() {
 }
 
 private fun SuiteBuilder.noteLink() {
-    automated(
-        "1.17-04",
-        "Link to a note links the selected words to the note picked"
-    ) {
+    automated("1.17-04", "Link to a note links the selected words to the note picked") {
         openFormatting()
         select("coffee")
         clickIcon("Link to a note")
@@ -182,14 +174,9 @@ private fun SuiteBuilder.webLinkAndTags() {
         clickIcon("Tag")
         expectText("Find or create a tag")
 
-        expectOrderOnScreen(
-            listOf("#recipe", "#journal", "#smoke", "#travel", "#crlf", "#editor")
-        )
+        expectOrderOnScreen(listOf("#recipe", "#journal", "#smoke", "#travel", "#crlf", "#editor"))
 
-        pickTag(
-            "rec",
-            listOf("#recipe", "#recipe/drinks", "New tag: #rec")
-        )
+        pickTag("rec", listOf("#recipe", "#recipe/drinks", "New tag: #rec"))
 
         expectInNote("Weekend arepas #recipe")
 

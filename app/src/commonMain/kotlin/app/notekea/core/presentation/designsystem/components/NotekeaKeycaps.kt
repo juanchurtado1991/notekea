@@ -22,10 +22,7 @@ fun NotekeaKeycaps(keys: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraSmall
 
-    Row(
-        modifier,
-        Arrangement.spacedBy(CAP_SPACING_DP.dp)
-    ) {
+    Row(modifier, Arrangement.spacedBy(CAP_SPACING_DP.dp)) {
         keys.forEach { key ->
             Text(
                 key,
@@ -35,10 +32,7 @@ fun NotekeaKeycaps(keys: List<String>, modifier: Modifier = Modifier) {
                         width = NotekeaDimensions.BorderWidth,
                         color = colors.outline,
                         shape = shape
-                    ).padding(
-                        CAP_HORIZONTAL_PADDING_DP.dp,
-                        CAP_VERTICAL_PADDING_DP.dp
-                    ),
+                    ).padding(CAP_HORIZONTAL_PADDING_DP.dp, CAP_VERTICAL_PADDING_DP.dp),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant
             )

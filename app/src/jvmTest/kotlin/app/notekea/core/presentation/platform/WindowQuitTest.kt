@@ -16,10 +16,7 @@ import kotlin.test.assertEquals
 class WindowQuitTest {
     private val closeGuard = WindowCloseGuard()
     private val steps = CopyOnWriteArrayList<String>()
-    private val quit = WindowQuit(
-        closeGuard,
-        CoroutineScope(Dispatchers.Default)
-    )
+    private val quit = WindowQuit(closeGuard, CoroutineScope(Dispatchers.Default))
 
     private fun saving() {
         closeGuard.register(false) {
@@ -49,10 +46,7 @@ class WindowQuitTest {
 
         withTimeout(WAIT_MILLIS) { answered.await() }
 
-        assertEquals(
-            listOf(SAVED, QUIT),
-            steps.toList()
-        )
+        assertEquals(listOf(SAVED, QUIT), steps.toList())
     }
 
     @Test
@@ -73,10 +67,7 @@ class WindowQuitTest {
 
         withTimeout(WAIT_MILLIS) { awaitAll(first, second) }
 
-        assertEquals(
-            SAVED to setOf(CLOSED, QUIT),
-            steps.first() to steps.drop(1).toSet()
-        )
+        assertEquals(SAVED to setOf(CLOSED, QUIT), steps.first() to steps.drop(1).toSet())
     }
 
     @Test
@@ -109,10 +100,7 @@ class WindowQuitTest {
         answer(true)
         withTimeout(WAIT_MILLIS) { closed.await() }
 
-        assertEquals(
-            listOf(CANCELLED, CLOSED),
-            steps.toList()
-        )
+        assertEquals(listOf(CANCELLED, CLOSED), steps.toList())
     }
 
     private suspend fun answer(isClosing: Boolean) = withTimeout(WAIT_MILLIS) {
@@ -127,10 +115,7 @@ class WindowQuitTest {
         val saved = steps.toList()
         quit.finishBeforeShutdown()
 
-        assertEquals(
-            listOf(listOf(SAVED), listOf(SAVED)),
-            listOf(saved, steps.toList())
-        )
+        assertEquals(listOf(listOf(SAVED), listOf(SAVED)), listOf(saved, steps.toList()))
     }
 
     private companion object {

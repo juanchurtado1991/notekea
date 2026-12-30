@@ -43,10 +43,7 @@ class ResolvePlatformConventionsUseCaseTest {
             mapOf(XDG_DATA_HOME_VARIABLE to "  ")
         )
 
-        assertEquals(
-            "/home/ana/.local/share/notekea",
-            conventions.appDataDirectory
-        )
+        assertEquals("/home/ana/.local/share/notekea", conventions.appDataDirectory)
     }
 
     @Test
@@ -59,14 +56,8 @@ class ResolvePlatformConventionsUseCaseTest {
                 ShortcutModifier.COMMAND,
                 Shortcut(ShortcutKey.Q, setOf(ShortcutModifier.COMMAND)),
                 Shortcut(ShortcutKey.ENTER, emptySet()),
-                Shortcut(
-                    ShortcutKey.DOWN,
-                    setOf(ShortcutModifier.COMMAND)
-                ),
-                Shortcut(
-                    ShortcutKey.BACKSPACE,
-                    setOf(ShortcutModifier.COMMAND)
-                ),
+                Shortcut(ShortcutKey.DOWN, setOf(ShortcutModifier.COMMAND)),
+                Shortcut(ShortcutKey.BACKSPACE, setOf(ShortcutModifier.COMMAND)),
                 DialogButtonOrder.CANCEL_THEN_PRIMARY,
                 "/Users/ana/Library/Application Support/Notekea",
                 MACOS_HOME
@@ -105,10 +96,7 @@ class ResolvePlatformConventionsUseCaseTest {
     fun `windows falls back to the roaming folder when APPDATA is missing`() {
         val conventions = resolve(WINDOWS_NAME, WINDOWS_HOME)
 
-        assertEquals(
-            "C:\\Users\\ana\\AppData\\Roaming\\Notekea",
-            conventions.appDataDirectory
-        )
+        assertEquals("C:\\Users\\ana\\AppData\\Roaming\\Notekea", conventions.appDataDirectory)
     }
 
     @Test
@@ -171,21 +159,12 @@ class ResolvePlatformConventionsUseCaseTest {
         primary.withShift(ShortcutKey.O),
         primary.with(ShortcutKey.L),
         primary.with(ShortcutKey.D),
-        Shortcut(
-            ShortcutKey.LEFT,
-            setOf(primary, ShortcutModifier.ALT)
-        ),
-        Shortcut(
-            ShortcutKey.RIGHT,
-            setOf(primary, ShortcutModifier.ALT)
-        ),
+        Shortcut(ShortcutKey.LEFT, setOf(primary, ShortcutModifier.ALT)),
+        Shortcut(ShortcutKey.RIGHT, setOf(primary, ShortcutModifier.ALT)),
         primary.with(ShortcutKey.W),
         primary.withShift(ShortcutKey.W),
         Shortcut(ShortcutKey.TAB, CONTROL),
-        Shortcut(
-            ShortcutKey.TAB,
-            CONTROL + ShortcutModifier.SHIFT
-        ),
+        Shortcut(ShortcutKey.TAB, CONTROL + ShortcutModifier.SHIFT),
         primary.withShift(ShortcutKey.D),
         primary.with(ShortcutKey.T),
         primary.withShift(ShortcutKey.B),
@@ -197,15 +176,9 @@ class ResolvePlatformConventionsUseCaseTest {
             .takeIf { operatingSystem == OperatingSystem.MACOS }
     )
 
-    private fun ShortcutModifier.with(key: ShortcutKey) = Shortcut(
-        key,
-        setOf(this)
-    )
+    private fun ShortcutModifier.with(key: ShortcutKey) = Shortcut(key, setOf(this))
 
-    private fun ShortcutModifier.withShift(key: ShortcutKey) = Shortcut(
-        key,
-        setOf(this, ShortcutModifier.SHIFT)
-    )
+    private fun ShortcutModifier.withShift(key: ShortcutKey) = Shortcut(key, setOf(this, ShortcutModifier.SHIFT))
 
     private fun resolve(
         operatingSystemName: String,

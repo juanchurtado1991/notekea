@@ -13,18 +13,10 @@ class BuildQueryCatalogUseCaseTest {
     @Test
     fun `two spellings of a name are one property, under the spelling most notes use`() {
         val notes = listOf("Status", "status", "status").mapIndexed { index, key ->
-            note(
-                "Note$index.md",
-                NoteProperty(key, PropertyValue.Text("open"))
-            )
+            note("Note$index.md", NoteProperty(key, PropertyValue.Text("open")))
         }
 
-        assertEquals(
-            listOf(
-                QueryKey("status", QueryValueKind.TEXT)
-            ),
-            BuildQueryCatalogUseCase()(notes).keys
-        )
+        assertEquals(listOf(QueryKey("status", QueryValueKind.TEXT)), BuildQueryCatalogUseCase()(notes).keys)
     }
 
     @Test

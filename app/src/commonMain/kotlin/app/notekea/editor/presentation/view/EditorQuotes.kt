@@ -57,14 +57,8 @@ internal fun BoxScope.QuoteBackgrounds(layout: () -> TextLayoutResult?, shown: (
             if (kind == null) {
                 drawRect(
                     colors.outline,
-                    Offset(
-                        -margin.toPx(),
-                        top
-                    ),
-                    Size(
-                        QUOTE_BAR_DP.dp.toPx(),
-                        bottom - top
-                    )
+                    Offset(-margin.toPx(), top),
+                    Size(QUOTE_BAR_DP.dp.toPx(), bottom - top)
                 )
             } else {
                 val above = if (isWhole) margin.toPx() else 0f
@@ -72,14 +66,8 @@ internal fun BoxScope.QuoteBackgrounds(layout: () -> TextLayoutResult?, shown: (
                 drawRoundRect(
                     calloutColor(kind = kind, colors = colors)
                         .copy(CALLOUT_BACKGROUND_ALPHA),
-                    Offset(
-                        -margin.toPx(),
-                        top - above
-                    ),
-                    Size(
-                        size.width + 2 * margin.toPx(),
-                        bottom - top + 2 * above
-                    ),
+                    Offset(-margin.toPx(), top - above),
+                    Size(size.width + 2 * margin.toPx(), bottom - top + 2 * above),
                     CornerRadius(NotekeaDimensions.ControlRadius.toPx())
                 )
             }
@@ -112,10 +100,7 @@ internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownTe
             null,
             Modifier
                 .offset {
-                    IntOffset(
-                        x.roundToInt(),
-                        iconTop.roundToInt()
-                    )
+                    IntOffset(x.roundToInt(), iconTop.roundToInt())
                 }.size(NotekeaDimensions.IconSize),
             color
         )
@@ -124,10 +109,7 @@ internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownTe
             Text(
                 header.title,
                 Modifier.offset {
-                    IntOffset(
-                        (x + TITLE_START.toPx()).roundToInt(),
-                        top.roundToInt()
-                    )
+                    IntOffset((x + TITLE_START.toPx()).roundToInt(), top.roundToInt())
                 },
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = color

@@ -3,10 +3,7 @@ package app.notekea.graph.domain
 import app.notekea.core.notes.domain.RelativePath
 
 /** The notes of a vault and how they connect; tags and attachments are never part of it. */
-data class NoteGraph(
-    val nodes: List<GraphNode>,
-    val edges: List<GraphEdge>
-) {
+data class NoteGraph(val nodes: List<GraphNode>, val edges: List<GraphEdge>) {
     /** How many links away from [center] each note is, up to [depth]; [center] itself at 0. */
     fun depthsFrom(center: RelativePath, depth: Int): Map<RelativePath, Int> {
         val neighbors = neighbors()
@@ -45,9 +42,7 @@ data class NoteGraph(
     fun withoutOrphans(): NoteGraph {
         val joined = edges.flatMapTo(HashSet()) { listOf(it.first, it.second) }
 
-        return only(
-            nodes.mapTo(destination = HashSet()) { it.path } intersect joined
-        )
+        return only(nodes.mapTo(destination = HashSet()) { it.path } intersect joined)
     }
 
     /** This graph with [related] each joined to [center]; a pair already linked stays a link. */

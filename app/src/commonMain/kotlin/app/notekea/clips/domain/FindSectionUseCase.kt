@@ -13,10 +13,7 @@ import kotlinx.coroutines.coroutineScope
  * page's own links. A page that says when it was published is an article of its own (a story, a post, an encyclopedia's
  * entry): the pages beside it are others, not its section.
  */
-class FindSectionUseCase(
-    private val fetcher: PageFetcher,
-    private val ranker: SectionRanker
-) {
+class FindSectionUseCase(private val fetcher: PageFetcher, private val ranker: SectionRanker) {
     /**
      * The pages under the page at [url]. With a [depth] over 1 and no index of the site to list them, the pages
      * those link are followed too, [depth] levels in all and at most [most] pages, [onFound] told how many so far.
@@ -41,10 +38,8 @@ class FindSectionUseCase(
             ?: indexed(place, SITEMAP, SITEMAP_INDEX, linked)
 
         val ownLinks = SectionLinks
-            .within(
-                url = place,
-                candidates = linked
-            ).copy(canGoDeeper = true)
+            .within(url = place, candidates = linked)
+            .copy(canGoDeeper = true)
 
         // An index of the site that lists nothing under this page gives way to the page's own links that are.
         val section = listed?.takeIf { it.isUnderPage || !ownLinks.isUnderPage } ?: ownLinks
@@ -54,10 +49,7 @@ class FindSectionUseCase(
 
         val urls = section.urls.takeIf { section.isUnderPage || !isArticle }.orEmpty() - page.url
 
-        val found = section.copy(
-            urls = urls,
-            isIndex = section.canGoDeeper && isIndex(page.html, urls.size)
-        )
+        val found = section.copy(urls = urls, isIndex = section.canGoDeeper && isIndex(page.html, urls.size))
 
         val levels = depth.coerceIn(1, SectionLinks.FULL_DEPTH)
 
@@ -199,10 +191,7 @@ class FindSectionUseCase(
         }
 
     // How an index file writes its pages' addresses: [links] finds them, each address in [addressGroup].
-    private class Index(
-        val links: Regex,
-        val addressGroup: Int
-    )
+    private class Index(val links: Regex, val addressGroup: Int)
 
     private companion object {
         // The pages read at once for their links: a site answers a few at a time without slowing.
@@ -229,14 +218,8 @@ class FindSectionUseCase(
         const val SITEMAP = "sitemap.xml"
 
         // An llms.txt lists its pages as Markdown links, a sitemap as <loc> addresses.
-        val LLMS_INDEX = Index(
-            MarkdownPatterns.WEB_LINK,
-            MarkdownPatterns.WEB_ADDRESS_GROUP
-        )
+        val LLMS_INDEX = Index(MarkdownPatterns.WEB_LINK, MarkdownPatterns.WEB_ADDRESS_GROUP)
 
-        val SITEMAP_INDEX = Index(
-            Regex("<loc>\\s*(https?://[^<\\s]+)\\s*</loc>"),
-            1
-        )
+        val SITEMAP_INDEX = Index(Regex("<loc>\\s*(https?://[^<\\s]+)\\s*</loc>"), 1)
     }
 }

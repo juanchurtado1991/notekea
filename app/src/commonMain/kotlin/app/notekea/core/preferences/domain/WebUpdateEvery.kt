@@ -1,10 +1,7 @@
 package app.notekea.core.preferences.domain
 
 /** Never, or once every [days]; [id] is how the choice is kept. */
-enum class WebUpdateEvery(
-    val id: String,
-    val days: Int?
-) {
+enum class WebUpdateEvery(val id: String, val days: Int?) {
     NEVER("never", null),
     DAILY("daily", 1),
     WEEKLY("weekly", 7),

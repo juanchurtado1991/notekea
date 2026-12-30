@@ -115,10 +115,7 @@ fun resolvedFrom(folder: RelativePath, target: String): RelativePath? {
 fun wikiPath(target: String, source: RelativePath): RelativePath? {
     val written = RelativePath.withoutMarkdownExtension(target.trim())
 
-    return resolvedFrom(
-        if (isRelativeWiki(written)) source.folder else RelativePath.ROOT,
-        written
-    )
+    return resolvedFrom(if (isRelativeWiki(written)) source.folder else RelativePath.ROOT, written)
 }
 
 /** Whether a wiki [target] is read from the linking note's folder (`./` or `../`), so it names one place only. */

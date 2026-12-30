@@ -27,9 +27,7 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
     )
 
     @Test
-    fun `a note without read permission is there but unreadable, not gone`() = runTest(
-        testDispatcher
-    ) {
+    fun `a note without read permission is there but unreadable, not gone`() = runTest(testDispatcher) {
         // Windows has no POSIX permissions to take away.
         if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runTest
 
@@ -37,10 +35,7 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
 
         Files.setPosixFilePermissions(file, emptySet())
 
-        assertEquals(
-            Outcome.Failure(NotesError.Unreadable(NOTE.value)),
-            store.readText(vaultPath, NOTE)
-        )
+        assertEquals(Outcome.Failure(NotesError.Unreadable(NOTE.value)), store.readText(vaultPath, NOTE))
     }
 
     // "Keep mine" on a note deleted outside wrote it over the other one.
@@ -77,18 +72,13 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
         }
 
     @Test
-    fun `a note with the longest name the disk takes can be saved`() = runTest(
-        testDispatcher
-    ) {
+    fun `a note with the longest name the disk takes can be saved`() = runTest(testDispatcher) {
         val longest = RelativePath("a".repeat(n = 252) + ".md")
         Files.writeString(vault.resolve(longest.value), TEXT)
 
         val saved = store.write(vaultPath, longest, EDITED)
 
-        assertEquals(
-            Outcome.Success(value = Unit) to EDITED,
-            saved to store.read(vaultPath, longest)
-        )
+        assertEquals(Outcome.Success(value = Unit) to EDITED, saved to store.read(vaultPath, longest))
     }
 
     @Test
@@ -106,20 +96,11 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
 
             store.write(vaultPath, created, TEXT)
 
-            assertEquals(
-                permissions,
-                Files.getPosixFilePermissions(file)
-            )
+            assertEquals(permissions, Files.getPosixFilePermissions(file))
 
-            assertEquals(
-                EDITED,
-                Files.readString(file)
-            )
+            assertEquals(EDITED, Files.readString(file))
 
-            assertEquals(
-                TEXT,
-                Files.readString(vault.resolve(created.value))
-            )
+            assertEquals(TEXT, Files.readString(vault.resolve(created.value)))
         }
 
     companion object {

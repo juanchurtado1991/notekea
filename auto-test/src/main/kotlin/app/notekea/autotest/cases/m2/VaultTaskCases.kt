@@ -47,9 +47,7 @@ private fun SuiteBuilder.groupsAndLimits() {
         click("By date")
 
         // Write the announcement is dated 2026-10-30, so it stays overdue; Book the flights moves with today.
-        expectOrderOnScreen(
-            listOf("Overdue", "Write the announcement 2026-10-30", "No date")
-        )
+        expectOrderOnScreen(listOf("Overdue", "Write the announcement 2026-10-30", "No date"))
 
         expectNoText("A done task")
         click("Show done")
@@ -64,10 +62,7 @@ private fun SuiteBuilder.groupsAndLimits() {
 }
 
 private fun SuiteBuilder.checkingATask() {
-    automated(
-        "2.11-03",
-        "A task checked or unchecked in the tab is written to its note"
-    ) {
+    automated("2.11-03", "A task checked or unchecked in the tab is written to its note") {
         openSample()
         clickIcon(TASKS)
         // Only its folder, so its card is on screen whatever the vault holds above it.
@@ -85,10 +80,7 @@ private fun SuiteBuilder.checkingATask() {
 }
 
 private fun SuiteBuilder.changedOutside() {
-    automated(
-        "2.11-04",
-        "A task changed outside Notekea shows its new text in the Tasks tab"
-    ) {
+    automated("2.11-04", "A task changed outside Notekea shows its new text in the Tasks tab") {
         openSample()
         clickIcon(TASKS)
         scrollToTask(DEMO_TASK)

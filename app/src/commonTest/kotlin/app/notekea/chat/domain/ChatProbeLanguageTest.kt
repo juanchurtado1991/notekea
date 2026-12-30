@@ -8,9 +8,7 @@ import kotlin.test.assertEquals
 class ChatProbeLanguageTest {
     @Test
     fun `a message too short to tell is in the chat's language, and a greeting tells alone`() {
-        val spanish = listOf(
-            ChatExchange("¿cuánta agua llevan las arepas?", "Dos tazas.")
-        )
+        val spanish = listOf(ChatExchange("¿cuánta agua llevan las arepas?", "Dos tazas."))
 
         assertEquals(
             listOf("Spanish", "Spanish", "French", null),

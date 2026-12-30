@@ -36,9 +36,7 @@ class TabsScreenTest {
         RelativePath(it)
     }
     private val tree = notes.fold(VaultTree.EMPTY) { tree, path ->
-        tree.withNote(
-            NoteEntry(file(path.value), NoteMetadata.NONE)
-        )
+        tree.withNote(NoteEntry(file(path.value), NoteMetadata.NONE))
     }
     private val single = notes
         .fold(Workspace.EMPTY) { workspace, path -> workspace.open(path) }
@@ -140,10 +138,7 @@ class TabsScreenTest {
         )
     }
 
-    private fun scene(
-        workspace: Workspace,
-        actions: (ImageComposeScene) -> Unit
-    ): List<WorkspaceIntent> {
+    private fun scene(workspace: Workspace, actions: (ImageComposeScene) -> Unit): List<WorkspaceIntent> {
         val intents = mutableListOf<WorkspaceIntent>()
 
         UiThread.run {

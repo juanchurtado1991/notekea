@@ -7,10 +7,7 @@ import kotlin.time.Duration
 public sealed class CaseResult {
     public abstract val id: String
 
-    public data class Passed(
-        override val id: String,
-        val duration: Duration
-    ) : CaseResult()
+    public data class Passed(override val id: String, val duration: Duration) : CaseResult()
 
     /**
      * The case did not hold: [message] says what was expected, [screenshot] shows the app when it failed and [steps]

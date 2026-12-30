@@ -28,10 +28,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         "a folder's name or a tag; you get the names of the notes there, each with its properties' names, " +
             "its tags and its open tasks. Tag $NO_TAG: the notes with no tag. With neither, the notes changed last."
 
-    override val arguments = listOf(
-        ToolArgument(FOLDER, false),
-        ToolArgument(TAG, false)
-    )
+    override val arguments = listOf(ToolArgument(FOLDER, false), ToolArgument(TAG, false))
 
     override val effect = ToolEffect.READS
 
@@ -45,10 +42,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
 
         // The app's own list of the notes with no tag, a table the person can open them from.
         if (isUntagged && call.text(FOLDER).trim('/').isEmpty()) {
-            return foundRows.of(
-                ActionStep(ActionKind.LIST_UNTAGGED),
-                context
-            )
+            return foundRows.of(ActionStep(ActionKind.LIST_UNTAGGED), context)
         }
 
         val tagged = if (isUntagged) "" else call.text(TAG)

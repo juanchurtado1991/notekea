@@ -22,13 +22,7 @@ class ChunkSmokeDataTest {
         val problems = smokeNotes().flatMap { file ->
             val body = NoteDocument.fromText(file.readText()).body
 
-            problemsOf(
-                body = body,
-                chunks = chunkNote(
-                    NOTE,
-                    file.readText()
-                )
-            ).map { "${file.path}: $it" }
+            problemsOf(body = body, chunks = chunkNote(NOTE, file.readText())).map { "${file.path}: $it" }
         }
 
         assertEquals(emptyList(), problems)
@@ -47,16 +41,10 @@ class ChunkSmokeDataTest {
             }
         }.min()
 
-        assertTrue(
-            time.inWholeMilliseconds < BUDGET_MILLIS,
-            "${notes.size} notes took $time"
-        )
+        assertTrue(time.inWholeMilliseconds < BUDGET_MILLIS, "${notes.size} notes took $time")
     }
 
-    private fun problemsOf(
-        body: String,
-        chunks: List<NoteChunk>
-    ): List<String> = chunks.mapNotNull { chunk ->
+    private fun problemsOf(body: String, chunks: List<NoteChunk>): List<String> = chunks.mapNotNull { chunk ->
         val hasOutlineHeadings = hasOutlineHeadings(body, chunk)
 
         when {
@@ -68,10 +56,7 @@ class ChunkSmokeDataTest {
     } + outOfOrder(chunks) + lostText(body, chunks)
 
     /** Whether [chunk]'s headings are those of the outline's section it starts in, or the first of them. */
-    private fun hasOutlineHeadings(
-        body: String,
-        chunk: NoteChunk
-    ): Boolean = sections.of(body = body).any { section ->
+    private fun hasOutlineHeadings(body: String, chunk: NoteChunk): Boolean = sections.of(body = body).any { section ->
         chunk.range.first in section.range &&
             section.headingPath.take(n = chunk.headingPath.size) == chunk.headingPath
     }

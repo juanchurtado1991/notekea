@@ -49,10 +49,7 @@ private fun SuiteBuilder.systemAccent() {
 }
 
 private fun SuiteBuilder.keptChoice() {
-    automated(
-        "2.12-01",
-        "A color theme and a mode chosen in Settings are kept after a relaunch"
-    ) {
+    automated("2.12-01", "A color theme and a mode chosen in Settings are kept after a relaunch") {
         openPlayground()
         clickIcon("Settings")
         click("Appearance")
@@ -71,10 +68,7 @@ private fun SuiteBuilder.keptChoice() {
 }
 
 private fun SuiteBuilder.startingChoice() {
-    automated(
-        "2.12-04",
-        "Before anything is chosen Notekea is in Sky, following the system"
-    ) {
+    automated("2.12-04", "Before anything is chosen Notekea is in Sky, following the system") {
         openPlayground()
         clickIcon("Settings")
         click("Appearance")

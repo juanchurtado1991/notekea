@@ -15,9 +15,7 @@ class SettingsSuggestionMarksStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : SuggestionMarksStore {
-    override suspend fun read(
-        vaultPath: String
-    ): SuggestionMarks = withContext(dispatchers.io) {
+    override suspend fun read(vaultPath: String): SuggestionMarks = withContext(dispatchers.io) {
         val lines = settings.getLines(keyOf(vaultPath))
 
         SuggestionMarks(
@@ -29,10 +27,7 @@ class SettingsSuggestionMarksStore(
         )
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        marks: SuggestionMarks
-    ) = withContext(dispatchers.io) {
+    override suspend fun write(vaultPath: String, marks: SuggestionMarks) = withContext(dispatchers.io) {
         val lines = marks.dismissed.map {
             DISMISSED + SEPARATOR + it
         } +
@@ -54,10 +49,7 @@ class SettingsSuggestionMarksStore(
         return rest.substringAfter(SEPARATOR) to until
     }
 
-    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        KEY_PREFIX,
-        vaultPath
-    )
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(KEY_PREFIX, vaultPath)
 
     private companion object {
         const val KEY_PREFIX = "suggestions.vault."

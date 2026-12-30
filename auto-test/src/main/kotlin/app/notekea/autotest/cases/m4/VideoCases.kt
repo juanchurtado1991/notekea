@@ -66,10 +66,7 @@ private fun SuiteBuilder.playing() {
 }
 
 private fun SuiteBuilder.youTubeCard() {
-    automated(
-        "4.9-03",
-        "A YouTube video embedded with its title shows as its card, without going on the network"
-    ) {
+    automated("4.9-03", "A YouTube video embedded with its title shows as its card, without going on the network") {
         Files.writeString(
             file("$PLAYGROUND/$YOUTUBE.md"),
             "# Arepas\n\n![Cómo hacer arepas](https://youtu.be/${StandInDocsSite.VIDEO_ID})\n"
@@ -106,10 +103,7 @@ private fun SuiteBuilder.pastedYouTube() {
 }
 
 private fun SuiteBuilder.clippedVideo() {
-    automated(
-        "4.9-05",
-        "A clipped page's YouTube video is kept under Videos, as its card"
-    ) {
+    automated("4.9-05", "A clipped page's YouTube video is kept under Videos, as its card") {
         openPlayground()
 
         click("Clip a web page")

@@ -82,17 +82,11 @@ fun SyncSettingsContent(
     modifier: Modifier = Modifier,
     spotlight: SettingsSpotlight? = null
 ) {
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_sync),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_sync), modifier) {
         if (state.hasVault) {
             Form(state, onIntent, spotlight)
         } else {
-            NotekeaMutedText(
-                stringResource(Res.string.sync_no_vault),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            NotekeaMutedText(stringResource(Res.string.sync_no_vault), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -111,9 +105,7 @@ private fun Form(
         header = stringResource(Res.string.sync_repository_group),
         rows = listOf(
             {
-                NotekeaSpotlight(
-                    spotlight?.serialFor(SettingsPlace.SYNC_ADDRESS)
-                ) {
+                NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.SYNC_ADDRESS)) {
                     val label = stringResource(Res.string.sync_url_label)
 
                     NotekeaSettingsRow(label) {
@@ -127,9 +119,7 @@ private fun Form(
                 }
             },
             {
-                NotekeaSpotlight(
-                    spotlight?.serialFor(SettingsPlace.SYNC_TOKEN)
-                ) { Token(state, onIntent) }
+                NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.SYNC_TOKEN)) { Token(state, onIntent) }
             }
         ),
         footnote = stringResource(Res.string.sync_intro)
@@ -139,36 +129,24 @@ private fun Form(
         header = stringResource(Res.string.sync_auto_group),
         rows = listOf(
             {
-                NotekeaSpotlight(
-                    spotlight?.serialFor(SettingsPlace.SYNC_AUTO)
-                ) {
-                    AutoSync(
-                        state.isAuto,
-                        { onIntent(SyncSettingsIntent.OnAutoToggle) }
-                    )
+                NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.SYNC_AUTO)) {
+                    AutoSync(state.isAuto, { onIntent(SyncSettingsIntent.OnAutoToggle) })
                 }
             },
             {
-                NotekeaSpotlight(
-                    spotlight?.serialFor(SettingsPlace.SYNC_INTERVAL)
-                ) { Interval(state, onIntent) }
+                NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.SYNC_INTERVAL)) { Interval(state, onIntent) }
             }
         )
     )
 
-    NotekeaSpotlight(
-        spotlight?.serialFor(SettingsPlace.SYNC_CONNECT)
-    ) { Actions(state, onIntent) }
+    NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.SYNC_CONNECT)) { Actions(state, onIntent) }
 }
 
 @Composable
 private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
     val saved = stringResource(resource = Res.string.sync_token_saved).takeIf { state.hasToken }
 
-    NotekeaSettingsRow(
-        stringResource(Res.string.sync_token_label),
-        detail = saved
-    ) {
+    NotekeaSettingsRow(stringResource(Res.string.sync_token_label), detail = saved) {
         NotekeaTextField(
             state.token,
             { onIntent(SyncSettingsIntent.OnTokenChange(it)) },
@@ -189,10 +167,7 @@ private fun TooLarge(bytes: Long) {
         NotekeaColors.warning
     ) {
         Text(
-            stringResource(
-                resource = Res.string.sync_too_large,
-                formatBytes(bytes)
-            ),
+            stringResource(resource = Res.string.sync_too_large, formatBytes(bytes)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -258,10 +233,7 @@ private fun Actions(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> 
                 style = NotekeaButtonStyle.TEXT
             )
 
-            SyncStatusItem(
-                state.status,
-                { onIntent(SyncSettingsIntent.OnSyncNow) }
-            )
+            SyncStatusItem(state.status, { onIntent(SyncSettingsIntent.OnSyncNow) })
         }
     }
 }

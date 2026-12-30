@@ -25,19 +25,13 @@ class PropertiesFileSettingsFactoryTest {
 
     @Test
     fun `settings are saved in the app data directory and survive a restart`() {
-        PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create().putString(
-            KEY,
-            VALUE
-        )
+        PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create().putString(KEY, VALUE)
 
         val reloaded = PropertiesFileSettingsFactory(appData.toString()).create()
 
         assertTrue(appData.resolve(SETTINGS_FILE).exists())
 
-        assertEquals(
-            VALUE,
-            reloaded.getStringOrNull(KEY)
-        )
+        assertEquals(VALUE, reloaded.getStringOrNull(KEY))
 
         assertEquals(
             listOf(SETTINGS_FILE),
@@ -110,10 +104,7 @@ class PropertiesFileSettingsFactoryTest {
 
         val reloaded = PropertiesFileSettingsFactory(appData.toString()).create()
 
-        assertEquals(
-            emptyList<Throwable>() to THREADS * WRITES,
-            failures.toList() to reloaded.keys.size
-        )
+        assertEquals(emptyList<Throwable>() to THREADS * WRITES, failures.toList() to reloaded.keys.size)
     }
 
     @Test
@@ -131,10 +122,7 @@ class PropertiesFileSettingsFactoryTest {
             pool.submit {
                 repeat(WRITES) { write ->
                     try {
-                        apps[thread % apps.size].putString(
-                            "key.$thread.$write",
-                            VALUE
-                        )
+                        apps[thread % apps.size].putString("key.$thread.$write", VALUE)
                     } catch (exception: Exception) {
                         failures += exception
                     }

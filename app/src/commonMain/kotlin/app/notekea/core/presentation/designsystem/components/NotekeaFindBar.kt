@@ -75,9 +75,8 @@ fun NotekeaFindBar(
                 placeholder,
                 onQueryChange,
                 Modifier
-                    .focusRequester(
-                        focusRequester = focusRequester
-                    ).onPreviewKeyEvent { event ->
+                    .focusRequester(focusRequester = focusRequester)
+                    .onPreviewKeyEvent { event ->
                         handleFindKey(
                             event,
                             onNext,

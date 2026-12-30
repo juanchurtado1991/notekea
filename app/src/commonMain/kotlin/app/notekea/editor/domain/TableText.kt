@@ -57,10 +57,7 @@ class TableText private constructor(
             var lineStart = 0
 
             val raw = lines.map { line ->
-                rawCells(
-                    line = line,
-                    lineStart = lineStart
-                ).also { lineStart += line.length + 1 } ?: return null
+                rawCells(line = line, lineStart = lineStart).also { lineStart += line.length + 1 } ?: return null
             }
 
             val alignments = raw[1].map {
@@ -71,10 +68,7 @@ class TableText private constructor(
 
             val rows = (raw.take(n = 1) + raw.drop(2)).mapIndexed { row, cells ->
                 cells.mapIndexed { column, range ->
-                    cellOf(text = text, raw = range, offset = offset).copy(
-                        row,
-                        column
-                    )
+                    cellOf(text = text, raw = range, offset = offset).copy(row, column)
                 }
             }
 

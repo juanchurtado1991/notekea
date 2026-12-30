@@ -13,9 +13,7 @@ import kotlin.test.assertEquals
 /** What a vault tells the chat about itself: its instructions note, and the person's own skills beside the app's. */
 class VaultGuideTest {
     private val store = FakeNoteContentStore()
-    private val guide = VaultGuide(
-        NoteTextCache(store)
-    )
+    private val guide = VaultGuide(NoteTextCache(store))
 
     private val instructions = RelativePath("Notekea/Notekea.md")
     private val atRoot = RelativePath("Notekea.md")
@@ -29,17 +27,11 @@ class VaultGuideTest {
         val memory = RelativePath("Notekea/Memory.md")
         store.texts[memory] = "## Areas\n- \"work\" is `Trabajo/`"
 
-        val read = guide.memoryOf(
-            VAULT,
-            notes + entry(memory.value)
-        )
+        val read = guide.memoryOf(VAULT, notes + entry(memory.value))
 
         assertEquals(
             listOf(listOf("\"work\" is `Trabajo/`"), emptyList()),
-            listOf(
-                read.map { it.text },
-                guide.memoryOf(VAULT, notes)
-            )
+            listOf(read.map { it.text }, guide.memoryOf(VAULT, notes))
         )
     }
 
@@ -48,19 +40,13 @@ class VaultGuideTest {
         store.texts[instructions] = "New notes go in Inbox. Write in Spanish."
         val read = guide.instructionsOf(VAULT, notes)
 
-        val missing = guide.instructionsOf(
-            VAULT,
-            notes.drop(1)
-        )
+        val missing = guide.instructionsOf(VAULT, notes.drop(1))
 
         store.texts[instructions] = "  \n"
 
         val blank = VaultGuide(NoteTextCache(store)).instructionsOf(VAULT, notes)
 
-        assertEquals(
-            listOf("New notes go in Inbox. Write in Spanish.", null, null),
-            listOf(read, missing, blank)
-        )
+        assertEquals(listOf("New notes go in Inbox. Write in Spanish.", null, null), listOf(read, missing, blank))
     }
 
     @Test
@@ -68,10 +54,7 @@ class VaultGuideTest {
         runTest {
             store.texts[atRoot] = "Write in English."
 
-            val read = guide.instructionsOf(
-                VAULT,
-                notes.drop(n = 1) + entry(atRoot.value)
-            )
+            val read = guide.instructionsOf(VAULT, notes.drop(n = 1) + entry(atRoot.value))
 
             assertEquals(null, read)
         }

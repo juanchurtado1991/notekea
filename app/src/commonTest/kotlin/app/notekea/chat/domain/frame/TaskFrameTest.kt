@@ -34,18 +34,9 @@ class TaskFrameTest {
     fun `one entry meant of three in a note is open, and one entry fitting is settled`() {
         val entries = entriesOf("- 12/01 10:00 cleaning", "- 12/09 16:30 filling", "- 01/14 09:00 check-up")
 
-        val open = frame(
-            FrameCount.ONE,
-            FrameTarget(dentist, entries)
-        )
+        val open = frame(FrameCount.ONE, FrameTarget(dentist, entries))
 
-        val settled = frame(
-            FrameCount.ONE,
-            FrameTarget(
-                dentist,
-                entries.take(1)
-            )
-        )
+        val settled = frame(FrameCount.ONE, FrameTarget(dentist, entries.take(1)))
 
         assertEquals(
             listOf(true, entries.map { it.line }, false, dentist, entries.first()),

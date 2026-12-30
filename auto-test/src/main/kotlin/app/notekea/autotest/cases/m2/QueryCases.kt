@@ -42,10 +42,7 @@ private fun SuiteBuilder.queryTab() {
 }
 
 private fun SuiteBuilder.booksByRating() {
-    automated(
-        "2.10-02",
-        "Books by rating list the right notes, in order, and the query stays"
-    ) {
+    automated("2.10-02", "Books by rating list the right notes, in order, and the query stays") {
         openSample()
         openQueryTable()
         addFolderRule("Books")
@@ -72,19 +69,14 @@ private fun SuiteBuilder.booksByRating() {
 }
 
 private fun SuiteBuilder.projectsAndMeetings() {
-    automated(
-        "2.10-03",
-        "Projects by status and meetings by date list the right notes"
-    ) {
+    automated("2.10-03", "Projects by status and meetings by date list the right notes") {
         openSample()
 
         openQueryTable()
         addFolderRule("Projects")
         sortBy("status")
 
-        expectOrderOnScreen(
-            listOf("Notekea launch", "Kitchen renovation", "Garden plan", "Trip to Lisbon")
-        )
+        expectOrderOnScreen(listOf("Notekea launch", "Kitchen renovation", "Garden plan", "Trip to Lisbon"))
 
         clickIcon("Remove filter")
         addFolderRule("Meetings")
@@ -93,9 +85,7 @@ private fun SuiteBuilder.projectsAndMeetings() {
 
         sortBy("date")
 
-        expectOrderOnScreen(
-            listOf("2026-10-23 Design review", "2026-10-24 Budget", "Retro October")
-        )
+        expectOrderOnScreen(listOf("2026-10-23 Design review", "2026-10-24 Budget", "Retro October"))
 
         expectNoText("Vendor call")
 
@@ -127,10 +117,7 @@ private fun SuiteBuilder.cellsEditNotes() {
 }
 
 private fun SuiteBuilder.savedInANote() {
-    automated(
-        "2.10-05",
-        "A query saved in a note is a table in the note and YAML in its file"
-    ) {
+    automated("2.10-05", "A query saved in a note is a table in the note and YAML in its file") {
         openSample()
         openNote("Reading list", "Deep Work")
         openQueryTable()
@@ -147,10 +134,7 @@ private fun SuiteBuilder.savedInANote() {
 }
 
 private fun SuiteBuilder.queryStates() {
-    automated(
-        "2.10-06",
-        "A broken block, an unknown property and no match each say so"
-    ) {
+    automated("2.10-06", "A broken block, an unknown property and no match each say so") {
         openSample()
         openNote("Reading list", "Deep Work")
         typeAtEnd("Deep Work", STATE_BLOCKS)

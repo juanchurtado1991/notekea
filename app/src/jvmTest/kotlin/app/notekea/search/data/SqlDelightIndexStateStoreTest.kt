@@ -21,31 +21,20 @@ class SqlDelightIndexStateStoreTest {
     private val driver = JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY).also {
         NotekeaDatabase.Schema.create(it)
     }
-    private val store = SqlDelightIndexStateStore(
-        NotekeaDatabase(driver),
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val store = SqlDelightIndexStateStore(NotekeaDatabase(driver), FakeAppDispatchers(testDispatcher))
 
     @Test
     fun `a bug is not taken for a broken database`() = runTest(testDispatcher) {
-        val store = SqlDelightIndexStateStore(
-            NotekeaDatabase(BuggyDriver(driver)),
-            FakeAppDispatchers(testDispatcher)
-        )
+        val store = SqlDelightIndexStateStore(NotekeaDatabase(BuggyDriver(driver)), FakeAppDispatchers(testDispatcher))
 
         assertFailsWith<IllegalStateException> { store.read(NOTES) }
     }
 
     @Test
-    fun `a saved note comes back as saved, replaced by a later save, per vault`() = runTest(
-        testDispatcher
-    ) {
+    fun `a saved note comes back as saved, replaced by a later save, per vault`() = runTest(testDispatcher) {
         store.save(NOTES, AREPAS)
 
-        store.save(
-            NOTES,
-            AREPAS.copy(contentHash = "new")
-        )
+        store.save(NOTES, AREPAS.copy(contentHash = "new"))
 
         store.save(WORK, UNKNOWN)
 
@@ -61,16 +50,11 @@ class SqlDelightIndexStateStoreTest {
 
         store.save(NOTES, leftOut)
 
-        assertEquals(
-            listOf(leftOut),
-            store.read(NOTES)
-        )
+        assertEquals(listOf(leftOut), store.read(NOTES))
     }
 
     @Test
-    fun `a deleted note is forgotten, and clearing forgets the vault's notes only`() = runTest(
-        testDispatcher
-    ) {
+    fun `a deleted note is forgotten, and clearing forgets the vault's notes only`() = runTest(testDispatcher) {
         store.save(NOTES, AREPAS)
 
         store.save(NOTES, UNKNOWN)

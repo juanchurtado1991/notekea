@@ -14,9 +14,7 @@ class OkioLogStore(
     private val dispatchers: AppDispatchers,
     private val appDataDirectory: String
 ) : LogStore {
-    override suspend fun recentLines(count: Int): List<String> = withContext(
-        dispatchers.io
-    ) {
+    override suspend fun recentLines(count: Int): List<String> = withContext(dispatchers.io) {
         val folder = appDataDirectory.toPath() / LogFiles.FOLDER
 
         val oldestFirst = (LogFiles.KEPT - 1 downTo 0).map {

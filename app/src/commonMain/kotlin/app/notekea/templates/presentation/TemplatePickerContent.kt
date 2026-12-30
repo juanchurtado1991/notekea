@@ -125,12 +125,7 @@ private fun NoFolder(
             NotekeaButton(
                 stringResource(Res.string.template_picker_create),
                 {
-                    onIntent(
-                        TemplatePickerIntent.OnCreateFolderClick(
-                            exampleName,
-                            exampleText
-                        )
-                    )
+                    onIntent(TemplatePickerIntent.OnCreateFolderClick(exampleName, exampleText))
                 },
                 enabled = !state.isCreating
             )
@@ -163,9 +158,7 @@ private fun NoTemplates(state: TemplatePickerState) {
 @Composable
 private fun TemplatePickerPreviewFrame(state: TemplatePickerState) {
     NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) {
             TemplatePickerContent(
                 state,
                 PreviewPlatformConventions.linux,
@@ -192,9 +185,7 @@ private fun TemplatePickerContentPreview() {
 @Preview
 @Composable
 private fun TemplatePickerNoFolderPreview() {
-    TemplatePickerPreviewFrame(
-        TemplatePickerState(true, hasFolder = false)
-    )
+    TemplatePickerPreviewFrame(TemplatePickerState(true, hasFolder = false))
 }
 
 @Preview

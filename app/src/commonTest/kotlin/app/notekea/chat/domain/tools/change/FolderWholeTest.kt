@@ -81,10 +81,7 @@ class FolderWholeTest {
                 listOf(
                     said("mueve las ideas a la carpeta Projects", both),
                     said("mueve la idea a la carpeta Projects", both),
-                    said(
-                        "mueve las ideas a la carpeta Projects",
-                        "Ideas/Local AI\nHome"
-                    ),
+                    said("mueve las ideas a la carpeta Projects", "Ideas/Local AI\nHome"),
                     said("mueve lo de diseno a Projects", logo),
                     said("mueve las recetas de cocina a Projects", recipes),
                     said("pon la nota en ideas", both, "Ideas"),

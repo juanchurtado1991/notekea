@@ -122,11 +122,7 @@ internal fun expectInChat(chat: String, vararg texts: String) {
     val holds = texts.any { chat.contains(it, true) }
 
     if (!holds) {
-        throw CaseFailure(
-            "expected the chat to say ${texts.joinToString(
-                " or "
-            ) { "\"$it\"" }}, it said:\n$chat"
-        )
+        throw CaseFailure("expected the chat to say ${texts.joinToString(" or ") { "\"$it\"" }}, it said:\n$chat")
     }
 }
 
@@ -173,10 +169,7 @@ internal fun replyTo(chat: String, question: String): String {
     val start = chat.indexOf("## $question")
     if (start < 0) throw CaseFailure("expected the chat to hold \"$question\", it did not:\n$chat")
 
-    val end = chat.indexOf(
-        "\n## ",
-        start + 1
-    )
+    val end = chat.indexOf("\n## ", start + 1)
 
     return if (end < 0) chat.substring(start) else chat.substring(start, end)
 }
@@ -206,9 +199,8 @@ internal fun CaseScope.expectAnyText(vararg texts: String) {
 
     val isShown = texts.any { text ->
         ui
-            .onAllNodes(
-                hasText(text, true, true)
-            ).fetchSemanticsNodes()
+            .onAllNodes(hasText(text, true, true))
+            .fetchSemanticsNodes()
             .isNotEmpty()
     }
 

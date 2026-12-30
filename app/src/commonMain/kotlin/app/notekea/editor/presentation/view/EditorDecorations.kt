@@ -132,20 +132,12 @@ private fun BoxScope.CodeBlockBackgrounds(layout: () -> TextLayoutResult?, shown
         blocks.forEach { block ->
             val top = result.getLineTop(result.getLineForOffset(block.first))
 
-            val bottom = result.getLineBottom(
-                result.getLineForOffset(block.last)
-            )
+            val bottom = result.getLineBottom(result.getLineForOffset(block.last))
 
             drawRoundRect(
                 color,
-                Offset(
-                    -padding,
-                    top
-                ),
-                Size(
-                    size.width + 2 * padding,
-                    bottom - top
-                ),
+                Offset(-padding, top),
+                Size(size.width + 2 * padding, bottom - top),
                 CornerRadius(radius, radius)
             )
         }

@@ -19,15 +19,9 @@ class JvmSystemTrashTest {
             }
         )
 
-        assertEquals(
-            listOf(true, false, false),
-            List(3) { trash.moveToTrash(NOTE) }
-        )
+        assertEquals(listOf(true, false, false), List(3) { trash.moveToTrash(NOTE) })
 
-        assertEquals(
-            listOf("gio", "trash", "--", NOTE),
-            commands.first()
-        )
+        assertEquals(listOf("gio", "trash", "--", NOTE), commands.first())
     }
 
     companion object {

@@ -111,9 +111,7 @@ private fun marked(
     color: Color,
     isStruck: Boolean
 ) = buildAnnotatedString {
-    append(
-        text.substring(0, changed.first)
-    )
+    append(text.substring(0, changed.first))
 
     withStyle(
         SpanStyle(
@@ -122,12 +120,7 @@ private fun marked(
             textDecoration = TextDecoration.LineThrough.takeIf { isStruck }
         )
     ) {
-        append(
-            text.substring(
-                changed.first,
-                changed.last + 1
-            )
-        )
+        append(text.substring(changed.first, changed.last + 1))
     }
 
     append(text.substring(changed.last + 1))

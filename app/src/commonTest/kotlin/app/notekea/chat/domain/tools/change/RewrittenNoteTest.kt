@@ -21,10 +21,7 @@ class RewrittenNoteTest {
 
         assertEquals(
             listOf(first, null),
-            listOf(
-                ChangeChecks.corrected(again, listOf(first)),
-                ChangeChecks.corrected(other, listOf(first))
-            )
+            listOf(ChangeChecks.corrected(again, listOf(first)), ChangeChecks.corrected(other, listOf(first)))
         )
     }
 
@@ -32,22 +29,13 @@ class RewrittenNoteTest {
     fun `one note however written is one, a rewrite and an append of it stay two`() {
         val first = rewritten(RECIPE, TABLE)
 
-        val appended = PlannedStep(
-            ActionKind.APPEND_TEXT,
-            mapOf(ActionField.NOTE to RECIPE, ActionField.TEXT to TABLE)
-        )
+        val appended = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.NOTE to RECIPE, ActionField.TEXT to TABLE))
 
         assertEquals(
             listOf(first, first, null),
             listOf(
-                ChangeChecks.corrected(
-                    rewritten("arepas de queso", TABLE),
-                    listOf(first)
-                ),
-                ChangeChecks.corrected(
-                    rewritten("$RECIPE.md", TABLE),
-                    listOf(first)
-                ),
+                ChangeChecks.corrected(rewritten("arepas de queso", TABLE), listOf(first)),
+                ChangeChecks.corrected(rewritten("$RECIPE.md", TABLE), listOf(first)),
                 ChangeChecks.corrected(appended, listOf(first))
             )
         )

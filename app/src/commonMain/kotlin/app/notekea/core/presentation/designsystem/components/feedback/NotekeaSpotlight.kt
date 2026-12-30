@@ -47,15 +47,9 @@ fun NotekeaSpotlight(
             delay(BLINKS * 2L * BLINK_HALF_MILLIS)
         } else {
             repeat(BLINKS) {
-                glow.animateTo(
-                    1f,
-                    tween(BLINK_HALF_MILLIS)
-                )
+                glow.animateTo(1f, tween(BLINK_HALF_MILLIS))
 
-                glow.animateTo(
-                    0f,
-                    tween(BLINK_HALF_MILLIS)
-                )
+                glow.animateTo(0f, tween(BLINK_HALF_MILLIS))
             }
         }
 
@@ -74,15 +68,9 @@ fun NotekeaSpotlight(
                 val outside = NotekeaDimensions.SpacingXs.toPx()
                 val corner = CornerRadius(NotekeaDimensions.ControlRadius.toPx())
 
-                val topLeft = Offset(
-                    -outside,
-                    -outside
-                )
+                val topLeft = Offset(-outside, -outside)
 
-                val area = Size(
-                    size.width + 2 * outside,
-                    size.height + 2 * outside
-                )
+                val area = Size(size.width + 2 * outside, size.height + 2 * outside)
 
                 drawRoundRect(
                     color.copy(FILL_ALPHA * amount),

@@ -26,9 +26,7 @@ class OkioAttachmentStore(
         try {
             Outcome.Success(fileSystem.read(file) { readByteArray() })
         } catch (_: IOException) {
-            Outcome.Failure(
-                fileSystem.readFailureOf(file, path)
-            )
+            Outcome.Failure(fileSystem.readFailureOf(file, path))
         }
     }
 
@@ -122,8 +120,5 @@ class OkioAttachmentStore(
         }
     }
 
-    private fun resolve(
-        vaultPath: String,
-        path: RelativePath
-    ): Path = fileSystem.inVault(vaultPath, path)
+    private fun resolve(vaultPath: String, path: RelativePath): Path = fileSystem.inVault(vaultPath, path)
 }

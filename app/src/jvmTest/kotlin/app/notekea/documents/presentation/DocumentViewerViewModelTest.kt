@@ -55,10 +55,7 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(DocumentViewerIntent.OnPageShown(0))
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(emptySet<Int>(), setOf(0)),
-            listOf(broken, viewModel.state.value.pages.keys)
-        )
+        assertEquals(listOf(emptySet<Int>(), setOf(0)), listOf(broken, viewModel.state.value.pages.keys))
     }
 
     // The code review of 2026-11-22: a document whose reading threw left its tab on the spinner for good.
@@ -118,10 +115,7 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
             gate.complete(Unit)
             advanceUntilIdle()
 
-            assertEquals(
-                listOf<Any>(setOf(1), listOf(1, 1)),
-                listOf(viewModel.state.value.pages.keys, pages.rendered)
-            )
+            assertEquals(listOf<Any>(setOf(1), listOf(1, 1)), listOf(viewModel.state.value.pages.keys, pages.rendered))
         }
 
     @Test

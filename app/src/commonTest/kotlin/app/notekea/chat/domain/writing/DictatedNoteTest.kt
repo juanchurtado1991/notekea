@@ -55,19 +55,14 @@ class DictatedNoteTest {
                 ),
                 0
             ),
-            listOf(
-                (written as Outcome.Success).value.content.single(),
-                engine.generated.size
-            )
+            listOf((written as Outcome.Success).value.content.single(), engine.generated.size)
         )
     }
 
     @Test
     fun `a text of words the person did not say is not dictated, and the note still lacks its notes`() = runTest {
         assertEquals(
-            Outcome.Failure(
-                ActionProblem.Missing(ActionKind.WRITE_FROM_NOTES, ActionField.NOTES)
-            ),
+            Outcome.Failure(ActionProblem.Missing(ActionKind.WRITE_FROM_NOTES, ActionField.NOTES)),
             composed("Samuel ganó el partido y metió dos goles")
         )
     }

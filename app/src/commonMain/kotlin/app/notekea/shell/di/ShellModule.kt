@@ -92,10 +92,7 @@ val shellModule = module {
     singleOf(::VaultActionRunner) bind ActionRunner::class
 
     viewModel { parameters ->
-        WorkspaceViewModel(
-            vaultPath = parameters.get(),
-            tools = get()
-        )
+        WorkspaceViewModel(vaultPath = parameters.get(), tools = get())
     }
 
     viewModelOf(::OnboardingViewModel)

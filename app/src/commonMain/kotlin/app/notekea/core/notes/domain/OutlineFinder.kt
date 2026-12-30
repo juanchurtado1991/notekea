@@ -20,10 +20,8 @@ class OutlineFinder {
 
         text.forEachLine { lineStart, lineEnd ->
             val line = text
-                .substring(
-                    startIndex = lineStart,
-                    endIndex = lineEnd
-                ).removeSuffix(CARRIAGE_RETURN)
+                .substring(startIndex = lineStart, endIndex = lineEnd)
+                .removeSuffix(CARRIAGE_RETURN)
 
             if (!fences.read(line)) {
                 headingOf(
@@ -45,10 +43,8 @@ class OutlineFinder {
         val content = LineMarks.withoutClosingMarks(match.groupValues[2])
 
         val shown = stripper
-            .strip(
-                marks + StringPatterns.SPACE + content,
-                emptyList()
-            ).text
+            .strip(marks + StringPatterns.SPACE + content, emptyList())
+            .text
             .trim()
 
         if (shown.isEmpty()) return null

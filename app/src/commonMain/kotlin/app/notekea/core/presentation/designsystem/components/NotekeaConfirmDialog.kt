@@ -125,9 +125,7 @@ private fun DialogButtons(
         val confirmModifier = if (isCancelDefault) {
             Modifier
         } else {
-            Modifier.focusRequester(
-                initialFocus
-            )
+            Modifier.focusRequester(initialFocus)
         }
 
         val style = if (isDestructive) NotekeaButtonStyle.DESTRUCTIVE else NotekeaButtonStyle.PRIMARY
@@ -142,9 +140,7 @@ private fun DialogButtons(
 
     val cancel: @Composable () -> Unit = {
         val cancelModifier = if (isCancelDefault) {
-            Modifier.focusRequester(
-                initialFocus
-            )
+            Modifier.focusRequester(initialFocus)
         } else {
             Modifier
         }
@@ -158,10 +154,7 @@ private fun DialogButtons(
     }
 
     if (isStacked) {
-        Column(
-            Modifier.width(ALERT_WIDTH_DP.dp),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
+        Column(Modifier.width(ALERT_WIDTH_DP.dp), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             confirm()
             cancel()
         }

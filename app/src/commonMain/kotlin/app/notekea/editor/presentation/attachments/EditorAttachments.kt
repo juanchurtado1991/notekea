@@ -309,10 +309,7 @@ class EditorAttachments(
     }
 
     private suspend fun imageOf(path: RelativePath): ImageBitmap? {
-        val cached = images[path] ?: CachedImage(
-            reading,
-            decodeImage(path)
-        )
+        val cached = images[path] ?: CachedImage(reading, decodeImage(path))
 
         images[path] = cached.copy(reading)
 
@@ -328,10 +325,7 @@ class EditorAttachments(
     }
 
     /** A decoded picture, and the reading of a note's embeds that last used it. */
-    private data class CachedImage(
-        val reading: Int,
-        val image: ImageBitmap?
-    )
+    private data class CachedImage(val reading: Int, val image: ImageBitmap?)
 
     /** The vault as last listed: its [files] that are not notes, and those and its notes as links resolve them. */
     private class ListedFiles(listing: VaultListing, attachmentFolder: AttachmentFolder) {

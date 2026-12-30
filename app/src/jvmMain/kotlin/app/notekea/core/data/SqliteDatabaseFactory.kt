@@ -19,10 +19,7 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
 
     fun create(): NotekeaDatabase = NotekeaDatabase(openDriver())
 
-    private fun open(url: String): SqlDriver = JdbcSqliteDriver(
-        url,
-        schema = NotekeaDatabase.Schema
-    )
+    private fun open(url: String): SqlDriver = JdbcSqliteDriver(url, schema = NotekeaDatabase.Schema)
 
     private fun openDriver(): SqlDriver {
         val file = Path.of(appDataDirectory, DATABASE_FILE_NAME)

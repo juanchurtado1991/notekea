@@ -75,14 +75,8 @@ class DictatedTextTest {
                 givenBy(TurnTask("notiere: Oma ruft an"), "Oma ruft an"),
                 givenBy(TurnTask("crea una nota llamada Reunión: martes"), ""),
                 givenBy(TurnTask("Reunión: martes"), "Reunión: martes"),
-                givenBy(
-                    TurnTask("make a note of Monday's decisions"),
-                    "Monday's decisions"
-                ),
-                givenBy(
-                    TurnTask("note that the gym opens at 7:30"),
-                    "the gym opens at 7:30"
-                ),
+                givenBy(TurnTask("make a note of Monday's decisions"), "Monday's decisions"),
+                givenBy(TurnTask("note that the gym opens at 7:30"), "the gym opens at 7:30"),
                 // The web's offer taken is the app's own sentence.
                 givenBy(TurnTask("los vuelos").searched(), "los vuelos")
             )

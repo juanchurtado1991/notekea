@@ -58,14 +58,9 @@ class CrashNoticeContentTest {
     fun `in a short window the buttons stay inside it`() = runComposeUiTest {
         setContent {
             MaterialTheme {
-                Box(
-                    Modifier.size(WIDTH_DP.dp, SHORT_HEIGHT_DP.dp)
-                ) {
+                Box(Modifier.size(WIDTH_DP.dp, SHORT_HEIGHT_DP.dp)) {
                     CrashNoticeContent(
-                        CrashReport(
-                            "report",
-                            "/reports/" + "long folder/".repeat(20)
-                        ),
+                        CrashReport("report", "/reports/" + "long folder/".repeat(20)),
                         config,
                         {},
                         {},
@@ -81,10 +76,7 @@ class CrashNoticeContentTest {
             BUTTON_HEIGHT_DP.dp.toPx() to SHORT_HEIGHT_DP.dp.toPx()
         }
 
-        assertTrue(
-            close.height >= height && close.bottom <= bottom,
-            "The Close button is at $close"
-        )
+        assertTrue(close.height >= height && close.bottom <= bottom, "The Close button is at $close")
     }
 
     @Test

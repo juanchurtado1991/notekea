@@ -64,9 +64,7 @@ fun VaultTreeContent(
             Row {
                 // On macOS the window's buttons sit in the sidebar's color, over the rail and the tree (1A).
                 Column {
-                    NotekeaTitleBarBand(
-                        Modifier.width(NotekeaDimensions.ToolRailWidth)
-                    )
+                    NotekeaTitleBarBand(Modifier.width(NotekeaDimensions.ToolRailWidth))
 
                     SidebarRail(
                         state,
@@ -169,26 +167,19 @@ private fun VaultTreeContentPreview() {
 @Preview
 @Composable
 private fun VaultTreeContentNarrowWindowPreview() {
-    VaultTreeContentPreviewFrame(
-        TreePreviewData.state(),
-        PREVIEW_NARROW_WIDTH_DP
-    )
+    VaultTreeContentPreviewFrame(TreePreviewData.state(), PREVIEW_NARROW_WIDTH_DP)
 }
 
 @Preview
 @Composable
 private fun VaultTreeContentLoadingPreview() {
-    VaultTreeContentPreviewFrame(
-        TreePreviewData.state(selected = null).copy(isLoading = true)
-    )
+    VaultTreeContentPreviewFrame(TreePreviewData.state(selected = null).copy(isLoading = true))
 }
 
 @Preview
 @Composable
 private fun VaultTreeContentEmptyPreview() {
-    VaultTreeContentPreviewFrame(
-        TreePreviewData.state(selected = null).copy(rows = emptyList())
-    )
+    VaultTreeContentPreviewFrame(TreePreviewData.state(selected = null).copy(rows = emptyList()))
 }
 
 @Preview
@@ -201,19 +192,12 @@ private fun VaultTreeContentSidebarHiddenPreview() {
 @Composable
 private fun VaultTreeContentLinksUpdatedPreview() {
     VaultTreeContentPreviewFrame(
-        TreePreviewData.state().copy(
-            notice = TreeNotice.LinksUpdated(
-                listOf("2026-10-20", "Welcome"),
-                0
-            )
-        )
+        TreePreviewData.state().copy(notice = TreeNotice.LinksUpdated(listOf("2026-10-20", "Welcome"), 0))
     )
 }
 
 @Preview
 @Composable
 private fun VaultTreeContentDeletePreview() {
-    VaultTreeContentPreviewFrame(
-        TreePreviewData.state().copy(pendingDelete = listOf(RelativePath("Projects")))
-    )
+    VaultTreeContentPreviewFrame(TreePreviewData.state().copy(pendingDelete = listOf(RelativePath("Projects"))))
 }

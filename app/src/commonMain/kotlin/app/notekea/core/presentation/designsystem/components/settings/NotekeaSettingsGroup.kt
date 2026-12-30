@@ -28,10 +28,7 @@ fun NotekeaSettingsGroup(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Column(
-        modifier,
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         header?.let {
             Text(
                 it,
@@ -45,10 +42,7 @@ fun NotekeaSettingsGroup(
             Modifier.fillMaxWidth(),
             MaterialTheme.shapes.medium,
             colors.surface,
-            border = BorderStroke(
-                NotekeaDimensions.BorderWidth,
-                colors.outlineVariant
-            )
+            border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outlineVariant)
         ) {
             Column {
                 rows.forEachIndexed { index, row ->

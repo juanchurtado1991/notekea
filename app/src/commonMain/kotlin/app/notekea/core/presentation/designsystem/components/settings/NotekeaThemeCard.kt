@@ -78,15 +78,9 @@ fun NotekeaThemeCard(
             .pointerHoverIcon(PointerIcon.Hand)
     ) {
         Row(Modifier.fillMaxWidth().height(PREVIEW_HEIGHT_DP.dp)) {
-            NoteSketch(
-                light,
-                Modifier.weight(1f)
-            )
+            NoteSketch(light, Modifier.weight(1f))
 
-            NoteSketch(
-                dark,
-                Modifier.weight(1f)
-            )
+            NoteSketch(dark, Modifier.weight(1f))
         }
 
         CardName(name, isSelected)
@@ -101,10 +95,7 @@ private fun CardName(name: String, isSelected: Boolean) {
         Modifier
             .fillMaxWidth()
             .background(color = colors.surface)
-            .padding(
-                NotekeaDimensions.SpacingS,
-                NotekeaDimensions.SpacingXs
-            ),
+            .padding(NotekeaDimensions.SpacingS, NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

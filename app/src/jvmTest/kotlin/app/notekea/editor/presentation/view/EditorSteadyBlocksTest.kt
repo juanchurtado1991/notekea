@@ -21,10 +21,7 @@ import kotlin.test.assertTrue
 /** A block is drawn by one component and edited in another: entering it with the cursor must move nothing. */
 class EditorSteadyBlocksTest {
     /** Where what is painted is: its rows, and its first and last columns. */
-    private data class Painted(
-        val rows: IntRange,
-        val columns: IntRange
-    )
+    private data class Painted(val rows: IntRange, val columns: IntRange)
 
     private val steady = mapOf(
         "title 1" to "# A title",
@@ -61,10 +58,7 @@ class EditorSteadyBlocksTest {
             val (drawn, withCursor) = paintedOf(text)
 
             // The two lines and the block: with less, the block was not painted and nothing was compared.
-            assertTrue(
-                drawn.size > 2,
-                "$name: $drawn"
-            )
+            assertTrue(drawn.size > 2, "$name: $drawn")
 
             "$name: $drawn -> $withCursor".takeIf { drawn != withCursor }
         }
@@ -89,10 +83,7 @@ class EditorSteadyBlocksTest {
         val note = "$LINE\n\n$text\n\n$LINE"
 
         return painted(note = note, cursor = 0) to
-            painted(
-                note,
-                note.indexOf(string = text) + 1
-            )
+            painted(note, note.indexOf(string = text) + 1)
     }
 
     private fun painted(note: String, cursor: Int): List<Painted> {
@@ -103,10 +94,7 @@ class EditorSteadyBlocksTest {
                 NotekeaTheme(false) {
                     EditorContent(
                         EditorState(RelativePath("Note.md")),
-                        TextFieldState(
-                            note,
-                            TextRange(cursor)
-                        ),
+                        TextFieldState(note, TextRange(cursor)),
                         PreviewPlatformConventions.linux,
                         {}
                     )
@@ -143,10 +131,7 @@ class EditorSteadyBlocksTest {
             val last = groups.lastOrNull()
 
             if (last == null || last.rows.last != y - 1) {
-                groups + Painted(
-                    y..y,
-                    columns
-                )
+                groups + Painted(y..y, columns)
             } else {
                 groups.dropLast(n = 1) + Painted(
                     last.rows.first..y,

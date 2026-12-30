@@ -36,10 +36,7 @@ class MarkdownStylesTest {
         )
 
         assertEquals(
-            listOf(
-                FontFamily.Monospace to Color.Unspecified,
-                FontFamily.Monospace to colors.surfaceVariant
-            ),
+            listOf(FontFamily.Monospace to Color.Unspecified, FontFamily.Monospace to colors.surfaceVariant),
             listOf(HighlightKind.CODE_BLOCK, HighlightKind.CODE_INLINE).map { kind ->
                 styles.of(kind = kind).let {
                     it.fontFamily to it.background
@@ -63,15 +60,9 @@ class MarkdownStylesTest {
         val match = styles.findMatch.background
         val current = styles.currentFindMatch.background
 
-        assertEquals(
-            listOf(colors.tertiary.red, colors.tertiary.red),
-            listOf(match.red, current.red)
-        )
+        assertEquals(listOf(colors.tertiary.red, colors.tertiary.red), listOf(match.red, current.red))
 
-        assertEquals(
-            true,
-            current.alpha > match.alpha
-        )
+        assertEquals(true, current.alpha > match.alpha)
     }
 
     @Test
@@ -89,9 +80,6 @@ class MarkdownStylesTest {
             ).map { styles.of(it).fontSize }
         )
 
-        assertEquals(
-            FontWeight.SemiBold,
-            styles.of(HighlightKind.HEADING_1).fontWeight
-        )
+        assertEquals(FontWeight.SemiBold, styles.of(HighlightKind.HEADING_1).fontWeight)
     }
 }

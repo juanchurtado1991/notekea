@@ -4,10 +4,7 @@ package app.notekea.architecture
 internal sealed interface LiteralPart {
     data class Text(val text: String) : LiteralPart
 
-    data class Code(
-        val start: Int,
-        val end: Int
-    ) : LiteralPart
+    data class Code(val start: Int, val end: Int) : LiteralPart
 }
 
 /** A string or char literal of Kotlin source: where it is, and its parts as the program sees them. */
@@ -80,10 +77,7 @@ internal class KotlinSource(private val source: String) {
                 }
 
                 char == '`' -> {
-                    code.indexOf(
-                        char = '`',
-                        startIndex = at + 1
-                    ) + 1
+                    code.indexOf(char = '`', startIndex = at + 1) + 1
                 }
 
                 else -> {
@@ -158,10 +152,8 @@ internal class KotlinSource(private val source: String) {
                 // A name in backticks may hold a quote of its own (`a line's marks`).
                 char == '`' -> {
                     at = source
-                        .indexOf(
-                            char = '`',
-                            startIndex = at + 1
-                        ).let {
+                        .indexOf(char = '`', startIndex = at + 1)
+                        .let {
                             if (it < 0) source.length else it + 1
                         }
                 }
@@ -272,10 +264,7 @@ internal class KotlinSource(private val source: String) {
         val isEscaped = source[start + 1] == '\\'
 
         val at = if (isEscaped) {
-            escape(
-                start + 1,
-                parts
-            )
+            escape(start + 1, parts)
         } else {
             parts.char(source[start + 1], start + 1)
         }
@@ -291,10 +280,7 @@ internal class KotlinSource(private val source: String) {
         val escaped = source[at + 1]
 
         if (escaped == 'u') {
-            val code = source.substring(
-                at + 2,
-                at + UNICODE_END
-            )
+            val code = source.substring(at + 2, at + UNICODE_END)
 
             parts.char(code.toInt(HEX).toChar(), at, UNICODE_END)
             return at + UNICODE_END
@@ -307,28 +293,16 @@ internal class KotlinSource(private val source: String) {
     // `${…}` or `$name`, kept as code; a `$` alone is itself.
     private fun template(at: Int, parts: Parts): Int {
         if (source.startsWith("\${", at)) {
-            val end = codeFrom(
-                at + 2,
-                true
-            )
+            val end = codeFrom(at + 2, true)
 
-            parts.code(
-                at + 2,
-                end - 1
-            )
+            parts.code(at + 2, end - 1)
 
             return end
         }
 
-        val name = NAME.matchAt(
-            source,
-            at + 1
-        ) ?: return parts.char('$', at)
+        val name = NAME.matchAt(source, at + 1) ?: return parts.char('$', at)
 
-        parts.code(
-            at + 1,
-            at + 1 + name.value.length
-        )
+        parts.code(at + 1, at + 1 + name.value.length)
 
         return at + 1 + name.value.length
     }
@@ -341,21 +315,12 @@ internal class KotlinSource(private val source: String) {
         )
 
         parts.textSpans.forEach {
-            blank(
-                it.first,
-                it.last + 1
-            )
+            blank(it.first, it.last + 1)
         }
 
-        blank(
-            start,
-            start + 1
-        )
+        blank(start, start + 1)
 
-        blank(
-            end - 1,
-            end
-        )
+        blank(end - 1, end)
 
         return end
     }

@@ -30,10 +30,7 @@ class TextTagFinderTest {
     fun `a shorter fence inside a longer one does not end the code`() {
         val lines = sequenceOf("````", "```", "#inside", "````", "#outside")
 
-        assertEquals(
-            listOf("outside"),
-            TextTagFinder().tags(lines)
-        )
+        assertEquals(listOf("outside"), TextTagFinder().tags(lines))
     }
 
     // Bug hunt S4: parentheses in a link's target, or an address's anchor, ended the target and made a tag.
@@ -45,10 +42,7 @@ class TextTagFinderTest {
             "A (note)#plain stays text"
         )
 
-        assertEquals(
-            listOf("book"),
-            TextTagFinder().tags(lines)
-        )
+        assertEquals(listOf("book"), TextTagFinder().tags(lines))
     }
 
     // "#हिन्दी" was the tag "ह": its vowel signs are marks, not letters.

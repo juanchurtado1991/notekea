@@ -7,9 +7,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class SampleVaultIndexRunTest {
     @Test
-    fun `memory comes back after the Sample Vault is indexed and searched`() = smokeRun(
-        RUN
-    ) { app ->
+    fun `memory comes back after the Sample Vault is indexed and searched`() = smokeRun(RUN) { app ->
         openVault(app, SAMPLE_VAULT, HOME)
         measureIndexing(app, RUN, SAMPLE_VAULT, NOTES, SEARCH)
     }

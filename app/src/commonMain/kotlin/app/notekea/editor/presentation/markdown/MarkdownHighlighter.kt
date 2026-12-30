@@ -65,10 +65,8 @@ class MarkdownHighlighter {
         val contentEnd = text.lastIndexOf(NEW_LINE_CHAR, block.last)
 
         val closing = text
-            .substring(
-                contentEnd + 1,
-                block.last + 1
-            ).trim()
+            .substring(contentEnd + 1, block.last + 1)
+            .trim()
 
         val mark = text[block.first]
 

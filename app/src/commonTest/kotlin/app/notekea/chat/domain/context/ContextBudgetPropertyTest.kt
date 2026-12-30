@@ -31,13 +31,8 @@ class ContextBudgetPropertyTest {
         val broken = mutableListOf<String>()
         var dropped = 0
 
-        repeat(
-            random.nextInt(1, 30)
-        ) { number ->
-            found += "$number ".padEnd(
-                random.nextInt(8, 3_000),
-                'x'
-            )
+        repeat(random.nextInt(1, 30)) { number ->
+            found += "$number ".padEnd(random.nextInt(8, 3_000), 'x')
 
             val fitted = budget.fit(found, dropped)
             val kept = found.drop(fitted.dropped)
@@ -70,10 +65,7 @@ class ContextBudgetPropertyTest {
         val random = Random(20261114)
         val broken = (1..TURNS).flatMap { turn(random) }
 
-        assertEquals(
-            emptyList(),
-            broken.distinct()
-        )
+        assertEquals(emptyList(), broken.distinct())
     }
 
     private companion object {

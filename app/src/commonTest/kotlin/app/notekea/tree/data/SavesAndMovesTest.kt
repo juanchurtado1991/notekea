@@ -98,10 +98,7 @@ class SavesAndMovesTest {
             (saved.await() to disk.exists(vaultPath(NOTE))).also { disk.deleteRecursively(target) }
         }
 
-        assertEquals(
-            changes.map { Outcome.Failure(NotesError.EntryMissing(NOTE)) to false },
-            outcomes
-        )
+        assertEquals(changes.map { Outcome.Failure(NotesError.EntryMissing(NOTE)) to false }, outcomes)
     }
 
     @Test

@@ -32,10 +32,7 @@ private const val SHEET_HEIGHT_DP = 440
  * screen's view model, its AI step through Settings → AI model's.
  */
 @Composable
-fun OnboardingHost(
-    viewModel: OnboardingViewModel = koinViewModel(),
-    welcome: WelcomeViewModel = koinViewModel()
-) {
+fun OnboardingHost(viewModel: OnboardingViewModel = koinViewModel(), welcome: WelcomeViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     val welcomeState by welcome.state.collectAsState()
 

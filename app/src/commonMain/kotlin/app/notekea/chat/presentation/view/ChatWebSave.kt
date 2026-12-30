@@ -31,10 +31,7 @@ internal fun ChatWebSave(
     val asNew = replyString(Res.string.chat_web_save_new_request, question, addresses)
 
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-        NotekeaMutedText(
-            replyString(Res.string.chat_web_save_ask),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        NotekeaMutedText(replyString(Res.string.chat_web_save_ask), style = MaterialTheme.typography.bodyMedium)
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             NotekeaButton(

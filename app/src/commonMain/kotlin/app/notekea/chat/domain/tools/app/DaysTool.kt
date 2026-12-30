@@ -43,10 +43,7 @@ class DaysTool : ChatTool {
         val start = YearlessDay.startOf(from, end ?: today, today)
 
         if (start == null || end == null) {
-            val unread = listOfNotNull(
-                from.takeIf { start == null },
-                to.takeIf { end == null }
-            ).joinToString()
+            val unread = listOfNotNull(from.takeIf { start == null }, to.takeIf { end == null }).joinToString()
 
             return ToolResult("days: I cannot tell which day $unread is. Write it as 2026-12-06.")
         }

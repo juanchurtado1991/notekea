@@ -23,10 +23,7 @@ class ListLineTest {
 
     @Test
     fun `a line ending in such a character keeps it`() {
-        assertEquals(
-            LINE_ENDS.map { "a$it" },
-            LINE_ENDS.map { ListLine.of("- a$it").content }
-        )
+        assertEquals(LINE_ENDS.map { "a$it" }, LINE_ENDS.map { ListLine.of("- a$it").content })
     }
 
     @Test
@@ -35,15 +32,9 @@ class ListLineTest {
             val text = "- a\n- b${char}c"
             val end = text.length
 
-            assertEquals(
-                "- a\n- b${char}c\n- ",
-                applied(text, end, ListAction.NEW_ITEM)
-            )
+            assertEquals("- a\n- b${char}c\n- ", applied(text, end, ListAction.NEW_ITEM))
 
-            assertEquals(
-                "- a\n  - b${char}c",
-                applied(text, end, ListAction.INDENT)
-            )
+            assertEquals("- a\n  - b${char}c", applied(text, end, ListAction.INDENT))
 
             assertEquals(
                 "- a\nb${char}c",

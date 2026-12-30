@@ -30,13 +30,7 @@ class MarkEditingTest {
 
     @Test
     fun `a key that finds only marks beside it deletes nothing`() {
-        assertEquals(
-            listOf("a |**bold** b", "# |Title"),
-            listOf(
-                delete("a <**>bold** b"),
-                delete("<# >Title")
-            )
-        )
+        assertEquals(listOf("a |**bold** b", "# |Title"), listOf(delete("a <**>bold** b"), delete("<# >Title")))
     }
 
     @Test
@@ -67,13 +61,7 @@ class MarkEditingTest {
 
     @Test
     fun `two halves of a format that come together are one`() {
-        assertEquals(
-            listOf("**on|e**", "- **on|e**"),
-            listOf(
-                delete("**on**<\n>**e**"),
-                delete("- **on**<\n>- **e**")
-            )
-        )
+        assertEquals(listOf("**on|e**", "- **on|e**"), listOf(delete("**on**<\n>**e**"), delete("- **on**<\n>- **e**")))
     }
 
     @Test
@@ -148,10 +136,7 @@ class MarkEditingTest {
     private fun type(marked: String, text: String): String {
         val offset = marked.indexOf('|')
 
-        val note = marked.removeRange(
-            offset,
-            offset + 1
-        )
+        val note = marked.removeRange(offset, offset + 1)
 
         val edit = editing(text = note).insertion(offset, text)
             ?: MarkEdit(offset, inserted = text)
@@ -182,13 +167,8 @@ class MarkEditingTest {
         val end = marked.lastIndexOf(close)
 
         val text = marked
-            .removeRange(
-                startIndex = end,
-                endIndex = end + 1
-            ).removeRange(
-                start,
-                start + 1
-            )
+            .removeRange(startIndex = end, endIndex = end + 1)
+            .removeRange(start, start + 1)
 
         return Triple(
             text,

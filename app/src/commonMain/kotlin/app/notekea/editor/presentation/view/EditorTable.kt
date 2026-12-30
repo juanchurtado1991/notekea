@@ -49,10 +49,7 @@ internal fun EditorTable(
  * A press on a table cell: [onPress] gets how far into the cell's text it was. A right-button press is left for the
  * table's menu while [isMenuKept].
  */
-internal fun Modifier.cellPress(
-    isMenuKept: Boolean,
-    onPress: (x: Float) -> Unit
-): Modifier = pointerInput(isMenuKept) {
+internal fun Modifier.cellPress(isMenuKept: Boolean, onPress: (x: Float) -> Unit): Modifier = pointerInput(isMenuKept) {
     awaitEachGesture {
         val down = awaitFirstDown()
         val isForMenu = isMenuKept && currentEvent.buttons.isSecondaryPressed

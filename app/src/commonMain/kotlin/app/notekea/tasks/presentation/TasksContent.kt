@@ -130,23 +130,14 @@ private fun WriteFailed(onIntent: (TasksIntent) -> Unit) {
 @Composable
 private fun TasksBar(view: TaskView, list: TaskList, onIntent: (TasksIntent) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(
-            NotekeaDimensions.SpacingM,
-            NotekeaDimensions.SpacingXs
-        ),
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingXs),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         Alignment.CenterVertically
     ) {
         NotekeaSegmentedControl(
             listOf(
-                NotekeaSegment(
-                    icon = NotekeaIcons.Note,
-                    label = stringResource(Res.string.tasks_by_note)
-                ),
-                NotekeaSegment(
-                    icon = NotekeaIcons.Today,
-                    label = stringResource(Res.string.tasks_by_date)
-                )
+                NotekeaSegment(icon = NotekeaIcons.Note, label = stringResource(Res.string.tasks_by_note)),
+                NotekeaSegment(icon = NotekeaIcons.Today, label = stringResource(Res.string.tasks_by_date))
             ),
             view.grouping.ordinal,
             {
@@ -222,14 +213,8 @@ private fun limitSections(
 
 @Composable
 private fun EmptyTasks(modifier: Modifier) {
-    Box(
-        modifier.fillMaxWidth(),
-        Alignment.Center
-    ) {
-        EmptyState(
-            stringResource(Res.string.tasks_empty_title),
-            stringResource(Res.string.tasks_empty_message)
-        )
+    Box(modifier.fillMaxWidth(), Alignment.Center) {
+        EmptyState(stringResource(Res.string.tasks_empty_title), stringResource(Res.string.tasks_empty_message))
     }
 }
 
@@ -241,10 +226,7 @@ private fun TaskGroups(list: TaskList, onIntent: (TasksIntent) -> Unit, modifier
         LazyColumn(
             state = scroll,
             modifier = Modifier.fillMaxSize().testTag(TestTags.TASKS),
-            contentPadding = PaddingValues(
-                NotekeaDimensions.SpacingXl,
-                NotekeaDimensions.SpacingS
-            ),
+            contentPadding = PaddingValues(NotekeaDimensions.SpacingXl, NotekeaDimensions.SpacingS),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             list.groups.forEachIndexed { groupIndex, group ->

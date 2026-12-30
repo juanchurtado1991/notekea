@@ -107,7 +107,9 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
   - A flow reads top to bottom in one place: the order of its steps lives in one function or one list, never
     spread over several files.
   - Names say what a function returns or does (`upcomingEntryOf`, not `comingOf`); no abbreviations.
-  - A comment states the rule and one example; the history (runs, seeds, pull requests) goes to `docs/`.
+  - Comments are the exception (the developer, 2026-12-22): one says, in a line or two, why the code is as it is when
+    the code cannot: a limit of another program, a danger, an order that matters. What it does is said by its names,
+    and the history (dates, runs, reviews, pull requests) goes to `docs/`.
   - A heuristic or a special case is a named, tested unit with its reason, never one more `if` in shared code; one
     that stops earning its place is deleted.
   - A refactor that must not change behavior is checked by a test that pins the behavior before and after it.
@@ -126,6 +128,8 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
 
 - **A line has at most 120 characters.**
 - **An expression stays on the line of its `=`** when it fits (`notekea:expression-on-assignment-line`).
+- **Up to two parameters or arguments stay on one line** when it fits, with what follows on it; three or more may take
+  one each.
 - **Parameters** are ordered mandatory, then nullable, then with a default value (`notekea:parameter-order`, lint
   only).
 - **KDoc** `[Name]` links name something the file declares, imports or shares a package with, and the project files

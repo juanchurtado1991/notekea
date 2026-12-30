@@ -153,10 +153,7 @@ private fun Chevron(color: Color, isExpanded: Boolean?, onToggleExpanded: (() ->
         }
     }
 
-    Box(
-        Modifier.size(size = NotekeaDimensions.IconSize).then(toggle),
-        Alignment.Center
-    ) {
+    Box(Modifier.size(size = NotekeaDimensions.IconSize).then(toggle), Alignment.Center) {
         if (isExpanded != null) {
             Icon(
                 if (isExpanded) NotekeaIcons.Collapse else NotekeaIcons.Expand,

@@ -78,10 +78,7 @@ fun NotekeaGridCard(
 
             Box(
                 Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        SCRIM_START to Color.Transparent,
-                        1f to colors.scrim.copy(SCRIM_ALPHA)
-                    )
+                    Brush.verticalGradient(SCRIM_START to Color.Transparent, 1f to colors.scrim.copy(SCRIM_ALPHA))
                 )
             )
         } else {
@@ -89,9 +86,8 @@ fun NotekeaGridCard(
                 icon,
                 null,
                 Modifier
-                    .align(
-                        alignment = Alignment.Center
-                    ).size(ICON_SIZE_DP.dp),
+                    .align(alignment = Alignment.Center)
+                    .size(ICON_SIZE_DP.dp),
                 colors.onSurfaceVariant
             )
         }

@@ -12,10 +12,7 @@ class VaultTreeTest {
     fun `adding a nested note adds its missing parent folders`() {
         val tree = VaultTree.EMPTY.withNote(note(TOMATO_PLAN))
 
-        assertEquals(
-            setOf(path(PROJECTS), path(GARDEN)),
-            tree.folders
-        )
+        assertEquals(setOf(path(PROJECTS), path(GARDEN)), tree.folders)
 
         assertEquals(setOf(path(TOMATO_PLAN)), tree.notes.keys)
     }
@@ -25,18 +22,9 @@ class VaultTreeTest {
         val plate = file("Recipes/attachments/plate.png")
         val tree = VaultTree.EMPTY.withAttachment(plate)
 
-        val moved = tree.renamed(
-            RelativePath("Recipes"),
-            RelativePath("Food")
-        )
+        val moved = tree.renamed(RelativePath("Recipes"), RelativePath("Food"))
 
-        assertEquals(
-            setOf(
-                RelativePath("Recipes"),
-                RelativePath("Recipes/attachments")
-            ),
-            tree.folders
-        )
+        assertEquals(setOf(RelativePath("Recipes"), RelativePath("Recipes/attachments")), tree.folders)
 
         assertEquals(
             mapOf(
@@ -46,10 +34,7 @@ class VaultTreeTest {
             moved.attachments
         )
 
-        assertEquals(
-            emptyMap(),
-            tree.without(RelativePath("Recipes/attachments")).attachments
-        )
+        assertEquals(emptyMap(), tree.without(RelativePath("Recipes/attachments")).attachments)
     }
 
     @Test
@@ -59,55 +44,36 @@ class VaultTreeTest {
             .withAttachment(file = file("$PROJECTS/plate.png"))
             .withAttachment(file("Other/plate.png"))
 
-        assertEquals(
-            2,
-            tree.fileCountIn(path(PROJECTS))
-        )
+        assertEquals(2, tree.fileCountIn(path(PROJECTS)))
     }
 
     @Test
     fun `adding a note again replaces it`() {
-        val updated = note(
-            path = TOMATO_PLAN
-        ).copy(metadata = NoteMetadata.NONE.copy(title = TITLE))
+        val updated = note(path = TOMATO_PLAN).copy(metadata = NoteMetadata.NONE.copy(title = TITLE))
 
         val tree = VaultTree.EMPTY
-            .withNote(
-                note = note(TOMATO_PLAN)
-            ).withNote(updated)
+            .withNote(note = note(TOMATO_PLAN))
+            .withNote(updated)
 
-        assertEquals(
-            mapOf(path(value = TOMATO_PLAN) to updated),
-            tree.notes
-        )
+        assertEquals(mapOf(path(value = TOMATO_PLAN) to updated), tree.notes)
     }
 
     @Test
     fun `adding a note already known as it is, or removing a path the tree does not have, keeps the same tree`() {
         val tree = VaultTree.EMPTY.withNote(note(TOMATO_PLAN))
 
-        assertSame(
-            tree,
-            tree.withNote(note(TOMATO_PLAN))
-        )
+        assertSame(tree, tree.withNote(note(TOMATO_PLAN)))
 
-        assertSame(
-            tree,
-            tree.without(path(PROJECTS_PLAN))
-        )
+        assertSame(tree, tree.without(path(PROJECTS_PLAN)))
     }
 
     @Test
     fun `adding a nested empty folder adds its parents and never the root`() {
         val tree = VaultTree.EMPTY
-            .withFolder(
-                path = path(GARDEN)
-            ).withFolder(RelativePath.ROOT)
+            .withFolder(path = path(GARDEN))
+            .withFolder(RelativePath.ROOT)
 
-        assertEquals(
-            setOf(path(PROJECTS), path(GARDEN)),
-            tree.folders
-        )
+        assertEquals(setOf(path(PROJECTS), path(GARDEN)), tree.folders)
     }
 
     @Test
@@ -119,29 +85,16 @@ class VaultTreeTest {
 
         val pruned = tree.without(path(PROJECTS))
 
-        assertEquals(
-            VaultTree(
-                emptySet(),
-                mapOf(path(value = PROJECTS_PLAN) to note(PROJECTS_PLAN))
-            ),
-            pruned
-        )
+        assertEquals(VaultTree(emptySet(), mapOf(path(value = PROJECTS_PLAN) to note(PROJECTS_PLAN))), pruned)
     }
 
     @Test
     fun `removing a note keeps its folder`() {
         val tree = VaultTree.EMPTY
-            .withNote(
-                note = note(TOMATO_PLAN)
-            ).without(path(TOMATO_PLAN))
+            .withNote(note = note(TOMATO_PLAN))
+            .without(path(TOMATO_PLAN))
 
-        assertEquals(
-            VaultTree(
-                setOf(path(PROJECTS), path(GARDEN)),
-                emptyMap()
-            ),
-            tree
-        )
+        assertEquals(VaultTree(setOf(path(PROJECTS), path(GARDEN)), emptyMap()), tree)
     }
 
     @Test
@@ -150,10 +103,7 @@ class VaultTreeTest {
 
         val tree = VaultTree.EMPTY
             .withNote(note = tagged)
-            .renamed(
-                path(TOMATO_PLAN),
-                path("$GARDEN/Tomatoes.md")
-            )
+            .renamed(path(TOMATO_PLAN), path("$GARDEN/Tomatoes.md"))
 
         assertEquals(
             mapOf(
@@ -182,13 +132,7 @@ class VaultTreeTest {
             renamed.folders
         )
 
-        assertEquals(
-            setOf(
-                path("Work/Garden/Tomato plan.md"),
-                path(PROJECTS_PLAN)
-            ),
-            renamed.notes.keys
-        )
+        assertEquals(setOf(path("Work/Garden/Tomato plan.md"), path(PROJECTS_PLAN)), renamed.notes.keys)
     }
 
     private fun note(path: String): NoteEntry = NoteEntry(

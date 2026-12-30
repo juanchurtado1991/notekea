@@ -65,15 +65,9 @@ fun SuggestionsContent(
     onIntent: (SuggestionsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier.fillMaxSize(),
-        Alignment.TopCenter
-    ) {
+    Box(modifier.fillMaxSize(), Alignment.TopCenter) {
         if (state.isLoading) {
-            NotekeaProgressIndicator(
-                stringResource(Res.string.suggestions_loading),
-                Modifier.align(Alignment.Center)
-            )
+            NotekeaProgressIndicator(stringResource(Res.string.suggestions_loading), Modifier.align(Alignment.Center))
 
             return@Box
         }
@@ -142,10 +136,7 @@ private fun LazyGridScope.found(
 
 private fun LazyGridScope.modelLook(look: ModelLook, onIntent: (SuggestionsIntent) -> Unit) {
     item(MODEL, WHOLE_LINE, MODEL) {
-        ModelLookRow(
-            look,
-            { onIntent(SuggestionsIntent.OnModelLook) }
-        )
+        ModelLookRow(look, { onIntent(SuggestionsIntent.OnModelLook) })
     }
 }
 
@@ -174,10 +165,7 @@ private fun LazyGridScope.tips(learnt: Int, onIntent: (SuggestionsIntent) -> Uni
                 Res.string.suggestions_tips_tomorrow
             }
 
-            NotekeaMutedText(
-                stringResource(words),
-                Modifier.padding(NotekeaDimensions.SpacingS)
-            )
+            NotekeaMutedText(stringResource(words), Modifier.padding(NotekeaDimensions.SpacingS))
         }
     }
 }
@@ -197,10 +185,7 @@ private fun SuggestionsContentPreview() {
                         "Hogao",
                         0..5
                     ),
-                    Suggestion.Duplicate(
-                        path,
-                        RelativePath("Recipes/Arepas (Copy 1).md")
-                    )
+                    Suggestion.Duplicate(path, RelativePath("Recipes/Arepas (Copy 1).md"))
                 ),
                 Tip.LINK_NOTES,
                 3,

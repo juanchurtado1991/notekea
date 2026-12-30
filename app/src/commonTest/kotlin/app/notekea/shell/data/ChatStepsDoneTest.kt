@@ -30,10 +30,7 @@ class ChatStepsDoneTest {
         store.texts[HOME] = "# Home\n"
         store.refused += HOME
 
-        assertEquals(
-            Outcome.Failure(ActionProblem.NotWritten("Home")),
-            fixture.run(notes, status())
-        )
+        assertEquals(Outcome.Failure(ActionProblem.NotWritten("Home")), fixture.run(notes, status()))
     }
 
     @Test
@@ -45,10 +42,7 @@ class ChatStepsDoneTest {
 
         val changed = Outcome.Failure(ActionProblem.NoteChanged("Home"))
 
-        assertEquals(
-            listOf(changed, edited),
-            listOf(fixture.run(notes, status()), store.texts[HOME])
-        )
+        assertEquals(listOf(changed, edited), listOf(fixture.run(notes, status()), store.texts[HOME]))
     }
 
     @Test
@@ -60,10 +54,7 @@ class ChatStepsDoneTest {
 
         val undone = fixture.undo(done)
 
-        assertEquals(
-            listOf(Outcome.Failure(ActionProblem.CannotUndo), edited),
-            listOf(undone, store.texts[HOME])
-        )
+        assertEquals(listOf(Outcome.Failure(ActionProblem.CannotUndo), edited), listOf(undone, store.texts[HOME]))
     }
 
     @Test
@@ -184,10 +175,7 @@ class ChatStepsDoneTest {
         val told = seen.toList()
         fixture.undo(done)
 
-        assertEquals(
-            listOf("rewritten Home.md") to listOf("rewritten Home.md", "rewritten Home.md"),
-            told to seen
-        )
+        assertEquals(listOf("rewritten Home.md") to listOf("rewritten Home.md", "rewritten Home.md"), told to seen)
     }
 
     @Test
@@ -197,10 +185,7 @@ class ChatStepsDoneTest {
 
         fixture.operations.failure = NotesError.NameTaken("Ideas.md")
 
-        val renamed = fixture.run(
-            notes,
-            ActionStep(ActionKind.RENAME, listOf(DRAFT), title = "Ideas")
-        )
+        val renamed = fixture.run(notes, ActionStep(ActionKind.RENAME, listOf(DRAFT), title = "Ideas"))
 
         val made = fixture.run(notes, folder("Archive"))
 
@@ -227,10 +212,7 @@ class ChatStepsDoneTest {
         text = text
     )
 
-    private fun folder(path: String) = ActionStep(
-        ActionKind.CREATE_FOLDER,
-        folder = RelativePath(path)
-    )
+    private fun folder(path: String) = ActionStep(ActionKind.CREATE_FOLDER, folder = RelativePath(path))
 
     private fun described(change: ChatVaultChange): String = when (change) {
         is ChatVaultChange.Moved -> "moved ${change.from.value} ${change.to.value}"

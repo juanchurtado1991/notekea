@@ -9,10 +9,7 @@ import app.notekea.core.web.domain.PageProblem
  * The web, in a case: a documentation site of [PAGES] pages at [ADDRESS] answered from memory, so clipping a section
  * needs no network, though not while the case has no [browser]; every other address goes to the [real] fetcher, which refuses this computer's addresses.
  */
-class StandInDocsSite(
-    private val real: PageFetcher,
-    private val browser: StandInBrowser
-) : PageFetcher {
+class StandInDocsSite(private val real: PageFetcher, private val browser: StandInBrowser) : PageFetcher {
     override suspend fun fetch(url: String): Outcome<FetchedPage, PageProblem> {
         if (!url.startsWith(ORIGIN)) return real.fetch(url)
         if (browser.isMissing) return Outcome.Failure(PageProblem.NO_BROWSER)
@@ -24,25 +21,17 @@ class StandInDocsSite(
                 (1..PAGES).joinToString("\n") { "<a href=\"/guide/page-$it\">Page $it</a>" }
             )
 
-            name == WATCH -> pageOf(
-                title = "Watch",
-                links = ""
-            ).replace(
+            name == WATCH -> pageOf(title = "Watch", links = "").replace(
                 "</main>",
                 "<iframe src=\"https://www.youtube.com/embed/$VIDEO_ID\" title=\"$VIDEO_TITLE\"></iframe></main>"
             )
 
-            PAGE.matches(name) -> pageOf(
-                "Page ${name.removePrefix("page-")}",
-                ""
-            )
+            PAGE.matches(name) -> pageOf("Page ${name.removePrefix("page-")}", "")
 
             else -> return Outcome.Failure(PageProblem.REFUSED)
         }
 
-        return Outcome.Success(
-            FetchedPage(url, html)
-        )
+        return Outcome.Success(FetchedPage(url, html))
     }
 
     private fun pageOf(title: String, links: String): String =

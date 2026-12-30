@@ -4,10 +4,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /** One change inside a watched vault, with its path relative to the vault. */
 sealed interface VaultChange {
-    data class Created(
-        val path: RelativePath,
-        val isFolder: Boolean
-    ) : VaultChange
+    data class Created(val path: RelativePath, val isFolder: Boolean) : VaultChange
 
     data class Deleted(val path: RelativePath) : VaultChange
 

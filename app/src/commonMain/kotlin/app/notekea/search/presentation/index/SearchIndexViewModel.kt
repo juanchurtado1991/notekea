@@ -67,10 +67,7 @@ class SearchIndexViewModel(
         val lastRun = lastRunAt?.let { describeElapsedTime(it) }
 
         reduce {
-            it.copy(
-                isDetailsOpen = !it.isDetailsOpen,
-                lastRun = lastRun
-            )
+            it.copy(isDetailsOpen = !it.isDetailsOpen, lastRun = lastRun)
         }
     }
 

@@ -32,10 +32,7 @@ internal fun NotekeaPopupCard(
             modifier,
             MaterialTheme.shapes.medium,
             MaterialTheme.colorScheme.surface,
-            border = BorderStroke(
-                NotekeaDimensions.BorderWidth,
-                MaterialTheme.colorScheme.outline
-            ),
+            border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outline),
             shadowElevation = NotekeaDimensions.SpacingS,
             content = content
         )

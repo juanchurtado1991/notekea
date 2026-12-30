@@ -18,9 +18,7 @@ internal object CrashActions {
 
         try {
             if (canBrowse) {
-                Desktop.getDesktop().browse(
-                    URI(url)
-                )
+                Desktop.getDesktop().browse(URI(url))
             } else {
                 ProcessBuilder("xdg-open", url).start()
             }

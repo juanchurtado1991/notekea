@@ -39,13 +39,7 @@ internal fun NotekeaEmbedFrame(
     ) {
         Box(
             Modifier.drawBehind {
-                drawRect(
-                    bar,
-                    size = Size(
-                        BAR_WIDTH_DP.dp.toPx(),
-                        size.height
-                    )
-                )
+                drawRect(bar, size = Size(BAR_WIDTH_DP.dp.toPx(), size.height))
             }
         ) {
             Column(

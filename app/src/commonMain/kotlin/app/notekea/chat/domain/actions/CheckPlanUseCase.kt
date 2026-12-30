@@ -48,10 +48,7 @@ class CheckPlanUseCase {
         val note = step.notes.firstOrNull()
         if (step.kind != ActionKind.COMPLETE_TASK || note == null) return step
 
-        val match = TaskMatch.of(
-            TaskMatch.tasksOf(note, notes, before),
-            step.text.orEmpty()
-        )
+        val match = TaskMatch.of(TaskMatch.tasksOf(note, notes, before), step.text.orEmpty())
 
         return (match as? TaskMatch.One)?.let { step.copy(text = TaskMatch.textOf(it.task)) } ?: step
     }
@@ -60,9 +57,7 @@ class CheckPlanUseCase {
         val missing = step.missing.firstOrNull()
 
         if (missing != null) {
-            return Outcome.Failure(
-                ActionProblem.Missing(step.kind, missing)
-            )
+            return Outcome.Failure(ActionProblem.Missing(step.kind, missing))
         }
 
         val targets = vault.targetsOf(step)
@@ -108,10 +103,8 @@ class CheckPlanUseCase {
          * Compared with the notes' own tags ignoring case.
          */
         fun tagOf(written: String): String = MarkdownSyntax
-            .tagNameOf(
-                written = written.trim(),
-                isEveryMarkCut = true
-            ).trim()
+            .tagNameOf(written = written.trim(), isEveryMarkCut = true)
+            .trim()
             .replace(StringPatterns.WHITESPACE, "-")
     }
 }

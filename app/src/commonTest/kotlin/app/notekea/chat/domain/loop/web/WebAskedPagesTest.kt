@@ -44,10 +44,7 @@ class WebAskedPagesTest {
 
         assertEquals(
             listOf(false, listOf("https://ghost.dev/")),
-            listOf(
-                WebAsked.isOnePageGiven(attached),
-                WebAsked.pagesOf(TurnTask(ticked))
-            )
+            listOf(WebAsked.isOnePageGiven(attached), WebAsked.pagesOf(TurnTask(ticked)))
         )
     }
 }

@@ -36,10 +36,7 @@ class JvmHardwareProbeTest {
             JvmHardwareProbe.installedGb((it * GIBIBYTE).toLong())
         }
 
-        assertEquals(
-            listOf(8, 16, 16, 24, 32, 64, 201),
-            sizes
-        )
+        assertEquals(listOf(8, 16, 16, 24, 32, 64, 201), sizes)
     }
 
     // The review of 2026-12-28: a Mac of 18 GB was taken for one of 24, and offered the model that asks for 24.
@@ -47,18 +44,12 @@ class JvmHardwareProbeTest {
     fun `a Mac has the memory it shows, whatever its size`() {
         val mac = probe(OperatingSystem.MACOS, null)
 
-        assertEquals(
-            listOf(8, 18, 24, 36),
-            listOf(8, 18, 24, 36).map { mac.memoryGb((it * GIBIBYTE).toLong()) }
-        )
+        assertEquals(listOf(8, 18, 24, 36), listOf(8, 18, 24, 36).map { mac.memoryGb((it * GIBIBYTE).toLong()) })
     }
 
     @Test
     fun `an NVIDIA GPU reports its largest card in gigabytes`() = runBlocking {
-        val hardware = probe(
-            OperatingSystem.LINUX,
-            "16311\n8192\n"
-        ).probe()
+        val hardware = probe(OperatingSystem.LINUX, "16311\n8192\n").probe()
 
         assertEquals(16, hardware.videoMemoryGb)
 
@@ -73,25 +64,13 @@ class JvmHardwareProbeTest {
             .resolve("mem_info_vram_total")
             .writeText("8573157376\n")
 
-        val linux = probe(
-            OperatingSystem.LINUX,
-            null
-        ).probe().videoMemoryGb
+        val linux = probe(OperatingSystem.LINUX, null).probe().videoMemoryGb
 
-        val windows = probe(
-            OperatingSystem.WINDOWS,
-            null
-        ).probe().videoMemoryGb
+        val windows = probe(OperatingSystem.WINDOWS, null).probe().videoMemoryGb
 
-        val macos = probe(
-            OperatingSystem.MACOS,
-            "8192"
-        ).probe().videoMemoryGb
+        val macos = probe(OperatingSystem.MACOS, "8192").probe().videoMemoryGb
 
-        assertEquals(
-            listOf(8, null, null),
-            listOf(linux, windows, macos)
-        )
+        assertEquals(listOf(8, null, null), listOf(linux, windows, macos))
     }
 
     @Test
@@ -100,10 +79,7 @@ class JvmHardwareProbeTest {
             probe(it, null).probe().sharesMemoryWithGpu
         }
 
-        assertEquals(
-            OperatingSystem.entries.map { it == OperatingSystem.MACOS },
-            shares
-        )
+        assertEquals(OperatingSystem.entries.map { it == OperatingSystem.MACOS }, shares)
     }
 
     private companion object {

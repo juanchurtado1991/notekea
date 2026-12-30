@@ -24,10 +24,7 @@ class AttachedTextsTest {
 
         val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, document))
 
-        assertEquals(
-            listOf(listOf(document.file.path), emptyList<String>()),
-            listOf(read.attached, read.unread)
-        )
+        assertEquals(listOf(listOf(document.file.path), emptyList<String>()), listOf(read.attached, read.unread))
     }
 
     @Test
@@ -40,10 +37,7 @@ class AttachedTextsTest {
 
         val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, document))
 
-        assertEquals(
-            listOf(listOf(document.file.path), emptyList<String>()),
-            listOf(read.attached, read.unread)
-        )
+        assertEquals(listOf(listOf(document.file.path), emptyList<String>()), listOf(read.attached, read.unread))
     }
 
     @Test
@@ -87,10 +81,7 @@ class AttachedTextsTest {
 
         val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, other, beside))
 
-        assertEquals(
-            listOf(true, false),
-            listOf("The flat." in read.text, "The office." in read.text)
-        )
+        assertEquals(listOf(true, false), listOf("The flat." in read.text, "The office." in read.text))
     }
 
     @Test
@@ -105,10 +96,7 @@ class AttachedTextsTest {
 
         val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, other, beside))
 
-        assertEquals(
-            listOf(true, false),
-            listOf("El piso." in read.text, "La oficina." in read.text)
-        )
+        assertEquals(listOf(true, false), listOf("El piso." in read.text, "La oficina." in read.text))
     }
 
     // A bare Markdown link names the file at the root, where an embed shows the attachments folder's.
@@ -127,12 +115,6 @@ class AttachedTextsTest {
             listOf("The flat." in text.text, "The office." in text.text, text.unread)
         }
 
-        assertEquals(
-            listOf(
-                listOf(true, false, emptyList<String>()),
-                listOf(false, false, listOf("lease.pdf"))
-            ),
-            read
-        )
+        assertEquals(listOf(listOf(true, false, emptyList<String>()), listOf(false, false, listOf("lease.pdf"))), read)
     }
 }

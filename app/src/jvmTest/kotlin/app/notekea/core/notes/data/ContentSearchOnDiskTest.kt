@@ -42,9 +42,7 @@ class ContentSearchOnDiskTest {
         )
     )
     private val search = SearchNoteContentUseCase(
-        NoteTextCache(
-            store
-        ),
+        NoteTextCache(store),
         NaturalNameComparator(),
         MarkdownLineStripper(),
         dispatchers
@@ -56,13 +54,8 @@ class ContentSearchOnDiskTest {
     }
 
     @Test
-    fun `real notes are found by words and tags, with clean snippets`() = runTest(
-        testDispatcher
-    ) {
-        write(
-            AREPAS,
-            "---\r\ntags: [recipe, venezuelan]\r\n---\r\nMix the corn flour.\r\n"
-        )
+    fun `real notes are found by words and tags, with clean snippets`() = runTest(testDispatcher) {
+        write(AREPAS, "---\r\ntags: [recipe, venezuelan]\r\n---\r\nMix the corn flour.\r\n")
 
         write(CAFE, "Café for breakfast #recipe/drinks\n")
 
@@ -71,20 +64,14 @@ class ContentSearchOnDiskTest {
         val notes = loadTree().notes.values
 
         assertEquals(
-            listOf(
-                AREPAS to null,
-                CAFE to "Café for breakfast #recipe/drinks"
-            ),
+            listOf(AREPAS to null, CAFE to "Café for breakfast #recipe/drinks"),
             search(vault.toString(), notes, "#recipe").map {
                 it.note.file.path.value to it.snippet
             }
         )
 
         assertEquals(
-            listOf(
-                AREPAS to "Mix the corn flour.",
-                CAFE to "Café for breakfast #recipe/drinks"
-            ),
+            listOf(AREPAS to "Mix the corn flour.", CAFE to "Café for breakfast #recipe/drinks"),
             listOf("corn", "cafe").map { query ->
                 search(vault.toString(), notes, query).single().let {
                     it.note.file.path.value to it.snippet
@@ -94,9 +81,7 @@ class ContentSearchOnDiskTest {
     }
 
     @Test
-    fun `a note changed on disk is read again, the others come from memory`() = runTest(
-        testDispatcher
-    ) {
+    fun `a note changed on disk is read again, the others come from memory`() = runTest(testDispatcher) {
         write(AREPAS, "Corn\n")
 
         write(CAFE, "Coffee\n")
@@ -120,10 +105,7 @@ class ContentSearchOnDiskTest {
         file.writeText(text)
 
         if (modifiedLater) {
-            Files.setLastModifiedTime(
-                file,
-                FileTime.fromMillis(System.currentTimeMillis() + LATER_MILLIS)
-            )
+            Files.setLastModifiedTime(file, FileTime.fromMillis(System.currentTimeMillis() + LATER_MILLIS))
         }
     }
 

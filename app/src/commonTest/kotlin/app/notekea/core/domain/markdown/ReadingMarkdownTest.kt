@@ -42,9 +42,6 @@ class ReadingMarkdownTest {
     fun `a shorter fence inside a longer one does not end the code`() {
         val markdown = "````\n```\n- [X] inside\n````\n- [X] outside"
 
-        assertEquals(
-            "````\n```\n- [X] inside\n````\n- [x] outside",
-            reading.prepare(markdown)
-        )
+        assertEquals("````\n```\n- [X] inside\n````\n- [x] outside", reading.prepare(markdown))
     }
 }

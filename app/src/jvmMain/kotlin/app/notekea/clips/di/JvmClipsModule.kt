@@ -70,10 +70,7 @@ val jvmClipsModule = module {
 
     single<WebSearchProvider> {
         DuckDuckGoSearch(
-            resultsAt = KtorResultsPage(
-                client = get(qualifier = named<KtorResultsPage>()),
-                dispatchers = get()
-            )::at
+            resultsAt = KtorResultsPage(client = get(qualifier = named<KtorResultsPage>()), dispatchers = get())::at
         )
     }
 }

@@ -128,10 +128,7 @@ class PassageSearchTest {
             "How long did the outage last?"
         )
 
-        assertEquals(
-            listOf(original),
-            (read as Outcome.Success).value.map { it.text }
-        )
+        assertEquals(listOf(original), (read as Outcome.Success).value.map { it.text })
     }
 
     private suspend fun indexed(path: RelativePath, body: String) {

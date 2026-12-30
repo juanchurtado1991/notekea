@@ -23,10 +23,7 @@ import kotlin.test.assertTrue
 class GraphInspectorCardTest {
     @Test
     fun `the card shows the selected note with Open note while it is open, and nothing once hidden`() {
-        assertEquals(
-            listOf(1, 0),
-            listOf(openButtons(true), openButtons(false))
-        )
+        assertEquals(listOf(1, 0), listOf(openButtons(true), openButtons(false)))
     }
 
     // Review: the card filled its greatest height, a mostly blank box over the map.
@@ -44,10 +41,7 @@ class GraphInspectorCardTest {
 
         val height = onNodeWithTag(CARD).getUnclippedBoundsInRoot().height
 
-        assertTrue(
-            height < (MAX_HEIGHT_DP / 2).dp,
-            "$height"
-        )
+        assertTrue(height < (MAX_HEIGHT_DP / 2).dp, "$height")
     }
 
     private fun openButtons(isOpen: Boolean): Int {

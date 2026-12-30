@@ -130,15 +130,9 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         laptop.write("Plan.md", "second\n")
         runBlocking { synced(laptop) }
 
-        assertEquals(
-            listOf(Outcome.Success(Unit), Outcome.Success(Unit)),
-            listOf(alone, beside)
-        )
+        assertEquals(listOf(Outcome.Success(Unit), Outcome.Success(Unit)), listOf(alone, beside))
 
-        assertEquals(
-            listOf("Ana at work <ana@example.com>: Plan.md", "Ana <ana@example.com>: Plan.md"),
-            sharedBy()
-        )
+        assertEquals(listOf("Ana at work <ana@example.com>: Plan.md", "Ana <ana@example.com>: Plan.md"), sharedBy())
     }
 
     // As Git LFS works: a filter of the person's settings, and a hook that uploads what it took out.
@@ -188,10 +182,7 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
 
         runBlocking { synced(laptop) }
 
-        assertEquals(
-            listOf(listOf("false", null), listOf("false", "false")),
-            listOf(connected, keptBy(laptop))
-        )
+        assertEquals(listOf(listOf("false", null), listOf("false", "false")), listOf(connected, keptBy(laptop)))
     }
 
     // The vault's own repository can ask it too, and JGit throws in the middle of the rebase.

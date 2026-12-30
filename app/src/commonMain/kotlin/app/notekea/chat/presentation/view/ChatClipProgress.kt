@@ -36,14 +36,8 @@ internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modif
     val total = progress.total.coerceAtLeast(1)
     val fraction = if (found != null) null else progress.done.toFloat() / total
 
-    Column(
-        modifier.fillMaxWidth(),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
-        NotekeaMutedText(
-            text,
-            maxLines = 2
-        )
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
+        NotekeaMutedText(text, maxLines = 2)
 
         // While the links are followed nobody knows how many pages there will be: the bar only moves.
         NotekeaProgressBar(

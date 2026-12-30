@@ -146,10 +146,7 @@ class CandidateLinesTest {
     fun `of more dated entries than can be offered, the nearest to today are, in the note's order`() {
         val sessions = candidate("Tattoo/Log.md", (1..28).map { "- 2026-11-${it.toString().padStart(2, '0')} session" })
 
-        assertEquals(
-            sessions.entries.subList(16, 28),
-            fits("the session", sessions)
-        )
+        assertEquals(sessions.entries.subList(16, 28), fits("the session", sessions))
     }
 
     // The first measurement, 2026-12-26: "the payment", in no row, asked of all, though the request names one's owner.
@@ -222,10 +219,7 @@ class CandidateLinesTest {
         val other = candidate("Obras/Orçamento banheiro.md", listOf("| Mão de obra | 300 |"))
         val said = "passa a mão de obra da cozinha para 950"
 
-        assertEquals(
-            emptyList(),
-            askedOf("o orçamento", budget, said, listOf(other)).rivalsOf(budget.entries.first())
-        )
+        assertEquals(emptyList(), askedOf("o orçamento", budget, said, listOf(other)).rivalsOf(budget.entries.first()))
     }
 
     // The conversations of 2026-12-27: "garden spend is now 180, update the 2026 budget table" asked which row.
@@ -482,10 +476,7 @@ class CandidateLinesTest {
             askedOf("el pago de luisa", payments, "marca el pago de luisa") to payments
         ).map { (asked, note) -> note.entries.first().let { asked.isWhole(it) to asked.rivalsOf(it) } }
 
-        assertEquals(
-            listOf(moves, payments, calls).map { false to it.entries.drop(1) } + (true to emptyList()),
-            asked
-        )
+        assertEquals(listOf(moves, payments, calls).map { false to it.entries.drop(1) } + (true to emptyList()), asked)
     }
 
     // The same review: "- Pan 1" was asked about beside the only line that writes a tomato.

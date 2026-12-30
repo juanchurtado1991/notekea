@@ -17,10 +17,7 @@ class KeyringTokenStoreTest {
 
         store.delete(URL)
 
-        assertEquals(
-            listOf(TOKEN, null, null),
-            read + store.read(URL)
-        )
+        assertEquals(listOf(TOKEN, null, null), read + store.read(URL))
     }
 
     private companion object {

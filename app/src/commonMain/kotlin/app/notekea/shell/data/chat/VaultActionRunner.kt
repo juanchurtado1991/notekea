@@ -175,10 +175,7 @@ class VaultActionRunner(
         return true
     }
 
-    override suspend fun undo(
-        vaultPath: String,
-        done: DonePlan
-    ): Outcome<Unit, ActionProblem> = lock.withLock {
+    override suspend fun undo(vaultPath: String, done: DonePlan): Outcome<Unit, ActionProblem> = lock.withLock {
         // The steps are kept while the app runs: after it was closed there is nothing to take back with, and
         // saying "undone" would be untrue.
         val journal = journals.remove(done.id)
@@ -190,10 +187,7 @@ class VaultActionRunner(
 
     // Each step of the journal undone, newest first, one that fails never stopping the rest; whether all of the plan
     // was, which what went to the trash never is. Once begun it ends: half taken back, nothing could undo the rest.
-    private suspend fun takenBack(
-        journal: ActionJournal,
-        vaultPath: String
-    ): Boolean = withContext(NonCancellable) {
+    private suspend fun takenBack(journal: ActionJournal, vaultPath: String): Boolean = withContext(NonCancellable) {
         val undone = journal.undoSteps.asReversed().map { step ->
             try {
                 step(vaultPath)
@@ -234,10 +228,7 @@ class VaultActionRunner(
         }
 
         ActionKind.MAKE_CARDS -> {
-            writer.append(
-                step.notes,
-                step.text.orEmpty()
-            )
+            writer.append(step.notes, step.text.orEmpty())
         }
 
         ActionKind.APPEND_TEXT -> {
@@ -334,10 +325,7 @@ class VaultActionRunner(
         // A daily note the step had to make goes with Undo too, only while it holds what it was made with: the
         // person may have written in it since (A3).
         if (today.isNew) {
-            writer.recordMade(
-                today.path,
-                noteContentStore.read(vaultPath, today.path).orEmpty()
-            )
+            writer.recordMade(today.path, noteContentStore.read(vaultPath, today.path).orEmpty())
         }
 
         return Outcome.Success(listOf(today.path))
@@ -376,16 +364,11 @@ class VaultActionRunner(
     // marks, which no task's text opens with ("# Buy milk" is "Buy milk").
     private fun taskTextOf(written: String): String {
         val unmarked = LineMarks
-            .of(
-                line = written.trim(),
-                isBoxGapNeeded = false
-            ).text
+            .of(line = written.trim(), isBoxGapNeeded = false)
+            .text
             .removePrefix(EMPTY_BOX)
 
-        val boxed = LineMarks.of(
-            MarkdownSyntax.BULLET + unmarked.trim(),
-            false
-        )
+        val boxed = LineMarks.of(MarkdownSyntax.BULLET + unmarked.trim(), false)
 
         return if (boxed.isCheckbox) boxed.text else unmarked
     }

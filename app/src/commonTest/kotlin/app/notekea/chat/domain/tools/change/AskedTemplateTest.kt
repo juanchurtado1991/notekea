@@ -38,10 +38,7 @@ class AskedTemplateTest {
 
         assertEquals(
             listOf(false, true),
-            listOf(
-                saidFor(TurnTask(asked), "la plantilla de reuniones"),
-                saidFor(TurnTask(unasked))
-            ).map {
+            listOf(saidFor(TurnTask(asked), "la plantilla de reuniones"), saidFor(TurnTask(unasked))).map {
                 leftOut in it
             }
         )

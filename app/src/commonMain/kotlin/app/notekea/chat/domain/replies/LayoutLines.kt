@@ -81,10 +81,7 @@ internal class LayoutLines(notes: Collection<NoteEntry>) {
     // Whether [words] end in [place], a word after it at most ("folder") and a few before.
     private fun endsIn(words: List<String>, place: List<String>): Boolean {
         val start = (words.size - place.size downTo 0).firstOrNull {
-            words.subList(
-                fromIndex = it,
-                toIndex = it + place.size
-            ) == place
+            words.subList(fromIndex = it, toIndex = it + place.size) == place
         } ?: return false
 
         val rest = words.drop(start + place.size)

@@ -25,10 +25,7 @@ object AnswerMarkdown {
             }
         }
 
-        val shown = cited(
-            lines.joinToString("\n"),
-            numbers
-        )
+        val shown = cited(lines.joinToString("\n"), numbers)
 
         // Inside an open block of code a caret would be read as code.
         if (!isWriting || fences.isOpen) return shown
@@ -53,12 +50,7 @@ object AnswerMarkdown {
                 drawn.appendRange(text, copied, mark.range.first)
                 val number = mark.number
 
-                drawn.append(
-                    InlineLinks.of(
-                        CITATION + number,
-                        "\\[$number\\]"
-                    )
-                )
+                drawn.append(InlineLinks.of(CITATION + number, "\\[$number\\]"))
 
                 copied = mark.range.last + 1
             }

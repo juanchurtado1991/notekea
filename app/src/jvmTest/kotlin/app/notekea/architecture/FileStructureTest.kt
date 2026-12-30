@@ -14,14 +14,10 @@ class FileStructureTest : ArchitectureTestBase() {
             .classes()
             .filter { koClass ->
                 koClass.objects(includeNested = false).any { it.hasCompanionModifier }
-            }.assertTrue(
-                additionalMessage = "GUIDELINES.md §2: move the companion object to the end of the class"
-            ) {
+            }.assertTrue(additionalMessage = "GUIDELINES.md §2: move the companion object to the end of the class") {
                 val lastDeclaration = it
-                    .declarations(
-                        false,
-                        false
-                    ).lastOrNull()
+                    .declarations(false, false)
+                    .lastOrNull()
 
                 lastDeclaration is KoObjectDeclaration && lastDeclaration.hasCompanionModifier
             }
@@ -44,14 +40,10 @@ class FileStructureTest : ArchitectureTestBase() {
             .files
             .filter {
                 topLevelTypeCount(file = it) > 0
-            }.assertFalse(
-                additionalMessage = "GUIDELINES.md §2: move utilities to their own file"
-            ) { file ->
+            }.assertFalse(additionalMessage = "GUIDELINES.md §2: move utilities to their own file") { file ->
                 file
-                    .functions(
-                        includeNested = false,
-                        includeLocal = false
-                    ).any { !it.hasPrivateModifier }
+                    .functions(includeNested = false, includeLocal = false)
+                    .any { !it.hasPrivateModifier }
             }
     }
 
@@ -69,9 +61,7 @@ class FileStructureTest : ArchitectureTestBase() {
         Konsist
             .scopeFromModule(moduleName = TEST_BUDDY_MODULE_NAME)
             .files
-            .assertFalse(
-                additionalMessage = "Test Buddy stays ready to be a standalone SDK"
-            ) { file ->
+            .assertFalse(additionalMessage = "Test Buddy stays ready to be a standalone SDK") { file ->
                 val isNotekeaPackage = file
                     .packagee
                     ?.name

@@ -36,9 +36,7 @@ internal object ProcessMemory {
             }
 
             os.contains(MAC) -> {
-                commandKilobytes(
-                    listOf("ps", "-o", "rss=", "-p", pid())
-                )
+                commandKilobytes(listOf("ps", "-o", "rss=", "-p", pid()))
             }
 
             else -> {
@@ -60,9 +58,7 @@ internal object ProcessMemory {
 
     /** `tasklist` writes `"java.exe","1234","Console","1","345,678 K"`: the last field is the memory. */
     private fun windowsKilobytes(): Long? {
-        val line = commandOutput(
-            listOf("tasklist", "/FI", "PID eq ${pid()}", "/FO", "CSV", "/NH")
-        )
+        val line = commandOutput(listOf("tasklist", "/FI", "PID eq ${pid()}", "/FO", "CSV", "/NH"))
 
         return line
             ?.split("\",\"")
@@ -71,9 +67,7 @@ internal object ProcessMemory {
             ?.toLongOrNull()
     }
 
-    private fun commandKilobytes(command: List<String>): Long? = commandOutput(
-        command
-    )?.trim()?.toLongOrNull()
+    private fun commandKilobytes(command: List<String>): Long? = commandOutput(command)?.trim()?.toLongOrNull()
 
     private fun commandOutput(command: List<String>): String? = runCatching {
         val process = ProcessBuilder(command).redirectErrorStream(true).start()

@@ -69,10 +69,7 @@ class MacTitleBarTest {
             }
         }
 
-        assertEquals(
-            2 to 1,
-            drags to zooms
-        )
+        assertEquals(2 to 1, drags to zooms)
     }
 
     private fun mouseEvent(id: Int, clicks: Int): MouseEvent = MouseEvent(

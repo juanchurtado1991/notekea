@@ -19,10 +19,7 @@ class AnswerTool : ChatTool {
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String = ""
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult = ToolResult(call.text(TEXT))
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = ToolResult(call.text(TEXT))
 
     companion object {
         const val NAME = "answer"

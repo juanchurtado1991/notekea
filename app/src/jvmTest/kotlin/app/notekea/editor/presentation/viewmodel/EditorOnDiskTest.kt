@@ -101,10 +101,7 @@ class EditorOnDiskTest {
 
         runBlocking(main) { viewModel.viewModelScope.cancel() }
 
-        assertEquals(
-            WINDOWS_NOTE + "Added line.\r\n",
-            note.readText()
-        )
+        assertEquals(WINDOWS_NOTE + "Added line.\r\n", note.readText())
     }
 
     @Test
@@ -147,12 +144,7 @@ class EditorOnDiskTest {
             .key
 
         runBlocking(main) {
-            viewModel.onIntent(
-                PropertyIntent.OnValueChange(
-                    key,
-                    PropertyValue.Text(EDITED)
-                )
-            )
+            viewModel.onIntent(PropertyIntent.OnValueChange(key, PropertyValue.Text(EDITED)))
         }
 
         awaitUntil {
@@ -161,13 +153,7 @@ class EditorOnDiskTest {
 
         runBlocking(main) { viewModel.viewModelScope.cancel() }
 
-        assertEquals(
-            WINDOWS_NOTE.replace(
-                "$key: Written on Windows",
-                "$key: $EDITED"
-            ),
-            note.readText()
-        )
+        assertEquals(WINDOWS_NOTE.replace("$key: Written on Windows", "$key: $EDITED"), note.readText())
     }
 
     @Test
@@ -222,9 +208,7 @@ class EditorOnDiskTest {
         runBlocking(main) {
             viewModel.buffer.edit { selection = TextRange(length) }
 
-            viewModel.onIntent(
-                EditorIntent.OnFilesDrop(listOf(outside.toString()))
-            )
+            viewModel.onIntent(EditorIntent.OnFilesDrop(listOf(outside.toString())))
         }
 
         awaitUntil {
@@ -253,15 +237,9 @@ class EditorOnDiskTest {
 
     /** The real attachment adapters on the temporary vault; the system's picker and clipboard are fakes. */
     private fun attachmentTools(scanner: OkioNoteScanner, dispatchers: JvmAppDispatchers): AttachmentTools {
-        val attachmentStore = OkioAttachmentStore(
-            FileSystem.SYSTEM,
-            dispatchers
-        )
+        val attachmentStore = OkioAttachmentStore(FileSystem.SYSTEM, dispatchers)
 
-        val settings = ObsidianVaultSettingsReader(
-            FileSystem.SYSTEM,
-            dispatchers
-        )
+        val settings = ObsidianVaultSettingsReader(FileSystem.SYSTEM, dispatchers)
 
         return AttachmentTools(
             scanner,
@@ -328,10 +306,7 @@ class EditorOnDiskTest {
             draftStore = FakeUnsavedDraftStore(),
             noteInfoTools = NoteInfoTools(
                 GetNoteStatsUseCase(JetBrainsMarkdownLinkFinder()),
-                OkioNoteTimesReader(
-                    FileSystem.SYSTEM,
-                    dispatchers
-                ),
+                OkioNoteTimesReader(FileSystem.SYSTEM, dispatchers),
                 dispatchers
             ),
             handCards = HandCards(CardFormat::handAdded)
@@ -348,10 +323,7 @@ class EditorOnDiskTest {
         store: OkioNoteContentStore,
         dispatchers: JvmAppDispatchers
     ): FillTemplateUseCase = FillTemplateUseCase(
-        ObsidianVaultSettingsReader(
-            FileSystem.SYSTEM,
-            dispatchers
-        ),
+        ObsidianVaultSettingsReader(FileSystem.SYSTEM, dispatchers),
         store,
         FakeLocalCalendar(),
         Clock.System

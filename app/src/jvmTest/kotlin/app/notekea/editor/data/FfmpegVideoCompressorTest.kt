@@ -33,16 +33,11 @@ class FfmpegVideoCompressorTest {
 
         val steps = runBlocking {
             compressor
-                .compress(
-                    source.toString(),
-                    MAX_BYTES
-                ).toList()
+                .compress(source.toString(), MAX_BYTES)
+                .toList()
         }
 
-        assertEquals(
-            listOf<Any>(true, emptyList<Path>()),
-            listOf(steps.last() is CompressStep.Failed, copiesLeft())
-        )
+        assertEquals(listOf<Any>(true, emptyList<Path>()), listOf(steps.last() is CompressStep.Failed, copiesLeft()))
     }
 
     @Test
@@ -95,10 +90,8 @@ class FfmpegVideoCompressorTest {
 
         runBlocking {
             compressor
-                .compress(
-                    source = source.toString(),
-                    maxBytes = MAX_BYTES
-                ).first {
+                .compress(source = source.toString(), maxBytes = MAX_BYTES)
+                .first {
                     it is CompressStep.Compressing
                 }
         }

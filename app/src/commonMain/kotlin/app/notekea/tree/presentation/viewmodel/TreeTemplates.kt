@@ -27,9 +27,7 @@ internal class TreeTemplates(
     }
 
     fun choose() {
-        host.emit(
-            VaultTreeEffect.ChooseTemplate(targetFolder(host.state.value))
-        )
+        host.emit(VaultTreeEffect.ChooseTemplate(targetFolder(host.state.value)))
     }
 
     /** Makes a note in the intent's folder with its name ready to type, opens it, and keeps its template for later. */

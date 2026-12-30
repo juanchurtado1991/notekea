@@ -23,10 +23,7 @@ class AnswerItemsLostTest {
     )
 
     private fun heldOf(text: String, context: ToolContext): Boolean = AnswerItemsLost.heldOf(
-        step = PlannedStep(
-            ActionKind.APPEND_TEXT,
-            mapOf(ActionField.TEXT to text)
-        ),
+        step = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to text)),
         context = context
     ) != null
 
@@ -40,10 +37,7 @@ class AnswerItemsLostTest {
             listOf(
                 heldOf(two, context),
                 heldOf(two, context),
-                heldOf(
-                    "$two\n- The Time-Block Planner",
-                    contextOf(answer)
-                ),
+                heldOf("$two\n- The Time-Block Planner", contextOf(answer)),
                 heldOf("- Digital Minimalism", contextOf(answer)),
                 heldOf(two, contextOf(null))
             )
@@ -58,14 +52,8 @@ class AnswerItemsLostTest {
 
         assertEquals(
             listOf(false, true),
-            listOf(
-                "- Regular pruning and frequent harvesting.\n",
-                "- Pruning.\n"
-            ).map { first ->
-                heldOf(
-                    "$first- Remove blossoms as soon as they show.\n- Provide abundant light.",
-                    contextOf(tips)
-                )
+            listOf("- Regular pruning and frequent harvesting.\n", "- Pruning.\n").map { first ->
+                heldOf("$first- Remove blossoms as soon as they show.\n- Provide abundant light.", contextOf(tips))
             }
         )
     }
@@ -75,43 +63,28 @@ class AnswerItemsLostTest {
     fun `a name in bold of underscores is named too`() {
         val books = "1. __Dune__\n2. __Emma__\n3. __Ulysses__"
 
-        assertEquals(
-            true,
-            heldOf("- Dune\n- Emma", contextOf(books))
-        )
+        assertEquals(true, heldOf("- Dune\n- Emma", contextOf(books)))
     }
 
     // The ninth review of 2026-12-20: a bold name was trimmed of stars only, so `**_Dune_**` was told as "_Dune_".
     @Test
     fun `a name is told as its words read, without the emphasis inside the bold`() {
         val held = AnswerItemsLost.heldOf(
-            PlannedStep(
-                ActionKind.APPEND_TEXT,
-                mapOf(ActionField.TEXT to "- Emma\n- Ulysses")
-            ),
+            PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to "- Emma\n- Ulysses")),
             contextOf("1. **_Dune_**\n2. **Emma**\n3. **~~Ulysses~~**")
         )
 
-        assertEquals(
-            true,
-            held?.startsWith("The last answer also named Dune. ")
-        )
+        assertEquals(true, held?.startsWith("The last answer also named Dune. "))
     }
 
     // The tenth review of 2026-12-20: bold italic was read as bold, so `***Dune***` was told as "*Dune".
     @Test
     fun `a name in bold italic is told as its words`() {
         val held = AnswerItemsLost.heldOf(
-            PlannedStep(
-                ActionKind.APPEND_TEXT,
-                mapOf(ActionField.TEXT to "- Emma\n- Ulysses")
-            ),
+            PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to "- Emma\n- Ulysses")),
             contextOf("1. ***Dune***\n2. **Emma**\n3. **Ulysses**")
         )
 
-        assertEquals(
-            true,
-            held?.startsWith("The last answer also named Dune. ")
-        )
+        assertEquals(true, held?.startsWith("The last answer also named Dune. "))
     }
 }

@@ -68,10 +68,7 @@ class FrameCandidatesTest {
                 first = emptyList()
             ).map { it.value }
 
-        assertEquals(
-            true,
-            shown.containsAll(people)
-        )
+        assertEquals(true, shown.containsAll(people))
     }
 
     // Cut at 140 characters, two such lines were one entry, and the line chosen was found in the note by no change.
@@ -94,14 +91,8 @@ class FrameCandidatesTest {
     @Test
     fun `notes named by a word of the task are shown with every note of the same name`() {
         assertEquals(
-            listOf(
-                listOf("Home/Budget.md", "Work/Budget.md"),
-                listOf("People/Ana Ruiz.md", "People/Ana Torres.md")
-            ),
-            listOf(
-                pathsOf("what's left in the budgets?"),
-                pathsOf("what is Ana's phone?")
-            )
+            listOf(listOf("Home/Budget.md", "Work/Budget.md"), listOf("People/Ana Ruiz.md", "People/Ana Torres.md")),
+            listOf(pathsOf("what's left in the budgets?"), pathsOf("what is Ana's phone?"))
         )
     }
 

@@ -11,10 +11,7 @@ internal object WorkedFigures {
     private const val CENT = 0.005
 
     /** What each column of [text]'s tables and lists adds up to, as far as its figures are among [held]. */
-    fun sumsIn(
-        text: String,
-        held: List<Double>
-    ): List<Double> = blocksOf(text = text).flatMap { rows ->
+    fun sumsIn(text: String, held: List<Double>): List<Double> = blocksOf(text = text).flatMap { rows ->
         val columns = rows.maxOf { it.size }
 
         (0 until columns).mapNotNull { column ->

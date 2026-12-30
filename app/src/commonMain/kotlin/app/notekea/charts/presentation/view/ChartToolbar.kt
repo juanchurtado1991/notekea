@@ -130,10 +130,7 @@ private fun colorLabelOf(written: String?): StringResource = when (written) {
 @Composable
 private fun ShapeMenu(onReshape: (ChartShape) -> Unit) {
     val items = placedShapes.map { shape ->
-        NotekeaMenuItem(
-            stringResource(shapeLabelOf(shape)),
-            { onReshape(shape) }
-        )
+        NotekeaMenuItem(stringResource(shapeLabelOf(shape)), { onReshape(shape) })
     }
 
     NotekeaMenuButton(

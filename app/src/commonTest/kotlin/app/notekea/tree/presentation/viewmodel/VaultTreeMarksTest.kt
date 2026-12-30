@@ -46,10 +46,7 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRowClick(rows.last()))
         viewModel.onIntent(VaultTreeIntent.OnRowExtend(rows.first()))
 
-        assertEquals(
-            rows.toSet(),
-            viewModel.state.value.chosen
-        )
+        assertEquals(rows.toSet(), viewModel.state.value.chosen)
     }
 
     @Test
@@ -60,9 +57,7 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
 
-        viewModel.onIntent(
-            VaultTreeIntent.OnDeleteRequest(path(WELCOME))
-        )
+        viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(WELCOME)))
 
         val asked = viewModel.state.value.pendingDelete
         viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
@@ -83,15 +78,11 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
             viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
             viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
 
-            viewModel.onIntent(
-                VaultTreeIntent.OnMoveInto(path(IDEAS), path(PROJECTS))
-            )
+            viewModel.onIntent(VaultTreeIntent.OnMoveInto(path(IDEAS), path(PROJECTS)))
 
             advanceUntilIdle()
 
-            viewModel.onIntent(
-                VaultTreeIntent.OnMoveInto(path(LOOSE), path(PROJECTS))
-            )
+            viewModel.onIntent(VaultTreeIntent.OnMoveInto(path(LOOSE), path(PROJECTS)))
 
             advanceUntilIdle()
 
@@ -149,19 +140,11 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
 
         // Renamed from the editor's title, as the tree is told.
-        viewModel.onIntent(
-            VaultTreeIntent.OnEntryRenamed(
-                path(WELCOME),
-                path("Hello.md")
-            )
-        )
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Hello.md")))
 
         advanceUntilIdle()
 
-        assertEquals(
-            setOf(path(IDEAS), path("Hello.md")),
-            viewModel.state.value.chosen
-        )
+        assertEquals(setOf(path(IDEAS), path("Hello.md")), viewModel.state.value.chosen)
     }
 
     private companion object {

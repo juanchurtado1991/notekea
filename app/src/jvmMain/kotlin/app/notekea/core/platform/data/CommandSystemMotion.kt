@@ -28,9 +28,7 @@ class CommandSystemMotion(
             }
 
             OperatingSystem.WINDOWS -> {
-                run(
-                    WINDOWS_COMMAND
-                )?.trim()?.endsWith(suffix = WINDOWS_ANIMATIONS_OFF) == true
+                run(WINDOWS_COMMAND)?.trim()?.endsWith(suffix = WINDOWS_ANIMATIONS_OFF) == true
             }
         }
     }

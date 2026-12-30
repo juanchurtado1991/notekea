@@ -32,12 +32,7 @@ internal object ChatHistoryMappers {
     fun toDomain(stored: StoredChatHistory): Conversation = Conversation(
         stored.turns.map { turn ->
             // A history written before the items (version 1) holds only what was said.
-            val said = ChatTurn.saidOf(
-                TurnItem.Text(
-                    turn.answer,
-                    turn.sources.map { TurnItemMappers.sourceOf(it) }
-                )
-            )
+            val said = ChatTurn.saidOf(TurnItem.Text(turn.answer, turn.sources.map { TurnItemMappers.sourceOf(it) }))
 
             ChatTurn(
                 turn.question,

@@ -17,9 +17,7 @@ import kotlinx.coroutines.sync.withLock
 class WorkspaceViewModel(
     private val vaultPath: String,
     private val tools: WorkspaceTools
-) : BaseViewModel<WorkspaceState, WorkspaceIntent, WorkspaceEffect>(
-        WorkspaceState()
-    ) {
+) : BaseViewModel<WorkspaceState, WorkspaceIntent, WorkspaceEffect>(WorkspaceState()) {
     private val pictures = VaultPictures(
         vaultPath,
         tools.attachmentStore,
@@ -89,10 +87,7 @@ class WorkspaceViewModel(
 
             WorkspaceIntent.OnCloseActive -> {
                 change {
-                    it.close(
-                        it.activePane,
-                        it.panes[it.activePane].active
-                    )
+                    it.close(it.activePane, it.panes[it.activePane].active)
                 }
             }
 

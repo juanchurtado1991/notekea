@@ -85,18 +85,13 @@ fun WorkspaceContent(
             paneBounds,
             position
         )?.let { (pane, index) ->
-            onIntent(
-                WorkspaceIntent.OnTabMove(path, pane, index)
-            )
+            onIntent(WorkspaceIntent.OnTabMove(path, pane, index))
         }
 
         Unit
     }
 
-    Surface(
-        modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
-    ) {
+    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Row {
             workspace.panes.forEachIndexed { index, pane ->
                 if (index > 0) PaneDivider()
@@ -214,10 +209,7 @@ private fun RowScope.PaneColumn(
 
 /** A pane without tabs offers the ways to open one. */
 @Composable
-private fun BoxScope.NoTabs(
-    platformConventions: PlatformConventions,
-    actions: WorkspaceStartActions
-) {
+private fun BoxScope.NoTabs(platformConventions: PlatformConventions, actions: WorkspaceStartActions) {
     val keys = { shortcut: Shortcut ->
         shortcut.keys(platformConventions.operatingSystem)
     }
@@ -291,9 +283,7 @@ private fun WorkspaceContentPreview() {
     val notes = listOf("Recipes/Arepas.md", "Welcome.md").map { RelativePath(it) }
 
     NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) {
             WorkspaceContent(
                 WorkspaceState(
                     notes
@@ -314,9 +304,7 @@ private fun WorkspaceContentPreview() {
 @Composable
 private fun WorkspaceContentEmptyPreview() {
     NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) {
             WorkspaceContent(
                 WorkspaceState(),
                 PreviewPlatformConventions.linux,

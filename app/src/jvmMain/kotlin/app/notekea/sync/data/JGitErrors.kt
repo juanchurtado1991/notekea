@@ -54,12 +54,7 @@ internal object JGitErrors {
 
             // An address written with its token ("https://token@host/…") is never shown or kept with it.
             else -> {
-                SyncError.Failed(
-                    (throwable.message ?: throwable::class.simpleName.orEmpty()).replace(
-                        SECRET,
-                        "://"
-                    )
-                )
+                SyncError.Failed((throwable.message ?: throwable::class.simpleName.orEmpty()).replace(SECRET, "://"))
             }
         }
     }

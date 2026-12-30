@@ -18,9 +18,7 @@ class SyncStatusViewModel(
     private val vaultPath: String,
     engines: VaultSyncs,
     private val noteContentStore: NoteContentStore
-) : BaseViewModel<SyncStatusState, SyncStatusIntent, SyncStatusEffect>(
-        SyncStatusState()
-    ) {
+) : BaseViewModel<SyncStatusState, SyncStatusIntent, SyncStatusEffect>(SyncStatusState()) {
     private val engine = engines.of(vaultPath)
 
     init {
@@ -77,10 +75,7 @@ class SyncStatusViewModel(
             }
 
             SyncStatusIntent.OnLeftOutDismiss -> {
-                launchLogged(
-                    FAILED_MESSAGE,
-                    Severity.Warn
-                ) { engine.acknowledgeLeftOut() }
+                launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.acknowledgeLeftOut() }
             }
         }
     }
@@ -95,15 +90,11 @@ class SyncStatusViewModel(
             val theirs = noteContentStore.read(vaultPath, note).orEmpty()
 
             val mine = noteContentStore
-                .read(
-                    vaultPath,
-                    ConflictCopies.copyOf(note)
-                ).orEmpty()
+                .read(vaultPath, ConflictCopies.copyOf(note))
+                .orEmpty()
 
             reduce {
-                it.copy(
-                    review = ConflictReview(note, mine, theirs)
-                )
+                it.copy(review = ConflictReview(note, mine, theirs))
             }
         }
     }
@@ -120,17 +111,11 @@ class SyncStatusViewModel(
     private fun repair(choice: RepairChoice) {
         reduce { it.copy(isRepairShown = false) }
 
-        launchLogged(
-            FAILED_MESSAGE,
-            Severity.Warn
-        ) { engine.repair(choice) }
+        launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.repair(choice) }
     }
 
     // A sync under way keeps the conflicts it started with; any other status says what is left.
-    private fun conflictsAfter(
-        status: SyncStatus,
-        before: List<RelativePath>
-    ): List<RelativePath> = when (status) {
+    private fun conflictsAfter(status: SyncStatus, before: List<RelativePath>): List<RelativePath> = when (status) {
         is SyncStatus.Conflict -> status.notes
         SyncStatus.Syncing -> before
         else -> emptyList()

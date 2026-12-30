@@ -56,10 +56,7 @@ class VaultActionRunnerFixesTest {
             task("# Buy bread")
         )
 
-        assertEquals(
-            "# Home\n\n- [ ] Buy milk\n- [ ] Buy eggs\n- [ ] Buy bread\n",
-            store.texts[HOME]
-        )
+        assertEquals("# Home\n\n- [ ] Buy milk\n- [ ] Buy eggs\n- [ ] Buy bread\n", store.texts[HOME])
     }
 
     // The third review of 2026-12-20: a link's text read as a box ("- [ ] (https://x.com) launch thread").
@@ -112,10 +109,7 @@ class VaultActionRunnerFixesTest {
             done("Water").copy(section = "Home")
         )
 
-        assertEquals(
-            "# Home\n\n- [x] Water\n- [x] Water\n- [x] Call mom\n",
-            store.texts[HOME]
-        )
+        assertEquals("# Home\n\n- [x] Water\n- [x] Water\n- [x] Call mom\n", store.texts[HOME])
     }
 
     @Test
@@ -133,10 +127,7 @@ class VaultActionRunnerFixesTest {
 
         assertEquals(
             listOf(emptyList<RelativePath>(), listOf(DAILY)),
-            listOf(
-                fixture.trash.trashed.toList(),
-                untouched.trash.trashed.toList()
-            )
+            listOf(fixture.trash.trashed.toList(), untouched.trash.trashed.toList())
         )
     }
 
@@ -165,10 +156,7 @@ class VaultActionRunnerFixesTest {
         )
 
         assertEquals(
-            listOf<Any?>(
-                Outcome.Failure(ActionProblem.UnknownNote("Gone")),
-                "# Home\n\n[[Books/Dune]]\n"
-            ),
+            listOf<Any?>(Outcome.Failure(ActionProblem.UnknownNote("Gone")), "# Home\n\n[[Books/Dune]]\n"),
             listOf(missing, store.texts[HOME])
         )
     }
@@ -179,10 +167,7 @@ class VaultActionRunnerFixesTest {
         store.texts[TEMPLATE] = "## Agenda\n"
         fixture.operations.existing += RelativePath("Archive/Home.md")
 
-        val made = fixture.run(
-            notes,
-            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
-        )
+        val made = fixture.run(notes, ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE))
 
         fixture.undo(made)
 
@@ -198,10 +183,7 @@ class VaultActionRunnerFixesTest {
         val refused = NotesError.OperationFailed(HOME.value)
         fixture.trash.outcome = Outcome.Failure(refused)
 
-        val trashed = fixture.run(
-            notes,
-            ActionStep(ActionKind.TRASH, listOf(HOME))
-        )
+        val trashed = fixture.run(notes, ActionStep(ActionKind.TRASH, listOf(HOME)))
 
         assertEquals(
             listOf(true, true, true),
@@ -219,17 +201,11 @@ class VaultActionRunnerFixesTest {
     fun `a note from a template has the template's title once`() = runTest {
         store.texts[TEMPLATE] = "# {{title}}\n\n## Agenda\n"
 
-        fixture.run(
-            notes,
-            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
-        )
+        fixture.run(notes, ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE))
 
         val made = store.texts[RelativePath("Standup.md")].orEmpty()
 
-        assertEquals(
-            1,
-            Regex(pattern = "(?m)^# Standup$").findAll(made).count()
-        )
+        assertEquals(1, Regex(pattern = "(?m)^# Standup$").findAll(made).count())
     }
 
     // Held-out 20 (2026-12-12): the day a note from a template is for reaches the template's date.
@@ -247,19 +223,13 @@ class VaultActionRunnerFixesTest {
             )
         )
 
-        assertEquals(
-            true,
-            "date: 2027-03-04" in store.texts[RelativePath("Standup.md")].orEmpty()
-        )
+        assertEquals(true, "date: 2027-03-04" in store.texts[RelativePath("Standup.md")].orEmpty())
     }
 
     // The review of 2026-12-28: it left a note with its title alone, said done. The note that was made is taken back.
     @Test
     fun `a note from a template that cannot be read fails, and leaves no note`() = runTest {
-        val made = fixture.run(
-            notes,
-            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
-        )
+        val made = fixture.run(notes, ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE))
 
         assertEquals(
             listOf<Any>(Outcome.Failure(ActionProblem.UnknownNote("Meeting")), true),
@@ -284,10 +254,7 @@ class VaultActionRunnerFixesTest {
 
         assertEquals(
             listOf<Any>(true, emptyList<RelativePath>()),
-            listOf(
-                failed is Outcome.Failure,
-                fixture.trash.trashed.toList()
-            )
+            listOf(failed is Outcome.Failure, fixture.trash.trashed.toList())
         )
     }
 
@@ -299,10 +266,7 @@ class VaultActionRunnerFixesTest {
 
         val ticked = fixture.run(notes, done("Pay rent and utilities"))
 
-        assertEquals(
-            listOf<Any?>(true, before),
-            listOf(ticked is Outcome.Failure, store.texts[HOME])
-        )
+        assertEquals(listOf<Any?>(true, before), listOf(ticked is Outcome.Failure, store.texts[HOME]))
     }
 
     // The review of 2026-12-22: linked as the vault was before the plan, a new note got "[[./Plan]]".
@@ -322,10 +286,7 @@ class VaultActionRunnerFixesTest {
                 linked(SHARP)
             )
 
-            assertEquals(
-                "# Home\n\n[[Plan]]\n\n[[Ideas]]\n\n[C# notes](C%23%20notes.md)\n",
-                store.texts[HOME]
-            )
+            assertEquals("# Home\n\n[[Plan]]\n\n[[Ideas]]\n\n[C# notes](C%23%20notes.md)\n", store.texts[HOME])
         }
 
     private fun linked(target: RelativePath) = ActionStep(ActionKind.LINK_NOTES, listOf(HOME), target = target)
@@ -357,17 +318,11 @@ class VaultActionRunnerFixesTest {
             if (store.reads.count { it == standup } == 2) store.texts[standup] = "Mine"
         }
 
-        val made = fixture.run(
-            notes,
-            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
-        )
+        val made = fixture.run(notes, ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE))
 
         fixture.undo(made)
 
-        assertEquals(
-            listOf("Mine", false),
-            listOf(store.texts[standup], standup in fixture.trash.trashed)
-        )
+        assertEquals(listOf("Mine", false), listOf(store.texts[standup], standup in fixture.trash.trashed))
     }
 
     private companion object {

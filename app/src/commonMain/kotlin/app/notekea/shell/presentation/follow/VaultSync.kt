@@ -33,10 +33,7 @@ internal fun SyncStatusOf(sync: SyncStatusViewModel) {
         }
     }
 
-    SyncStatusItem(
-        state.status,
-        { sync.onIntent(SyncStatusIntent.OnOpenSettings) }
-    )
+    SyncStatusItem(state.status, { sync.onIntent(SyncStatusIntent.OnOpenSettings) })
 }
 
 /**
@@ -63,15 +60,9 @@ internal fun VaultStatusOf(
 internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
     val state by sync.state.collectAsState()
 
-    ConflictBanner(
-        state.conflicts,
-        { sync.onIntent(SyncStatusIntent.OnReview(it)) }
-    )
+    ConflictBanner(state.conflicts, { sync.onIntent(SyncStatusIntent.OnReview(it)) })
 
-    RepairBanner(
-        state.unfinished != null,
-        { sync.onIntent(SyncStatusIntent.OnRepairShow) }
-    )
+    RepairBanner(state.unfinished != null, { sync.onIntent(SyncStatusIntent.OnRepairShow) })
 
     if (state.isRepairShown) {
         RepairDialog(
@@ -82,10 +73,7 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
     }
 
     if (state.leftOut.isNotEmpty()) {
-        LargeFilesDialog(
-            state.leftOut,
-            { sync.onIntent(SyncStatusIntent.OnLeftOutDismiss) }
-        )
+        LargeFilesDialog(state.leftOut, { sync.onIntent(SyncStatusIntent.OnLeftOutDismiss) })
     }
 
     state.review?.let { review ->

@@ -16,10 +16,7 @@ import kotlin.io.path.writeText
  * and the other functions change it as the script's commands do. A test checks both build the same files.
  */
 @OptIn(ExperimentalPathApi::class)
-class SmokeScenarios(
-    private val smokeData: Path,
-    private val scratch: Path
-) {
+class SmokeScenarios(private val smokeData: Path, private val scratch: Path) {
     private val playground = scratch.resolve(PLAYGROUND)
 
     fun prepare() {
@@ -34,9 +31,8 @@ class SmokeScenarios(
         datedRecipes()
 
         scratch
-            .resolve(
-                "New Vault Location/My Notes/Existing note.md"
-            ).writeText("# Existing note\n")
+            .resolve("New Vault Location/My Notes/Existing note.md")
+            .writeText("# Existing note\n")
 
         scratch.resolve("Locked Vault/Locked note.md").writeText("# Locked note\n")
         EditorNotes.write(playground.resolve(EDITOR))
@@ -61,15 +57,12 @@ class SmokeScenarios(
         Files.createDirectories(playground.resolve("Inbox"))
 
         playground
-            .resolve(
-                "Inbox/Created outside.md"
-            ).writeText("---\ntags: [inbox]\n---\n\n# Created outside\n")
+            .resolve("Inbox/Created outside.md")
+            .writeText("---\ntags: [inbox]\n---\n\n# Created outside\n")
 
         playground
             .resolve("Travel/Lisbon trip.md")
-            .writeText(
-                "---\ntags: [travel, edited]\ndates: 2026-11-14 to 2026-11-20\n---\n\n# Lisbon trip\n"
-            )
+            .writeText("---\ntags: [travel, edited]\ndates: 2026-11-14 to 2026-11-20\n---\n\n# Lisbon trip\n")
 
         Files.deleteIfExists(playground.resolve("Ideas/Reading list.md"))
     }

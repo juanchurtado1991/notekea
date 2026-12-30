@@ -34,10 +34,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
         val viewModel = SettingsHelpViewModel(
             { question, _, history ->
                 asked += history
-                flowOf(
-                    SettingsHelpStep.Reply("A key"),
-                    SettingsHelpStep.Reply("A key for $question")
-                )
+                flowOf(SettingsHelpStep.Reply("A key"), SettingsHelpStep.Reply("A key for $question"))
             },
             FindSettingUseCase(model),
             FakeModelReadinessSource()
@@ -50,21 +47,10 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
         assertEquals(
             listOf<Any?>(
                 listOf(
-                    SettingsHelpExchange(
-                        "what is GitHub?",
-                        "A key for what is GitHub?"
-                    ),
-                    SettingsHelpExchange(
-                        "is it free?",
-                        "A key for is it free?"
-                    )
+                    SettingsHelpExchange("what is GitHub?", "A key for what is GitHub?"),
+                    SettingsHelpExchange("is it free?", "A key for is it free?")
                 ),
-                listOf(
-                    SettingsHelpExchange(
-                        "what is GitHub?",
-                        "A key for what is GitHub?"
-                    )
-                ),
+                listOf(SettingsHelpExchange("what is GitHub?", "A key for what is GitHub?")),
                 false,
                 ""
             ),

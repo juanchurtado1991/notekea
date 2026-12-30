@@ -14,13 +14,12 @@ class ColorThemeSchemesTest {
             listOf(false, true).flatMap { dark ->
                 val mode = if (dark) "dark" else "light"
 
-                pairsOf(
-                    scheme = ColorThemeSchemes.of(theme, dark)
-                ).filter { (_, text, background) ->
-                    contrastOf(text, background) < WCAG_AA
-                }.map { (name, text, background) ->
-                    "$theme $mode $name %.2f".format(contrastOf(text, background))
-                }
+                pairsOf(scheme = ColorThemeSchemes.of(theme, dark))
+                    .filter { (_, text, background) ->
+                        contrastOf(text, background) < WCAG_AA
+                    }.map { (name, text, background) ->
+                        "$theme $mode $name %.2f".format(contrastOf(text, background))
+                    }
             }
         }
 
@@ -40,10 +39,7 @@ class ColorThemeSchemesTest {
             }
         }
 
-        assertEquals(
-            ColorTheme.SKY to emptyList(),
-            ColorTheme.DEFAULT to flat
-        )
+        assertEquals(ColorTheme.SKY to emptyList(), ColorTheme.DEFAULT to flat)
     }
 
     @Test
@@ -64,9 +60,8 @@ class ColorThemeSchemesTest {
 
     /** The lightest a card's label sits on: a white picture under the bottom of its shade. */
     private fun shadeOverWhite(scrim: Color): Color = scrim
-        .copy(
-            alpha = CARD_SHADE_ALPHA
-        ).compositeOver(Color.White)
+        .copy(alpha = CARD_SHADE_ALPHA)
+        .compositeOver(Color.White)
 
     /** The texts the app draws and what they are drawn on: the page, panes, selection, buttons, tags and links. */
     private fun pairsOf(scheme: ColorScheme) = with(scheme) {

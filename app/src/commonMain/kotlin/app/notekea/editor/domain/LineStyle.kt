@@ -45,10 +45,7 @@ sealed interface LineStyle {
                 !it.isTask
         }
 
-        override fun add(
-            line: String,
-            number: Int
-        ): String = listItem(line, MarkdownSyntax.BULLET)
+        override fun add(line: String, number: Int): String = listItem(line, MarkdownSyntax.BULLET)
 
         override fun remove(line: String): String = withoutListMarker(line)
     }

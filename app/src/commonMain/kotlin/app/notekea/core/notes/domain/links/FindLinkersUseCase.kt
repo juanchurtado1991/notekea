@@ -38,10 +38,7 @@ class FindLinkersUseCase(
                     }
             }
 
-        val grouped = pairs.groupBy(
-            { it.first },
-            { it.second }
-        )
+        val grouped = pairs.groupBy({ it.first }, { it.second })
 
         return grouped.mapValues { (_, sources) ->
             sources.sortedBy { it.value }

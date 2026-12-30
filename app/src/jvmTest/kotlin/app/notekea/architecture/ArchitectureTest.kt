@@ -17,10 +17,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         filesInLayer(layer = DOMAIN_LAYER)
             .assertFalse(additionalMessage = "ARCHITECTURE.md §1") { file ->
                 file.imports.any { import ->
-                    val isOtherLayer = importsLayer(
-                        import.name,
-                        listOf(DATA_LAYER, PRESENTATION_LAYER, DI_LAYER)
-                    )
+                    val isOtherLayer = importsLayer(import.name, listOf(DATA_LAYER, PRESENTATION_LAYER, DI_LAYER))
 
                     isOtherLayer ||
                         forbiddenDomainImportPrefixes.any { import.name.startsWith(it) }
@@ -43,9 +40,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         productionScope
             .classes(includeNested = false)
             .withNameEndingWith("Error")
-            .assertFalse(
-                additionalMessage = "ARCHITECTURE.md §3: declare it as a sealed interface"
-            ) { true }
+            .assertFalse(additionalMessage = "ARCHITECTURE.md §3: declare it as a sealed interface") { true }
     }
 
     @Test
@@ -152,17 +147,13 @@ class ArchitectureTest : ArchitectureTestBase() {
 
         allCodeScope
             .functions(includeNested = true, includeLocal = true)
-            .assertFalse(
-                additionalMessage = "GUIDELINES.md §1: declare it in the interface or a class"
-            ) {
+            .assertFalse(additionalMessage = "GUIDELINES.md §1: declare it in the interface or a class") {
                 extendedTypeName(it.receiverType) in interfaceNames
             }
 
         allCodeScope
             .properties(includeNested = true)
-            .assertFalse(
-                additionalMessage = "GUIDELINES.md §1: declare it in the interface or a class"
-            ) {
+            .assertFalse(additionalMessage = "GUIDELINES.md §1: declare it in the interface or a class") {
                 extendedTypeName(it.receiverType) in interfaceNames
             }
     }

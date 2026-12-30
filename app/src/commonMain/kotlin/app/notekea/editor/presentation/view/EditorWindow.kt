@@ -62,10 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Markdown highlighting plus the find matches, read inside the transformation so they restyle at once. */
 @Composable
-private fun rememberHighlighting(
-    page: EditorPageState,
-    find: FindState?
-): MarkdownOutputTransformation {
+private fun rememberHighlighting(page: EditorPageState, find: FindState?): MarkdownOutputTransformation {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
     val codeFontFamily = LocalNotekeaCodeTextStyle.current.fontFamily
@@ -142,10 +139,8 @@ internal fun EditorWindow(
                         )
                     }
                 }
-            ).linkHovers(
-                page = page,
-                onOverLink = { isOverLink = it }
-            ).linkHand(isOverLink = isOverLink)
+            ).linkHovers(page = page, onOverLink = { isOverLink = it })
+            .linkHand(isOverLink = isOverLink)
             .onPlaced { page.fieldPlace = it }
             .wholeNote(buffer = page.buffer, label = label)
             .focusRequester(focusRequester = page.focusRequester)
@@ -202,10 +197,7 @@ private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier 
         val length = buffer.text.length
 
         buffer.edit {
-            selection = TextRange(
-                start.coerceIn(0, length),
-                end.coerceIn(0, length)
-            )
+            selection = TextRange(start.coerceIn(0, length), end.coerceIn(0, length))
         }
 
         true

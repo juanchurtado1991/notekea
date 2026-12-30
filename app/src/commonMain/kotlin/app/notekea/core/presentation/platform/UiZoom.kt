@@ -55,15 +55,10 @@ private fun ZoomedContent(
 
     val system = LocalDensity.current
 
-    val resetHint = platformConventions.zoomResetShortcut.label(
-        platformConventions.operatingSystem
-    )
+    val resetHint = platformConventions.zoomResetShortcut.label(platformConventions.operatingSystem)
 
     CompositionLocalProvider(
-        LocalDensity provides Density(
-            system.density * scale,
-            system.fontScale
-        ),
+        LocalDensity provides Density(system.density * scale, system.fontScale),
         LocalUiZoom provides UiZoomState(
             scale,
             { onIntent(UiZoomIntent.OnReset) },

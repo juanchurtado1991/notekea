@@ -71,12 +71,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         { url ->
             onFetch(url)
 
-            Outcome.Success(
-                FetchedPage(
-                    url,
-                    pages[url].orEmpty()
-                )
-            )
+            Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
         },
         { page ->
             Outcome.Success(articleOf(page))
@@ -134,9 +129,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         dispatchers
     )
 
-    private fun kotlinx.coroutines.test.TestScope.asked(
-        viewModel: ClipViewModel = viewModel()
-    ): ClipViewModel {
+    private fun kotlinx.coroutines.test.TestScope.asked(viewModel: ClipViewModel = viewModel()): ClipViewModel {
         viewModel.onIntent(ClipIntent.OnOpen)
         viewModel.onIntent(ClipIntent.OnUrlChange(URL))
         viewModel.onIntent(ClipIntent.OnClip)
@@ -182,10 +175,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                         "web sources/introduction/Datadog.md"
                     )
                 ),
-                listOf(
-                    alone,
-                    store.texts.keys.map { it.value }
-                )
+                listOf(alone, store.texts.keys.map { it.value })
             )
         }
 
@@ -263,10 +253,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
         val index = store.texts.getValue(RelativePath("web sources/Introduction.md"))
 
-        assertEquals(
-            false,
-            "levels:" in index
-        )
+        assertEquals(false, "levels:" in index)
     }
 
     // The code review of 2026-11-22: a section with a page the vault refused was opened on notes left empty.
@@ -298,9 +285,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         scanner.addNote(NoteFile(RelativePath("web sources/Old.md"), null, null))
         store.onRead = { error("The disk broke") }
 
-        viewModel.onIntent(
-            ClipIntent.OnUpdate(WebSourcesFolder.PATH, true)
-        )
+        viewModel.onIntent(ClipIntent.OnUpdate(WebSourcesFolder.PATH, true))
 
         advanceUntilIdle()
 
@@ -326,12 +311,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         advanceUntilIdle()
         collector.cancel()
 
-        assertEquals(
-            listOf<ClipEffect>(
-                ClipEffect.Rewritten(note)
-            ),
-            effects
-        )
+        assertEquals(listOf<ClipEffect>(ClipEffect.Rewritten(note)), effects)
     }
 
     // One source updated by hand put off every other's automatic update.
@@ -387,10 +367,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         advanceUntilIdle()
         collector.cancel()
 
-        assertEquals(
-            listOf<ClipEffect>(ClipEffect.Rewritten(note)),
-            effects
-        )
+        assertEquals(listOf<ClipEffect>(ClipEffect.Rewritten(note)), effects)
     }
 
     // The address was read again at each step: edited meanwhile, the clip was of another page.
@@ -424,10 +401,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         viewModel.onIntent(ClipIntent.OnClipPage)
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(RelativePath("web sources/Introduction.md")),
-            store.texts.keys.toList()
-        )
+        assertEquals(listOf(RelativePath("web sources/Introduction.md")), store.texts.keys.toList())
     }
 
     @Test

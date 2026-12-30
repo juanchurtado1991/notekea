@@ -10,10 +10,7 @@ class MarkdownBlocksTest {
     fun `a table or a divider inserted with a selection goes after it and keeps the selected text`() {
         val text = "Keep this"
 
-        val results = listOf(
-            FormatAction.Table(listOf("A"), 1, "Text"),
-            FormatAction.Divider
-        ).map { action ->
+        val results = listOf(FormatAction.Table(listOf("A"), 1, "Text"), FormatAction.Divider).map { action ->
             val edit = formatter.format(
                 text,
                 0,
@@ -28,12 +25,6 @@ class MarkdownBlocksTest {
             )
         }
 
-        assertEquals(
-            listOf(
-                "Keep this\n\n| A |\n| --- |\n| Text |\n",
-                "Keep this\n\n---\n\n"
-            ),
-            results
-        )
+        assertEquals(listOf("Keep this\n\n| A |\n| --- |\n| Text |\n", "Keep this\n\n---\n\n"), results)
     }
 }

@@ -38,10 +38,7 @@ class ReadCommandTextTest {
             waiting.shutdownNow()
         }
 
-        assertEquals(
-            listOf("<false>", null),
-            listOf(printed, stuck)
-        )
+        assertEquals(listOf("<false>", null), listOf(printed, stuck))
     }
 
     // The audit of 2026-12-21: the test above passed with either setting's default reader put back to one with no
@@ -51,10 +48,7 @@ class ReadCommandTextTest {
         val sleeper = listOf(java, programOf("Thread.sleep(600_000);"))
         val dispatchers = FakeAppDispatchers(StandardTestDispatcher())
 
-        val readers = listOf(
-            CommandSystemMotion(LINUX, dispatchers).run,
-            CommandSystemAccent(LINUX, dispatchers).run
-        )
+        val readers = listOf(CommandSystemMotion(LINUX, dispatchers).run, CommandSystemAccent(LINUX, dispatchers).run)
 
         val waiting = Executors.newFixedThreadPool(readers.size)
 
@@ -68,10 +62,7 @@ class ReadCommandTextTest {
             waiting.shutdownNow()
         }
 
-        assertEquals(
-            listOf(null, null),
-            read
-        )
+        assertEquals(listOf(null, null), read)
     }
 
     // `xdg-open` runs the viewer itself on a desktop it does not know: the viewer was closed after ten seconds and the
@@ -84,10 +75,7 @@ class ReadCommandTextTest {
         val failed = launchCommand(listOf(java, "--no-such-option"))
 
         try {
-            assertEquals(
-                listOf(0, 1, true, 1),
-                listOf(opened, viewers.size, viewers.all { it.isAlive }, failed)
-            )
+            assertEquals(listOf(0, 1, true, 1), listOf(opened, viewers.size, viewers.all { it.isAlive }, failed))
         } finally {
             viewers.forEach { it.destroyForcibly() }
         }
@@ -113,10 +101,7 @@ class ReadCommandTextTest {
 
             children.forEach { it.onExit().get(WAIT_SECONDS, TimeUnit.SECONDS) }
 
-            assertEquals(
-                listOf(2, true),
-                listOf(children.size, process.waitFor(WAIT_SECONDS, TimeUnit.SECONDS))
-            )
+            assertEquals(listOf(2, true), listOf(children.size, process.waitFor(WAIT_SECONDS, TimeUnit.SECONDS)))
         } finally {
             (children + shell).forEach { it.destroyForcibly() }
         }
@@ -127,9 +112,7 @@ class ReadCommandTextTest {
         val folder = Files.createTempDirectory("notekea-command")
         val source = folder.resolve("Tool.java")
 
-        source.writeText(
-            "class Tool { public static void main(String[] a) throws Exception { $body } }"
-        )
+        source.writeText("class Tool { public static void main(String[] a) throws Exception { $body } }")
 
         return source.absolutePathString()
     }

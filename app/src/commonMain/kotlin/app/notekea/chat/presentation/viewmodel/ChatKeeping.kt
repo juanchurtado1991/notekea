@@ -51,10 +51,7 @@ internal class ChatKeeping(
         val kept = historyStore.load(vaultPath = vaultPath).last(MAX_TURNS)
 
         val entries = kept.turns.mapIndexed { index, turn ->
-            ChatEntry.of(
-                turn,
-                index.toLong()
-            )
+            ChatEntry.of(turn, index.toLong())
         }
 
         summary = kept.summary

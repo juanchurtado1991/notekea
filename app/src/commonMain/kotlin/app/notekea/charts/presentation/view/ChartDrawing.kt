@@ -121,19 +121,10 @@ private fun DrawScope.drawGroup(
 
     val label = measurer.measure(
         node.text,
-        paint.textStyle.copy(
-            paint.text,
-            paint.textStyle.fontSize * (view.scale / density)
-        )
+        paint.textStyle.copy(paint.text, paint.textStyle.fontSize * (view.scale / density))
     )
 
-    drawText(
-        label,
-        topLeft = Offset(
-            topLeft.x + WORDS_PADDING * view.scale,
-            topLeft.y + WORDS_PADDING * view.scale
-        )
-    )
+    drawText(label, topLeft = Offset(topLeft.x + WORDS_PADDING * view.scale, topLeft.y + WORDS_PADDING * view.scale))
 }
 
 private fun DrawScope.drawEdge(
@@ -155,23 +146,14 @@ private fun DrawScope.drawEdge(
         if (isChosen) CHOSEN_STROKE else STROKE
     )
 
-    val angle = atan2(
-        end.y - start.y,
-        end.x - start.x
-    )
+    val angle = atan2(end.y - start.y, end.x - start.x)
 
     val head = Path().apply {
         moveTo(end.x, end.y)
 
-        lineTo(
-            end.x - ARROW_HEAD * cos(angle - ARROW_ANGLE),
-            end.y - ARROW_HEAD * sin(angle - ARROW_ANGLE)
-        )
+        lineTo(end.x - ARROW_HEAD * cos(angle - ARROW_ANGLE), end.y - ARROW_HEAD * sin(angle - ARROW_ANGLE))
 
-        lineTo(
-            end.x - ARROW_HEAD * cos(angle + ARROW_ANGLE),
-            end.y - ARROW_HEAD * sin(angle + ARROW_ANGLE)
-        )
+        lineTo(end.x - ARROW_HEAD * cos(angle + ARROW_ANGLE), end.y - ARROW_HEAD * sin(angle + ARROW_ANGLE))
 
         close()
     }
@@ -181,29 +163,17 @@ private fun DrawScope.drawEdge(
 
     val label = measurer.measure(
         edge.label,
-        paint.textStyle.copy(
-            paint.text,
-            paint.textStyle.fontSize * (view.scale / density)
-        )
+        paint.textStyle.copy(paint.text, paint.textStyle.fontSize * (view.scale / density))
     )
 
-    val middle = Offset(
-        (start.x + end.x) / 2,
-        (start.y + end.y) / 2
-    )
+    val middle = Offset((start.x + end.x) / 2, (start.y + end.y) / 2)
 
-    val topLeft = Offset(
-        middle.x - label.size.width / 2f,
-        middle.y - label.size.height / 2f
-    )
+    val topLeft = Offset(middle.x - label.size.width / 2f, middle.y - label.size.height / 2f)
 
     drawRect(
         paint.box,
         topLeft,
-        Size(
-            label.size.width.toFloat(),
-            label.size.height.toFloat()
-        )
+        Size(label.size.width.toFloat(), label.size.height.toFloat())
     )
 
     drawText(label, topLeft = topLeft)
@@ -240,10 +210,7 @@ private fun DrawScope.drawWords(
     val left = topLeft.x + (size.width - words.size.width) / 2
     val top = topLeft.y + (size.height - words.size.height) / 2
 
-    drawText(
-        words,
-        topLeft = Offset(left, top)
-    )
+    drawText(words, topLeft = Offset(left, top))
 }
 
 // A box's shape: filled with its color's tint, or the sticky note's; words alone have none unless chosen.

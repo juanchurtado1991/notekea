@@ -41,10 +41,7 @@ fun SuiteBuilder.sourceCases() {
 }
 
 private fun SuiteBuilder.document() {
-    automated(
-        "4.5-01",
-        "A document in the vault is listed in Files and opens read-only as its text"
-    ) {
+    automated("4.5-01", "A document in the vault is listed in Files and opens read-only as its text") {
         Files.writeString(
             file("$PLAYGROUND/$GUIDE"),
             "<html><head><title>Field guide</title></head><body><h1>$GUIDE_HEADING</h1>" +
@@ -88,10 +85,7 @@ private fun SuiteBuilder.pdfPages() {
 }
 
 private fun SuiteBuilder.localClip() {
-    automated(
-        "4.4-01",
-        "Clip a web page refuses an address on this computer before downloading anything"
-    ) {
+    automated("4.4-01", "Clip a web page refuses an address on this computer before downloading anything") {
         openPlayground()
         click("Clip a web page")
         click("https://example.com/an-article")
@@ -180,10 +174,7 @@ private fun SuiteBuilder.allOfSection() {
             containing = "Page ${StandInDocsSite.PAGES} explains"
         )
 
-        expectFile(
-            "$PLAYGROUND/web sources/Intro.md",
-            containing = "[[intro/Page 1|Page 1]]"
-        )
+        expectFile("$PLAYGROUND/web sources/Intro.md", containing = "[[intro/Page 1|Page 1]]")
 
         expectFile(
             "$PLAYGROUND/web sources/Intro.md",
@@ -232,10 +223,7 @@ private fun SuiteBuilder.clipWithBrowser() {
 }
 
 private fun SuiteBuilder.review() {
-    automated(
-        "4.6-01",
-        "Study cards written in a note are reviewed, and Good writes the next date in the note"
-    ) {
+    automated("4.6-01", "Study cards written in a note are reviewed, and Good writes the next date in the note") {
         Files.writeString(file("$PLAYGROUND/$CARDS"), "# Capitals\n\n#flashcards\n\n$QUESTION::$ANSWER\n")
         openPlayground()
         clickIcon("Study cards")

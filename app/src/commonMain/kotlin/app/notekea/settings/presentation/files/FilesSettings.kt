@@ -40,10 +40,7 @@ internal fun FilesSettings(
     // Read again each time the page shows: Obsidian may have changed these since, and a save writes them whole.
     LaunchedEffect(Unit) { onIntent(FilesSettingsIntent.OnShown) }
 
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_files),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_files), modifier) {
         if (!state.hasVault) {
             NotekeaMutedText(
                 stringResource(Res.string.settings_files_no_vault),

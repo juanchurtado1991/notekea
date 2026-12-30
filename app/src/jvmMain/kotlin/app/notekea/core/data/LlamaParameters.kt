@@ -20,10 +20,7 @@ object LlamaParameters {
 
     /** The native library goes to [nativeFolder], made if needed, not `/tmp`: called before a model loads. */
     fun extractTo(nativeFolder: String) {
-        System.setProperty(
-            NATIVE_FOLDER_PROPERTY,
-            Files.createDirectories(Path.of(nativeFolder)).toString()
-        )
+        System.setProperty(NATIVE_FOLDER_PROPERTY, Files.createDirectories(Path.of(nativeFolder)).toString())
     }
 
     private const val ERRORS_ONLY = 1

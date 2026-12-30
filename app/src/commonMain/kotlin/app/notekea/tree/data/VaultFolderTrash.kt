@@ -31,10 +31,7 @@ class VaultFolderTrash(
         withContext(dispatchers.io) { moveNow(vaultPath, path) }
     }
 
-    private fun moveNow(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<TrashLocation, NotesError> {
+    private fun moveNow(vaultPath: String, path: RelativePath): Outcome<TrashLocation, NotesError> {
         val source = vaultPath.toPath() / path.value
 
         if (fileSystem.metadataOrNull(path = source) == null) {
@@ -45,10 +42,7 @@ class VaultFolderTrash(
             val trashFolder = vaultPath.toPath() / VaultTrash.NAME
             fileSystem.createDirectories(trashFolder)
 
-            fileSystem.atomicMove(
-                source,
-                freeTarget(trashFolder, path)
-            )
+            fileSystem.atomicMove(source, freeTarget(trashFolder, path))
 
             Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER)
         } catch (_: IOException) {

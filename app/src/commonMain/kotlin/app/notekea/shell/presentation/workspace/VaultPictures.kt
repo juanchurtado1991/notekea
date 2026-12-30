@@ -32,10 +32,7 @@ internal class VaultPictures(
         it.scaledToCover(size.width, size.height)
     }
 
-    private suspend fun <T> read(
-        path: RelativePath,
-        shown: (ImageBitmap) -> T
-    ): T? = reading.withPermit {
+    private suspend fun <T> read(path: RelativePath, shown: (ImageBitmap) -> T): T? = reading.withPermit {
         val bytes = attachmentStore.read(vaultPath, path).valueOrNull()
         val whole = bytes?.let { decodedImage(it, dispatchers.default) }
         whole?.let { withContext(dispatchers.default) { shown(it) } }

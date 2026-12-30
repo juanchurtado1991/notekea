@@ -9,10 +9,7 @@ import app.notekea.core.platform.domain.SystemEnvironment
  * What Copy diagnostics puts on the clipboard: the app, OS and Java versions, and the last [LOG_LINES] lines of the
  * app's log, which never holds note text.
  */
-class GetDiagnosticsUseCase(
-    private val systemEnvironment: SystemEnvironment,
-    private val logStore: LogStore
-) {
+class GetDiagnosticsUseCase(private val systemEnvironment: SystemEnvironment, private val logStore: LogStore) {
     suspend operator fun invoke(): String {
         val header = listOf(
             TITLE,

@@ -10,10 +10,7 @@ import kotlin.test.assertEquals
 
 class GetNoteCoverUseCaseTest {
     private val store = FakeNoteContentStore()
-    private val getNoteCover = GetNoteCoverUseCase(
-        store,
-        FakeVaultSettingsReader()
-    )
+    private val getNoteCover = GetNoteCoverUseCase(store, FakeVaultSettingsReader())
     private val files = listOf(
         "attachments/plate.png",
         "attachments/menu.pdf",
@@ -34,10 +31,7 @@ class GetNoteCoverUseCaseTest {
             getNoteCover(VAULT, NOTE, files)?.value
         }
 
-        assertEquals(
-            listOf("attachments/plate.png", "Recipes/corn.jpg", null, null),
-            covers
-        )
+        assertEquals(listOf("attachments/plate.png", "Recipes/corn.jpg", null, null), covers)
     }
 
     companion object {

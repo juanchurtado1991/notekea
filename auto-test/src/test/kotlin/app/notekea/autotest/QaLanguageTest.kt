@@ -26,10 +26,7 @@ class QaLanguageTest {
 
         QaLanguage.startInSpanishOnce(folder)
 
-        assertEquals(
-            listOf(AppLanguage.SPANISH, AppLanguage.ENGLISH),
-            listOf(first, languageIn(folder))
-        )
+        assertEquals(listOf(AppLanguage.SPANISH, AppLanguage.ENGLISH), listOf(first, languageIn(folder)))
     }
 
     private fun languageIn(folder: Path): AppLanguage = runBlocking {

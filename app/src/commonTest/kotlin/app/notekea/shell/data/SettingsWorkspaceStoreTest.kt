@@ -14,23 +14,14 @@ import kotlin.test.assertEquals
 class SettingsWorkspaceStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
-    private val store = SettingsWorkspaceStore(
-        settings,
-        FakeAppDispatchers(testDispatcher)
-    )
+    private val store = SettingsWorkspaceStore(settings, FakeAppDispatchers(testDispatcher))
 
     @Test
     fun `each vault's panes and tabs come back as they were left, and a vault never saved has none`() =
         runTest(testDispatcher) {
             val split = Workspace(
                 listOf(
-                    EditorPane(
-                        listOf(
-                            "Recipes/Arepas.md",
-                            "attachments/plate.png"
-                        ).map(::RelativePath),
-                        1
-                    ),
+                    EditorPane(listOf("Recipes/Arepas.md", "attachments/plate.png").map(::RelativePath), 1),
                     EditorPane(listOf(RelativePath("Projects")), 0)
                 ),
                 1
@@ -49,9 +40,7 @@ class SettingsWorkspaceStoreTest {
         }
 
     @Test
-    fun `text that does not make a workspace is no workspace`() = runTest(
-        testDispatcher
-    ) {
+    fun `text that does not make a workspace is no workspace`() = runTest(testDispatcher) {
         val key = "workspace." + VaultKeyHash.of("/v")
 
         val broken = listOf("x\n/0\nA.md", "0\nA.md", "3\n/0\nA.md", "0\n/5\nA.md", "0\n/0\n/0\n/0\nA.md")

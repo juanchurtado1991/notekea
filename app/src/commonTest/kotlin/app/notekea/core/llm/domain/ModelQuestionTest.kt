@@ -33,10 +33,7 @@ class ModelQuestionTest {
         assertEquals("{\"a\": 1}", second)
 
         assertEquals(
-            listOf(
-                GenerationOptions(9, 0f, jsonSchema = "{}"),
-                GenerationOptions(9, 0.7f, jsonSchema = "{}")
-            ),
+            listOf(GenerationOptions(9, 0f, jsonSchema = "{}"), GenerationOptions(9, 0.7f, jsonSchema = "{}")),
             engine.options
         )
     }

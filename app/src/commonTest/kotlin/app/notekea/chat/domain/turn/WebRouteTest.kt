@@ -60,10 +60,7 @@ class WebRouteTest {
         mapOf(
             WorkKind.WEB to listOf(
                 webSearch,
-                FetchTool(
-                    { Outcome.Success("A page.") },
-                    pagePassagesOf(engine)
-                ),
+                FetchTool({ Outcome.Success("A page.") }, pagePassagesOf(engine)),
                 ReadTool(cache),
                 ChangeTools.clip,
                 AskUserTool(),
@@ -132,10 +129,7 @@ class WebRouteTest {
             TurnTask(task),
             VAULT,
             paths.map { entry(it) },
-            ActionContext(
-                "2026-12-01",
-                notes = paths.map { it.removeSuffix(".md") }
-            ),
+            ActionContext("2026-12-01", notes = paths.map { it.removeSuffix(".md") }),
             null
         ).toList()
     }
@@ -155,10 +149,7 @@ class WebRouteTest {
             loopTurn(engine, cache, toolsets, FrameSource { _, _, _, _, _, _, _, _ -> open })
         )
 
-        assertEquals(
-            listOf(false, listOf("restaurants Lisbon")),
-            listOf(steps.last() is AgentStep.Asked, searched)
-        )
+        assertEquals(listOf(false, listOf("restaurants Lisbon")), listOf(steps.last() is AgentStep.Asked, searched))
     }
 
     // "Look up the opening hours and add them to my Lisbon note", with two notes of Lisbon: the chat chose one.
@@ -177,10 +168,7 @@ class WebRouteTest {
             listOf(AskedChange.ADD_TEXT)
         )
 
-        assertEquals(
-            listOf(true, emptyList<String>()),
-            listOf(steps.last() is AgentStep.Asked, searched)
-        )
+        assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Asked, searched))
     }
 
     // The final review (2026-12-28): what a note read says of the person went out in the query.
@@ -213,10 +201,7 @@ class WebRouteTest {
             listOf("""{"tool":"web_search","query":"buy soil moisture sensor"}""")
         )
 
-        assertEquals(
-            listOf(true, emptyList<String>()),
-            listOf(steps.last() is AgentStep.Asked, searched)
-        )
+        assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Asked, searched))
     }
 
     @Test
@@ -254,10 +239,7 @@ class WebRouteTest {
                 "\"tool\"" in it
             }
 
-        assertEquals(
-            listOf(false, true),
-            listOf(WebSearchTool.NAME in schema, "\"${ProposeTool.NAME}\"" in schema)
-        )
+        assertEquals(listOf(false, true), listOf(WebSearchTool.NAME in schema, "\"${ProposeTool.NAME}\"" in schema))
     }
 
     private companion object {

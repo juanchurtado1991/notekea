@@ -149,25 +149,16 @@ class ImpossibleChangeTest {
             )
         )
 
-        val again = ChangeTools.writeNote.run(
-            ToolCall("write_note", written),
-            contextOf("add milk to it", last)
-        )
+        val again = ChangeTools.writeNote.run(ToolCall("write_note", written), contextOf("add milk to it", last))
 
-        assertEquals(
-            true,
-            "call write_note with another title" in again.forModel
-        )
+        assertEquals(true, "call write_note with another title" in again.forModel)
     }
 
     @Test
     fun `a task no open task reads like is answered with the note's open tasks`() = runTest {
         val answer = replyOf(ChangeTools.completeTask, contextOf("mark go to the gym as done"), task("Go to the gym"))
 
-        assertEquals(
-            true,
-            "Its open tasks:\n- Call mom\n- Call dentist\n- Pay rent\n" in answer
-        )
+        assertEquals(true, "Its open tasks:\n- Call mom\n- Call dentist\n- Pay rent\n" in answer)
     }
 
     @Test
@@ -182,27 +173,18 @@ class ImpossibleChangeTest {
                 said(
                     ChangeTools.createNote,
                     "create a note Lista de compras like Shopping list",
-                    mapOf(
-                        "title" to "Lista de compras",
-                        "template" to "Shopping list"
-                    )
+                    mapOf("title" to "Lista de compras", "template" to "Shopping list")
                 ),
                 said(
                     ChangeTools.createNote,
                     "create a note Standup",
-                    mapOf(
-                        "title" to "Standup",
-                        "template" to "Meeting"
-                    )
+                    mapOf("title" to "Standup", "template" to "Meeting")
                 ),
                 said(
                     ChangeTools.createNote,
                     "create a note Groceries from the shopping list template",
                     template = "the shopping list template",
-                    arguments = mapOf(
-                        "title" to "Groceries",
-                        "template" to "Shopping list"
-                    )
+                    arguments = mapOf("title" to "Groceries", "template" to "Shopping list")
                 )
             )
         )
@@ -218,37 +200,25 @@ class ImpossibleChangeTest {
                     ChangeTools.addTask,
                     "add \"set up the router\" to Home",
                     asked = setOf(AskedChange.ADD_TASK),
-                    arguments = mapOf(
-                        "note" to "Home",
-                        "text" to "set up the router"
-                    )
+                    arguments = mapOf("note" to "Home", "text" to "set up the router")
                 ),
                 said(
                     ChangeTools.addTask,
                     "add move the couch to my Home note",
                     asked = setOf(AskedChange.ADD_TASK),
-                    arguments = mapOf(
-                        "note" to "Home",
-                        "text" to "move the couch"
-                    )
+                    arguments = mapOf("note" to "Home", "text" to "move the couch")
                 ),
                 said(
                     ChangeTools.addTask,
                     "add the tag couch to Home",
                     asked = setOf(AskedChange.TAG),
-                    arguments = mapOf(
-                        "note" to "Home",
-                        "text" to "tag couch"
-                    )
+                    arguments = mapOf("note" to "Home", "text" to "tag couch")
                 )
             )
         )
     }
 
-    private fun task(text: String) = mapOf(
-        "note" to "Home",
-        "text" to text
-    )
+    private fun task(text: String) = mapOf("note" to "Home", "text" to text)
 
     private companion object {
         const val GYM = "Go to the gym"

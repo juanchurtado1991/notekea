@@ -39,25 +39,16 @@ class WaylandClipboardReaderTest {
             }
         }
 
-        assertContentEquals(
-            png,
-            bytesOf(reader.image())
-        )
+        assertContentEquals(png, bytesOf(reader.image()))
 
         assertEquals(
-            listOf(
-                listOf("wl-paste", "--list-types"),
-                listOf("wl-paste", "--no-newline", "--type", "image/png")
-            ),
+            listOf(listOf("wl-paste", "--list-types"), listOf("wl-paste", "--no-newline", "--type", "image/png")),
             commands
         )
 
         assertEquals(0, java.imageReads)
 
-        assertEquals(
-            "word",
-            reader.text()
-        )
+        assertEquals("word", reader.text())
     }
 
     @Test
@@ -92,10 +83,7 @@ class WaylandClipboardReaderTest {
 
         val converted = ImageIO.read(ByteArrayInputStream(bytesOf(jpegOnly.image())))
 
-        assertEquals(
-            listOf(4, 3),
-            listOf(converted.width, converted.height)
-        )
+        assertEquals(listOf(4, 3), listOf(converted.width, converted.height))
 
         assertNull(
             bytesOf(
@@ -105,11 +93,7 @@ class WaylandClipboardReaderTest {
             )
         )
 
-        assertNull(
-            bytesOf(
-                WaylandClipboardReader(FakeClipboardReader()) { null }.image()
-            )
-        )
+        assertNull(bytesOf(WaylandClipboardReader(FakeClipboardReader()) { null }.image()))
 
         assertContentEquals(
             png,

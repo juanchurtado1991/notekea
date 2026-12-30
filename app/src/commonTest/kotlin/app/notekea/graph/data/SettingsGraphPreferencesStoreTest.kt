@@ -12,10 +12,7 @@ import kotlin.test.assertEquals
 class SettingsGraphPreferencesStoreTest {
     private val dispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
-    private val store = SettingsGraphPreferencesStore(
-        settings,
-        FakeAppDispatchers(dispatcher)
-    )
+    private val store = SettingsGraphPreferencesStore(settings, FakeAppDispatchers(dispatcher))
 
     // The code review of 2026-12-20 (X10): a folder named with spaces alone was dropped on reading, as blank.
     @Test
@@ -24,28 +21,19 @@ class SettingsGraphPreferencesStoreTest {
 
         store.write(VAULT, preferences)
 
-        assertEquals(
-            preferences,
-            store.read(VAULT)
-        )
+        assertEquals(preferences, store.read(VAULT))
     }
 
     // The code review of 2026-12-20 (X10): no folder left out wrote an empty text, kept for good.
     @Test
     fun `no folder left out leaves nothing kept`() = runTest(dispatcher) {
-        store.write(
-            VAULT,
-            GraphPreferences(setOf("Archive"))
-        )
+        store.write(VAULT, GraphPreferences(setOf("Archive")))
 
         store.write(VAULT, GraphPreferences())
 
         assertEquals(emptySet(), settings.keys)
 
-        assertEquals(
-            GraphPreferences(),
-            store.read(VAULT)
-        )
+        assertEquals(GraphPreferences(), store.read(VAULT))
     }
 
     private companion object {

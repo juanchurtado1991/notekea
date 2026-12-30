@@ -54,10 +54,7 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
     ) { effect ->
         when (effect) {
             is QueryEffect.OpenNote -> {
-                viewModels.openNote(
-                    effect.path,
-                    EditorIntent.OnFocusRequest(effect.path)
-                )
+                viewModels.openNote(effect.path, EditorIntent.OnFocusRequest(effect.path))
             }
 
             QueryEffect.OpenModelSettings -> {

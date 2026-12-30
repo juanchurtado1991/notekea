@@ -26,10 +26,7 @@ internal object LongNote {
             ?.let { "\nThe rest is under these headings: $it. Read one whole with section." }
             .orEmpty()
 
-        val written = writingOf(
-            text.drop(shown),
-            task
-        )
+        val written = writingOf(text.drop(shown), task)
 
         val found = written
             .takeIf { it.isNotEmpty() }

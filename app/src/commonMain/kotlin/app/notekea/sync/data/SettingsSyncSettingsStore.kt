@@ -18,21 +18,12 @@ class SettingsSyncSettingsStore(
 
         SyncSettings(
             url,
-            settings.getBoolean(
-                key + AUTO,
-                true
-            ),
-            settings.getInt(
-                key + INTERVAL,
-                SyncSettings.DEFAULT_INTERVAL_MINUTES
-            )
+            settings.getBoolean(key + AUTO, true),
+            settings.getInt(key + INTERVAL, SyncSettings.DEFAULT_INTERVAL_MINUTES)
         )
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        settings: SyncSettings?
-    ) = withContext(dispatchers.io) {
+    override suspend fun write(vaultPath: String, settings: SyncSettings?) = withContext(dispatchers.io) {
         val key = keyOf(vaultPath)
 
         if (settings == null) {
@@ -43,26 +34,14 @@ class SettingsSyncSettingsStore(
             return@withContext
         }
 
-        this@SettingsSyncSettingsStore.settings.putString(
-            key + URL,
-            settings.remoteUrl
-        )
+        this@SettingsSyncSettingsStore.settings.putString(key + URL, settings.remoteUrl)
 
-        this@SettingsSyncSettingsStore.settings.putBoolean(
-            key + AUTO,
-            settings.isAuto
-        )
+        this@SettingsSyncSettingsStore.settings.putBoolean(key + AUTO, settings.isAuto)
 
-        this@SettingsSyncSettingsStore.settings.putInt(
-            key + INTERVAL,
-            settings.intervalMinutes
-        )
+        this@SettingsSyncSettingsStore.settings.putInt(key + INTERVAL, settings.intervalMinutes)
     }
 
-    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        KEY_PREFIX,
-        vaultPath
-    )
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(KEY_PREFIX, vaultPath)
 
     private companion object {
         const val KEY_PREFIX = "sync."

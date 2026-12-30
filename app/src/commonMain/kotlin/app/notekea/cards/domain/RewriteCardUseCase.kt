@@ -9,10 +9,7 @@ import app.notekea.core.notes.domain.TextFolder
  * A hard card written anew from its note's sentence: the model writes other wordings ([RewritePrompt]), and the first
  * that asks something new and passes [CardChecks] is proposed. Null with no sentence, no model, or no wording passing.
  */
-class RewriteCardUseCase(
-    private val llmEngine: LlmEngine,
-    private val reader: CardsReader
-) {
+class RewriteCardUseCase(private val llmEngine: LlmEngine, private val reader: CardsReader) {
     private val checks = CardChecks(llmEngine)
 
     suspend operator fun invoke(card: StudyCard): ProposedCard? {

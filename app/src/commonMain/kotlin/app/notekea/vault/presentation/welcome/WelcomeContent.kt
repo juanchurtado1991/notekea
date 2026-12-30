@@ -75,9 +75,7 @@ fun WelcomeContent(
 
             when {
                 state.isLoading -> {
-                    NotekeaWordmark(
-                        Modifier.align(Alignment.Center)
-                    )
+                    NotekeaWordmark(Modifier.align(Alignment.Center))
                 }
 
                 openedVault != null -> {
@@ -86,9 +84,7 @@ fun WelcomeContent(
 
                 else -> {
                     // Under macOS's unified title bar the welcome screen's top moves the window (1A).
-                    NotekeaTitleBarBand(
-                        Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                    )
+                    NotekeaTitleBarBand(Modifier.align(Alignment.TopCenter).fillMaxWidth())
 
                     WelcomeHome(state, onIntent)
                 }
@@ -125,15 +121,9 @@ private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) 
             .fillMaxWidth()
             .heightIn(min = maxHeight)
             .verticalScroll(state = scrollState)
-            .padding(
-                NotekeaDimensions.SpacingXxl,
-                NotekeaDimensions.SpacingXxl
-            )
+            .padding(NotekeaDimensions.SpacingXxl, NotekeaDimensions.SpacingXxl)
 
-        NotekeaScrollArea(
-            scrollState,
-            Modifier.fillMaxSize()
-        ) {
+        NotekeaScrollArea(scrollState, Modifier.fillMaxSize()) {
             if (isWide) {
                 Row(
                     page.wrapContentWidth().widthIn(
@@ -142,10 +132,7 @@ private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) 
                                 COLUMN_GAP_DP
                         ).dp
                     ),
-                    Arrangement.spacedBy(
-                        COLUMN_GAP_DP.dp,
-                        Alignment.CenterHorizontally
-                    ),
+                    Arrangement.spacedBy(COLUMN_GAP_DP.dp, Alignment.CenterHorizontally),
                     Alignment.CenterVertically
                 ) {
                     WelcomeStartColumn(
@@ -161,10 +148,7 @@ private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) 
                     )
                 }
             } else {
-                Column(
-                    page,
-                    Arrangement.spacedBy(NotekeaDimensions.SpacingXl)
-                ) {
+                Column(page, Arrangement.spacedBy(NotekeaDimensions.SpacingXl)) {
                     WelcomeStartColumn(state, onIntent)
                     WelcomeEndColumn(state, onIntent)
                 }
@@ -179,10 +163,7 @@ private fun WelcomeStartColumn(
     onIntent: (WelcomeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingL)
-    ) {
+    Column(modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp), Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
         WelcomeHeader()
 
         // A panel shows its own error beside its fields.
@@ -281,9 +262,7 @@ private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
             // The screen's one primary action, taller than a dialog's push button.
             Modifier.heightIn(NotekeaDimensions.ControlHeight),
             enabled = !state.isBusy,
-            shortcutHint = conventions.openFolderShortcut.label(
-                conventions.operatingSystem
-            )
+            shortcutHint = conventions.openFolderShortcut.label(conventions.operatingSystem)
         )
 
         NotekeaButton(
@@ -327,10 +306,7 @@ private fun WelcomeContentPreviewFrame(state: WelcomeState) {
             state,
             {},
             { vault, _ ->
-                Text(
-                    vault.name,
-                    Modifier.padding(NotekeaDimensions.SpacingXl)
-                )
+                Text(vault.name, Modifier.padding(NotekeaDimensions.SpacingXl))
             },
             Modifier.height(PREVIEW_HEIGHT_DP.dp)
         )
@@ -352,9 +328,7 @@ private fun WelcomeContentNoRecentsPreview() {
 @Preview
 @Composable
 private fun WelcomeContentRecentsPreview() {
-    WelcomeContentPreviewFrame(
-        WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults)
-    )
+    WelcomeContentPreviewFrame(WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults))
 }
 
 @Preview
@@ -382,18 +356,13 @@ private fun WelcomeContentPermissionErrorPreview() {
 @Preview
 @Composable
 private fun WelcomeContentVaultOpenedPreview() {
-    WelcomeContentPreviewFrame(
-        WelcomePreviewData.state().copy(openedVault = WelcomePreviewData.openedVault)
-    )
+    WelcomeContentPreviewFrame(WelcomePreviewData.state().copy(openedVault = WelcomePreviewData.openedVault))
 }
 
 @Preview
 @Composable
 private fun WelcomeContentBusyPreview() {
     WelcomeContentPreviewFrame(
-        WelcomePreviewData.state().copy(
-            recentVaults = WelcomePreviewData.recentVaults,
-            isBusy = true
-        )
+        WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults, isBusy = true)
     )
 }

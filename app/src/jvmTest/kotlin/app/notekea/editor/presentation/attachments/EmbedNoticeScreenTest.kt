@@ -35,10 +35,7 @@ class EmbedNoticeScreenTest {
                 NotekeaTheme(false) {
                     Column {
                         listOf(nested, missing, noHeading, circular).forEach {
-                            AttachmentBlock(
-                                it,
-                                { intent -> intents += intent }
-                            )
+                            AttachmentBlock(it, { intent -> intents += intent })
                         }
                     }
                 }
@@ -48,10 +45,7 @@ class EmbedNoticeScreenTest {
                 scene.clickText(CREATE) { scene.render(0L) }
 
                 // The frames' titles say Open note too; the missing heading's button is the last one.
-                scene.clickText(
-                    OPEN_NOTE,
-                    OPEN_NOTE_BUTTON
-                ) { scene.render(0L) }
+                scene.clickText(OPEN_NOTE, OPEN_NOTE_BUTTON) { scene.render(0L) }
             }
         }
 
@@ -71,12 +65,8 @@ class EmbedNoticeScreenTest {
 
         assertEquals(
             listOf<EditorIntent>(
-                EditorIntent.OnLinkClick(
-                    ReadLink.Note("Weekend menu", LinkKind.WIKI)
-                ),
-                EditorIntent.OnLinkClick(
-                    ReadLink.Note("Recipes/Arepas", LinkKind.WIKI)
-                )
+                EditorIntent.OnLinkClick(ReadLink.Note("Weekend menu", LinkKind.WIKI)),
+                EditorIntent.OnLinkClick(ReadLink.Note("Recipes/Arepas", LinkKind.WIKI))
             ),
             intents
         )

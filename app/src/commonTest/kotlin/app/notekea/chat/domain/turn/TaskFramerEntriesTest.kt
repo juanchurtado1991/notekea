@@ -69,10 +69,7 @@ class TaskFramerEntriesTest {
             )
         )
 
-        assertEquals(
-            appointments.entries[0],
-            frame?.entry
-        )
+        assertEquals(appointments.entries[0], frame?.entry)
     }
 
     // The 12B's blind pool, seed 11, 2026-11-29: "move the pickup to Friday" marked none of the pickups and was
@@ -81,10 +78,7 @@ class TaskFramerEntriesTest {
     fun `a change that says its thing by the note's name alone leaves its entries open`() = runTest {
         val pickups = candidate(
             "Donations/Pickups.md",
-            listOf(
-                "- Fairmount Bakery — Wed 2026-11-12, 07:30",
-                "- Ostrowski Deli — Thu 2026-11-13, 09:00"
-            )
+            listOf("- Fairmount Bakery — Wed 2026-11-12, 07:30", "- Ostrowski Deli — Thu 2026-11-13, 09:00")
         )
 
         val frame = frameOf(
@@ -145,10 +139,7 @@ class TaskFramerEntriesTest {
     fun `boxes of the same words stay open, ticked or not`() = runTest {
         val visa = candidate(
             "Trámites/Visado.md",
-            listOf(
-                "- [x] Traducción jurada del pasaporte",
-                "- [ ] Traducción jurada del libro de familia"
-            )
+            listOf("- [x] Traducción jurada del pasaporte", "- [ ] Traducción jurada del libro de familia")
         )
 
         val frame = frameOf(

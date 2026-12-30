@@ -58,25 +58,16 @@ class LinkPathsTest {
                 "Recipes/Arepas.md"
             ),
             listOf(
-                relativeTo(
-                    garden,
-                    RelativePath("Projects/Garden/Seeds.md")
-                ),
+                relativeTo(garden, RelativePath("Projects/Garden/Seeds.md")),
                 relativeTo(garden, RelativePath("Projects/Roadmap.md")),
                 relativeTo(garden, RelativePath("Recipes/Arepas.md")),
-                relativeTo(
-                    RelativePath.ROOT,
-                    RelativePath("Recipes/Arepas.md")
-                )
+                relativeTo(RelativePath.ROOT, RelativePath("Recipes/Arepas.md"))
             )
         )
     }
 
     @Test
     fun `only spaces are encoded, as Obsidian writes them`() {
-        assertEquals(
-            "Recipes/Café%20con%20leche.md",
-            spacesEncoded("Recipes/Café con leche.md")
-        )
+        assertEquals("Recipes/Café%20con%20leche.md", spacesEncoded("Recipes/Café con leche.md"))
     }
 }

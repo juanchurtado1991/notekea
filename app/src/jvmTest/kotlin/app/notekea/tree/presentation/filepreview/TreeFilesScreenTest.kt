@@ -98,9 +98,8 @@ class TreeFilesScreenTest {
 
     private fun state(): VaultTreeState {
         val tree = VaultTree.EMPTY
-            .withNote(
-                note = NoteEntry(file(WELCOME), NoteMetadata.NONE)
-            ).withAttachment(file = file(PLATE))
+            .withNote(note = NoteEntry(file(WELCOME), NoteMetadata.NONE))
+            .withAttachment(file = file(PLATE))
             .withAttachment(file(MENU))
 
         val expanded = setOf(RelativePath(ATTACHMENTS))

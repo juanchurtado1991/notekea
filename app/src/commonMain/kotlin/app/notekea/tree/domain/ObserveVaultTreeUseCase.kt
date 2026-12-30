@@ -44,9 +44,7 @@ class ObserveVaultTreeUseCase(
         val cached = VaultTree.fromNotes(noteMetadataCache.read(vaultPath))
 
         if (cached.notes.isNotEmpty()) {
-            send(
-                Outcome.Success(cached.copy(isFromCache = true))
-            )
+            send(Outcome.Success(cached.copy(isFromCache = true)))
         }
 
         var saved = cached
@@ -78,9 +76,7 @@ class ObserveVaultTreeUseCase(
     ): VaultTree = batch
         .mapNotNull { pathOf(it) }
         .distinct()
-        .fold(
-            withoutOldNames(tree, batch)
-        ) { current, path ->
+        .fold(withoutOldNames(tree, batch)) { current, path ->
             val isOldCase = isOldName(path, batch)
 
             if (isOldCase) return@fold current
@@ -102,10 +98,7 @@ class ObserveVaultTreeUseCase(
         return if (metadata != null) {
             NoteEntry(file, metadata)
         } else {
-            NoteEntry(
-                file.copy(size = null),
-                NoteMetadata.NONE
-            )
+            NoteEntry(file.copy(size = null), NoteMetadata.NONE)
         }
     }
 

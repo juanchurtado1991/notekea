@@ -79,10 +79,7 @@ class NewNoteOfTargetTest {
             said(context, "Projects/Budget 2026")
         }
 
-        assertEquals(
-            listOf("write_note: not added yet", "write_note: added"),
-            said
-        )
+        assertEquals(listOf("write_note: not added yet", "write_note: added"), said)
     }
 
     @Test
@@ -109,13 +106,7 @@ class NewNoteOfTargetTest {
                     "",
                     ChangeTools.createNote
                 ),
-                said(
-                    contextOf(
-                        WorkKind.ORGANIZE,
-                        meaning(true)
-                    ),
-                    budgetNote
-                )
+                said(contextOf(WorkKind.ORGANIZE, meaning(true)), budgetNote)
             )
         )
     }
@@ -140,10 +131,7 @@ class NewNoteOfTargetTest {
         assertEquals(
             listOf("write_note: not added yet", ADDED, ADDED, ADDED),
             asked.map {
-                said(
-                    contextOf(WorkKind.WEB, reading = it),
-                    "Books/Deep Work"
-                )
+                said(contextOf(WorkKind.WEB, reading = it), "Books/Deep Work")
             }
         )
     }

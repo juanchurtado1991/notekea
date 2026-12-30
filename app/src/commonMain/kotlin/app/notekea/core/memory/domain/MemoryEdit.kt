@@ -86,10 +86,7 @@ object MemoryEdit {
         val kept = lines.filterIndexed { index, written ->
             val isInSection = section == null || sections[index] == section
 
-            val isLine = textOf(written = written)?.equals(
-                other = line.trim(),
-                ignoreCase = true
-            ) == true
+            val isLine = textOf(written = written)?.equals(other = line.trim(), ignoreCase = true) == true
 
             !isInSection || !isLine
         }

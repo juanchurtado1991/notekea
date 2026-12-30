@@ -24,10 +24,7 @@ class VaultActionRunnerReviewTest {
         fixture.operations.existing += PROJECTS
 
         val into = listOf(PROJECTS, OLD).map { folder ->
-            fixture.run(
-                notes,
-                ActionStep(ActionKind.MOVE, folder = PROJECTS, target = folder)
-            )
+            fixture.run(notes, ActionStep(ActionKind.MOVE, folder = PROJECTS, target = folder))
         }
 
         assertEquals(
@@ -47,10 +44,7 @@ class VaultActionRunnerReviewTest {
         val forest = fixture.appearance.observe().first()
         val isUnknown = fixture.runner.setTheme("darkest")
 
-        val step = fixture.run(
-            notes,
-            ActionStep(ActionKind.SET_THEME, theme = "midnight")
-        )
+        val step = fixture.run(notes, ActionStep(ActionKind.SET_THEME, theme = "midnight"))
 
         assertEquals(
             listOf<Any?>(
@@ -69,16 +63,10 @@ class VaultActionRunnerReviewTest {
         fixture.store.texts[NOTE] = "Theirs, written meanwhile\n"
         fixture.store.staleReads += "# Plan\n"
 
-        val appended = fixture.run(
-            notes,
-            ActionStep(ActionKind.APPEND_TEXT, listOf(NOTE), text = "Mine")
-        )
+        val appended = fixture.run(notes, ActionStep(ActionKind.APPEND_TEXT, listOf(NOTE), text = "Mine"))
 
         assertEquals(
-            listOf<Any?>(
-                Outcome.Failure(ActionProblem.NoteChanged("Plan")),
-                "Theirs, written meanwhile\n"
-            ),
+            listOf<Any?>(Outcome.Failure(ActionProblem.NoteChanged("Plan")), "Theirs, written meanwhile\n"),
             listOf(appended, fixture.store.texts[NOTE])
         )
     }
@@ -89,16 +77,10 @@ class VaultActionRunnerReviewTest {
         fixture.store.texts[NOTE] = "# Plan\n"
         fixture.store.refused += NOTE
 
-        val appended = fixture.run(
-            notes,
-            ActionStep(ActionKind.APPEND_TEXT, listOf(NOTE), text = "Mine")
-        )
+        val appended = fixture.run(notes, ActionStep(ActionKind.APPEND_TEXT, listOf(NOTE), text = "Mine"))
 
         assertEquals(
-            listOf<Any?>(
-                Outcome.Failure(ActionProblem.NotWritten("Plan")),
-                "# Plan\n"
-            ),
+            listOf<Any?>(Outcome.Failure(ActionProblem.NotWritten("Plan")), "# Plan\n"),
             listOf(appended, fixture.store.texts[NOTE])
         )
     }
@@ -109,10 +91,7 @@ class VaultActionRunnerReviewTest {
     fun `a note renamed to its own name moves nothing and leaves Undo nothing to move back`() = runTest {
         fixture.operations.existing += NOTE
 
-        val renamed = fixture.run(
-            notes,
-            ActionStep(ActionKind.RENAME, listOf(NOTE), title = "Plan")
-        )
+        val renamed = fixture.run(notes, ActionStep(ActionKind.RENAME, listOf(NOTE), title = "Plan"))
 
         val done = (renamed as Outcome.Success).value
         val undone = fixture.runner.undo(ChatRunnerFixture.VAULT, done)

@@ -39,10 +39,7 @@ class MakeChoicesUseCase(
             .plus(element = right)
             .shuffled(random)
 
-        return CardChoices(
-            options,
-            options.indexOf(right)
-        )
+        return CardChoices(options, options.indexOf(right))
     }
 
     // The wrong answers of one reply, trimmed and each once; null when the model fails.

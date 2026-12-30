@@ -129,9 +129,7 @@ class QueryYaml {
 
     private fun filtersOf(block: FrontmatterBlocks.Block, line: Int): Read<List<QueryFilter>> {
         if (block.inlineValue.isNotEmpty()) {
-            return Read.Failed(
-                QueryParse.Invalid(line, QueryProblem.MISSING_PART)
-            )
+            return Read.Failed(QueryParse.Invalid(line, QueryProblem.MISSING_PART))
         }
 
         val filters = mutableListOf<QueryFilter>()
@@ -143,10 +141,7 @@ class QueryYaml {
             val isNewItem = text.trimStart().startsWith(YamlValues.ITEM_MARK)
 
             if (isNewItem && parts.isNotEmpty()) {
-                val filter = filterOf(parts) ?: return failure(
-                    parts,
-                    partsLine
-                )
+                val filter = filterOf(parts) ?: return failure(parts, partsLine)
 
                 filters += filter
                 parts = mutableMapOf()
@@ -191,9 +186,7 @@ class QueryYaml {
 
         val problem = if (isUnknown) QueryProblem.UNKNOWN_CONDITION else QueryProblem.MISSING_PART
 
-        return Read.Failed(
-            QueryParse.Invalid(line, problem)
-        )
+        return Read.Failed(QueryParse.Invalid(line, problem))
     }
 
     private fun sortOf(block: FrontmatterBlocks.Block, line: Int): Read<QuerySort?> {
@@ -216,28 +209,16 @@ class QueryYaml {
             val isUnknownOrder = isOrder && written !in ORDERS
 
             if (isUnknownOrder) {
-                return Read.Failed(
-                    QueryParse.Invalid(
-                        line + index + 1,
-                        QueryProblem.UNKNOWN_ORDER
-                    )
-                )
+                return Read.Failed(QueryParse.Invalid(line + index + 1, QueryProblem.UNKNOWN_ORDER))
             }
 
             parts[part.first] = written
         }
 
         val property = parts[PROPERTY]
-            ?: return Read.Failed(
-                QueryParse.Invalid(line, QueryProblem.MISSING_PART)
-            )
+            ?: return Read.Failed(QueryParse.Invalid(line, QueryProblem.MISSING_PART))
 
-        return Read.Done(
-            QuerySort(
-                property,
-                parts[ORDER] == DESCENDING
-            )
-        )
+        return Read.Done(QuerySort(property, parts[ORDER] == DESCENDING))
     }
 
     /** `sort: rating`: the property alone, ascending; lines under it as well would say two things. */
@@ -273,19 +254,12 @@ class QueryYaml {
         val key = line.substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
         val value = line.substringAfter(FrontmatterBlocks.KEY_SEPARATOR)
 
-        return QueryCondition.wordsOf(text = key) to YamlValues.unquoted(
-            YamlValues.withoutComment(value)
-        )
+        return QueryCondition.wordsOf(text = key) to YamlValues.unquoted(YamlValues.withoutComment(value))
     }
 
-    private fun isIgnored(
-        line: String
-    ): Boolean = line.isBlank() || YamlValues.isComment(line)
+    private fun isIgnored(line: String): Boolean = line.isBlank() || YamlValues.isComment(line)
 
-    private fun unknownKey(line: Int) = QueryParse.Invalid(
-        line,
-        QueryProblem.UNKNOWN_KEY
-    )
+    private fun unknownKey(line: Int) = QueryParse.Invalid(line, QueryProblem.UNKNOWN_KEY)
 
     /** A part of the block: read, or the reason it cannot be. */
     private sealed interface Read<out T> {

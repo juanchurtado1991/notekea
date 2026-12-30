@@ -39,10 +39,7 @@ internal fun NotekeaTabLabel(
     val colors = MaterialTheme.colorScheme
 
     Row(
-        Modifier.padding(
-            NotekeaDimensions.SpacingM,
-            end = NotekeaDimensions.SpacingXs
-        ),
+        Modifier.padding(NotekeaDimensions.SpacingM, end = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         tab.icon?.let {

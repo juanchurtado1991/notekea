@@ -80,10 +80,7 @@ internal fun OnboardingSheet(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
-        AnimatedContent(
-            step,
-            Modifier.weight(1f)
-        ) { shown ->
+        AnimatedContent(step, Modifier.weight(1f)) { shown ->
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)
@@ -181,9 +178,7 @@ private fun ColumnScope.AiStep(aiChoice: OnboardingAiChoice?) {
     aiChoice?.let {
         NotekeaSettingsGroup(
             listOf({
-                NotekeaSettingsRow(
-                    stringResource(Res.string.onboarding_ai_choice, it.name, it.size)
-                )
+                NotekeaSettingsRow(stringResource(Res.string.onboarding_ai_choice, it.name, it.size))
             }),
             Modifier.fillMaxWidth()
         )
@@ -198,45 +193,27 @@ private fun Buttons(step: OnboardingStep, actions: OnboardingActions, hasAi: Boo
         Alignment.CenterVertically
     ) {
         if (step != OnboardingStep.WELCOME) {
-            TextButton(
-                stringResource(Res.string.onboarding_back),
-                actions.onBack
-            )
+            TextButton(stringResource(Res.string.onboarding_back), actions.onBack)
         }
 
         Spacer(Modifier.weight(1f))
 
         when (step) {
             OnboardingStep.WELCOME -> {
-                TextButton(
-                    stringResource(Res.string.onboarding_skip),
-                    actions.onFinish
-                )
+                TextButton(stringResource(Res.string.onboarding_skip), actions.onFinish)
 
-                NotekeaButton(
-                    stringResource(Res.string.onboarding_continue),
-                    actions.onContinue
-                )
+                NotekeaButton(stringResource(Res.string.onboarding_continue), actions.onContinue)
             }
 
             OnboardingStep.NOTES -> {
-                TextButton(
-                    stringResource(Res.string.onboarding_skip),
-                    actions.onFinish
-                )
+                TextButton(stringResource(Res.string.onboarding_skip), actions.onFinish)
             }
 
             OnboardingStep.AI -> {
-                TextButton(
-                    stringResource(Res.string.onboarding_not_now),
-                    actions.onFinish
-                )
+                TextButton(stringResource(Res.string.onboarding_not_now), actions.onFinish)
 
                 if (hasAi) {
-                    NotekeaButton(
-                        stringResource(Res.string.onboarding_ai_download),
-                        actions.onDownload
-                    )
+                    NotekeaButton(stringResource(Res.string.onboarding_ai_download), actions.onDownload)
                 }
             }
         }
@@ -313,10 +290,7 @@ private fun Choice(icon: ImageVector, label: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingS
-            ),
+            .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         Alignment.CenterVertically
     ) {

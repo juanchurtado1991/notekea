@@ -19,10 +19,7 @@ class JsonFenceTest {
 
     @Test
     fun `a fence with no language and blanks around it is taken off too`() {
-        assertEquals(
-            JSON,
-            read(listOf("\n ``", "`\n", JSON, "\n```\n"))
-        )
+        assertEquals(JSON, read(listOf("\n ``", "`\n", JSON, "\n```\n")))
     }
 
     @Test
@@ -40,18 +37,12 @@ class JsonFenceTest {
     fun `a bare reply streams as it is written, not at its end`() {
         val fence = JsonFence()
 
-        assertEquals(
-            "{\"text\":",
-            fence.taken("{\"text\":")
-        )
+        assertEquals("{\"text\":", fence.taken("{\"text\":"))
     }
 
     @Test
     fun `a reply cut before its fence closes keeps what was written`() {
-        assertEquals(
-            "{\"text\": \"cut",
-            read(listOf("```json\n{\"text\": \"cut"))
-        )
+        assertEquals("{\"text\": \"cut", read(listOf("```json\n{\"text\": \"cut")))
     }
 
     @Test

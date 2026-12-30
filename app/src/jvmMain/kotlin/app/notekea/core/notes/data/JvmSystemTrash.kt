@@ -10,10 +10,7 @@ import java.io.File
  * Linux, so there it asks `gio trash` to follow the freedesktop.org trash specification. Every failure answers false,
  * so the caller can fall back to the vault's own trash folder. [runCommand] runs a command and returns its exit code.
  */
-class JvmSystemTrash(
-    private val operatingSystem: OperatingSystem,
-    private val runCommand: (List<String>) -> Int?
-) {
+class JvmSystemTrash(private val operatingSystem: OperatingSystem, private val runCommand: (List<String>) -> Int?) {
     fun moveToTrash(absolutePath: String): Boolean = when (operatingSystem) {
         // "--" ends the options, so a file name starting with "-" is never read as one.
         OperatingSystem.LINUX -> {

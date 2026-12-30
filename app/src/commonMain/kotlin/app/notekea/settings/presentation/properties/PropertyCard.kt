@@ -59,10 +59,7 @@ internal fun PropertyCard(
         colors.surface,
         border = BorderStroke(NotekeaDimensions.BorderWidth, borderColor)
     ) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingM),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
+        Column(Modifier.padding(NotekeaDimensions.SpacingM), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
                 verticalAlignment = Alignment.CenterVertically

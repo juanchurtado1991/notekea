@@ -58,14 +58,8 @@ internal fun ImportVaultPanel(
     LaunchedEffect(Unit) { addressFocus.requestFocus() }
 
     NotekeaCard(Modifier.fillMaxWidth().cancelOnEscape(onCancel)) {
-        Column(
-            Modifier.padding(NotekeaDimensions.SpacingL),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-        ) {
-            Text(
-                stringResource(Res.string.welcome_import_title),
-                style = MaterialTheme.typography.titleMedium
-            )
+        Column(Modifier.padding(NotekeaDimensions.SpacingL), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
+            Text(stringResource(Res.string.welcome_import_title), style = MaterialTheme.typography.titleMedium)
 
             NotekeaLabeledTextField(
                 stringResource(Res.string.welcome_import_address_label),
@@ -112,10 +106,7 @@ internal fun ImportVaultPanel(
                 val busy = stringResource(Res.string.welcome_import_busy)
                 NotekeaProgressIndicator(busy)
 
-                NotekeaMutedText(
-                    busy,
-                    Modifier.weight(1f)
-                )
+                NotekeaMutedText(busy, Modifier.weight(1f))
             }
         }
     }

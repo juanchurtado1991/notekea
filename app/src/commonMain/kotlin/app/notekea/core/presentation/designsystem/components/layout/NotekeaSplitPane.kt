@@ -67,10 +67,7 @@ fun NotekeaSplitPane(
         motionSpring()
     }
 
-    val shownWidth by animateDpAsState(
-        if (isPanelVisible) draggedWidth else 0.dp,
-        widthAnimation
-    )
+    val shownWidth by animateDpAsState(if (isPanelVisible) draggedWidth else 0.dp, widthAnimation)
 
     val isStart = panelSide == PaneSide.START
 
@@ -138,10 +135,7 @@ private fun SplitLayout(
 ) {
     Box(modifier.fillMaxSize()) {
         Box(
-            Modifier.fillMaxSize().padding(
-                if (isStart) docked else 0.dp,
-                end = if (isStart) 0.dp else docked
-            )
+            Modifier.fillMaxSize().padding(if (isStart) docked else 0.dp, end = if (isStart) 0.dp else docked)
         ) { content() }
 
         Row(

@@ -12,10 +12,7 @@ import kotlinx.coroutines.sync.withLock
  * FFmpeg on this computer, downloaded with [archives] from Maven Central the first time a video needs it. [tool] is
  * this system's, null where there is none (then no video is compressed).
  */
-internal class FfmpegInstaller(
-    private val archives: ArchiveInstaller,
-    private val tool: FfmpegTool?
-) {
+internal class FfmpegInstaller(private val archives: ArchiveInstaller, private val tool: FfmpegTool?) {
     private val installing = Mutex()
 
     /** The FFmpeg program, installed first when needed with its progress on [onDownload], or why it cannot be. */

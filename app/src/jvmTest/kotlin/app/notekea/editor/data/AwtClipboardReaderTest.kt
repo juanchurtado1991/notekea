@@ -20,10 +20,7 @@ class AwtClipboardReaderTest {
         try {
             AwtClipboardReader(1.seconds)
 
-            assertEquals(
-                "1000",
-                System.getProperty(TIMEOUT_PROPERTY)
-            )
+            assertEquals("1000", System.getProperty(TIMEOUT_PROPERTY))
         } finally {
             if (previous == null) {
                 System.clearProperty(TIMEOUT_PROPERTY)

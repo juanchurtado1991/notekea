@@ -10,14 +10,8 @@ import kotlinx.coroutines.flow.flow
  * SHA-256, stopping at the first failure. [counted] are the files the installation counted when it began, so a resumed
  * one keeps its total.
  */
-class DownloadFilesUseCase(
-    private val storage: DownloadStorage,
-    private val downloader: FileDownloader
-) {
-    operator fun invoke(
-        files: List<DownloadFile>,
-        counted: List<DownloadFile> = files
-    ): Flow<InstallProgress> = flow {
+class DownloadFilesUseCase(private val storage: DownloadStorage, private val downloader: FileDownloader) {
+    operator fun invoke(files: List<DownloadFile>, counted: List<DownloadFile> = files): Flow<InstallProgress> = flow {
         val missing = files.filterNot { storage.isInstalled(it) }
 
         val partial = missing.associateWith { storage.partialBytes(it) }
@@ -64,12 +58,7 @@ class DownloadFilesUseCase(
         doneBefore: Long,
         totalBytes: Long
     ): DownloadError? {
-        emit(
-            InstallProgress.Downloading(
-                doneBefore + fromByte,
-                totalBytes
-            )
-        )
+        emit(InstallProgress.Downloading(doneBefore + fromByte, totalBytes))
 
         var failure: DownloadError? = null
 
@@ -77,12 +66,7 @@ class DownloadFilesUseCase(
             downloader.download(file = file, fromByte = fromByte).collect { step ->
                 when (step) {
                     is DownloadStep.Received -> {
-                        emit(
-                            InstallProgress.Downloading(
-                                doneBefore + step.bytesOnDisk,
-                                totalBytes
-                            )
-                        )
+                        emit(InstallProgress.Downloading(doneBefore + step.bytesOnDisk, totalBytes))
                     }
 
                     is DownloadStep.Finished -> {

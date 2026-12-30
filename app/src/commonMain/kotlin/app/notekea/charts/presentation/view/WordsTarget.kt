@@ -31,10 +31,7 @@ internal class WordsTarget(
             val edge = chart.edges.firstOrNull { it.id == id } ?: return null
             val ends = ChartGeometry.endsOf(chart, edge) ?: return null
 
-            val middle = view.screenOf(
-                (ends.start.x + ends.end.x) / 2,
-                (ends.start.y + ends.end.y) / 2
-            )
+            val middle = view.screenOf((ends.start.x + ends.end.x) / 2, (ends.start.y + ends.end.y) / 2)
 
             val frame = Rect(
                 middle.x - LABEL_WIDTH / 2,

@@ -40,9 +40,7 @@ internal class EditorFind(private val host: EditorHost) {
                 (previous ?: 0).coerceAtMost(matches.lastIndex)
             }
 
-            state.copy(
-                find = FindState(query, matches, current)
-            )
+            state.copy(find = FindState(query, matches, current))
         }
     }
 
@@ -84,10 +82,7 @@ internal class EditorFind(private val host: EditorHost) {
         val match = find.current?.let { find.matches.getOrNull(it) } ?: return
 
         host.buffer.edit {
-            selection = TextRange(
-                match.first,
-                match.last + 1
-            )
+            selection = TextRange(match.first, match.last + 1)
         }
     }
 }

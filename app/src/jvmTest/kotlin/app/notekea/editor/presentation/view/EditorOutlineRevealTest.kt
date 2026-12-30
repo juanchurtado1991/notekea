@@ -31,10 +31,7 @@ class EditorOutlineRevealTest {
         setContent {
             NotekeaTheme(false) {
                 EditorContent(
-                    EditorState(
-                        RelativePath(NOTE),
-                        outline = OUTLINE
-                    ),
+                    EditorState(RelativePath(NOTE), outline = OUTLINE),
                     buffer,
                     PreviewPlatformConventions.linux,
                     {},

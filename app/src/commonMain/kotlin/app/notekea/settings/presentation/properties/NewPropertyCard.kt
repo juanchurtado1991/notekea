@@ -102,10 +102,7 @@ private fun NewPropertyForm(
     var name by remember { mutableStateOf("") }
     var type by remember { mutableStateOf(PropertyType.TEXT) }
 
-    val canCreate = CustomNames.isFree(
-        name.trim(),
-        preferences
-    )
+    val canCreate = CustomNames.isFree(name.trim(), preferences)
 
     val colors = MaterialTheme.colorScheme
 
@@ -116,10 +113,7 @@ private fun NewPropertyForm(
         }
     }
 
-    Column(
-        Modifier.padding(NotekeaDimensions.SpacingM),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-    ) {
+    Column(Modifier.padding(NotekeaDimensions.SpacingM), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         Text(
             stringResource(Res.string.settings_properties_new),
             style = MaterialTheme.typography.labelLarge,
@@ -138,10 +132,7 @@ private fun NewPropertyForm(
 
         NotekeaSegmentedControl(
             PropertyType.entries.map {
-                NotekeaSegment(
-                    stringResource(holdsOf(it)),
-                    PropertyLabels.iconOf(it)
-                )
+                NotekeaSegment(stringResource(holdsOf(it)), PropertyLabels.iconOf(it))
             },
             type.ordinal,
             { type = PropertyType.entries[it] }
@@ -149,10 +140,7 @@ private fun NewPropertyForm(
 
         NotekeaMutedText(stringResource(exampleOf(type)))
 
-        Row(
-            Modifier.align(Alignment.End),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
+        Row(Modifier.align(Alignment.End), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             NotekeaButton(
                 stringResource(Res.string.settings_properties_new_cancel),
                 onClose,

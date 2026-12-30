@@ -30,10 +30,7 @@ class NotesFromTextIndexTest {
     fun `a part titled as the folder is the index's own text, written once beside the links to the others`() = runTest {
         engine.reply = { NOTES }
 
-        val step = ActionStep(
-            ActionKind.NOTES_FROM_TEXT,
-            folder = RelativePath("Garden")
-        )
+        val step = ActionStep(ActionKind.NOTES_FROM_TEXT, folder = RelativePath("Garden"))
 
         val written = compose(step, TurnTask(PASTED), VAULT, emptyList()) as Outcome.Success
         val content = written.value.content

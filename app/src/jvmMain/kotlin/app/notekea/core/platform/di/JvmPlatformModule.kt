@@ -37,15 +37,11 @@ val jvmPlatformModule = module {
     single<CalendarLanguages> { JvmCalendarLanguages() }
 
     single<Settings> {
-        PropertiesFileSettingsFactory(
-            appDataDirectory = get<PlatformConventions>().appDataDirectory
-        ).create()
+        PropertiesFileSettingsFactory(appDataDirectory = get<PlatformConventions>().appDataDirectory).create()
     }
 
     single<NotekeaDatabase> {
-        SqliteDatabaseFactory(
-            appDataDirectory = get<PlatformConventions>().appDataDirectory
-        ).create()
+        SqliteDatabaseFactory(appDataDirectory = get<PlatformConventions>().appDataDirectory).create()
     }
 
     single<SystemEnvironment> { JvmSystemEnvironment() }
@@ -55,23 +51,14 @@ val jvmPlatformModule = module {
     factoryOf(::AppEnvironment)
 
     single<SystemAccent> {
-        CommandSystemAccent(
-            operatingSystem = get<PlatformConventions>().operatingSystem,
-            dispatchers = get()
-        )
+        CommandSystemAccent(operatingSystem = get<PlatformConventions>().operatingSystem, dispatchers = get())
     }
 
     single<SystemMotion> {
-        CommandSystemMotion(
-            operatingSystem = get<PlatformConventions>().operatingSystem,
-            dispatchers = get()
-        )
+        CommandSystemMotion(operatingSystem = get<PlatformConventions>().operatingSystem, dispatchers = get())
     }
 
     single<SystemAppearance> {
-        PortalSystemAppearance(
-            operatingSystem = get<PlatformConventions>().operatingSystem,
-            dispatchers = get()
-        )
+        PortalSystemAppearance(operatingSystem = get<PlatformConventions>().operatingSystem, dispatchers = get())
     }
 }

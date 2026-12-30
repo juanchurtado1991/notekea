@@ -35,10 +35,7 @@ fun NotekeaBadgeNotice(
 ) {
     Column(
         modifier.fillMaxSize().padding(NotekeaDimensions.SpacingL),
-        Arrangement.spacedBy(
-            NotekeaDimensions.SpacingM,
-            Alignment.CenterVertically
-        ),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM, Alignment.CenterVertically),
         Alignment.CenterHorizontally
     ) {
         Badge(icon)
@@ -66,10 +63,7 @@ private fun Badge(icon: ImageVector) {
     Box(
         Modifier
             .size(size = BADGE_DP.dp)
-            .background(
-                MaterialTheme.colorScheme.primary.copy(BADGE_ALPHA),
-                CircleShape
-            ),
+            .background(MaterialTheme.colorScheme.primary.copy(BADGE_ALPHA), CircleShape),
         Alignment.Center
     ) {
         Icon(

@@ -61,9 +61,7 @@ internal fun GraphToolbar(
             {
                 onIntent(if (isAround) GraphIntent.OnRelatedToggle else GraphIntent.OnOrphansToggle)
             },
-            stringResource(
-                if (isAround) Res.string.graph_related else Res.string.graph_orphans
-            ),
+            stringResource(if (isAround) Res.string.graph_related else Res.string.graph_orphans),
             style = MaterialTheme.typography.bodySmall
         )
 
@@ -81,9 +79,7 @@ internal fun GraphToolbar(
             NotekeaIcons.Find,
             stringResource(Res.string.graph_find),
             { onIntent(GraphIntent.OnSearchOpen) },
-            shortcutHint = platformConventions.findShortcut.label(
-                platformConventions.operatingSystem
-            )
+            shortcutHint = platformConventions.findShortcut.label(platformConventions.operatingSystem)
         )
     }
 }
@@ -91,10 +87,7 @@ internal fun GraphToolbar(
 @Composable
 private fun ScopeTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     NotekeaCountTabs(
-        listOf(
-            stringResource(Res.string.graph_this_note),
-            stringResource(Res.string.graph_whole_vault)
-        ),
+        listOf(stringResource(Res.string.graph_this_note), stringResource(Res.string.graph_whole_vault)),
         listOf(null, null),
         state.scope.ordinal,
         { onIntent(GraphIntent.OnScopeSelect(GraphScope.entries[it])) },
@@ -105,15 +98,9 @@ private fun ScopeTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
 @Composable
 private fun DepthTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     NotekeaCountTabs(
-        listOf(
-            stringResource(Res.string.graph_depth_one),
-            stringResource(Res.string.graph_depth_two)
-        ),
+        listOf(stringResource(Res.string.graph_depth_one), stringResource(Res.string.graph_depth_two)),
         listOf(null, null),
-        (state.depth - 1).coerceIn(
-            0,
-            MAX_DEPTH - 1
-        ),
+        (state.depth - 1).coerceIn(0, MAX_DEPTH - 1),
         { onIntent(GraphIntent.OnDepthSelect(it + 1)) },
         Modifier.width(DEPTH_WIDTH_DP.dp)
     )

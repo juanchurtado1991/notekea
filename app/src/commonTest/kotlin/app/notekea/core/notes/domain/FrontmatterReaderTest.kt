@@ -20,50 +20,17 @@ class FrontmatterReaderTest {
         assertEquals(
             FrontmatterContent.Properties(
                 listOf(
-                    NoteProperty(
-                        "title",
-                        PropertyValue.Text("Pricing: ideas")
-                    ),
-                    NoteProperty(
-                        "status",
-                        PropertyValue.Text("draft")
-                    ),
-                    NoteProperty(
-                        "done",
-                        PropertyValue.Checkbox(true)
-                    ),
-                    NoteProperty(
-                        "rating",
-                        PropertyValue.Number("4.5")
-                    ),
-                    NoteProperty(
-                        "due",
-                        PropertyValue.Date(CalendarDate(2026, 10, 27))
-                    ),
-                    NoteProperty(
-                        "tags",
-                        PropertyValue.Items(listOf("work", "idea"))
-                    ),
-                    NoteProperty(
-                        "aliases",
-                        PropertyValue.Items(listOf("Plan", "The plan"))
-                    ),
-                    NoteProperty(
-                        "cssclasses",
-                        PropertyValue.Items(listOf("wide", "dark"))
-                    ),
-                    NoteProperty(
-                        "author",
-                        PropertyValue.Other("author:\n  name: Ana")
-                    ),
-                    NoteProperty(
-                        "summary",
-                        PropertyValue.Other("summary: |\n  Two lines")
-                    ),
-                    NoteProperty(
-                        "empty",
-                        PropertyValue.Text("")
-                    )
+                    NoteProperty("title", PropertyValue.Text("Pricing: ideas")),
+                    NoteProperty("status", PropertyValue.Text("draft")),
+                    NoteProperty("done", PropertyValue.Checkbox(true)),
+                    NoteProperty("rating", PropertyValue.Number("4.5")),
+                    NoteProperty("due", PropertyValue.Date(CalendarDate(2026, 10, 27))),
+                    NoteProperty("tags", PropertyValue.Items(listOf("work", "idea"))),
+                    NoteProperty("aliases", PropertyValue.Items(listOf("Plan", "The plan"))),
+                    NoteProperty("cssclasses", PropertyValue.Items(listOf("wide", "dark"))),
+                    NoteProperty("author", PropertyValue.Other("author:\n  name: Ana")),
+                    NoteProperty("summary", PropertyValue.Other("summary: |\n  Two lines")),
+                    NoteProperty("empty", PropertyValue.Text(""))
                 )
             ),
             reader.read(header)
@@ -75,10 +42,7 @@ class FrontmatterReaderTest {
     fun `a comment after a value is no part of it, a hash inside quotes or at its start is`() {
         val values = listOf("4 # of 5", "true   # for now", "\"Issue #12\" # the ticket", "#inbox", "C#")
 
-        assertEquals(
-            listOf("4", "true", "\"Issue #12\"", "#inbox", "C#"),
-            values.map { YamlValues.withoutComment(it) }
-        )
+        assertEquals(listOf("4", "true", "\"Issue #12\"", "#inbox", "C#"), values.map { YamlValues.withoutComment(it) })
     }
 
     // Bug hunt S7: the apostrophe in "Don't" opened a quote, so the comment after it stayed in the value.
@@ -106,14 +70,8 @@ class FrontmatterReaderTest {
         assertEquals(
             FrontmatterContent.Properties(
                 listOf(
-                    NoteProperty(
-                        "status",
-                        PropertyValue.Text("draft")
-                    ),
-                    NoteProperty(
-                        "rating",
-                        PropertyValue.Number("4")
-                    )
+                    NoteProperty("status", PropertyValue.Text("draft")),
+                    NoteProperty("rating", PropertyValue.Number("4"))
                 )
             ),
             content

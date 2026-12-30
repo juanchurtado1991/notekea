@@ -47,9 +47,6 @@ class CalloutParserTest {
 
     @Test
     fun `lines that are not a callout header are not read as one`() {
-        assertEquals(
-            listOf(null, null, null),
-            listOf("A quote", "[!] empty", "[link](url)").map { parser.header(it) }
-        )
+        assertEquals(listOf(null, null, null), listOf("A quote", "[!] empty", "[link](url)").map { parser.header(it) })
     }
 }

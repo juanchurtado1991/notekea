@@ -38,9 +38,7 @@ data class DeckBlock(val cards: List<PlacedCard>) {
                 } else if (isScheduleOfLast) {
                     val scheduled = cards.last()
 
-                    cards[cards.lastIndex] = scheduled.copy(
-                        whole = scheduled.line.first..range.last
-                    )
+                    cards[cards.lastIndex] = scheduled.copy(whole = scheduled.line.first..range.last)
                 }
 
                 start += line.length + 1

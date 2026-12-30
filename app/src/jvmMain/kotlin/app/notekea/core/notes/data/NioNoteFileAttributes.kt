@@ -19,16 +19,12 @@ class NioNoteFileAttributes : NoteFileAttributes {
 
         keeping {
             val created = Files
-                .readAttributes(
-                    source,
-                    BasicFileAttributes::class.java
-                ).creationTime()
+                .readAttributes(source, BasicFileAttributes::class.java)
+                .creationTime()
 
             Files
-                .getFileAttributeView(
-                    target,
-                    BasicFileAttributeView::class.java
-                ).setTimes(null, null, created)
+                .getFileAttributeView(target, BasicFileAttributeView::class.java)
+                .setTimes(null, null, created)
         }
 
         keeping {

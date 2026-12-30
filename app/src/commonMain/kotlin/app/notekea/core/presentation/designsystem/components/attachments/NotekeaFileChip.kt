@@ -38,10 +38,7 @@ fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Mo
         border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
         Row(
-            Modifier.padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingS
-            ),
+            Modifier.padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
             Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             Alignment.CenterVertically
         ) {

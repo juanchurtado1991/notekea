@@ -31,10 +31,7 @@ class VaultActionRunnerLineTest {
         val before = "# Friday\n- 10:00 Interview with Ana\n- 12:00 Lunch\n"
         store.texts[DAY] = before
 
-        val done = fixture.run(
-            notes,
-            changed(line = "- 10:00 Interview with Ana", text = "- 16:00 Interview with Ana")
-        )
+        val done = fixture.run(notes, changed(line = "- 10:00 Interview with Ana", text = "- 16:00 Interview with Ana"))
 
         val after = store.texts[DAY]
         fixture.undo(done)
@@ -80,16 +77,10 @@ class VaultActionRunnerLineTest {
         val before = "# Friday\n- 12:00 Lunch\n"
         store.texts[DAY] = before
 
-        val done = fixture.run(
-            notes,
-            changed(line = "- 10:00 Interview with Ana", text = "- 16:00 Interview with Ana")
-        )
+        val done = fixture.run(notes, changed(line = "- 10:00 Interview with Ana", text = "- 16:00 Interview with Ana"))
 
         assertEquals(
-            listOf(
-                Outcome.Failure(ActionProblem.UnknownLine("- 10:00 Interview with Ana")),
-                before
-            ),
+            listOf(Outcome.Failure(ActionProblem.UnknownLine("- 10:00 Interview with Ana")), before),
             listOf(done, store.texts[DAY])
         )
     }

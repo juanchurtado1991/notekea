@@ -120,10 +120,7 @@ private fun SourceHeader(
 ) {
     val focusManager = LocalFocusManager.current
 
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(Res.string.properties_title),
             Modifier.weight(1f),

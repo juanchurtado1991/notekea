@@ -105,10 +105,7 @@ enum class Tip(
                 tip.learntBy.map {
                     it to tip
                 }
-            }.groupBy(
-                { it.first },
-                { it.second }
-            )
+            }.groupBy({ it.first }, { it.second })
 
         /** The tips a [step] of the trail teaches. */
         fun learntBy(step: String): List<Tip> = BY_STEP[step].orEmpty()

@@ -58,10 +58,7 @@ class OnboardingViewModelTest : ViewModelTestBase() {
             send(viewModel, OnboardingIntent.OnWait)
             send(viewModel, OnboardingIntent.OnWaitEnd)
 
-            assertEquals(
-                OnboardingState(true, OnboardingStep.NOTES),
-                viewModel.state.value
-            )
+            assertEquals(OnboardingState(true, OnboardingStep.NOTES), viewModel.state.value)
         }
 
     @Test

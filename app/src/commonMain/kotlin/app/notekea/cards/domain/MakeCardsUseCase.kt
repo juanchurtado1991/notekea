@@ -63,10 +63,7 @@ class MakeCardsUseCase(
         // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
         val title = note.bare()
 
-        val numbered = StudiedText.of(
-            studied ?: text,
-            note.nameWithoutExtension
-        )
+        val numbered = StudiedText.of(studied ?: text, note.nameWithoutExtension)
 
         val parts = NoteParts.of(
             numbered.text,

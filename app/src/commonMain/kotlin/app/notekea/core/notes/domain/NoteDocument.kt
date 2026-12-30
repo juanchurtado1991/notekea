@@ -91,10 +91,7 @@ data class NoteDocument(
             while (index >= 0) {
                 count++
 
-                index = text.indexOf(
-                    part,
-                    index + part.length
-                )
+                index = text.indexOf(part, index + part.length)
             }
 
             return count

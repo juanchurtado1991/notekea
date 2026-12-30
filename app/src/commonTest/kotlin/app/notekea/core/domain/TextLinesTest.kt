@@ -8,10 +8,7 @@ class TextLinesTest {
 
     @Test
     fun `a place is on the line people count from 1, the last one past the end`() {
-        assertEquals(
-            listOf(1, 1, 2, 2, 3, 4, 4),
-            listOf(-3, 6, 7, 22, 23, 24, 99).map { text.lineNumberAt(it) }
-        )
+        assertEquals(listOf(1, 1, 2, 2, 3, 4, 4), listOf(-3, 6, 7, 22, 23, 24, 99).map { text.lineNumberAt(it) })
     }
 
     @Test

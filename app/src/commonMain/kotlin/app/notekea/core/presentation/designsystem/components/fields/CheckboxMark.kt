@@ -61,9 +61,7 @@ internal fun CheckboxMark(checked: Boolean, modifier: Modifier = Modifier, size:
 /** Ticks and unticks by click or key, with the focus ring, read by screen readers as a checkbox with its state. */
 @Composable
 internal fun Modifier.checkable(checked: Boolean, onClick: () -> Unit): Modifier {
-    val state = stringResource(
-        if (checked) Res.string.checkbox_checked else Res.string.checkbox_unchecked
-    )
+    val state = stringResource(if (checked) Res.string.checkbox_checked else Res.string.checkbox_unchecked)
 
     return focusBorder(color = MaterialTheme.colorScheme.primary, shape = CHECKBOX_SHAPE)
         .clip(shape = CHECKBOX_SHAPE)

@@ -43,17 +43,11 @@ data class MemoryLine(
         val kept = quoted.filter { it.groupValues[1].lowercase() !in said }
         if (kept.isEmpty()) return null
 
-        return text.replaceRange(
-            quoted.first().range.first..quoted.last().range.last,
-            kept.joinToString { it.value }
-        )
+        return text.replaceRange(quoted.first().range.first..quoted.last().range.last, kept.joinToString { it.value })
     }
 
     /** "[said]" means [note], a title or a path. */
-    data class Named(
-        val said: String,
-        val note: String
-    )
+    data class Named(val said: String, val note: String)
 
     private companion object {
         const val PHRASE = "[\"“«]([^\"”»]+)[\"”»]"

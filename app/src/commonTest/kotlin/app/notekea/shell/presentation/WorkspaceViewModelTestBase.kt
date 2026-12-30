@@ -36,9 +36,7 @@ abstract class WorkspaceViewModelTestBase : ViewModelTestBase() {
         )
 
         if (isLoaded) {
-            viewModel.onIntent(
-                WorkspaceIntent.OnTreeChange(tree, true)
-            )
+            viewModel.onIntent(WorkspaceIntent.OnTreeChange(tree, true))
         }
 
         advanceUntilIdle()

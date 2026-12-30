@@ -62,8 +62,6 @@ internal object NewNoteTitle {
 
         if (named.isEmpty() || !isItsOwn) return step
 
-        return step.copy(
-            fields = step.fields + (ActionField.TITLE to title.substringAfterLast(SEPARATOR).trim())
-        )
+        return step.copy(fields = step.fields + (ActionField.TITLE to title.substringAfterLast(SEPARATOR).trim()))
     }
 }

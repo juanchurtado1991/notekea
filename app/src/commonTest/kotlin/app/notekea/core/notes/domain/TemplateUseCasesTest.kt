@@ -41,10 +41,7 @@ class TemplateUseCasesTest {
             meeting
         )
 
-        assertEquals(
-            "---\na: 1\n---\n# Untitled\n",
-            store.texts[note]
-        )
+        assertEquals("---\na: 1\n---\n# Untitled\n", store.texts[note])
     }
 
     // The template was written over what was saved between the note's reading and its writing.
@@ -75,10 +72,7 @@ class TemplateUseCasesTest {
             meeting
         )
 
-        assertEquals(
-            "---\ntags: meeting\n---\nSome text",
-            store.texts[note]
-        )
+        assertEquals("---\ntags: meeting\n---\nSome text", store.texts[note])
     }
 
     @Test
@@ -97,12 +91,8 @@ class TemplateUseCasesTest {
 
         assertEquals(
             listOf(
-                NoteDocument.fromText(
-                    "---\ntags: meeting\n---\n# Team sync\n2026-10-27 at 09:05\n"
-                ),
-                NoteDocument.fromText(
-                    "---\ntags: meeting\n---\n# Team sync\n27/10/2026 at 9:05 AM\n"
-                )
+                NoteDocument.fromText("---\ntags: meeting\n---\n# Team sync\n2026-10-27 at 09:05\n"),
+                NoteDocument.fromText("---\ntags: meeting\n---\n# Team sync\n27/10/2026 at 9:05 AM\n")
             ),
             listOf(defaults, vaults).map { (it as Outcome.Success).value }
         )
@@ -121,12 +111,7 @@ class TemplateUseCasesTest {
             CalendarDate(2026, 10, 28)
         )
 
-        assertEquals(
-            Outcome.Success(
-                NoteDocument.fromText("date: 2026-10-28\n# Call with Marta\n")
-            ),
-            filled
-        )
+        assertEquals(Outcome.Success(NoteDocument.fromText("date: 2026-10-28\n# Call with Marta\n")), filled)
     }
 
     @Test
@@ -152,10 +137,7 @@ class TemplateUseCasesTest {
         store.texts[meeting] = "---\ntags: meeting\n---\n# {{title}}\n"
         store.texts[note] = ""
 
-        val applied = ApplyTemplateUseCase(
-            fillTemplate = fillTemplate,
-            noteContentStore = store
-        )(VAULT, note, meeting)
+        val applied = ApplyTemplateUseCase(fillTemplate = fillTemplate, noteContentStore = store)(VAULT, note, meeting)
 
         assertEquals(
             Outcome.Success(value = Unit) to "---\ntags: meeting\n---\n# Kickoff\n",
@@ -227,9 +209,6 @@ class TemplateUseCasesTest {
         store.texts[meeting] = "{{date:D MMMM}}\n"
         settings.dailyNotes = DailyNoteSettings("Diario", "D MMMM YYYY", null, listOf(FakeCalendarLanguages.SPANISH))
 
-        assertEquals(
-            Outcome.Success(NoteDocument.fromText("27 octubre\n")),
-            fillTemplate(VAULT, meeting, "Team sync")
-        )
+        assertEquals(Outcome.Success(NoteDocument.fromText("27 octubre\n")), fillTemplate(VAULT, meeting, "Team sync"))
     }
 }

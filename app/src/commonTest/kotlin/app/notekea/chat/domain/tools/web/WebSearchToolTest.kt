@@ -39,10 +39,7 @@ class WebSearchToolTest {
     fun `the query shown is the query sent, in the turn's country, and the pages come back as untrusted text`() =
         runTest {
             val result = tool.run(
-                ToolCall(
-                    WebSearchTool.NAME,
-                    mapOf(WebSearchTool.QUERY to "tomato greenhouse watering")
-                ),
+                ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to "tomato greenhouse watering")),
                 ToolContext(
                     VAULT,
                     emptyList(),
@@ -53,14 +50,8 @@ class WebSearchToolTest {
             )
 
             assertEquals(
-                listOf(
-                    listOf("tomato greenhouse watering" to "CO"),
-                    true
-                ),
-                listOf(
-                    sent,
-                    "fao.org" in result.forModel
-                )
+                listOf(listOf("tomato greenhouse watering" to "CO"), true),
+                listOf(sent, "fao.org" in result.forModel)
             )
         }
 
@@ -77,21 +68,12 @@ class WebSearchToolTest {
                 asksFirst = asksFirst
             )
 
-            tool.run(
-                ToolCall(
-                    WebSearchTool.NAME,
-                    mapOf(WebSearchTool.QUERY to "regar tomates")
-                ),
-                context
-            )
+            tool.run(ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to "regar tomates")), context)
 
             context.web.isWaiting to ("https://www.fao.org/tomato" in context.web.readable)
         }
 
-        assertEquals(
-            listOf(false to true, true to false),
-            waits
-        )
+        assertEquals(listOf(false to true, true to false), waits)
     }
 
     @Test
@@ -107,13 +89,7 @@ class WebSearchToolTest {
             asksFirst = false
         )
 
-        val result = tool.run(
-            ToolCall(
-                WebSearchTool.NAME,
-                mapOf(WebSearchTool.QUERY to "regar tomates")
-            ),
-            context
-        )
+        val result = tool.run(ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to "regar tomates")), context)
 
         assertEquals(
             listOf<Any>(true, emptySet<String>(), 1, false),
@@ -139,10 +115,7 @@ class WebSearchToolTest {
             "buy a lamp" to SearchPlace("Kurdistan", null),
             "buy a lamp" to SearchPlace("", null)
         ).map { (query, place) ->
-            val call = ToolCall(
-                WebSearchTool.NAME,
-                mapOf(WebSearchTool.QUERY to query)
-            )
+            val call = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to query))
 
             val context = ToolContext(
                 VAULT,
@@ -177,9 +150,6 @@ class WebSearchToolTest {
             sent.map { it.first }
         )
 
-        assertEquals(
-            sent.map { it.first },
-            shown
-        )
+        assertEquals(sent.map { it.first }, shown)
     }
 }

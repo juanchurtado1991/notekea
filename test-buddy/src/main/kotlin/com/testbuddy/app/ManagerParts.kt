@@ -28,14 +28,8 @@ import com.testbuddy.canRun
  * on screen (at 200% on macOS and on Windows the window is shorter than a case).
  */
 @Composable
-internal fun TabLayout(
-    actions: @Composable ColumnScope.() -> Unit,
-    body: @Composable ColumnScope.() -> Unit
-) {
-    Column(
-        Modifier.fillMaxSize(),
-        Arrangement.spacedBy(10.dp)
-    ) {
+internal fun TabLayout(actions: @Composable ColumnScope.() -> Unit, body: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize(), Arrangement.spacedBy(10.dp)) {
         Column(
             Modifier
                 .weight(weight = 1f)
@@ -57,10 +51,8 @@ internal fun CountChip(text: String, color: Color) {
         fontSize = 11.sp,
         color = color,
         modifier = Modifier
-            .background(
-                color = color.copy(0.1f),
-                shape = RoundedCornerShape(10.dp)
-            ).padding(8.dp, 3.dp)
+            .background(color = color.copy(0.1f), shape = RoundedCornerShape(10.dp))
+            .padding(8.dp, 3.dp)
     )
 }
 
@@ -110,10 +102,7 @@ internal fun StepTimeline(
 
 @Composable
 private fun StepRow(text: String, status: CaseStatus) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top
-    ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         StatusBadge(status)
 
         val isRunning = status == CaseStatus.RUNNING

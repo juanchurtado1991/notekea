@@ -58,10 +58,7 @@ internal fun ChatSectionQuestion(
 }
 
 @Composable
-private fun Found(
-    section: SectionAsked,
-    onChoose: (isWhole: Boolean, isEvery: Boolean, depth: Int) -> Unit
-) {
+private fun Found(section: SectionAsked, onChoose: (isWhole: Boolean, isEvery: Boolean, depth: Int) -> Unit) {
     Heading(replyString(Res.string.chat_section_found, section.count + section.more))
 
     section.summary?.let { NotekeaMutedText(it) }
@@ -124,10 +121,7 @@ private fun Found(
 }
 
 @Composable
-private fun Counted(
-    section: SectionAsked,
-    onChoose: (isWhole: Boolean, isEvery: Boolean, depth: Int) -> Unit
-) {
+private fun Counted(section: SectionAsked, onChoose: (isWhole: Boolean, isEvery: Boolean, depth: Int) -> Unit) {
     val pages = section.count + 1
     val isFull = section.depth >= ClipAsked.FULL_DEPTH
 

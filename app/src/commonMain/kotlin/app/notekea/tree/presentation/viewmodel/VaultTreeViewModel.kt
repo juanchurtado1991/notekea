@@ -53,9 +53,7 @@ class VaultTreeViewModel(
     fileOpener: FileOpener,
     days: DailyNoteTools,
     bookmarkStore: BookmarkStore
-) : BaseViewModel<VaultTreeState, VaultTreeIntent, VaultTreeEffect>(
-        VaultTreeState(vaultPath, platformConventions)
-    ) {
+) : BaseViewModel<VaultTreeState, VaultTreeIntent, VaultTreeEffect>(VaultTreeState(vaultPath, platformConventions)) {
     private val host = object :
         TreeHost,
         ViewModelHost<VaultTreeState, VaultTreeEffect> by hostOf(::showUnexpectedError) {
@@ -239,9 +237,7 @@ class VaultTreeViewModel(
             }
 
             VaultTreeIntent.OnUnexpectedError, is VaultTreeIntent.OnUnsavedKept -> {
-                tellFromOutside(
-                    intent
-                )
+                tellFromOutside(intent)
             }
 
             is VaultTreeIntent.Selection -> {
@@ -330,9 +326,7 @@ class VaultTreeViewModel(
             }
 
             VaultTreeIntent.OnSelectNext, VaultTreeIntent.OnSelectPrevious -> {
-                moveSelection(
-                    intent
-                )
+                moveSelection(intent)
             }
 
             is VaultTreeIntent.OnSidebarResize -> {
@@ -396,9 +390,7 @@ class VaultTreeViewModel(
     /** Asks the tabs to open [path]; [inBackground] keeps the current tab shown (a middle click). */
     private fun open(path: RelativePath?, inBackground: Boolean = false) {
         path?.let {
-            emit(
-                VaultTreeEffect.OpenEntry(it, inBackground)
-            )
+            emit(VaultTreeEffect.OpenEntry(it, inBackground))
         }
     }
 
@@ -460,10 +452,7 @@ class VaultTreeViewModel(
                     noteTextCache.keepOnly(vaultPath, outcome.value.notes.keys)
 
                     updateTree {
-                        reduceTreeLoaded(
-                            it,
-                            renaming.withPending(outcome.value)
-                        )
+                        reduceTreeLoaded(it, renaming.withPending(outcome.value))
                     }
 
                     if (!outcome.value.isFromCache) isScanned.value = true
@@ -490,10 +479,7 @@ class VaultTreeViewModel(
 
             updateTree { reduceFollowedLink(it, outcome) }
 
-            open(
-                outcome.valueOrNull()?.path,
-                intent.inBackground
-            )
+            open(outcome.valueOrNull()?.path, intent.inBackground)
         }
     }
 
@@ -507,10 +493,7 @@ class VaultTreeViewModel(
         if (state.value.loadError == null) return
 
         reduce {
-            it.copy(
-                isLoading = it.tree.notes.isEmpty() && it.tree.folders.isEmpty(),
-                loadError = null
-            )
+            it.copy(isLoading = it.tree.notes.isEmpty() && it.tree.folders.isEmpty(), loadError = null)
         }
 
         launchGuarded(::showUnexpectedError) { observe() }

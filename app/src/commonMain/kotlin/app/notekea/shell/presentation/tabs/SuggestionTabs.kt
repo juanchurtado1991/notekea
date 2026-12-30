@@ -85,9 +85,7 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
         }
 
         is SuggestionsEffect.MoveNote -> {
-            viewModels.tree.onIntent(
-                VaultTreeIntent.OnMoveInto(effect.path, effect.folder)
-            )
+            viewModels.tree.onIntent(VaultTreeIntent.OnMoveInto(effect.path, effect.folder))
         }
 
         is SuggestionsEffect.Compare -> {

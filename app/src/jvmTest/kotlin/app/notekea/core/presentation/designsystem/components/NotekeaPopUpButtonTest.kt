@@ -47,10 +47,7 @@ class NotekeaPopUpButtonTest {
 
         assertEquals(
             listOf(2, true),
-            listOf(
-                onAllNodesWithText(CHOICE).fetchSemanticsNodes().size,
-                first.top >= button.bottom
-            )
+            listOf(onAllNodesWithText(CHOICE).fetchSemanticsNodes().size, first.top >= button.bottom)
         )
     }
 

@@ -24,9 +24,7 @@ class ModelManagerViewModel(
     private val installer: ModelInstaller,
     private val recommendModel: RecommendModelUseCase,
     private val deleteModel: DeleteModelUseCase
-) : BaseViewModel<ModelManagerState, ModelManagerIntent, Nothing>(
-        ModelManagerState()
-    ) {
+) : BaseViewModel<ModelManagerState, ModelManagerIntent, Nothing>(ModelManagerState()) {
 
     /** The catalog once read, to find a size's files; the state keeps only what the screen shows. */
     private var loadedCatalog: ModelCatalog? = null

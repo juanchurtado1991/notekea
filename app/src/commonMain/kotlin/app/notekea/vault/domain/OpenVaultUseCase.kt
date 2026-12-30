@@ -32,14 +32,9 @@ class OpenVaultUseCase(
     private suspend fun rememberAsMostRecent(path: String) {
         val others = recentVaultsStore.read().filterNot { it.path == path }
 
-        val opened = RecentVault(
-            path,
-            clock.now()
-        )
+        val opened = RecentVault(path, clock.now())
 
-        recentVaultsStore.write(
-            (listOf(opened) + others).take(MAX_RECENT_VAULTS)
-        )
+        recentVaultsStore.write((listOf(opened) + others).take(MAX_RECENT_VAULTS))
     }
 
     companion object {

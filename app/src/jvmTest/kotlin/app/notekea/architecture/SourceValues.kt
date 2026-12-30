@@ -5,10 +5,7 @@ package app.notekea.architecture
  * their templates, `+`, `plus`, `Regex.escape`, `repeat`, collections, the file's own constants, and [core]'s (every
  * file's) by their qualified name, an import's simple name or alias (`as S`), a companion's or a package's.
  */
-internal class SourceValues(
-    val kotlin: KotlinSource,
-    private val core: Map<String, SourceValue>
-) {
+internal class SourceValues(val kotlin: KotlinSource, private val core: Map<String, SourceValue>) {
     private val pairs = pairsOf(kotlin.tokens)
     private val declared = declarationsOf(kotlin.tokens)
     private val imported = importsOf(kotlin.code)
@@ -177,10 +174,7 @@ internal class SourceValues(
 
     // `Regex.escape(x)`, `x.repeat(3)`, `x.toString()`, `listOf(a, b)`.
     private fun callOf(tokens: List<SourceToken>, from: Int, to: Int): SourceValue? {
-        val open = openOf(
-            tokens,
-            to - 1
-        ) ?: return null
+        val open = openOf(tokens, to - 1) ?: return null
 
         val name = tokens
             .getOrNull(open - 1)
@@ -247,10 +241,7 @@ internal class SourceValues(
         }
     }
 
-    private fun collectionOf(
-        tokens: List<SourceToken>,
-        elements: List<Pair<Int, Int>>
-    ): SourceValue? {
+    private fun collectionOf(tokens: List<SourceToken>, elements: List<Pair<Int, Int>>): SourceValue? {
         val texts = elements
             .filter { (start, end) -> start < end }
             .mapNotNull { (start, end) -> valueOf(start, end, tokens) }
@@ -345,9 +336,7 @@ internal class SourceValues(
     private fun isPair(tokens: List<SourceToken>, open: Int, close: Int): Boolean =
         openOf(tokens = tokens, close = close) == open
 
-    private fun SourceValue.mapped(
-        change: (String) -> String
-    ): SourceValue = copy(texts.map(change))
+    private fun SourceValue.mapped(change: (String) -> String): SourceValue = copy(texts.map(change))
 
     companion object {
         /** A part of a text that the source does not hold, as a variable's value: never a token. */
@@ -370,14 +359,8 @@ internal class SourceValues(
         private val OPENERS = setOf("(", "[", "{")
         private val CLOSERS = setOf(")", "]", "}")
         private const val COMPANION = "Companion"
-        private val IMPORT = Regex(
-            "^import\\s+([\\w.]+)(?:\\s+as\\s+(\\w+))?\\s*$",
-            RegexOption.MULTILINE
-        )
-        private val PACKAGE = Regex(
-            "^package\\s+([\\w.]+)",
-            RegexOption.MULTILINE
-        )
+        private val IMPORT = Regex("^import\\s+([\\w.]+)(?:\\s+as\\s+(\\w+))?\\s*$", RegexOption.MULTILINE)
+        private val PACKAGE = Regex("^package\\s+([\\w.]+)", RegexOption.MULTILINE)
 
         private fun isNamedArgument(tokens: List<SourceToken>, at: Int, to: Int): Boolean =
             at + 1 < to &&
@@ -437,10 +420,7 @@ internal class SourceValues(
                     tokens[it].text == "="
                 } ?: return@forEachIndexed
 
-                found[tokens[index + 1].text] = equals + 1 to statementEnd(
-                    tokens,
-                    equals + 1
-                )
+                found[tokens[index + 1].text] = equals + 1 to statementEnd(tokens, equals + 1)
             }
 
             return found

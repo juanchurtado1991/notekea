@@ -113,10 +113,7 @@ private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -
         targets.shiftOf(index, drag)
     }
 
-    val shift by animateFloatAsState(
-        shiftTarget,
-        motionTween(NotekeaDimensions.MOTION_SHORT_MILLIS)
-    )
+    val shift by animateFloatAsState(shiftTarget, motionTween(NotekeaDimensions.MOTION_SHORT_MILLIS))
 
     return {
         when {
@@ -165,17 +162,13 @@ private fun StripTab(
             .widthIn(min = TAB_MIN_WIDTH_DP.dp)
             .offset {
                 offset().let {
-                    IntOffset(
-                        it.x.roundToInt(),
-                        it.y.roundToInt()
-                    )
+                    IntOffset(it.x.roundToInt(), it.y.roundToInt())
                 }
             }.onGloballyPositioned { place = it }
             .focusStop(isSelected = isSelected, shape = shape)
             .clip(shape = shape)
-            .background(
-                color = tabColor(isSelected, isHovered)
-            ).accentLine(isShown = isSelected && isActive)
+            .background(color = tabColor(isSelected, isHovered))
+            .accentLine(isShown = isSelected && isActive)
             .hoverable(interactionSource = hover)
             .semantics { selected = isSelected }
             .onMiddleClick(onClick = onClose)
@@ -209,13 +202,7 @@ private fun Modifier.accentLine(isShown: Boolean): Modifier {
     val accent = MaterialTheme.colorScheme.primary
 
     return drawBehind {
-        drawRect(
-            accent,
-            size = Size(
-                size.width,
-                ACCENT_LINE_DP.dp.toPx()
-            )
-        )
+        drawRect(accent, size = Size(size.width, ACCENT_LINE_DP.dp.toPx()))
     }
 }
 
@@ -249,9 +236,7 @@ private fun Separator(isShown: Boolean) {
         Modifier
             .width(width = NotekeaDimensions.BorderWidth)
             .height(height = SEPARATOR_HEIGHT_DP.dp)
-            .background(
-                if (isShown) MaterialTheme.colorScheme.outline else Color.Transparent
-            )
+            .background(if (isShown) MaterialTheme.colorScheme.outline else Color.Transparent)
     )
 }
 

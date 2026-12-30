@@ -9,10 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object PlanPaths {
     /** What a step finds before its plan: the entry at [path], or the note its [maker], a step before it, makes there. */
-    data class Origin(
-        val path: RelativePath,
-        val maker: ActionStep?
-    )
+    data class Origin(val path: RelativePath, val maker: ActionStep?)
 
     /** Where what a step after [before] finds at [path] comes from, followed back through their moves and renames. */
     tailrec fun originOf(path: RelativePath, before: List<ActionStep>): Origin {

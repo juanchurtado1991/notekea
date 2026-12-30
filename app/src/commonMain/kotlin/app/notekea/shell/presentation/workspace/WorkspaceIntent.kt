@@ -10,32 +10,18 @@ sealed interface WorkspaceIntent {
     sealed interface SidePanel : WorkspaceIntent
 
     /** [isLoaded] is true once the first scan is done, when the last run's tabs can be restored. */
-    data class OnTreeChange(
-        val tree: VaultTree,
-        val isLoaded: Boolean
-    ) : WorkspaceIntent,
+    data class OnTreeChange(val tree: VaultTree, val isLoaded: Boolean) :
+        WorkspaceIntent,
         FeedIntent
 
     /** Shows [path]'s tab, or adds it behind when [inBackground]. */
-    data class OnOpen(
-        val path: RelativePath,
-        val inBackground: Boolean = false
-    ) : WorkspaceIntent
+    data class OnOpen(val path: RelativePath, val inBackground: Boolean = false) : WorkspaceIntent
 
-    data class OnTabSelect(
-        val pane: Int,
-        val tab: Int
-    ) : WorkspaceIntent
+    data class OnTabSelect(val pane: Int, val tab: Int) : WorkspaceIntent
 
-    data class OnTabClose(
-        val pane: Int,
-        val tab: Int
-    ) : WorkspaceIntent
+    data class OnTabClose(val pane: Int, val tab: Int) : WorkspaceIntent
 
-    data class OnCloseOthers(
-        val pane: Int,
-        val tab: Int
-    ) : WorkspaceIntent
+    data class OnCloseOthers(val pane: Int, val tab: Int) : WorkspaceIntent
 
     /** `Mod+W`: the active tab closes. */
     data object OnCloseActive : WorkspaceIntent
@@ -50,10 +36,7 @@ sealed interface WorkspaceIntent {
     data class OnOpenBeside(val path: RelativePath) : WorkspaceIntent
 
     /** Shows [path] and [other] side by side. */
-    data class OnCompare(
-        val path: RelativePath,
-        val other: RelativePath
-    ) : WorkspaceIntent
+    data class OnCompare(val path: RelativePath, val other: RelativePath) : WorkspaceIntent
 
     /** `Mod+Shift+D` or the tab menu's Split right: the active tab moves to a new pane on the right. */
     data object OnSplitRight : WorkspaceIntent
@@ -67,18 +50,13 @@ sealed interface WorkspaceIntent {
 
     data class OnPaneFocus(val pane: Int) : WorkspaceIntent
 
-    data class OnRenamed(
-        val from: RelativePath,
-        val to: RelativePath
-    ) : WorkspaceIntent
+    data class OnRenamed(val from: RelativePath, val to: RelativePath) : WorkspaceIntent
 
     data class OnDeleted(val path: RelativePath) : WorkspaceIntent
 
     /** A folder grid card for [path] came into view and shows its picture, at most [size] pixels. */
-    data class OnCardShown(
-        val path: RelativePath,
-        val size: IntSize
-    ) : WorkspaceIntent,
+    data class OnCardShown(val path: RelativePath, val size: IntSize) :
+        WorkspaceIntent,
         FeedIntent
 
     /** The card for [path] left the screen, and its picture with it. */

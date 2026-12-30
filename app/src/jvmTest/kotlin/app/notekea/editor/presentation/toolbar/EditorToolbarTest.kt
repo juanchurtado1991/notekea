@@ -86,15 +86,11 @@ class EditorToolbarTest {
 
     @Test
     fun `code block writes the chosen language, and the table picked on the grid has that size`() {
-        val intents = clickAll(
-            listOf(MORE, CODE_BLOCK, KOTLIN, MORE, TABLE_ROW, FOUR_BY_THREE)
-        )
+        val intents = clickAll(listOf(MORE, CODE_BLOCK, KOTLIN, MORE, TABLE_ROW, FOUR_BY_THREE))
 
         assertEquals(
             listOf<EditorIntent>(
-                EditorIntent.OnPieceAdd(
-                    PieceContent.Code("kotlin", "")
-                ),
+                EditorIntent.OnPieceAdd(PieceContent.Code("kotlin", "")),
                 EditorIntent.OnFormat(
                     FormatAction.Table(
                         listOf("Column 1", "Column 2", "Column 3", "Column 4"),
@@ -113,21 +109,13 @@ class EditorToolbarTest {
 
         assertEquals(
             listOf(
-                EditorIntent.OnFormat(
-                    FormatAction.Wrap(MarkdownSyntax.STRIKETHROUGH, "crossed out text")
-                ),
-                EditorIntent.OnFormat(
-                    FormatAction.Wrap(MarkdownSyntax.HIGHLIGHT, "highlighted text")
-                ),
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.STRIKETHROUGH, "crossed out text")),
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.HIGHLIGHT, "highlighted text")),
                 EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.INLINE_CODE, "code")),
-                EditorIntent.OnPieceAdd(
-                    PieceContent.Query(FormatActions.QUERY_TEXT)
-                ),
+                EditorIntent.OnPieceAdd(PieceContent.Query(FormatActions.QUERY_TEXT)),
                 EditorIntent.OnNoteEmbedRequest
             ),
-            clickAll(
-                rows.flatMap { listOf(MORE, ToolbarSpot.Row(it)) }
-            )
+            clickAll(rows.flatMap { listOf(MORE, ToolbarSpot.Row(it)) })
         )
     }
 
@@ -147,9 +135,7 @@ class EditorToolbarTest {
 
         assertEquals(
             listOf<EditorIntent>(
-                EditorIntent.OnFormat(
-                    FormatAction.Line(LineStyle.Heading(2), "Heading")
-                ),
+                EditorIntent.OnFormat(FormatAction.Line(LineStyle.Heading(2), "Heading")),
                 EditorIntent.OnTagRequest,
                 EditorIntent.OnFormat(
                     FormatAction.Callout(
@@ -168,18 +154,14 @@ class EditorToolbarTest {
     fun `formatting shortcuts work in the text`() {
         val intents = mutableListOf<EditorIntent>()
 
-        scene(
-            intents
-        ) { scene ->
+        scene(intents) { scene ->
             click(scene, ToolbarSpot.At(TEXT))
 
             listOf(Key.B, Key.I, Key.K).forEach { key ->
                 scene.sendKeyEvent(ctrlKeyDown(key))
             }
 
-            scene.sendKeyEvent(
-                ctrlKeyDown(Key.K, true)
-            )
+            scene.sendKeyEvent(ctrlKeyDown(Key.K, true))
         }
 
         assertEquals(
@@ -197,9 +179,7 @@ class EditorToolbarTest {
     fun `the toolbar stays at the top of a scrolled note, where its buttons still work`() {
         val intents = mutableListOf<EditorIntent>()
 
-        scene(
-            intents
-        ) { scene ->
+        scene(intents) { scene ->
             scene.sendPointerEvent(
                 PointerEventType.Scroll,
                 TEXT,
@@ -208,16 +188,11 @@ class EditorToolbarTest {
 
             clock.settle(scene)
 
-            click(
-                scene,
-                ToolbarSpot.At(BOLD_SPOT.copy(y = STUCK_BUTTON_Y))
-            )
+            click(scene, ToolbarSpot.At(BOLD_SPOT.copy(y = STUCK_BUTTON_Y)))
         }
 
         assertEquals(
-            listOf<EditorIntent>(
-                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text"))
-            ),
+            listOf<EditorIntent>(EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text"))),
             intents
         )
     }
@@ -269,17 +244,13 @@ class EditorToolbarTest {
     fun `clicking in the text does not scroll the note, so the toolbar stays where it was`() {
         val intents = mutableListOf<EditorIntent>()
 
-        scene(
-            intents
-        ) { scene ->
+        scene(intents) { scene ->
             click(scene, ToolbarSpot.At(THIRD_STEP))
             click(scene, ToolbarSpot.At(BOLD_SPOT))
         }
 
         assertEquals(
-            listOf<EditorIntent>(
-                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text"))
-            ),
+            listOf<EditorIntent>(EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text"))),
             intents
         )
     }
@@ -291,10 +262,7 @@ class EditorToolbarTest {
         var expected = emptyList<EditorIntent>()
 
         scene(intents, buffer) { scene ->
-            click(
-                scene,
-                ToolbarSpot.At(TEXT.copy(LINE_END_X))
-            )
+            click(scene, ToolbarSpot.At(TEXT.copy(LINE_END_X)))
 
             // The scene only records the intents, so every key is pressed over this same text.
             val cursor = buffer.selection.end
@@ -305,9 +273,7 @@ class EditorToolbarTest {
 
             listOf(Key.Enter, Key.Tab).forEach { scene.sendKeyEvent(keyDown(it)) }
 
-            scene.sendKeyEvent(
-                keyDown(Key.Tab, true)
-            )
+            scene.sendKeyEvent(keyDown(Key.Tab, true))
 
             scene.sendKeyEvent(keyDown(Key.Backspace))
         }
@@ -328,9 +294,7 @@ class EditorToolbarTest {
     private fun clickAll(positions: List<ToolbarSpot>): List<EditorIntent> {
         val intents = mutableListOf<EditorIntent>()
 
-        scene(
-            intents
-        ) { scene ->
+        scene(intents) { scene ->
             positions.forEach { click(scene, it) }
         }
 

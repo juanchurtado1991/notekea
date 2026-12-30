@@ -33,9 +33,7 @@ class MemorySettingsViewModel(
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val vaultPath: String?
-) : BaseViewModel<MemorySettingsState, MemorySettingsIntent, Nothing>(
-        MemorySettingsState(vaultPath != null)
-    ) {
+) : BaseViewModel<MemorySettingsState, MemorySettingsIntent, Nothing>(MemorySettingsState(vaultPath != null)) {
 
     // Each change reads and writes the whole note, and shows what it left: taken one at a time, none is lost.
     private val using = Mutex()
@@ -44,10 +42,7 @@ class MemorySettingsViewModel(
         launchGuarded(::logError) {
             preferencesStore.observe().collect { preferences ->
                 reduce {
-                    it.copy(
-                        isOn = preferences.chatMemory,
-                        asksBeforePages = preferences.asksBeforePages
-                    )
+                    it.copy(isOn = preferences.chatMemory, asksBeforePages = preferences.asksBeforePages)
                 }
             }
         }
@@ -187,10 +182,7 @@ class MemorySettingsViewModel(
             val isTrashed = noteTrash.moveToTrash(vault, pathIn(vault))
 
             reduce {
-                it.copy(
-                    isForgetting = false,
-                    hasFailed = !isTrashed
-                )
+                it.copy(isForgetting = false, hasFailed = !isTrashed)
             }
 
             read(vault)?.let(::show)

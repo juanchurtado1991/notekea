@@ -29,10 +29,7 @@ class OkioVaultFileSystemTest {
             listOf(NOTES, FILE, MISSING).map { vaultFileSystem().access(it) }
         )
 
-        assertEquals(
-            FolderAccess.NOT_READABLE,
-            vaultFileSystem(fileSystem = unlistable()).access(NOTES)
-        )
+        assertEquals(FolderAccess.NOT_READABLE, vaultFileSystem(fileSystem = unlistable()).access(NOTES))
     }
 
     @Test
@@ -43,13 +40,7 @@ class OkioVaultFileSystemTest {
 
         val reused = vaultFileSystem().createFolder(DOCUMENTS, NAME)
 
-        assertEquals(
-            listOf(
-                Outcome.Success(NEW_VAULT),
-                Outcome.Success(NEW_VAULT)
-            ),
-            listOf(created, reused)
-        )
+        assertEquals(listOf(Outcome.Success(NEW_VAULT), Outcome.Success(NEW_VAULT)), listOf(created, reused))
     }
 
     @Test
@@ -57,25 +48,15 @@ class OkioVaultFileSystemTest {
         writeFile("$NEW_VAULT/a.md")
 
         assertEquals(
-            Outcome.Failure(
-                VaultError.FolderAlreadyExists(NEW_VAULT)
-            ),
+            Outcome.Failure(VaultError.FolderAlreadyExists(NEW_VAULT)),
             vaultFileSystem().createFolder(DOCUMENTS, NAME)
         )
 
-        assertEquals(
-            Outcome.Failure(VaultError.FolderMissing(MISSING)),
-            vaultFileSystem().createFolder(MISSING, NAME)
-        )
+        assertEquals(Outcome.Failure(VaultError.FolderMissing(MISSING)), vaultFileSystem().createFolder(MISSING, NAME))
 
         assertEquals(
-            Outcome.Failure(
-                VaultError.CreationFailed("$NOTES/$NAME")
-            ),
-            vaultFileSystem(fileSystem = readOnly()).createFolder(
-                NOTES,
-                NAME
-            )
+            Outcome.Failure(VaultError.CreationFailed("$NOTES/$NAME")),
+            vaultFileSystem(fileSystem = readOnly()).createFolder(NOTES, NAME)
         )
     }
 
@@ -86,10 +67,7 @@ class OkioVaultFileSystemTest {
         val withoutDocuments = vaultFileSystem().suggestedParentFolder()
         fakeFileSystem.createDirectories(DOCUMENTS.toPath())
 
-        assertEquals(
-            listOf(HOME, DOCUMENTS),
-            listOf(withoutDocuments, vaultFileSystem().suggestedParentFolder())
-        )
+        assertEquals(listOf(HOME, DOCUMENTS), listOf(withoutDocuments, vaultFileSystem().suggestedParentFolder()))
     }
 
     private fun readOnly(): FileSystem {
@@ -113,10 +91,7 @@ class OkioVaultFileSystemTest {
 
         assertEquals(
             listOf(false, true),
-            listOf(
-                fakeFileSystem.exists(imported.toPath()),
-                fakeFileSystem.exists("$DOCUMENTS/Mine.md".toPath())
-            )
+            listOf(fakeFileSystem.exists(imported.toPath()), fakeFileSystem.exists("$DOCUMENTS/Mine.md".toPath()))
         )
     }
 

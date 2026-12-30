@@ -77,10 +77,7 @@ internal fun ChartCard(
     ) {
         CardPicture(path, chart)
 
-        Row(
-            Modifier.padding(top = NotekeaDimensions.SpacingS),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(Modifier.padding(top = NotekeaDimensions.SpacingS), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 ChartFile.nameOf(path),
                 Modifier.weight(1f),

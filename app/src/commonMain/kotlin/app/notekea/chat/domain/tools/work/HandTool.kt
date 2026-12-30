@@ -12,10 +12,7 @@ import app.notekea.chat.domain.understand.WorkKind
  * Hands a request that is not work for tools to the chat's own reply of its [kind] (help, the vault's overview); it
  * ends the turn.
  */
-class HandTool(
-    val kind: WorkKind,
-    override val description: String
-) : ChatTool {
+class HandTool(val kind: WorkKind, override val description: String) : ChatTool {
     override val name = kind.written
 
     override val arguments = emptyList<ToolArgument>()

@@ -35,10 +35,7 @@ class AnswerLinksKeptTest {
     // A held-out web task (2026-12-28): links seen inside the page read stood as the answer's sources.
     @Test
     fun `an answer cites the page it read, not the links seen inside it`() = runTest {
-        assertEquals(
-            "$SAID [garden.org]($PAGE).",
-            answerOf("$SAID [roses.net](https://roses.net/prune).")
-        )
+        assertEquals("$SAID [garden.org]($PAGE).", answerOf("$SAID [roses.net](https://roses.net/prune)."))
     }
 
     @Test

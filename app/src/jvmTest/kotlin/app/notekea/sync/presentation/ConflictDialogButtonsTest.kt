@@ -19,14 +19,8 @@ class ConflictDialogButtonsTest {
     @Test
     fun `Keep mine is the last button, and the first on Windows`() {
         assertEquals(
-            listOf(
-                listOf("Keep both", "Keep theirs", "Keep mine"),
-                listOf("Keep mine", "Keep theirs", "Keep both")
-            ),
-            listOf(
-                shown(DialogButtonOrder.CANCEL_THEN_PRIMARY),
-                shown(DialogButtonOrder.PRIMARY_THEN_CANCEL)
-            )
+            listOf(listOf("Keep both", "Keep theirs", "Keep mine"), listOf("Keep mine", "Keep theirs", "Keep both")),
+            listOf(shown(DialogButtonOrder.CANCEL_THEN_PRIMARY), shown(DialogButtonOrder.PRIMARY_THEN_CANCEL))
         )
     }
 

@@ -64,10 +64,7 @@ class PageGuardTest {
             listOf(plain.endsWith("the page"), tunnel.startsWith("HTTP/1.1 200"), tunnel.endsWith("the page"))
         )
 
-        assertEquals(
-            listOf(PUBLIC to 80, PUBLIC to 443),
-            connected.map { it.address.hostAddress to it.port }
-        )
+        assertEquals(listOf(PUBLIC to 80, PUBLIC to 443), connected.map { it.address.hostAddress to it.port })
     }
 
     @Test

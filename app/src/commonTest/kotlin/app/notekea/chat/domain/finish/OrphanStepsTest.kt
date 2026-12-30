@@ -18,10 +18,7 @@ class OrphanStepsTest {
 
     @Test
     fun `a change of a note no one has nor writes is an orphan, of one written or held it is not`() {
-        val written = ActionStep(
-            ActionKind.WRITE_FROM_NOTES,
-            content = listOf(NoteDraft(summary, "# Summary"))
-        )
+        val written = ActionStep(ActionKind.WRITE_FROM_NOTES, content = listOf(NoteDraft(summary, "# Summary")))
 
         val vault = listOf(entry(home.value))
         val held = listOf(entry(summary.value))

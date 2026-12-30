@@ -43,10 +43,7 @@ class ChartCanvasPressTest {
         chart = whole.copy(edges = emptyList())
         waitForIdle()
 
-        val middle = requireNotNull(editing.view).screenOf(
-            box.x + box.width / 2f,
-            box.y + box.height / 2f
-        )
+        val middle = requireNotNull(editing.view).screenOf(box.x + box.width / 2f, box.y + box.height / 2f)
 
         onNodeWithContentDescription(CANVAS).performMouseInput {
             moveTo(middle)

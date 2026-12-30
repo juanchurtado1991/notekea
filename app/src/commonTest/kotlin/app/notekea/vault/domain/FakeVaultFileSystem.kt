@@ -18,10 +18,7 @@ class FakeVaultFileSystem : VaultFileSystem {
 
     override fun childPath(parentPath: String, name: String): String = parentPath + SEPARATOR + name
 
-    override suspend fun createFolder(
-        parentPath: String,
-        name: String
-    ): Outcome<String, VaultError> {
+    override suspend fun createFolder(parentPath: String, name: String): Outcome<String, VaultError> {
         createFailure?.let {
             return Outcome.Failure(it)
         }

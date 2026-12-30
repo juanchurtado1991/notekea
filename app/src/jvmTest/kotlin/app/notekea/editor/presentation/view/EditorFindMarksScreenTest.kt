@@ -30,9 +30,7 @@ class EditorFindMarksScreenTest {
 
         val plain = rows(null)
 
-        val found = rows(
-            FindState(QUERY, matches, 0)
-        )
+        val found = rows(FindState(QUERY, matches, 0))
 
         val changed = plain.indices.filter {
             plain[it] != found[it]
@@ -50,10 +48,7 @@ class EditorFindMarksScreenTest {
         val first = BODY.indexOf(QUERY)
 
         val page = EditorPageState(
-            TextFieldState(
-                BODY,
-                TextRange(first)
-            ),
+            TextFieldState(BODY, TextRange(first)),
             LazyListState(),
             FocusRequester(),
             { false }
@@ -65,10 +60,7 @@ class EditorFindMarksScreenTest {
             ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
                 NotekeaTheme(false) {
                     EditorList(
-                        EditorState(
-                            RelativePath("Recipes/Arepas.md"),
-                            find = find
-                        ),
+                        EditorState(RelativePath("Recipes/Arepas.md"), find = find),
                         page,
                         EditorHeaderData(null),
                         PreviewPlatformConventions.linux,

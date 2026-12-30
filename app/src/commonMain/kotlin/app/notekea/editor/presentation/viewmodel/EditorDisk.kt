@@ -76,9 +76,7 @@ internal class EditorDisk(
 
         saving.write(
             path,
-            document.copy(
-                body = host.buffer.text.toString()
-            ),
+            document.copy(body = host.buffer.text.toString()),
             expected
         )
     }
@@ -177,9 +175,7 @@ internal class EditorDisk(
 
         saving.write(
             path,
-            document.copy(
-                body = host.buffer.text.toString()
-            ),
+            document.copy(body = host.buffer.text.toString()),
             if (isBack) saving.onDisk else null
         )
 

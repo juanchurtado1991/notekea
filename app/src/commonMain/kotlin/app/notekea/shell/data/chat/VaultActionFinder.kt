@@ -71,10 +71,7 @@ class VaultActionFinder(
     ): Outcome<FoundNotes, ActionProblem> {
         return when (step.kind) {
             ActionKind.FIND_NOTES -> {
-                query(
-                    step.request ?: step.text.orEmpty(),
-                    notes
-                )
+                query(step.request ?: step.text.orEmpty(), notes)
             }
 
             ActionKind.SHOW_TASKS -> {
@@ -86,9 +83,7 @@ class VaultActionFinder(
             }
 
             ActionKind.LIST_BROKEN_LINKS -> {
-                Outcome.Success(
-                    brokenLinks(vaultPath, notes)
-                )
+                Outcome.Success(brokenLinks(vaultPath, notes))
             }
 
             else -> {
@@ -97,10 +92,7 @@ class VaultActionFinder(
         }
     }
 
-    private suspend fun query(
-        request: String,
-        notes: Collection<NoteEntry>
-    ): Outcome<FoundNotes, ActionProblem> {
+    private suspend fun query(request: String, notes: Collection<NoteEntry>): Outcome<FoundNotes, ActionProblem> {
         val catalog = buildCatalog(notes)
 
         val query = when (
@@ -111,9 +103,7 @@ class VaultActionFinder(
             }
 
             is QueryTranslation.UnknownProperty -> {
-                return Outcome.Failure(
-                    ActionProblem.UnknownQuery(translated.property)
-                )
+                return Outcome.Failure(ActionProblem.UnknownQuery(translated.property))
             }
 
             // The model is shown the query that found nothing, and tries other words by itself.
@@ -142,10 +132,7 @@ class VaultActionFinder(
             FoundNotes(
                 result.columns,
                 result.rows.map { row ->
-                    FoundRow(
-                        row.path,
-                        row.cells.map { cellOf(it) }
-                    )
+                    FoundRow(row.path, row.cells.map { cellOf(it) })
                 },
                 queryYaml.write(query),
                 nearby = nearby
@@ -257,10 +244,7 @@ class VaultActionFinder(
             )
         }
 
-        val property = NoteProperty(
-            step.property.orEmpty(),
-            valueOf(step.value.orEmpty())
-        )
+        val property = NoteProperty(step.property.orEmpty(), valueOf(step.value.orEmpty()))
 
         return setPropertyUseCase.written(vaultPath, path, property)
     }
@@ -285,10 +269,7 @@ class VaultActionFinder(
         val copies = tasks.count { !it.isDone && it.text.trim() == match.task.text.trim() }
         if (step.section == null && copies > 1) return unknown
 
-        val done = setTaskDone(
-            vaultPath,
-            TaskRow(path, match.task, TaskWhen.NO_DATE)
-        )
+        val done = setTaskDone(vaultPath, TaskRow(path, match.task, TaskWhen.NO_DATE))
 
         return done?.let { Outcome.Success(it) } ?: unknown
     }

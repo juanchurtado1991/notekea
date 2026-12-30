@@ -36,10 +36,8 @@ data class CardLine(
             if (SEPARATOR !in line) return null
 
             val content = SOURCE
-                .replace(
-                    SCHEDULE.replace(line, ""),
-                    ""
-                ).trim()
+                .replace(SCHEDULE.replace(line, ""), "")
+                .trim()
 
             // The marks of the item or quote the card is in are no part of its question: `1. [ ] Q::A` asks "Q", and
             // `1\. Step::A`, as [rewritten] writes a question that opens with a mark, asks "1. Step".
@@ -64,10 +62,7 @@ data class CardLine(
 
         /** [line] with another [question] and [answer]; its marks, list or quote place, way and what follows stay. */
         fun rewritten(line: String, question: String, answer: String): String {
-            val marks = line.substring(
-                0,
-                LineMarks.of(line).itemTextStart
-            )
+            val marks = line.substring(0, LineMarks.of(line).itemTextStart)
 
             val kept = (SOURCE.findAll(input = line) + SCHEDULE.findAll(line))
                 .sortedBy { it.range.first }

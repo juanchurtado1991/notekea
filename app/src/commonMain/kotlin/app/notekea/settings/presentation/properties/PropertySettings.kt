@@ -45,10 +45,7 @@ fun PropertySettings(
         true
     }
 
-    NotekeaSettingsPage(
-        stringResource(Res.string.settings_section_properties),
-        modifier
-    ) {
+    NotekeaSettingsPage(stringResource(Res.string.settings_section_properties), modifier) {
         NotekeaMutedText(stringResource(Res.string.settings_properties_intro))
 
         val cards: List<@Composable (Modifier) -> Unit> = KnownProperty.entries.map { property ->
@@ -91,10 +88,7 @@ fun PropertySettings(
 private fun CardGrid(cards: List<@Composable (Modifier) -> Unit>) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         cards.chunked(size = COLUMNS).forEach { row ->
-            Row(
-                Modifier.height(IntrinsicSize.Min),
-                Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-            ) {
+            Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
                 row.forEach { card -> card(Modifier.weight(1f).fillMaxHeight()) }
 
                 repeat(COLUMNS - row.size) {

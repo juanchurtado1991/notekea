@@ -34,10 +34,7 @@ class TreeDeleteKeyScreenTest {
 
         val macos = PreviewPlatformConventions.linux.copy(
             OperatingSystem.MACOS,
-            deleteShortcut = Shortcut(
-                ShortcutKey.BACKSPACE,
-                setOf(ShortcutModifier.COMMAND)
-            ),
+            deleteShortcut = Shortcut(ShortcutKey.BACKSPACE, setOf(ShortcutModifier.COMMAND)),
             alternateDeleteShortcut = Shortcut(ShortcutKey.BACKSPACE, emptySet())
         )
 
@@ -55,9 +52,7 @@ class TreeDeleteKeyScreenTest {
             }.use { scene ->
                 clock.settle(scene)
 
-                scene.sendKeyEvent(
-                    KeyEvent(Key.Backspace, KeyEventType.KeyDown)
-                )
+                scene.sendKeyEvent(KeyEvent(Key.Backspace, KeyEventType.KeyDown))
 
                 clock.settle(scene)
             }

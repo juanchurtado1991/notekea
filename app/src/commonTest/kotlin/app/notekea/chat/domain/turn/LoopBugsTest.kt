@@ -71,10 +71,7 @@ class LoopBugsTest {
             TurnTask(task),
             VAULT,
             notes,
-            ActionContext(
-                "2026-11-17",
-                notes = notes.map { it.file.path.nameWithoutExtension }
-            ),
+            ActionContext("2026-11-17", notes = notes.map { it.file.path.nameWithoutExtension }),
             null
         ).toList()
     }
@@ -118,10 +115,7 @@ class LoopBugsTest {
             .filter { engine.generated[it].isLoopCall() }
             .map { engine.options[it].jsonSchema.orEmpty() }
 
-        assertEquals(
-            true,
-            "add_tag" in offered[2]
-        )
+        assertEquals(true, "add_tag" in offered[2])
     }
 
     // How the turn on [task], read as one that asks for [change], ends when its first [adds] calls add the task the

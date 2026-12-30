@@ -45,9 +45,6 @@ class MarkdownCodeTest {
             "- One\n\nWords\n\n    a"
         )
 
-        assertEquals(
-            listOf(setOf(2), setOf(2), emptySet(), emptySet(), setOf(4)),
-            texts.map(MarkdownCode::linesOf)
-        )
+        assertEquals(listOf(setOf(2), setOf(2), emptySet(), emptySet(), setOf(4)), texts.map(MarkdownCode::linesOf))
     }
 }

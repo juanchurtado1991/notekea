@@ -53,10 +53,7 @@ import java.nio.file.Path
  * search merges both ([RankFusion]). Every change commits and closes the index, so another Notekea only waits
  * ([IndexError.Busy]).
  */
-class LuceneVectorIndex(
-    private val indexRoot: String,
-    private val dispatchers: AppDispatchers
-) : VectorIndex {
+class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: AppDispatchers) : VectorIndex {
     private val logger = Logger.withTag(LOG_TAG)
     private val languages = NoteLanguages()
     private val mutex = Mutex()
@@ -83,10 +80,7 @@ class LuceneVectorIndex(
         note: RelativePath
     ): Outcome<Map<Int, FloatArray>, IndexError> = read(vaultPath, emptyMap()) { vectorsIn(it, note) }
 
-    override suspend fun remove(
-        vaultPath: String,
-        note: RelativePath
-    ): Outcome<Unit, IndexError> = write(vaultPath) {
+    override suspend fun remove(vaultPath: String, note: RelativePath): Outcome<Unit, IndexError> = write(vaultPath) {
         it.deleteDocuments(Term(NOTE, note.value))
     }
 
@@ -113,10 +107,7 @@ class LuceneVectorIndex(
             .search(KnnFloatVectorQuery(VECTOR, vector, limit), limit)
             .scoreDocs
             .map {
-                hitOf(
-                    fields.document(it.doc),
-                    it.score
-                )
+                hitOf(fields.document(it.doc), it.score)
             }
     }
 
@@ -179,17 +170,12 @@ class LuceneVectorIndex(
         only: Set<RelativePath>?
     ): List<SearchHit> {
         val notes = only?.let { paths ->
-            TermInSetQuery(
-                NOTE,
-                paths.map { BytesRef(it.value) }
-            )
+            TermInSetQuery(NOTE, paths.map { BytesRef(it.value) })
         }
 
         val byMeaning = searcher
-            .search(
-                KnnFloatVectorQuery(VECTOR, vector, limit, notes),
-                limit
-            ).scoreDocs
+            .search(KnnFloatVectorQuery(VECTOR, vector, limit, notes), limit)
+            .scoreDocs
 
         val spoken = languagesIn(searcher.indexReader).mapNotNull { languages.named(it) }
 
@@ -213,10 +199,7 @@ class LuceneVectorIndex(
             .merge(rankings = listOf(byMeaning.map { it.doc }, byWords.map { it.doc }))
             .take(n = limit)
             .map { (document, score) ->
-                hitOf(
-                    document = stored.document(document),
-                    score = score
-                ).copy(
+                hitOf(document = stored.document(document), score = score).copy(
                     hasWords = document in withEveryWord,
                     closeness = closeness[document] ?: 0f
                 )
@@ -347,10 +330,7 @@ class LuceneVectorIndex(
     private fun folderOf(vaultPath: String): Path {
         val hash = Sha256.of(vaultPath.toByteArray(Charsets.UTF_8))
 
-        return Path.of(
-            indexRoot,
-            Sha256.hexOf(hash.copyOf(FOLDER_BYTES))
-        )
+        return Path.of(indexRoot, Sha256.hexOf(hash.copyOf(FOLDER_BYTES)))
     }
 
     companion object {

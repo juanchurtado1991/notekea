@@ -76,10 +76,7 @@ class PassageSearch(
         )
 
         val passages = hits.mapNotNull { hit ->
-            sourceOf(
-                hit,
-                texts[hit.note]?.body
-            )
+            sourceOf(hit, texts[hit.note]?.body)
         }
 
         // The frontmatter is not in the index: the properties of the notes the question names, or the index found,
@@ -113,10 +110,7 @@ class PassageSearch(
     }
 
     /** The [EXCERPTS] passages the reranker scores best, numbered from 1; none when even the best is under [GATE]. */
-    private suspend fun best(
-        question: String,
-        passages: List<AnswerSource>
-    ): Outcome<List<AnswerSource>, ChatError> {
+    private suspend fun best(question: String, passages: List<AnswerSource>): Outcome<List<AnswerSource>, ChatError> {
         val scores = when (
             val reranked = llmEngine.rerank(question, passages.map { it.text })
         ) {
@@ -125,9 +119,7 @@ class PassageSearch(
             }
 
             is Outcome.Failure -> {
-                return Outcome.Failure(
-                    ChatError.Model(reranked.error)
-                )
+                return Outcome.Failure(ChatError.Model(reranked.error))
             }
         }
 

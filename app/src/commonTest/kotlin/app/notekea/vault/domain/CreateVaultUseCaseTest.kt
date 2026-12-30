@@ -10,22 +10,13 @@ class CreateVaultUseCaseTest {
 
     @Test
     fun `a new vault is created with the trimmed name and opened`() = runTest {
-        val outcome = fixture.createVault(
-            FakeVaultFileSystem.DEFAULT_PARENT,
-            "  My Notes "
-        )
+        val outcome = fixture.createVault(FakeVaultFileSystem.DEFAULT_PARENT, "  My Notes ")
 
         val expectedPath = FakeVaultFileSystem.DEFAULT_PARENT + FakeVaultFileSystem.SEPARATOR + NAME
 
-        assertEquals(
-            Outcome.Success(Vault.fromPath(expectedPath)),
-            outcome
-        )
+        assertEquals(Outcome.Success(Vault.fromPath(expectedPath)), outcome)
 
-        assertEquals(
-            listOf(expectedPath),
-            fixture.store.recentVaults.map { it.path }
-        )
+        assertEquals(listOf(expectedPath), fixture.store.recentVaults.map { it.path })
     }
 
     @Test
@@ -33,10 +24,7 @@ class CreateVaultUseCaseTest {
         listOf("   ", "a/b").forEach { name ->
             assertEquals(
                 Outcome.Failure(VaultError.InvalidName),
-                fixture.createVault(
-                    FakeVaultFileSystem.DEFAULT_PARENT,
-                    name
-                ),
+                fixture.createVault(FakeVaultFileSystem.DEFAULT_PARENT, name),
                 name
             )
         }
@@ -49,13 +37,7 @@ class CreateVaultUseCaseTest {
         val error = VaultError.FolderAlreadyExists(VaultFixture.NOTES)
         fixture.fileSystem.createFailure = error
 
-        assertEquals(
-            Outcome.Failure(error),
-            fixture.createVault(
-                FakeVaultFileSystem.DEFAULT_PARENT,
-                NAME
-            )
-        )
+        assertEquals(Outcome.Failure(error), fixture.createVault(FakeVaultFileSystem.DEFAULT_PARENT, NAME))
     }
 
     companion object {

@@ -5,9 +5,7 @@ import app.notekea.core.presentation.BaseViewModel
 
 /** The status bar's view of the installation [installer] runs, so its progress stays in sight with Settings closed. */
 class ModelDownloadViewModel(private val installer: ModelInstaller) :
-    BaseViewModel<ModelDownloadState, ModelDownloadIntent, ModelDownloadEffect>(
-        ModelDownloadState()
-    ) {
+    BaseViewModel<ModelDownloadState, ModelDownloadIntent, ModelDownloadEffect>(ModelDownloadState()) {
 
     init {
         launchGuarded({

@@ -7,9 +7,7 @@ import kotlin.test.assertEquals
 
 /** A vault's bookmarks: toggled, reordered, and following renames and deletions. */
 class BookmarksTest {
-    private val bookmarks = Bookmarks(
-        listOf("Welcome.md", "Recipes", "Recipes/Arepas.md", "plate.png").map(::path)
-    )
+    private val bookmarks = Bookmarks(listOf("Welcome.md", "Recipes", "Recipes/Arepas.md", "plate.png").map(::path))
 
     @Test
     fun `a toggle adds at the end or removes, and a move puts a bookmark among the others`() {

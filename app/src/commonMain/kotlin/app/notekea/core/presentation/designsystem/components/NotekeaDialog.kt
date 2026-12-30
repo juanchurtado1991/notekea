@@ -29,10 +29,7 @@ fun NotekeaDialog(
     sideWidth: Dp = DEFAULT_SIDE_DP.dp,
     content: @Composable () -> Unit
 ) {
-    Dialog(
-        onDismiss,
-        DialogProperties(usePlatformDefaultWidth = false)
-    ) {
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         Layout(
             listOf(
                 { NotekeaDialogSurface(modifier, content) },
@@ -49,9 +46,7 @@ fun NotekeaDialog(
                 .firstOrNull()
                 ?.takeIf {
                     room >= MIN_SIDE_DP.dp.roundToPx()
-                }?.measure(
-                    constraints = Constraints.fixed(room, main.height)
-                )
+                }?.measure(constraints = Constraints.fixed(room, main.height))
 
             val width = main.width + (
                 beside?.let {
@@ -62,10 +57,7 @@ fun NotekeaDialog(
             layout(width, main.height) {
                 main.place(0, 0)
 
-                beside?.place(
-                    main.width + gap,
-                    0
-                )
+                beside?.place(main.width + gap, 0)
             }
         }
     }
@@ -78,10 +70,7 @@ private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> 
         modifier.followsFocusInput(LocalFocusVisibility.current),
         MaterialTheme.shapes.large,
         MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            NotekeaDimensions.BorderWidth,
-            MaterialTheme.colorScheme.outline
-        ),
+        border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outline),
         shadowElevation = ELEVATION_DP.dp,
         content = content
     )

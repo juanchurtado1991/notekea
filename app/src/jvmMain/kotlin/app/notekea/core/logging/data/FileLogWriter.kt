@@ -14,10 +14,7 @@ import kotlin.time.Clock
  * [LogFiles.MAX_BYTES] the file rotates and only [LogFiles.KEPT] files stay. An error's message could hold note text,
  * so it is cut at [MAX_LINE_LENGTH] characters. A file that cannot be written is skipped.
  */
-class FileLogWriter(
-    private val directory: Path,
-    private val clock: Clock
-) : LogWriter() {
+class FileLogWriter(private val directory: Path, private val clock: Clock) : LogWriter() {
     private val lock = Any()
 
     override fun isLoggable(tag: String, severity: Severity): Boolean = severity >= Severity.Info
@@ -28,9 +25,7 @@ class FileLogWriter(
                 " | ${it::class.simpleName}: ${it.message.orEmpty()}"
             }.orEmpty()
 
-        val line = "${clock.now()} ${severity.name.first()} $tag: $message$error".take(
-            n = MAX_LINE_LENGTH
-        ) +
+        val line = "${clock.now()} ${severity.name.first()} $tag: $message$error".take(n = MAX_LINE_LENGTH) +
             "\n"
 
         synchronized(lock) {

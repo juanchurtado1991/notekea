@@ -19,19 +19,14 @@ class ModelDownloadViewModelTest : ViewModelTestBase() {
     private val installer = FakeModelInstaller()
 
     @Test
-    fun `the installation's progress follows the installer, and a click opens Settings`() = runTest(
-        testDispatcher
-    ) {
+    fun `the installation's progress follows the installer, and a click opens Settings`() = runTest(testDispatcher) {
         val viewModel = ModelDownloadViewModel(installer)
         val effects = effectsOf(viewModel)
 
         advanceUntilIdle()
         val idle = viewModel.state.value.fraction
 
-        installer.current.value = InstallSession(
-            ModelSize.STANDARD,
-            InstallProgress.Downloading(250, 1_000)
-        )
+        installer.current.value = InstallSession(ModelSize.STANDARD, InstallProgress.Downloading(250, 1_000))
 
         advanceUntilIdle()
         val downloading = viewModel.state.value.fraction
@@ -43,9 +38,7 @@ class ModelDownloadViewModelTest : ViewModelTestBase() {
         runCurrent()
 
         assertEquals(
-            listOf(null, 0.25f, null) to listOf<ModelDownloadEffect>(
-                ModelDownloadEffect.OpenSettings
-            ),
+            listOf(null, 0.25f, null) to listOf<ModelDownloadEffect>(ModelDownloadEffect.OpenSettings),
             listOf(idle, downloading, viewModel.state.value.session) to effects.toList()
         )
     }

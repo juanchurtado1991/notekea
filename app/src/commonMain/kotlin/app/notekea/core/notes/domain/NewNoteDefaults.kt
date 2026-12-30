@@ -47,9 +47,7 @@ class NewNoteDefaults(
     }
 
     /** [text] with the default properties unless it brings its own. */
-    suspend fun on(
-        text: String
-    ): String = if (FrontmatterBlocks.closingLineOf(lines = text.lines()) != null) {
+    suspend fun on(text: String): String = if (FrontmatterBlocks.closingLineOf(lines = text.lines()) != null) {
         text
     } else {
         header() + text
