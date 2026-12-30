@@ -3,23 +3,21 @@ package app.notekea.core.logging.data
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Severity
 import java.io.IOException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import kotlin.time.Clock
 
-/** Lines are cut because an error's message could hold note text. */
+/** An error's message is left out: it may hold note text, a note's name or the person's folders. */
 class FileLogWriter(private val directory: Path, private val clock: Clock) : LogWriter() {
     private val lock = Any()
 
     override fun isLoggable(tag: String, severity: Severity): Boolean = severity >= Severity.Info
 
     override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
-        val error = throwable
-            ?.let {
-                " | ${it::class.simpleName}: ${it.message.orEmpty()}"
-            }.orEmpty()
+        val error = throwable?.let { ERROR_MARK + typesOf(it) + placeOf(it) }.orEmpty()
 
         val line = "${clock.now()} ${severity.name.first()} $tag: $message$error".take(n = MAX_LINE_LENGTH) +
             "\n"
@@ -45,6 +43,20 @@ class FileLogWriter(private val directory: Path, private val clock: Clock) : Log
         }
     }
 
+    private fun typesOf(throwable: Throwable): String = generateSequence(throwable) { it.cause }
+        .take(n = MAX_CAUSES)
+        .joinToString(CAUSED_BY) { error ->
+            val reason = (error as? FileSystemException)?.reason
+            listOfNotNull(error::class.simpleName, reason).joinToString(REASON_MARK)
+        }
+
+    // Without its words, an error is told apart by where the app met it.
+    private fun placeOf(throwable: Throwable): String = throwable
+        .stackTrace
+        .firstOrNull { it.className.startsWith(APP_PACKAGE) }
+        ?.let { "$PLACE_MARK${it.fileName}:${it.lineNumber}" }
+        .orEmpty()
+
     private fun rotate() {
         Files.deleteIfExists(directory.resolve(LogFiles.name(LogFiles.KEPT - 1)))
 
@@ -62,6 +74,12 @@ class FileLogWriter(private val directory: Path, private val clock: Clock) : Log
     }
 
     companion object {
-        const val MAX_LINE_LENGTH = 300
+        private const val APP_PACKAGE = "app.notekea."
+        private const val CAUSED_BY = " < "
+        private const val ERROR_MARK = " | "
+        private const val MAX_CAUSES = 5
+        private const val MAX_LINE_LENGTH = 300
+        private const val PLACE_MARK = " at "
+        private const val REASON_MARK = ": "
     }
 }
