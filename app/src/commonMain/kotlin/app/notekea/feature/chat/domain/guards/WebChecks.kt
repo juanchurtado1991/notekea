@@ -3,6 +3,7 @@ package app.notekea.feature.chat.domain.guards
 import app.notekea.core.common.WholeWord
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.files.TextFolder
+import app.notekea.core.notes.domain.index.TokenEstimate
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.loop.web.WebAsked
 import app.notekea.feature.chat.domain.model.WordsQuestions
@@ -80,13 +81,11 @@ internal object WebChecks {
 
     private fun isNamedIn(query: String, path: RelativePath): Boolean {
         val title = folded(path.nameWithoutExtension)
-        val isSpecific = title.length >= SPECIFIC_TITLE && ' ' in title
+        if (title.isEmpty()) return false
 
-        return isSpecific && WholeWord.of(title).containsMatchIn(query)
+        val isInside = title.any { TokenEstimate.isUnspaced(it) } && title in query
+        return isInside || WholeWord.of(title).containsMatchIn(query)
     }
 
     private fun folded(text: String): String = TextFolder.fold(text).trim()
-
-    // A one-word title ("Home") is too often just a word of what is searched.
-    private const val SPECIFIC_TITLE = 8
 }

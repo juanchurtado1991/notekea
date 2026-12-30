@@ -265,6 +265,8 @@ Everything done so far, in detail.
 - The chat's card says when its notes are too many to check one by one that each is what you asked for, and when a
   folder has more than it can read, so some may be missing from the card, unless they are just those of a tag, a value
   or another list.
+- The web search that would look for a person's phone or address, or for a note of yours, is stopped whatever the note
+  is called: a short name, one word, or a name in Chinese or Japanese too.
 - An AI model whose search part is missing says so and downloads that part alone. It said "In use" while the chat could
   not start. Stopping that download keeps the model.
 - A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size,

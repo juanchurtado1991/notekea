@@ -242,6 +242,34 @@ class WebChecksTest {
     }
 
     @Test
+    fun `a note of any name is held, short, of one word or in a script with no spaces, and a word like it is not`() =
+        runTest {
+            suspend fun toldOf(name: String, query: String, vararg said: Pair<WordsQuestion, List<String>>): String {
+                val notes = listOf(entry("People/$name.md"))
+                val state = RulesOfApp.stateOf(query, listOf(webSearch), notes, words = SaidWords(*said))
+                val search = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to query))
+                return RulesOfApp.rules
+                    .heldOf(search, state, webSearch)
+                    ?.told
+                    .orEmpty()
+            }
+
+            val phone = WordsQuestions.CONTACT to listOf("phone")
+            val mine = WordsQuestions.OWN_SEARCHED to listOf("my budget")
+
+            assertEquals(
+                listOf(true, true, true, false, false),
+                listOf(
+                    "is never looked up" in toldOf("Eva Gil", "Eva Gil phone", phone),
+                    "is never looked up" in toldOf("王伟", "王伟的电话", phone),
+                    "the person's own note" in toldOf("Budget", "my budget", mine),
+                    "Not searched" in toldOf("Budget", "budget airlines"),
+                    "Not searched" in toldOf("Eva", "Evan phone", phone)
+                )
+            )
+        }
+
+    @Test
     fun `a step that may search the web is not given what the memory says of anything else`() = runTest {
         store.texts[VaultGuide.MEMORY] =
             """
