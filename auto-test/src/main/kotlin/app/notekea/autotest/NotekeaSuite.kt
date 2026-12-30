@@ -49,6 +49,7 @@ import app.notekea.autotest.cases.m4.sourceCases
 import app.notekea.autotest.cases.m4.suggestionCases
 import app.notekea.autotest.cases.m4.syncCases
 import app.notekea.autotest.cases.m4.videoCases
+import app.notekea.autotest.cases.m5.meetingCases
 import app.notekea.autotest.cases.m5.onboardingCases
 import app.notekea.autotest.cases.m5.settingsCases
 import com.testbuddy.Suite
@@ -134,6 +135,7 @@ object NotekeaSuite {
             suggestionCases()
             onboardingCases()
             settingsCases()
+            meetingCases()
             agentCases()
             chatTalkCases()
             freeUseCase()
