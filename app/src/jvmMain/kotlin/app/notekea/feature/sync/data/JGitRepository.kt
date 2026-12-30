@@ -289,20 +289,21 @@ class JGitRepository(
             return track(git, branch)
         }
 
-        val updates = git
+        val results = git
             .push()
             .setRemote(ORIGIN)
             .setTimeout(NETWORK_SECONDS)
             .setRefSpecs(RefSpec("refs/heads/$branch:refs/heads/$branch"))
             .setCredentialsProvider(credentialsOf(token))
             .call()
-            .flatMap { it.remoteUpdates }
 
-        val refused = updates.firstOrNull {
+        val refused = results.flatMap { it.remoteUpdates }.firstOrNull {
             it.status != RemoteRefUpdate.Status.OK && it.status != RemoteRefUpdate.Status.UP_TO_DATE
         }
 
-        if (refused != null) throw PushRefusedException(refused.status, refused.message)
+        if (refused != null) {
+            throw PushRefusedException(refused.status, refused.message, results.joinToString("\n") { it.messages })
+        }
 
         track(git, branch)
     }

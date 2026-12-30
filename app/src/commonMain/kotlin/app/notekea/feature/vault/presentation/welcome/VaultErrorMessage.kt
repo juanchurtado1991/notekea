@@ -15,6 +15,8 @@ import app.notekea.resources.error_vault_repository_failed
 import app.notekea.resources.error_vault_repository_not_found
 import app.notekea.resources.error_vault_repository_offline
 import app.notekea.resources.error_vault_repository_refused
+import app.notekea.resources.sync_error_not_secure
+import app.notekea.resources.sync_error_same_names
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -60,7 +62,15 @@ internal fun vaultErrorMessage(error: VaultError, platformConventions: PlatformC
             stringResource(Res.string.error_vault_repository_not_found)
         }
 
-        VaultError.RepositoryFailed -> {
+        VaultError.RepositoryNotSecure -> {
+            stringResource(Res.string.sync_error_not_secure)
+        }
+
+        is VaultError.RepositorySameNames -> {
+            stringResource(Res.string.sync_error_same_names, error.names.joinToString())
+        }
+
+        is VaultError.RepositoryFailed -> {
             stringResource(Res.string.error_vault_repository_failed)
         }
     }

@@ -19,6 +19,7 @@ import app.notekea.core.designsystem.components.fields.NotekeaFieldLabel
 import app.notekea.core.designsystem.components.fields.NotekeaLabeledTextField
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.ui.errors.ErrorDetails
 import app.notekea.feature.vault.domain.VaultError
 import app.notekea.resources.Res
 import app.notekea.resources.welcome_import_address_label
@@ -65,6 +66,8 @@ internal fun ImportVaultPanel(
                 message.takeIf { place == ImportProblemPlace.ADDRESS },
                 onSubmit = onConfirm.takeIf { !isBusy }
             )
+
+            if (error is VaultError.RepositoryFailed) ErrorDetails(error.message)
 
             NotekeaLabeledTextField(
                 stringResource(Res.string.welcome_import_token_label),

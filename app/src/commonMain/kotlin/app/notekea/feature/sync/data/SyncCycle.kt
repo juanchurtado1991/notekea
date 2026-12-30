@@ -27,9 +27,9 @@ internal object SyncCycle {
 
             if (pushed is Outcome.Success) return null
 
-            // Only a push refused by Git (the remote moved meanwhile) is worth one more pull.
+            // Only a push refused by Git (the remote may have moved meanwhile) is worth one more pull.
             val error = (pushed as Outcome.Failure).error
-            val isFinal = attempt == 1 || error !is SyncError.Failed
+            val isFinal = attempt == 1 || (error !is SyncError.Failed && error !is SyncError.Refused)
             if (isFinal) return error
         }
 

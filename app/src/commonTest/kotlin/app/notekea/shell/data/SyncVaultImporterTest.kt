@@ -48,7 +48,10 @@ class SyncVaultImporterTest {
             SyncError.Offline,
             SyncError.BadAddress,
             SyncError.NotFound,
-            SyncError.Failed("not a repository")
+            SyncError.Failed("not a repository"),
+            SyncError.NotSecure,
+            SyncError.SameNames(listOf("Ideas.md", "ideas.md")),
+            SyncError.Refused("protected branch")
         ).map { error ->
             sync.connectFailure = error
             (import() as Outcome.Failure).error
@@ -60,7 +63,10 @@ class SyncVaultImporterTest {
                 VaultError.RepositoryOffline,
                 VaultError.RepositoryBadAddress,
                 VaultError.RepositoryNotFound,
-                VaultError.RepositoryFailed
+                VaultError.RepositoryFailed("not a repository"),
+                VaultError.RepositoryNotSecure,
+                VaultError.RepositorySameNames(listOf("Ideas.md", "ideas.md")),
+                VaultError.RepositoryFailed("protected branch")
             ),
             problems
         )
