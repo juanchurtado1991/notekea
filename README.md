@@ -28,6 +28,7 @@ questions. The AI runs on your own machine: your notes are not sent to anyone to
   check it. It can also change your notes, but only after showing you the change and you clicking Do it.
 - **Find related notes.** Beside the note you are reading, Notekea shows others about the same idea.
 - **Search by meaning**, not only by the exact words.
+- **Record a meeting** or a call, and have what was said, word for word, as a note. It is written on your computer.
 - **Keep web pages** as notes, draw charts, study with cards, and see your tasks together.
 - **Sync, if you want it,** between your computers through a private repository of your own, for example on GitHub.
 - **Works without internet**, except for what needs it by its nature. [Privacy](PRIVACY.md) lists each thing that uses
@@ -48,6 +49,8 @@ something out or misread a note. Check what matters in the notes it lists.
 - **The chat's model is a separate download**, which Notekea offers you: 6.0 GB (Compact, for 16 GB of memory) or 6.7 GB
   (Standard, for 32 GB, or 16 GB with a graphics card of 10 GB), and 0.4 GB more for the model that sorts what a search
   finds. Notekea looks at your computer and says which one suits it.
+- **Writing a recorded meeting** takes a separate download too, of 1.0 GB, and no graphics card. On a Mac, recording needs
+  macOS 14.4 or later.
 - **Without a graphics card the chat is slow.** On Linux, the chat uses the card from Ubuntu and Pop!_OS 24.04 and
   Debian 13 on; on older ones it runs on the processor.
 

@@ -4,6 +4,8 @@ None of this is in the installer. Notekea downloads it from where its authors pu
   https://huggingface.co/unsloth and https://ai.google.dev/gemma/docs/gemma_4_license
 - The model that sorts what the search finds, bge-reranker-v2-m3 by BAAI, in the GGUF file GPUStack publishes: Apache
   License 2.0. https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF
+- The model that writes your meetings, Qwen3-ASR 0.6B by Alibaba Cloud's Qwen team, in the GGUF files ggml-org
+  publishes: Apache License 2.0. https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF
 - FFmpeg 8.1.2, built by the JavaCPP Presets 1.5.14 without the parts under the GPL: GNU Lesser General Public License,
   version 3 or later. Notekea runs it as a separate program, in the folder "ffmpeg" of its data, where it can be
   replaced by another build.
