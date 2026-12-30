@@ -13,7 +13,7 @@ import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
 
 class JGitRepairTest : TwoComputers("notekea-repair") {
-    private fun leftHalfWay(isRebase: Boolean) = runBlocking {
+    private fun leftHalfWay(isRebase: Boolean, changeMore: () -> Unit = {}) = runBlocking {
         laptop.write("Plan.md", "# Plan\n\nThe first draft.\n")
 
         laptop.write("Ideas.md", "# Ideas\n")
@@ -23,6 +23,7 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
         git.connect(desktop.path, url, null)
 
         laptop.write("Plan.md", "# Plan\n\nThe laptop's draft.\n")
+        changeMore()
 
         git.commitAll(laptop.path, "laptop")
 
@@ -230,6 +231,30 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
 
         assertEquals(listOf("Plan.md"), trashed)
     }
+
+    @Test
+    fun `what the person staged since is kept by both repairs, and what the merge staged is not taken for theirs`() =
+        runBlocking {
+            val kept = RepairChoice.entries.map { choice ->
+                listOf(laptop, desktop, remote).forEach { it.deleteRecursively() }
+                makeRemote()
+                laptop.write("Theirs.md", "# Before\n")
+                leftHalfWay(false) { laptop.write("Theirs.md", "# Changed by the laptop\n") }
+                desktop.write("Plan.md", HAND_MERGED)
+                desktop.write("New.md", "# Written during the merge\n")
+                Git.open(desktop).use { it.add().addFilepattern(".").call() }
+
+                git.repair(desktop.path, choice)
+
+                val trash = File(desktop, ".trash").walkTopDown().filter { it.isFile }.associate {
+                    it.name to
+                        it.readText()
+                }
+                listOf(desktop.read("New.md") ?: trash["New.md"], trash["Plan.md"], trash["Theirs.md"])
+            }
+
+            assertEquals(List(2) { listOf("# Written during the merge\n", HAND_MERGED, null) }, kept)
+        }
 
     private companion object {
         const val HAND_MERGED = "# Plan\n\nThe laptop's draft and the desktop's, joined by hand.\n"

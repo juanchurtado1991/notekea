@@ -2,6 +2,7 @@ package app.notekea.feature.sync.data
 
 import java.io.File
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.api.Status
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.revwalk.RevWalk
@@ -17,7 +18,7 @@ internal object JGitPending {
         val vault = git.repository.workTree
         val names = VaultNames(vault)
 
-        return (uncommitted(git) - JGitExclude.leftOut(git)).filterNot { path ->
+        return (uncommitted(git.status().call()) - JGitExclude.leftOut(git)).filterNot { path ->
             !File(vault, path).exists() && isInCloud(names, path)
         }
     }
@@ -32,18 +33,16 @@ internal object JGitPending {
     fun namesOf(git: Git, branch: String = git.repository.branch): Set<String> =
         uncommitted(git) + unpushed(git, branch)
 
-    fun uncommitted(git: Git): Set<String> {
-        val status = git.status().call()
+    fun uncommitted(git: Git): Set<String> = uncommitted(VaultFiles.statusOf(git))
 
-        return listOf(
-            status.added,
-            status.changed,
-            status.modified,
-            status.missing,
-            status.removed,
-            status.untracked
-        ).flatten().toSet()
-    }
+    private fun uncommitted(status: Status): Set<String> = listOf(
+        status.added,
+        status.changed,
+        status.modified,
+        status.missing,
+        status.removed,
+        status.untracked
+    ).flatten().toSet()
 
     private fun unpushed(git: Git, branch: String): Set<String> {
         val repository = git.repository
