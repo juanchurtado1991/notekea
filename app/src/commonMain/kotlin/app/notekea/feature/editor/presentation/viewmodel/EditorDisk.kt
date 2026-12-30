@@ -183,8 +183,11 @@ internal class EditorDisk(
         val text = document.toText()
 
         if (text == saving.onDisk) {
-            if (state.isDeleted) {
-                host.reduce { it.copy(isDeleted = false) }
+            // A conflict with this same text is a kept draft asking about it, not an outside change.
+            val isUndoneOutside = state.conflict != null && state.conflict.fileText != text
+
+            if (state.isDeleted || isUndoneOutside) {
+                host.reduce { it.copy(conflict = it.conflict.takeUnless { isUndoneOutside }, isDeleted = false) }
                 saving.onBehind()
             }
 

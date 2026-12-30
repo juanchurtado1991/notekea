@@ -46,10 +46,10 @@ abstract class EditorViewModelTestBase : ViewModelTestBase() {
         runCurrent()
     }
 
-    protected fun TestScope.changeOutside(text: String) {
+    protected fun TestScope.changeOutside(text: String, modifiedAt: Long = 1L) {
         store.texts[AREPAS] = text
 
-        scanner.addNote(file(AREPAS.value, 1L))
+        scanner.addNote(file(AREPAS.value, modifiedAt))
 
         advanceTimeBy(TWO_SECONDS_MILLIS)
         Snapshot.sendApplyNotifications()
