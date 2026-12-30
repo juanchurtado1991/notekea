@@ -187,6 +187,16 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
   with the real model: the answer in the one prepared was written by hand. And a screen reader tried on Windows with the
   installed app.
 
+**2026-12-30, `fix/review-chat` (the review of the chat before the release, first part):** what changed is in
+`CHANGELOG.md` and why in `docs/history.md`, "The chat's review". To know: a card's values now are
+`ActionStep.overwritten`, settled by `ComposeNotesUseCase` (`OverwrittenValues`), and `PlanPaths.of` carries them when a
+step is left out; a draft's lines are `DraftLines`; what the runner throws ends as a problem in `CaughtRunner`;
+`SourceSites.pagesFor` is an `Outcome`. None of it is in a prompt. **Left, with its reason:**
+- Do it does not check that a property still has the value its card showed. A line does (`change_line`).
+- Review items left out of the release, with no failing case or too large for it: 12, 17 and 19 of the review of the
+  chat, and reading in batches the notes over the limit (18), of which only the notice is made (`NotesUnreviewed`).
+- Its measured part (`fix/review-chat-measured`) goes apart: it changes what the model reads.
+
 **2026-12-30, `chore/ready-to-release` (one pull request into `main`):** the version comes from the tag, a release is a
 draft with its section of `CHANGELOG.md`, Settings > About checks for updates when asked, the nightly installs over
 m1-rc1, the testers' guides are back (`docs/qa/`) and so is `GUIDELINES.md` §8. The causes of the red nights are in
