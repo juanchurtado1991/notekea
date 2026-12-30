@@ -46,6 +46,16 @@ class UiArchitectureTest : ArchitectureTestBase() {
     }
 
     @Test
+    fun `the Auto-Test's gestures are sent from the UI thread`() {
+        val rawGestures = Regex("""\bperform(Click|(Key|Mouse|MultiModal|Touch|Trackpad)Input)\b""")
+
+        (Konsist.scopeFromModule(TEST_BUDDY_MODULE_NAME) + Konsist.scopeFromModule(AUTO_TEST_MODULE_NAME))
+            .files
+            .filterNot { it.name == "Gestures" }
+            .assertFalse(additionalMessage = "Gestures.kt says why") { rawGestures.containsMatchIn(it.text) }
+    }
+
+    @Test
     fun `hard-coded colors only live in the theme`() {
         productionScope
             .files

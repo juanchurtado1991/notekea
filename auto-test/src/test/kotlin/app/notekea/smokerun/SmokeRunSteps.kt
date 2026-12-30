@@ -12,8 +12,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
@@ -22,6 +20,8 @@ import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.withKeysDown
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.PlatformConventions
+import com.testbuddy.sendClick
+import com.testbuddy.sendKeys
 import org.koin.mp.KoinPlatform
 import java.io.File
 import kotlin.time.Duration.Companion.minutes
@@ -39,9 +39,9 @@ internal fun ComposeUiTest.waitForText(
 ) = waitUntilAtLeastOneExists(hasText(text, substring), timeoutMillis)
 
 internal fun ComposeUiTest.leaveVault() {
-    onNode(hasContentDescription(SWITCH_VAULT)).performClick()
+    onNode(hasContentDescription(SWITCH_VAULT)).sendClick()
     waitForText("Open another vault?")
-    onNode(hasText(SWITCH_VAULT)).performClick()
+    onNode(hasText(SWITCH_VAULT)).sendClick()
 }
 
 internal fun ComposeUiTest.scrollToText(text: String) {
@@ -65,7 +65,7 @@ internal fun ComposeUiTest.openVault(
     app.folderPicker.nextPick = app.vaultPath(name)
     // The welcome screen shows its actions only after reading the recent vaults, later on slow machines.
     waitForText(OPEN_FOLDER)
-    onNodeWithText(OPEN_FOLDER).performClick()
+    onNodeWithText(OPEN_FOLDER).sendClick()
     waitForText(shownNote, timeoutMillis = timeoutMillis)
 }
 
@@ -80,7 +80,7 @@ internal fun ComposeUiTest.pressShortcut(key: Key, withShift: Boolean = false) {
 
     val modifiers = listOfNotNull(if (isMac) Key.MetaLeft else Key.CtrlLeft, Key.ShiftLeft.takeIf { withShift })
 
-    window().performKeyInput {
+    window().sendKeys {
         withKeysDown(modifiers) { pressKey(key) }
     }
 }
@@ -117,7 +117,7 @@ internal fun ComposeUiTest.openNote(
     // The typed name is at once in the search field, so wait for it outside the field before Enter.
     waitUntilAtLeastOneExists(hasText(text = name) and !hasSetTextAction(), timeoutMillis)
 
-    onNode(matcher = hasSetTextAction() and hasText(name)).performKeyInput {
+    onNode(matcher = hasSetTextAction() and hasText(name)).sendKeys {
         pressKey(Key.Enter)
     }
 

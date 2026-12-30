@@ -20,9 +20,6 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
@@ -99,7 +96,7 @@ public class CaseScope internal constructor(
 
         val box = layout.getBoundingBox(start + firstWord.length / 2)
 
-        node.performMouseInput { click(box.center) }
+        node.sendMouse { click(box.center) }
     }
 
     private fun drawing(text: String, substring: Boolean): SemanticsMatcher = hasText(
@@ -177,7 +174,7 @@ public class CaseScope internal constructor(
     public fun press(shortcut: Shortcut) {
         step("Press ${shortcut.describe(system)}")
 
-        keyboardTarget().performKeyInput {
+        keyboardTarget().sendKeys {
             withKeysDown(shortcut.modifierKeysOn(system)) {
                 pressKey(shortcut.key)
             }
@@ -186,7 +183,7 @@ public class CaseScope internal constructor(
 
     public fun press(key: Key) {
         step("Press ${keyName(key)}")
-        keyboardTarget().performKeyInput { pressKey(key) }
+        keyboardTarget().sendKeys { pressKey(key) }
     }
 
     public fun scrollTo(
@@ -312,12 +309,12 @@ public class CaseScope internal constructor(
     /** A panel still filling in can move an element between press and release, which leaves a press with no click. */
     public fun SemanticsNodeInteraction.clickWhenStill() {
         awaitStill()
-        performClick()
+        sendClick()
     }
 
     public fun SemanticsNodeInteraction.rightClickWhenStill() {
         awaitStill()
-        performMouseInput { rightClick() }
+        sendMouse { rightClick() }
     }
 
     // An element drawn anew can be gone for a moment: it is not still until it is back.

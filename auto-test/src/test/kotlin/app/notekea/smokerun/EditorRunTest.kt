@@ -5,11 +5,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.text.TextRange
+import com.testbuddy.sendClick
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -47,7 +47,7 @@ class EditorRunTest {
         waitUntilAtLeastOneExists(button or list)
 
         if (onAllNodes(list).fetchSemanticsNodes().isEmpty()) {
-            onNode(button).performClick()
+            onNode(button).sendClick()
         }
 
         waitUntilAtLeastOneExists(hasText(text = STEPS) and hasAnyAncestor(list))
@@ -63,7 +63,7 @@ class EditorRunTest {
 
         editor(textPart = PANCAKES_TEXT).performTextInputSelection(TextRange(start, start + FLOUR.length))
 
-        onNode(hasContentDescription(BOLD)).performClick()
+        onNode(hasContentDescription(BOLD)).sendClick()
 
         waitForFile(app, PANCAKES_FILE, BOLD_FLOUR)
     }
