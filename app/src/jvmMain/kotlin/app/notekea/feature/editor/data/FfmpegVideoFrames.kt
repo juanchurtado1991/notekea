@@ -6,7 +6,8 @@ import kotlinx.coroutines.withContext
 
 internal class FfmpegVideoFrames(private val installer: FfmpegInstaller, private val dispatchers: AppDispatchers) {
     suspend fun frameAt(file: String, seconds: Int): ByteArray? = withContext(dispatchers.io) {
-        val program = installer.program({}).valueOrNull() ?: return@withContext null
+        // A note being shown never downloads anything: with no FFmpeg yet, the video has no picture.
+        val program = installer.installed() ?: return@withContext null
 
         val arguments = listOf(
             program,

@@ -11,12 +11,14 @@ import kotlinx.coroutines.sync.withLock
 internal class FfmpegInstaller(private val archives: ArchiveInstaller, private val tool: FfmpegTool?) {
     private val installing = Mutex()
 
+    fun installed(): String? = tool?.archived?.let { archives.installed(it) }?.toString()
+
     suspend fun program(onDownload: suspend (Float) -> Unit): Outcome<String, CompressError> {
         val ffmpeg = tool?.archived ?: return Outcome.Failure(CompressError.ToolUnavailable(null))
         archives.installed(ffmpeg)?.let { return Outcome.Success(it.toString()) }
         var reason: DownloadError? = null
 
-        // A poster and a compression asking at once would both download and unpack over each other.
+        // Two videos asking at once would both download and unpack over each other.
         installing.withLock {
             if (archives.installed(ffmpeg) == null) {
                 archives.install(ffmpeg).collect {
