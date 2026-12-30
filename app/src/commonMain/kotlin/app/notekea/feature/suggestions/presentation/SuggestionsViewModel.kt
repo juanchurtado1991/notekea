@@ -150,7 +150,7 @@ class SuggestionsViewModel(
         if (asking?.isActive == true) return
         reduce { it.copy(modelLook = ModelLook.LOOKING) }
 
-        asking = launchLogged(MODEL_FAILED) {
+        asking = launchGuarded(::onModelError) {
             val result = modelLooks.ask(look, preferences.kinds) {
                 withModel(lastLook ?: look)
                 shown()
@@ -160,6 +160,11 @@ class SuggestionsViewModel(
             reduce { it.copy(modelLook = result) }
             shown()
         }
+    }
+
+    private fun onModelError(throwable: Throwable) {
+        logger.e(throwable) { MODEL_FAILED }
+        reduce { it.copy(modelLook = ModelLook.FAILED) }
     }
 
     private fun shownChanged(isNowShown: Boolean) {

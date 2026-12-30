@@ -18,6 +18,7 @@ import app.notekea.core.suggestions.domain.FakeSuggestionPreferencesStore
 import app.notekea.core.ui.mvi.ViewModelTestBase
 import app.notekea.feature.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.feature.suggestions.domain.FolderChoice
+import app.notekea.feature.suggestions.domain.ModelLook
 import app.notekea.feature.suggestions.domain.ModelLooks
 import app.notekea.feature.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.feature.suggestions.domain.SuggestionFixtures
@@ -45,6 +46,8 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     private val days = MutableStateFlow(CalendarDate(2026, 12, 5))
     private val steps = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
+    private val folderEngine = FakeLlmEngine()
+
     private val viewModel by lazy {
         SuggestionsViewModel(
             VAULT,
@@ -58,7 +61,7 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
             ModelLooks(
                 FactLines(JetBrainsMarkdownLinkFinder()),
                 FactCheck(FakeLlmEngine()),
-                FolderChoice(FakeLlmEngine()),
+                FolderChoice(folderEngine),
                 FakeLlmEngine()
             ),
             marksStore,
@@ -160,6 +163,16 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(listOf(emptyList(), listOf(LINK)), listOf(snoozed, ids()))
+    }
+
+    @Test
+    fun `a look of the model that breaks ends as failed`() = runTest(testDispatcher) {
+        folderEngine.reply = { error("the grammar was refused") }
+        vaultOf("Arepas.md" to "Corn.", "Recipes/Hogao.md" to "Tomato.", "Trips/Lisbon.md" to "Tram.")
+        viewModel.onIntent(SuggestionsIntent.OnModelLook)
+        advanceUntilIdle()
+
+        assertEquals(1 to ModelLook.FAILED, folderEngine.generated.size to viewModel.state.value.modelLook)
     }
 
     private class InMemoryMarks : SuggestionMarksStore {
