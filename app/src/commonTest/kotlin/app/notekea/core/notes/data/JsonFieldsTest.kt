@@ -51,7 +51,8 @@ class JsonFieldsTest {
     @Test
     fun `a file cut half way, or that is no object, is not written`() {
         val cut = listOf("{\n  \"theme\": \"moon", "{ \"a\": 1,", "[1]", "null", "{} {}", "{\"a\": {\"b\": 1}")
+        val broken = listOf("{\"folder\": }", "{\"folder\":, \"a\": 1}", "{: 1}", "{:}")
 
-        assertEquals(cut.map { null }, cut.map { JsonFields.withText(it, "folder", "Journal") })
+        assertEquals((cut + broken).map { null }, (cut + broken).map { JsonFields.withText(it, "folder", "Journal") })
     }
 }
