@@ -7,6 +7,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.logging.domain.FakeLogStore
 import app.notekea.core.logging.domain.FakeTextClipboard
+import app.notekea.core.notes.domain.files.FakeFileOpener
 import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.FakeNoteFileOperations
 import app.notekea.core.notes.domain.files.FakeNoteScanner
@@ -56,7 +57,9 @@ fun testSettingsViewModels(
     PropertySettingsViewModel(FakePropertyPreferencesStore()),
     AboutViewModel(
         GetDiagnosticsUseCase(FakeSystemEnvironment("Linux", "/home/ana"), FakeLogStore()),
-        FakeTextClipboard()
+        FakeTextClipboard(),
+        FakeSystemEnvironment("Linux", "/home/ana"),
+        FakeFileOpener()
     ),
     SettingsHelpViewModel(
         { _, _, _ -> emptyFlow() },

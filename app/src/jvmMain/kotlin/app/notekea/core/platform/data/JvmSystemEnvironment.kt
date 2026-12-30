@@ -8,6 +8,7 @@ class JvmSystemEnvironment : SystemEnvironment {
     override val userHome: String = System.getProperty(USER_HOME_PROPERTY).orEmpty()
     override val javaVersion: String = System.getProperty(JAVA_VERSION_PROPERTY).orEmpty()
     override val appVersion: String = System.getProperty(APP_VERSION_PROPERTY) ?: DEVELOPMENT_VERSION
+    override val resourcesFolder: String = System.getProperty(RESOURCES_PROPERTY).orEmpty()
 
     override fun environmentVariable(name: String): String? = System.getenv(name)
 
@@ -17,6 +18,7 @@ class JvmSystemEnvironment : SystemEnvironment {
         private const val JAVA_VERSION_PROPERTY = "java.version"
         private const val OS_NAME_PROPERTY = "os.name"
         private const val OS_VERSION_PROPERTY = "os.version"
+        private const val RESOURCES_PROPERTY = "compose.application.resources.dir"
         private const val USER_HOME_PROPERTY = "user.home"
     }
 }
