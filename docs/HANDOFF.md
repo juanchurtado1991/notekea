@@ -912,14 +912,12 @@ which, it reads them (`TaskFrame.isRead`), and only the rule "several notes, som
 measurement, off, was made before that existed. So it stays for those questions alone (`MustRead.fittingOf`), with the
 words it had, and is gone for a request that names several. None of the eight is made needless by `CandidateLines`: it
 tells a line from the others of the note it is in (`UnsettledEnd`), and a line well told in the wrong note, or a tag or
-a text put there, only "another note changed" holds. **Left open:** a card that waits with a task ticked under one
-heading, replaced by one that ticks the same words under another, is not seen as lost (`WaitingChanges` does not look at
-the heading). And a question the person answered in words of their own may be asked again by the model when the task is
-a change (the rule that held it never acted on either seed; the code asks again about no line it offered then, and the
-model is told not to). The recorded frames (`FrameSnapshotTest`) are that pull request's, and hold here. **The whole
-pull request alone had 128 right of 144, as main, with 10 errors to its 9 and one needless question; with the next one
-of the goal, with which it was measured to be merged, 129 and 9 errors (2026-12-28)**. The smoke test by hand is not run
-(new case 4.7-15).
+a text put there, only "another note changed" holds. **Left open:** a question the person answered in words of their own
+may be asked again by the model when the task is a change (the rule that held it never acted on either seed; the code
+asks again about no line it offered then, and the model is told not to). The recorded frames (`FrameSnapshotTest`) are
+that pull request's, and hold here. **The whole pull request alone had 128 right of 144, as main, with 10 errors to its
+9 and one needless question; with the next one of the goal, with which it was measured to be merged, 129 and 9 errors
+(2026-12-28)**. The smoke test by hand is not run (new case 4.7-15).
 
 **What the model reads otherwise than on that chat**, whose `LoopPrompt`, frame and tool descriptions are untouched: a
 note read ends on the lines of the notes on its topic, in place of "Read them too", as no rule makes it read them; a
@@ -933,7 +931,7 @@ not said, and those of the rules that stay keep their words. Which tools are off
 |---|---|---|---|---|
 | A person's details searched | Stays |  |  | Privacy. A search whose question of privacy cannot be read is not sent |
 | An own note searched | Stays |  |  | Privacy, the same |
-| A waiting change lost | Stays |  |  | Protects the person's changes: a new card would drop those of the one that waits |
+| A waiting change lost | Stays |  |  | Protects the person's changes: a new card would drop those of the one that waits. Since 2026-12-30 every kind that needs Do it is held, note by note and by the whole step, its heading too (`WaitingChange`); before, only properties, tags, tasks and added text |
 | Another note changed | Stays | 5 + 7 |  | Protects notes: the change would go to a note the task does not mean. A new note written from others is not held |
 | A blank left to fill | Stays |  |  | Protects notes: a text with a blank would be saved as it is. It only shows once the text is written |
 | A conclusion from text unread | Stays | 45 + 43 |  | The loop reads the note itself; which one is known only once the model concludes, or calls to change one of its lines |

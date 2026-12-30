@@ -1,0 +1,131 @@
+package app.notekea.feature.chat.domain.guards
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.feature.chat.domain.actions.ActionField
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.PlannedStep
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class WaitingChangesTest {
+    private val notes = listOf("Inbox/Ana.md", "Inbox/Ben.md", "Archive/Old.md").map { entry(it) }
+
+    private fun lostOf(waiting: List<ActionStep>, vararg changes: PlannedStep): String {
+        val state = RulesOfApp.stateOf("and tag it", emptyList(), notes, waiting = waiting)
+        changes.forEach { state.turn.work.change(it) }
+
+        return WaitingChanges
+            .heldOf(state)
+            .orEmpty()
+            .substringAfter("also holds ")
+            .substringBefore(". Add it too")
+    }
+
+    private fun planned(kind: ActionKind, note: String, vararg fields: Pair<ActionField, String>) =
+        PlannedStep(kind, fields.toMap(), listOf(note).filter { it.isNotEmpty() })
+
+    @Test
+    fun `every kind of change that waits is told of when the new card lacks it`() {
+        val archive = RelativePath("Archive")
+
+        val waiting = listOf(
+            ActionStep(ActionKind.MOVE, listOf(ANA), target = archive),
+            ActionStep(ActionKind.RENAME, listOf(BEN), title = "Benito"),
+            ActionStep(ActionKind.TRASH, listOf(OLD)),
+            ActionStep(ActionKind.LINK_NOTES, listOf(ANA), target = BEN),
+            ActionStep(ActionKind.CHANGE_LINE, listOf(ANA), line = "two", text = "three"),
+            ActionStep(ActionKind.CREATE_NOTE, title = "Plan", folder = archive)
+        )
+
+        assertEquals(
+            "move Inbox/Ana, Archive; rename Inbox/Ben, Benito; trash Archive/Old; link Inbox/Ana, Inbox/Ben; " +
+                "change_line Inbox/Ana, two, three; create_note, Plan, Archive",
+            lostOf(waiting, planned(ActionKind.ADD_TAG, "Inbox/Ana", ActionField.TAG to "late"))
+        )
+    }
+
+    @Test
+    fun `the same words under another heading are another change when the first is there too`() {
+        fun tick(section: String) = ActionStep(ActionKind.COMPLETE_TASK, listOf(ANA), text = "Call", section = section)
+
+        fun ticked(section: String) = planned(
+            ActionKind.COMPLETE_TASK,
+            "",
+            ActionField.NOTE to "Inbox/Ana",
+            ActionField.TEXT to "Call",
+            ActionField.SECTION to section
+        )
+
+        assertEquals(
+            listOf("complete_task Inbox/Ana, Work, Call", ""),
+            listOf(
+                lostOf(listOf(tick("Home"), tick("Work")), ticked("Home")),
+                lostOf(listOf(tick("Home"), tick("Work")), ticked("Home"), ticked("Work"))
+            )
+        )
+    }
+
+    @Test
+    fun `a change corrected stands for the one it is most like, and the other is the one lost`() {
+        fun task(text: String, due: String) = ActionStep(ActionKind.ADD_TASK, listOf(ANA), text = text, due = due)
+
+        val corrected = planned(
+            ActionKind.ADD_TASK,
+            "Inbox/Ana",
+            ActionField.TEXT to "Pay",
+            ActionField.DUE to "2027-01-09"
+        )
+
+        assertEquals(
+            "add_task Inbox/Ana, Call, 2027-01-02",
+            lostOf(listOf(task("Call", "2027-01-02"), task("Pay", "2027-01-02")), corrected)
+        )
+    }
+
+    @Test
+    fun `a new note by another title, or written from notes, is the one that waits`() {
+        val waiting = listOf(ActionStep(ActionKind.CREATE_NOTE, title = "Plan"))
+
+        assertEquals(
+            listOf("", ""),
+            listOf(
+                lostOf(waiting, planned(ActionKind.CREATE_NOTE, "", ActionField.TITLE to "Travel plan")),
+                lostOf(
+                    waiting,
+                    planned(
+                        ActionKind.WRITE_FROM_NOTES,
+                        "Inbox/Ana",
+                        ActionField.TITLE to "Plan",
+                        ActionField.TEXT to "What Ana said"
+                    )
+                )
+            )
+        )
+    }
+
+    @Test
+    fun `only the notes a change no longer reaches are told of, however its steps are split`() {
+        val waiting = listOf(ActionStep(ActionKind.ADD_TAG, listOf(ANA, BEN, OLD), tag = "late"))
+        val late = ActionField.TAG to "late"
+
+        assertEquals(
+            listOf("add_tag Archive/Old, late", ""),
+            listOf(
+                lostOf(
+                    waiting,
+                    planned(ActionKind.ADD_TAG, "Inbox/Ana", late),
+                    planned(ActionKind.ADD_TAG, "Inbox/Ben", late)
+                ),
+                lostOf(waiting, PlannedStep(ActionKind.ADD_TAG, mapOf(late), notes.map { it.file.path.bare() }))
+            )
+        )
+    }
+
+    private companion object {
+        val ANA = RelativePath("Inbox/Ana.md")
+        val BEN = RelativePath("Inbox/Ben.md")
+        val OLD = RelativePath("Archive/Old.md")
+    }
+}

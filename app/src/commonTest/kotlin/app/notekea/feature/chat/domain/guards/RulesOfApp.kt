@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.ChatExchange
 import app.notekea.feature.chat.domain.actions.ActionContext
+import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.context.ContextBudget
 import app.notekea.feature.chat.domain.frame.TaskFrame
 import app.notekea.feature.chat.domain.model.WordsReader
@@ -52,9 +53,10 @@ internal object RulesOfApp {
         names: List<String> = emptyList(),
         searched: List<String> = emptyList(),
         task: TurnTask = TurnTask(said),
-        lastNotes: List<String> = emptyList()
+        lastNotes: List<String> = emptyList(),
+        waiting: List<ActionStep> = emptyList()
     ): TurnState = TurnState(
-        ActionContext(today, notes = names, history = history, searched = searched),
+        ActionContext(today, notes = names, history = history, searched = searched, waiting = waiting),
         "",
         ToolRegistry(tools),
         ToolContext(
