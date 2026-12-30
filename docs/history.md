@@ -1266,8 +1266,19 @@ note, before 1.0.0.
 - **No language to choose.** The model finds it for each turn, and the choice was tried: told a wrong one, it
   **translates**. Told German, a Spanish recording came out in German with a day changed; told Spanish, a German one
   came out in Spanish. In a meeting with two languages, choosing one would write what nobody said.
-- **Silence is left out before the model.** `SpeechFinder` parts the loud frames from the quiet ones by the recording's
-  own levels (Otsu's method), so there is no threshold chosen by hand.
+- **Everything that sounds is read; loudness only says where to cut.** At first the quiet stretches were left out, by the
+  recording's own levels (Otsu's method, `SpeechFinder`). The review before the pull request measured it: beside a loud
+  voice, one 20 dB lower was taken for the quiet and not a word of it reached the note. Given those stretches, the model
+  writes nothing for a room, a keyboard, bumps or breath (four of 30 s), in a tenth of their time, and it read two low
+  voices in a noisy room with no wrong word. Only what has no sound at all is left out.
+- **The microphone is read first.** Its noises cut what the others said into bits of a phrase. What the model finds with
+  no words is noise, so it does not cut the other track, which is read after it.
+- **What that review also found:** the later parts of a long turn were written before what the other voice said during
+  it. After a stall of the computer, false silence went before the sound that waited: PulseAudio gives one part each time
+  it is asked, so a track is now asked until nothing more comes (stalls of 3 s, with a generated tone: 0.1 s of each
+  arrived at once before, all of it now). On a Mac, a device that went quiet kept Stop waiting. A recording of Others
+  alone ended while macOS was still asking for permission. The second try without the system's sound library was a crash.
+  An empty track, left by a crash, kept the other one from being written.
 - **Two tracks instead of a model that tells voices apart:** the computer's sound and the microphone are different
   devices, and that says who speaks for free. The price is that without headphones the microphone hears the others too,
   and they are written twice.
