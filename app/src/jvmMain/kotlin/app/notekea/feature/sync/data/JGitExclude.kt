@@ -13,7 +13,11 @@ internal object JGitExclude {
     private const val VAULT_ROOT = "/"
     private const val ESCAPED = "\\\\$1"
     private const val UNESCAPED = "$1"
-    private val SPECIAL = Regex("([\\\\*?\\[\\]!#])")
+    private val SPECIAL = Regex("([\\\\*?\\[\\]!#]| (?= *$))")
+
+    // A line cannot hold one, and "?" is any character.
+    private val LINE_BREAK = Regex("[\r\n]")
+    private const val ANY = "?"
     private val ESCAPE = Regex("\\\\(.)")
 
     // Files a sync cannot take, until it can.
@@ -29,41 +33,42 @@ internal object JGitExclude {
         return paths.filterNot { it in before }
     }
 
-    fun leftOut(git: Git): Set<String> = pathsOf(git, LEFT_OUT)
+    fun leftOut(git: Git): Set<String> = patternsOf(git, LEFT_OUT).mapTo(mutableSetOf(), ::pathOf)
 
     fun keepPrivate(git: Git, paths: Collection<String>) = ensure(git, paths, PRIVATE)
 
-    fun privatePaths(git: Git): Set<String> = pathsOf(git, PRIVATE)
+    fun privatePatterns(git: Git): Set<String> = patternsOf(git, PRIVATE)
 
-    fun release(git: Git, paths: Collection<String>) = drop(git, PRIVATE) { it in paths }
-
-    fun review(git: Git, isLeftOut: (path: String) -> Boolean) = drop(git, LEFT_OUT) { !isLeftOut(it) }
-
-    /** Lines without a reason, for every vault. */
-    fun ensure(git: Git, patterns: List<String>) = append(git, patterns, "")
-
-    fun patternOf(path: String): String = VAULT_ROOT + path.replace(SPECIAL, ESCAPED)
-
-    private fun ensure(git: Git, paths: Collection<String>, reason: Reason) =
-        append(git, paths - pathsOf(git, reason), reason.mark + NEW_LINE)
-
-    private fun append(git: Git, lines: Collection<String>, mark: String) {
-        val exclude = fileOf(git)
-        val written = textOf(exclude)
-        val patterns = if (mark.isEmpty()) lines - written.lines().toSet() else lines.map(::patternOf)
-        if (patterns.isEmpty()) return
-        write(exclude, written + patterns.joinToString(NEW_LINE, NEW_LINE, NEW_LINE) { mark + it })
+    fun release(git: Git, paths: Collection<String>) {
+        val released = paths.mapTo(mutableSetOf(), ::patternOf)
+        drop(git, PRIVATE) { it in released }
     }
 
-    private fun drop(git: Git, reason: Reason, isDropped: (path: String) -> Boolean) {
+    fun review(git: Git, isLeftOut: (path: String) -> Boolean) = drop(git, LEFT_OUT) { !isLeftOut(pathOf(it)) }
+
+    /** Lines without a reason, for every vault. */
+    fun ensure(git: Git, patterns: List<String>) = append(git, patterns - textOf(fileOf(git)).lines().toSet(), "")
+
+    private fun patternOf(path: String): String = VAULT_ROOT + path.replace(SPECIAL, ESCAPED).replace(LINE_BREAK, ANY)
+
+    private fun ensure(git: Git, paths: Collection<String>, reason: Reason) =
+        append(git, paths.map(::patternOf) - patternsOf(git, reason), reason.mark + NEW_LINE)
+
+    private fun append(git: Git, patterns: Collection<String>, mark: String) {
+        if (patterns.isEmpty()) return
+        val exclude = fileOf(git)
+        write(exclude, textOf(exclude) + patterns.joinToString(NEW_LINE, NEW_LINE, NEW_LINE) { mark + it })
+    }
+
+    private fun drop(git: Git, reason: Reason, isDropped: (pattern: String) -> Boolean) {
         val exclude = fileOf(git)
         val written = textOf(exclude)
-        val kept = reason.lines.replace(written) { if (isDropped(pathOf(it))) "" else it.value }
+        val kept = reason.lines.replace(written) { if (isDropped(VAULT_ROOT + it.groupValues[1])) "" else it.value }
         if (kept != written) write(exclude, kept)
     }
 
-    private fun pathsOf(git: Git, reason: Reason): Set<String> =
-        reason.lines.findAll(textOf(fileOf(git))).mapTo(mutableSetOf(), ::pathOf)
+    private fun patternsOf(git: Git, reason: Reason): Set<String> =
+        reason.lines.findAll(textOf(fileOf(git))).mapTo(mutableSetOf()) { VAULT_ROOT + it.groupValues[1] }
 
     // Whole or not at all: cut half way, what the person keeps out would be synced.
     private fun write(exclude: File, text: String) {
@@ -75,7 +80,7 @@ internal object JGitExclude {
 
     private fun textOf(exclude: File): String = if (exclude.isFile) exclude.readText() else ""
 
-    private fun pathOf(marked: MatchResult): String = marked.groupValues[1].replace(ESCAPE, UNESCAPED)
+    private fun pathOf(pattern: String): String = pattern.removePrefix(VAULT_ROOT).replace(ESCAPE, UNESCAPED)
 
     private fun fileOf(git: Git): File = File(git.repository.directory, FILE)
 

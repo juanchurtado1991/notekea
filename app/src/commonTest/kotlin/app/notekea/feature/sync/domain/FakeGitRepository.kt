@@ -64,7 +64,14 @@ class FakeGitRepository : GitRepository {
 
     override suspend fun keptHere(vaultPath: String): List<RelativePath> = keptHere
 
-    override suspend fun acknowledgeKeptHere(vaultPath: String, files: List<RelativePath>) {
+    var shared: List<RelativePath> = emptyList()
+
+    override suspend fun acknowledgeKeptHere(
+        vaultPath: String,
+        files: List<RelativePath>,
+        isShared: Boolean
+    ) {
+        if (isShared) shared = files
         keptHere = keptHere - files.toSet()
     }
 

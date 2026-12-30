@@ -17,7 +17,7 @@ class FakeVaultSync : VaultSync {
         leftOut.value = emptyList()
     }
 
-    override suspend fun acknowledgeKeptHere() {
+    override suspend fun acknowledgeKeptHere(isShared: Boolean) {
         calls += "acknowledge kept here"
         keptHere.value = emptyList()
     }

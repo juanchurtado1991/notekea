@@ -5,7 +5,6 @@ import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.UnfinishedSync
 import java.io.File
 import org.eclipse.jgit.api.Git
-import org.eclipse.jgit.api.Status
 import org.eclipse.jgit.dircache.DirCache
 import org.eclipse.jgit.dircache.DirCacheEntry
 import org.eclipse.jgit.errors.LockFailedException
@@ -21,8 +20,10 @@ internal class JGitRepair(private val git: Git) {
     private val vault: File = repository.workTree
     private val aside = VaultAside(vault)
 
+    private val merge = UnfinishedMerge(repository)
+
     val isUnfinished: Boolean
-        get() = UnfinishedMerge.isIn(repository)
+        get() = merge.isThere
 
     /** Closed while it went back to the repository, once the merge itself was undone. */
     val isCutShort: Boolean
@@ -31,22 +32,12 @@ internal class JGitRepair(private val git: Git) {
     private val leftTrash: String?
         get() = repository.config.getString(SECTION, null, TRASH)
 
-    private val rebaseFolder: File?
-        get() = REBASE_FOLDERS.map { File(repository.directory, it) }.firstOrNull { it.isDirectory }
-
-    // A rebase detaches HEAD and keeps the branch's name in a file.
-    private val rebasedBranch: String?
-        get() = rebaseFolder
-            ?.let { File(it, REBASED) }
-            ?.takeIf { it.isFile }
-            ?.readText()
-            ?.trim()
-
     private val branch: String
-        get() = rebasedBranch?.let(Repository::shortenRefName) ?: repository.branch
+        get() = merge.rebasedBranch?.let(Repository::shortenRefName) ?: repository.branch
 
     fun unfinished(): UnfinishedSync? {
         if (!isUnfinished) return null
+        merge.refuseUnknown()
 
         val changed = JGitPending.namesOf(git = git, branch = branch) + VaultFiles.statusOf(git).conflicting
 
@@ -54,15 +45,18 @@ internal class JGitRepair(private val git: Git) {
     }
 
     fun repair(choice: RepairChoice) {
+        merge.refuseUnknown()
         if (!isUnfinished) return
 
-        val trash = aside.freeFolder(REPAIR_FOLDER)
-        remember(trash.takeIf { choice == RepairChoice.TAKE_REMOTE })
+        val trash = aside.freeRepairFolder()
         undo(trash)
-        if (choice == RepairChoice.TAKE_REMOTE) takeRemote(trash)
+        if (choice == RepairChoice.KEEP_MINE) return
+
+        // Not before: until the merge is undone the person is asked again, or ends it with their own Git.
+        remember(trash)
+        takeRemote(trash)
     }
 
-    /** Before the merge is undone the vault is still unfinished, and the person is asked again. */
     fun resume() {
         val trash = leftTrash
         if (trash != null && !isUnfinished) takeRemote(File(vault, trash))
@@ -71,7 +65,6 @@ internal class JGitRepair(private val git: Git) {
     // One that fails is not tried again on its own: what is written after it would go to the trash too.
     private fun takeRemote(trash: File) {
         try {
-            aside.keep(JGitPending.namesOf(git), trash)
             val remote = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}") ?: return
             VaultMove(git).toDiscarding(remote, JGitPending.uncommitted(git), trash)
         } finally {
@@ -92,15 +85,6 @@ internal class JGitRepair(private val git: Git) {
         config.save()
     }
 
-    // The merge itself stages what only the remote changed.
-    private fun stagedByPerson(status: Status): Set<String> {
-        val index = repository.readDirCache()
-        val merged = GitTree.filesOf(repository, repository.resolve(Constants.MERGE_HEAD))
-        return (status.added + status.changed).filterNotTo(mutableSetOf()) {
-            index.getEntry(it)?.objectId == merged[it]?.blob
-        }
-    }
-
     // The files first and Git's own marks last, so one cut short is still unfinished.
     private fun undo(trash: File) {
         val commit = commitBefore() ?: return
@@ -109,16 +93,15 @@ internal class JGitRepair(private val git: Git) {
         HeldIndex.of(repository) {}
 
         val status = VaultFiles.statusOf(git)
-        val staged = stagedByPerson(status)
-
-        // Staged over a note, it may hold the marks of the merge.
-        val clashing = status.conflicting + (staged - status.added - status.modified)
-        VaultMove(git).mend(GitTree.stagedFilesOf(repository) - staged, commit, clashing, trash)
-
+        SeenRules(git).keepUncovered(status)
+        VaultMove(git).mend(GitTree.stagedFilesOf(repository), commit, status.conflicting, trash)
         HeldIndex.of(repository) { index -> restore(index, commit) }
 
-        val folder = rebaseFolder
-        if (folder != null) endRebase(folder, commit)
+        // Taken as written now: the marks that end the merge go last.
+        merge.stash?.let { VaultMove(git).unstash(it, commit) }
+        merge.forgetStash()
+        val folder = merge.rebaseFolder
+        merge.rebasedBranch?.let(::followBranch)
         repository.writeCherryPickHead(null)
         repository.writeRevertHead(null)
         repository.writeMergeHeads(null)
@@ -140,30 +123,15 @@ internal class JGitRepair(private val git: Git) {
     }
 
     // A rebase moves the branch only once it ends.
-    private fun commitBefore(): ObjectId? = rebasedBranch?.let { repository.resolve(it) ?: repository.readOrigHead() }
-        ?: repository.resolve(Constants.HEAD)
+    private fun commitBefore(): ObjectId? = repository.resolve(merge.rebasedBranch ?: Constants.HEAD)
 
-    private fun endRebase(folder: File, commit: ObjectId) {
-        val stash = File(folder, STASH)
-            .takeIf { it.isFile }
-            ?.readText()
-            ?.trim()
-            ?.let(ObjectId::fromString)
-        if (stash != null && repository.objectDatabase.has(stash)) VaultMove(git).unstash(stash, commit)
-
-        rebasedBranch?.takeIf { it.startsWith(Constants.R_HEADS) }?.let {
-            val linked = repository.updateRef(Constants.HEAD).link(it)
-            if (linked == RefUpdate.Result.LOCK_FAILURE) throw LockFailedException(File(vault, Constants.DOT_GIT))
-        }
+    private fun followBranch(branch: String) {
+        val linked = repository.updateRef(Constants.HEAD).link(branch)
+        if (linked == RefUpdate.Result.LOCK_FAILURE) throw LockFailedException(File(vault, Constants.DOT_GIT))
     }
 
     private companion object {
-        const val REPAIR_FOLDER = "Sync repair"
-        const val REBASED = "head-name"
-        const val STASH = "autostash"
         const val SECTION = "notekea-repairing"
         const val TRASH = "trash"
-
-        val REBASE_FOLDERS = listOf("rebase-merge", "rebase-apply")
     }
 }

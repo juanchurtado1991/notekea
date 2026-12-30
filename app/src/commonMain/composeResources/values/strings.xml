@@ -1120,7 +1120,9 @@
     <string name="sync_gone_connecting">Several files are missing from this vault’s folder. Answer the question shown above your notes, then connect again.</string>
     <string name="sync_token_unkept">This computer’s keychain did not save the sync token. Sync works until you close Notekea; the next time, type the token again in Settings → Sync.</string>
     <string name="sync_kept_here_title">Files that stay on this computer</string>
-    <string name="sync_kept_here">This vault’s .gitignore file kept these out of syncing, and a change made on another device no longer does. Notekea still keeps them on this computer only. To sync one, give it another name or move it to another folder.</string>
+    <string name="sync_kept_here">This vault’s .gitignore file kept these out of syncing, and it no longer does. Notekea still keeps them on this computer only. Do you want to sync them?</string>
+    <string name="sync_kept_here_keep">Keep here</string>
+    <string name="sync_kept_here_share">Sync them</string>
     <string name="sync_unread_banner">These files could not be read, so your other devices keep the last version synced: %1$s. Another program may have them open, or they may be only in OneDrive or iCloud. Everything else is synced.</string>
     <plurals name="sync_status_unread">
         <item quantity="one">%1$d file could not be read</item>
@@ -1173,6 +1175,7 @@
     <string name="error_details">Technical details</string>
     <string name="sync_error_failed">Sync could not finish. Your notes are still on this computer. Try again in a while; if it keeps failing, use Report a problem in Settings → About.</string>
     <string name="sync_error_interrupted">This vault was left half merged by a sync cut short. Repair it before connecting.</string>
+    <string name="sync_error_left_by_git">Git has this vault half way through something, or linked to another repository, in a way Notekea does not handle. It changed nothing: finish or undo it with the program that began it, then sync again.</string>
     <string name="video_play">Play</string>
     <string name="video_pause">Pause</string>
     <string name="video_position">Position in the video</string>

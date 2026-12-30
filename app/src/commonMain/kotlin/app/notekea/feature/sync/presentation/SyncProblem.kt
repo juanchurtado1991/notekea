@@ -13,6 +13,7 @@ import app.notekea.resources.sync_error_busy
 import app.notekea.resources.sync_error_failed
 import app.notekea.resources.sync_error_files
 import app.notekea.resources.sync_error_interrupted
+import app.notekea.resources.sync_error_left_by_git
 import app.notekea.resources.sync_error_long_names
 import app.notekea.resources.sync_error_no_branch
 import app.notekea.resources.sync_error_not_found
@@ -48,6 +49,7 @@ private fun messageOf(error: SyncError): String = when (error) {
     SyncError.Busy -> stringResource(Res.string.sync_error_busy)
     is SyncError.FilesBlocked -> stringResource(Res.string.sync_error_files)
     SyncError.Interrupted -> stringResource(Res.string.sync_error_interrupted)
+    SyncError.LeftByGit -> stringResource(Res.string.sync_error_left_by_git)
     is SyncError.SameNames -> stringResource(Res.string.sync_error_same_names, error.names.joinToString())
     is SyncError.FolderUnreadable -> stringResource(Res.string.sync_unreadable_banner, error.folder.value)
     is SyncError.NotesGone -> stringResource(Res.string.sync_gone_connecting)

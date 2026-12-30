@@ -19,6 +19,7 @@ internal class MissingNotes(private val git: Git, private val removals: List<App
     private val repository = git.repository
     private val vault: File = repository.workTree
     private val names = VaultNames(vault)
+    private val stuck = MoveRoom(git).stuck
 
     /** With some already brought back, the last one missing is no deletion either. */
     fun goneOf(status: Status, agreed: Set<String>, isBringingBack: Boolean = false): Set<String> {
@@ -35,7 +36,7 @@ internal class MissingNotes(private val git: Git, private val removals: List<App
 
     // In a folder that lists its names and opens none, Git calls its files modified.
     private fun missingOf(status: Status): Set<String> =
-        (status.missing + status.removed + status.modified - JGitExclude.leftOut(git))
+        (status.missing + status.removed + status.modified - JGitExclude.leftOut(git) - stuck)
             .filterTo(mutableSetOf()) { names.presenceOf(it) == NotePresence.GONE }
 
     private fun unexplained(gone: Set<String>, new: Set<String>): Set<String> {
@@ -47,10 +48,10 @@ internal class MissingNotes(private val git: Git, private val removals: List<App
     private fun notMoved(notes: List<String>, new: Set<String>): Set<String> {
         if (notes.isEmpty()) return emptySet()
         val committed = GitTree.filesOf(repository, repository.resolve(Constants.HEAD))
-        val blobs = notes.associateWith { committed[it]?.blob }
+        val blobs = notes.filter { it in committed }.associateWith { committed.getValue(it).blob }
 
         val sizes = repository.newObjectReader().use { reader ->
-            blobs.values.filterNotNull().mapTo(mutableSetOf()) { reader.getObjectSize(it, Constants.OBJ_BLOB) }
+            blobs.values.mapTo(mutableSetOf()) { reader.getObjectSize(it, Constants.OBJ_BLOB) }
         }
 
         val arrived = new
@@ -58,7 +59,7 @@ internal class MissingNotes(private val git: Git, private val removals: List<App
             .filter { it.isFile && it.length() in sizes && !OnlineFiles.isOnlineOnly(it) }
             .mapNotNullTo(mutableListOf(), ::blobOf)
 
-        return notes.filterNotTo(mutableSetOf()) { arrived.remove(blobs[it]) }
+        return blobs.keys.filterNotTo(mutableSetOf()) { arrived.remove(blobs[it]) }
     }
 
     private fun blobOf(file: File): ObjectId? = try {

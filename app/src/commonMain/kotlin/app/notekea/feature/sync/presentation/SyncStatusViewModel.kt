@@ -96,8 +96,8 @@ class SyncStatusViewModel(
                 launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.acknowledgeLeftOut() }
             }
 
-            SyncStatusIntent.OnKeptHereDismiss -> {
-                launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.acknowledgeKeptHere() }
+            is SyncStatusIntent.OnKeptHereSettle -> {
+                launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.acknowledgeKeptHere(intent.isShared) }
             }
         }
     }

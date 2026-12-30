@@ -14,6 +14,8 @@ internal class VaultAside(private val vault: File) {
         !it.exists()
     }
 
+    fun freeRepairFolder(): File = freeFolder(REPAIR)
+
     fun freeFile(name: String): File = FreeFile.beside(File(vault, "$TRASH/$name")).also { it.parentFile.mkdirs() }
 
     /** A path already there with other content is kept beside it, never overwritten. */
@@ -35,7 +37,12 @@ internal class VaultAside(private val vault: File) {
     /** The file itself, with whatever a program that has it open still writes in it. */
     fun moveBeside(file: File, wanted: File) {
         val place = placeOf(file, wanted)
-        if (place.exists()) return Files.delete(file.toPath())
+
+        if (place.exists()) {
+            FreeFile.isDeleted(file)
+            return
+        }
+
         place.parentFile.mkdirs()
         Files.move(file.toPath(), place.toPath())
     }
@@ -50,6 +57,7 @@ internal class VaultAside(private val vault: File) {
 
     companion object {
         private const val TRASH = ".trash"
+        private const val REPAIR = "Sync repair"
 
         fun isSame(one: File, other: File): Boolean =
             one.isFile && other.isFile && Files.mismatch(one.toPath(), other.toPath()) < 0

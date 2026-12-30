@@ -460,16 +460,17 @@ class SyncEngineTest {
 
             engine.syncNow()
             val told = engine.keptHere.value to engine.status.value
-            engine.acknowledgeKeptHere()
+            engine.acknowledgeKeptHere(isShared = true)
             repository.unread = emptyList()
             engine.syncNow()
 
             assertEquals(
                 listOf<Any>(
                     listOf(PLAN) to SyncStatus.FilesUnread(listOf(FILM)),
-                    emptyList<RelativePath>() to UP_TO_DATE
+                    emptyList<RelativePath>() to UP_TO_DATE,
+                    listOf(PLAN)
                 ),
-                listOf(told, engine.keptHere.value to engine.status.value)
+                listOf(told, engine.keptHere.value to engine.status.value, repository.shared)
             )
         }
 

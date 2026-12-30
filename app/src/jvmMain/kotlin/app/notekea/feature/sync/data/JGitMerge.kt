@@ -18,7 +18,7 @@ import org.eclipse.jgit.merge.RecursiveMerger
  */
 internal class JGitMerge(
     private val git: Git,
-    private val isCaseTold: Boolean = CaseTwins.isCaseTold(git),
+    private val isCaseTold: Boolean = CaseTwins.isCaseTold(git.repository),
     private val commit: (message: String) -> Unit
 ) {
     private val repository: Repository = git.repository
