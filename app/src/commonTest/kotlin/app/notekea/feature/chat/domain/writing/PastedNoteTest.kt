@@ -19,9 +19,12 @@ import kotlinx.coroutines.test.runTest
 class PastedNoteTest {
     private val pasted = "# Setup\n\n```sh\n# install it first\nmake install\n```\n\nSee [[Deploy guide]]."
 
+    private val engine = FakeLlmEngine()
+    private val store = FakeNoteContentStore()
+
     private val composeNotes = ComposeNotesUseCase(
-        FakeLlmEngine(),
-        NoteTextCache(FakeNoteContentStore()),
+        engine,
+        NoteTextCache(store),
         GhostTextNotesReader(),
         GhostModelJson()
     )
@@ -51,5 +54,40 @@ class PastedNoteTest {
         )
 
         assertEquals(true, (written as Outcome.Success).value.isGiven)
+    }
+
+    @Test
+    fun `the text given is kept when the notes named beside it hold nothing of it, though that reply lacks its end`() =
+        runTest {
+            store.texts[LOCAL_AI] = "A model that runs at home."
+
+            engine.reply = {
+                val isAsked = engine.options.last().jsonSchema != null
+                if (isAsked) "{\n  \"holds\": \"nothing\"" else "| Ana | livro |"
+            }
+
+            val written = composeNotes(
+                ActionStep(
+                    ActionKind.WRITE_FROM_NOTES,
+                    listOf(LOCAL_AI),
+                    title = "Presentes",
+                    text = "A list of presents"
+                ),
+                TurnTask("cria uma nota Presentes:\nlivro pra Ana, planta pra Marta"),
+                VAULT,
+                listOf(entry(LOCAL_AI.value))
+            )
+
+            assertEquals(
+                "# Presentes\n\nlivro pra Ana, planta pra Marta\n",
+                (written as Outcome.Success)
+                    .value.content
+                    .single()
+                    .text
+            )
+        }
+
+    private companion object {
+        val LOCAL_AI = RelativePath("Ideas/Local AI.md")
     }
 }

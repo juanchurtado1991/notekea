@@ -18,5 +18,17 @@ internal suspend fun ModelQuestion.fieldsOf(
         schema
     ) ?: return null
 
-    return modelJson.fields(json)
+    return modelJson.fields(json) ?: modelJson.fields(json + OBJECT_END)?.takeIf { fields ->
+        fields.keys.containsAll(
+            modelJson
+                .fields(schema)
+                ?.get(REQUIRED)
+                ?.lines()
+                .orEmpty()
+        )
+    }
 }
+
+// The model may stop, or fill its tokens with spaces, before the last brace: what was asked is all there then.
+private const val OBJECT_END = "}"
+private const val REQUIRED = "required"
