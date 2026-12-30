@@ -63,8 +63,10 @@ Last steps:
 10:15:01 Welcome: OnOpenFolder
 10:15:12 Editor: OnTextChange (×12)
 
-java.lang.IllegalStateException: …
+java.lang.IllegalStateException
+	at com.example.notes.Editor.draw(Editor.kt:42)
 ```
 
-Every line is cut at 300 characters and the report at 400 lines: an error's message could carry some of the person's
-text. Nothing is ever sent: a report only leaves the computer if the person pastes and submits it.
+An error is told by its class, its causes and its places, never by its message, which could carry some of the person's
+text or a path with their name. A report has at most 400 lines. Nothing is ever sent: a report only leaves the computer
+if the person pastes and submits it.
