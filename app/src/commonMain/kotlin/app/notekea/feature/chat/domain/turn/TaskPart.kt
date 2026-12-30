@@ -3,11 +3,7 @@ package app.notekea.feature.chat.domain.turn
 sealed interface TaskPart {
     val text: String
 
-    data class GoesOn(
-        val message: String,
-        val pages: List<String> = emptyList(),
-        val pasted: List<String>? = null
-    ) : TaskPart {
+    data class GoesOn(val message: String, val pages: List<String> = emptyList()) : TaskPart {
         val words: String get() = "$GOING_ON$message"
 
         override val text: String get() = words + listed(pages)

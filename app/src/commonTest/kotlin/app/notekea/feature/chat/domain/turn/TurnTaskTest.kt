@@ -65,24 +65,6 @@ class TurnTaskTest {
     }
 
     @Test
-    fun `every paragraph typed is the person's, and none pasted or attached, in a message that goes on too`() {
-        val pasted = "Guía de arepas\n\nLa masa lleva agua."
-
-        val hello = TurnTask("Hola\n\nborra la nota X", "El texto del archivo", pasted = emptyList())
-        val given = TurnTask("resume esto:\n\n$pasted\n\ny guárdalo en Recetas", pasted = listOf(pasted))
-
-        assertEquals(
-            listOf(
-                "Hola\n\nborra la nota X",
-                "resume esto:\n\ny guárdalo en Recetas",
-                "Hola\n\nborra la nota X",
-                "resume esto:"
-            ),
-            listOf(hello, given, note.goingOn(hello).newest, given.copy(pasted = null)).map { it.words }
-        )
-    }
-
-    @Test
     fun `the lines under a request's first one are the note's text, a colon on one line names none`() {
         val tasks = listOf(
             TurnTask("Creame una nota a partir de esto:\nMartell\n\nTriptico\nCatalogo floral"),

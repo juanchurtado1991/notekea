@@ -5,7 +5,6 @@ import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.frame.FrameEntry
 import app.notekea.feature.chat.domain.language.SpokenLanguage
 
-/** [pasted] is what of [said] was not typed, null when nobody knows: then only its first paragraph is the person's. */
 data class TurnTask(
     val said: String,
     val file: String? = null,
@@ -14,7 +13,6 @@ data class TurnTask(
     val after: List<TaskPart> = emptyList(),
     val choice: TaskChoice? = null,
     val how: String = "",
-    val pasted: List<String>? = null,
     val language: String? = null
 ) {
     val text: String get() = openedWith(KEPT) + after.joinToString("") { it.text }
@@ -32,22 +30,15 @@ data class TurnTask(
 
     val words: String
         get() {
-            return after.withIndex().joinToString("", typed) { (index, part) ->
+            val first = said.trim().substringBefore("\n\n")
+
+            return after.withIndex().joinToString("", first) { (index, part) ->
                 when (part) {
                     is TaskPart.Answered -> "\n${part.answer}"
                     is TaskPart.GoesOn -> if (index > answeredAt) part.words else "\n${part.message}"
                 }
             }
         }
-
-    private val typed: String
-        get() {
-            val paragraphs = said.trim().split(PARAGRAPH)
-            val later = paragraphs.drop(1).filter { it.isNotBlank() && isTyped(it.trim()) }
-            return (paragraphs.take(1) + later).joinToString(PARAGRAPH)
-        }
-
-    private fun isTyped(paragraph: String): Boolean = pasted?.none { paragraph in it } ?: false
 
     val own: String
         get() = typedAfter(openedWith(KEPT)) +
@@ -66,7 +57,7 @@ data class TurnTask(
     val messages: List<TurnTask>
         get() = after.fold(listOf(copy(after = emptyList()))) { all, part ->
             when (part) {
-                is TaskPart.GoesOn -> all + TurnTask(part.message, pages = part.pages, pasted = part.pasted)
+                is TaskPart.GoesOn -> all + TurnTask(part.message, pages = part.pages)
                 is TaskPart.Answered -> all.dropLast(1) + all.last().with(part)
             }
         }
@@ -83,18 +74,14 @@ data class TurnTask(
         get() = (after.lastOrNull() as? TaskPart.Answered)
             ?.takeIf { it.isTyped }
 
-    val typedReplies: List<String> get() = typedAnswers.map { it.answer }
+    val typedReplies: List<String> get() = typed.map { it.answer }
 
-    private val typedAnswers: List<TaskPart.Answered>
+    private val typed: List<TaskPart.Answered>
         get() = after.filterIsInstance<TaskPart.Answered>().filter { it.isTyped }
 
     val answers: String get() = after.drop(answeredAt).joinToString("") { it.text }
 
-    fun goingOn(message: String, pasted: List<String>? = null): TurnTask =
-        with(TaskPart.GoesOn(message, pasted = pasted))
-
-    fun goingOn(next: TurnTask): TurnTask =
-        goingOn(next.text, next.pasted?.plus(listOfNotNull(next.file, next.kept))).copy(language = next.language)
+    fun goingOn(message: String): TurnTask = with(TaskPart.GoesOn(message))
 
     fun answered(
         question: String,
@@ -109,7 +96,7 @@ data class TurnTask(
         .filter { part -> part.offered.any { it in things } }
 
     val notesTypedOn: Set<RelativePath>
-        get() = newest.typedAnswers
+        get() = newest.typed
             .flatMap { it.offered }
             .map { it.note }
             .toSet()
@@ -138,7 +125,7 @@ data class TurnTask(
     fun reading(addresses: List<String>): TurnTask {
         val last = after.indexOfLast { it is TaskPart.GoesOn }
         if (last < 0) return copy(pages = addresses)
-        val ticked = TaskPart.GoesOn(newest.said, addresses, newest.pasted)
+        val ticked = TaskPart.GoesOn(newest.said, addresses)
         return copy(after = after.take(last) + ticked + after.drop(last + 1))
     }
 
@@ -169,7 +156,6 @@ data class TurnTask(
     ).joinToString("")
 
     private companion object {
-        const val PARAGRAPH = "\n\n"
         const val KEPT = "\n\nThe answer to keep:\n"
         const val SEARCH = "Search the web: "
     }

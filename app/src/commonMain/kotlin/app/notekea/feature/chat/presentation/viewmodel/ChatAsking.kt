@@ -27,8 +27,8 @@ internal class ChatAsking(
     fun send() {
         val current = host.state.value
         if (!current.canSend) return
-        host.reduce { it.copy(question = "", pasted = emptyList()) }
-        sendAs(current.question.trim(), current.pasted)
+        host.reduce { it.copy(question = "") }
+        sendAs(current.question.trim())
     }
 
     fun askRequest(request: String) {
@@ -95,7 +95,7 @@ internal class ChatAsking(
         askAfter(failed, failed.task, failed.question, failed.follows, failed.untickedSources)
     }
 
-    private fun sendAs(reply: String, pasted: List<String> = emptyList()) {
+    private fun sendAs(reply: String) {
         val current = host.state.value
         val attached = current.attached
         val last = current.entries.lastOrNull()
@@ -121,7 +121,7 @@ internal class ChatAsking(
             scope,
             current.nameOf(scope),
             host.activeNote.takeIf { scope != ChatScope.VAULT },
-            TurnTask(reply, attached?.text, pasted = pasted)
+            TurnTask(reply, attached?.text)
         )
     }
 
