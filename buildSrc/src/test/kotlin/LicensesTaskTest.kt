@@ -33,6 +33,17 @@ class LicensesTaskTest {
     }
 
     @Test
+    fun `a notice alone is not the licence of a library`() {
+        val notices = mapOf("META-INF/NOTICE" to "Made by New", "META-INF/THIRD-PARTY.txt" to "It uses c")
+
+        val failure = assertFailsWith<GradleException> {
+            written(library("org.new:thing", listOf("MIT License"), notices))
+        }
+
+        assertContains(failure.message.orEmpty(), "org.new:thing:1.0 (MIT License)")
+    }
+
+    @Test
     fun `a text kept for a library that no longer ships fails the build`() {
         storeText("org.gone", "MIT, copyright Gone")
 
