@@ -10,7 +10,7 @@ import java.nio.file.Path
 /** What the computer has in it, where the system says so to anyone: what Java sees lacks what the graphics take. */
 internal class InstalledMemory(
     private val operatingSystem: OperatingSystem,
-    private val dmiRecord: Path = Path.of(DMI_RECORD),
+    private val dmiRecord: () -> Path = { Path.of(DMI_RECORD) },
     private val windowsKilobytes: () -> Long? = ::kilobytesOfWindows
 ) {
     fun bytes(): Long? = when (operatingSystem) {
@@ -29,7 +29,7 @@ internal class InstalledMemory(
     /** What udev read of the firmware's table at boot, which only root can read by itself. */
     private fun modulesOfLinux(): Long? = try {
         Files
-            .readAllLines(dmiRecord)
+            .readAllLines(dmiRecord())
             .mapNotNull {
                 MODULE_SIZE
                     .matchEntire(it)
@@ -43,6 +43,7 @@ internal class InstalledMemory(
     }
 
     private companion object {
+        // No valid path on Windows, so only Linux makes one of it.
         const val DMI_RECORD = "/run/udev/data/+dmi:id"
         const val KERNEL = "kernel32"
         const val INSTALLED = "GetPhysicallyInstalledSystemMemory"
