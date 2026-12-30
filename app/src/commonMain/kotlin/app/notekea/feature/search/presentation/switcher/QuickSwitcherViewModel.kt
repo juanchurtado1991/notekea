@@ -154,6 +154,7 @@ class QuickSwitcherViewModel(
 
     private fun search(debounce: Boolean) {
         searchJob?.cancel()
+        reduce { it.copy(hasUnexpectedError = false) }
 
         val (mode, query) = state.value.let {
             it.mode to it.query
