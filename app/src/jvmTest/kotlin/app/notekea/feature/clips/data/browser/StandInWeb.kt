@@ -12,6 +12,9 @@ import java.net.Socket
 import java.net.UnknownHostException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.listDirectoryEntries
@@ -24,7 +27,10 @@ import okhttp3.Dns
  * `.test` names lead to the site, except `internal.test` (local), `turns.test` (local from second lookup) and
  * `gone.test` (no site).
  */
-internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable {
+internal class StandInWeb(
+    pages: Map<String, StandInSite.Page>,
+    private val endLimit: Duration = END_LIMIT
+) : AutoCloseable {
     val site = StandInSite(pages)
     val profiles: Path = Files.createTempDirectory("notekea-browsers")
 
@@ -79,17 +85,19 @@ internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable 
 
     fun onlyProfile(): Path = profiles.listDirectoryEntries().single()
 
-    fun running(): List<String> = ProcessHandle
+    fun running(): List<String> = started().map { it.info().command().orElse("unknown") }
+
+    private fun started(): List<ProcessHandle> = ProcessHandle
         .current()
         .descendants()
         .filter { it.isAlive && it !in before }
-        .map { it.info().command().orElse("unknown") }
         .toList()
 
     @OptIn(ExperimentalPathApi::class)
     override fun close() {
         fetcher.close()
         site.close()
+        checkEnded()
 
         try {
             profiles.deleteRecursively()
@@ -98,9 +106,20 @@ internal class StandInWeb(pages: Map<String, StandInSite.Page>) : AutoCloseable 
         }
     }
 
+    private fun checkEnded() {
+        val ends = started().map { it.onExit() }.toTypedArray()
+
+        try {
+            CompletableFuture.allOf(*ends).get(endLimit.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+        } catch (_: TimeoutException) {
+            error("Still running: ${running()}")
+        }
+    }
+
     private companion object {
         const val PUBLIC = "93.184.216.34"
         const val LOCAL = "127.0.0.1"
         val START_LIMIT = 30.seconds
+        val END_LIMIT = 30.seconds
     }
 }
