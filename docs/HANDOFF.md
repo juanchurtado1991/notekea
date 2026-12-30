@@ -297,15 +297,16 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   `IgnoreReader` reads the lists as Git itself does, and `NeverShared` adds the app's own list and the paths kept
   private, as the vault's `.gitignore` comes before `info/exclude`.
 - **A `.gitignore` that shrinks or goes shares nothing without a question,** whoever changed it. `SeenRules` compares,
-  at each commit, with the lists of Notekea's last one (`refs/notekea/seen`, which only a commit moves on, and a first
-  connection) and of `HEAD`. `MovePrivacy` does it before a move, with what is on the disk. What they uncover is written
-  in `info/exclude` and asked about (`KeptHereDialog`): Sync them takes the lines out, Keep here leaves them.
+  at each commit and before a move that changes a list, with the lists of Notekea's last one (`refs/notekea/seen`, which
+  moves on only to a commit compared with them, `SeenRules.follow`) and of `HEAD`. What it uncovers is written, by the
+  outermost path the lists kept out (a whole folder, with what is written there later), in `info/exclude` and asked
+  about (`KeptHereDialog`): Sync them takes the lines out, Keep here leaves them.
 - **A repair replaces nothing without a copy** in the trash, unless its bytes are the ones it writes, and it repairs
   only what it knows whole (`UnfinishedMerge`): a merge or a rebase, with what Git set aside to begin
   (`MERGE_AUTOSTASH`, the rebase's `autostash`). Anything else (a bisect, a commit picked or reverted, `git am`, notes
-  marked `assume-unchanged` or `skip-worktree`, a clash with no merge, a linked worktree) is `SyncError.LeftByGit`:
-  nothing is touched, and it is to be finished in Git. To refuse loses nothing, so a rare state gets a refusal and not
-  more code.
+  marked `assume-unchanged` or `skip-worktree`, a clash with no merge) is `SyncError.LeftByGit`, and a worktree or a
+  submodule is `SyncError.LinkedCopy`: nothing is touched, and it is to be finished in Git. To refuse loses nothing, so
+  a rare state gets a refusal and not more code.
 - **What a repair takes out goes back to its place or to the trash,** never beside its note, as it may hold Git's marks
   or a commit left behind: its folder in the room has another name (`replaced`). Going back to the repository is
   remembered only once the merge is undone, so one the person ends by hand meanwhile is not discarded.
@@ -341,9 +342,12 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   note renamed in the middle of a merge. A vault whose repository gains a `.gitattributes` with line ends has its notes
   shared with those ends, so a note edited elsewhere at that moment is kept in both versions. A vault cloned by a Git
   with `core.autocrlf`, as the installer for Windows sets, has other line ends on the disk than in the repository, so
-  its first sync shares every note with the new ones; to tell them apart, each file would have to be read twice. The
-  token's notice is not shown again after a restart: the sync then says its sign-in failed. **Not run:** Windows (its
-  file identity, the files OneDrive keeps online), and the smoke test by hand.
+  its first sync shares every note with the new ones; to tell them apart, each file would have to be read twice. A list
+  that named files one by one or by a pattern (`Draft*`, `Private/*`) and is lost keeps here the files there were, not
+  one written later: only a whole folder is kept with what comes later. `[[:upper:]]` in a list, where capitals do not
+  count, is not read as Git does. A file, not a folder, called `.trash` is not kept out. A push says Git is busy when
+  another program fetches at that moment. The token's notice is not shown again after a restart: the sync then says its
+  sign-in failed. **Not run:** Windows (its file identity, the files OneDrive keeps online), and the smoke test by hand.
 
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
 the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is done in `fix/sync-loses-nothing`.
