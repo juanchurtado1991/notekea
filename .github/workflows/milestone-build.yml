@@ -29,7 +29,7 @@ jobs:
     name: Publish the pre-release
     if: github.event_name == 'push'
     needs: package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # It only uploads the installers.
     timeout-minutes: 15
     permissions:
@@ -59,7 +59,7 @@ jobs:
           |---|---|---|
           | Windows | \`Notekea.QA-${GITHUB_REF_NAME}.msi\` | \`Notekea-${GITHUB_REF_NAME}.msi\` |
           | macOS | \`Notekea.QA-${GITHUB_REF_NAME}.dmg\` | \`Notekea-${GITHUB_REF_NAME}.dmg\` |
-          | Linux (Debian, Ubuntu, Pop!_OS) | \`notekea-qa_${GITHUB_REF_NAME}_amd64.deb\` | \`notekea_${GITHUB_REF_NAME}_amd64.deb\` |
+          | Linux (Ubuntu or Pop!_OS 22.04, Debian 12, or later) | \`notekea-qa_${GITHUB_REF_NAME}_amd64.deb\` | \`notekea_${GITHUB_REF_NAME}_amd64.deb\` |
 
           How to install and test, step by step (in Spanish): [Windows](${guides}/GUIDE_WINDOWS.md),
           [macOS](${guides}/GUIDE_MACOS.md), [Linux](${guides}/GUIDE_LINUX.md). The installers are not signed, so the

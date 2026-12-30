@@ -9,10 +9,11 @@ reporte.
 
 **Qué necesitas**
 
-- Debian, Ubuntu, Pop!_OS u otro sistema que instale archivos `.deb`, en una computadora de 64 bits (Intel o AMD).
+- Ubuntu o Pop!_OS 22.04, Debian 12, o una versión más nueva, en una computadora de 64 bits (Intel o AMD).
 - Unos gigas libres en el disco y conexión a internet: los casos del chat descargan un modelo de IA.
 - Para los casos del chat, **16 GB de memoria**. Con menos, el resto funciona igual: salta esos casos con **Saltar
-  este caso**.
+  este caso**. El chat usa la tarjeta gráfica desde Ubuntu y Pop!_OS 24.04 y Debian 13; en los anteriores funciona en el
+  procesador, más lento.
 
 ## 1. Descarga
 

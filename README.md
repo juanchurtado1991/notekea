@@ -40,7 +40,7 @@ something out or misread a note. Check what matters in the notes it lists.
 
 | | To write and search notes | To use the chat too |
 |---|---|---|
-| **System** | Windows or Linux (Debian, Ubuntu, Pop!_OS) with a 64-bit Intel or AMD processor, or a Mac with Apple silicon (M1 or later) | The same |
+| **System** | Windows or Linux (Ubuntu or Pop!_OS 22.04, Debian 12, or later) with a 64-bit Intel or AMD processor, or a Mac with Apple silicon (M1 or later) | The same |
 | **Memory** | 8 GB | 16 GB |
 | **Free disk** | About 1 GB | About 8 GB |
 
@@ -48,7 +48,8 @@ something out or misread a note. Check what matters in the notes it lists.
 - **The chat's model is a separate download**, which Notekea offers you: 6.0 GB (Compact, for 16 GB of memory) or 6.7 GB
   (Standard, for 32 GB, or 16 GB with a graphics card of 10 GB), and 0.4 GB more for the model that sorts what a search
   finds. Notekea looks at your computer and says which one suits it.
-- **Without a graphics card the chat is slow.**
+- **Without a graphics card the chat is slow.** On Linux, the chat uses the card from Ubuntu and Pop!_OS 24.04 and
+  Debian 13 on; on older ones it runs on the processor.
 
 ## Install
 
@@ -58,7 +59,7 @@ Download the file for your system from the [releases](https://github.com/juanchu
 |---|---|
 | Windows | `Notekea-<version>.msi` |
 | Mac with Apple silicon | `Notekea-<version>.dmg` |
-| Debian, Ubuntu, Pop!_OS | `notekea_<version>_amd64.deb` |
+| Ubuntu or Pop!_OS 22.04, Debian 12, or later | `notekea_<version>_amd64.deb` |
 
 ### First launch
 
