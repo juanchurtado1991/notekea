@@ -1293,6 +1293,7 @@
     <string name="chat_problem_no_reminders">the alert: Notekea cannot remind you of anything, so this is a task in your note.</string>
     <string name="chat_problem_notes_unasked">%1$s, which your request does not seem to ask for. If it does, tell me and I will add it.</string>
     <string name="chat_problem_notes_unreviewed">There are too many notes here for me to check one by one that each is what you asked for. Look through them before you go on.</string>
+    <string name="chat_problem_members_unread">There are more notes there than I can read one by one, so some that should be on this card may be missing.</string>
     <string name="chat_problem_ended_early">I stopped before the end, so this may not be all you asked for. Tell me to go on for the rest.</string>
     <string name="chat_problem_link_to_itself">A link from a note to itself was left out.</string>
     <string name="chat_problem_shared">More than one note or folder is called “%1$s” (%2$s), so I changed nothing: say which one, with its folder.</string>

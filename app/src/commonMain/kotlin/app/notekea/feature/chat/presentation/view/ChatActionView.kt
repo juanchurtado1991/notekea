@@ -55,6 +55,7 @@ import app.notekea.resources.chat_problem_line
 import app.notekea.resources.chat_problem_link_to_itself
 import app.notekea.resources.chat_problem_long
 import app.notekea.resources.chat_problem_many
+import app.notekea.resources.chat_problem_members_unread
 import app.notekea.resources.chat_problem_missing
 import app.notekea.resources.chat_problem_no_cards
 import app.notekea.resources.chat_problem_no_reminders
@@ -341,6 +342,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
         replyString(Res.string.chat_problem_notes_unreviewed)
     }
 
+    ActionProblem.MembersUnread -> {
+        replyString(Res.string.chat_problem_members_unread)
+    }
+
     ActionProblem.Broken -> {
         replyString(Res.string.chat_problem_broken)
     }
@@ -396,6 +401,7 @@ private fun isApart(problem: ActionProblem): Boolean = when (problem) {
     ActionProblem.EndedEarly,
     ActionProblem.MemoryFull,
     ActionProblem.NotesUnreviewed,
+    ActionProblem.MembersUnread,
     ActionProblem.Broken,
     is ActionProblem.DayUnclear -> true
 

@@ -142,17 +142,31 @@ class ConditionMembersTest {
         assertEquals(listOf("Clients/Ana", "Clients/Ben") to 0, asked to reads)
     }
 
-    @Test
-    fun `a card of more notes than can be read one by one says so`() = runTest {
-        val many = List(30) { RelativePath("Clients/Client $it.md") }
-        val leftOut = listOf(many, many.take(4)).map { notes ->
-            script("""{"tool":"add_tag","notes":["Clients/Client 1","Clients/Client 2"],"tag":"owes"}""")
-            (endOf(notes.map { entry(it.value) }) as AgentStep.Proposed).leftOut
-        }
+    private suspend fun toldOf(inFolder: Int, onCard: Int): List<ActionProblem> {
+        val folder = List(inFolder) { RelativePath("Clients/Client $it.md") }
+        val named = folder.take(onCard).joinToString { "\"${it.bare()}\"" }
+        script("""{"tool":"add_tag","notes":[$named],"tag":"owes"}""")
+        return (endOf(folder.map { entry(it.value) }) as AgentStep.Proposed).leftOut
+    }
 
-        val reads = engine.generated.count { it.first().text.startsWith(MEETS) }
-        assertEquals(listOf(true, false), leftOut.map { ActionProblem.NotesUnreviewed in it })
-        assertEquals(4, reads)
+    @Test
+    fun `a card of a folder too large to read says notes may be missing, unless it has them all`() = runTest {
+        assertEquals(
+            listOf(listOf(ActionProblem.MembersUnread), emptyList(), emptyList()),
+            listOf(
+                toldOf(inFolder = 30, onCard = 2),
+                toldOf(inFolder = 30, onCard = 30),
+                toldOf(inFolder = 4, onCard = 2)
+            )
+        )
+    }
+
+    @Test
+    fun `a card of more notes than are reviewed says so`() = runTest {
+        assertEquals(
+            listOf(emptyList(), listOf(ActionProblem.NotesUnreviewed)),
+            listOf(toldOf(inFolder = 40, onCard = 40), toldOf(inFolder = 41, onCard = 41))
+        )
     }
 
     private companion object {
