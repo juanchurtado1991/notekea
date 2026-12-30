@@ -1,7 +1,12 @@
 package app.notekea.feature.sync.data
 
+import co.touchlab.kermit.Logger
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.LinkOption
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ObjectId
@@ -16,6 +21,7 @@ internal class JGitStart(private val git: Git) {
     private val vault: File = repository.workTree
     private val aside = VaultAside(vault)
     private val config = repository.config
+    private val logger = Logger.withTag("Sync")
 
     val isOpen: Boolean
         get() = config.getBoolean(SECTION, OPEN, false)
@@ -104,7 +110,7 @@ internal class JGitStart(private val git: Git) {
         follow(branch)
         move.point(repository.fullBranch, commit, repository.resolve(Constants.HEAD))
         putBack()
-        folders.forEach { File(vault, it).deleteRecursively() }
+        folders.forEach { delete(File(vault, it)) }
     }
 
     private fun valuesOf(key: String): List<String> = config.getStringList(SECTION, null, key).toList()
@@ -162,10 +168,18 @@ internal class JGitStart(private val git: Git) {
         }
     }
 
-    // What is in the vault is newer, or what the commit holds.
+    // All of it is back by now, so what cannot be deleted stays in the trash.
+    @OptIn(ExperimentalPathApi::class)
+    private fun delete(folder: File) = try {
+        folder.toPath().deleteRecursively()
+    } catch (exception: IOException) {
+        logger.w { "What was set aside could not all be deleted: ${exception::class.simpleName}" }
+    }
+
+    // What is in the vault is newer, or what the commit holds. What a link leads to is no part of it.
     private fun putBack() {
         folders.reversed().map { File(vault, it) }.forEach { folder ->
-            folder.walkTopDown().filter { it.isFile }.forEach { file ->
+            filesIn(folder).forEach { file ->
                 val path = file.relativeTo(folder).invariantSeparatorsPath
                 val note = File(vault, path)
 
@@ -175,6 +189,14 @@ internal class JGitStart(private val git: Git) {
                     VaultBeside(git).copy(file, path)
                 }
             }
+        }
+    }
+
+    private fun filesIn(folder: File): List<File> {
+        if (!folder.exists()) return emptyList()
+
+        return Files.walk(folder.toPath()).use { places ->
+            places.filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.map { it.toFile() }.toList()
         }
     }
 

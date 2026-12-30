@@ -1063,6 +1063,12 @@ vaults and a remote that failed.
     person's own Git may have brought a shorter list since the commit, and nothing would have compared it.
   - The random runs then found that Keep both shared a conflict copy the vault's `.gitignore` kept out (`*(conflict)*`):
     its new name was private only when Notekea's own lines said so of the old one (`NeverShared.isPrivate`).
+  - `java.io.File.deleteRecursively` and `walkTopDown` go through a link to a folder. One put among what a connection
+    sets aside in the trash had the folder it led to emptied, and its notes shared, when the connection was taken back
+    (`JGitStart`).
+  - On Windows a copy of the vault made during a sync stops at `.git/notekea-lock`, which the system lets nobody read
+    while it is held: five tests that copy the vault to act as a kill saw a repository cut short. A real kill copies
+    nothing, and the system lets go of the lock (`TwoComputers.leaveAt`).
 - **What a commit costs** (mini PC, one edit): with 1 GB of images and videos, 157 s before this work and 50 s when each
   commit read everything; 0.02 s now. With 5,000 notes, 1.9 s, 0.8 s and 0.07 s. The first look after a commit reads
   once more what was committed: 4.3 s for 1 GB. To trust the time a file shows was refused, as a copy, a restored backup

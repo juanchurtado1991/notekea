@@ -683,7 +683,7 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
         // The index is written once the files are, and before the branch.
         val killing = Repository.getGlobalListenerList().addIndexChangedListener {
             val isWritten = it.repository.directory.parentFile == desktop && desktop.read(".gitignore") == "\n"
-            if (isWritten && !left.exists()) desktop.copyRecursively(left)
+            if (isWritten && !left.exists()) desktop.leaveAt(left)
         }
 
         sync(desktop)
