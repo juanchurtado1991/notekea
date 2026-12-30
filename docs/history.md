@@ -1123,3 +1123,20 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 - **Issue #103**, tabs hard to drag on macOS with several open: each tab was measured by the part of it in view, so with
   more tabs than fit, those out of view counted as passed and the tab landed far from where it was let go. Fixed on
   22 December for another report (659d2c584, `TabStripScrolledDragTest`), and nobody had tied it to the issue.
+
+### The final review of the screens 2026-12-30
+
+`fix/review-screens`: a review of the editor, the settings and the shell before m5-rc1.
+
+- **Typing over hidden marks scrambled the text.** `MarkEditing` says what a change does in the offsets of the text
+  before it. `KeepMarks` took the deleted ranges out first and then wrote at one of those offsets, not moved back, when
+  the selection began with a hidden mark: `See **bold** words here.` became `See  ew|hnere.`. Nobody saw it because
+  `MarkEditingTest` applied the edit its own way, and no screen test typed over a selection. `MarkEdit.on` is now the
+  only place where an edit becomes text and cursor, for the field, the other edits and the tests.
+- **What 3,000 random selections found after that** (`EditorTypeOverMarksTest`, against a model that knows only the text
+  a person reads): a format deleted whole took the opening marks of the next one of its kind; a selection of a list's
+  mark alone wrote before the mark; two halves of a format with text typed between them kept four marks in the middle;
+  and lines pasted inside a link cut it in two.
+- **Ctrl+V, the format buttons, tags, web links and templates** do not go through the field, so none of its rules
+  reached them: pasting over part of a link left the rest of its address as text. `MarkedText` gives them the same
+  rules.

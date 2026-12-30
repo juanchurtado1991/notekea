@@ -1,5 +1,12 @@
 # Handoff — where Notekea stands
 
+**2026-12-30, the final review of the screens (`fix/review-screens`):** causes in `docs/history.md`. To know:
+`MarkEdit.on` is the only place that turns a change with hidden marks into text and cursor, and `MarkedText` is for the
+edits that do not go through the field; a new one that takes a selection's place uses `EditorTextEdits.removal` or
+`pasted`. **Left:** a format whose remaining text begins or ends with a space (`**one **` after deleting "two") is no
+format in Markdown, so its symbols show; so do those of two different formats left touching, and of a bold with lines
+pasted in its middle.
+
 **2026-12-29, the app says what it needs (`feat/says-what-it-needs`, one of the release's four pull requests):** what
 changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: with no model in use, a computer none fits gets
 `NotEnoughMemory`, not `NoModel` (`InstalledModelSetupSource`). A new cause of a failed sync gets its own `SyncError`

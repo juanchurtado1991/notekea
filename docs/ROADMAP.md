@@ -351,6 +351,9 @@ Built in #142:
 - **What an independent review found (2026-12-30):** a model in use that no longer fits is told apart from a computer
   that fits none (`LlmError.ModelTooLarge`); a file that cannot be read or saved and a push turned down keep Git's words
   in the details; importing a repository says its problem as fully as Settings → Sync; the welcome says what Beta means.
+- **Typing over hidden marks (2026-12-30, `fix/review-screens`):** what is typed, pasted or put by a button over a
+  selection with a link or part of a format goes where the selection was, and what it cuts keeps its marks whole. One
+  place turns the change into text and cursor (`MarkEdit.on`), checked with 3,000 random selections in the real field.
 
 ### 🚧 5.3 Packaging — `feature/videos` (built, in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142): `.github/workflows/release.yml` and the README's Install and First launch)
 
