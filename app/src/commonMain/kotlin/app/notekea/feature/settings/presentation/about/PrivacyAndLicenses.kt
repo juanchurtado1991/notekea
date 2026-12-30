@@ -20,7 +20,6 @@ import app.notekea.resources.settings_about_privacy_text
 import app.notekea.resources.settings_about_source
 import org.jetbrains.compose.resources.stringResource
 
-
 @Composable
 internal fun PrivacyAndLicenses(state: AboutState, onIntent: (AboutIntent) -> Unit) {
     val openLink = LocalLinkOpening.current
