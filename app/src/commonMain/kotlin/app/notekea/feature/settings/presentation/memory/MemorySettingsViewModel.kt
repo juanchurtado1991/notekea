@@ -76,6 +76,7 @@ class MemorySettingsViewModel(
             }
 
             MemorySettingsIntent.OnForgetAllConfirm -> {
+                reduce { it.copy(isForgetting = false) }
                 launchGuarded(::logError) { forgetAll() }
             }
 
@@ -109,9 +110,9 @@ class MemorySettingsViewModel(
     // Null when unreadable: taken for an empty note, the next change would overwrite it.
     private suspend fun read(vault: String): String? {
         val read = noteContentStore.readText(vault, pathIn(vault))
-        if (read.errorOrNull() is NotesError.EntryMissing) return ""
-        if (read is Outcome.Failure) reduce { it.copy(hasFailed = true) }
-        return read.valueOrNull()
+        val isMissing = read.errorOrNull() is NotesError.EntryMissing
+        reduce { it.copy(hasFailed = read is Outcome.Failure && !isMissing) }
+        return if (isMissing) "" else read.valueOrNull()
     }
 
     private suspend fun pathIn(vault: String): RelativePath = noteFileOperations.placeOf(vault, MemoryNote.PATH)
@@ -170,13 +171,9 @@ class MemorySettingsViewModel(
         val vault = vaultPath ?: return
 
         using.withLock {
-            val isTrashed = noteTrash.moveToTrash(vault, pathIn(vault))
-
-            reduce {
-                it.copy(isForgetting = false, hasFailed = !isTrashed)
-            }
-
+            val error = noteTrash.moveToTrash(vault, pathIn(vault)).errorOrNull()
             read(vault)?.let(::show)
+            if (error != null && error !is NotesError.EntryMissing) reduce { it.copy(hasFailed = true) }
         }
     }
 
