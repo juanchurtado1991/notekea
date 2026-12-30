@@ -1,26 +1,23 @@
 package app.notekea.feature.sync.data
 
-import app.notekea.core.common.files.RelativePath
-import app.notekea.feature.sync.domain.ConflictCopies
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import okio.ByteString.Companion.encodeUtf8
-import okio.FileSystem
 import okio.HashingSource
-import okio.Path.Companion.toOkioPath
 import okio.blackholeSink
 import okio.buffer
 import okio.source
-import org.eclipse.jgit.lib.Repository
+import org.eclipse.jgit.api.Git
 
 /**
  * Where a move works without writing over the vault's files, which other programs save meanwhile: what is in the way is
  * taken out before it is read, and a new version enters only where nothing is.
  */
-internal class MoveRoom(repository: Repository) {
-    private val vault: File = repository.workTree
-    private val folder = File(repository.directory, NAME)
+internal class MoveRoom(git: Git) {
+    private val vault: File = git.repository.workTree
+    private val beside = VaultBeside(git)
+    private val folder = File(git.repository.directory, NAME)
     private val taken = File(folder, TAKEN)
     private val fresh = File(folder, FRESH)
 
@@ -39,13 +36,14 @@ internal class MoveRoom(repository: Repository) {
     fun placeFresh(path: String) {
         val place = File(vault, path).toPath()
         Files.createDirectories(place.parent)
-        Files.move(fresh.toPath(), place)
+        FreeFile.enter(fresh, place.toFile())
     }
 
-    /** What a move stopped half way had taken out and not let go goes back. */
+    /** What a move stopped half way had taken out and not let go goes back. Only what is empty by then is deleted. */
     fun close() {
         if (taken.exists()) takenPaths().forEach(::putBack)
-        FileSystem.SYSTEM.deleteRecursively(folder.toOkioPath())
+        fresh.delete()
+        folder.walkBottomUp().filter { it.isDirectory }.forEach { it.delete() }
     }
 
     // Links are not followed: what they lead to is not the vault's.
@@ -61,10 +59,13 @@ internal class MoveRoom(repository: Repository) {
         val place = File(vault, path)
         Files.createDirectories(place.parentFile.toPath())
 
-        if (Files.exists(place.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-            FreeFile.moveBeside(file, File(vault, ConflictCopies.copyOf(RelativePath(path)).value))
+        if (!beside.exists(path)) return FreeFile.enter(file, place)
+
+        // Stopped between its two names, it is in both places.
+        if (Files.isSameFile(file.toPath(), place.toPath())) {
+            Files.delete(file.toPath())
         } else {
-            Files.move(file.toPath(), place.toPath())
+            beside.move(file, path)
         }
     }
 

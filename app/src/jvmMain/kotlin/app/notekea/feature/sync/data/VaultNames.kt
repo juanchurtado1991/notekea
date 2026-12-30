@@ -1,6 +1,7 @@
 package app.notekea.feature.sync.data
 
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -26,6 +27,18 @@ internal class VaultNames(private val vault: File) {
         }
 
         return if (isEmptyFolder(place)) NotePresence.GONE else NotePresence.THERE
+    }
+
+    /** As its folders spell it, for a disk that takes another spelling as the same name. */
+    fun nameOf(path: String): String {
+        var place = vault
+
+        return path.split(RelativePath.SEPARATOR).joinToString(RelativePath.SEPARATOR) { name ->
+            val names = listings.getOrPut(place) { place.list()?.toSet() ?: throw unreadable(place) }
+            val spelled = if (name in names) name else names.firstOrNull { nameKeyOf(it) == nameKeyOf(name) } ?: name
+            place = File(place, spelled)
+            spelled
+        }
     }
 
     // Left where a note was, or by what was in it, it holds nothing Git would see.

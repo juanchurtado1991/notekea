@@ -45,6 +45,8 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
         SyncError.NoBranch -> VaultError.RepositoryNoBranch
         is SyncError.BranchTaken -> VaultError.RepositoryBranchTaken(error.current, error.taken)
         SyncError.Busy -> VaultError.RepositoryBusy
+        SyncError.AnotherNotekea -> VaultError.RepositoryOpenTwice
+        is SyncError.LongNames -> VaultError.RepositoryLongNames(error.names)
         is SyncError.FilesBlocked -> VaultError.RepositoryFilesBlocked(error.message)
         is SyncError.SameNames -> VaultError.RepositorySameNames(error.names)
         is SyncError.Refused -> VaultError.RepositoryFailed(error.message)

@@ -51,7 +51,7 @@ internal class SeenFiles(private val gitDir: File) {
             whole.writeText(seen.entries.joinToString(NEW_LINE) { (path, file) -> lineOf(path, file) })
             Files.move(whole.toPath(), File(gitDir, FILE).toPath(), StandardCopyOption.ATOMIC_MOVE)
         } catch (exception: IOException) {
-            logger.w(exception) { "What was read is not remembered: it is read again the next time" }
+            logger.w { "What was read is not remembered: ${exception::class.simpleName}" }
         }
     }
 

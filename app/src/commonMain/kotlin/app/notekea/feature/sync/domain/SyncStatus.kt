@@ -26,5 +26,8 @@ sealed interface SyncStatus {
     /** Synced files that left the vault's folder without the app: nothing syncs until the person says what to do. */
     data class NotesGone(val notes: List<RelativePath>) : SyncStatus
 
+    /** The rest is synced; on the other devices these are as they last were. */
+    data class FilesUnread(val files: List<RelativePath>) : SyncStatus
+
     data class Failed(val error: SyncError) : SyncStatus
 }

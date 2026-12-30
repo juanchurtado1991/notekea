@@ -58,6 +58,20 @@ class FakeGitRepository : GitRepository {
         waiting = waiting - files.toSet()
     }
 
+    var keptHere: List<RelativePath> = emptyList()
+    var unread: List<RelativePath> = emptyList()
+    var privateNotes: Set<RelativePath> = emptySet()
+
+    override suspend fun keptHere(vaultPath: String): List<RelativePath> = keptHere
+
+    override suspend fun acknowledgeKeptHere(vaultPath: String, files: List<RelativePath>) {
+        keptHere = keptHere - files.toSet()
+    }
+
+    override suspend fun unread(vaultPath: String): List<RelativePath> = unread
+
+    override suspend fun isKeptHere(vaultPath: String, note: RelativePath): Boolean = note in privateNotes
+
     override suspend fun pull(vaultPath: String, token: String?): Outcome<Unit, SyncError> {
         delay(1)
         calls += "pull $token"

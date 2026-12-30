@@ -29,12 +29,10 @@ internal object LargeFiles {
         val large = over - taken
         if (large.isEmpty()) return emptyList()
 
-        unstage(git, large)
-
         val untold = JGitExclude.add(git, large)
         if (untold.isEmpty()) return large
 
-        LeftOutNotice.add(git.repository.directory, untold)
+        PathNotice.TOO_LARGE.add(git.repository.directory, untold)
 
         logger.w { "Left out of sync, over the size a Git host takes: ${untold.size} file(s)" }
 
@@ -42,18 +40,6 @@ internal object LargeFiles {
     }
 
     fun isOver(file: File, maxBytes: Long = FileLimits.MAX_SYNCED_BYTES): Boolean = file.length() > maxBytes
-
-    // Staged by another Git, it would go in the next commit.
-    private fun unstage(git: Git, paths: List<String>) {
-        val index = git.repository.readDirCache()
-        val committed = GitTree.filesOf(git.repository, git.repository.resolve(Constants.HEAD))
-        val staged = paths.filter { index.getEntry(it)?.objectId != committed[it]?.blob }
-        if (staged.isEmpty()) return
-
-        val reset = git.reset()
-        staged.forEach { reset.addPath(it) }
-        reset.call()
-    }
 
     private fun takenByRemote(git: Git, paths: List<String>, maxBytes: Long): Set<String> {
         val repository = git.repository

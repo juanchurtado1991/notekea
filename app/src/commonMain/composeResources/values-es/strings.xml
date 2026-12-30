@@ -1119,12 +1119,22 @@
     <string name="sync_gone_delete_hint">Elige esto si los borraste tú.</string>
     <string name="sync_gone_connecting">Faltan varios archivos en la carpeta de esta bóveda. Responde a la pregunta que aparece encima de tus notas y vuelve a conectar.</string>
     <string name="sync_token_unkept">El llavero de esta computadora no guardó el token de sincronización. La sincronización funciona hasta que cierres Notekea; la próxima vez, escribe el token otra vez en Ajustes → Sincronización.</string>
+    <string name="sync_kept_here_title">Archivos que se quedan en esta computadora</string>
+    <string name="sync_kept_here">El archivo .gitignore de esta bóveda los dejaba fuera de la sincronización, y con un cambio hecho en otro dispositivo ya no. Notekea los sigue guardando solo en esta computadora. Para sincronizar uno, ponle otro nombre o muévelo a otra carpeta.</string>
+    <string name="sync_unread_banner">No se pudieron leer estos archivos, así que tus otros dispositivos conservan la última versión sincronizada: %1$s. Puede que otro programa los tenga abiertos o que estén solo en OneDrive o iCloud. Todo lo demás está sincronizado.</string>
+    <plurals name="sync_status_unread">
+        <item quantity="one">No se pudo leer %1$d archivo</item>
+        <item quantity="other">No se pudieron leer %1$d archivos</item>
+    </plurals>
+    <string name="sync_error_another_notekea">Otro Notekea abierto está sincronizando esta bóveda. Espera a que termine, o ciérralo, e inténtalo de nuevo.</string>
+    <string name="sync_error_long_names">Estos nombres son demasiado largos para esta computadora: %1$s. Ponles un nombre más corto en la otra computadora, o acorta el de tu nota si también está aquí, e inténtalo de nuevo.</string>
     <string name="sync_large_ok">Entendido</string>
     <string name="sync_status_tooltip">Sincronización: haz clic para ir a Ajustes → Sincronización</string>
     <string name="sync_conflict_banner">Cambió aquí y en otra computadora: %1$s</string>
     <string name="sync_conflict_review">Revisar</string>
     <string name="sync_conflict_title">%1$s cambió en dos lugares</string>
     <string name="sync_conflict_explain">Elige qué conservar. Conservar ambas guarda la tuya como una nota aparte, a su lado.</string>
+    <string name="sync_conflict_explain_private">Tu versión nunca se sincronizó: el .gitignore de esta bóveda la deja en esta computadora. Conservar la mía la convierte en la nota de todos los dispositivos. Conservar ambas deja la tuya a su lado, solo en esta computadora.</string>
     <string name="sync_conflict_mine">En esta computadora</string>
     <string name="sync_conflict_theirs">En la otra computadora</string>
     <string name="sync_keep_mine">Conservar la mía</string>
@@ -1155,7 +1165,7 @@
     <string name="sync_error_not_found">No hay ningún repositorio en esta dirección, o el token no puede verlo. Revisa los dos.</string>
     <string name="sync_error_not_secure">No se pudo hacer una conexión segura con el repositorio. Revisa la fecha y la hora de esta computadora, y la red en la que estás.</string>
     <string name="sync_error_refused">El repositorio no aceptó los cambios. Los detalles dicen por qué.</string>
-    <string name="sync_error_busy">Los archivos de Git de esta bóveda están en uso. Puede que otro programa los tenga abiertos o que una sincronización anterior se cortara. Inténtalo de nuevo en un rato.</string>
+    <string name="sync_error_busy">Otro programa está usando los archivos de Git de esta bóveda. Notekea lo espera y mientras tanto no cambia nada. Si sigue así sin otro programa de Git abierto, alguno se cerró a medias: borra los archivos que terminan en .lock de la carpeta oculta .git de esta bóveda.</string>
     <string name="sync_error_files">Notekea no pudo leer o guardar un archivo de esta bóveda. Los detalles dicen cuál y por qué.</string>
     <string name="sync_error_same_names">Estos archivos tienen el mismo nombre en esta computadora: %1$s. Dale otro nombre a uno de cada par en la otra computadora o en el repositorio, e inténtalo de nuevo.</string>
     <string name="sync_error_no_branch">El repositorio Git de esta bóveda no está en ninguna rama, así que lo que escribas no llegaría a ningún otro dispositivo. En tu programa de Git, cambia a una rama y vuelve a sincronizar.</string>

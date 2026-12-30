@@ -13,8 +13,6 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
 import org.eclipse.jgit.api.Git
@@ -25,7 +23,6 @@ class JGitCommitTest {
     private val vault = Files.createTempDirectory("notekea-commit").toFile()
     private val git = JGitRepository(
         JvmAppDispatchers(),
-        Clock.System,
         NoteLocks(),
         AppRemovals(FileSystem.SYSTEM, JvmAppDispatchers())
     )
@@ -147,7 +144,6 @@ class JGitCommitTest {
 
         val reopened = JGitRepository(
             JvmAppDispatchers(),
-            Clock.System,
             NoteLocks(),
             AppRemovals(FileSystem.SYSTEM, JvmAppDispatchers())
         )
@@ -202,21 +198,19 @@ class JGitCommitTest {
     }
 
     @Test
-    fun `a lock left by a sync killed minutes ago is removed, a fresh one is not`() = runBlocking {
+    fun `the lock of another program is never removed, however old it is`() = runBlocking {
         started()
         val before = head()
-        val lock = File(vault, ".git/index.lock")
+        val lock = File(vault, ".git/index.lock").apply { writeText("") }
+        write("Plan.md", "# Plan\n\nWhile another Git holds the lock.\n")
 
-        lock.writeText("")
-
-        write("Plan.md", "# Plan\n\nWhile a sync holds the lock.\n")
-
-        val whileHeld = commit() is Outcome.Failure
-        lock.setLastModified(System.currentTimeMillis() - 10.minutes.inWholeMilliseconds)
+        lock.setLastModified(0)
+        val whileHeld = commit()
+        val isKept = lock.delete()
 
         assertEquals(
-            listOf(true, Outcome.Success(Unit), true, false),
-            listOf(whileHeld, commit(), head() != before, lock.exists())
+            listOf<Any>(Outcome.Failure(SyncError.Busy), true, Outcome.Success(Unit), true),
+            listOf(whileHeld, isKept, commit(), head() != before)
         )
     }
 }

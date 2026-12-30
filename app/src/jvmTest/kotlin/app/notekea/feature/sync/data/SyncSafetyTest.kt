@@ -10,7 +10,6 @@ import java.nio.file.Files
 import kotlin.io.path.createFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
 import org.eclipse.jgit.api.Git
@@ -139,7 +138,6 @@ class SyncSafetyTest {
 
         val repository = JGitRepository(
             JvmAppDispatchers(),
-            Clock.System,
             NoteLocks(),
             AppRemovals(FileSystem.SYSTEM, JvmAppDispatchers())
         )

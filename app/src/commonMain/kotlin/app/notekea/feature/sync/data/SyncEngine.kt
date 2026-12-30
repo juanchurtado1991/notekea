@@ -45,6 +45,7 @@ class SyncEngine(
 ) : VaultSync {
     private val mutableStatus = MutableStateFlow<SyncStatus>(SyncStatus.NotConfigured)
     private val mutableLeftOut = MutableStateFlow<List<RelativePath>>(emptyList())
+    private val mutableKeptHere = MutableStateFlow<List<RelativePath>>(emptyList())
     private val cycle = Mutex()
     private val notice = Mutex()
 
@@ -53,6 +54,8 @@ class SyncEngine(
     override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
 
     override val leftOut: StateFlow<List<RelativePath>> = mutableLeftOut.asStateFlow()
+
+    override val keptHere: StateFlow<List<RelativePath>> = mutableKeptHere.asStateFlow()
 
     private val mutableTokenUnkept = MutableStateFlow(false)
 
@@ -67,8 +70,16 @@ class SyncEngine(
         mutableLeftOut.value = repository.leftOut(vaultPath)
     }
 
-    private suspend fun readLeftOut() = notice.withLock {
+    override suspend fun acknowledgeKeptHere() = notice.withLock {
+        repository.acknowledgeKeptHere(vaultPath, mutableKeptHere.value)
+        mutableKeptHere.value = repository.keptHere(vaultPath)
+    }
+
+    override suspend fun isKeptHere(note: RelativePath): Boolean = repository.isKeptHere(vaultPath, note)
+
+    private suspend fun readNotices() = notice.withLock {
         mutableLeftOut.value = repository.leftOut(vaultPath)
+        mutableKeptHere.value = repository.keptHere(vaultPath)
     }
 
     override fun start() {
@@ -128,7 +139,7 @@ class SyncEngine(
                 mutableStatus.value = error?.let { statusOf(it) } ?: settled()
             } finally {
                 if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
-                readLeftOut()
+                readNotices()
             }
         }
     }
@@ -155,7 +166,7 @@ class SyncEngine(
                     isConnected = true
                 }
 
-                readLeftOut()
+                readNotices()
 
                 when (connected) {
                     is Outcome.Success -> {
@@ -213,7 +224,7 @@ class SyncEngine(
 
             repository
                 .resolve(vaultPath = vaultPath, note = note, choice = choice)
-                .also { readLeftOut() }
+                .also { readNotices() }
         }
 
         if (resolved is Outcome.Failure) {
@@ -266,7 +277,7 @@ class SyncEngine(
         // Read once its turn comes: the vault may have been disconnected while it waited.
         val isConfigured = settingsStore.read(vaultPath) != null
         mutableStatus.value = if (isConfigured) settled() else NOT_SET
-        if (isConfigured) readLeftOut()
+        if (isConfigured) readNotices()
     }
 
     /** Nothing is committed mid-merge or mid-rebase, as the commit would hold Git's conflict marks. */
@@ -283,6 +294,9 @@ class SyncEngine(
 
         val conflicts = repository.conflicts(vaultPath)
         if (conflicts.isNotEmpty()) return SyncStatus.Conflict(conflicts)
+
+        val unread = repository.unread(vaultPath)
+        if (unread.isNotEmpty()) return SyncStatus.FilesUnread(unread)
 
         val pending = repository.pendingChanges(vaultPath)
 

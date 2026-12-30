@@ -23,6 +23,10 @@ sealed interface VaultError {
 
     data object RepositoryBusy : VaultError
 
+    data object RepositoryOpenTwice : VaultError
+
+    data class RepositoryLongNames(val names: List<String>) : VaultError
+
     data class RepositoryFilesBlocked(val message: String) : VaultError
 
     data class RepositorySameNames(val names: List<String>) : VaultError

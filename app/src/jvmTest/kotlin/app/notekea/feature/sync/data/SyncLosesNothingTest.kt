@@ -238,16 +238,18 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
     @Test
     fun `a file no longer kept out leaves the lines the person wrote around it`() {
         connect(laptop)
-        File(laptop, ".git/info/exclude").writeText("Secret.md\n/Draft.md\nPrivate.md\n")
+        val exclude = File(laptop, ".git/info/exclude")
+        exclude.writeText("Secret.md\n")
 
         Git.open(laptop).use {
-            JGitExclude.takeBack(it, "Draft.md")
+            JGitExclude.keepPrivate(it, listOf("Draft.md"))
+            exclude.appendText("Private.md\n")
             JGitExclude.add(it, listOf("Film.mp4"))
-            JGitExclude.takeBack(it, "Film.mp4")
+            JGitExclude.release(it, listOf("Draft.md", "Film.mp4"))
+            JGitExclude.review(it) { false }
         }
 
-        val kept = File(laptop, ".git/info/exclude").readLines().filter { it.isNotEmpty() }
-        assertEquals(listOf("Secret.md", "Private.md"), kept)
+        assertEquals(listOf("Secret.md", "Private.md"), exclude.readLines().filter { it.isNotEmpty() })
     }
 
     @Test
@@ -342,21 +344,6 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
             0 to mapOf("Home.md" to "# Home"),
             runBlocking { git.pendingChanges(laptop.path) } to desktop.notes()
         )
-    }
-
-    @Test
-    fun `a branch's lock left by an app that was closed does not stop the sync for good`() {
-        laptop.write("Home.md", "# Home")
-        connect(laptop)
-        laptop.write("New.md", "# New")
-        val locks = listOf("refs/heads/main.lock", "HEAD.lock", "config.lock").map { File(laptop, ".git/$it") }
-        locks.forEach { it.writeText("") }
-
-        val recent = sync(laptop)
-        locks.forEach { it.setLastModified(0) }
-        val old = sync(laptop)
-
-        assertEquals(listOf(true, DONE), listOf(recent is Outcome.Failure, old))
     }
 
     @Test

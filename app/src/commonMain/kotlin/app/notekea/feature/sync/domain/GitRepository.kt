@@ -25,6 +25,14 @@ interface GitRepository {
 
     suspend fun acknowledgeLeftOut(vaultPath: String, files: List<RelativePath>)
 
+    /** What the vault's rules left out until a change from another device; it stays on this computer. */
+    suspend fun keptHere(vaultPath: String): List<RelativePath>
+
+    suspend fun acknowledgeKeptHere(vaultPath: String, files: List<RelativePath>)
+
+    /** Files the last commit could not read: it holds them as they last were. */
+    suspend fun unread(vaultPath: String): List<RelativePath>
+
     suspend fun pendingChanges(vaultPath: String): Int
 
     suspend fun unfinished(vaultPath: String): UnfinishedSync?
@@ -41,6 +49,9 @@ interface GitRepository {
     suspend fun leave(vaultPath: String)
 
     suspend fun conflicts(vaultPath: String): List<RelativePath>
+
+    /** Whether our version of a note in conflict was never shared. */
+    suspend fun isKeptHere(vaultPath: String, note: RelativePath): Boolean
 
     suspend fun resolve(
         vaultPath: String,

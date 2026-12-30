@@ -63,17 +63,22 @@ class SyncErrorCausesTest : TwoComputers("notekea-causes") {
     }
 
     @Test
-    fun `a note that cannot be read is named as the cause`() {
-        laptop.write("Home.md", "# Home\n")
-        runBlocking { git.connect(laptop.path, url, null) }
-        laptop.write("Diary.md", "Mine only\n")
+    fun `a note that cannot be read is named as the cause when a change for it comes`() {
+        laptop.write("Diary.md", "Mine\n")
+        runBlocking {
+            git.connect(laptop.path, url, null)
+            git.connect(desktop.path, url, null)
+            desktop.write("Diary.md", "Changed there\n")
+            git.commitAll(desktop.path, "change")
+            git.push(desktop.path, null)
+        }
         val diary = File(laptop, "Diary.md")
         diary.setReadable(false)
 
         // An administrator, and Windows, read it all the same.
         if (diary.canRead()) return
 
-        val error = runBlocking { git.commitAll(laptop.path, "change") }.errorOrNull()
+        val error = runBlocking { git.pull(laptop.path, null) }.errorOrNull()
 
         assertEquals(true, error is SyncError.FilesBlocked && "Diary.md" in error.message, "$error")
     }

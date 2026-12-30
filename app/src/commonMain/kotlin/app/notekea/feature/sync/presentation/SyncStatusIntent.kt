@@ -29,4 +29,6 @@ sealed interface SyncStatusIntent {
     data object OnTokenDismiss : SyncStatusIntent
 
     data object OnLeftOutDismiss : SyncStatusIntent
+
+    data object OnKeptHereDismiss : SyncStatusIntent
 }

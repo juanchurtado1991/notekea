@@ -6,12 +6,14 @@ import app.notekea.core.ui.errors.ErrorDetails
 import app.notekea.feature.sync.domain.SyncError
 import app.notekea.resources.Res
 import app.notekea.resources.sync_error_address
+import app.notekea.resources.sync_error_another_notekea
 import app.notekea.resources.sync_error_auth
 import app.notekea.resources.sync_error_branch_taken
 import app.notekea.resources.sync_error_busy
 import app.notekea.resources.sync_error_failed
 import app.notekea.resources.sync_error_files
 import app.notekea.resources.sync_error_interrupted
+import app.notekea.resources.sync_error_long_names
 import app.notekea.resources.sync_error_no_branch
 import app.notekea.resources.sync_error_not_found
 import app.notekea.resources.sync_error_not_secure
@@ -52,5 +54,7 @@ private fun messageOf(error: SyncError): String = when (error) {
     is SyncError.Refused -> stringResource(Res.string.sync_error_refused)
     SyncError.NoBranch -> stringResource(Res.string.sync_error_no_branch)
     is SyncError.BranchTaken -> stringResource(Res.string.sync_error_branch_taken, error.current, error.taken)
+    SyncError.AnotherNotekea -> stringResource(Res.string.sync_error_another_notekea)
+    is SyncError.LongNames -> stringResource(Res.string.sync_error_long_names, error.names.joinToString())
     is SyncError.Failed -> stringResource(Res.string.sync_error_failed)
 }

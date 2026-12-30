@@ -2,12 +2,13 @@ package app.notekea.feature.sync.data
 
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.ConflictCopies
-import java.io.File
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.dircache.DirCache
 import org.eclipse.jgit.dircache.DirCacheEntry
 import org.eclipse.jgit.lib.CommitBuilder
+import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ObjectId
+import org.eclipse.jgit.lib.ObjectInserter
 import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.merge.RecursiveMerger
 
@@ -44,7 +45,11 @@ internal class JGitMerge(
             val clashing = merger.unmergedPaths.toSet()
             check(isMerged || clashing.isNotEmpty()) { NOT_MERGED }
             val files = merger.settled().toMutableMap()
-            keepBothSides(clashing, GitTree.filesOf(repository, ours), GitTree.filesOf(repository, theirs), files)
+            val here = GitTree.filesOf(repository, ours)
+            val there = GitTree.filesOf(repository, theirs)
+            val (rules, notes) = clashing.partition(IgnoreRules::isGitignore)
+            keepBothSides(notes.toSet(), here, there, files)
+            rules.forEach { path -> joined(inserter, here[path], there[path])?.let { files[path] = it } }
 
             val author = JGitCommit.authorOf(repository)
 
@@ -59,6 +64,21 @@ internal class JGitMerge(
             inserter.insert(commit).also { inserter.flush() }
         }
     }
+
+    // Git reads one .gitignore, so ours beside it would share what it kept out: every line of both stays.
+    private fun joined(inserter: ObjectInserter, mine: GitFile?, theirs: GitFile?): GitFile? {
+        if (mine == null || theirs == null) return theirs ?: mine
+        val lines = linesOf(theirs)
+        val all = (lines + (linesOf(mine) - lines.toSet())).joinToString(NEW_LINE, postfix = NEW_LINE)
+        return GitFile(theirs.mode, inserter.insert(Constants.OBJ_BLOB, all.toByteArray()))
+    }
+
+    private fun linesOf(rules: GitFile): List<String> = repository
+        .open(rules.blob)
+        .bytes
+        .decodeToString()
+        .trimEnd()
+        .lines()
 
     private fun keepBothSides(
         clashing: Set<String>,
@@ -83,13 +103,8 @@ internal class JGitMerge(
         val earlier = files.put(copy, mine)
         if (earlier == null || earlier.blob == mine.blob) return
 
-        val vault = repository.workTree
-
-        val free = FreeFile
-            .names(File(vault, ConflictCopies.mineOf(note).value))
-            .first { !it.exists() && it.relativeTo(vault).invariantSeparatorsPath !in files }
-
-        files[free.relativeTo(vault).invariantSeparatorsPath] = earlier
+        val beside = VaultBeside(git)
+        files[beside.othersOf(note.value).first { !beside.exists(it) && it !in files }] = earlier
     }
 
     // A file against a folder has no content to keep beside, and a commit would hold one side only.
@@ -135,6 +150,7 @@ internal class JGitMerge(
         const val NOT_MERGED = "The remote's changes could not be brought in"
         const val FILE_AND_FOLDER =
             "A note and a folder (or another kind of file) share a name here and on the remote, rename one:"
+        private const val NEW_LINE = "\n"
         private const val BOTH_KEPT = "both versions kept of"
     }
 }

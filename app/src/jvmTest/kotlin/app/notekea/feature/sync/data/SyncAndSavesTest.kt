@@ -9,7 +9,6 @@ import app.notekea.feature.sync.domain.SyncError
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,7 +21,7 @@ import org.eclipse.jgit.lib.RepositoryState
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncAndSavesTest : TwoComputers("notekea-saves") {
     private val testDispatcher = StandardTestDispatcher()
-    private val onTestTime = JGitRepository(FakeAppDispatchers(testDispatcher), Clock.System, locks, removals)
+    private val onTestTime = JGitRepository(FakeAppDispatchers(testDispatcher), locks, removals)
 
     @Test
     fun `what the remote has is fetched during a save, and brought in after it`() = runTest(testDispatcher) {

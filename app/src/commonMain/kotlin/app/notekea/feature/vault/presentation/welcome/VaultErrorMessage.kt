@@ -15,9 +15,11 @@ import app.notekea.resources.error_vault_repository_failed
 import app.notekea.resources.error_vault_repository_not_found
 import app.notekea.resources.error_vault_repository_offline
 import app.notekea.resources.error_vault_repository_refused
+import app.notekea.resources.sync_error_another_notekea
 import app.notekea.resources.sync_error_branch_taken
 import app.notekea.resources.sync_error_busy
 import app.notekea.resources.sync_error_files
+import app.notekea.resources.sync_error_long_names
 import app.notekea.resources.sync_error_no_branch
 import app.notekea.resources.sync_error_not_secure
 import app.notekea.resources.sync_error_same_names
@@ -74,6 +76,14 @@ internal fun vaultErrorMessage(error: VaultError, platformConventions: PlatformC
 
         VaultError.RepositoryBusy -> {
             stringResource(Res.string.sync_error_busy)
+        }
+
+        VaultError.RepositoryOpenTwice -> {
+            stringResource(Res.string.sync_error_another_notekea)
+        }
+
+        is VaultError.RepositoryLongNames -> {
+            stringResource(Res.string.sync_error_long_names, error.names.joinToString())
         }
 
         is VaultError.RepositoryFilesBlocked -> {

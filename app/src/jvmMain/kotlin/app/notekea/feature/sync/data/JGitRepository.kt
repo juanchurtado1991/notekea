@@ -12,11 +12,8 @@ import app.notekea.feature.sync.domain.GoneChoice
 import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.SyncError
 import app.notekea.feature.sync.domain.UnfinishedSync
+import co.touchlab.kermit.Logger
 import java.io.File
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -25,37 +22,36 @@ import kotlinx.coroutines.withContext
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.Ref
-import org.eclipse.jgit.transport.CredentialsProvider
-import org.eclipse.jgit.transport.RefSpec
-import org.eclipse.jgit.transport.RemoteRefUpdate
-import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
 
 /** Whatever changes the vault's files holds [locks], never while waiting for the network. */
 class JGitRepository(
     private val dispatchers: AppDispatchers,
-    private val clock: Clock,
     private val locks: NoteLocks,
     private val removals: AppRemovals
 ) : GitRepository {
+    private val hold = VaultHold()
+    private val logger = Logger.withTag("Sync")
+
     override suspend fun connect(
         vaultPath: String,
         remoteUrl: String,
         token: String?,
         keep: suspend () -> Unit
     ): Outcome<Unit, SyncError> = git(vaultPath, isCreated = true) { git ->
-        refuseUnfinished(git)
+        UnfinishedMerge.refuse(git.repository)
         JGitBranches.refuseDetached(git)
 
         val known = JGitBranches.remoteRefs(git)
         val start = JGitStart(git)
-        start.begin(addressOf(git))
-        pointTo(git, remoteUrl)
+        val origin = JGitRemote(git, token)
+        start.begin(origin.address)
+        origin.pointTo(remoteUrl)
         var isConnected = false
 
         // A remote that fails leaves the vault and its current remote untouched, or its notes would be sent there.
         try {
             JGitCommit.all(git, removals, FIRST_MESSAGE)
-            fetch(git, token)
+            origin.fetch()
 
             locks.moving {
                 JGitCommit.all(git, removals, JGitMerge.SAVED_MESSAGE)
@@ -65,7 +61,7 @@ class JGitRepository(
                 start.brought()
             }
 
-            pushIn(git, token)
+            origin.push()
 
             // Git calls ignore cancellation: it is undone here or kept to the end.
             currentCoroutineContext().ensureActive()
@@ -83,9 +79,12 @@ class JGitRepository(
 
     override suspend fun takeBack(vaultPath: String, remoteUrl: String?) {
         // Any other repository is the person's own: nothing is written in it.
-        val isTried = opened(vaultPath) { JGitStart(it).isOpen }.valueOrNull() ?: false
-        if (isTried) git(vaultPath, remoteUrl) {}
+        if (hasLeft(vaultPath)) git(vaultPath, remoteUrl) {}
     }
+
+    private suspend fun hasLeft(vaultPath: String): Boolean = opened(vaultPath) {
+        JGitStart(it).isOpen || VaultMove(it).isCutShort || VaultMove(it).isBringingBack || JGitRepair(it).isCutShort
+    }.valueOrNull() ?: false
 
     // One that fails stays open, so nothing syncs until all of it is back.
     private suspend fun goBack(git: Git, known: List<Ref>) {
@@ -97,8 +96,10 @@ class JGitRepository(
             start.goBack()
         }
 
-        if (address != null && address != addressOf(git)) {
-            pointTo(git, address)
+        val origin = JGitRemote(git)
+
+        if (address != null && address != origin.address) {
+            origin.pointTo(address)
             JGitBranches.rememberRemote(git, known)
         }
 
@@ -110,25 +111,26 @@ class JGitRepository(
         val isLeft = start.isOpen && (start.isGoingBack || !JGitRepair(git).isUnfinished)
         if (!isLeft) return
 
-        val isKept = kept != null && kept == addressOf(git)
+        val isKept = kept != null && kept == JGitRemote(git).address
         if (isKept && !start.isGoingBack) start.end() else goBack(git, emptyList())
     }
 
+    // What cannot be finished does not stop what the person writes from being committed.
     private suspend fun finishMove(git: Git) {
+        val repair = JGitRepair(git)
+        if (repair.isCutShort) attempt { locks.moving { repair.resume() } }
+
         val move = VaultMove(git)
         if (move.isCutShort) locks.moving { move.finish() }
-        if (move.isBringingBack && !JGitRepair(git).isUnfinished) locks.moving { bringBack(git) }
+        if (move.isBringingBack && !repair.isUnfinished) attempt { locks.moving { bringBack(git) } }
     }
 
-    private fun addressOf(git: Git): String? = git.repository.config.getString(REMOTE, ORIGIN, URL)
-
-    private fun pointTo(git: Git, url: String) {
-        if (addressOf(git) != url) JGitBranches.forgetRemote(git)
-        val config = git.repository.config
-
-        config.setString(REMOTE, ORIGIN, URL, url)
-        config.setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:${JGitBranches.REMOTE_REFS}*")
-        config.save()
+    private suspend fun attempt(action: suspend () -> Unit) = try {
+        action()
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (exception: Exception) {
+        logger.w { "What an earlier sync left could not be finished: ${exception::class.simpleName}" }
     }
 
     override suspend fun commitAll(vaultPath: String, message: String): Outcome<Unit, SyncError> = git(vaultPath) {
@@ -136,26 +138,43 @@ class JGitRepository(
     }
 
     override suspend fun pull(vaultPath: String, token: String?): Outcome<Unit, SyncError> = git(vaultPath) {
-        fetch(it, token)
+        JGitRemote(it, token).fetch()
         locks.moving { bringIn(it) }
     }
 
     override suspend fun push(
         vaultPath: String,
         token: String?
-    ): Outcome<Unit, SyncError> = git(vaultPath) { pushIn(it, token) }
+    ): Outcome<Unit, SyncError> = git(vaultPath) { JGitRemote(it, token).push() }
 
     override suspend fun leftOut(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
-        LeftOutNotice
-            .waiting(gitDir = File(vaultPath, Constants.DOT_GIT))
-            .map { RelativePath(it) }
+        waiting(vaultPath, PathNotice.TOO_LARGE)
     }
+
+    override suspend fun keptHere(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
+        waiting(vaultPath, PathNotice.KEPT_HERE)
+    }
+
+    override suspend fun unread(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
+        waiting(vaultPath, PathNotice.UNREAD)
+    }
+
+    private fun waiting(vaultPath: String, notice: PathNotice): List<RelativePath> = notice
+        .waiting(File(vaultPath, Constants.DOT_GIT))
+        .map { RelativePath(it) }
 
     override suspend fun acknowledgeLeftOut(
         vaultPath: String,
         files: List<RelativePath>
     ) = withContext(dispatchers.io) {
-        LeftOutNotice.told(File(vaultPath, Constants.DOT_GIT), files.map { it.value })
+        PathNotice.TOO_LARGE.told(File(vaultPath, Constants.DOT_GIT), files.map { it.value })
+    }
+
+    override suspend fun acknowledgeKeptHere(
+        vaultPath: String,
+        files: List<RelativePath>
+    ) = withContext(dispatchers.io) {
+        PathNotice.KEPT_HERE.told(File(vaultPath, Constants.DOT_GIT), files.map { it.value })
     }
 
     override suspend fun pendingChanges(vaultPath: String): Int =
@@ -174,17 +193,16 @@ class JGitRepository(
         notes: List<RelativePath>,
         choice: GoneChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
-        refuseUnfinished(git)
+        UnfinishedMerge.refuse(git.repository)
 
         when (choice) {
-            GoneChoice.BRING_BACK -> locks.moving { bringBack(git) }
+            GoneChoice.BRING_BACK -> {
+                locks.moving { bringBack(git) }
+            }
 
-            GoneChoice.DELETE -> JGitCommit.all(
-                git,
-                removals,
-                DELETED_MESSAGE,
-                notes.mapTo(mutableSetOf()) { it.value }
-            )
+            GoneChoice.DELETE -> {
+                JGitCommit.all(git, removals, DELETED_MESSAGE, notes.mapTo(mutableSetOf()) { it.value })
+            }
         }
     }
 
@@ -195,74 +213,45 @@ class JGitRepository(
         VaultMove(git).bringBack(lost)
     }
 
-    override suspend fun leave(vaultPath: String) = withContext(dispatchers.io) { removals.unfollow(vaultPath) }
+    // A note half moved goes back to the vault now, as nothing would look for it later.
+    override suspend fun leave(vaultPath: String) {
+        if (hasLeft(vaultPath)) git(vaultPath) {}
+        withContext(dispatchers.io) { removals.unfollow(vaultPath) }
+    }
 
     override suspend fun conflicts(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
         val root = File(vaultPath)
         if (!root.isDirectory) return@withContext emptyList()
 
         // Skips hidden folders: a note beside its copy in .trash would be a conflict nothing settles.
-        root
+        val files = root
             .walkTopDown()
             .onEnter {
                 it == root || !it.name.startsWith(HIDDEN_PREFIX)
             }.filter {
                 it.isFile && !it.name.startsWith(HIDDEN_PREFIX)
-            }.map { RelativePath(it.relativeTo(root).invariantSeparatorsPath) }
-            .mapNotNull { ConflictCopies.noteOf(it) }
-            .filter { File(vaultPath, it.value).isFile }
-            .sortedBy { it.value }
-            .toList()
+            }.mapTo(mutableSetOf()) { RelativePath(it.relativeTo(root).invariantSeparatorsPath) }
+
+        files.filter { ConflictCopies.copyOf(it) in files }.sortedBy { it.value }
     }
+
+    override suspend fun isKeptHere(vaultPath: String, note: RelativePath): Boolean =
+        opened(vaultPath) { NeverShared(it).has(ConflictCopies.copyOf(note).value) }.valueOrNull() ?: false
 
     override suspend fun resolve(
         vaultPath: String,
         note: RelativePath,
         choice: ConflictChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
-        refuseUnfinished(git)
+        UnfinishedMerge.refuse(git.repository)
 
         locks.moving {
             // What the note holds now is in the history before it is replaced.
             JGitCommit.all(git, removals, JGitMerge.SAVED_MESSAGE)
-            settle(vaultPath, note, choice)
+            ConflictSettling(git).settle(note, choice)
         }
 
         JGitCommit.all(git, removals, "$RESOLVED_MESSAGE ${note.nameWithoutExtension}")
-    }
-
-    private fun settle(vaultPath: String, note: RelativePath, choice: ConflictChoice) {
-        val copy = File(vaultPath, ConflictCopies.copyOf(note).value).toPath()
-        val original = File(vaultPath, note.value).toPath()
-        val aside = VaultAside(File(vaultPath))
-
-        when (choice) {
-            ConflictChoice.MINE -> {
-                replace(original, copy, aside.freeFile(note.name).toPath())
-            }
-
-            ConflictChoice.THEIRS -> {
-                Files.move(copy, aside.freeFile(copy.fileName.toString()).toPath())
-            }
-
-            ConflictChoice.BOTH -> {
-                val wanted = File(vaultPath, ConflictCopies.mineOf(note).value)
-
-                FreeFile.moveBeside(copy.toFile(), wanted)
-            }
-        }
-    }
-
-    // The note itself goes to the trash, with whatever another program saves in it until then.
-    private fun replace(note: Path, copy: Path, trashed: Path) {
-        Files.move(note, trashed)
-
-        try {
-            Files.move(copy, note)
-        } catch (exception: IOException) {
-            if (!Files.exists(note)) Files.move(trashed, note)
-            throw exception
-        }
     }
 
     private suspend fun <T> git(
@@ -271,14 +260,14 @@ class JGitRepository(
         isCreated: Boolean = false,
         block: suspend (Git) -> T
     ): Outcome<T, SyncError> = opened(vaultPath, isCreated) {
-        StaleLocks.clear(File(vaultPath), clock.now())
-
-        JGitExclude.ensure(it, EXCLUDED)
-        removals.follow(vaultPath)
-        keepSyncable(it)
-        settleAttempt(it, kept)
-        finishMove(it)
-        block(it)
+        hold.holding(File(vaultPath)) {
+            JGitExclude.ensure(it, NeverShared.ALWAYS)
+            removals.follow(vaultPath)
+            keepSyncable(it)
+            settleAttempt(it, kept)
+            finishMove(it)
+            block(it)
+        }
     }
 
     private suspend fun <T> opened(
@@ -318,23 +307,6 @@ class JGitRepository(
         }
     }
 
-    // Mid-merge notes may hold conflict marks a commit would send to every device.
-    private fun refuseUnfinished(git: Git) {
-        check(!JGitRepair(git).isUnfinished) { INTERRUPTED }
-    }
-
-    private fun fetch(git: Git, token: String?) {
-        git
-            .fetch()
-            .setRemote(ORIGIN)
-            // A branch the remote no longer has must not count as holding our commits.
-            .setRemoveDeletedRefs(true)
-            // A silent network must end the sync with an error, not hang it.
-            .setTimeout(NETWORK_SECONDS)
-            .setCredentialsProvider(credentialsOf(token))
-            .call()
-    }
-
     private fun bringIn(git: Git, onSaved: () -> Unit = {}) {
         val theirs = git.repository.resolve(JGitBranches.REMOTE_REFS + git.repository.branch) ?: return
 
@@ -345,49 +317,6 @@ class JGitRepository(
 
         merge.bring(theirs)
     }
-
-    private fun pushIn(git: Git, token: String?) {
-        val head = git.repository.resolve(JGitMerge.HEAD) ?: return
-        val branch = git.repository.branch
-
-        // With nothing to push, no write is asked, so a read-only repository still connects.
-        val isUpToDate = head == git.repository.resolve(JGitBranches.REMOTE_REFS + branch)
-
-        if (isUpToDate) {
-            return track(git, branch)
-        }
-
-        val results = git
-            .push()
-            .setRemote(ORIGIN)
-            .setTimeout(NETWORK_SECONDS)
-            .setRefSpecs(RefSpec("refs/heads/$branch:refs/heads/$branch"))
-            .setCredentialsProvider(credentialsOf(token))
-            .call()
-
-        val refused = results.flatMap { it.remoteUpdates }.firstOrNull {
-            it.status != RemoteRefUpdate.Status.OK && it.status != RemoteRefUpdate.Status.UP_TO_DATE
-        }
-
-        if (refused != null) {
-            throw PushRefusedException(refused.status, refused.message, results.joinToString("\n") { it.messages })
-        }
-
-        track(git, branch)
-    }
-
-    private fun track(git: Git, branch: String) {
-        git.repository.config.apply {
-            setString(BRANCH, branch, REMOTE, ORIGIN)
-            setString(BRANCH, branch, MERGE, "refs/heads/$branch")
-            save()
-        }
-    }
-
-    private fun credentialsOf(token: String?): CredentialsProvider? = token
-        ?.takeIf {
-            it.isNotBlank()
-        }?.let { UsernamePasswordCredentialsProvider(TOKEN_USER, it) }
 
     // Notes stay byte for byte, and commit signing is off as nothing here can sign.
     private fun keepSyncable(git: Git) {
@@ -402,35 +331,16 @@ class JGitRepository(
     }
 
     private companion object {
-        const val NETWORK_SECONDS = 60
         const val MAIN = "main"
         const val CORE = "core"
         const val AUTO_CRLF = "autocrlf"
         const val COMMIT = "commit"
         const val GPG_SIGN = "gpgsign"
         const val FALSE = "false"
-        const val ORIGIN = "origin"
-        const val REMOTE = "remote"
-        const val BRANCH = "branch"
-        const val MERGE = "merge"
-        const val URL = "url"
-        const val FETCH = "fetch"
         const val HIDDEN_PREFIX = "."
-        const val TOKEN_USER = "x-access-token"
         const val FIRST_MESSAGE = "Notekea: the vault before its first sync"
         const val RESOLVED_MESSAGE = "Notekea: settled the conflict of"
         const val DELETED_MESSAGE = "Notekea: deleted here"
-        const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
-
-        val EXCLUDED = listOf(
-            "*.notekea-tmp",
-            ".trash/",
-            ".obsidian/workspace.json",
-            ".obsidian/workspace-mobile.json",
-            ".DS_Store",
-            ".*.icloud",
-            "._*.tmp"
-        )
     }
 }

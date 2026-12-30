@@ -83,6 +83,29 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `the files kept here show until OK, those not read are named, and a private version says it is`() =
+        runTest(testDispatcher) {
+            sync.privateNotes = setOf(PLAN)
+            val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)
+
+            sync.keptHere.value = listOf(PLAN)
+            sync.status.value = SyncStatus.FilesUnread(listOf(FILM))
+            viewModel.onIntent(SyncStatusIntent.OnReview(PLAN))
+            advanceUntilIdle()
+            val shown = viewModel.state.value
+
+            viewModel.onIntent(SyncStatusIntent.OnKeptHereDismiss)
+            sync.status.value = SyncStatus.UpToDate
+            advanceUntilIdle()
+            val after = viewModel.state.value
+
+            assertEquals(
+                listOf<Any?>(listOf(PLAN), listOf(FILM), true, emptyList<RelativePath>(), emptyList<RelativePath>()),
+                listOf(shown.keptHere, shown.unread, shown.review?.isKeptHere, after.keptHere, after.unread)
+            )
+        }
+
+    @Test
     fun `the files gone stay on the banner while the vault syncs again, and the answer is for those shown`() =
         runTest(testDispatcher) {
             val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)

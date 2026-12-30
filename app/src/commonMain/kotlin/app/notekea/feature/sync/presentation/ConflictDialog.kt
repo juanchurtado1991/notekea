@@ -25,6 +25,7 @@ import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.resources.Res
 import app.notekea.resources.sync_conflict_explain
+import app.notekea.resources.sync_conflict_explain_private
 import app.notekea.resources.sync_conflict_mine
 import app.notekea.resources.sync_conflict_theirs
 import app.notekea.resources.sync_conflict_title
@@ -46,7 +47,9 @@ fun ConflictDialog(
         stringResource(resource = Res.string.sync_conflict_title, review.note.nameWithoutExtension),
         onDismiss,
         Modifier.size(DIALOG_WIDTH_DP.dp, DIALOG_HEIGHT_DP.dp),
-        stringResource(Res.string.sync_conflict_explain)
+        stringResource(
+            if (review.isKeptHere) Res.string.sync_conflict_explain_private else Res.string.sync_conflict_explain
+        )
     ) {
         Row(Modifier.weight(1f), Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
             Version(stringResource(Res.string.sync_conflict_mine), review.mine)

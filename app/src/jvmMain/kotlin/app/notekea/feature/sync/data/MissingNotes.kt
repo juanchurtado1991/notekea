@@ -3,6 +3,7 @@ package app.notekea.feature.sync.data
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.data.AppRemoval
 import java.io.File
+import java.io.IOException
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.Status
 import org.eclipse.jgit.lib.Constants
@@ -19,12 +20,14 @@ internal class MissingNotes(private val git: Git, private val removals: List<App
     private val vault: File = repository.workTree
     private val names = VaultNames(vault)
 
-    fun goneOf(status: Status, agreed: Set<String>): Set<String> {
+    /** With some already brought back, the last one missing is no deletion either. */
+    fun goneOf(status: Status, agreed: Set<String>, isBringingBack: Boolean = false): Set<String> {
         val gone = missingOf(status)
-        if (gone.size <= ONE) return gone
+        val unasked = if (isBringingBack) 0 else ONE
+        if (gone.size <= unasked) return gone
 
         val lost = unexplained(gone - agreed, status.untracked)
-        if (lost.size > ONE) throw NotesGone(lost.sorted())
+        if (lost.size > unasked) throw NotesGone(lost.sorted())
         return gone
     }
 
@@ -52,14 +55,16 @@ internal class MissingNotes(private val git: Git, private val removals: List<App
 
         val arrived = new
             .map { File(vault, it) }
-            .filter { it.isFile && it.length() in sizes }
-            .mapTo(mutableListOf(), ::blobOf)
+            .filter { it.isFile && it.length() in sizes && !OnlineFiles.isOnlineOnly(it) }
+            .mapNotNullTo(mutableListOf(), ::blobOf)
 
         return notes.filterNotTo(mutableSetOf()) { arrived.remove(blobs[it]) }
     }
 
-    private fun blobOf(file: File): ObjectId? = file.inputStream().use {
-        ObjectInserter.Formatter().idFor(Constants.OBJ_BLOB, file.length(), it)
+    private fun blobOf(file: File): ObjectId? = try {
+        file.inputStream().use { ObjectInserter.Formatter().idFor(Constants.OBJ_BLOB, file.length(), it) }
+    } catch (_: IOException) {
+        null
     }
 
     private companion object {
