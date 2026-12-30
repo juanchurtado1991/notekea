@@ -23,7 +23,8 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
             renameShortcut = renameShortcutFor(operatingSystem),
             openSelectedShortcut = openSelectedShortcutFor(operatingSystem),
             deleteShortcut = deleteShortcutFor(operatingSystem),
-            toggleSidebarShortcut = primary(ShortcutKey.BACKSLASH, null),
+            toggleSidebarShortcut = primary(ShortcutKey.E, ShortcutModifier.SHIFT)
+                .copy(alternates = listOf(primary(ShortcutKey.BACKSLASH, null))),
             saveShortcut = primary(ShortcutKey.S, null),
             findShortcut = primary(ShortcutKey.F, null),
             toggleSourceShortcut = primary(ShortcutKey.E, null),
@@ -35,7 +36,8 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
             noteLinkShortcut = primary(ShortcutKey.K, null),
             webLinkShortcut = primary(ShortcutKey.K, ShortcutModifier.SHIFT),
             pasteShortcut = primary(ShortcutKey.V, null),
-            toggleSidePanelShortcut = primary(ShortcutKey.BACKSLASH, ShortcutModifier.SHIFT),
+            toggleSidePanelShortcut = primary(ShortcutKey.L, ShortcutModifier.SHIFT)
+                .copy(alternates = listOf(primary(ShortcutKey.BACKSLASH, ShortcutModifier.SHIFT))),
             outlineShortcut = primary(ShortcutKey.O, ShortcutModifier.SHIFT),
             chatShortcut = primary(ShortcutKey.L, null),
             todayShortcut = primary(ShortcutKey.D, null),

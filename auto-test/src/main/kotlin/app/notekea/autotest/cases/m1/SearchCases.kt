@@ -141,7 +141,7 @@ private fun SuiteBuilder.railSearchButton() {
     automated("1.6-12", "The tool rail's magnifier opens the palette") {
         openPersonalNotes()
         openPaletteFromRail()
-        press(Mod + Key.Backslash)
+        press(Mod + Shift + Key.E)
         openPaletteFromRail()
     }
 }
