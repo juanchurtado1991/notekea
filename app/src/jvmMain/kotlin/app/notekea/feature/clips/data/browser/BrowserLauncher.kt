@@ -13,13 +13,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal class BrowserLauncher(
     private val browserOf: () -> BrowserProgram?,
     private val system: OperatingSystem,
-    private val profiles: Path,
+    profiles: Path,
     private val startLimit: Duration = START_LIMIT,
     private val guardOf: () -> PageGuard = ::PageGuard
 ) {
     private val logger = Logger.withTag(LOG_TAG)
+    private val profiles = BrowserProfiles(profiles)
 
-    fun sweep() = BrowserProcess.sweep(profiles)
+    fun sweep() = profiles.sweep()
 
     suspend fun launch(): Outcome<RunningBrowser, PageProblem> {
         val browser = browserOf() ?: return Outcome.Failure(PageProblem.NO_BROWSER)

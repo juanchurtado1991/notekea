@@ -205,6 +205,7 @@ Everything done so far, in detail.
 
 ### Fixed
 
+- Reading a page on Windows no longer leaves the temporary files of its browser on the disk until you close Notekea.
 - The Linux installer brings the library with which the chat uses a graphics card, on systems that lack it.
 - The installers no longer carry files left in the sample vault of the computer that builds them.
 - Notekea QA keeps its data in your home folder, not in Documents, so it opens on a Mac that denies it Documents. What

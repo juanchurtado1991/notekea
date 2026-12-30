@@ -317,7 +317,8 @@ browser 2026-12-28". To know to go on:
   which any program of the computer could use, and leaves when they close, so also if Notekea dies; Windows gives them
   by inherited handles (`WindowsPipe`) and ends with a job whatever the browser started. Killed, Notekea leaves the
   empty profile, deleted when the next Notekea or browser starts, or a later one if Windows still holds its files; it
-  is its owner's only while that process started before the profile was made, as the system gives its number again.
+  is its owner's only while that process started before the profile was made, as the system gives its number again. One
+  that this Notekea could not delete after closing its browser is tried again with each next one (`BrowserProfiles`).
 - **Who orders the browser never waits for it to read** (`DevTools`: one thread alone writes, one reads and closes the
   replies), and `BrowserProcess.close` never waits for its pipes: one that hangs is ended in 2 s. Quitting takes 5 s.
 - **Pages the person ticked and none of them read** end the turn by code (`TurnWeb.endOf`), with the first one's reason

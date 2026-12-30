@@ -1161,6 +1161,11 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   English as the only language.
 - **Vulkan's loader was asked for by nobody,** as the library that names it is inside a jar. Without it the chat runs on the
   processor and says so. The `.deb` recommends it, and the libraries inside the jars are read too.
+- **A browser's profile stayed until Notekea ended.** When Windows held its files for more than the 5 s that closing waits,
+  every later start of a browser left it alone, as its owner, this same Notekea, was running. `BrowserProfiles`
+  remembers those it closed and tries them again. It is the likely cause of the nightly's failure on Windows (30
+  December, `ChromiumPageFetcherTest`: a profile left after 60 s of readings, each of which makes one of its own), not
+  a proven one: the test did not say whose profile it was. It says it now, with the files held and the browsers running.
 
 ### The final review of the screens 2026-12-30
 
