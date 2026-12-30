@@ -7,11 +7,16 @@ import app.notekea.feature.chat.domain.tools.work.Told
 import app.notekea.feature.chat.domain.turn.TurnState
 
 /** The notes a request of every one of a kind changes, with those looked at beside them, until they are read. */
-internal class FolderMembers private constructor(val chosen: Set<RelativePath>, val candidates: List<NoteEntry>) {
+internal class FolderMembers private constructor(
+    val chosen: Set<RelativePath>,
+    val candidates: List<NoteEntry>,
+    private val isListed: Boolean
+) {
     val isReadable: Boolean = candidates.size <= MOST_NOTES
 
     val areOthersUnread: Boolean
-        get() = !isReadable && candidates.any { it.file.path !in chosen }
+        get() =
+            !isReadable && !isListed && candidates.any { it.file.path !in chosen }
 
     companion object {
         private const val MOST_NOTES = 24
@@ -20,7 +25,7 @@ internal class FolderMembers private constructor(val chosen: Set<RelativePath>, 
             val isEvery = state.frame?.count == FrameCount.EVERY
             if (!isEvery || state.told.has(Told.MEMBERS_CHOSEN)) return null
 
-            return chosenOf(state)?.let { FolderMembers(it, candidatesOf(it, state)) }
+            return chosenOf(state)?.let { FolderMembers(it, candidatesOf(it, state), it in state.turn.listed) }
         }
 
         private fun chosenOf(state: TurnState): Set<RelativePath>? {
