@@ -163,13 +163,16 @@ draft with its section of `CHANGELOG.md`, Settings > About checks for updates wh
 m1-rc1, the testers' guides are back (`docs/qa/`) and so is `GUIDELINES.md` §8. The causes of the red nights are in
 `docs/history.md`, "Ready to release". Left open:
 
-- **`RetrievalEvalRealModelTest`** can fail on a Windows machine: the search finds one question less since 28 December.
-  To mend it, find which of 62d53588b, 771d6adcc, e96f45275 and b349da211 lost it (`:app:modelTest`), and measure the
-  chat against main, as it changes what the chat reads.
+- **`RetrievalEvalRealModelTest`** can fail on some machines: 25 or 26 of the Ghost vault's 30 questions find their note
+  among the first five (26 passes), 27 before `cd5b67bc2`, which reads each note in its own language. Over both vaults
+  that commit puts the right note first more often (58 of 80, 55 before), so it stays. Two notes went from 3rd and 4th
+  to 7th and 6th. Indexing each word also as written was tried: it mends neither and was not kept. A larger set of
+  questions is needed before changing the search or the baseline, which is the developer's to decide.
+- **The testers' real update, m5-rc1 to 1.0.0,** is tried by hand on 1.0.0's draft: the nightly installs over m1-rc1.
 - **Never run yet:** the publishing half of `release.yml`, and the nightly's upgrade, whose Windows and macOS halves can
   only run on GitHub. Start the nightly by hand once this is merged.
 - **"Check for updates" has no place in Settings to point at** (`SettingsPlace`, the spotlight), because the chat's model
-  reads the list of places. The guide does tell it, in the topics of About and of privacy; that was not measured.
+  reads the list of places. The guide does tell it, in the topics of About and of privacy (asked, the model answers it).
 - **When m5-rc1 is published,** the nightly's `OLDEST_RELEASE` can stay m1-rc1, the oldest data there is.
 
 **2026-12-29, `chore/less-lines` (one pull request into `main`, for the developer to review):** the same app in fewer
