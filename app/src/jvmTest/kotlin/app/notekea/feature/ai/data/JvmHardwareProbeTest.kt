@@ -122,14 +122,21 @@ class JvmHardwareProbeTest {
 
     @Test
     fun `Windows tells what is installed, and without it the usual size is taken`() {
-        val sizes = listOf(33_554_432L, null).map { kilobytes ->
-            val memory = InstalledMemory(OperatingSystem.WINDOWS, windowsKilobytes = { kilobytes })
+        val answers = listOf<() -> Long?>(
+            { 33_554_432L },
+            { null },
+            { throw UnsatisfiedLinkError() },
+            { throw NoClassDefFoundError() }
+        )
+
+        val sizes = answers.map { kilobytes ->
+            val memory = InstalledMemory(OperatingSystem.WINDOWS, windowsKilobytes = kilobytes)
 
             JvmHardwareProbe(OperatingSystem.WINDOWS, { null }, JvmAppDispatchers(), drm, memory::bytes)
                 .memoryGb((23.4 * GIBIBYTE).toLong())
         }
 
-        assertEquals(listOf(32, 24), sizes)
+        assertEquals(listOf(32, 24, 24, 24), sizes)
     }
 
     private fun modules(vararg sizesGb: Int): String = sizesGb
