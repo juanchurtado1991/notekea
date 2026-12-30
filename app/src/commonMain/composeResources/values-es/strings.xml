@@ -1034,6 +1034,8 @@
     <string name="chat_day_new">Una nota nueva para hoy</string>
     <string name="chat_problem_day_unclear">Puede que hoy ya tenga su nota: %1$s. No puedo leer esa fecha con certeza, así que aún no escribí nada en ella. ¿Cuál es la nota de hoy?</string>
     <string name="chat_problem_note">No hay ninguna nota llamada “%1$s” en este vault.</string>
+    <string name="chat_problem_not_trashed">No se pudo mover “%1$s” a la papelera y sigue donde estaba. Puede que esté abierta en otro programa.</string>
+    <string name="chat_problem_vault_unread">Notekea no pudo leer ahora las carpetas de esta bóveda, así que no movió nada: los enlaces se habrían roto. Inténtalo de nuevo.</string>
     <string name="chat_problem_folder">No hay ninguna carpeta llamada “%1$s” en este vault.</string>
     <string name="chat_problem_page">La página %1$s no se leyó en este turno, así que no se escribe nada a partir de ella.</string>
     <string name="chat_problem_missing">Necesito saber %1$s para hacerlo.</string>

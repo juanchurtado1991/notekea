@@ -64,6 +64,7 @@ import app.notekea.resources.chat_problem_no_reminders
 import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_not_in_notes
 import app.notekea.resources.chat_problem_not_kept
+import app.notekea.resources.chat_problem_not_trashed
 import app.notekea.resources.chat_problem_not_written
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
@@ -81,6 +82,7 @@ import app.notekea.resources.chat_problem_stayed_changed
 import app.notekea.resources.chat_problem_stayed_trashed
 import app.notekea.resources.chat_problem_tags_unreadable
 import app.notekea.resources.chat_problem_task
+import app.notekea.resources.chat_problem_vault_unread
 import app.notekea.resources.chat_section_found
 import app.notekea.resources.chat_shown_close_tabs
 import app.notekea.resources.chat_shown_open_note
@@ -251,6 +253,14 @@ private fun ShownLine(step: ActionStep) {
 private fun problemText(problem: ActionProblem): String = when (problem) {
     is ActionProblem.UnknownNote -> {
         replyString(Res.string.chat_problem_note, problem.name)
+    }
+
+    is ActionProblem.NotTrashed -> {
+        replyString(Res.string.chat_problem_not_trashed, problem.name)
+    }
+
+    ActionProblem.VaultUnread -> {
+        replyString(Res.string.chat_problem_vault_unread)
     }
 
     is ActionProblem.UnknownFolder -> {

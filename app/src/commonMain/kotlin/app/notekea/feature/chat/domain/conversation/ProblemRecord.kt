@@ -12,6 +12,8 @@ internal object ProblemRecord {
         ActionProblem.Broken -> BROKEN
         is ActionProblem.PartStayed -> (problem.changed + problem.trashed.map { "$it$IN_TRASH" }).joinToString("; ")
         is ActionProblem.PropertyChanged -> "${problem.property} of \"${problem.name}\" changed after the card was made"
+        // The words the model has always read for it: others would need measuring.
+        is ActionProblem.NotTrashed -> ActionProblem.UnknownNote(problem.name).toString()
         else -> problem.toString()
     }
 }

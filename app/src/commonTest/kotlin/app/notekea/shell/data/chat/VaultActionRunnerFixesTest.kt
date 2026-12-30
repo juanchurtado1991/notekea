@@ -249,6 +249,29 @@ class VaultActionRunnerFixesTest {
     }
 
     @Test
+    fun `a note is not moved, nor moved back, while the vault's notes cannot be read`() = runTest {
+        fixture.operations.existing += HOME
+        val move = ActionStep(ActionKind.MOVE, listOf(HOME), target = RelativePath("Archive"))
+        val unread = NotesError.VaultMissing("/vault")
+
+        fixture.scanner.failure = unread
+        val refused = fixture.run(notes, move)
+        fixture.scanner.failure = null
+        val done = fixture.run(notes, move)
+        fixture.scanner.failure = unread
+        val undone = fixture.undo(done)
+
+        assertEquals(
+            listOf<Any>(
+                Outcome.Failure(ActionProblem.VaultUnread),
+                Outcome.Failure(ActionProblem.CannotUndo),
+                listOf(HOME to RelativePath("Archive/Home.md"))
+            ),
+            listOf(refused, undone, fixture.operations.moves)
+        )
+    }
+
+    @Test
     fun `a task the card names, no longer open, ticks no other its words hold`() = runTest {
         val before = "# Home\n\n- [x] Pay rent and utilities\n- [ ] Pay rent\n"
         store.texts[HOME] = before
