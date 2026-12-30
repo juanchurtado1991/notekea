@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -243,7 +244,7 @@ private fun RuleValue(
         }
 
         else -> {
-            TypedValue(draft.value, kind, choose)
+            key(draft.property, draft.condition) { TypedValue(draft.value, kind, choose) }
         }
     }
 }
