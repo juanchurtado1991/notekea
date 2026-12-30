@@ -1,8 +1,9 @@
 package app.notekea.feature.chat.data
 
 import app.notekea.core.common.AppDispatchers
-import app.notekea.core.notes.data.writeWhole
 import app.notekea.core.platform.data.Sha256
+import app.notekea.core.platform.data.setAside
+import app.notekea.core.platform.data.writeWhole
 import app.notekea.feature.chat.domain.ChatHistoryStore
 import app.notekea.feature.chat.domain.conversation.Conversation
 import co.touchlab.kermit.Logger
@@ -57,20 +58,11 @@ class FileChatHistoryStore(
 
         try {
             fileSystem.createDirectories(folder)
-            if (file in unread) setAside(file)
-            fileSystem.writeWhole(file, json)
+            fileSystem.writeWhole(file, json) { if (file in unread) fileSystem.setAside(file) }
+            unread -= file
         } catch (exception: IOException) {
             logger.w(exception) { WRITE_FAILED_MESSAGE }
         }
-    }
-
-    private fun setAside(file: Path) {
-        val aside = generateSequence(1) { it + 1 }
-            .map { folder / "${file.name.removeSuffix(JSON_SUFFIX)}$ASIDE$it$JSON_SUFFIX" }
-            .first { !fileSystem.exists(it) }
-
-        if (fileSystem.exists(file)) fileSystem.atomicMove(file, aside)
-        unread -= file
     }
 
     override suspend fun clear(vaultPath: String) = withContext(dispatchers.io) {
@@ -101,7 +93,6 @@ class FileChatHistoryStore(
 
     private companion object {
         const val JSON_SUFFIX = ".json"
-        const val ASIDE = ".unread-"
         const val LOG_TAG = "FileChatHistoryStore"
         const val READ_FAILED_MESSAGE = "A chat history could not be read"
         const val WRITE_FAILED_MESSAGE = "A chat history could not be written"

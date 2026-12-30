@@ -2,7 +2,7 @@ package app.notekea.feature.editor.data
 
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.files.RelativePath
-import app.notekea.core.notes.data.writeWhole
+import app.notekea.core.platform.data.writeWhole
 import app.notekea.core.platform.data.Sha256
 import app.notekea.feature.editor.domain.attachments.FilePosters
 import app.notekea.feature.editor.domain.attachments.FilesShownHere

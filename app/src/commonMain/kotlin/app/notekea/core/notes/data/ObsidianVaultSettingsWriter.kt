@@ -1,5 +1,6 @@
 package app.notekea.core.notes.data
 
+import app.notekea.core.platform.data.writeWhole
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
 import app.notekea.core.notes.domain.NotesError
@@ -53,18 +54,20 @@ class ObsidianVaultSettingsWriter(
                 ""
             }
 
-            val after = fields.entries.fold(before) { json, (name, value) ->
-                JsonFields.withText(json, name, value)
-            }
+            val after = fields.entries.fold<_, String?>(before) { json, (name, value) ->
+                json?.let { JsonFields.withText(it, name, value) }
+            } ?: return@withContext Outcome.Failure(NotesError.Unreadable(nameOf(fileName)))
 
             // A crash never leaves Obsidian a cut file, and a refused move (Windows, file open) leaves no temp file.
             fileSystem.writeWhole(file, after)
 
             Outcome.Success(Unit)
         } catch (_: IOException) {
-            Outcome.Failure(NotesError.OperationFailed("${ObsidianSettingsFiles.FOLDER}/$fileName"))
+            Outcome.Failure(NotesError.OperationFailed(nameOf(fileName)))
         }
     }
+
+    private fun nameOf(fileName: String): String = "${ObsidianSettingsFiles.FOLDER}/$fileName"
 
     private companion object {
         const val ATTACHMENTS = "attachmentFolderPath"

@@ -201,6 +201,8 @@
     <string name="error_notes_clipboard_image_unreadable">The copied image could not be read. Copy it again and paste.</string>
     <string name="error_notes_clipboard_tool_missing">To paste images on this desktop, install %1$s (for example: sudo apt install %1$s) and paste again.</string>
     <string name="error_link_failed">This link could not be opened: its address is not valid, or no app on this computer opens it.</string>
+    <string name="settings_damaged_restored">The file with your settings was damaged, and Notekea put back its last copy: your vaults, bookmarks and preferences are here. Your notes were not touched. The damaged file is kept in Notekea’s data folder.</string>
+    <string name="settings_damaged_lost">The file with your settings was damaged and there was no good copy of it, so Notekea starts with new settings: open your vault again. Your notes were not touched. The damaged file is kept in Notekea’s data folder.</string>
     <string name="error_link_local">Notekea does not open links to files or programs on this computer. Open it yourself if you trust it.</string>
     <string name="link_question_title">Open this link in another app?</string>
     <string name="link_question_message">This address is not a web page. Open it only if you trust where it comes from:\n\n%1$s</string>

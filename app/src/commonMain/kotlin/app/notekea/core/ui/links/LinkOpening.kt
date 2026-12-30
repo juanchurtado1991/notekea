@@ -1,21 +1,14 @@
 package app.notekea.core.ui.links
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
 import app.notekea.core.designsystem.components.NotekeaConfirmDialog
-import app.notekea.core.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.designsystem.platform.LocalLinkOpening
-import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.platform.domain.LinkProblem
+import app.notekea.core.ui.window.WindowBanner
 import app.notekea.resources.Res
 import app.notekea.resources.error_link_failed
 import app.notekea.resources.error_link_local
@@ -25,8 +18,6 @@ import app.notekea.resources.link_question_open
 import app.notekea.resources.link_question_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-private const val BANNER_MAX_WIDTH_DP = 640
 
 @Composable
 fun LinkOpening(viewModel: LinkOpeningViewModel = koinViewModel(), content: @Composable () -> Unit) {
@@ -53,7 +44,6 @@ private fun LinkQuestion(address: String, onIntent: (LinkOpeningIntent) -> Unit)
     isCancelDefault = true
 )
 
-// A popup, to sit over a dialog, that takes no keyboard from what is being written.
 @Composable
 private fun LinkProblemBanner(problem: LinkProblem, onDismiss: () -> Unit) {
     val message = when (problem) {
@@ -61,11 +51,5 @@ private fun LinkProblemBanner(problem: LinkProblem, onDismiss: () -> Unit) {
         LinkProblem.FAILED -> Res.string.error_link_failed
     }
 
-    Popup(Alignment.TopCenter) {
-        ErrorBanner(
-            stringResource(message),
-            Modifier.padding(NotekeaDimensions.SpacingL).widthIn(max = BANNER_MAX_WIDTH_DP.dp),
-            onDismiss
-        )
-    }
+    WindowBanner(stringResource(message), onDismiss)
 }

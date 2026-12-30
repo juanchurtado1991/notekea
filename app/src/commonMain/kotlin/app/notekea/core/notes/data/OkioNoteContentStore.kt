@@ -1,5 +1,6 @@
 package app.notekea.core.notes.data
 
+import app.notekea.core.platform.data.writeWhole
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath

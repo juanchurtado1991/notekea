@@ -32,4 +32,26 @@ class JsonFieldsTest {
             )
         )
     }
+
+    @Test
+    fun `a field holding an object or a list is replaced whole, and one inside another object is not it`() {
+        val nested = "{\"view\": {\"folder\": \"A\"}, \"format\": [\"x\", {\"y\": 1}], \"last\": \"}\"}"
+
+        assertEquals(
+            listOf(
+                "{\"view\": \"new\", \"format\": [\"x\", {\"y\": 1}], \"last\": \"}\"}",
+                "{\"view\": {\"folder\": \"A\"}, \"format\": \"new\", \"last\": \"}\"}",
+                "{\"view\": {\"folder\": \"A\"}, \"format\": [\"x\", {\"y\": 1}], \"last\": \"new\"}",
+                nested.dropLast(1) + ",\n  \"folder\": \"new\"\n}"
+            ),
+            listOf("view", "format", "last", "folder").map { JsonFields.withText(nested, it, "new") }
+        )
+    }
+
+    @Test
+    fun `a file cut half way, or that is no object, is not written`() {
+        val cut = listOf("{\n  \"theme\": \"moon", "{ \"a\": 1,", "[1]", "null", "{} {}", "{\"a\": {\"b\": 1}")
+
+        assertEquals(cut.map { null }, cut.map { JsonFields.withText(it, "folder", "Journal") })
+    }
 }
