@@ -1,5 +1,6 @@
 package app.notekea.feature.search.presentation.index
 
+import androidx.lifecycle.viewModelScope
 import app.notekea.core.common.FakeClock
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
@@ -26,6 +27,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -97,6 +99,72 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(0 to 1, whileBusy to index.puts.size)
+    }
+
+    @Test
+    fun `a damaged index is made again at once with every note when one changes`() = makesAgain(3)
+
+    @Test
+    fun `a damaged index is made again at once though no note changed`() = makesAgain(2)
+
+    private fun makesAgain(notes: Int) = runTest(testDispatcher) {
+        val viewModel = viewModel()
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(2), true))
+        advanceUntilIdle()
+        index.puts.clear()
+        index.isDamaged = true
+
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(notes), true))
+        advanceTimeBy(1_000)
+
+        assertEquals(notes to null, index.puts.size to viewModel.state.value.error)
+    }
+
+    @Test
+    fun `a damaged index that another Notekea holds is made again once it can be`() = runTest(testDispatcher) {
+        val viewModel = viewModel()
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(2), true))
+        advanceUntilIdle()
+        index.puts.clear()
+        index.isDamaged = true
+        index.isBusy = true
+
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(2), true))
+        advanceTimeBy(1_000)
+        val whileHeld = index.puts.size to viewModel.state.value.error
+        index.isBusy = false
+        advanceTimeBy(100_000)
+
+        assertEquals(
+            listOf<Pair<Int, IndexRunError?>>(0 to IndexRunError.Index, 2 to null),
+            listOf(whileHeld, index.puts.size to viewModel.state.value.error)
+        )
+    }
+
+    @Test
+    fun `an index damaged again as soon as it is made is not made without end`() = runTest(testDispatcher) {
+        var clears = 0
+
+        val broken = object : VectorIndex by index {
+            override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> {
+                clears++
+                return Outcome.Success(Unit)
+            }
+
+            override suspend fun put(
+                vaultPath: String,
+                note: RelativePath,
+                chunks: List<NoteChunk>,
+                vectors: List<FloatArray>
+            ): Outcome<Unit, IndexError> = Outcome.Failure(IndexError.Damaged)
+        }
+
+        val viewModel = viewModel(broken)
+        viewModel.onIntent(SearchIndexIntent.OnNotesChange(write(1), true))
+        advanceTimeBy(100_000)
+        viewModel.viewModelScope.cancel()
+
+        assertEquals(1 to IndexRunError.Damaged, clears to viewModel.state.value.error)
     }
 
     @Test
