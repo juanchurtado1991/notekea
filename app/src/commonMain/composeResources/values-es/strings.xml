@@ -201,6 +201,8 @@
     <string name="error_notes_clipboard_image_unreadable">No se pudo leer la imagen copiada. Cópiala de nuevo y pégala.</string>
     <string name="error_notes_clipboard_tool_missing">Para pegar imágenes en este escritorio, instala %1$s (por ejemplo: sudo apt install %1$s) y vuelve a pegar.</string>
     <string name="error_link_failed">No se pudo abrir este enlace: su dirección no es válida, o ninguna aplicación de este equipo lo abre.</string>
+    <string name="settings_damaged_restored">El archivo con tus ajustes estaba dañado y Notekea recuperó su última copia: tus bóvedas, marcadores y preferencias siguen aquí. Tus notas no se tocaron. El archivo dañado se conserva en la carpeta de datos de Notekea.</string>
+    <string name="settings_damaged_lost">El archivo con tus ajustes estaba dañado y no había una copia buena, así que Notekea empieza con ajustes nuevos: vuelve a abrir tu bóveda. Tus notas no se tocaron. El archivo dañado se conserva en la carpeta de datos de Notekea.</string>
     <string name="error_link_local">Notekea no abre enlaces a archivos o programas de este equipo. Ábrelo tú si confías en él.</string>
     <string name="link_question_title">¿Abrir este enlace en otra aplicación?</string>
     <string name="link_question_message">Esta dirección no es una página web. Ábrela solo si confías en su origen:\n\n%1$s</string>

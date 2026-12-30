@@ -1,68 +1,73 @@
 package app.notekea.core.platform.data
 
+import app.notekea.core.platform.domain.SettingsDamage
+import app.notekea.core.platform.domain.SettingsHealth
 import co.touchlab.kermit.Logger
 import com.russhwolf.settings.PropertiesSettings
 import com.russhwolf.settings.Settings
-import java.io.IOException
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.util.Properties
+import kotlinx.coroutines.runBlocking
+import okio.Buffer
+import okio.ByteString.Companion.encodeUtf8
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+import okio.Path.Companion.toPath
 
-class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
+/** The file has a copy, written after it: a damaged file is set aside and the copy takes its place. */
+class PropertiesFileSettingsFactory(appDataDirectory: String, private val fileSystem: FileSystem = FileSystem.SYSTEM) :
+    SettingsHealth {
     private val logger = Logger.withTag(LOG_TAG)
+    private val folder = appDataDirectory.toPath()
+    private val file = folder / SETTINGS_FILE_NAME
+    private val copy = folder / COPY_FILE_NAME
 
     private val written = Properties()
 
-    fun create(): Settings {
-        val file = Path.of(appDataDirectory, SETTINGS_FILE_NAME)
+    override var damage: SettingsDamage? = null
+        private set
 
-        val loaded = load(file)
+    fun create(): Settings {
+        val loaded = load()
         written.putAll(loaded)
 
-        return PropertiesSettings(loaded, { save(it, file) })
+        return PropertiesSettings(loaded, ::save)
     }
 
-    private fun load(file: Path): Properties = read(file) ?: Properties()
+    // With no file there is nothing to put back: whoever took it away starts anew.
+    private fun load(): Properties {
+        val isThere = fileSystem.exists(file)
+        if (!isThere) return Properties()
+        read(file)?.let { return it }
 
-    private fun read(file: Path): Properties? {
-        val properties = Properties()
-        if (!Files.exists(file)) return properties
-
-        try {
-            Files.newInputStream(file).use { properties.load(it) }
-        } catch (exception: IOException) {
-            logger.w(exception) { UNREADABLE_MESSAGE }
-            return null
-        } catch (exception: IllegalArgumentException) {
-            logger.w(exception) { UNREADABLE_MESSAGE }
-            return null
-        }
-
-        return properties
+        val kept = read(copy)
+        damage = if (kept == null) SettingsDamage.LOST else SettingsDamage.RESTORED
+        return kept ?: Properties()
     }
 
-    private fun moveIntoPlace(source: Path, target: Path) {
-        try {
-            Files.move(
-                source,
-                target,
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE
-            )
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING)
-        }
+    private fun read(from: Path): Properties? = try {
+        val bytes = fileSystem.read(from) { readByteString() }
+        val isDamaged = bytes.size == 0 || bytes.indexOf(NUL) >= 0
+        if (isDamaged) null else Properties().apply { load(Buffer().write(bytes).inputStream()) }
+    } catch (exception: IOException) {
+        unreadable(exception)
+    } catch (exception: IllegalArgumentException) {
+        unreadable(exception)
     }
 
-    private fun save(properties: Properties, file: Path) = synchronized(SAVING) {
-        Files.createDirectories(file.parent)
-        val temporaryFile = Files.createTempFile(file.parent, SETTINGS_FILE_NAME, TEMPORARY_SUFFIX)
+    private fun unreadable(exception: Exception): Properties? {
+        logger.w(exception) { UNREADABLE_MESSAGE }
+        return null
+    }
+
+    private fun save(properties: Properties) = synchronized(SAVING) {
+        fileSystem.createDirectories(folder)
 
         // Only this process's changes are merged over the disk, so another Notekea's settings survive; never write the
         // whole memory.
-        val merged = read(file) ?: (written.clone() as Properties)
+        val isThere = fileSystem.metadataOrNull(file)?.isRegularFile == true
+        val onDisk = if (isThere) read(file) else null
+        val merged = onDisk ?: read(copy).takeIf { isThere } ?: (written.clone() as Properties)
 
         // Snapshot first: a key added by another thread mid-save would be taken as written without being.
         val saved = properties.clone() as Properties
@@ -78,23 +83,37 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
             }
         }
 
-        try {
-            Files.newOutputStream(temporaryFile).use { merged.store(it, null) }
-            moveIntoPlace(temporaryFile, file)
+        val isDamaged = isThere && onDisk == null
+        write(merged) { if (isDamaged) fileSystem.setAside(file) }
 
-            // Marked written only once on disk, so a failed save is retried.
-            written.clear()
-            written.putAll(saved)
-        } finally {
-            Files.deleteIfExists(temporaryFile)
+        // Marked written only once on disk, so a failed save is retried.
+        written.clear()
+        written.putAll(saved)
+    }
+
+    private fun write(properties: Properties, beforeMove: () -> Unit) {
+        val text = Buffer().apply { properties.store(outputStream(), null) }
+
+        runBlocking {
+            fileSystem.writeWhole(file, text.copy(), { beforeMove() })
+
+            try {
+                fileSystem.writeWhole(copy, text)
+            } catch (exception: IOException) {
+                logger.w(exception) { NOT_COPIED_MESSAGE }
+            }
         }
     }
 
     companion object {
         private val SAVING = Any()
+        private const val COPY_FILE_NAME = "settings.copy.properties"
         private const val LOG_TAG = "PropertiesFileSettings"
+        private const val NOT_COPIED_MESSAGE = "The settings' copy could not be written"
         private const val SETTINGS_FILE_NAME = "settings.properties"
-        private const val TEMPORARY_SUFFIX = ".tmp"
-        private const val UNREADABLE_MESSAGE = "Settings file is unreadable; starting with empty settings"
+        private const val UNREADABLE_MESSAGE = "A settings file is unreadable"
+
+        // A whole file is never empty nor holds it: Properties writes the date first and escapes what is no letter.
+        private val NUL = "\u0000".encodeUtf8()
     }
 }
