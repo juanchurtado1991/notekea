@@ -28,7 +28,7 @@ private val bundledSampleVault = layout.buildDirectory.dir("generated/sample-vau
 
 val bundleSampleVault = tasks
     .register<Sync>("bundleSampleVault") {
-        from(rootProject.file("smoke-data/vaults/Sample Vault"))
+        fromTracked(rootProject.file("smoke-data/vaults/Sample Vault"))
         into(bundledSampleVault.map { it.dir("sample-vault") })
         writeIndex()
     }
