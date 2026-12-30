@@ -5,6 +5,7 @@ import app.notekea.core.designsystem.components.NotekeaButton
 import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.designsystem.platform.LocalLinkOpening
+import app.notekea.core.platform.domain.ProjectPages
 import app.notekea.resources.Res
 import app.notekea.resources.settings_about_report
 import app.notekea.resources.settings_about_report_copied
@@ -14,7 +15,6 @@ import app.notekea.resources.settings_about_report_open
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val PROBLEM_FORM = "$REPOSITORY_URL/issues/new?template=bug_report.yml"
 
 @Composable
 internal fun ReportProblem(state: AboutState, onIntent: (AboutIntent) -> Unit) {
@@ -28,7 +28,7 @@ internal fun ReportProblem(state: AboutState, onIntent: (AboutIntent) -> Unit) {
             stringResource(Res.string.settings_about_report_open),
             {
                 onIntent(AboutIntent.OnReportProblem)
-                openLink(PROBLEM_FORM)
+                openLink(ProjectPages.PROBLEM_FORM)
             },
             style = NotekeaButtonStyle.SECONDARY
         )

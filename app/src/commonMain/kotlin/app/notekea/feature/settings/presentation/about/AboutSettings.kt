@@ -34,7 +34,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val LOGO_SIZE_DP = 64
-internal const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
 @Composable
 internal fun AboutSettings(

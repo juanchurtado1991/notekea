@@ -10,6 +10,7 @@ import app.notekea.autotest.notekea
 import app.notekea.autotest.relaunch
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.platform.domain.ProjectPages
 import app.notekea.feature.settings.presentation.files.DateFormatChoice
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
@@ -85,7 +86,7 @@ private fun SuiteBuilder.checkForUpdates() {
         click("Open the download page")
 
         ui.waitUntil(timeoutMillis = waitMillis) {
-            notekea().linkOpener.opened == listOf("https://github.com/juanchurtado1991/notekea/releases/latest")
+            notekea().linkOpener.opened == listOf(ProjectPages.NEWEST_RELEASE)
         }
     }
 }

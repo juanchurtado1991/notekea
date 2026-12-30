@@ -1,11 +1,16 @@
 package app.notekea.feature.settings.presentation.about.update
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import app.notekea.core.designsystem.components.NotekeaButton
 import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.designsystem.platform.LocalLinkOpening
+import app.notekea.core.platform.domain.ProjectPages
 import app.notekea.feature.settings.domain.update.UpdateCheck
 import app.notekea.feature.settings.domain.update.UpdateError
 import app.notekea.resources.Res
@@ -21,15 +26,16 @@ import app.notekea.resources.about_update_open
 import app.notekea.resources.about_updates
 import org.jetbrains.compose.resources.stringResource
 
-private const val DOWNLOAD_PAGE = "https://github.com/juanchurtado1991/notekea/releases/latest"
-
 @Composable
 internal fun AboutUpdates(state: UpdateState, onIntent: (UpdateIntent) -> Unit) {
+    // Always there, so a screen reader hears its answer when it comes.
+    val announced = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+
     NotekeaSettingsGroup(
         listOf(
             {
-                NotekeaSettingsRow(stringResource(Res.string.about_updates), detail = answerOf(state)) {
-                    if (state.check is UpdateCheck.Available) OpenPage() else Check(state, onIntent)
+                NotekeaSettingsRow(stringResource(Res.string.about_updates), announced, answerOf(state)) {
+                    UpdateButton(state, onIntent)
                 }
             }
         ),
@@ -37,23 +43,23 @@ internal fun AboutUpdates(state: UpdateState, onIntent: (UpdateIntent) -> Unit) 
     )
 }
 
+/** One button for the whole check, never disabled: another, or a disabled one, would lose the keyboard's place. */
 @Composable
-private fun Check(state: UpdateState, onIntent: (UpdateIntent) -> Unit) {
-    val label = if (state.isChecking) Res.string.about_update_checking else Res.string.about_update_check
+private fun UpdateButton(state: UpdateState, onIntent: (UpdateIntent) -> Unit) {
+    val openLink = LocalLinkOpening.current
+    val isAvailable = state.check is UpdateCheck.Available
+
+    val label = when {
+        isAvailable -> Res.string.about_update_open
+        state.isChecking -> Res.string.about_update_checking
+        else -> Res.string.about_update_check
+    }
 
     NotekeaButton(
         stringResource(label),
-        { onIntent(UpdateIntent.OnCheck) },
-        style = NotekeaButtonStyle.SECONDARY,
-        enabled = !state.isChecking
+        { if (isAvailable) openLink(ProjectPages.NEWEST_RELEASE) else onIntent(UpdateIntent.OnCheck) },
+        style = NotekeaButtonStyle.SECONDARY
     )
-}
-
-@Composable
-private fun OpenPage() {
-    val openLink = LocalLinkOpening.current
-
-    NotekeaButton(stringResource(Res.string.about_update_open), { openLink(DOWNLOAD_PAGE) })
 }
 
 @Composable
