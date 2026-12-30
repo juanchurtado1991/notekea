@@ -47,8 +47,10 @@ import app.notekea.resources.sync_repository_group
 import app.notekea.resources.sync_token_hint
 import app.notekea.resources.sync_token_label
 import app.notekea.resources.sync_token_saved
+import app.notekea.resources.sync_token_unkept
 import app.notekea.resources.sync_too_large
 import app.notekea.resources.sync_too_large_title
+import app.notekea.resources.sync_unreadable_banner
 import app.notekea.resources.sync_url_hint
 import app.notekea.resources.sync_url_label
 import org.jetbrains.compose.resources.pluralStringResource
@@ -126,7 +128,11 @@ private fun Form(
 
 @Composable
 private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
-    val saved = stringResource(resource = Res.string.sync_token_saved).takeIf { state.hasToken }
+    val saved = when {
+        !state.hasToken -> null
+        state.isTokenUnkept -> stringResource(Res.string.sync_token_unkept)
+        else -> stringResource(Res.string.sync_token_saved)
+    }
 
     NotekeaSettingsRow(stringResource(Res.string.sync_token_label), detail = saved) {
         NotekeaTextField(

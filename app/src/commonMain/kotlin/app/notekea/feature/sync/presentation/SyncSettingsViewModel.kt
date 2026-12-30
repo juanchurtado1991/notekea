@@ -74,7 +74,8 @@ class SyncSettingsViewModel(
                 isAuto = settings.isAuto,
                 intervalMinutes = settings.intervalMinutes,
                 isConnected = true,
-                hasToken = hasToken
+                hasToken = hasToken,
+                isTokenUnkept = tokens.isUnkept(settings.remoteUrl)
             )
         }
     }
@@ -100,6 +101,7 @@ class SyncSettingsViewModel(
                     isBusy = false,
                     token = "",
                     hasToken = hasToken,
+                    isTokenUnkept = tokens.isUnkept(remote.url),
                     isConnected = connected is Outcome.Success || it.isConnected,
                     error = connected.errorOrNull()
                 )

@@ -40,6 +40,8 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
         SyncError.BadAddress -> VaultError.RepositoryBadAddress
         SyncError.NotFound -> VaultError.RepositoryNotFound
         SyncError.Interrupted -> VaultError.CreationFailed(vaultPath)
+        is SyncError.FolderUnreadable -> VaultError.CreationFailed(vaultPath)
+        is SyncError.NotesGone -> VaultError.CreationFailed(vaultPath)
         SyncError.Busy -> VaultError.RepositoryBusy
         is SyncError.FilesBlocked -> VaultError.RepositoryFilesBlocked(error.message)
         is SyncError.SameNames -> VaultError.RepositorySameNames(error.names)

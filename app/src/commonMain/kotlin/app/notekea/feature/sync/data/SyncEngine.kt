@@ -4,6 +4,7 @@ import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.GitRepository
+import app.notekea.feature.sync.domain.GoneChoice
 import app.notekea.feature.sync.domain.RemoteAddress
 import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.SyncError
@@ -51,6 +52,14 @@ class SyncEngine(
     override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
 
     override val leftOut: StateFlow<List<RelativePath>> = mutableLeftOut.asStateFlow()
+
+    private val mutableTokenUnkept = MutableStateFlow(false)
+
+    override val isTokenUnkept: StateFlow<Boolean> = mutableTokenUnkept.asStateFlow()
+
+    override fun acknowledgeToken() {
+        mutableTokenUnkept.value = false
+    }
 
     override suspend fun acknowledgeLeftOut() = notice.withLock {
         repository.acknowledgeLeftOut(vaultPath, mutableLeftOut.value)
@@ -144,6 +153,7 @@ class SyncEngine(
 
                 when (connected) {
                     is Outcome.Success -> {
+                        mutableTokenUnkept.value = tokens.isUnkept(remote.url)
                         mutableStatus.value = settled()
                         Outcome.Success(Unit)
                     }
@@ -202,6 +212,18 @@ class SyncEngine(
         }
 
         syncIfAuto()
+    }
+
+    override suspend fun settleGone(notes: List<RelativePath>, choice: GoneChoice) {
+        val settled = cycle.withLock { repository.settleGone(vaultPath, notes, choice) }
+
+        if (settled is Outcome.Failure) {
+            mutableStatus.value = statusOf(settled.error)
+            return
+        }
+
+        // Answered by hand, so it goes on also in a vault that syncs only by hand.
+        syncNow()
     }
 
     override suspend fun repair(choice: RepairChoice) {
@@ -266,6 +288,14 @@ class SyncEngine(
         SyncError.Interrupted -> {
             val unfinished = repository.unfinished(vaultPath)
             SyncStatus.Interrupted(unfinished?.changedHere.orEmpty())
+        }
+
+        is SyncError.FolderUnreadable -> {
+            SyncStatus.FolderUnreadable(error.folder)
+        }
+
+        is SyncError.NotesGone -> {
+            SyncStatus.NotesGone(error.notes)
         }
 
         else -> {
