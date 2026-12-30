@@ -12,11 +12,22 @@ internal object NewNoteFolder {
         val isUnplaced = step.kind in ActionKind.NEW_NOTES && step[ActionField.FOLDER] == null
         if (!isUnplaced) return step
 
-        val folder = context.newNotes
+        val folder = waitingFolderOf(step, context)?.value
+            ?: context.newNotes
             ?: templateFolderOf(step, context)?.value
             ?: return step
 
         return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
+    }
+
+    // The person may have picked it on the card.
+    private fun waitingFolderOf(step: PlannedStep, context: ToolContext): RelativePath? {
+        val name = NotePlace.of(step).name
+
+        return context.waiting
+            .firstOrNull { it.kind in ActionKind.ONE_NEW_NOTE && NotePlace.nameOf(it.title.orEmpty()) == name }
+            ?.folder
+            ?.takeUnless { it.isRoot }
     }
 
     private fun templateFolderOf(step: PlannedStep, context: ToolContext): RelativePath? {

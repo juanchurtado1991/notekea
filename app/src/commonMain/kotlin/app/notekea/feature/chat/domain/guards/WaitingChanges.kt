@@ -32,9 +32,10 @@ internal object WaitingChanges {
         state.turn.charts
     ).valueOrNull()
 
-    // A change that is new at a place is the one there it is most like, corrected.
+    // A change that is new at a place is the one there it is most like, corrected; alike in nothing, it is another.
     private fun lostOf(asked: List<WaitingChange>, there: List<WaitingChange>): List<WaitingChange> =
         (there - asked.toSet()).fold(asked - there.toSet()) { missing, corrected ->
-            missing - listOfNotNull(missing.maxByOrNull { it.likenessTo(corrected) }).toSet()
+            val nearest = missing.maxByOrNull { it.likenessTo(corrected) }
+            missing - listOfNotNull(nearest?.takeIf { it.isOneOfItsPlace || it.likenessTo(corrected) > 0 }).toSet()
         }
 }

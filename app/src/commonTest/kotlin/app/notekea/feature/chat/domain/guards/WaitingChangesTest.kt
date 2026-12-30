@@ -85,7 +85,7 @@ class WaitingChangesTest {
     }
 
     @Test
-    fun `a new note by another title, or written from notes, is the one that waits`() {
+    fun `a new note by a longer title, or written from notes, is the one that waits`() {
         val waiting = listOf(ActionStep(ActionKind.CREATE_NOTE, title = "Plan"))
 
         assertEquals(
@@ -101,6 +101,58 @@ class WaitingChangesTest {
                         ActionField.TEXT to "What Ana said"
                     )
                 )
+            )
+        )
+    }
+
+    @Test
+    fun `a change said in the same words is more like the one that waits than one in longer words`() {
+        val waiting = listOf("Call", "Call Ana").map { ActionStep(ActionKind.ADD_TASK, listOf(ANA), text = it) }
+
+        val dated = planned(
+            ActionKind.ADD_TASK,
+            "Inbox/Ana",
+            ActionField.TEXT to "Call Ana",
+            ActionField.DUE to "2027-01-09"
+        )
+
+        assertEquals("add_task Inbox/Ana, Call", lostOf(waiting, dated))
+    }
+
+    @Test
+    fun `another change of the same kind in the same place, alike in nothing, does not stand for the one that waits`() {
+        assertEquals(
+            listOf("create_note, Plan", "add_task Inbox/Ana, Call", "clip, https://a.org"),
+            listOf(
+                lostOf(
+                    listOf(ActionStep(ActionKind.CREATE_NOTE, title = "Plan")),
+                    planned(ActionKind.CREATE_NOTE, "", ActionField.TITLE to "Shopping")
+                ),
+                lostOf(
+                    listOf(ActionStep(ActionKind.ADD_TASK, listOf(ANA), text = "Call")),
+                    planned(ActionKind.ADD_TASK, "Inbox/Ana", ActionField.TEXT to "Pay")
+                ),
+                lostOf(
+                    listOf(ActionStep(ActionKind.CLIP_URL, url = "https://a.org")),
+                    planned(ActionKind.CLIP_URL, "", ActionField.URL to "https://b.org")
+                )
+            )
+        )
+    }
+
+    @Test
+    fun `a note has one name and one folder, so another one of them is the change that waits, corrected`() {
+        val waiting = listOf(
+            ActionStep(ActionKind.RENAME, listOf(BEN), title = "Benito"),
+            ActionStep(ActionKind.MOVE, listOf(ANA), target = RelativePath("Archive"))
+        )
+
+        assertEquals(
+            "",
+            lostOf(
+                waiting,
+                planned(ActionKind.RENAME, "Inbox/Ben", ActionField.TITLE to "Benjamin"),
+                planned(ActionKind.MOVE, "Inbox/Ana", ActionField.TARGET to "Inbox")
             )
         )
     }
