@@ -11,15 +11,16 @@ class JvmSystemTrash(
 ) {
     /** Whether the entry is now in the system's trash. Windows also says so of what it erased. */
     fun moveToTrash(absolutePath: String): Boolean = when (operatingSystem) {
-        OperatingSystem.LINUX -> trashWithGio(File(absolutePath))
+        OperatingSystem.LINUX -> trashWithGio(absolutePath)
         OperatingSystem.MACOS, OperatingSystem.WINDOWS -> askDesktop(File(absolutePath))
     }
 
     // "--" ends the options, so a name starting with "-" is not read as one. With no answer in time the entry may have
     // been taken all the same: one that is gone is in the trash.
-    private fun trashWithGio(entry: File): Boolean {
+    private fun trashWithGio(absolutePath: String): Boolean {
+        val entry = File(absolutePath)
         val wasThere = entry.exists()
-        val answer = runCommand(listOf(GIO, GIO_TRASH, END_OF_OPTIONS, entry.path))
+        val answer = runCommand(listOf(GIO, GIO_TRASH, END_OF_OPTIONS, absolutePath))
         return answer == SUCCESS || (answer == null && wasThere && !entry.exists())
     }
 
