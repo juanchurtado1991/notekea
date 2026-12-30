@@ -111,6 +111,7 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
         desktop.write("Draft.md", "# Mine alone")
         desktop.write("Private/Diary.md", "# My diary")
         laptop.write(".gitignore", "")
+        sync(laptop)
         laptop.write("Draft.md", "# The shared draft")
         laptop.write("Private/Diary.md", "# Their diary")
         sync(laptop)

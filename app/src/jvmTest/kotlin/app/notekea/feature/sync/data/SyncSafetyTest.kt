@@ -45,7 +45,7 @@ class SyncSafetyTest {
         val unreachable = File(folder, "Gone/Plan (mine).md")
 
         val isThrown = runCatching {
-            FreeFile.moveBeside(copy, unreachable)
+            FreeFile.enter(copy, unreachable)
         }.isFailure
 
         assertEquals(true to "The first conflict.", isThrown to copy.readText())

@@ -50,5 +50,14 @@ abstract class TwoComputers(name: String) {
 
     protected fun File.read(path: String): String? = File(this, path).takeIf { it.isFile }?.readText()
 
+    /** The person's own Git, and what it says. */
+    protected fun File.git(vararg words: String): String =
+        ProcessBuilder("git", "-c", "user.name=Ana", "-c", "user.email=ana@example.com", "-c", "core.editor=:", *words)
+            .directory(this)
+            .redirectErrorStream(true)
+            .start()
+            .run { inputStream.bufferedReader().readText().also { waitFor() } }
+            .trim()
+
     protected fun File.state(): RepositoryState = Git.open(this).use { it.repository.repositoryState }
 }

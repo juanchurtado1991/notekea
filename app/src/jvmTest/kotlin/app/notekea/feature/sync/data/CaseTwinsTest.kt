@@ -18,7 +18,7 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
     fun `a pull never writes one note over the other`() = runBlocking {
         bothConnected()
         laptop.commitUnchecked("Ideas.md" to UPPER, "ideas.md" to LOWER)
-        val isCaseTold = Git.open(desktop).use { CaseTwins.isCaseTold(it) }
+        val isCaseTold = Git.open(desktop).use { CaseTwins.isCaseTold(it.repository) }
 
         val pulled = git.pull(desktop.path, null)
         val names = (pulled.errorOrNull() as? SyncError.SameNames)?.names

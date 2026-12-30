@@ -31,15 +31,6 @@ class SyncAndOtherProgramsTest : TwoComputers("notekea-others") {
         .apply { environment()["GIT_EDITOR"] = editor }
         .start()
 
-    private fun File.git(vararg words: String): String {
-        val program = start(this, "git", "-c", "user.name=Ana", "-c", "user.email=ana@example.com", *words)
-        return program.inputStream
-            .bufferedReader()
-            .readText()
-            .also { program.waitFor() }
-            .trim()
-    }
-
     private fun shared(note: String): String = remote.git("show", "main:$note")
 
     private fun waitFor(isDone: () -> Boolean) {
