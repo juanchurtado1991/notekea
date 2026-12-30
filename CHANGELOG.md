@@ -255,6 +255,9 @@ Everything done so far, in detail.
 - A change of the chat that breaks half way says so on its card, instead of "doing it" for ever with no button: that
   nothing was changed, or why it stopped and which notes stayed changed or in the trash when it could not all be taken
   back.
+- A new card of the chat that takes the place of one waiting no longer drops a move, a new name, a link, a line, a new
+  note or anything else of that card without a word: it adds it too, unless you took it back. Before, only properties,
+  tags, tasks and added text were looked at.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.

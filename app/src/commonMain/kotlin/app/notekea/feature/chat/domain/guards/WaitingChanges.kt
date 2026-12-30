@@ -1,93 +1,40 @@
 package app.notekea.feature.chat.domain.guards
 
-import app.notekea.feature.chat.domain.actions.ActionField
-import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
-import app.notekea.feature.chat.domain.actions.PlannedStep
+import app.notekea.feature.chat.domain.actions.CheckPlanUseCase
 import app.notekea.feature.chat.domain.tools.change.ProposeTool
 import app.notekea.feature.chat.domain.turn.TurnState
 
 internal object WaitingChanges {
+    private val checkPlan = CheckPlanUseCase()
+
     fun heldOf(state: TurnState): String? {
-        val changes = state.turn.work.changes
-            .map { Said.of(it, state) }
+        val waiting = WaitingChange.allOf(state.context.waiting)
+        if (waiting.isEmpty()) return null
 
-        val asked = state.context.waiting.filter {
-            it.kind in KINDS
-        }
+        val changes = changesOf(state)?.let { WaitingChange.allOf(it) } ?: return null
 
-        val lost = asked
-            .groupBy { Said.of(it).place }
-            .flatMap { (place, steps) ->
-                val there = changes.filter { it.place == place }
-
-                val missing = steps.filter {
-                    Said.of(step = it) !in there
-                }
-
-                val corrected = there.count { said ->
-                    steps.none {
-                        Said.of(step = it) == said
-                    }
-                }
-
-                missing.drop(corrected)
-            }
+        val lost = waiting
+            .groupBy { it.place }
+            .flatMap { (place, asked) -> lostOf(asked, changes.filter { it.place == place }) }
 
         if (lost.isEmpty()) return null
 
-        return "(Not done: the card this one replaces also holds ${lost.joinToString("; ") { saidOf(it) }}. " +
+        return "(Not done: the card this one replaces also holds ${WaitingChange.toldOf(lost)}. " +
             "Add it too, unless the newest message takes it back; then call ${ProposeTool.NAME}.)"
     }
 
-    private data class Said(val place: List<String>, val text: String) {
-        companion object {
-            fun of(step: ActionStep): Said = Said(
-                placeOf(
-                    step.kind,
-                    step.notes.map { it.value },
-                    step.property
-                ),
-                (step.tag ?: step.text ?: step.line).orEmpty().trim()
-            )
+    private fun changesOf(state: TurnState): List<ActionStep>? = checkPlan(
+        state.turn.work.changes,
+        state.turn.notes,
+        state.turn.openNote,
+        state.turn.web.pagesRead,
+        state.turn.charts
+    ).valueOrNull()
 
-            fun of(change: PlannedStep, state: TurnState): Said {
-                val named = change.notes + listOfNotNull(change[ActionField.NOTE])
-                val written = listOf(ActionField.TAG, ActionField.TEXT, ActionField.LINE)
-
-                return Said(
-                    placeOf(
-                        change.kind,
-                        named.mapNotNull { state.turn.noteNamed(it)?.value },
-                        change[ActionField.PROPERTY]
-                    ),
-                    written
-                        .firstNotNullOfOrNull {
-                            change[it]
-                        }.orEmpty()
-                )
-            }
-
-            private fun placeOf(
-                kind: ActionKind,
-                notes: List<String>,
-                property: String?
-            ): List<String> = listOf(kind.written, property.orEmpty().lowercase()) + notes.distinct().sorted()
+    // A change that is new at a place is the one there it is most like, corrected.
+    private fun lostOf(asked: List<WaitingChange>, there: List<WaitingChange>): List<WaitingChange> =
+        (there - asked.toSet()).fold(asked - there.toSet()) { missing, corrected ->
+            missing - listOfNotNull(missing.maxByOrNull { it.likenessTo(corrected) }).toSet()
         }
-    }
-
-    private fun saidOf(step: ActionStep): String = listOfNotNull(
-        "${step.kind.written} ${step.notes.joinToString { it.bare() }}",
-        step.property,
-        step.value ?: step.tag ?: step.text ?: step.line,
-        step.due
-    ).joinToString()
-
-    private val KINDS = setOf(
-        ActionKind.SET_PROPERTY,
-        ActionKind.ADD_TAG,
-        ActionKind.ADD_TASK,
-        ActionKind.COMPLETE_TASK,
-        ActionKind.APPEND_TEXT
-    )
 }
