@@ -1,7 +1,6 @@
 package app.notekea.feature.editor.presentation.view
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.text.TextRange
@@ -11,6 +10,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.model.EditorState
 import kotlin.test.Test
@@ -22,7 +22,7 @@ class EditorTagClickTest {
         val intents = mutableListOf<EditorIntent>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

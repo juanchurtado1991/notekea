@@ -4,7 +4,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -12,6 +11,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import java.awt.Canvas
 import java.awt.event.InputEvent
 import java.awt.event.MouseEvent
@@ -25,7 +25,7 @@ class MacTitleBarTest {
         var zooms = 0
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
+            headlessScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 Box(
                     Modifier.fillMaxSize().pointerInput(Unit) {
                         awaitEachGesture {

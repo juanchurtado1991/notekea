@@ -2,7 +2,6 @@ package app.notekea.core.designsystem.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -17,6 +16,7 @@ import app.notekea.core.designsystem.theme.NotekeaIcons
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.keyDown
 import app.notekea.core.ui.keyUp
 import app.notekea.core.ui.nodes
@@ -50,7 +50,7 @@ class KeyboardReachScreenTest {
         var folds = 0
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     NotekeaSectionHeader(
                         HEADER,
@@ -72,7 +72,7 @@ class KeyboardReachScreenTest {
         assertEquals(1, folds)
     }
 
-    private fun scene() = ImageComposeScene(
+    private fun scene() = headlessScene(
         WIDTH,
         HEIGHT,
         Density(1f)

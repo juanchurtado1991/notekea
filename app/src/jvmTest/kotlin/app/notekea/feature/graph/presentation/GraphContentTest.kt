@@ -1,7 +1,6 @@
 package app.notekea.feature.graph.presentation
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -10,6 +9,7 @@ import androidx.compose.ui.use
 import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.shortcuts.LocalShortcutDispatcher
 import app.notekea.core.ui.shortcuts.ShortcutDispatcher
 import app.notekea.feature.graph.presentation.model.GraphPreviewData
@@ -29,7 +29,7 @@ class GraphContentTest {
         var isOffered = false
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT) {
+            headlessScene(width = WIDTH, height = HEIGHT) {
                 CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
                     NotekeaTheme(false) {
                         GraphContent(

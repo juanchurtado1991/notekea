@@ -2,10 +2,10 @@ package app.notekea.core.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.use
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -16,7 +16,7 @@ class NotekeaTypographyTest {
         var ui = emptySet<FontFamily?>()
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
+            headlessScene(width = SIZE, height = SIZE) {
                 NotekeaTheme(false) {
                     val typography = MaterialTheme.typography
 

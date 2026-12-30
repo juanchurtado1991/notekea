@@ -1,7 +1,6 @@
 package app.notekea.feature.editor.presentation.view
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -22,6 +21,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.click
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.model.EditorState
 import kotlin.test.Test
@@ -123,7 +123,7 @@ class EditorTaskCheckboxTest {
         val toggles = mutableListOf<EditorIntent.OnTaskToggle>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

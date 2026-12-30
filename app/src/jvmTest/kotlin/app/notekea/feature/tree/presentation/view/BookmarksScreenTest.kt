@@ -16,6 +16,7 @@ import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.click
 import app.notekea.core.ui.clickDescription
 import app.notekea.core.ui.drag
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.model.EditorState
 import app.notekea.feature.editor.presentation.view.EditorContent
@@ -100,7 +101,7 @@ class BookmarksScreenTest {
     private fun scene(
         treeIntents: MutableList<VaultTreeIntent>,
         editorIntents: MutableList<EditorIntent>
-    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+    ) = headlessScene(WIDTH, HEIGHT, Density(1f)) {
         NotekeaTheme(false) {
             VaultTreeContent(
                 base.copy(bookmarks = Bookmarks(listOf(base.rows[2].path, base.rows[0].path, missing))),

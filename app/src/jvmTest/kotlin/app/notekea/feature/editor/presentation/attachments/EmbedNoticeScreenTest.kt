@@ -1,7 +1,6 @@
 package app.notekea.feature.editor.presentation.attachments
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
@@ -10,6 +9,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.texts
 import app.notekea.feature.editor.domain.embeds.Embed
 import app.notekea.feature.editor.domain.embeds.EmbedKind
@@ -26,7 +26,7 @@ class EmbedNoticeScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     Column {
                         listOf(nested, missing, noHeading, circular).forEach {

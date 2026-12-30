@@ -1,7 +1,6 @@
 package app.notekea.feature.editor.presentation.view
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
@@ -13,6 +12,7 @@ import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -86,7 +86,7 @@ class EditorSteadyBlocksTest {
         var found = emptyList<Painted>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     EditorContent(
                         EditorState(RelativePath("Note.md")),

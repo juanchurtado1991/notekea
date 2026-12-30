@@ -14,6 +14,7 @@ import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickDescription
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.nodes
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,7 +28,7 @@ class AllTabsMenuScreenTest {
         var selected = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(true) {
                     NotekeaTabStrip(
                         NAMES.mapIndexed { index, name ->

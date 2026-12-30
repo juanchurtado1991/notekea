@@ -8,6 +8,7 @@ import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -29,7 +30,7 @@ class TextMarksTest {
         }
 
         UiThread.run {
-            ImageComposeScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
+            headlessScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
                 NotekeaTheme(false) { NotekeaMarkdown(NOTE, marks = marks) }
             }.use { scene ->
                 val corn = marked(scene)

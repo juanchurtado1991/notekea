@@ -19,6 +19,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickDescription
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.domain.embeds.EmbedFinder
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.model.EditorState
@@ -67,7 +68,7 @@ class EditorAttachmentsScreenTest {
         val intents = mutableListOf<EditorIntent>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

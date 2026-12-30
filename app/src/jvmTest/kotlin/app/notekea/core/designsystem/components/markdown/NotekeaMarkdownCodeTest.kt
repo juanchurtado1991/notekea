@@ -1,10 +1,10 @@
 package app.notekea.core.designsystem.components.markdown
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 
 class NotekeaMarkdownCodeTest {
@@ -13,7 +13,7 @@ class NotekeaMarkdownCodeTest {
         val isShown = mutableStateOf(true)
 
         UiThread.run {
-            ImageComposeScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
+            headlessScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
                 NotekeaTheme {
                     if (isShown.value) NotekeaMarkdown(NOTE)
                 }

@@ -19,6 +19,7 @@ import app.notekea.core.designsystem.components.tabs.NotekeaTabStripItem
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.keyDown
 import app.notekea.core.ui.keyUp
 import app.notekea.core.ui.nodes
@@ -57,7 +58,7 @@ class ContextMenuKeysScreenTest {
         var chosen = 0
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     NotekeaTabStrip(
                         listOf(NotekeaTabStripItem(TAB, TAB)),
@@ -163,7 +164,7 @@ class ContextMenuKeysScreenTest {
     private fun menuScene(
         isOpen: Boolean = false,
         onChild: () -> Unit = {}
-    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+    ) = headlessScene(WIDTH, HEIGHT, Density(1f)) {
         NotekeaTheme(false) {
             val state = remember {
                 NotekeaContextMenuState().apply {

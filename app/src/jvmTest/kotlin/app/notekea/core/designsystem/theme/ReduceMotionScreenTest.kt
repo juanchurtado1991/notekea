@@ -7,7 +7,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
@@ -17,6 +16,7 @@ import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.designsystem.components.layout.NotekeaSplitPane
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,7 +31,7 @@ class ReduceMotionScreenTest {
             var isReduced = false
 
             UiThread.run {
-                ImageComposeScene(width = SIZE, height = SIZE) {
+                headlessScene(width = SIZE, height = SIZE) {
                     CompositionLocalProvider(
                         LocalAppearance provides Appearance(reduceMotion = setting),
                         LocalSystemReduceMotion provides system
@@ -63,7 +63,7 @@ class ReduceMotionScreenTest {
         val clock = SceneClock(3)
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
+            headlessScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
                     NotekeaSplitPane(
                         PANEL_WIDTH.dp,

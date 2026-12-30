@@ -26,6 +26,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.keyDown
 import app.notekea.core.ui.nodes
 import app.notekea.feature.connections.presentation.ConnectionActions
@@ -86,7 +87,7 @@ class RowFocusAndRolesScreenTest {
         var buttons = 0
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     Column {
                         NotekeaTreeItem(
@@ -127,7 +128,7 @@ class RowFocusAndRolesScreenTest {
 
         UiThread.run {
             listOf(true, false).forEach { checked ->
-                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                     NotekeaTheme(false) {
                         NotekeaCheckbox(checked, {}, ACTION)
                     }
@@ -154,7 +155,7 @@ class RowFocusAndRolesScreenTest {
         var isPrimary = false
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     val color = MaterialTheme.colorScheme.primary
                     SideEffect { primary = color }
