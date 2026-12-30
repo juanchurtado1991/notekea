@@ -1263,9 +1263,10 @@ note, before 1.0.0.
   time: a question to the chat takes the memory after the 30 seconds of sound being read, and the writing goes on alone
   once the chat has been quiet for half a minute, instead of the five minutes its model is otherwise kept. A meeting
   can wait and a person asking cannot, so the chat goes first.
-- **No language to choose.** The model finds it for each turn, and the choice was tried: told a wrong one, it
-  **translates**. Told German, a Spanish recording came out in German with a day changed; told Spanish, a German one
-  came out in Spanish. In a meeting with two languages, choosing one would write what nobody said.
+- **No language to choose** (the developer agreed on 2026-12-30). The model finds it for each turn, and the choice was
+  tried: told a wrong one, it **translates**. Told German, a Spanish recording came out in German with a day changed;
+  told Spanish, a German one came out in Spanish. In a meeting with two languages, choosing one would write what nobody
+  said.
 - **Everything that sounds is read; loudness only says where to cut.** At first the quiet stretches were left out, by the
   recording's own levels (Otsu's method, `SpeechFinder`). The review before the pull request measured it: beside a loud
   voice, one 20 dB lower was taken for the quiet and not a word of it reached the note. Given those stretches, the model
