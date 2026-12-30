@@ -1,0 +1,129 @@
+package app.notekea.feature.meetings.data
+
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.FakeNoteFileOperations
+import app.notekea.feature.meetings.domain.FakeSpeechReader
+import app.notekea.feature.meetings.domain.Meeting
+import app.notekea.feature.meetings.domain.MeetingError
+import app.notekea.feature.meetings.domain.MeetingVoice
+import app.notekea.feature.meetings.domain.MeetingWords
+import app.notekea.feature.meetings.domain.PlanTurnsUseCase
+import app.notekea.feature.meetings.domain.SoundFrames
+import app.notekea.feature.meetings.domain.WriteMeetingUseCase
+import app.notekea.feature.meetings.domain.WritingStep
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
+
+class WriteMeetingTest {
+    private val files = FakeFileSystem()
+    private val operations = FakeNoteFileOperations()
+    private val notes = FakeNoteContentStore()
+
+    @Test
+    fun `what each one said is written as it was, in order and with its time`() = runTest {
+        val store = store()
+        val meeting = recorded(store, others = listOf(2..5, 310..312), you = listOf(8..9))
+        val reader = FakeSpeechReader(listOf("Hello, shall we start?", " Yes. ", "Bye."))
+
+        val steps = writer(store, reader)(meeting, WORDS).toList()
+
+        val note = RelativePath("Meetings/Meeting.md")
+        assertEquals(WritingStep.Done(note), steps.last())
+        assertEquals(
+            "## 00:00\n\n**Others** (00:01): Hello, shall we start?\n\n**You** (00:07): Yes.\n\n" +
+                "## 05:00\n\n**Others** (05:09): Bye.\n",
+            notes.read(VAULT, note)
+        )
+        assertEquals(note, store.all().single().note)
+    }
+
+    @Test
+    fun `when the model fails nothing is written and the sound is still there to try again`() = runTest {
+        val store = store()
+        val meeting = recorded(store, others = listOf(2..5), you = listOf(8..9))
+
+        val failed = writer(store, FakeSpeechReader(listOf("Hello")))(meeting, WORDS).toList().last()
+        assertEquals(WritingStep.Failed(MeetingError.ModelFailed), failed)
+        assertEquals(emptySet(), operations.existing)
+        assertNull(store.all().single().note)
+
+        val again = writer(store, FakeSpeechReader(listOf("Hello", "Hi")))(store.all().single(), WORDS).toList().last()
+        assertEquals(WritingStep.Done(RelativePath("Meetings/Meeting.md")), again)
+    }
+
+    @Test
+    fun `while the chat has the memory it says that it waits, and goes on where it was`() = runTest {
+        val store = store()
+        val meeting = recorded(store, others = listOf(2..5), you = listOf(8..9))
+
+        val steps = writer(store, FakeSpeechReader(listOf("Hello", "Hi"), waitsAt = 1))(meeting, WORDS).toList()
+
+        val writing = steps.filterIsInstance<WritingStep.Writing>()
+        assertEquals(listOf(false, false, true, false), writing.map { it.isPaused })
+        assertEquals(writing[1].done, writing[2].done)
+        assertEquals(WritingStep.Done(RelativePath("Meetings/Meeting.md")), steps.last())
+    }
+
+    @Test
+    fun `a silent meeting says that nobody was heard and loads no model`() = runTest {
+        val store = store()
+        val reader = FakeSpeechReader(emptyList())
+
+        val last = writer(store, reader)(recorded(store, emptyList(), emptyList()), WORDS).toList().last()
+
+        assertEquals(WritingStep.Failed(MeetingError.NoSpeech), last)
+        assertEquals(emptyList(), reader.sounds)
+    }
+
+    @Test
+    fun `a recording cut short by a crash is found up to where it got`() = runTest {
+        recorded(store(), others = listOf(2..5), you = listOf(8..9))
+
+        val found = store().all().single()
+
+        assertEquals(listOf(VAULT, SECONDS.seconds), listOf(found.vaultPath, found.length))
+        assertNotNull(store().energies(found.id).valueOrNull())
+    }
+
+    private suspend fun recorded(store: OkioMeetingStore, others: List<IntRange>, you: List<IntRange>): Meeting {
+        val meeting = assertNotNull(store.create(VAULT, Instant.fromEpochMilliseconds(1_798_650_000_000)).valueOrNull())
+
+        mapOf(MeetingVoice.OTHERS to others, MeetingVoice.YOU to you).forEach { (voice, speech) ->
+            repeat(SECONDS) { second ->
+                val value = if (speech.any { second in it }) LOUD else 0
+                store.append(meeting.id, voice, ByteArray(SoundFrames.BYTES_PER_SECOND) { value })
+            }
+        }
+
+        return meeting
+    }
+
+    private fun writer(store: OkioMeetingStore, reader: FakeSpeechReader) =
+        WriteMeetingUseCase(store, PlanTurnsUseCase(), reader, operations, notes)
+
+    private fun TestScope.store() =
+        OkioMeetingStore(files, "/data/recordings".toPath(), FakeAppDispatchers(StandardTestDispatcher(testScheduler)))
+
+    private companion object {
+        const val VAULT = "/vault"
+        const val SECONDS = 315
+        const val LOUD: Byte = 20
+        val WORDS = MeetingWords(
+            "Meetings",
+            "Meeting",
+            mapOf(MeetingVoice.OTHERS to "Others", MeetingVoice.YOU to "You")
+        )
+    }
+}
