@@ -7,14 +7,17 @@ merged; why each piece is as it is, in `docs/history.md`, "Recording meetings". 
   following the device in use and saying why there is no sound. All of it is JNA and Java's own sound, no new library.
 - **The recorder and the writer belong to the app, not to a vault's screen:** changing vault stops neither, and the note
   goes to the vault that was open at the start.
+- **Never leave sound out for being quiet:** a low voice can be under another's noise. Loudness only says where to cut
+  (`PlanTurnsUseCase`), and the microphone is read before the others (`WriteMeetingUseCase`).
 - **No test may record the computer it runs on.** The cases of the Auto-Test use `StandInMeetingSound` and
   `StandInSpeechReader`.
 - **`ModelTurn` keeps the chat's model and the speech model out of memory at once** where `ModelSetup` says they do not
   fit. The chat's engine holds it while its model is loaded, so any new large model must take it too.
 - **The chat is not told that this tab is open** (`FollowWork` has no place for it), so nothing it reads changed.
 - **Seen working:** on Linux and on a Mac with macOS 26, a tone made by the test and heard by the real code, whole and at
-  its pitch; and generated voices in three languages, recorded and written as a note word
-  for word. **Not tried:** Windows, at all; the microphone on a Mac; a real call anywhere; the packaged app.
+  its pitch; and generated voices in three languages, one of them low and with a noisy microphone, written as a note word
+  for word. **Not tried:** Windows, at all; the microphone on a Mac, and its sound again since `MacTrack` reads only what
+  waits; a real call anywhere; the packaged app.
 
 **2026-12-30, what the review found in the packages (`fix/review-build`, before the tag m5-rc1, and
 `fix/review-build-2`):** the causes are in `docs/history.md`, "The review of what ships". To know:
