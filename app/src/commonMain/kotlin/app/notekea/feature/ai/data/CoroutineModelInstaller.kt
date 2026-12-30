@@ -55,6 +55,7 @@ class CoroutineModelInstaller(
     override fun pause() = job.pause()
 
     override fun cancel() {
+        val asked = counted?.files
         counted = null
 
         job.cancel { size ->
@@ -66,12 +67,13 @@ class CoroutineModelInstaller(
             // If cancelled just after finishing, the model is now in use and must not be deleted.
             val active = activeModelStore.observe().first()
 
-            val isInUse =
-                active == size &&
-                    model != null &&
-                    storage.isInstalled(model)
+            // It was here before when only the search model was asked for.
+            val isKept =
+                model != null &&
+                    storage.isInstalled(model) &&
+                    (active == size || asked?.contains(model) == false)
 
-            if (!isInUse) deleteModel(size, true)
+            if (!isKept) deleteModel(size, true)
         }
     }
 

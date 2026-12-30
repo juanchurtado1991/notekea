@@ -12,6 +12,8 @@ sealed interface ModelStatus {
 
     data class Failed(val error: DownloadError) : ModelStatus
 
+    data object Incomplete : ModelStatus
+
     data object Installed : ModelStatus
 
     data object InUse : ModelStatus

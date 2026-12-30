@@ -44,7 +44,7 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `the model in use is shown first, even when another size is recommended`() = runTest(testDispatcher) {
-        storage.installed += ModelCatalogs.small.file.fileName
+        storage.installed += listOf(ModelCatalogs.small.file.fileName, ModelCatalogs.reranker.fileName)
         activeModelStore.kept.value = ModelSize.COMPACT
 
         hardware.hardware = Hardware(32, null)
@@ -249,4 +249,19 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
 
         assertEquals(listOf("compact.gguf"), storage.deleted)
     }
+
+    @Test
+    fun `a model without its search part is not ready, and only that part is left to download`() =
+        runTest(testDispatcher) {
+            storage.installed += ModelCatalogs.medium.file.fileName
+            activeModelStore.kept.value = ModelSize.STANDARD
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val state = viewModel.state.value
+
+            assertEquals(
+                ModelStatus.Incomplete to 40L,
+                state.statusOf(ModelSize.STANDARD) to state.rowOf(ModelSize.STANDARD)?.let { state.downloadBytesOf(it) }
+            )
+        }
 }
