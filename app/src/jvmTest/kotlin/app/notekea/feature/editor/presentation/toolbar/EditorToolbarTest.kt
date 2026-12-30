@@ -17,6 +17,7 @@ import app.notekea.core.ui.click
 import app.notekea.core.ui.clickDescription
 import app.notekea.core.ui.clickText
 import app.notekea.core.ui.ctrlKeyDown
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.keyDown
 import app.notekea.feature.editor.domain.blocks.LineStyle
 import app.notekea.feature.editor.domain.blocks.PieceContent
@@ -302,7 +303,7 @@ class EditorToolbarTest {
         actions: (ImageComposeScene) -> Unit
     ) {
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

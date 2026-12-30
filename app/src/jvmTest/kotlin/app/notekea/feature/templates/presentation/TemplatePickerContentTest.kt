@@ -11,6 +11,7 @@ import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.click
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -52,7 +53,7 @@ class TemplatePickerContentTest {
         val intents = mutableListOf<TemplatePickerIntent>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

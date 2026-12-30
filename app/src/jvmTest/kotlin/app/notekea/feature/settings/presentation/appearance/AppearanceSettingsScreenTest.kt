@@ -21,6 +21,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.nodes
 import app.notekea.feature.settings.presentation.SettingsDialog
 import app.notekea.feature.settings.presentation.SettingsSection
@@ -38,7 +39,7 @@ class AppearanceSettingsScreenTest {
         val kept = mutableListOf<Appearance>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     SettingsDialog(
                         platformConventions = PreviewPlatformConventions.linux,

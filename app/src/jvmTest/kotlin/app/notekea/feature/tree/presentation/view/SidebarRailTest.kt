@@ -1,12 +1,12 @@
 package app.notekea.feature.tree.presentation.view
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.tree.presentation.model.TreePreviewData
 import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
@@ -49,7 +49,7 @@ class SidebarRailTest {
         val intents = mutableListOf<Any>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     VaultTreeContent(
                         if (isCollapsed) TreePreviewData.sidebarHiddenState() else TreePreviewData.state(),

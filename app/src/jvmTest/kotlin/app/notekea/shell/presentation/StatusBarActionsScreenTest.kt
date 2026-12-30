@@ -1,13 +1,13 @@
 package app.notekea.shell.presentation
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.texts
 import app.notekea.core.ui.zoom.LocalUiZoom
 import app.notekea.core.ui.zoom.UiZoomState
@@ -69,7 +69,7 @@ class StatusBarActionsScreenTest {
     private fun scene(
         zoom: UiZoomState,
         onReveal: (RelativePath) -> Unit
-    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+    ) = headlessScene(WIDTH, HEIGHT, Density(1f)) {
         CompositionLocalProvider(LocalUiZoom provides zoom) {
             NotekeaTheme(false) {
                 WorkspaceStatusBar(

@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
@@ -17,6 +16,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.notes.domain.text.OutlineFinder
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.outline.OutlineContent
 import app.notekea.feature.editor.presentation.outline.OutlineRail
 import app.notekea.feature.tree.presentation.model.TreePreviewData
@@ -37,7 +37,7 @@ class TreeRecompositionTest {
         val traced = mutableListOf<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) { TreeList(state, {}) }
             }.use { scene ->
                 clock.settle(scene)
@@ -60,7 +60,7 @@ class TreeRecompositionTest {
         val traced = mutableListOf<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     Box(Modifier.fillMaxSize()) {
                         OutlineRail(

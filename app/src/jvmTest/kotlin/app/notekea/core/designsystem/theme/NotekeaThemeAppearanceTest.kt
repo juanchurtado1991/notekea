@@ -3,13 +3,13 @@ package app.notekea.core.designsystem.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.ThemeMode
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -42,7 +42,7 @@ class NotekeaThemeAppearanceTest {
         var scheme: ColorScheme? = null
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
+            headlessScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 CompositionLocalProvider(
                     LocalAppearance provides appearance,
                     LocalSystemDarkTheme provides isSystemDark

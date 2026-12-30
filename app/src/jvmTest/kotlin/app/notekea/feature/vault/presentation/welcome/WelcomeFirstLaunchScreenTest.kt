@@ -1,12 +1,12 @@
 package app.notekea.feature.vault.presentation.welcome
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.descriptions
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.texts
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,7 +20,7 @@ class WelcomeFirstLaunchScreenTest {
             var seen = emptyList<Boolean>()
 
             UiThread.run {
-                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                     NotekeaTheme(false) {
                         WelcomeContent(
                             WelcomePreviewData.state().copy(recentVaults = recents),

@@ -2,7 +2,6 @@ package app.notekea.feature.editor.presentation.toolbar
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -14,6 +13,7 @@ import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickDescription
 import app.notekea.core.ui.clickText
 import app.notekea.core.ui.descriptions
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.model.PropertyChoices
 import kotlin.test.Test
@@ -28,7 +28,7 @@ class EditorToolbarFitScreenTest {
         var buttons = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     Box(Modifier.width(TOOLBAR_WIDTH_DP.dp)) {
                         EditorToolbar(

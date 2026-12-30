@@ -3,7 +3,6 @@ package app.notekea.core.designsystem.components
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -16,6 +15,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -28,7 +28,7 @@ class FocusVisibilityScreenTest {
         val focus = FocusRequester()
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
+            headlessScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -58,7 +58,7 @@ class FocusVisibilityScreenTest {
 
         UiThread.run {
             repeat(2) {
-                ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
+                headlessScene(width = SIZE, height = SIZE, density = Density(1f)) {
                     given += LocalFocusVisibility.current
                 }.use { scene -> scene.render(0L) }
             }

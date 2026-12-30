@@ -4,7 +4,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.use
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -12,6 +11,7 @@ import app.notekea.core.designsystem.platform.BeforeWindowClose
 import app.notekea.core.designsystem.platform.LocalWindowCloseGuard
 import app.notekea.core.designsystem.platform.WindowCloseGuard
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
@@ -25,7 +25,7 @@ class VaultScopeScreenTest {
         val guard = WindowCloseGuard()
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
+            headlessScene(width = SIZE, height = SIZE) {
                 if (isOpen) {
                     VaultScope(VAULT, guard) {
                         viewModel { RecordingViewModel(events) }
@@ -49,7 +49,7 @@ class VaultScopeScreenTest {
         val window = WindowCloseGuard()
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
+            headlessScene(width = SIZE, height = SIZE) {
                 CompositionLocalProvider(LocalWindowCloseGuard provides window) {
                     VaultScope(VAULT, WindowCloseGuard()) {
                         BeforeWindowClose { events += SAVED }

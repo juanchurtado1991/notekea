@@ -1,7 +1,6 @@
 package app.notekea.core.ui.window
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -9,6 +8,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.shortcuts.LocalShortcutDispatcher
 import app.notekea.core.ui.shortcuts.ShortcutDispatcher
 import kotlin.test.Test
@@ -22,7 +22,7 @@ class WindowCloseShortcutsTest {
         var closes = 0
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
+            headlessScene(width = SIZE, height = SIZE) {
                 CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
                     WindowCloseShortcuts(
                         PreviewPlatformConventions.linux,

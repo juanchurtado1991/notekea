@@ -35,6 +35,17 @@ class UiArchitectureTest : ArchitectureTestBase() {
     }
 
     @Test
+    fun `a test draws with headlessScene, or gives its scene a clock of its own`() {
+        val rawScenes = Regex("""\bImageComposeScene\((?![^{]*coroutineContext)""")
+
+        Konsist
+            .scopeFromTest()
+            .files
+            .filterNot { it.name == "UiArchitectureTest" }
+            .assertFalse(additionalMessage = "HeadlessScene.kt says why") { rawScenes.containsMatchIn(it.text) }
+    }
+
+    @Test
     fun `hard-coded colors only live in the theme`() {
         productionScope
             .files

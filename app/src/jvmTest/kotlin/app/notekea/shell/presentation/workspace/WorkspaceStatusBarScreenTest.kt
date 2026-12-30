@@ -1,13 +1,13 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.texts
 import app.notekea.feature.editor.domain.note.NoteStats
 import app.notekea.feature.editor.presentation.model.EditorState
@@ -50,7 +50,7 @@ class WorkspaceStatusBarScreenTest {
         )
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     WorkspaceStatusBar(
                         VAULT,

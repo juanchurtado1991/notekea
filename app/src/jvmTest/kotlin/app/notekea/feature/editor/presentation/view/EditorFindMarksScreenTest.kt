@@ -2,7 +2,6 @@ package app.notekea.feature.editor.presentation.view
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.TextRange
@@ -12,6 +11,7 @@ import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.find.FindState
 import app.notekea.feature.editor.presentation.find.NoteSearch
 import app.notekea.feature.editor.presentation.model.EditorHeaderData
@@ -51,7 +51,7 @@ class EditorFindMarksScreenTest {
         val pixels = IntArray(WINDOW_WIDTH * WINDOW_HEIGHT)
 
         UiThread.run {
-            ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
+            headlessScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
                 NotekeaTheme(false) {
                     EditorList(
                         EditorState(RelativePath("Recipes/Arepas.md"), find = find),

@@ -1,12 +1,12 @@
 package app.notekea.feature.tree.presentation.view
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.tree.presentation.filepreview.PreviewNoteContent
 import app.notekea.feature.tree.presentation.model.TreePreviewData
 import kotlin.test.Test
@@ -18,7 +18,7 @@ class SidebarSearchButtonTest {
         var searches = 0
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

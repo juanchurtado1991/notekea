@@ -21,6 +21,7 @@ import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
 import app.notekea.core.ui.environment.LocalGraphOpener
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.rightClickText
 import app.notekea.core.ui.texts
 import app.notekea.feature.editor.presentation.outline.OutlineList
@@ -192,7 +193,7 @@ class EntryMenusScreenTest {
 
     private fun scene(content: @Composable () -> Unit, drive: (ImageComposeScene) -> Unit) {
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     Box(Modifier.fillMaxSize()) { content() }
                 }
