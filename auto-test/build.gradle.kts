@@ -9,7 +9,16 @@ plugins {
 private val appName = "Notekea QA"
 private val mainClassName = "app.notekea.autotest.QaMainKt"
 
-private val smokeDataFolders = listOf("vaults", "notes", "daily", "templates", "attachments", "outside")
+private val caseVaults = listOf(
+    "Agent Eval",
+    "Empty Vault",
+    "Ghost Serializer",
+    "Personal Notes",
+    "Sample Vault",
+    "Work Obsidian"
+)
+private val smokeDataFolders =
+    listOf("notes", "daily", "templates", "attachments", "outside") + caseVaults.map { "vaults/$it" }
 
 private val bundledSmokeData = layout.buildDirectory.dir("generated/smoke-data")
 private val maxForks = 4
@@ -36,9 +45,8 @@ dependencies {
 
 // The smoke data carries an index of its files: a jar cannot list a folder.
 val bundleSmokeData = tasks.register<Sync>("bundleSmokeData") {
-    from(rootProject.file("smoke-data")) {
-        smokeDataFolders.forEach { include("$it/**") }
-    }
+    fromTracked(rootProject.file("smoke-data"))
+    include(smokeDataFolders.map { "$it/**" })
 
     into(
         bundledSmokeData.map { it.dir("smoke-data") }

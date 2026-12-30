@@ -171,11 +171,11 @@ private fun SuiteBuilder.missingBookmark() {
 
 private fun SuiteBuilder.bookmarksStayOut() {
     automated("1.13-07", "Bookmarks write nothing into the vault") {
-        val before = snapshot(folders.data.resolve(PLAYGROUND))
+        val before = snapshot(file(PLAYGROUND))
         bookmarkFour()
         relaunch()
         expectText(BOOKMARKS)
-        val after = snapshot(folders.data.resolve(PLAYGROUND))
+        val after = snapshot(file(PLAYGROUND))
 
         if (after != before) {
             throw CaseFailure("expected the vault unchanged, ${after - before} changed")

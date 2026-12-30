@@ -59,7 +59,7 @@ private fun CaseScope.awaitNewNotekea(quitting: CaseApp) {
 }
 
 fun CaseScope.openVault(name: String, shownText: String, waitsForIndex: Boolean = true) {
-    notekea().folderPicker.nextPick = notekea().vaultPath(name)
+    notekea().folderPicker.nextPick = file(name).toString()
     click(OPEN_FOLDER)
 
     ui.waitUntil(timeoutMillis = INDEX_MILLIS) {

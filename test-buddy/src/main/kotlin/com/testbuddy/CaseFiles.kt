@@ -4,13 +4,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 internal class CaseFiles(private val folders: CaseFolders, private val waitFor: (condition: () -> Boolean) -> Boolean) {
-    fun resolve(path: String): Path = folders
-        .data
-        .resolve(path)
-        .normalize()
-        .also {
-            require(it.startsWith(folders.data)) { "\"$path\" is outside the case's data folder" }
-        }
+    fun resolve(path: String): Path = folders.resolve(path)
 
     fun expectFile(path: String, content: String?, containing: String?) {
         val file = resolve(path)

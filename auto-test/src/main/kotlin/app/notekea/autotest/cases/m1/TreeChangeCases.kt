@@ -118,7 +118,7 @@ private fun SuiteBuilder.sidebarHides() {
 private fun SuiteBuilder.vaultMovedWhileOpen() {
     automated("1.4-12", "A vault moved while it is open is explained") {
         openVault("Movable Vault", WELCOME)
-        Files.move(folders.data.resolve("Movable Vault"), folders.data.resolve("Moved Vault"))
+        Files.move(file("Movable Vault"), file("Moved Vault"))
         expectText("Notekea can’t find", true)
         click("Try again")
         expectText("Notekea can’t find", true)
