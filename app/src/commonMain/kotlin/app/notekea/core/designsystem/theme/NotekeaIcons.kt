@@ -83,6 +83,7 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Maximize
 import com.composables.icons.lucide.MessageSquareQuote
 import com.composables.icons.lucide.MessagesSquare
+import com.composables.icons.lucide.Mic
 import com.composables.icons.lucide.Minimize
 import com.composables.icons.lucide.Minus
 import com.composables.icons.lucide.Monitor
@@ -250,6 +251,8 @@ object NotekeaIcons {
     val ChatError: ImageVector get() = Lucide.CircleAlert
     val ChatGood: ImageVector get() = Lucide.ThumbsUp
     val ChatBad: ImageVector get() = Lucide.ThumbsDown
+    val Microphone: ImageVector get() = Lucide.Mic
+    val Speakers: ImageVector get() = Lucide.Volume2
     val Study: ImageVector get() = Lucide.GraduationCap
     val Chart: ImageVector get() = Lucide.Workflow
     val Suggestions: ImageVector get() = Lucide.Lightbulb
