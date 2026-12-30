@@ -1,10 +1,12 @@
 package app.notekea.feature.settings.presentation.memory
 
 import app.notekea.core.common.FakeClock
+import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.common.time.FakeLocalCalendar
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryNote
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.FakeNoteFileOperations
 import app.notekea.core.notes.domain.files.FakeNoteScanner
@@ -26,10 +28,25 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
     private val preferences = FakeAppPreferencesStore()
 
     private val trashed = mutableListOf<RelativePath>()
+    private var isTrashFailing = false
     private val trash = NoteTrash { _, path ->
-        val isThere = store.texts.remove(path) != null
-        if (isThere) trashed += path
-        isThere
+        val isThere = path in store.texts
+
+        when {
+            isTrashFailing -> {
+                Outcome.Failure(NotesError.OperationFailed(path.value))
+            }
+
+            isThere -> {
+                store.texts -= path
+                trashed += path
+                Outcome.Success(Unit)
+            }
+
+            else -> {
+                Outcome.Failure(NotesError.EntryMissing(path.value))
+            }
+        }
     }
 
     private val note =
@@ -103,6 +120,37 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
                 )
             )
         }
+
+    @Test
+    fun `Forget everything with nothing remembered is no failure, and a trash that fails is said`() =
+        runTest(testDispatcher) {
+            val viewModel = viewModelOf()
+
+            val shown = listOf(false, true).map { isFailing ->
+                isTrashFailing = isFailing
+                viewModel.onIntent(MemorySettingsIntent.OnForgetAll)
+                viewModel.onIntent(MemorySettingsIntent.OnForgetAllConfirm)
+                advanceUntilIdle()
+                viewModel.state.value.isForgetting to viewModel.state.value.hasFailed
+            }
+
+            assertEquals(listOf(false to false, false to true), shown)
+        }
+
+    @Test
+    fun `a failure said goes once the memory is read again`() = runTest(testDispatcher) {
+        store.texts[MemoryNote.PATH] = note
+        store.unreadable += MemoryNote.PATH
+        val viewModel = viewModelOf()
+        advanceUntilIdle()
+        val failed = viewModel.state.value.hasFailed
+
+        store.unreadable -= MemoryNote.PATH
+        viewModel.onIntent(MemorySettingsIntent.OnShown)
+        advanceUntilIdle()
+
+        assertEquals(listOf(true, false), listOf(failed, viewModel.state.value.hasFailed))
+    }
 
     @Test
     fun `the lines that do not fit in what the chat is given are marked, and none are once they do`() =

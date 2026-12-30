@@ -50,7 +50,7 @@ fun testSettingsViewModels(
     MemorySettingsViewModel(
         FakeNoteContentStore(),
         FakeNoteFileOperations(),
-        { _, _ -> true },
+        { _, _ -> Outcome.Success(Unit) },
         FakeNoteScanner(),
         FakeAppPreferencesStore(),
         FakeLocalCalendar(),

@@ -76,7 +76,7 @@ val shellModule = module {
         val trash = get<Trash>()
 
         NoteTrash { vaultPath, path ->
-            trash.moveToTrash(vaultPath = vaultPath, path = path) is Outcome.Success
+            trash.moveToTrash(vaultPath = vaultPath, path = path).map { }
         }
     }
 
