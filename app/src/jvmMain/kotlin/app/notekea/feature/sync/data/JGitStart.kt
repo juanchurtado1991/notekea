@@ -1,7 +1,5 @@
 package app.notekea.feature.sync.data
 
-import app.notekea.core.common.files.RelativePath
-import app.notekea.feature.sync.domain.ConflictCopies
 import java.io.File
 import java.nio.file.Files
 import org.eclipse.jgit.api.Git
@@ -82,7 +80,7 @@ internal class JGitStart(private val git: Git) {
             if (!File(vault, path).exists()) {
                 Files.createDirectories(File(vault, path).parentFile.toPath())
                 Files.move(File(vault, place).toPath(), File(vault, path).toPath())
-                JGitExclude.takeBack(git, place)
+                JGitExclude.release(git, listOf(place))
             }
         }
     }
@@ -173,8 +171,8 @@ internal class JGitStart(private val git: Git) {
 
                 if (!note.exists()) {
                     aside.copy(file, note)
-                } else if (!aside.isSame(file, note)) {
-                    aside.keepBeside(file, File(vault, ConflictCopies.copyOf(RelativePath(path)).value))
+                } else if (!VaultAside.isSame(file, note)) {
+                    VaultBeside(git).copy(file, path)
                 }
             }
         }

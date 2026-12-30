@@ -17,6 +17,7 @@ internal enum class ImportProblemPlace {
             VaultError.RepositoryNotFound,
             VaultError.RepositoryNotSecure,
             is VaultError.RepositorySameNames,
+            is VaultError.RepositoryLongNames,
             is VaultError.RepositoryFailed -> ADDRESS
 
             VaultError.RepositoryRefused -> TOKEN
@@ -27,6 +28,7 @@ internal enum class ImportProblemPlace {
             is VaultError.FolderMissing,
             is VaultError.PermissionDenied,
             VaultError.RepositoryBusy,
+            VaultError.RepositoryOpenTwice,
             is VaultError.RepositoryFolderUnreadable,
             VaultError.RepositoryNotesGone,
             VaultError.RepositoryNoBranch,

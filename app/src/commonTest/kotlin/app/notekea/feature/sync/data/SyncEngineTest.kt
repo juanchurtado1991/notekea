@@ -451,6 +451,29 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `the files kept on this computer are told until the person read them, and those not read stay named`() =
+        runTest {
+            settings.settings[VAULT] = SyncSettings(URL)
+            val engine = engine()
+            repository.keptHere = listOf(PLAN)
+            repository.unread = listOf(FILM)
+
+            engine.syncNow()
+            val told = engine.keptHere.value to engine.status.value
+            engine.acknowledgeKeptHere()
+            repository.unread = emptyList()
+            engine.syncNow()
+
+            assertEquals(
+                listOf<Any>(
+                    listOf(PLAN) to SyncStatus.FilesUnread(listOf(FILM)),
+                    emptyList<RelativePath>() to UP_TO_DATE
+                ),
+                listOf(told, engine.keptHere.value to engine.status.value)
+            )
+        }
+
+    @Test
     fun `the files connecting left out are told too`() = runTest {
         val engine = engine()
         repository.waiting = listOf(FILM)

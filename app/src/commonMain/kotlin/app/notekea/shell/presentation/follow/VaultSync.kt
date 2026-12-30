@@ -12,6 +12,7 @@ import app.notekea.feature.search.presentation.index.SearchIndexViewModel
 import app.notekea.feature.sync.presentation.ConflictBanner
 import app.notekea.feature.sync.presentation.ConflictDialog
 import app.notekea.feature.sync.presentation.GoneDialog
+import app.notekea.feature.sync.presentation.KeptHereDialog
 import app.notekea.feature.sync.presentation.LargeFilesDialog
 import app.notekea.feature.sync.presentation.RepairBanner
 import app.notekea.feature.sync.presentation.RepairDialog
@@ -80,6 +81,10 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
 
     if (state.leftOut.isNotEmpty()) {
         LargeFilesDialog(state.leftOut, { sync.onIntent(SyncStatusIntent.OnLeftOutDismiss) })
+    }
+
+    if (state.keptHere.isNotEmpty()) {
+        KeptHereDialog(state.keptHere, { sync.onIntent(SyncStatusIntent.OnKeptHereDismiss) })
     }
 
     state.review?.let { review ->

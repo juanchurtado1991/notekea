@@ -1119,12 +1119,22 @@
     <string name="sync_gone_delete_hint">Choose this if you deleted them yourself.</string>
     <string name="sync_gone_connecting">Several files are missing from this vault’s folder. Answer the question shown above your notes, then connect again.</string>
     <string name="sync_token_unkept">This computer’s keychain did not save the sync token. Sync works until you close Notekea; the next time, type the token again in Settings → Sync.</string>
+    <string name="sync_kept_here_title">Files that stay on this computer</string>
+    <string name="sync_kept_here">This vault’s .gitignore file kept these out of syncing, and a change made on another device no longer does. Notekea still keeps them on this computer only. To sync one, give it another name or move it to another folder.</string>
+    <string name="sync_unread_banner">These files could not be read, so your other devices keep the last version synced: %1$s. Another program may have them open, or they may be only in OneDrive or iCloud. Everything else is synced.</string>
+    <plurals name="sync_status_unread">
+        <item quantity="one">%1$d file could not be read</item>
+        <item quantity="other">%1$d files could not be read</item>
+    </plurals>
+    <string name="sync_error_another_notekea">Another open Notekea is syncing this vault. Wait for it to finish, or close it, and try again.</string>
+    <string name="sync_error_long_names">These names are too long for this computer: %1$s. Give them a shorter name on the other computer, or shorten your note’s if it is here too, and try again.</string>
     <string name="sync_large_ok">OK</string>
     <string name="sync_status_tooltip">Sync: click for Settings → Sync</string>
     <string name="sync_conflict_banner">Changed here and on another computer: %1$s</string>
     <string name="sync_conflict_review">Review</string>
     <string name="sync_conflict_title">%1$s changed in two places</string>
     <string name="sync_conflict_explain">Pick what to keep. Keep both saves yours as a note of its own beside it.</string>
+    <string name="sync_conflict_explain_private">Your version was never synced: this vault’s .gitignore keeps it on this computer. Keep mine makes it the note on every device. Keep both leaves yours beside it, on this computer only.</string>
     <string name="sync_conflict_mine">On this computer</string>
     <string name="sync_conflict_theirs">On the other computer</string>
     <string name="sync_keep_mine">Keep mine</string>
@@ -1155,7 +1165,7 @@
     <string name="sync_error_not_found">There is no repository at this address, or the token cannot see it. Check both.</string>
     <string name="sync_error_not_secure">A secure connection to the repository could not be made. Check this computer’s date and time, and the network you are on.</string>
     <string name="sync_error_refused">The repository did not accept the changes. The details say why.</string>
-    <string name="sync_error_busy">The Git files of this vault are in use. Another program may have them open, or an earlier sync was cut short. Try again in a while.</string>
+    <string name="sync_error_busy">The Git files of this vault are in use by another program. Notekea waits for it and changes nothing meanwhile. If this goes on with no other Git program open, one was closed halfway: delete the files ending in .lock from the hidden .git folder of this vault.</string>
     <string name="sync_error_files">Notekea could not read or save a file of this vault. The details say which one and why.</string>
     <string name="sync_error_same_names">These files have the same name on this computer: %1$s. Give one of each another name on the other computer or in the repository, and try again.</string>
     <string name="sync_error_no_branch">This vault’s Git repository is not on any branch, so what you write would reach no other device. In your Git program, switch to a branch and sync again.</string>

@@ -2,9 +2,14 @@ package app.notekea.feature.sync.data
 
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.ConflictCopies
+import co.touchlab.kermit.Logger
 import java.io.File
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
+import java.nio.file.attribute.BasicFileAttributes
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.dircache.Checkout
 import org.eclipse.jgit.dircache.DirCacheCheckout.CheckoutMetadata
@@ -14,7 +19,6 @@ import org.eclipse.jgit.dircache.DirCacheIterator
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.FileMode
 import org.eclipse.jgit.lib.ObjectId
-import org.eclipse.jgit.lib.RefUpdate
 import org.eclipse.jgit.lib.RepositoryState
 import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.treewalk.FileTreeIterator
@@ -33,8 +37,10 @@ internal class VaultMove(private val git: Git) {
     private val repository = git.repository
     private val vault: File = repository.workTree
     private val start = JGitStart(git)
-    private val room = MoveRoom(repository)
+    private val beside = VaultBeside(git)
+    private val room = MoveRoom(git)
     private val aside = VaultAside(vault)
+    private val logger = Logger.withTag("Sync")
 
     fun to(target: ObjectId) = to(target, emptySet(), PersonsVersion.Beside)
 
@@ -50,14 +56,24 @@ internal class VaultMove(private val git: Git) {
         point(MOVING, target, repository.exactRef(MOVING)?.objectId)
         change.write()
         point(repository.fullBranch, target, head)
-        forget(MOVING)
+        GitRefs.forget(repository, MOVING)
     }
 
+    /**
+     * One that cannot be finished is let go: what the person writes has to be committed, and the next sync brings the
+     * rest. Nothing is lost by then, as a version of theirs is beside its note before the note is replaced.
+     */
     fun finish() {
         room.close()
         val target = repository.exactRef(MOVING)?.objectId ?: return
-        val isResumed = repository.repositoryState == RepositoryState.SAFE && isAhead(target)
-        if (isResumed) to(target) else forget(MOVING)
+
+        try {
+            if (repository.repositoryState == RepositoryState.SAFE && isAhead(target)) to(target)
+        } catch (exception: Exception) {
+            logger.w { "A move cut short could not be finished: ${exception::class.simpleName}" }
+        }
+
+        GitRefs.forget(repository, MOVING)
     }
 
     val isCutShort: Boolean
@@ -69,7 +85,7 @@ internal class VaultMove(private val git: Git) {
         val change = Change(filesOf(target), repository.resolve(Constants.HEAD), staying = start.ignoredAlike)
         change.refuseClashes()
         change.write()
-        forget(MOVING)
+        GitRefs.forget(repository, MOVING)
     }
 
     /** Takes back what a connection brought, the branch left to the caller: what it did not bring is the person's. */
@@ -85,13 +101,13 @@ internal class VaultMove(private val git: Git) {
     /** Only what is not there is written. Cut short, it goes on later: the last note missing would be a deletion. */
     fun bringBack(paths: Set<String>) {
         val head = repository.resolve(Constants.HEAD) ?: return
-        point(RETURNING, head, repository.exactRef(RETURNING)?.objectId)
         val names = VaultNames(vault)
         val missing = paths.filterTo(mutableSetOf()) { names.presenceOf(it) == NotePresence.GONE }
         val change = Change(emptyMap(), head, only = missing)
         change.refuseClashes()
+        point(RETURNING, head, repository.exactRef(RETURNING)?.objectId)
         change.write()
-        forget(RETURNING)
+        GitRefs.forget(repository, RETURNING)
     }
 
     /**
@@ -127,24 +143,11 @@ internal class VaultMove(private val git: Git) {
         return RevWalk(repository).use { it.isMergedInto(it.parseCommit(head), it.parseCommit(target)) }
     }
 
-    fun point(ref: String, target: ObjectId, before: ObjectId?) {
-        val update = repository.updateRef(ref)
-        update.setNewObjectId(target)
-        update.setExpectedOldObjectId(before ?: ObjectId.zeroId())
-        update.setRefLogMessage(REASON, false)
-        val result = update.forceUpdate()
-        check(result in POINTED) { "$NOT_POINTED ($result)" }
-    }
-
-    private fun forget(ref: String) {
-        val update = repository.updateRef(ref)
-        update.isForceUpdate = true
-        update.delete()
-    }
+    fun point(ref: String, target: ObjectId, before: ObjectId?) = GitRefs.point(repository, ref, target, REASON, before)
 
     private fun filesOf(commit: ObjectId?): Map<String, GitFile> = GitTree.filesOf(repository, commit)
 
-    private fun exists(path: String): Boolean = Files.exists(File(vault, path).toPath(), LinkOption.NOFOLLOW_LINKS)
+    private fun exists(path: String): Boolean = beside.exists(path)
 
     private fun isFolder(file: File): Boolean = Files.isDirectory(file.toPath(), LinkOption.NOFOLLOW_LINKS)
 
@@ -160,6 +163,7 @@ internal class VaultMove(private val git: Git) {
         private val changed = (only ?: (before.keys + after.keys))
             .filterTo(also.toMutableSet()) { before[it] != after[it] }
         private val here = filesHere(changed)
+        private val privacy = MovePrivacy(git, after, changed)
         private val removed = changed.filterTo(mutableSetOf()) {
             it !in after && it !in staying && (isAsBefore(it) || persons.isLetGo(it))
         }
@@ -172,28 +176,55 @@ internal class VaultMove(private val git: Git) {
                 .flatMapTo(sortedSetOf()) { inTheWayOf(it) }
 
             check(inTheWay.isEmpty()) { "${JGitMerge.FILE_AND_FOLDER} ${inTheWay.joinToString()}" }
+            refuseLongNames(written)
+        }
+
+        // Another computer's disk may take a longer name than this one.
+        private fun refuseLongNames(written: List<String>) {
+            val copies = written.filter(::isPersons).map { ConflictCopies.copyOf(RelativePath(it)).value }
+            val names = (written + copies).flatMapTo(sortedSetOf()) { it.split(RelativePath.SEPARATOR) }
+            val long = names.filterNot(::isNameTaken)
+            if (long.isNotEmpty()) throw LongNamesException(long)
+        }
+
+        // Asked about a name it cannot have, a disk says so instead of that nothing has it.
+        private fun isNameTaken(name: String): Boolean = try {
+            Files.readAttributes(
+                File(vault, name).toPath(),
+                BasicFileAttributes::class.java,
+                LinkOption.NOFOLLOW_LINKS
+            )
+
+            true
+        } catch (_: NoSuchFileException) {
+            true
+        } catch (_: FileSystemException) {
+            false
         }
 
         fun write() {
             if (changed.isEmpty()) return
-            val index = repository.lockDirCache()
 
-            try {
-                setIgnoredAside()
+            HeldIndex.of(repository) { index ->
+                UnfinishedMerge.refuse(repository, index)
+                privacy.begin()
+                privacy.crossed
+                    .filterKeys { it in here && !isPersons(it) }
+                    .keys
+                    .forEach { start.meetIgnored(it, it) }
                 val written = writeFiles()
                 val editor = index.editor()
                 changed.filterNot { it in after }.forEach { editor.add(DirCacheEditor.DeletePath(it)) }
                 written.forEach { editor.add(Written(it)) }
-                check(editor.commit()) { INDEX_NOT_WRITTEN }
-            } finally {
-                index.unlock()
+                check(editor.commit()) { JGitCommit.INDEX_NOT_WRITTEN }
+                privacy.end()
             }
         }
 
         /** Gives back what the index is to say of them. */
         fun writeFiles(): List<DirCacheEntry> = try {
             removed.forEach(::remove)
-            target?.let(::writtenOf).orEmpty()
+            writtenOf(changed.filter { it in after })
         } finally {
             room.close()
         }
@@ -231,13 +262,12 @@ internal class VaultMove(private val git: Git) {
                 .forEach { _ -> }
         }
 
-        private fun writtenOf(commit: ObjectId): List<DirCacheEntry> {
-            val paths = changed.filter { it in after }
-            if (paths.isEmpty()) return emptyList()
+        private fun writtenOf(paths: List<String>): List<DirCacheEntry> {
+            if (target == null || paths.isEmpty()) return emptyList()
             val checkout = Checkout(repository)
 
             return TreeWalk(repository).use { walk ->
-                walk.addTree(GitTree.treeOf(repository, commit))
+                walk.addTree(GitTree.treeOf(repository, target))
                 walk.isRecursive = true
                 walk.filter = PathFilterGroup.createFromStrings(paths)
 
@@ -276,7 +306,20 @@ internal class VaultMove(private val git: Git) {
             )
 
             checkout.checkout(entry, metadata, walk.objectReader, room.freshPath)
-            if (!exists(path) || makesWay(path)) room.placeFresh(path)
+
+            do {
+                val isFree = !exists(path) || makesWay(path)
+            } while (isFree && !isPlaced(path))
+        }
+
+        // False when another program saved there since its version made way.
+        private fun isPlaced(path: String): Boolean = try {
+            room.placeFresh(path)
+            true
+        } catch (exception: FileAlreadyExistsException) {
+            // A file where one of its folders goes is not in its own place, and nothing makes way for it.
+            if (!exists(path)) throw exception
+            false
         }
 
         private fun makesWay(path: String): Boolean {
@@ -300,8 +343,12 @@ internal class VaultMove(private val git: Git) {
 
             when {
                 trash != null -> aside.moveBeside(taken, File(trash, path))
+
                 persons.staysInPlace(path) -> room.putBack(path)
-                else -> Files.move(taken.toPath(), placeBeside(path).toPath())
+
+                else -> beside.move(taken, path, { it in after }) { place ->
+                    privacy.crossed[path]?.let { start.meetIgnored(it, place) }
+                }
             }
 
             return !persons.staysInPlace(path)
@@ -309,35 +356,7 @@ internal class VaultMove(private val git: Git) {
 
         private fun isSavedSince(path: String, taken: File): Boolean = here[path]?.text != MoveRoom.textOf(taken)
 
-        // Before anything is written: what is ignored changes with the .gitignore the target brings.
-        private fun setIgnoredAside() = here
-            .filter { (path, file) -> file.isIgnored && path in after }
-            .forEach { (path, _) ->
-                val place = if (isPersons(path)) pathOf(placeBeside(path)) else path
-                start.meetIgnored(path, place)
-                if (place != path) setAside(path, place)
-            }
-
-        private fun setAside(path: String, place: String) {
-            // Left out only for its size, it is shared again once it fits.
-            if (path in JGitExclude.leftOut(git)) {
-                JGitExclude.add(git, listOf(place))
-            } else {
-                JGitExclude.keepOut(git, place)
-            }
-
-            Files.move(File(vault, path).toPath(), File(vault, place).toPath())
-        }
-
         private fun isPersons(path: String): Boolean = !isAsBefore(path) && here[path]?.blob != after[path]?.blob
-
-        // The usual name for a conflict, unless Git writes one there or something has it.
-        private fun placeBeside(path: String): File {
-            val note = RelativePath(path)
-            val usual = File(vault, ConflictCopies.copyOf(note).value)
-            val others = FreeFile.names(File(vault, ConflictCopies.mineOf(note).value))
-            return (sequenceOf(usual) + others).first { pathOf(it) !in after && !exists(pathOf(it)) }
-        }
     }
 
     private fun filesHere(paths: Set<String>): Map<String, FileHere> {
@@ -356,16 +375,15 @@ internal class VaultMove(private val git: Git) {
             buildMap {
                 while (walk.next()) {
                     val file = walk.getTree(1, FileTreeIterator::class.java) ?: continue
-                    val isIgnored = walk.getFileMode(0) == FileMode.MISSING && file.isEntryIgnored
                     // Read before Git's own reading, so a save between the two is told by [isSavedSince].
                     val text = if (file.entryFileMode == FileMode.GITLINK) null else MoveRoom.textOf(file.entryFile)
-                    put(walk.pathString, FileHere(file.entryObjectId, isIgnored, text))
+                    put(walk.pathString, FileHere(file.entryObjectId, text))
                 }
             }
         }
     }
 
-    private class FileHere(val blob: ObjectId, val isIgnored: Boolean, val text: String?)
+    private class FileHere(val blob: ObjectId, val text: String?)
 
     private class Written(private val written: DirCacheEntry) : DirCacheEditor.PathEdit(written) {
         override fun apply(entry: DirCacheEntry) = entry.copyMetaData(written)
@@ -375,14 +393,5 @@ internal class VaultMove(private val git: Git) {
         const val MOVING = "refs/notekea/moving"
         const val RETURNING = "refs/notekea/returning"
         const val REASON = "Notekea: sync"
-        const val NOT_POINTED = "Another program changed this vault's repository"
-        const val INDEX_NOT_WRITTEN = "The vault's Git index could not be written"
-
-        val POINTED = setOf(
-            RefUpdate.Result.NEW,
-            RefUpdate.Result.FORCED,
-            RefUpdate.Result.FAST_FORWARD,
-            RefUpdate.Result.NO_CHANGE
-        )
     }
 }

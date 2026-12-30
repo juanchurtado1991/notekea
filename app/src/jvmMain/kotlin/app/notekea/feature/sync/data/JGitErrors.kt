@@ -80,6 +80,18 @@ internal object JGitErrors {
                 SyncError.SameNames(throwable.names)
             }
 
+            throwable is LongNamesException -> {
+                SyncError.LongNames(throwable.names)
+            }
+
+            throwable is UnfinishedMergeException -> {
+                SyncError.Interrupted
+            }
+
+            throwable is AnotherNotekeaException -> {
+                SyncError.AnotherNotekea
+            }
+
             throwable is PushRefusedException && !throwable.hasRemoteMoved -> {
                 SyncError.Refused(shown(causes))
             }

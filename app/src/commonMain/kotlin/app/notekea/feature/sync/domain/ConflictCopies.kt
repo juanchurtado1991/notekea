@@ -1,6 +1,7 @@
 package app.notekea.feature.sync.domain
 
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.fittingName
 
 object ConflictCopies {
     private const val CONFLICT = " (conflict)"
@@ -10,15 +11,9 @@ object ConflictCopies {
 
     fun mineOf(path: RelativePath): RelativePath = suffixed(path, MINE)
 
-    fun noteOf(copy: RelativePath): RelativePath? {
-        val (stem, extension) = partsOf(copy.name)
-        if (!stem.endsWith(CONFLICT)) return null
-        return copy.folder.child(stem.removeSuffix(CONFLICT) + extension)
-    }
-
     private fun suffixed(path: RelativePath, suffix: String): RelativePath {
         val (stem, extension) = partsOf(path.name)
-        return path.folder.child(stem + suffix + extension)
+        return path.folder.child(fittingName(stem, suffix, extension))
     }
 
     private fun partsOf(name: String): Pair<String, String> {

@@ -13,28 +13,42 @@ import org.eclipse.jgit.treewalk.FileTreeIterator
 
 /**
  * The vault by what its files hold. Git takes one length and one time for "not changed", and a rename, a copy or a
- * restored backup gives a path another text with both. Every file is read, but those [seen] and not changed since.
+ * restored backup gives a path another text with both. Without [seen], what decides what may be written over, every
+ * file is read. With it, for a commit, those read before and not changed since are not, nor those kept online only,
+ * which are as committed while they look it.
  */
 internal class VaultFiles : FileTreeIterator {
     private val seen: SeenFiles?
+    private val isOnlineOnly: (File) -> Boolean
     private var answered: Entry? = null
     private var known: ObjectId? = null
 
-    constructor(repository: Repository, seen: SeenFiles? = null) : super(repository) {
+    constructor(
+        repository: Repository,
+        seen: SeenFiles? = null,
+        isOnlineOnly: (File) -> Boolean = OnlineFiles::isOnlineOnly
+    ) : super(repository) {
         this.seen = seen
+        this.isOnlineOnly = isOnlineOnly
     }
 
     private constructor(parent: VaultFiles, folder: File) :
         super(parent, folder, parent.fs, parent.fileModeStrategy) {
         seen = parent.seen
+        isOnlineOnly = parent.isOnlineOnly
     }
+
+    /** Of the file it is at. */
+    val isAtOnlineOnly: Boolean
+        get() = isOnlineOnly((current() as FileEntry).file)
 
     override fun enterSubtree(): AbstractTreeIterator = VaultFiles(this, (current() as FileEntry).file)
 
     override fun compareMetadata(entry: DirCacheEntry): MetadataDiff {
         val difference = super.compareMetadata(entry)
-        val isTrusted = difference == MetadataDiff.EQUAL && !entry.isAssumeValid
-        return if (isTrusted) MetadataDiff.SMUDGED else difference
+        // Told not to look at a file, Git is obeyed in a commit, never in what may be written over.
+        val isObeyed = entry.isAssumeValid && seen != null
+        return if (difference == MetadataDiff.EQUAL && !isObeyed) MetadataDiff.SMUDGED else difference
     }
 
     override fun idBuffer(): ByteArray {
@@ -55,21 +69,32 @@ internal class VaultFiles : FileTreeIterator {
         if (!isPlain || cleanFilterCommand != null) return null
         val path = entryPathString
         val reading = eolStreamType?.name ?: return null
-        val identity = FileIdentity.of((current() as FileEntry).file) ?: return null
-        seen.blobOf(path, identity, reading)?.let { return it }
+        val file = (current() as FileEntry).file
+        val identity = FileIdentity.of(file)
+        identity?.let { seen.blobOf(path, it, reading) }?.let { return it }
+        if (isOnlineOnly(file)) return committedAlike() ?: ObjectId.zeroId()
+        if (identity == null) return null
 
         val read = ObjectId.fromRaw(super.idBuffer(), super.idOffset())
         if (read != ObjectId.zeroId()) seen.remember(path, identity, reading, read)
         return read
     }
 
+    private fun committedAlike(): ObjectId? {
+        val entry = getDirCacheIterator()?.dirCacheEntry ?: return null
+        val isOfOneTime = entry.lastModifiedInstant == entryLastModifiedInstant
+        // Git writes no length for what it saved in the same instant.
+        val isOfOneLength = entry.isSmudged || entry.length.toLong() == entryLength
+        return entry.objectId.takeIf { isOfOneTime && isOfOneLength }
+    }
+
     companion object {
-        fun statusOf(git: Git): Status {
+        fun statusOf(git: Git, isOnlineOnly: (File) -> Boolean = OnlineFiles::isOnlineOnly): Status {
             val seen = SeenFiles(git.repository.directory)
 
             return git
                 .status()
-                .setWorkingTreeIt(VaultFiles(git.repository, seen))
+                .setWorkingTreeIt(VaultFiles(git.repository, seen, isOnlineOnly))
                 .call()
                 .also { seen.save() }
         }

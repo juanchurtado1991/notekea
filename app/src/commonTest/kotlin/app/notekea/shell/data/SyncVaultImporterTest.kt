@@ -58,7 +58,9 @@ class SyncVaultImporterTest {
             SyncError.FolderUnreadable(RelativePath("Trips")),
             SyncError.NotesGone(listOf(RelativePath("Plan.md"))),
             SyncError.NoBranch,
-            SyncError.BranchTaken("draft", "main")
+            SyncError.BranchTaken("draft", "main"),
+            SyncError.AnotherNotekea,
+            SyncError.LongNames(listOf("Ideas.md"))
         ).map { error ->
             sync.connectFailure = error
             (import() as Outcome.Failure).error
@@ -79,7 +81,9 @@ class SyncVaultImporterTest {
                 VaultError.RepositoryFolderUnreadable("Trips"),
                 VaultError.RepositoryNotesGone,
                 VaultError.RepositoryNoBranch,
-                VaultError.RepositoryBranchTaken("draft", "main")
+                VaultError.RepositoryBranchTaken("draft", "main"),
+                VaultError.RepositoryOpenTwice,
+                VaultError.RepositoryLongNames(listOf("Ideas.md"))
             ),
             problems
         )

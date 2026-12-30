@@ -12,6 +12,14 @@ interface VaultSync {
 
     suspend fun acknowledgeLeftOut()
 
+    /** Files ignored until a change from another device to the vault's rules. They stay on this computer. */
+    val keptHere: StateFlow<List<RelativePath>>
+
+    suspend fun acknowledgeKeptHere()
+
+    /** Whether our version of a note in conflict was never shared. */
+    suspend fun isKeptHere(note: RelativePath): Boolean
+
     /** The system's keychain refused the token, which is known only until the app closes. */
     val isTokenUnkept: StateFlow<Boolean>
 

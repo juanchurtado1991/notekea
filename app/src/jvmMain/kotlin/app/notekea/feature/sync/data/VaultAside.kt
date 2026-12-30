@@ -43,15 +43,15 @@ internal class VaultAside(private val vault: File) {
     private fun placeOf(file: File, wanted: File): File =
         FreeFile.names(wanted).first { !it.exists() || isSame(it, file) }
 
-    fun isSame(one: File, other: File): Boolean =
-        one.isFile && other.isFile && Files.mismatch(one.toPath(), other.toPath()) < 0
-
     fun copy(from: File, to: File) {
         to.parentFile.mkdirs()
         Files.copy(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }
 
-    private companion object {
-        const val TRASH = ".trash"
+    companion object {
+        private const val TRASH = ".trash"
+
+        fun isSame(one: File, other: File): Boolean =
+            one.isFile && other.isFile && Files.mismatch(one.toPath(), other.toPath()) < 0
     }
 }

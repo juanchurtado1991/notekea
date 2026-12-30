@@ -38,6 +38,12 @@ class SyncStatusViewModel(
                 reduce { it.copy(leftOut = files) }
             }
         }
+
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+            engine.keptHere.collect { files ->
+                reduce { it.copy(keptHere = files) }
+            }
+        }
     }
 
     override fun handleIntent(intent: SyncStatusIntent) {
@@ -89,6 +95,10 @@ class SyncStatusViewModel(
             SyncStatusIntent.OnLeftOutDismiss -> {
                 launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.acknowledgeLeftOut() }
             }
+
+            SyncStatusIntent.OnKeptHereDismiss -> {
+                launchLogged(FAILED_MESSAGE, Severity.Warn) { engine.acknowledgeKeptHere() }
+            }
         }
     }
 
@@ -105,8 +115,10 @@ class SyncStatusViewModel(
                 .read(vaultPath, ConflictCopies.copyOf(note))
                 .orEmpty()
 
+            val isKeptHere = engine.isKeptHere(note)
+
             reduce {
-                it.copy(review = ConflictReview(note, mine, theirs))
+                it.copy(review = ConflictReview(note, mine, theirs, isKeptHere))
             }
         }
     }
@@ -148,7 +160,8 @@ class SyncStatusViewModel(
             isRepairShown = before.isRepairShown && status is SyncStatus.Interrupted,
             gone = gone,
             isGoneShown = before.isGoneShown && gone == before.gone,
-            unreadable = (status as? SyncStatus.FolderUnreadable)?.folder
+            unreadable = (status as? SyncStatus.FolderUnreadable)?.folder,
+            unread = (status as? SyncStatus.FilesUnread)?.files.orEmpty()
         )
     }
 

@@ -6,7 +6,6 @@ import app.notekea.core.platform.data.JvmAppDispatchers
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
-import kotlin.time.Clock
 import okio.FileSystem
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
@@ -20,7 +19,7 @@ abstract class TwoComputers(name: String) {
 
     protected val locks = NoteLocks()
     protected val removals = AppRemovals(FileSystem.SYSTEM, JvmAppDispatchers())
-    protected val git = JGitRepository(JvmAppDispatchers(), Clock.System, locks, removals)
+    protected val git = JGitRepository(JvmAppDispatchers(), locks, removals)
 
     init {
         makeRemote()

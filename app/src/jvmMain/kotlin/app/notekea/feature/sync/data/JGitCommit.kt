@@ -4,10 +4,11 @@ import app.notekea.core.notes.data.AppRemovals
 import java.io.File
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.Status
-import org.eclipse.jgit.api.errors.EmptyCommitException
+import org.eclipse.jgit.dircache.DirCache
+import org.eclipse.jgit.lib.CommitBuilder
+import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.PersonIdent
 import org.eclipse.jgit.lib.Repository
-import org.eclipse.jgit.lib.RepositoryState
 
 internal object JGitCommit {
     private const val USER = "user"
@@ -15,6 +16,8 @@ internal object JGitCommit {
     private const val EMAIL = "email"
     private const val AUTHOR = "Notekea"
     private const val AUTHOR_EMAIL = "notekea@localhost"
+    private const val REASON = "commit:"
+    const val INDEX_NOT_WRITTEN = "The vault's Git index could not be written"
 
     /** [agreed] are the missing notes the person said to delete everywhere. */
     fun all(
@@ -24,26 +27,65 @@ internal object JGitCommit {
         agreed: Set<String> = emptySet()
     ) {
         JGitBranches.refuseDetached(git)
-        reviewLeftOut(git)
+        val repository = git.repository
+        val made = removals.of(repository.workTree.path)
 
-        val made = removals.of(git.repository.workTree.path)
-        val status = VaultFiles.statusOf(git)
-        if (!status.isClean) commit(git, message, status, MissingNotes(git, made).goneOf(status, agreed))
+        HeldIndex.of(repository) { index ->
+            UnfinishedMerge.refuse(repository, index)
+            reviewLeftOut(git)
+            val status = VaultFiles.statusOf(git)
+            val gone = MissingNotes(git, made).goneOf(status, agreed, VaultMove(git).isBringingBack)
+            val unread = if (status.isClean) emptySet() else commit(git, index, message, status, gone)
+            PathNotice.UNREAD.replace(repository.directory, unread)
+        }
+
         removals.forget(made)
     }
 
     private fun commit(
         git: Git,
+        index: DirCache,
         message: String,
         status: Status,
         gone: Set<String>
-    ) {
-        val changed = status.untracked + status.modified + status.conflicting
-        val large = LargeFiles.leaveOut(git, changed + status.changed + status.added)
-        val nested = NestedRepositories.leaveOut(git, status.untracked)
+    ): Set<String> {
+        val never = NeverShared(git)
+        val new = never.shareableOf(status)
+        val large = LargeFiles.leaveOut(git, new + status.modified + status.changed + status.added)
+        val nested = NestedRepositories.leaveOut(git, new)
+        val left = (large + nested + status.added.filter(never::has)).toSet()
 
-        stage(git, changed + gone - large.toSet() - nested.toSet())
-        commit(git, message)
+        val unread = Staging(git, index).stage(new + status.modified - gone - left, gone, left)
+        write(git.repository, index, message)
+        return unread
+    }
+
+    private fun write(repository: Repository, index: DirCache, message: String) {
+        val head = repository.resolve(Constants.HEAD)
+
+        repository.newObjectInserter().use { inserter ->
+            val tree = index.writeTree(inserter)
+            index.write()
+            check(index.commit()) { INDEX_NOT_WRITTEN }
+
+            // Only what is left out had changed.
+            val isChanged = if (head == null) index.entryCount > 0 else tree != GitTree.treeOf(repository, head)
+            if (!isChanged) return
+
+            val author = authorOf(repository)
+
+            val commit = CommitBuilder().apply {
+                setTreeId(tree)
+                head?.let(::setParentId)
+                setAuthor(author)
+                setCommitter(author)
+                this.message = message
+            }
+
+            val written = inserter.insert(commit)
+            inserter.flush()
+            GitRefs.point(repository, Constants.HEAD, written, "$REASON $message", head)
+        }
     }
 
     fun authorOf(repository: Repository): PersonIdent {
@@ -64,31 +106,6 @@ internal object JGitCommit {
             val file = File(git.repository.workTree, path)
             val isGone = !file.exists() && path in shared
             isGone || LargeFiles.isOver(file) || NestedRepositories.isNested(file)
-        }
-    }
-
-    private fun stage(git: Git, paths: Set<String>) {
-        if (paths.isEmpty()) return
-        val add = git.add()
-        paths.forEach { add.addFilepattern(it) }
-        add.call()
-    }
-
-    private fun commit(git: Git, message: String) {
-        val author = authorOf(git.repository)
-        val isMerging = git.repository.repositoryState != RepositoryState.SAFE
-
-        try {
-            git
-                .commit()
-                .setMessage(message)
-                .setAuthor(author)
-                .setCommitter(author)
-                .setAllowEmpty(isMerging)
-                .setNoVerify(true)
-                .call()
-        } catch (_: EmptyCommitException) {
-            // Only what is left out had changed, or a nested repository: nothing to commit.
         }
     }
 }

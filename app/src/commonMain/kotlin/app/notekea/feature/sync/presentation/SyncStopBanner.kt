@@ -10,6 +10,7 @@ import app.notekea.resources.sync_conflict_review
 import app.notekea.resources.sync_gone_banner
 import app.notekea.resources.sync_large_ok
 import app.notekea.resources.sync_token_unkept
+import app.notekea.resources.sync_unread_banner
 import app.notekea.resources.sync_unreadable_banner
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -19,6 +20,10 @@ import org.jetbrains.compose.resources.stringResource
 fun SyncStopBanner(state: SyncStatusState, onIntent: (SyncStatusIntent) -> Unit, modifier: Modifier = Modifier) {
     state.unreadable?.let {
         ErrorBanner(stringResource(Res.string.sync_unreadable_banner, it.value), modifier)
+    }
+
+    if (state.unread.isNotEmpty()) {
+        ErrorBanner(stringResource(Res.string.sync_unread_banner, state.unread.joinToString { it.value }), modifier)
     }
 
     if (state.gone.isNotEmpty()) {

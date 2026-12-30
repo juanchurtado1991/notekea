@@ -20,6 +20,12 @@ sealed interface SyncError {
 
     data object Interrupted : SyncError
 
+    /** Another Notekea has this vault open, and works in it now. */
+    data object AnotherNotekea : SyncError
+
+    /** Longer than this computer's disk takes. */
+    data class LongNames(val names: List<String>) : SyncError
+
     /** Names this computer takes as one, which would overwrite each other. */
     data class SameNames(val names: List<String>) : SyncError
 

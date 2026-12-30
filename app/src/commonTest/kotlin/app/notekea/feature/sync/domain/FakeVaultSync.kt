@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeVaultSync : VaultSync {
     override val status = MutableStateFlow<SyncStatus>(SyncStatus.NotConfigured)
     override val leftOut = MutableStateFlow<List<RelativePath>>(emptyList())
+    override val keptHere = MutableStateFlow<List<RelativePath>>(emptyList())
     override val isTokenUnkept = MutableStateFlow(false)
     val calls = mutableListOf<String>()
     var connectFailure: SyncError? = null
@@ -15,6 +16,15 @@ class FakeVaultSync : VaultSync {
         calls += "acknowledge"
         leftOut.value = emptyList()
     }
+
+    override suspend fun acknowledgeKeptHere() {
+        calls += "acknowledge kept here"
+        keptHere.value = emptyList()
+    }
+
+    var privateNotes: Set<RelativePath> = emptySet()
+
+    override suspend fun isKeptHere(note: RelativePath): Boolean = note in privateNotes
 
     override fun acknowledgeToken() {
         calls += "acknowledge token"

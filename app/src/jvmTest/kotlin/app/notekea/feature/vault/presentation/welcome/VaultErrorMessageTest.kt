@@ -28,7 +28,9 @@ class VaultErrorMessageTest {
             VaultError.RepositoryFolderUnreadable("Trips"),
             VaultError.RepositoryNotesGone,
             VaultError.RepositoryNoBranch,
-            VaultError.RepositoryBranchTaken("draft", "main")
+            VaultError.RepositoryBranchTaken("draft", "main"),
+            VaultError.RepositoryOpenTwice,
+            VaultError.RepositoryLongNames(listOf("Trip.md"))
         )
 
         setContent {
@@ -56,7 +58,9 @@ class VaultErrorMessageTest {
                 "folder “Trips” cannot be read",
                 "Several files are missing",
                 "is not on any branch",
-                "on the branch “draft” and also has another one called “main”"
+                "on the branch “draft” and also has another one called “main”",
+                "Another open Notekea",
+                "too long for this computer: Trip.md"
             ).map {
                 onAllNodesWithText(it, true).fetchSemanticsNodes().size
             }
