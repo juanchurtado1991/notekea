@@ -28,7 +28,6 @@ import app.notekea.feature.chat.domain.actions.FoundNotes
 import app.notekea.feature.chat.domain.actions.PlanPaths
 import app.notekea.feature.chat.domain.writing.AppendedText
 import app.notekea.feature.chat.domain.writing.TaskInserted
-import app.notekea.feature.editor.domain.note.RenameAndUpdateLinksUseCase
 import app.notekea.feature.tree.domain.bookmarks.BookmarkStore
 import app.notekea.feature.tree.domain.files.ApplyTemplateUseCase
 import app.notekea.feature.tree.domain.files.MoveEntryUseCase
@@ -70,11 +69,7 @@ class VaultActionRunner(
     private val moves = EntryMoves(
         noteFileOperations,
         noteScanner,
-        RenameAndUpdateLinksUseCase(
-            noteScanner,
-            renameEntry,
-            updateLinksAfterRename
-        ),
+        renameEntry,
         updateLinksAfterRename,
         moveEntry,
         trash,
@@ -177,15 +172,16 @@ class VaultActionRunner(
             ?: return@withLock Outcome.Failure(ActionProblem.CannotUndo)
 
         val cannot = Outcome.Failure(ActionProblem.CannotUndo)
-        if (takenBack(journal, vaultPath).isEmpty()) Outcome.Success(Unit) else cannot
+        val stayed = takenBack(journal, vaultPath)
+        if (stayed.isEmpty() && journal.trashed.isEmpty()) Outcome.Success(Unit) else cannot
     }
 
     private suspend fun left(journal: ActionJournal, vaultPath: String, problem: ActionProblem): ActionProblem {
         val stayed = takenBack(journal, vaultPath)
-        if (stayed.isEmpty()) return problem
+        if (stayed.isEmpty() && journal.trashed.isEmpty()) return problem
 
         logger.w { "$STAYED_MESSAGE: $problem" }
-        return ActionProblem.PartStayed(stayed)
+        return ActionProblem.PartStayed(stayed, journal.trashed.map { it.bare() }, problem)
     }
 
     /**
@@ -199,13 +195,13 @@ class VaultActionRunner(
                     step.takeBack(vaultPath)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (unexpected: Exception) {
+                } catch (unexpected: Throwable) {
                     logger.e(unexpected) { UNDO_BROKE_MESSAGE }
                     false
                 }
             }
 
-            (stayed.map { it.name } + journal.trashed.map { it.bare() }).distinct()
+            stayed.map { it.name }.distinct()
         }
 
     private suspend fun runStep(

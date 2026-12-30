@@ -49,8 +49,69 @@ class VaultActionRunnerBrokenTest {
             store.refused += LAST
         }
 
-        val stayed = Outcome.Failure(ActionProblem.PartStayed(listOf("Work/Home")))
-        assertEquals(listOf<Any?>(stayed, stayed, "$DONE\nMine."), listOf(broken, failed, store.texts[HOME]))
+        fun stayed(reason: ActionProblem) =
+            Outcome.Failure(ActionProblem.PartStayed(listOf("Work/Home"), emptyList(), reason))
+
+        assertEquals(
+            listOf<Any?>(stayed(ActionProblem.Broken), stayed(ActionProblem.NotWritten("Last")), "$DONE\nMine."),
+            listOf(broken, failed, store.texts[HOME])
+        )
+    }
+
+    @Test
+    fun `what breaks as the plan is taken back is said to stay, whatever broke`() = runTest {
+        val broken = runBoth {
+            store.onRead = { throw NotImplementedError() }
+            error("the disk is gone")
+        }
+
+        assertEquals(
+            Outcome.Failure(ActionProblem.PartStayed(listOf("Work/Home"), emptyList(), ActionProblem.Broken)),
+            broken
+        )
+    }
+
+    @Test
+    fun `a note already in the trash is said to be there`() = runTest {
+        fixture.holding(mapOf(HOME to "# Home\n", LAST to "# Last\n"))
+        fixture.trash.refused += LAST
+
+        val failed = fixture.run(
+            listOf(entry(HOME.value), entry(LAST.value)),
+            ActionStep(ActionKind.TRASH, listOf(HOME, LAST))
+        )
+
+        val refused = ActionProblem.UnknownNote("Last.md")
+
+        assertEquals(
+            Outcome.Failure(ActionProblem.PartStayed(emptyList(), listOf("Work/Home"), refused)),
+            failed
+        )
+    }
+
+    @Test
+    fun `a rename that breaks at the links is taken back`() = runTest {
+        fixture.holding(mapOf(HOME to "# Home\n", LAST to "See [[Home]].\n"))
+        var isWhole = true
+
+        store.onRead = {
+            val isAtTheLinks = isWhole && store.reads.last() == LAST
+
+            if (isAtTheLinks) {
+                isWhole = false
+                error("the disk is gone")
+            }
+        }
+
+        val broken = fixture.run(
+            listOf(entry(HOME.value), entry(LAST.value)),
+            ActionStep(ActionKind.RENAME, listOf(HOME), title = "House")
+        )
+
+        assertEquals(
+            listOf<Any?>(Outcome.Failure(ActionProblem.Broken), setOf(HOME, LAST)),
+            listOf(broken, store.texts.keys.toSet())
+        )
     }
 
     private companion object {

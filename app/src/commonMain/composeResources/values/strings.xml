@@ -1027,7 +1027,7 @@
     <string name="chat_found_count">%1$d notes</string>
     <string name="chat_found_tasks">%1$d tasks</string>
     <string name="chat_day_new">A new note for today</string>
-    <string name="chat_problem_day_unclear">Today may already have its note: %1$s. I can’t read that date for certain, so I changed nothing yet. Which note is today’s?</string>
+    <string name="chat_problem_day_unclear">Today may already have its note: %1$s. I can’t read that date for certain, so I wrote nothing in it yet. Which note is today’s?</string>
     <string name="chat_problem_note">There is no note called “%1$s” in this vault.</string>
     <string name="chat_problem_folder">There is no folder called “%1$s” in this vault.</string>
     <string name="chat_problem_page">The page %1$s was not read in this turn, so nothing is written from it.</string>
@@ -1371,7 +1371,10 @@
     <string name="chat_site_clip">Clip and answer (%1$d)</string>
     <string name="chat_problem_cannot_undo">Not all of this could be undone: Notekea was closed since, a note or a folder changed, or it went to the trash. What was not taken back is as the action left it.</string>
     <string name="chat_problem_broken">Something in Notekea broke while doing this, so nothing was changed. Ask me again.</string>
-    <string name="chat_problem_part_stayed">I could not finish this, nor take back all that was already done. Look at what stayed changed: %1$s</string>
+    <string name="chat_problem_part_stayed">And I could not take back all that was already done.</string>
+    <string name="chat_problem_broke">Something in Notekea broke while doing this.</string>
+    <string name="chat_problem_stayed_changed">Look at what stayed changed: %1$s.</string>
+    <string name="chat_problem_stayed_trashed">In the trash: %1$s.</string>
     <string name="rail_suggestions">Suggestions</string>
     <string name="tab_suggestions">Suggestions</string>
     <string name="suggestions_for_notes">For your notes</string>
