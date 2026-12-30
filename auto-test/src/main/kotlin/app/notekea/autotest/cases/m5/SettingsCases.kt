@@ -1,10 +1,12 @@
 package app.notekea.autotest.cases.m5
 
 import androidx.compose.ui.input.key.Key
+import app.notekea.autotest.CaseApp
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.WELCOME
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.clickLast
+import app.notekea.autotest.notekea
 import app.notekea.autotest.relaunch
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.feature.settings.presentation.files.DateFormatChoice
@@ -24,6 +26,27 @@ fun SuiteBuilder.settingsCases() {
     macLook()
     memorySettings()
     webUpdateSettingCases()
+    checkForUpdates()
+}
+
+private fun SuiteBuilder.checkForUpdates() {
+    automated(
+        "5.2-11",
+        "Check for updates, in Settings → About, says there is a new version and opens its page"
+    ) {
+        openPlayground()
+        press(Mod + Key.Comma)
+        click("About")
+        expectText("Updates")
+        expectNoText("is out", true)
+        click("Check for updates")
+        expectText("Version ${CaseApp.NEWEST_VERSION} is out")
+        click("Open the download page")
+
+        ui.waitUntil(timeoutMillis = waitMillis) {
+            notekea().linkOpener.opened == listOf("https://github.com/juanchurtado1991/notekea/releases/latest")
+        }
+    }
 }
 
 private fun SuiteBuilder.language() {

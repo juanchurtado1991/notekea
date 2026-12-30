@@ -2,6 +2,7 @@ package app.notekea.feature.settings.presentation
 
 import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.appearance.domain.FakeAppearanceStore
+import app.notekea.core.common.Outcome
 import app.notekea.core.common.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.FakeModelReadinessSource
@@ -18,7 +19,9 @@ import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.suggestions.domain.FakeSuggestionPreferencesStore
 import app.notekea.feature.settings.domain.FindSettingUseCase
 import app.notekea.feature.settings.domain.GetDiagnosticsUseCase
+import app.notekea.feature.settings.domain.update.CheckForUpdatesUseCase
 import app.notekea.feature.settings.presentation.about.AboutViewModel
+import app.notekea.feature.settings.presentation.about.update.UpdateViewModel
 import app.notekea.feature.settings.presentation.appearance.AppearanceViewModel
 import app.notekea.feature.settings.presentation.files.FilesSettingsViewModel
 import app.notekea.feature.settings.presentation.help.SettingsHelpViewModel
@@ -58,6 +61,7 @@ fun testSettingsViewModels(
         GetDiagnosticsUseCase(FakeSystemEnvironment("Linux", "/home/ana"), FakeLogStore()),
         FakeTextClipboard()
     ),
+    UpdateViewModel(CheckForUpdatesUseCase({ Outcome.Success(null) }, FakeSystemEnvironment("Linux", "/home/ana"))),
     SettingsHelpViewModel(
         { _, _, _ -> emptyFlow() },
         FindSettingUseCase(FakeLlmEngine()),
