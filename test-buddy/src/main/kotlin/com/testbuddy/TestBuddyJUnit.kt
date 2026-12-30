@@ -17,7 +17,7 @@ public abstract class TestBuddyJUnit(private val suite: Suite) {
                 val result = runner.run(case)
 
                 if (result is CaseResult.Failed) {
-                    throw AssertionError(failureMessage(result))
+                    throw AssertionError(failureMessage(result), result.cause)
                 }
             }
         }
