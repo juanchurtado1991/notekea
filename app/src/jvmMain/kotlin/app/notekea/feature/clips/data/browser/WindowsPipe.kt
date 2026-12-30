@@ -1,5 +1,6 @@
 package app.notekea.feature.clips.data.browser
 
+import app.notekea.core.platform.data.WindowsKernel
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.IntByReference
 import com.sun.jna.ptr.PointerByReference
