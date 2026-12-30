@@ -42,7 +42,7 @@ abstract class LicensesTask : DefaultTask() {
         val shipped = libraries.get().sortedBy { it.module }
         checkStoredTexts(shipped)
         val texts = shipped.associateWith(::textsOf)
-        checkEveryLicense(shipped.filter { texts.getValue(it).isEmpty() && !it.isApache })
+        checkEveryLicense(shipped.filter { !it.isApache && texts.getValue(it).none(Text::isLicense) })
 
         file.get().asFile.writeText(
             listOf(
@@ -76,19 +76,21 @@ abstract class LicensesTask : DefaultTask() {
         }
     }
 
-    private fun textsOf(library: ShippedLibrary): List<String> {
-        val stored = written("$LIBRARIES/${library.group}$TEXT").takeIf(File::exists)?.readText()
-        return library.jars.flatMap(::textsIn) + listOfNotNull(stored)
+    private fun textsOf(library: ShippedLibrary): List<Text> {
+        val stored = written("$LIBRARIES/${library.group}$TEXT").takeIf(File::exists)
+        return library.jars.flatMap(::textsIn) + listOfNotNull(stored?.let { Text(it.readText(), isLicense = true) })
     }
 
-    private fun textsIn(jar: File): List<String> = ZipFile(jar).use { zip ->
+    private fun textsIn(jar: File): List<Text> = ZipFile(jar).use { zip ->
         zip
             .entries()
             .asSequence()
-            .filter { !it.isDirectory && LICENSE_FILE.matches(it.name) && !OTHER_FILE.matches(it.name) }
+            .filter { !it.isDirectory && !OTHER_FILE.matches(it.name) }
+            .filter { LICENSE_FILE.matches(it.name) || NOTICE_FILE.matches(it.name) }
             .sortedBy { it.name }
-            .map { zip.getInputStream(it).reader().use { text -> text.readText() } }
-            .toList()
+            .map { file ->
+                Text(zip.getInputStream(file).reader().use { it.readText() }, LICENSE_FILE.matches(file.name))
+            }.toList()
     }
 
     private fun lineOf(library: ShippedLibrary): String =
@@ -98,8 +100,8 @@ abstract class LicensesTask : DefaultTask() {
         textFilesOf(BUNDLED).joinToString("\n\n") { section(it.nameWithoutExtension, it.readText()) }
 
     /** A text several libraries carry is written once, under the names of all of them. */
-    private fun libraryTexts(texts: Map<ShippedLibrary, List<String>>): String = texts
-        .flatMap { (library, own) -> own.map { it to library.module } }
+    private fun libraryTexts(texts: Map<ShippedLibrary, List<Text>>): String = texts
+        .flatMap { (library, own) -> own.map { it.content to library.module } }
         .groupBy { (text, _) -> text.replace(WHITESPACE, " ").trim() }
         .values
         .groupBy { same -> same.map { (_, module) -> module }.distinct() }
@@ -117,6 +119,9 @@ abstract class LicensesTask : DefaultTask() {
     private val ShippedLibrary.isApache: Boolean
         get() = licenses.any(APACHE::containsMatchIn)
 
+    /** A notice is written too, but only a licence says how the library may be used. */
+    private class Text(val content: String, val isLicense: Boolean)
+
     private companion object {
         const val LIBRARIES = "libraries"
         const val BUNDLED = "bundled"
@@ -127,9 +132,8 @@ abstract class LicensesTask : DefaultTask() {
         val WHITESPACE = Regex("\\s+")
         val OTHER_FILE = Regex(".*\\.(class|csv|html|java|kt|sha256)")
 
-        val LICENSE_FILE = Regex(
-            "META-INF/third-party/.*|(.*/)?[^/]*(licen[cs]e|notice|copying|third-?party|AL2\\.0|LGPL)[^/]*",
-            RegexOption.IGNORE_CASE
-        )
+        val LICENSE_FILE = Regex("(.*/)?[^/]*(licen[cs]e|copying|AL2\\.0|LGPL)[^/]*", RegexOption.IGNORE_CASE)
+        val NOTICE_FILE =
+            Regex("META-INF/third-party/.*|(.*/)?[^/]*(notice|third-?party)[^/]*", RegexOption.IGNORE_CASE)
     }
 }
