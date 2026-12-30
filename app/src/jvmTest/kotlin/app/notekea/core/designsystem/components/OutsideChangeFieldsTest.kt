@@ -46,6 +46,49 @@ class OutsideChangeFieldsTest {
         NotekeaTitleField(value, ::save, "Title")
     }
 
+    @Test
+    fun `a character typed in a property and taken back does not write over a change from outside`() = takenBack {
+        NotekeaPropertyField(value, ::save)
+    }
+
+    @Test
+    fun `a character typed in the title and taken back does not write over a change from outside`() = takenBack {
+        NotekeaTitleField(value, ::save, "Title")
+    }
+
+    @Test
+    fun `a property focused again before its own change comes back follows what comes after`() = runComposeUiTest {
+        show { NotekeaPropertyField(value, { saved += it }) }
+        field().requestFocus()
+        field().performTextReplacement("Pancakes")
+        field().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        field().requestFocus()
+        runOnIdle { value = "Pancakes" }
+        waitForIdle()
+        runOnIdle { value = "From outside" }
+        waitForIdle()
+        field().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        field().assertTextEquals("From outside")
+        assertEquals(listOf("Pancakes"), saved)
+    }
+
+    private fun takenBack(content: @Composable () -> Unit) = runComposeUiTest {
+        show(content)
+        field().requestFocus()
+        field().performTextReplacement("Arepas!")
+        field().performTextReplacement("Arepas")
+        runOnIdle { value = "From outside" }
+        waitForIdle()
+        field().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        field().assertTextEquals("From outside")
+        assertEquals(emptyList(), saved)
+    }
+
     private fun typedStays(content: @Composable () -> Unit) = runComposeUiTest {
         show(content)
         field().requestFocus()
