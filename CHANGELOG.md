@@ -295,6 +295,19 @@ Everything done so far, in detail.
     sets it aside under another name, and a first connection that fails puts the files Git ignores back.
   - A sync no longer stays stuck because of a file too large to sync that was renamed, a note whose name is now an empty
     folder, or a lock left when the app was closed. A repository that is on no branch is not synced, and it says so.
+  - What the vault's `.gitignore` keeps on this computer stays here when another device changes that file: Notekea keeps
+    it out and names it. Two versions of `.gitignore` are joined, so what either one kept out still is. A private note
+    that meets one of the same name stays private under its new name, and the conflict says that Keep mine shares it.
+  - The vault's trash is never shared, whatever the `.gitignore` says.
+  - Repairing a sync left half way keeps what another program saves at that moment, and is finished if it is cut short.
+  - Another Git command at work in the vault, even a long one, is waited for and never disturbed, and two Notekeas open
+    on one vault take turns. Conflict marks left by another Git are never sent.
+  - A change that cannot be brought no longer stops your own from being saved for syncing, and missing notes that cannot
+    be brought back can still be deleted. A name too long for this computer's disk is named instead of failing.
+  - A file that cannot be read stays as it was last synced and is named, and the rest goes on. Files that OneDrive or
+    iCloud keep online only are not downloaded.
+  - A sync reads only the files that changed, and is immediate in a vault of videos. It read all of them each time.
+  - A sync that stops says why in plain words, also when a vault is brought from a repository.
 - A bookmark changed just before closing is saved.
 - When the system's keychain does not save the sync token, Notekea says so, and that it has to be typed again the next
   time.
