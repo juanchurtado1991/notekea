@@ -404,6 +404,35 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a sync asked for by hand ends even when the screen that asked is closed`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, isAuto = false)
+        repository.commitError = SyncError.NotesGone(listOf(PLAN, FILM))
+        val engine = engine()
+        val asking = backgroundScope.launch { engine.syncNow() }
+        runCurrent()
+
+        asking.cancel()
+        settle()
+
+        assertEquals(SyncStatus.NotesGone(listOf(PLAN, FILM)), engine.status.value)
+    }
+
+    @Test
+    fun `a vault disconnected during a sync is, even when the screen that asked is closed`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, isAuto = false)
+        val engine = engine()
+        backgroundScope.launch { engine.syncNow() }
+        runCurrent()
+        val asking = backgroundScope.launch { engine.disconnect() }
+        runCurrent()
+
+        asking.cancel()
+        settle()
+
+        assertEquals(null to SyncStatus.NotConfigured, settings.settings[VAULT] to engine.status.value)
+    }
+
+    @Test
     fun `the files a commit left out are kept until the person read them`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL)
         val engine = engine()

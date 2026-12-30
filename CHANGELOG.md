@@ -283,6 +283,8 @@ Everything done so far, in detail.
     or delete them on every device, the vault's settings among them. Files iCloud took off the computer are never
     taken for deleted, nor counted as changes to send.
   - Settling a conflict puts the version you do not keep in the vault's trash, with its last edits.
+  - Sync now and Stop syncing go on when Settings is closed right after. Before, closing it stopped them and the status
+    bar went on saying Up to date.
 - A bookmark changed just before closing is saved.
 - When the system's keychain does not save the sync token, Notekea says so, and that it has to be typed again the next
   time.
