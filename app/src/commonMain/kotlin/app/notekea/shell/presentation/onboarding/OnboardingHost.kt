@@ -84,13 +84,15 @@ private fun OnboardingSteps(
             createVault(welcome, suggestedName, onIntent)
         },
         { welcome.onIntent(WelcomeIntent.OnSampleVaultClick) },
+        { welcome.onIntent(WelcomeIntent.OnErrorDismiss) },
+        { welcome.onIntent(WelcomeIntent.OnLocateVaultClick(it)) },
         { download(models, modelState.recommended, onIntent) }
     )
 
     NotekeaDialog(
         { onIntent(OnboardingIntent.OnFinish) },
         Modifier.size(SHEET_WIDTH_DP.dp, SHEET_HEIGHT_DP.dp)
-    ) { OnboardingSheet(state.step, actions, OnboardingAi.of(modelState)) }
+    ) { OnboardingSheet(state.step, actions, welcomeState, OnboardingAi.of(modelState)) }
 }
 
 private fun createVault(
