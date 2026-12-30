@@ -18,6 +18,7 @@ import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.suggestions.domain.FakeSuggestionPreferencesStore
 import app.notekea.feature.settings.domain.FindSettingUseCase
 import app.notekea.feature.settings.domain.GetDiagnosticsUseCase
+import app.notekea.feature.settings.domain.GetSystemDetailsUseCase
 import app.notekea.feature.settings.presentation.about.AboutViewModel
 import app.notekea.feature.settings.presentation.appearance.AppearanceViewModel
 import app.notekea.feature.settings.presentation.files.FilesSettingsViewModel
@@ -55,7 +56,11 @@ fun testSettingsViewModels(
     SuggestionSettingsViewModel(FakeSuggestionPreferencesStore()),
     PropertySettingsViewModel(FakePropertyPreferencesStore()),
     AboutViewModel(
-        GetDiagnosticsUseCase(FakeSystemEnvironment("Linux", "/home/ana"), FakeLogStore()),
+        GetDiagnosticsUseCase(
+            GetSystemDetailsUseCase(FakeSystemEnvironment("Linux", "/home/ana")),
+            FakeLogStore()
+        ),
+        GetSystemDetailsUseCase(FakeSystemEnvironment("Linux", "/home/ana")),
         FakeTextClipboard()
     ),
     SettingsHelpViewModel(

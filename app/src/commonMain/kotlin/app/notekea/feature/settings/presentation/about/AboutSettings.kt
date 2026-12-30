@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val LOGO_SIZE_DP = 64
-private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
+internal const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
 @Composable
 internal fun AboutSettings(
@@ -59,6 +59,8 @@ internal fun AboutSettings(
                 footnote = stringResource(Res.string.settings_about_diagnostics_hint)
             )
         }
+
+        NotekeaSettingsGroup(listOf({ ReportProblem(state, onIntent) }))
 
         NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_PRIVACY)) { PrivacyAndLicenses() }
     }

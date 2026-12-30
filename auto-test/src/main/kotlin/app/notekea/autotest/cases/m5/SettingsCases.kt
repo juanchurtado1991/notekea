@@ -5,6 +5,7 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.WELCOME
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.clickLast
+import app.notekea.autotest.notekea
 import app.notekea.autotest.relaunch
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.feature.settings.presentation.files.DateFormatChoice
@@ -14,6 +15,7 @@ import com.testbuddy.SuiteBuilder
 import java.time.LocalDate
 
 private const val LANGUAGE = "Language"
+private const val REPORT_FORM = "/issues/new?template=bug_report.yml"
 private const val OPEN_LAST = "Open the last vault at startup"
 
 fun SuiteBuilder.settingsCases() {
@@ -24,6 +26,26 @@ fun SuiteBuilder.settingsCases() {
     macLook()
     memorySettings()
     webUpdateSettingCases()
+    reportProblem()
+}
+
+private fun SuiteBuilder.reportProblem() {
+    automated("5.2-11", "Report a problem copies the version and the system, and opens the form on GitHub") {
+        openPlayground()
+        press(Mod + Key.Comma)
+        clickLast("About")
+        expectText("You need a free GitHub account", true)
+        click("Open the form")
+        expectText("Copied: paste it in the form.")
+
+        ui.waitUntil(timeoutMillis = waitMillis) {
+            notekea().linkOpener.opened.any { it.endsWith(REPORT_FORM) } &&
+                notekea()
+                    .clipboard.copied
+                    .orEmpty()
+                    .startsWith("Version: ")
+        }
+    }
 }
 
 private fun SuiteBuilder.language() {

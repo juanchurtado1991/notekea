@@ -2,6 +2,7 @@ package app.notekea.feature.settings.di
 
 import app.notekea.feature.settings.domain.FindSettingUseCase
 import app.notekea.feature.settings.domain.GetDiagnosticsUseCase
+import app.notekea.feature.settings.domain.GetSystemDetailsUseCase
 import app.notekea.feature.settings.presentation.about.AboutViewModel
 import app.notekea.feature.settings.presentation.appearance.AppearanceViewModel
 import app.notekea.feature.settings.presentation.files.FilesSettingsViewModel
@@ -16,6 +17,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val settingsModule = module {
+    factoryOf(::GetSystemDetailsUseCase)
     factoryOf(::GetDiagnosticsUseCase)
     factoryOf(::FindSettingUseCase)
     viewModelOf(::AppearanceViewModel)
