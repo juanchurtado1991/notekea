@@ -18,7 +18,7 @@ class DraftPreviewTest {
 
         assertEquals(
             "Arepas\nSoak\n- See Arepas, the dough and flour\n#breakfast corn",
-            shownOf(ActionStep(ActionKind.REWRITE_NOTE), draft)
+            textOf(ActionStep(ActionKind.REWRITE_NOTE), draft)
         )
     }
 
@@ -34,7 +34,41 @@ class DraftPreviewTest {
 
         assertEquals(
             listOf("Flashcards\n#flashcards\nWas teilt sich?::Die Zelle", "Agenda\n- a\n- b\n- c\n- d"),
-            listOf(made, filled).map { shownOf(it, draftsOf(it).single()) }
+            listOf(made, filled).map { textOf(it, draftsOf(it).single()) }
         )
     }
+
+    @Test
+    fun `a line rewritten in its marks alone is shown as it was and as it will be`() {
+        val old = "# Plan\n\nSee [the flat](a.md) now.\n\n**Pay** the rent.\n\n## Dates\n\nMay 3."
+        val new = "# Plan\n\nSee [the flat](b.md) now.\n\nPay the rent.\n\n### Dates\n\nMay 3.\n\nMay **4**."
+        val note = RelativePath("Plan.md")
+
+        val step = ActionStep(ActionKind.REWRITE_NOTE, listOf(note), line = old, content = listOf(NoteDraft(note, new)))
+
+        assertEquals(
+            listOf(
+                DraftLine("Plan"),
+                DraftLine("See [the flat](a.md) now.", DraftLine.Change.REMOVED),
+                DraftLine("See [the flat](b.md) now.", DraftLine.Change.ADDED),
+                DraftLine("**Pay** the rent.", DraftLine.Change.REMOVED),
+                DraftLine("Pay the rent.", DraftLine.Change.ADDED),
+                DraftLine("## Dates", DraftLine.Change.REMOVED),
+                DraftLine("### Dates", DraftLine.Change.ADDED),
+                DraftLine("May 3."),
+                DraftLine("May **4**.")
+            ),
+            shownOf(step, step.content.single())
+        )
+    }
+
+    @Test
+    fun `a chart is shown as its lines say it, all of them`() {
+        val script = "bar\nWalks **2025**\nJan: 3\nFeb: 4\nMar: 5\nApr: 6"
+        val file = NoteDraft(RelativePath("Charts/Walks.chart"), "{}")
+        val step = ActionStep(ActionKind.CREATE_CHART, text = script, content = listOf(file))
+        assertEquals(script, textOf(step, draftsOf(step).single()))
+    }
+
+    private fun textOf(step: ActionStep, draft: NoteDraft): String = shownOf(step, draft).joinToString("\n") { it.text }
 }
