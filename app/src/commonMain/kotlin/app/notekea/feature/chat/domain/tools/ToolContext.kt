@@ -62,6 +62,9 @@ class ToolContext(
 
     val tables = mutableListOf<FoundNotes>()
 
+    /** The notes of each list told by the code, as those of a tag or of a value, with none that had to be read. */
+    val listed = mutableListOf<Set<RelativePath>>()
+
     val passages = mutableListOf<AnswerSource>()
 
     /** Never anything the chat said or did: a value it made up would prove itself. */

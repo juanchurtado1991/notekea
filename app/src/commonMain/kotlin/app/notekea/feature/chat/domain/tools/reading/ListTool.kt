@@ -84,6 +84,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         }
 
         if (found.isEmpty()) return ToolResult("list: no note $where.")
+        if (!isRecent) context.listed += found.map { it.file.path }.toSet()
 
         val names = found
             .let { entries ->

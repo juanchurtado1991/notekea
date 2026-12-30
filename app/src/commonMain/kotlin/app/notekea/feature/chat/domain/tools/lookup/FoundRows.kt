@@ -41,6 +41,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         val rows = if (isWidened) found.rows else kept
         val lead = if (isWidened) "$noneKept\n" else ""
         if (rows.isNotEmpty()) context.tables += found.copy(rows = rows)
+        context.listed += kept.map { it.note }.toSet()
 
         if (rows.isEmpty()) {
             val query = found.query?.let { " with the query:\n$it" }.orEmpty()
