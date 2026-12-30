@@ -41,6 +41,17 @@ edits that do not go through the field; a new one that takes a selection's place
 format in Markdown, so its symbols show; so do those of two different formats left touching, and of a bold with lines
 pasted in its middle.
 
+**2026-12-30, `fix/review-data` (one pull request into `main`):** a review of what keeps the person's data. What
+changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: `settings.copy.properties` is written after each
+save, and a missing `settings.properties` still means a new start, copy or not. On Windows a folder is copied before
+it is sent to the Recycle Bin, since a drive without one erases it, so a large folder takes longer. The chat's model
+reads the same of a refused trash as before (`ActionProblem.record`); a move refused because the vault cannot be read
+is new to it, and not measured. **Not tried on a Windows computer:** the Recycle Bin and "Show in File Explorer";
+`WindowsTrashTest` has two tests that run only there. **Left:** a bare link to a note just made by another program in
+another folder still makes one at the root; a template refilled while its note is typed in, and two renames at once; a vault moved to another folder
+leaves its token and sync state behind; the search database is made anew only when it is damaged on opening;
+`MIN_CLOSENESS` is not tied to its model; the guide says only "the system's trash", since the chat's model reads it.
+
 **2026-12-29, the app says what it needs (`feat/says-what-it-needs`, one of the release's four pull requests):** what
 changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: with no model in use, a computer none fits gets
 `NotEnoughMemory`, not `NoModel` (`InstalledModelSetupSource`). A new cause of a failed sync gets its own `SyncError`
