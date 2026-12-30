@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings → About has Report a problem: it copies the version and the system, and opens the form on GitHub, which needs
+  a free account.
+- The chat is labelled Beta in its panel and in the first-run welcome.
+- The welcome screens and the guide say what of Obsidian does not work: plugins, Mermaid diagrams, formulas, footnotes.
+- With no graphics card the AI can use, Notekea says that answers will be slow before you download the model.
+- Settings → Sync explains a sync that failed by itself, with the technical details folded under it.
 - When your words fit several notes, or several lines of a note, the chat shows them and you click the one you mean.
   It shows twelve at most, and says when there are more. A line written under two headings is shown with each. The
   choice is kept: the messages that go on with it do not ask
@@ -78,6 +84,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The code is about 42,000 lines shorter and does the same.
+- The download shown for the AI model, also in the welcome, is the whole of it, the search model included.
+- The privacy text in Settings lists everything Notekea uses the internet for.
+- Sync problems are said in plain words, each with what to do, in English and in Spanish.
 - The code of each feature is in `feature/`, and `core` is divided into parts that never use each other in circles.
 - A query can ask for "at least" and "at most", so "4 or more" is no longer "more than 3", which took a 3.5 too.
 - A query described with a tag no note has says so and names the closest.
@@ -158,6 +167,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
+- Showing a note with a video no longer downloads FFmpeg. The video's card has a picture once FFmpeg is there, which
+  Notekea downloads the first time a video over 100 MB has to be made smaller.
 - A new note or folder keeps its name field in the sidebar while another note is saved. The field could close by itself,
   taking what was typed so far as the name.
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search,

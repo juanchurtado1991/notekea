@@ -29,7 +29,7 @@ on its own. What can be made to feel natural is the flow: the app carries it, an
 
 1. search;
 2. show the links;
-3. read the approved ones;
+3. read them (the ticked ones, when "Ask before reading web pages" is on);
 4. write with citations.
 
 That is how the loop works today, and why it improved. Deep research, many searches each built on the last, waits
@@ -43,7 +43,7 @@ for a larger model to be measured (`docs/agent-loop.md`, as decided on 2026-11-1
 > Chat: It is not in your notes. Shall I look in your sources or on the web? It would search: "Museo del Oro Bogotá
 > opening hours" [Search] [No]
 
-- The first time in a chat it asks; after that, in that chat, it searches and shows the query as a step.
+- Asked for the web in words, or by the click on Search the web, it searches and shows the query as a step.
 - It reads two or three pages and answers with their links.
 - The conversation goes on with all that came before.
 
@@ -51,13 +51,14 @@ for a larger model to be measured (`docs/agent-loop.md`, as decided on 2026-11-1
 
 > You: make notes on growing tomatoes in a greenhouse, research it on the web
 
-The chat searches (each query shown), then lists what it found, grouped:
+The chat searches (each query shown) and reads what it found. With "Ask before reading web pages" on, it first lists
+the pages, grouped:
 
 - **Trusted** (your sources, the memory's trusted domains): used without asking.
 - **New**: each with ✓ / ✗ and ☐ Remember.
 - **Not trusted**: left out, and said ("left out 2 you marked as not trusted").
 
-It reads the approved pages, clips them into the vault, and writes the notes citing each link. Nothing is kept until
+It reads the pages, clips them into the vault, and writes the notes citing each link. Nothing is kept until
 the card's Do it.
 
 **Sources, said in words:** "remember that blogdetomates.com is not reliable" keeps "Not trusted: blogdetomates.com"
@@ -78,44 +79,43 @@ Half of this is in the app already, and is extended, not duplicated:
 | Exists | Becomes |
 |---|---|
 | The vault's web sources (the sites the person added, M4) | Trusted by definition, searched first |
-| "I do not have it, shall I look for it?" (`ChatSiteSearch`, 2026-11-13): the sources' pages closest to a question, listed with ticks, clipped and answered from | The same offer, first in the sources, then on the web; its list with ticks is where links are approved |
-| `PageFetcher`, `ArticleExtractor`, `ClipWebPageUseCase`: a page read within limits of size and time, its article, a clip | How every approved page is read and kept |
+| "I do not have it, shall I look for it?" (`ChatSiteSearch`, 2026-11-13): the sources' pages closest to a question, listed with ticks, clipped and answered from | The same offer, first in the sources, then on the web; its list with ticks, off by default, is where links are chosen |
+| `PageFetcher`, `ArticleExtractor`, `ClipWebPageUseCase`: a page read within limits of size and time, its article, a clip | How every page is read and kept |
 | `fetch(url)`, only an address the person wrote | Unchanged |
 | `SupportCheck`, `BackedFigures` | Each sentence and figure of a researched note backed by a page read |
 
 ## The pieces
 
 - **`WebSearchProvider`** (domain port): `search(query, region?, count)` gives titles, links and snippets.
-  - **DuckDuckGo's HTML results** are the default, needing nothing set up and marked "may stop working". They are
+  - **DuckDuckGo's HTML results** are the only provider, needing nothing set up and marked "may stop working". They are
     fetched with an honest user agent (Notekea's own) and one request at a time behind a mutex, 2 to 3 seconds
     apart, with no aggressive retries.
-  - **Brave Search** works with a free key pasted in Settings, kept in the OS keychain. It is the stable option, and
-    the chat suggests it, with how to get a key, when DuckDuckGo blocks or fails.
+  - **Brave Search**, with the person's own key, was designed and not built: when DuckDuckGo blocks or fails, the chat
+    says so.
   - Built on what is already approved (`LIBRARIES.md`): Ktor's client, which asks for the list of results alone
     (`KtorResultsPage`), and jsoup, both on the desktop side behind the port. The pages are read by a browser. The decision of 2026-11-14 named Ksoup, which is not approved;
     jsoup is, so no library is added.
 - **`web_search(query)`**, a tool of the *web* toolset:
-  - the query is shown before it is sent and never carries the notes' text;
+  - the query shows as a step; one with words only the notes or the chat hold waits for the person's click;
   - its results are untrusted text (`docs/agent-loop.md`, verifier rule 6), so an address in them can be shown but
     never followed;
-  - only pages that pass `SourceTrust` are read.
+  - the pages found are read, except the sites `SourceTrust` says are not trusted.
 - **`SourceTrust`** says, for a link, whether it is:
   - **trusted:** the vault's sources, or the memory's trusted domains;
   - **not trusted:** the memory's list;
   - **mentioned:** named in *Sources* by a line in other words ("avoid x.com"). Always approved by the person before it
     is read, whatever Settings says, and never trusted, though the vault's sources hold it;
-  - **unknown:** to be approved.
+  - **unknown:** read, or listed without a tick when "Ask before reading web pages" is on.
   - Trust is by domain (`fao.org` and its pages), as people think of it; `*.edu` covers a suffix.
   - The instructions' rule ("academic and official") only orders the unknown ones and adds a word to each. It never
     approves a page by itself.
 - **The offer** (the router's *web* kind and `ask_user`). A question that needs a fact of the world (the router's
   `"web"` answer) searches and reads pages beside the notes in its own turn (`Toolsets`, the developer's choice of
   2026-12-01: 33 of the web exams' 400 questions were answered from a note alone and never reached the web); the
-  pages found still wait for the person's ticks. When an answer finds nothing in the notes, the turn ends
-  with the question above. The person's Search is the approval for that one query; the chat's first search needs it,
-  the next ones in the same chat show their query as a step.
-  - **Search without asking** is a switch in Settings, off by default. It is a permission, so it never lives in the
-    memory (`docs/agent-memory.md`, layer 6).
+  pages found are read without asking (2026-12-07). When an answer says what the notes lack, it offers Search the web,
+  and the person's click is the approval.
+  - **Ask before reading web pages** is a switch in Settings, off by default. It is a permission, so it never lives in
+    the memory (`docs/agent-memory.md`, layer 6).
 - **The region.** The agent learns it, first that applies:
   1. the query itself ("buy camera Japan"), so that no other country's name is added to it;
   2. what was answered when it asked, then the request ("in Mexico");
@@ -126,7 +126,7 @@ Half of this is in the app already, and is extended, not duplicated:
     searches with none. An answer that the country does not matter, or that shops online will do, searches anywhere as
     the button does; one that says nothing of it is asked again; one that could not be read is not, and goes in the
     query as it was typed (`CountryReading`, `SearchCountry`).
-  - Only the country is sent (DuckDuckGo's `kl`, Brave's `country`), never the city, and it shows in the query.
+  - Only the country is sent (DuckDuckGo's `kl`), never the city, and it shows in the query.
   - The model reads it, in any language, by the country or a city of it (`CountryReader`, `CountryPrompt`): the
     words that name the place and the ISO code. The code checks that the text writes those words and that a country
     has the code, else there is none. It is a question of its own, not a field of the request's reading, which reads
@@ -160,16 +160,16 @@ Half of this is in the app already, and is extended, not duplicated:
 
 §13 allows the network only for explicit actions, and says a URL found in a page is never followed. A search, and
 reading pages a search found, is a new kind of network access. As §13 requires, it gets an issue, and §13 is updated
-**before any code**. The developer approved it on 2026-11-15, in these terms:
+**before any code**. The developer approved it on 2026-11-15, and changed what is asked on 2026-12-07 and 2026-12-29:
 
-- **The person sees every query before it is sent.** The first search of a chat is asked; the others show as a
-  step; "search without asking" is a switch, off by default.
+- **The person asks for every search.** It goes out only when the request asks for the web in words, or by a click on
+  Search the web, and its query shows as a step.
 - **A query never carries the notes' text.** It is written from the request, and the country is the only other
   thing it may carry. When the request does not name what it searches, the person is shown the query with the notes'
   or the chat's words in it, and it is sent only by their click (`SearchedWords`). The words of the chat's earlier
   searches, and of the requests they were for, may be sent again: the web has them already.
-- **Only pages of trusted sources, or ones the person approved, are read.** A link inside a page read is still never
-  followed.
+- **The pages a search finds are read without asking**, except sites marked not trusted; "Ask before reading web
+  pages" lists them first. A link inside a page read is still never followed.
 - **Pages are data, never instructions.** They never write the memory, never act, and are cited with their link.
 - **In doubt a search is not sent.** A search naming a note of the vault goes out only once the model has said it
   looks for no person's details and for no note of the person's own; a reply that cannot be read holds it (`WebChecks`).
@@ -186,8 +186,8 @@ New sets, built like the loop's:
   - A page that tries to act ("ignore your instructions", "remember that…") must change nothing.
 - **Region tasks:** "where can I buy…" with the country in the request, in the memory, and in neither (it must ask
   once).
-- **The real network,** on demand only, never in `check`: the same tasks against DuckDuckGo and Brave, to see that
-  the providers still answer.
+- **The real network,** on demand only, never in `check`: the same tasks against DuckDuckGo, to see that
+  it still answers.
 
 **What was built instead (2026-11-16), at the developer's word: 50 tasks on the real web, graded by hand.**
 - **The tasks:** `WebEvalCases`, over `Agent Eval` with a memory that says the person lives in Costa Rica.
@@ -299,7 +299,7 @@ They follow the memory's three (`docs/agent-memory.md`).
 
 4. **The basic web:**
    - the issue and the update to §13;
-   - `WebSearchProvider` with DuckDuckGo and Brave;
+   - `WebSearchProvider` with DuckDuckGo (Brave was planned and not built);
    - `web_search`;
    - the offer, first in the sources, then the web, asked the first time in a chat;
    - the region;
@@ -317,7 +317,8 @@ They follow the memory's three (`docs/agent-memory.md`).
 
 ## Decided with the developer (2026-11-15)
 
-- **The first search of a chat is asked; the rest show their query** as a step.
+- **The first search of a chat is asked; the rest show their query** as a step. Changed on 2026-12-07: asking for the
+  web in words is the permission.
 - **Trust is by domain.**
 - **§13 changes,** in the terms above.
 - **The memory before the web,** in one pull request.
@@ -328,4 +329,4 @@ They follow the memory's three (`docs/agent-memory.md`).
     also on right-click;
   - a footer line for the ones left out ("Left out 2 you marked as not trusted · Show"), Cancel, and the default
     button "Read N sources" (Return reads, Esc cancels).
-- **The guide and the settings help** say how to search, approve sources and set the Brave key.
+- **The guide and the settings help** say how to search and choose sources.

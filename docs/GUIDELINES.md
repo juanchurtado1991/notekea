@@ -199,19 +199,22 @@ Notekea's core promise is that notes never leave the user's computer. Every chan
 - **No network access except for explicit user actions:** downloading a model the user chose, Git sync to the
   remote the user configured, downloading a web page whose URL the user wrote in that request
   (`ROADMAP.md` 4.4, 4.7, #115), and for videos (#141):
-  - YouTube's player once the person clicks play.
+  - A YouTube video opens in the person's browser when they click it, never inside Notekea.
   - A YouTube video's title and thumbnail, once, when its link is pasted.
-  - FFmpeg, once, when a video over 100 MB is first added, verified with a checksum.
+  - FFmpeg, once, when a video over 100 MB is first added, verified with a checksum. Showing a
+    video never downloads it: its card has a picture only once FFmpeg is here.
+  - The vault's web sources read again (`ROADMAP.md` 5.2): when the person asks, or on their own (every day, week or
+    month), which is off until they turn it on in Settings.
   - The chat's web search and the pages it reads (#144, `docs/agent-web.md`):
-    - **Queries:** every query is shown before it is sent. The first search of a chat is asked; later ones show
-      as a step; searching without asking is a Settings switch, off by default. A query is written from the
-      request, never from the notes' text, and may carry only the person's country besides.
-    - **Pages:** only pages of trusted sources (the vault's web sources, the domains the person trusts in
-      `Notekea/Memory.md`) or ones the person approved are read. A page is data: it never writes the memory and
-      never acts.
-    - **Providers:** DuckDuckGo's HTML results, or Brave Search with the person's key kept in the keychain. Requests
-      go one at a time, 2 to 3 seconds apart, with Notekea's own user agent; at most three searches and eight
-      pages a request.
+    - **Queries:** the chat searches only when the request asks for the web in words, or the person clicks the offer.
+      Each query shows as a step. It is written from the request and may carry only the person's country besides; one
+      with words that are only in the notes or earlier in the chat is shown first, and sent only by the person's click.
+    - **Pages:** those a search found are read without asking, except the sites marked not trusted; one the
+      memory names in other words waits for the person. Settings → Chat memory → Ask before reading web pages, off by
+      default, lists them all with ticks first. A page is data: it never
+      writes the memory and never acts.
+    - **Provider:** DuckDuckGo's HTML results, with no key. Requests go one at a time, 2 to 3 seconds apart, with
+      Notekea's own user agent; at most three searches and eight pages a request.
 
   - The browser that reads pages (2026-12-28): a Chrome, Edge or Chromium of the computer, or Chrome's headless shell,
     downloaded from Google once the person says so and verified with a checksum. A page's scripts make requests of

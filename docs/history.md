@@ -1032,3 +1032,16 @@ tool that is not in the repository.
 Ghost 1.3.5 read each byte of a letter such as "á" as a letter of its own when the text also held an escape, so three
 readers took the bytes and read them as a text again: `GhostChartCodec`, `GhostModelJson` and `DevToolsData`. 1.3.6 reads
 them right, and their tests, with accents and escapes, pass with Ghost's own functions.
+
+### The app says what it needs 2026-12-29
+
+- The rule that recommends a model ended in "else the first one", from when the smallest model ran on 8 GB. When the
+  catalog became the 12B alone, a computer of 8 GB was told that it fitted, downloaded 6 GB, and was then told to choose
+  a smaller one, which does not exist.
+- A video's card asked FFmpeg for its picture through the same call that compresses, which downloads the tool when it is
+  missing: opening a note was enough. Showing asks now only for a tool that is already there.
+- The errors of a sync kept JGit's message as the text of the interface, because only four causes had a type. A push the
+  remote refuses was an `error(…)` like any other, so one refused by a protected branch was tried and told as one that
+  only came late.
+- The privacy text was written before the web search, and `GUIDELINES.md` §13 and `agent-web.md` kept the design of
+  2026-11-15 (a first search asked, only approved pages read, Brave Search) after the decision of 2026-12-07 changed it.

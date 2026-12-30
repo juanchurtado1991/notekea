@@ -185,6 +185,12 @@ First run flow, three steps, skippable at any point:
   `SyncVaultImporter`), so the vault opens already syncing. Problems are said under the field they are about
   (`ImportProblemPlace`). Case 1.3-11.
 
+- **The app says what it needs (2026-12-29, `feat/says-what-it-needs`):** no model is recommended to a computer none fits
+  (`RecommendModelUseCase` gives none; the catalog's least memory is 16 GB), and the AI step says so, with Start and no
+  download. Before, it was told the smallest fitted. The size offered counts the search model, a computer with no
+  graphics card found is told answers will be slow, the chat is labelled Beta, and the notes step says what of Obsidian
+  does not work. Case 3.1-06.
+
 ### 🚧 5.2 Settings — `feature/videos` (built, in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142): macOS System Settings style, General, Editor, Files, Shortcuts, About, and Spanish)
 
 `Mod+,` opens Settings (the dialog the tool rail's Settings opens since 1.14, with its sections marked "Coming soon")
@@ -334,6 +340,11 @@ Built in #142:
   Every month), Last update (Never, Today, Yesterday, N days ago) and Update now, which runs the folder's update
   without its dialog, since Settings covers the window. The vault tells the window (`WindowWebSources`); with no
   vault open only the frequency shows. Case 5.2-07.
+
+- **Problems said plainly (2026-12-29, `feat/says-what-it-needs`):** a sync error is told by the type of its cause
+  (`JGitErrors`, `SyncError`) and said in a sentence with what to do (`SyncProblem`); Git's own words are folded under
+  Technical details. About has Report a problem (`ReportProblem`), which copies the version and the system, never the log,
+  and opens the repository's bug form. The privacy text lists every use of the network. Case 5.2-11.
 
 ### 🚧 5.3 Packaging — `feature/videos` (built, in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142): `.github/workflows/release.yml` and the README's Install and First launch)
 
