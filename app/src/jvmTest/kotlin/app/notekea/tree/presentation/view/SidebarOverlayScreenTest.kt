@@ -15,7 +15,6 @@ import app.notekea.tree.presentation.model.TreePreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Below 760 dp the sidebar floats over the note instead of taking its room. */
 class SidebarOverlayScreenTest {
     @Test
     fun `a narrow window leaves the note its room, a wide one docks the sidebar`() {

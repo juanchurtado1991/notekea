@@ -20,10 +20,6 @@ import app.notekea.resources.Res
 import app.notekea.resources.chat_remember_choice
 import app.notekea.resources.chat_remember_where
 
-/**
- * The answers to a question back (`ask_user`), a button each sent as the next message ([onChoose]); when it asked which
- * note a name means ([remembering]), a checkbox keeps the one it stands for ([choices]) in memory ([onRemember]).
- */
 @Composable
 internal fun ChatAskedOptions(
     options: List<String>,
@@ -33,7 +29,7 @@ internal fun ChatAskedOptions(
     remembering: Remembering?,
     modifier: Modifier = Modifier
 ) {
-    // Ticked only until an answer is chosen: a view's own state, never the chat's, kept while the list scrolls.
+    // Ticked only until an answer is chosen: view state, not the chat's, kept while the list scrolls.
     var isRemembered by rememberSaveable(remembering) { mutableStateOf(false) }
 
     Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {

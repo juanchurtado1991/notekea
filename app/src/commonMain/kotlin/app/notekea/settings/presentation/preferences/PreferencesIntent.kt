@@ -9,10 +9,8 @@ sealed interface PreferencesIntent {
 
     data object OnOpenLastVaultToggle : PreferencesIntent
 
-    /** Show again: the first-run welcome comes back the next time Settings closes. */
     data object OnShowWelcomeAgain : PreferencesIntent
 
-    /** How often the web sources update on their own. */
     data class OnWebUpdateChoose(val every: WebUpdateEvery) : PreferencesIntent
 
     data class OnTextSizeChoose(val size: Int) : PreferencesIntent

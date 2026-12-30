@@ -54,7 +54,6 @@ class SettingsWorkspaceStore(private val settings: Settings, private val dispatc
         settings.putLinesOrRemove(keyOf(vaultPath), lines)
     }
 
-    /** The panes read, or null when they do not make a workspace (no pane, too many, an active tab out of range). */
     private fun workspaceOf(panes: List<EditorPane>, activePane: Int): Workspace? {
         val isValid =
             panes.size in 1..Workspace.MAX_PANES &&

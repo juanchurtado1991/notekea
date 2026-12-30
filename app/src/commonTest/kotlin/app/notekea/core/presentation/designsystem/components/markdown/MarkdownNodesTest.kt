@@ -7,7 +7,6 @@ import org.intellij.markdown.parser.MarkdownParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The blank lines the rendered list keeps before a node, quoted ones too, read by LineMarks. */
 class MarkdownNodesTest {
     private val parser = MarkdownParser(
         GFMFlavourDescriptor(),

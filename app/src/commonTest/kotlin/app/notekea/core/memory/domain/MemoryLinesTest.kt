@@ -3,14 +3,12 @@ package app.notekea.core.memory.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What of the memory a turn is given, with no model call. */
 class MemoryLinesTest {
     private val short = line(MemorySection.ANSWERS, "In Spanish, short")
     private val home = line(MemorySection.ABOUT, "I live in Bogotá, Colombia")
 
     private fun line(section: MemorySection, text: String) = MemoryLine(section, text, null)
 
-    // "add 40 to my garden budget" was not given the line of "the garden budget": a word was missing.
     @Test
     fun `every line is given, whatever its section and language`() {
         val memory = listOf(
@@ -37,7 +35,6 @@ class MemoryLinesTest {
         )
     }
 
-    // A character of Japanese is a token or more, one of English a quarter: counted alike, one overflowed the prompt.
     @Test
     fun `fewer characters are given of a script that takes more of the prompt for each`() {
         val given = listOf("a", "記").map { letter ->
@@ -47,7 +44,6 @@ class MemoryLinesTest {
         assertEquals(listOf(29, 9), given)
     }
 
-    // A script without spaces was one word to the match, and a value written in it was never said.
     @Test
     fun `a word is found in a text without spaces, beside another script too, and one it does not write is not`() {
         val task = "Homeのステータスを完了にして"

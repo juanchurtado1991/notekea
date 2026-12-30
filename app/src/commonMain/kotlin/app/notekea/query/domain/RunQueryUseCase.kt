@@ -6,12 +6,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.nameKeyOf
 
-// Property names ignore case too: `Status` and `status` are one property, as the catalog shows them.
-
-/**
- * Runs a query over the vault's [NoteEntry]s exactly, with no model. A note without a property passes only "is empty".
- * Rows follow the sort, notes without its property last, then by name. Text matches ignore case.
- */
 class RunQueryUseCase {
     private val names = NaturalNameComparator()
     private val values = QueryValues()
@@ -73,7 +67,6 @@ class RunQueryUseCase {
                 values.isEmpty(value)
             }
 
-            // "books with rating" reaches here as "rating is" and no value: the property is there, whatever it holds.
             QueryCondition.IS -> {
                 if (filter.value.isBlank()) {
                     !values.isEmpty(value)
@@ -105,7 +98,7 @@ class RunQueryUseCase {
         }
     }
 
-    // A hand-written "books" means the folder Books, but only at a folder's end: "Book" is not "Books/".
+    // A hand-written "books" means folder Books, matched only at a folder's end: "Book" is not "Books/".
     private fun isInFolder(note: NoteEntry, folder: String): Boolean = nameKeyOf(note.file.path.value).startsWith(
         nameKeyOf(folder.trim().trim(FOLDER_MARK) + FOLDER_MARK)
     )
@@ -153,7 +146,6 @@ class RunQueryUseCase {
             missing.map { it.first }.sortedWith(byName)
     }
 
-    /** Numbers first, then dates, each in their own order, then everything else by name: the order is total. */
     private fun compareValues(a: PropertyValue, b: PropertyValue): Int {
         val rank = rankOf(value = a).compareTo(rankOf(b))
         if (rank != 0) return rank
@@ -164,10 +156,7 @@ class RunQueryUseCase {
 
     private fun rankOf(value: PropertyValue): Int = when {
         value is PropertyValue.Number && value.text.toDoubleOrNull() != null -> 0
-
-        // A date with a time is text, yet it sorts among the dates by its day.
         values.isDate(value) -> 1
-
         else -> 2
     }
 

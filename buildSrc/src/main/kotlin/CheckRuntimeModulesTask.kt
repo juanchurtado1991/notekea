@@ -13,11 +13,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.inject.Inject
 
-/**
- * Asks jdeps which JDK modules an app and its libraries need, as Compose's `suggestRuntimeModules` does, and fails when
- * one is missing from [packagedModules]: without it the installed app crashes the first time it reaches that code.
- * Shared by Notekea and Notekea QA, which ship the same runtime.
- */
 abstract class CheckRuntimeModulesTask : DefaultTask() {
     @get:InputFiles
     abstract val classpath: ConfigurableFileCollection
@@ -70,7 +65,7 @@ abstract class CheckRuntimeModulesTask : DefaultTask() {
     }
 
     private companion object {
-        /** What the app needs and jdeps cannot see, as no class names it: Java finds its languages by itself. */
+        /** Needed modules jdeps cannot see, as no class names them. */
         val UNSEEN_MODULES = setOf("jdk.localedata")
     }
 }

@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Talk instead of an answer: about a note, it reads the note and shows it as the source. */
 class TalkAboutNoteTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

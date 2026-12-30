@@ -5,10 +5,6 @@ import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextEdit
 
-/**
- * A table edited from the cursor's cell, one [TextEdit] per [TableAction]; null outside a cell-editable table. A row or
- * column change rewrites the whole table with one space around each cell; deleting its only row or column deletes it.
- */
 class TableEditing {
     fun edit(text: String, cursor: Int, action: TableAction): TextEdit? {
         val blocks = NoteBlocks.of(text)
@@ -56,7 +52,6 @@ class TableEditing {
         )
     }
 
-    /** One blank line under the [table], replacing whatever was there until [blockEnd], and the cursor after it. */
     private fun after(text: String, table: TableText, blockEnd: Int): TextEdit {
         val isReady = text.startsWith(StringPatterns.BLANK_LINE, table.end)
 
@@ -71,14 +66,12 @@ class TableEditing {
         )
     }
 
-    /** A table's texts, [cells] with the header first, and the cell ([row], [column]) the cursor is in. */
     private data class Grid(
         val cells: List<List<String>>,
         val alignments: List<TableAlignment>,
         val row: Int,
         val column: Int
     ) {
-        /** The table after [action], with the cursor's new cell; null when nothing is left of it. */
         fun after(action: TableAction): Grid? = when (action) {
             TableAction.ROW_ABOVE -> {
                 withRow(row)
@@ -143,7 +136,6 @@ class TableEditing {
             column = at
         )
 
-        /** The cursor's column aligned as [alignment] says; if it already is, the alignment is removed. */
         private fun aligned(alignment: TableAlignment): Grid = copy(
             alignments = alignments.mapIndexed { index, current ->
                 when {

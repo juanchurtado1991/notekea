@@ -6,7 +6,6 @@ import app.notekea.chat.domain.understand.WorkKind
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Writing works out its figures with the app's calculator, never a sum the model makes up. */
 class WritingToolsTest {
     @Test
     fun `writing works out its figures with the app`() {

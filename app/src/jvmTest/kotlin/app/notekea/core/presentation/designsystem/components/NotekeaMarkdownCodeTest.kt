@@ -8,10 +8,6 @@ import app.notekea.core.presentation.designsystem.components.markdown.NotekeaMar
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/**
- * Read mode toggled quickly on a note with code blocks never colors a range past the end of a block, which crashes.
- * The scene runs on the AWT event thread, as in the app ([UiThread]).
- */
 class NotekeaMarkdownCodeTest {
     @Test
     fun `code blocks colored at the same time never mix their texts`() {
@@ -26,7 +22,6 @@ class NotekeaMarkdownCodeTest {
                 repeat(TOGGLES) { toggle ->
                     isShown.value = toggle % 2 == 0
 
-                    // Several frames per toggle: the renderer parses, then every block is colored in the background.
                     repeat(FRAMES_PER_TOGGLE) { frame ->
                         scene.render((toggle * FRAMES_PER_TOGGLE + frame) * FRAME_NANOS)
                         Thread.sleep(COLORING_MILLIS)

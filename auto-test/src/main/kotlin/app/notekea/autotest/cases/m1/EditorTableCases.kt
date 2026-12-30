@@ -70,7 +70,6 @@ private fun SuiteBuilder.drawnAgainUnder() {
         cursorAtEnd()
         type("\n\n- [ ] Knead the dough\n\n")
 
-        // Drawn, the task is a text of its own; as written it is only part of the note's.
         expectText(DRAWN_TASK)
         type("After the list")
         expectInNote("- [ ] Knead the dough\n\nAfter the list")

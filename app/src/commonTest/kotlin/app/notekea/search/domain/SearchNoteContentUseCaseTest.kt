@@ -57,7 +57,6 @@ class SearchNoteContentUseCaseTest {
         assertEquals(listOf(listOf(7..10), listOf(7..10), emptyList()), found)
     }
 
-    // Cut by Char, the two halves of an emoji or a rare ideograph never matched in a text with an emoji's mark.
     @Test
     fun `an emoji or a rare ideograph is found in a text with an emoji's mark`() = runTest {
         val notes = notesWith(AREPAS to "\u26A0\uFE0F Go \uD83D\uDE80 \uD83C\uDFDD\uFE0F \uD842\uDFB7\u91CE\n")
@@ -81,7 +80,6 @@ class SearchNoteContentUseCaseTest {
         )
     }
 
-    // Enter before the hybrid answer must not open the note without its passage.
     @Test
     fun `a result knows its line, so the note opens there before the hybrid search answers`() = runTest {
         val body = "# Corn\n\nMix the corn flour, more corn.\nServe warm.\n"
@@ -176,7 +174,6 @@ class SearchNoteContentUseCaseTest {
 
         val job = launch { search(VAULT, notes, "corn") }
 
-        // Cancelled in the middle of the second batch of reads, as the next keystroke would.
         store.onRead = {
             if (store.reads.size == CANCEL_AFTER_READS) job.cancel()
         }

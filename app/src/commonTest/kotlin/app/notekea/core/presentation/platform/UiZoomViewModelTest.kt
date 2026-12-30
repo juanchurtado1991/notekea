@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The window's zoom comes back, is kept, and a failing store breaks nothing. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UiZoomViewModelTest : ViewModelTestBase() {
     private val store = SettingsUiZoomStore(MapSettings(), FakeAppDispatchers(testDispatcher))
@@ -38,7 +37,6 @@ class UiZoomViewModelTest : ViewModelTestBase() {
         assertEquals(listOf(1.3f, 1.4f, 1.2f, 1f), listOf(kept, larger, smaller, store.scale()))
     }
 
-    // The code review of 2026-11-22: the kept zoom, read late, was put over the one just chosen.
     @Test
     fun `a zoom chosen before the kept one is read stays, in the window and for the next run`() =
         runTest(testDispatcher) {

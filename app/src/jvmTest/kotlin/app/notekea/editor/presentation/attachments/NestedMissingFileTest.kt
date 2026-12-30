@@ -9,7 +9,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.domain.EmbedFinder
 import kotlin.test.Test
 
-/** A missing file's card offers to locate it only where the open note itself embeds it. */
 @OptIn(ExperimentalTestApi::class)
 class NestedMissingFileTest {
     @Test

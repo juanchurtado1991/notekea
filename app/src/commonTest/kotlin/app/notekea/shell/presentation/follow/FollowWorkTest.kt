@@ -9,7 +9,6 @@ import app.notekea.shell.presentation.tabs.TabKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where the person is, as the chat is told: the tab, the heading over the cursor, the selection, or Settings. */
 class FollowWorkTest {
     private val outline = listOf(
         OutlineHeading(1, "Arepas", 0, 0),

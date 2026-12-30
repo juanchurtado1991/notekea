@@ -18,10 +18,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The templates smoke cases on the smoke data: the Playground Vault without a templates folder, and the Templates
- * Vault's Obsidian settings, templates and notes, so the smoke guide never promises what the data does not give.
- */
 class SmokeTemplatesTest {
     private val testDispatcher = StandardTestDispatcher()
     private val reader = ObsidianVaultSettingsReader(FileSystem.SYSTEM, FakeAppDispatchers(testDispatcher))
@@ -83,7 +79,6 @@ class SmokeTemplatesTest {
         assertEquals("---\ntags: [meeting]\ntype: meeting\n---\n" to "# Empty note\n\n$MEETING_BODY", result)
     }
 
-    /** Meeting filled in for [title] at 14:05 on Tuesday, October 27th 2026, inserted at the end of [note]. */
     private fun insert(
         note: NoteDocument,
         title: String,
@@ -118,7 +113,6 @@ class SmokeTemplatesTest {
 
     private fun read(path: String): String = File(TEMPLATES_VAULT, path).readText()
 
-    /** The notes and folders of the vault at [folder], hidden folders left out, as the tree lists them. */
     private fun treeOf(folder: String): VaultTree = File(folder)
         .walkTopDown()
         .filter {

@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat's changes, each done as the rest of the app does it. */
 class VaultActionRunnerReviewTest {
     private val fixture = ChatRunnerFixture()
     private val notes = listOf(entry(NOTE.value))
@@ -71,7 +70,6 @@ class VaultActionRunnerReviewTest {
         )
     }
 
-    // The audit of 2026-12-21: a write the disk refused was said to be a note changed meanwhile.
     @Test
     fun `a note the disk refuses is said not written, not changed meanwhile`() = runTest {
         fixture.store.texts[NOTE] = "# Plan\n"
@@ -85,8 +83,6 @@ class VaultActionRunnerReviewTest {
         )
     }
 
-    // The code review of 2026-12-20 (X8): a rename to the name it had was kept as a move, which Undo then could
-    // not make, and said undone it was not.
     @Test
     fun `a note renamed to its own name moves nothing and leaves Undo nothing to move back`() = runTest {
         fixture.operations.existing += NOTE

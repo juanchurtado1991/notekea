@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A chat model's files deleted by one rule, for Settings' Delete and a cancelled installation alike. */
 class DeleteModelUseCaseTest {
     private val storage = FakeDownloadStorage()
     private val activeModelStore = FakeActiveModelStore()
@@ -72,8 +71,6 @@ class DeleteModelUseCaseTest {
         )
     }
 
-    // The code review of 2026-12-20 (A4): Settings' Delete kept a half-downloaded reranker while another chat model
-    // was installed, which a cancelled installation deleted; unfinished bytes now always go.
     @Test
     fun `a half-downloaded reranker goes even while another chat model is installed`() = runTest {
         storage.installed += listOf("compact.gguf", "standard.gguf")

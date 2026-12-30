@@ -21,7 +21,6 @@ import app.notekea.resources.suggestions_model_none
 import app.notekea.suggestions.domain.ModelLook
 import org.jetbrains.compose.resources.stringResource
 
-/** Look deeper with the model; nothing goes to the model unless the person asks ([onLook]). */
 @Composable
 internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifier = Modifier) {
     Column(

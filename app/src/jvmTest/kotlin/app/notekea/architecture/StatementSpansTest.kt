@@ -3,12 +3,7 @@ package app.notekea.architecture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A statement goes on past a line that a joiner ends or that opens with one ([SourceValues.statementEnd]): a copy is
- * named by the declaration it is in, and a constant holds the whole value.
- */
 class StatementSpansTest {
-    // The twenty-second review: each joiner and continuing word, so none can go unseen.
     @Test
     fun `a copy on a statement's next line is named by its declaration`() {
         val named = SPANS.map { code ->

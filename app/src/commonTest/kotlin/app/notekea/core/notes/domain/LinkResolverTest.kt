@@ -24,7 +24,6 @@ class LinkResolverTest {
         )
     }
 
-    // Audit: Markdown links were case-sensitive and tried only two folders, so these opened nothing and broke silently.
     @Test
     fun `a markdown link ignores letter case, then falls back on a name only one note has`() {
         val resolver = resolver("Recipes/Arepas.md", "C/Note.md", "A/b.md")
@@ -57,7 +56,6 @@ class LinkResolverTest {
         assertEquals(null, resolver.resolve(markdownLink("Soup.md"), A_NOTE))
     }
 
-    // Bug hunt 2026-11-17 (G7): `/Note.md` opened `A/Note.md` from a note in `A`, before the vault's own `Note.md`.
     @Test
     fun `a markdown link starting with a slash is read from the vault root only`() {
         val resolver = resolver("Note.md", "A/Note.md", "A/b.md")
@@ -65,7 +63,6 @@ class LinkResolverTest {
         assertEquals(ResolvedLink(RelativePath("Note.md"), false), resolver.resolve(markdownLink("/Note.md"), A_NOTE))
     }
 
-    // Bug hunt 2026-11-17 (G5): `[text](Note)` opened a note found by its name, not the one beside it.
     @Test
     fun `a markdown link with no extension leads to the note beside the linking one`() {
         val resolver = resolver("Note.md", "A/Note.md", "A/b.md")
@@ -73,7 +70,6 @@ class LinkResolverTest {
         assertEquals(ResolvedLink(RelativePath("A/Note.md"), true), resolver.resolve(markdownLink("Note"), A_NOTE))
     }
 
-    // Any dot was read as an extension, so the note beside was missed and a rename wrote its path from the root.
     @Test
     fun `a markdown link to a name with a dot leads to the note beside the linking one`() {
         val resolver = resolver("Soup v1.2.md", "A/Soup v1.2.md", "A/b.md")
@@ -84,7 +80,6 @@ class LinkResolverTest {
         )
     }
 
-    // Bug hunt 2026-11-17 (A5): links and embeds to attachments resolved to nothing, so a rename left them broken.
     @Test
     fun `links and embeds to an attachment it knows resolve to it`() {
         val pic = RelativePath("assets/pic.png")
@@ -100,7 +95,6 @@ class LinkResolverTest {
         assertEquals(listOf(pic, pic, pic), links.map { resolver.resolve(it, A_NOTE)?.target })
     }
 
-    // Another computer's disk may hold the accent apart from its letter, where a keyboard types the two as one.
     @Test
     fun `a link finds a note, a folder or a file whichever way their accents are written`() {
         val note = RelativePath("Menu\u0301/Cafe\u0301.md")

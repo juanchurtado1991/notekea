@@ -5,9 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import app.notekea.core.presentation.designsystem.theme.palette.FixedPalette
 
-/** Colors with a meaning of their own that the Material roles have no slot for. */
 object NotekeaColors {
-    /** The star of a bookmarked note or entry. */
     val bookmark: Color
         @Composable get() = themed(FixedPalette.BookmarkDark, FixedPalette.BookmarkLight)
 
@@ -20,24 +18,16 @@ object NotekeaColors {
     val filePdf: Color
         @Composable get() = themed(FixedPalette.FilePdfDark, FixedPalette.FilePdfLight)
 
-    /** Text and icons on a picture's dark shade: white whatever the theme. */
     val onImage: Color = FixedPalette.OnImage
 
-    /** A switch's thumb: white in both modes, as macOS draws it. */
     val switchThumb: Color = FixedPalette.OnImage
 
-    /** What went well and needs nothing done, such as a saved note. */
     val success: Color
         @Composable get() = themed(FixedPalette.SuccessDark, FixedPalette.SuccessLight)
 
-    /** A warning that is not an error, such as an embed that loops or nests too deep. */
     val warning: Color
         @Composable get() = themed(FixedPalette.WarningDark, FixedPalette.WarningLight)
 
-    /**
-     * The color of the status at [index] among the user's statuses: grey, the accent, green, then the graph's colors;
-     * -1 (not among them) is muted.
-     */
     @Composable
     fun statusAt(index: Int): Color = when (index) {
         NOT_LISTED -> MaterialTheme.colorScheme.outline

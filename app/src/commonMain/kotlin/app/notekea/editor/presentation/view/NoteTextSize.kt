@@ -11,10 +11,6 @@ import androidx.compose.ui.unit.times
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.presentation.platform.LocalAppPreferences
 
-/**
- * [content] with its text at the editor's text size: every theme style scaled, so headings, code and body keep their
- * proportions.
- */
 @Composable
 internal fun NoteTextSize(content: @Composable () -> Unit) {
     val size = LocalAppPreferences.current.textSize

@@ -16,10 +16,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-/**
- * Answers questions about the whole vault: what it holds, from its map, or how it could be better, from
- * [VaultFindings].
- */
 class DescribeVaultUseCase(
     private val llmEngine: LlmEngine,
     private val noteTextCache: NoteTextCache,
@@ -37,7 +33,6 @@ class DescribeVaultUseCase(
             ask.folder == null || ask.folder in note.folders
         }
 
-        // What the app finds goes only to a vault asked how it could be better, and the notes' words to all else.
         val isMended = OverviewKind.BETTER in ask.kinds
         val isMapped = ask.kinds != listOf(OverviewKind.BETTER)
         val found = if (isMended) foundIn(vaultPath, notes) else emptyList()
@@ -52,8 +47,7 @@ class DescribeVaultUseCase(
                 found = found
             ).inLanguage(language)
 
-        // Room for what it is given told again: an overview giving each note's first words is cut short at 600 tokens,
-        // in the middle of its recipes. Never past the context less the prompt itself, even below the usual room.
+        // A longer overview needs room or it is cut mid-list; it never exceeds the context less the prompt.
         val givenTokens = messages.first().text.length / CHARS_PER_TOKEN
         val prompt = messages.joinToString("\n") { it.text }
         val context = ModelProfile.of(llmEngine).contextTokens
@@ -61,7 +55,6 @@ class DescribeVaultUseCase(
 
         val options = GenerationOptions((MAX_TOKENS + givenTokens).coerceAtMost(room), 0f)
 
-        // Only a layout sends notes anywhere, and none of its lines sends one where it is.
         val isLayout = ask.kinds.any {
             it == OverviewKind.FOLDERS || it == OverviewKind.ONE_FOLDER
         }
@@ -78,7 +71,6 @@ class DescribeVaultUseCase(
         )
     }
 
-    // The notes' first words, so "resúmeme todo el vault" is not told from the names alone, "they seem to be recipes".
     private suspend fun textsOf(vaultPath: String, notes: Collection<NoteEntry>): Map<RelativePath, String> {
         val said = OverviewPrompt.saidNotes(notes)
         if (said.size > OverviewPrompt.MOST_SAID) return emptyMap()

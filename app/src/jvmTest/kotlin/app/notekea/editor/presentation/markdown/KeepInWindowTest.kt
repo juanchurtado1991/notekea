@@ -12,7 +12,6 @@ import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The text field shows a window of the note: what it does to the text outside its window stops at the window. */
 @OptIn(ExperimentalTestApi::class)
 class KeepInWindowTest {
     private val window = TextRange(TEXT.indexOf("two"), TEXT.indexOf(string = "two") + "two".length)

@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** A note is written from its notes' properties as well as their text. */
 class WrittenPropertiesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

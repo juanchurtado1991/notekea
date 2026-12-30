@@ -7,7 +7,6 @@ import app.notekea.chat.domain.ChatError
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** A failed turn says why it failed: a page out of reach is no stopped model. */
 @OptIn(ExperimentalTestApi::class)
 class ChatFailedTest {
     @Test

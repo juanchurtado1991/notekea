@@ -22,10 +22,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A page pasted in the chat to clip: when it links pages under its path and the request says neither "only" nor "with
- * its links", the chat asks; each answer clips what it says.
- */
 class ClipSectionChatTest {
     private val depths = mutableListOf<Int>()
     private var progressShown: () -> Unit = {}
@@ -113,14 +109,12 @@ class ClipSectionChatTest {
         )
     }
 
-    // The developer's decision of 2026-12-02: an encyclopedia's article links other subjects, not its section.
     @Test
     fun `a page whose links are the site's other subjects is clipped alone, never asked about`() = runTest {
         val clip = clipped(request = "clip $ARTICLE", url = ARTICLE) as Outcome.Success
         assertEquals(1, clip.value.content.size)
     }
 
-    // The web exams of 2026-12-01: research stopped 30 times out of 400 on a question about a source's linked pages.
     @Test
     fun `a page among the sources of research is clipped alone, never asked about`() = runTest {
         val research = "Investiga la varroa con fuentes\n\n$URL\nhttps://y.org/varroa"
@@ -135,7 +129,6 @@ class ClipSectionChatTest {
 
     private fun draft(name: String) = NoteDraft(RelativePath("Web sources/$name.md"), name)
 
-    // The developer's request of 2026-11-13: the Android docs gave only the pages their first page links.
     @Test
     fun `how deep the links are followed is said in levels, three at most, and told to the clipper`() = runTest {
         val progress = mutableListOf<PageProgress>()

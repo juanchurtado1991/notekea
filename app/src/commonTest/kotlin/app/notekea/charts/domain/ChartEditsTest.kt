@@ -3,7 +3,6 @@ package app.notekea.charts.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The editor's changes to a chart: new boxes, moves, words, arrows, and what goes with a box taken out. */
 class ChartEditsTest {
     private val two = after(
         Chart.EMPTY,

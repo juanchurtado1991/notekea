@@ -7,15 +7,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Every note of a folder the task names ("move the ideas to Projects" means all of Ideas): its own notes, not its
- * subfolders'.
- */
 internal object FolderWhole {
-    /**
-     * Whether [step] changes several notes, not every note of one folder whose name the task writes. A new note's
-     * notes are what it is written from, not what it changes.
-     */
     fun isSeveral(step: PlannedStep, context: ToolContext): Boolean {
         val isChanged = step.kind != ActionKind.WRITE_FROM_NOTES
 
@@ -24,7 +16,6 @@ internal object FolderWhole {
             !isNamed(step, context)
     }
 
-    // Every note of one folder, and no other, and the task writes that folder's name.
     private fun isNamed(step: PlannedStep, context: ToolContext): Boolean {
         val named = step
             .notes
@@ -45,11 +36,9 @@ internal object FolderWhole {
             .map { it.bare() }
             .toSet()
 
-        // Its name, in the task's words as a run of them, accents and case aside: "Diseño", "Recetas de cocina".
         val name = folder.substringAfterLast('/')
         val isWritten = WordRun.isIn(name, context.task.text)
 
-        // A folder the notes go to is no folder they are taken from: "move the note to Ideas".
         val target = step[ActionField.TARGET]?.trim('/')?.substringAfterLast(delimiter = '/')
         val isSource = target == null || TextFolder.words(target) != TextFolder.words(name)
 

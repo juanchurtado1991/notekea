@@ -1,15 +1,10 @@
 package app.notekea.ai.data
 
-/**
- * Reads llama.cpp's rerank reply, a JSON array of `{document, index, score, tokens_evaluated}`, into the scores in the
- * order of the documents given: the reply may list them in another. A quote inside a document is escaped (`\"`), so
- * a field name is only found where it is one.
- */
+/** llama.cpp's rerank reply may list documents in another order; quotes inside a document are escaped. */
 object RerankScores {
     private val INDEX = Regex("""(?<!\\)"index"\s*:\s*(\d+)""")
     private val SCORE = Regex("""(?<!\\)"score"\s*:\s*(-?[0-9.]+(?:[eE][-+]?\d+)?)""")
 
-    /** The [count] scores of [json], by the index of their document; a document missing from it scores -infinity. */
     fun parse(json: String, count: Int): List<Float> {
         val scores = FloatArray(count) { Float.NEGATIVE_INFINITY }
         val indexes = INDEX.findAll(input = json).map { it.groupValues[1].toInt() }

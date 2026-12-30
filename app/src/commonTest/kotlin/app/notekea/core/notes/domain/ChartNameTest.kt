@@ -4,7 +4,6 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The one rule a chart's name meets, in the Charts tab and in a note's More › Chart alike. */
 class ChartNameTest {
     private val charts = listOf(RelativePath("Shop/Orders.canvas"))
 

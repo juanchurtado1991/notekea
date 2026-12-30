@@ -18,9 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * The answer is written in the language the code tells from the chat, not one the model guesses from a short message.
- */
 class AnswerLanguageTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

@@ -21,10 +21,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The editor without tabs and the tab of an unsaved note, rendered headless: each start action runs
- * its own action, and only the unsaved note's tab shows the dot that says so.
- */
 class WorkspaceStartScreenTest {
     private val notes = listOf("Welcome.md", "Ideas.md").map { RelativePath(it) }
     private val tree = notes.fold(VaultTree.EMPTY) { tree, path ->

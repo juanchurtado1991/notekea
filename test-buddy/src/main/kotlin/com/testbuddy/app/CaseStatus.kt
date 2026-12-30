@@ -2,7 +2,6 @@ package com.testbuddy.app
 
 import com.testbuddy.CaseResult
 
-/** How an automatic case stands in the list. */
 internal enum class CaseStatus {
     WAITING,
     RUNNING,

@@ -15,10 +15,6 @@ private const val TASK = "find my recipe made with corn flour and tag it with la
 private const val AREPAS = "$PLAYGROUND/Recipes/Arepas.md"
 private const val STEP = "Step: "
 
-/**
- * The agent cases, with Medium: a task that needs a look-up lists its steps, ends on the card, and changes the note
- * only once Do it is clicked.
- */
 fun SuiteBuilder.agentCases() {
     agentWorks()
     overviewByTheLoop()
@@ -35,7 +31,6 @@ private fun SuiteBuilder.agentWorks() {
         val before = file(AREPAS).toFile().readText()
         ask(TASK)
 
-        // The steps are folded once the reply ends, so they are read from the chat copied.
         expectInChat(replyTo(copiedChat(), TASK), STEP)
 
         expectText("Do it")
@@ -48,7 +43,6 @@ private fun SuiteBuilder.agentWorks() {
     }
 }
 
-// The developer's chat of 2026-11-11: with the agent "what are my notes about?" was searched for the word "notes".
 private fun SuiteBuilder.overviewByTheLoop() {
     automated(
         "4.7-03",

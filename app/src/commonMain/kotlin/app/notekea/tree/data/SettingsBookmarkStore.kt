@@ -12,10 +12,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * One key per vault (`bookmarks.<hash>`, [VaultKeyHash]), the paths one per line in order; no bookmarks removes the
- * key.
- */
 class SettingsBookmarkStore(private val settings: Settings, private val dispatchers: AppDispatchers) : BookmarkStore {
     private val updating = Mutex()
 

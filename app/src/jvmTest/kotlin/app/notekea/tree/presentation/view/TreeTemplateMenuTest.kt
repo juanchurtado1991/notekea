@@ -15,7 +15,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A row's menu in the tree offers "New note from template", between New note and New folder. */
 class TreeTemplateMenuTest {
     @Test
     fun `new note from template in a row's menu asks for a template`() {
@@ -65,7 +64,6 @@ class TreeTemplateMenuTest {
         )
     }
 
-    /** Presses and releases [button] at [position], letting the menu open or close between the two. */
     private fun click(
         scene: ImageComposeScene,
         position: Offset,

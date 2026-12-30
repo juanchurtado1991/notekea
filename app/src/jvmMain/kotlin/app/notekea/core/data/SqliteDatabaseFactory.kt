@@ -9,11 +9,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.SQLException
 
-/**
- * The app's SQLite database, `notekea.db` in the app data directory, created or migrated on open. It only holds what
- * can be rebuilt from the vaults, so a file that cannot be opened is deleted and created again; if even that fails (a
- * file locked by another process), the app runs on an in-memory database.
- */
 class SqliteDatabaseFactory(private val appDataDirectory: String) {
     private val logger = Logger.withTag(LOG_TAG)
 
@@ -39,8 +34,7 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
     private fun openOrRecreate(file: Path): SqlDriver = try {
         open(URL_PREFIX + file)
     } catch (exception: SQLException) {
-        // Only a file that is no database any more is made again: one another Notekea holds open, or a full
-        // disk, would otherwise cost the cache every time.
+        // Only a corrupt file is recreated: a locked file or full disk must not cost the cache.
         val isBroken = BROKEN.any {
             exception.message.orEmpty().contains(it, true)
         }

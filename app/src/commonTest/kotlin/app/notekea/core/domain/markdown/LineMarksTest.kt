@@ -79,7 +79,6 @@ class LineMarksTest {
         )
     }
 
-    // A model writes a box close to its words; a link's text right after a marker stays a link (third review).
     @Test
     fun `a loose box needs no gap, but a box with a parenthesis right after it is a link's text`() {
         assertEquals(
@@ -100,7 +99,6 @@ class LineMarksTest {
         )
     }
 
-    // The third review of 2026-12-20: LineMarks, CalloutParser and the editor read a callout's header by one rule.
     @Test
     fun `a callout's header has a type with no space, as the callout parser reads it`() {
         val lines = listOf("> [!tip]- Soak", "> [!my-type]", "> [!]", "> [!two words]")
@@ -115,8 +113,6 @@ class LineMarksTest {
         )
     }
 
-    // The seventh review of 2026-12-20: "a line of marks only" read past LineMarks' one mark, so `**Rent**` and
-    // `- **Rent**` opened no line; a mention there has its capital from the line's start.
     @Test
     fun `only marks open a line before its words, nested and inline ones too, digits alone are a word`() {
         val lines = listOf(
@@ -139,8 +135,6 @@ class LineMarksTest {
         assertEquals(List(size = 11) { true } + listOf(false, false, false), lines.map { LineMarks.isOnlyMarks(it) })
     }
 
-    // The seventh review of 2026-12-20: escaped and unescaped called each other once per backslash, and a long run
-    // of them overflowed the stack.
     @Test
     fun `ten thousand backslashes before a mark are read and written back in one pass`() {
         val words = "\\".repeat(n = 10_000) + "- x"
@@ -149,8 +143,6 @@ class LineMarksTest {
         assertEquals(listOf(words.length + 1, words), listOf(escaped.length, LineMarks.unescaped(escaped)))
     }
 
-    // The eighth review of 2026-12-20: the loop over a run of backslashes dropped a backslash wherever it stood, so
-    // `\1. Step` read as `1. Step`; only one where [LineMarks.escaped] writes it, past the digits, is read away.
     @Test
     fun `a backslash escaped would not have written stays, so words read back as stored`() {
         val words = listOf("\\1. Step", "1\\2. x", "\\ - x", "1\\. Step", "\\- x")
@@ -160,7 +152,6 @@ class LineMarksTest {
         assertEquals(words, words.map { LineMarks.unescaped(LineMarks.escaped(it)) })
     }
 
-    // The seventh review of 2026-12-20: a clip's headings were found as written, `## Pages` and nothing else.
     @Test
     fun `a heading is found as a heading reads, spaces and closing marks too, never quoted or indented`() {
         val lines = listOf(

@@ -17,10 +17,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * What the chat keeps: its conversation in the vault's history ([historyStore], the last [MAX_TURNS] turns) and what
- * the model is given of it ([memory]), compacted when full, when asked, or before a question after a while.
- */
 internal class ChatKeeping(
     private val vaultPath: String,
     private val historyStore: ChatHistoryStore,
@@ -32,21 +28,17 @@ internal class ChatKeeping(
     private var summary: String? = null
     private var compactedThrough = NONE
 
-    // The last entry there was when a compaction emptied nothing, null otherwise: another is made on its own once what
-    // was said since fills what the model is shown, before any of it is out of its sight, not after every reply.
+    // Stops a compaction that emptied nothing from repeating after every reply.
     private var leftFullAt: Long? = null
 
-    // When the last question was asked: a chat left for a while, or one from an earlier session, is compacted first.
     private var lastAsked: Instant? = null
 
-    // One write of the history at a time, each of the conversation as it stands then: the last one on disk is the
-    // newest, however long an earlier one takes.
+    // One write at a time, each of the current conversation, so the last on disk is the newest.
     private val writing = Mutex()
 
-    // The turns read take the ids below [FIRST_NEW_ID]; writes wait for the read, or they could replace the history.
+    // Writes wait for the read, or they could replace the history.
     private val loaded = CompletableDeferred<Unit>()
 
-    /** The chat of an earlier session as entries, numbered from 0; its next question compacts it first. */
     suspend fun load(): List<ChatEntry> = try {
         val kept = historyStore.load(vaultPath = vaultPath).last(MAX_TURNS)
 
@@ -62,39 +54,32 @@ internal class ChatKeeping(
         loaded.complete(Unit)
     }
 
-    /** What the question asked as entry [id] is given of the chat before it. */
     fun historyBefore(id: Long): List<ChatExchange> {
         val before = host.state.value.entries
             .filter { it.id < id }
         return memory.historyOf(conversationOf(before))
     }
 
-    /** The notes the last answer before entry [id] wrote, changed or cited: what its "that note" may mean. */
     fun lastNotesBefore(id: Long): List<TurnNote> = lastKeptBefore(id)
         ?.let { entry -> TurnNotes.of(entry.toTurn(), host.notes.map { it.file.path }) }
         .orEmpty()
 
-    /** The properties the last answer before entry [id] set: what a follow-up's "also" carries on. */
     fun lastPropertiesBefore(id: Long): List<String> = lastKeptBefore(id)
         ?.let { TurnNotes.propertiesOf(it.toTurn()) }
         .orEmpty()
 
-    /** What the chat before entry [id] told the web already. */
     fun searchedBefore(id: Long): List<String> = host.state.value.entries
         .filter { it.id < id }
         .flatMap { it.searched }
 
-    /** The entry before entry [id]: its request is the one a message that only goes on with it completes. */
     fun lastKeptBefore(id: Long): ChatEntry? = host.state.value.entries.lastOrNull {
         it.id < id && it.isKept
     }
 
-    /** The language the chat replies to [message] in: its own, or the chat's before it when too short to tell. */
     fun languageOf(message: String, id: Long): ReplyLanguage = ReplyLanguage.named(
         SpokenLanguage.inChat(message, historyBefore(id))
     )
 
-    /** The memory's use after the last answer; compacted when full or [isAsked]. */
     fun remember(isAsked: Boolean = false) {
         val usage = usage()
         host.reduce { it.copy(contextUsage = usage) }
@@ -104,10 +89,6 @@ internal class ChatKeeping(
         compaction = host.launch { compacted() }
     }
 
-    /**
-     * Compacts the chat so far into its summary before a question asked after a while; one compaction runs at a time
-     * ([compaction]), so another waits and Compacting does not clear early.
-     */
     suspend fun compactIfIdle() {
         loaded.await()
         val now = clock.now()
@@ -123,15 +104,11 @@ internal class ChatKeeping(
         running.join()
     }
 
-    /** The conversation written to the vault's history; the memory measured again first. */
     fun save() {
         remember()
         keep()
     }
 
-    /**
-     * Writes the conversation as it stands, a turn under way included, so if the app closes now it shows as stopped.
-     */
     fun keep() {
         host.launch {
             writing.withLock {
@@ -144,10 +121,8 @@ internal class ChatKeeping(
         }
     }
 
-    /** Returns once every write of the history asked for so far has ended. */
     suspend fun written() = writing.withLock { }
 
-    /** Nothing kept: the memory and the vault's history emptied. */
     fun clear() {
         // A compaction still running would bring the cleared chat back as its summary.
         compaction?.cancel()
@@ -179,7 +154,6 @@ internal class ChatKeeping(
         )
     }
 
-    // The ring says Compacting only while this runs: ended, failed or cancelled, it says the memory again.
     private suspend fun compacted() {
         host.reduce { it.copy(isCompacting = true) }
 
@@ -198,7 +172,6 @@ internal class ChatKeeping(
     companion object {
         private const val MAX_TURNS = 100
 
-        /** The first id of a turn asked in this session: the history read holds [MAX_TURNS] turns at most. */
         const val FIRST_NEW_ID = MAX_TURNS.toLong()
         private const val NONE = -1L
         private val IDLE = 30.minutes

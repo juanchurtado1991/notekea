@@ -8,10 +8,7 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * Splits a new note's title written with its folder ("Diary/2026-11-11") into title and folder: a "/" is dropped from a
- * file name, so no later step would find the note.
- */
+/** A "/" is dropped from a file name, so a title written with its folder would never be found later. */
 internal object NewNoteTitle {
     private const val SEPARATOR = '/'
 
@@ -26,7 +23,6 @@ internal object NewNoteTitle {
         val name = title.substringAfterLast(SEPARATOR).trim()
         val said = step[ActionField.FOLDER]?.trim(SEPARATOR)
 
-        // A folder that says another place is the one asked for, and "AC/DC tabs" is in no folder of the vault.
         val isFolder = if (said != null) {
             nameKeyOf(said).endsWith(nameKeyOf(folder))
         } else {
@@ -42,8 +38,7 @@ internal object NewNoteTitle {
         )
     }
 
-    // A renamed note's new title written with the folder it is in, which a rename leaves as it is: "Meetings/Stone and
-    // Co call" is no file's name, and the card would fail at Do it.
+    // A rename keeps the folder, so "Meetings/Stone and Co call" as a title would fail at Do it.
     private fun renamed(step: PlannedStep, notes: Collection<NoteEntry>): PlannedStep {
         val title = step[ActionField.TITLE] ?: return step
         val folder = title.substringBeforeLast(SEPARATOR, "")

@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 
-/** Every node of the scene, unmerged, as a screen reader would list them. */
 fun ImageComposeScene.nodes(): List<SemanticsNode> = semanticsOwners.flatMap {
     it.getAllSemanticsNodes(false)
 }
@@ -22,15 +21,10 @@ fun ImageComposeScene.texts(): List<String> = nodes().mapNotNull { node ->
         ?.joinToString { it.text }
 }
 
-/** The content descriptions the scene names (icons, dots). */
 fun ImageComposeScene.descriptions(): List<String> = nodes().flatMap { node ->
     node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
 }
 
-/**
- * Moves the pointer onto the middle of the node showing [text] (the [occurrence]-th one, from 0, when several show it),
- * presses and releases it, then renders [frames].
- */
 fun ImageComposeScene.clickText(
     text: String,
     occurrence: Int = 0,
@@ -43,7 +37,6 @@ fun ImageComposeScene.clickText(
         .any { it.text == text }
 }
 
-/** Moves the pointer onto the node showing [text], presses and releases the right button, then renders [frames]. */
 fun ImageComposeScene.rightClickText(text: String, frames: () -> Unit) {
     val center = nodes()
         .first { node ->
@@ -77,7 +70,6 @@ fun ImageComposeScene.rightClickText(text: String, frames: () -> Unit) {
     frames()
 }
 
-/** As [clickText], on the node named [description] (an icon button). */
 fun ImageComposeScene.clickDescription(description: String, frames: () -> Unit) = clickNode(0, frames) { node ->
     node
         .config
@@ -85,7 +77,6 @@ fun ImageComposeScene.clickDescription(description: String, frames: () -> Unit) 
         ?.contains(element = description) == true
 }
 
-/** Moves the pointer to [position], presses and releases it, then renders [frames]. */
 fun ImageComposeScene.click(position: Offset, frames: () -> Unit) {
     sendPointerEvent(PointerEventType.Move, position)
     sendPointerEvent(PointerEventType.Press, position)
@@ -93,7 +84,6 @@ fun ImageComposeScene.click(position: Offset, frames: () -> Unit) {
     frames()
 }
 
-/** Drags with the main button in [steps] equal moves, rendering [frames] after each and after letting go. */
 fun ImageComposeScene.drag(
     from: Offset,
     to: Offset,

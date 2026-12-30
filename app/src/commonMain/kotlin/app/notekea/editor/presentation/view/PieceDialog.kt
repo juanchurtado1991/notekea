@@ -64,10 +64,6 @@ private const val CODE_MAX_HEIGHT_DP = 360
 private const val CODE_MIN_HEIGHT_DP = 160
 private const val DIALOG_WIDTH_DP = 560
 
-/**
- * Edits a code block, query, link or video ([draft]) without its Markdown marks: [onSave] gets the result, [onNotePick]
- * a link whose note is to be looked for. `Mod+Enter` saves, since Enter writes a line in code.
- */
 @Composable
 internal fun PieceDialog(
     draft: PieceDraft,
@@ -83,7 +79,6 @@ internal fun PieceDialog(
     val isNewLink = opened != null && draft.range == null
     val isAddressFirst = isNewLink && opened.text.isNotBlank()
 
-    // Of the link as it was opened: an address being typed has no scheme yet, and keeps its field.
     val isNoteShown = opened?.isInVault == true
 
     LaunchedEffect(draft) { focus.requestFocus() }
@@ -156,7 +151,6 @@ private fun titleOf(content: PieceContent, isNewLink: Boolean) = when (content) 
     }
 }
 
-/** [content] ready for the note, a web link's or video's address made whole; null when that address leads nowhere. */
 private fun completed(content: PieceContent, opened: PieceContent): PieceContent? {
     if (content is PieceContent.Title) {
         return WebAddress
@@ -166,7 +160,6 @@ private fun completed(content: PieceContent, opened: PieceContent): PieceContent
             }?.let { content.copy(address = it) }
     }
 
-    // A link of the vault has its note chosen, and one left as it was is the note's own.
     val link = content as? PieceContent.Link ?: return content
     val before = (opened as? PieceContent.Link)?.address.orEmpty()
     val isAsItWas = before.isNotBlank() && link.address == before
@@ -176,7 +169,6 @@ private fun completed(content: PieceContent, opened: PieceContent): PieceContent
     return withAddress(link, address)
 }
 
-/** [link] to [address]: a link that showed its own address shows the new one. */
 private fun withAddress(link: PieceContent.Link, address: String): PieceContent.Link {
     val isAlone = link.text.isNotBlank() && link.text == link.address
 
@@ -275,7 +267,6 @@ private fun PieceFields(
     }
 }
 
-/** A code block's language, chosen from a menu; one the menu does not offer is kept in it. */
 @Composable
 private fun LanguageField(language: String, onChange: (String) -> Unit, modifier: Modifier) {
     val label = stringResource(Res.string.piece_language)

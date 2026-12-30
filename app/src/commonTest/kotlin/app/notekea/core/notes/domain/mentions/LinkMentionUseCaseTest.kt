@@ -50,7 +50,6 @@ class LinkMentionUseCaseTest {
         assertEquals("A [[Cafe\u0301|caf\u00E9]].", store.texts.getValue(LISBON))
     }
 
-    // Bug hunt 2026-11-17 (G4): `[[Pan [del dia]]]` was written, a link that never resolves.
     @Test
     fun `a note whose name a wiki link cannot hold is linked with a Markdown link`() = runTest {
         val target = RelativePath("Recipes/Pan [del dia].md")
@@ -69,7 +68,6 @@ class LinkMentionUseCaseTest {
         )
     }
 
-    // Audit: a plain `|` in a table row ended the cell in the middle of the link.
     @Test
     fun `in a table the bar before the words is escaped`() = runTest {
         assertEquals(true to "| We ate [[Arepas\\|arepas]]. | x |", link("| We ate arepas. | x |", "arepas"))

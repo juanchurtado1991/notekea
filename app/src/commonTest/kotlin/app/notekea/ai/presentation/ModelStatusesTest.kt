@@ -9,7 +9,6 @@ import app.notekea.core.presentation.formatSpeed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What each size shows in Settings → AI model, and its sizes in gigabytes. */
 class ModelStatusesTest {
     @Test
     fun `a failure belongs to its size, and the others can still be downloaded`() {

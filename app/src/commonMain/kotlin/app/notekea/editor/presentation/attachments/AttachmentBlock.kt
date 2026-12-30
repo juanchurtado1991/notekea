@@ -36,10 +36,6 @@ import app.notekea.resources.video_youtube_untitled
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * One embedded file as the note shows it: a picture, a chart, a file chip, a missing file with Locate…, or an embedded
- * note; a note that cannot be shown says why.
- */
 @Composable
 fun AttachmentBlock(
     view: AttachmentView,
@@ -75,7 +71,7 @@ fun AttachmentBlock(
     }
 }
 
-/** A YouTube video card that opens the video in the browser; showing it never uses the network, only a click does. */
+/** Showing it never uses the network, only a click does. */
 @Composable
 private fun YouTubeEmbed(view: AttachmentView.YouTube, modifier: Modifier) {
     val openLink = LocalLinkOpening.current
@@ -91,7 +87,6 @@ private fun YouTubeEmbed(view: AttachmentView.YouTube, modifier: Modifier) {
     )
 }
 
-/** A video card whose play button opens the video in a tab of its own. */
 @Composable
 private fun VideoEmbed(video: AttachmentView.File, onOpen: () -> Unit, modifier: Modifier) {
     val path = video.path
@@ -107,7 +102,6 @@ private fun VideoEmbed(video: AttachmentView.File, onOpen: () -> Unit, modifier:
     )
 }
 
-/** An embedded note: its title (a click opens it) and its rendered text, with working links and its own embeds. */
 @Composable
 private fun EmbeddedNote(
     note: AttachmentView.Note,
@@ -126,20 +120,16 @@ private fun EmbeddedNote(
     ) { ReadingView(note.text, note.nested, onIntent) }
 }
 
-// What a click on a file's chip does: a tab of Notekea for the files it shows, the file's app for the others it knows.
 private fun hintOf(path: RelativePath): StringResource = when {
     FilesShownHere.holds(path) -> Res.string.attachment_tab_hint
     KnownFiles.holds(path) -> Res.string.attachment_open_hint
     else -> Res.string.attachment_folder_hint
 }
 
-/** The link that opens the note at [path], as a click on a wiki link to it does. */
 internal fun noteLinkOf(path: RelativePath): ReadLink.Note = ReadLink.Note(path.bare(), LinkKind.WIKI)
 
 internal const val SECTION_SEPARATOR = " › "
 
-// A file found in the vault: a video's card, a picture, a chart drawn whole, a document's card with its first page, or
-// a chip.
 @Composable
 private fun FileBlock(
     file: AttachmentView.File,

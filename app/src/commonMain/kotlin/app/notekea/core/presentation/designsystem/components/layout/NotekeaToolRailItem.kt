@@ -3,7 +3,6 @@ package app.notekea.core.presentation.designsystem.components.layout
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/** One button of a [NotekeaToolRail]; [isSelected] means its panel is open, and [count] is what waits behind it. */
 @Immutable
 data class NotekeaToolRailItem(
     val icon: ImageVector,

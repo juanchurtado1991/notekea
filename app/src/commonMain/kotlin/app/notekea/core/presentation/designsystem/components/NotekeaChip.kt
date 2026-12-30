@@ -25,10 +25,6 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/**
- * A list item as a pill (a tag, an alias), with a small ✕ when [onRemove] is given, named [removeLabel] for screen
- * readers. The ✕ is not a focus stop: the list's field is.
- */
 @Composable
 fun NotekeaChip(
     label: String,

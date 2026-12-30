@@ -2,11 +2,6 @@ package app.notekea.search.domain
 
 import app.notekea.core.notes.domain.NoteFile
 
-/**
- * Decides what the index must do for a vault's [notes]: a note it does not hold, holds from another [version], or whose
- * size or date changed (or are unknown) is read; one that is gone is removed. Reading does not mean reindexing: the run
- * compares the text's hash first.
- */
 class PlanIndexUseCase {
     operator fun invoke(
         notes: Collection<NoteFile>,
@@ -45,7 +40,6 @@ class PlanIndexUseCase {
         )
     }
 
-    /** Whether the file is as it was when indexed: same size and date, both known. */
     private fun isSameFile(indexed: NoteFile, current: NoteFile): Boolean =
         current.size != null &&
             current.modifiedAt != null &&

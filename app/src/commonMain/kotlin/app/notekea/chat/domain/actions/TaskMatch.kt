@@ -10,11 +10,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
 
-/**
- * The open task of a note a step's words mean, as [openOf] finds it among all of them: none when it is a done one.
- * Tasks alike that differ ("call": "Call mom", "Call dentist", or in their dates) are [Several], never the first of
- * them; identical lines are the first.
- */
 sealed interface TaskMatch {
     data class One(val task: NoteTask) : TaskMatch
 
@@ -39,13 +34,11 @@ sealed interface TaskMatch {
             }
         }
 
-        /** The text of [task] with its date, which the index keeps apart: two of the same words are told by it. */
         fun textOf(task: NoteTask): String {
             val day = task.date?.iso?.takeIf { it !in task.text }
             return listOfNotNull(task.text.trim(), day?.let { "$DUE $it" }).joinToString(" ")
         }
 
-        /** The tasks of [note] as the plan's steps [before] leave them: added, written otherwise or taken out. */
         fun tasksOf(
             note: RelativePath,
             notes: Collection<NoteEntry>,
@@ -86,25 +79,16 @@ sealed interface TaskMatch {
             date = step.due?.let { CalendarDate.ofExactIso(it) }
         )
 
-        /**
-         * Those of [items] that are the very line [line] writes, never one that only holds its words: written so, else
-         * the same but for its marks, Markdown and case. A date is part of it.
-         */
         fun <T> writtenAs(items: List<T>, line: String, textOf: (T) -> String): List<T> = items
             .filter { textOf(it).trim() == line.trim() }
             .ifEmpty { items.filter { isWritten(textOf(it), line) } }
 
-        /** Whether [one] and [other] are the same text, their dates too, whatever their Markdown and case. */
         fun isWritten(one: String, other: String): Boolean =
             plain(one).isNotEmpty() && plain(one) == plain(other) && datesOf(one) == datesOf(other)
 
         private fun datesOf(text: String): Set<String> =
             DATE.findAll(text).map { it.value.replace(StringPatterns.WHITESPACE, "") }.toSet()
 
-        /**
-         * The open ones of the tasks [items] that [wanted] means: those written so, else the [closest] of all of them.
-         * A done one written so leaves none when [wanted] tells its date, as another of its words is of another day.
-         */
         fun <T> openOf(
             items: List<T>,
             wanted: String,
@@ -118,11 +102,6 @@ sealed interface TaskMatch {
             return closest(items, wanted, textOf).filter(isOpen)
         }
 
-        /**
-         * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them; none when it
-         * has no words. One that says less is another ("Pay rent" for "Pay rent and utilities"). Shared with
-         * [LineMatch].
-         */
         fun <T> closest(
             items: List<T>,
             wanted: String,
@@ -143,10 +122,6 @@ sealed interface TaskMatch {
                 .map { (item, _) -> item }
         }
 
-        /**
-         * Whether [text] holds [part] as whole words: a word cut inside ("tea" in "steak", "rent" in "current") is
-         * another word, so it never names the line.
-         */
         private fun holdsWhole(text: String, part: String): Boolean {
             val opensWord = part.first().isLetterOrDigit()
             val closesWord = part.last().isLetterOrDigit()
@@ -173,7 +148,6 @@ sealed interface TaskMatch {
             return false
         }
 
-        /** [text] as its words alone: no Markdown marks, no link targets, no task dates, lower case. */
         fun plain(text: String): String = text
             .replace(regex = DATE, replacement = "")
             .replace(regex = BLOCK_ID, replacement = "")

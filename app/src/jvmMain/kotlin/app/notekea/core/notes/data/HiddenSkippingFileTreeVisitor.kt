@@ -8,14 +8,9 @@ import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 
-/**
- * Walks the vault for the watcher without entering hidden folders. On Linux every watched folder costs an inotify
- * watch, and `.git` alone holds hundreds of folders; their changes are never shown, so they are never watched.
- * Folders that cannot be read are skipped instead of stopping the walk.
- */
+/** Hidden folders are never watched: on Linux each costs an inotify watch, and .git holds hundreds. */
 class HiddenSkippingFileTreeVisitor : FileTreeVisitor {
-    // The watcher walks its vault first, then each folder created in it. Only what is below the vault is checked:
-    // the vault's own folder may be named with a dot (`~/.notes` on Linux) and is still watched.
+    // Only names below the vault are checked: the vault folder itself may start with a dot.
     @Volatile
     private var vault: Path? = null
 
@@ -49,7 +44,6 @@ class HiddenSkippingFileTreeVisitor : FileTreeVisitor {
         )
     }
 
-    // A folder created inside a hidden one is not watched either: every name between the vault and it is checked.
     private fun isHiddenBelow(root: Path, path: Path): Boolean {
         if (path == root) return false
         if (!path.startsWith(root)) return isHidden(path)

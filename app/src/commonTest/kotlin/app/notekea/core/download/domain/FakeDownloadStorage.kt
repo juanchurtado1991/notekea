@@ -5,12 +5,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
-/**
- * [DownloadStorage] in memory: [partial] holds the downloaded bytes of each file and [installed] the verified ones;
- * [corrupted] files fail their checksum, as a damaged download does, and are deleted; [locked] ones cannot be deleted;
- * [isBroken] makes reading the free space fail, as a folder that cannot be written does, once [diskWait] ends: the disk
- * does not hear a cancellation.
- */
 class FakeDownloadStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : DownloadStorage {
     val partial = mutableMapOf<String, Long>()
     val installed = mutableSetOf<String>()

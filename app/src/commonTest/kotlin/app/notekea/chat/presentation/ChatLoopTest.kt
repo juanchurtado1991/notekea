@@ -29,7 +29,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The one loop works every request of the whole vault; a question back comes with its answers as buttons. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatLoopTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -91,7 +90,6 @@ class ChatLoopTest : ViewModelTestBase() {
             )
         }
 
-    // The code review of the chat's file drop: a file dropped after a question back is a new request, its text with it.
     @Test
     fun `a file dropped after a question back goes with a new request, not as the answer`() = runTest(testDispatcher) {
         val viewModel = asked(documentReader = BudgetFile)
@@ -109,8 +107,6 @@ class ChatLoopTest : ViewModelTestBase() {
         )
     }
 
-    // The code review of PR B: a tree menu's request was taken as the answer to a question back, carried the file
-    // dropped, and took the place of what the person was typing.
     @Test
     fun `a request from the window is a new task, alone, and what is typed stays`() = runTest(testDispatcher) {
         val viewModel = asked(documentReader = BudgetFile)
@@ -131,8 +127,6 @@ class ChatLoopTest : ViewModelTestBase() {
         assertEquals(expected, shown)
     }
 
-    // A person's report of 2026-12-04: "crea una carpeta", asked for its name, answered "sky", and the chat searched
-    // the notes for "sky" as a new request.
     @Test
     fun `a message after a question back, typed or chosen, answers it, the loop working on the request with it`() =
         runTest(testDispatcher) {
@@ -161,7 +155,6 @@ class ChatLoopTest : ViewModelTestBase() {
             )
         }
 
-    // Another request typed where the chat asked which was worked on as the answer to the one before.
     @Test
     fun `another request typed in place of an option is worked on alone`() = runTest(testDispatcher) {
         val viewModel = asked()
@@ -177,7 +170,6 @@ class ChatLoopTest : ViewModelTestBase() {
         )
     }
 
-    // The review of 2026-12-19 (P3): an answer chosen under an older turn was asked as answering the newest one.
     @Test
     fun `an answer chosen under an older question back answers that question`() = runTest(testDispatcher) {
         val viewModel = asked()

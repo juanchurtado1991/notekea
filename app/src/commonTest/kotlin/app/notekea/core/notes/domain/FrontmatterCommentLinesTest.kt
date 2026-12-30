@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The comment and blank lines under a property are not its lines, so setting, removing or merging it keeps them. */
 class FrontmatterCommentLinesTest {
     private val patch = FrontmatterPatch()
     private val merge = FrontmatterMerge()

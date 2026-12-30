@@ -25,17 +25,12 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Whether a request is about a private person is asked once a turn: the router's answer carries to the turn's end,
- * which asks only when nobody did.
- */
 class PersonAskedOnceTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(store)
     private val arepas = RelativePath("Arepas.md")
 
-    // A note about frogs the notes hold nothing for: no card, the web offered unless the person is private.
     @Test
     fun `the router's answer stands at the end, and the end asks only when the router did not`() = runTest {
         store.texts[arepas] = "# Arepas\n\nCornmeal, water and salt."

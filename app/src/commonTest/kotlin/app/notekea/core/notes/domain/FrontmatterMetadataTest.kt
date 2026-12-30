@@ -5,7 +5,6 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The names a note goes by, read from its frontmatter: tags, aliases and title, each key on its own. */
 class FrontmatterMetadataTest {
     private val reader = FrontmatterReader()
 
@@ -48,7 +47,6 @@ class FrontmatterMetadataTest {
         )
     }
 
-    // Bug hunt S5: a key written with a capital was ignored.
     @Test
     fun `keys are read whatever their case`() {
         val yaml =

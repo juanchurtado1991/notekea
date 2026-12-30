@@ -9,12 +9,7 @@ import app.notekea.chat.domain.writing.GoneLines
 import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.domain.markdown.LineMarks
 
-/** Text appended to a note again in a turn: every line of it already in an earlier append to that note. */
 internal object AppendedAgain {
-    /**
-     * What [tool] says instead of adding [step], whose text an earlier append holds; null for any other step. One that
-     * takes the place of [earlier] and leaves a line of it out is held once.
-     */
     fun heldOf(
         step: PlannedStep,
         context: ToolContext,
@@ -51,7 +46,6 @@ internal object AppendedAgain {
             "propose."
     }
 
-    /** [step] with the lines it no longer says of [earlier], whose place it takes: the card shows them. */
     fun inPlaceOf(earlier: PlannedStep, step: PlannedStep): PlannedStep {
         if (step.kind != ActionKind.APPEND_TEXT) return step
 

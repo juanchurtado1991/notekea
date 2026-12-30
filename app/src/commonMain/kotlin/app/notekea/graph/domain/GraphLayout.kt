@@ -8,17 +8,11 @@ import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/**
- * Where the graph's notes sit: on [rings] around a note, one per link away; the whole vault [spread] by forces within a
- * grid, so each round stays linear in the notes.
- */
 class GraphLayout {
-    /** [depths] as rings around (0, 0), folders side by side, the same way every time. */
     fun rings(graph: NoteGraph, depths: Map<RelativePath, Int>): Map<RelativePath, Point> {
         val points = HashMap<RelativePath, Point>()
 
-        // Each ring sits past the one inside it: a crowded inner ring measured alone would land outside a sparse
-        // outer one, and the rings would cross.
+        // Each ring goes past the inner one, or a crowded inner ring would cross a sparse outer one.
         var previousRadius = 0f
 
         graph
@@ -52,7 +46,6 @@ class GraphLayout {
         return points
     }
 
-    /** The whole [graph] after [rounds] of forces; [onRound] may stop it. */
     suspend fun spread(
         graph: NoteGraph,
         rounds: Int = ROUNDS,
@@ -159,7 +152,6 @@ class GraphLayout {
 
     private fun keyOf(column: Int, row: Int): Long = (column.toLong() shl Int.SIZE_BITS) xor (row.toLong() and INT_MASK)
 
-    // A sunflower spiral: an even start, and the same one every time.
     private fun spiral(index: Int): Point = pointAt(index * GOLDEN_ANGLE, SPIRAL_STEP * sqrt(index.toFloat()))
 
     private fun pointAt(angle: Float, radius: Float): Point = Point(cos(angle) * radius, sin(angle) * radius)

@@ -23,10 +23,6 @@ import app.notekea.resources.embed_unreadable_note
 import app.notekea.resources.embedded_note_open
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * An embedded note that cannot be shown, saying why: a missing note offers Create note, a missing heading or block
- * offers Open note, and a loop or too deep an embed is a warning (the deep one offering Open note).
- */
 @Composable
 internal fun EmbedNoticeBlock(
     view: AttachmentView.Notice,

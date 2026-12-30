@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change is what the task asks, in the task's words. */
 class UnaskedChangeTest {
     private fun contextOf(
         task: String,
@@ -60,7 +59,6 @@ class UnaskedChangeTest {
             )
         }
 
-    // A rewrite keeps every box as the note has it, so a task asked done beside it was left as it was, unsaid.
     @Test
     fun `a rewrite says the task asked done beside it is still to be done, and only then`() = runTest {
         val sorted = mapOf("note" to "Home", "text" to "sort the list")
@@ -109,14 +107,12 @@ class UnaskedChangeTest {
         )
     }
 
-    // The loop's eighth run: "tag it as urgent" tagged two notes with no question.
     @Test
     fun `tag it with two notes is held, as it points at one`() = runTest {
         assertEquals(
             "add_tag: not added yet",
             said(
                 ChangeTools.addTag,
-                // "it" is one note, as the frame's model says: the open one.
                 contextOf(
                     "tag it as urgent",
                     TaskFrame(

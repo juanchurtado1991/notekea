@@ -27,13 +27,8 @@ import app.notekea.core.presentation.designsystem.components.LocalFocusVisibilit
 import app.notekea.core.presentation.designsystem.components.followsFocusInput
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-// Past this a long item (a tab's name) ends in an ellipsis instead of widening the menu across the window.
 private const val MENU_MAX_WIDTH_DP = 360
 
-/**
- * Wraps [content] with a context menu that opens on right click ([onOpenByPointer] runs first), Shift+F10 or the Menu
- * key; nested areas open only the innermost. With [takesFocus] false the keyboard stays where it was.
- */
 @Composable
 fun NotekeaContextMenuArea(
     sections: List<List<NotekeaMenuItem>>,
@@ -53,7 +48,6 @@ fun NotekeaContextMenuArea(
     )
 }
 
-/** A [NotekeaContextMenuArea] whose sections are built only while it is open, for lists of many rows. */
 @Composable
 fun NotekeaContextMenuArea(
     menu: @Composable () -> List<List<NotekeaMenuItem>>,
@@ -97,8 +91,7 @@ fun NotekeaContextMenuArea(
 
 @Composable
 private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit) {
-    // The label of the item whose submenu is open; hovering another item closes it, moving into the submenu does
-    // not. A label, not the item: a choice in the submenu ("Start folded") rebuilds the items.
+    // A label, not the item: choosing in a submenu rebuilds the items.
     var openSubmenu by remember { mutableStateOf<String?>(null) }
 
     var hasKeyboard by remember { mutableStateOf(false) }
@@ -129,7 +122,6 @@ private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit
     }
 }
 
-/** The menu is laid out below its anchor, so the pointer position becomes an offset from the anchor's bottom. */
 @Composable
 private fun menuOffset(position: Offset, areaHeight: Int): DpOffset = with(LocalDensity.current) {
     DpOffset(position.x.toDp(), (position.y - areaHeight).toDp())
@@ -138,7 +130,7 @@ private fun menuOffset(position: Offset, areaHeight: Int): DpOffset = with(Local
 private fun Modifier.onSecondaryPress(onPress: (Offset) -> Unit): Modifier = pointerInput(onPress) {
     awaitEachGesture {
         val event = awaitPointerEvent()
-        // A nested area (a row inside a list that has its own menu) handles the press first and consumes it.
+        // A nested area handles the press first and consumes it.
         val isUnhandled = event.changes.none { it.isConsumed }
 
         val isSecondaryPress =

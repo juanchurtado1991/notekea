@@ -18,7 +18,6 @@ import app.notekea.chat.domain.understand.Writes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How many tools a turn is offered: its work's own, and the recall of its steps, within [Toolsets.MOST_TOOLS]. */
 class ToolsetsTest {
     @Test
     fun `the largest work's set and the recall of the turn's steps are offered within the limit`() {
@@ -36,7 +35,6 @@ class ToolsetsTest {
         assertEquals(listOf(true, true), listOf(offered.tools.size <= Toolsets.MOST_TOOLS, isRefused))
     }
 
-    // The web exams of 2026-12-01: 33 questions that needed the web never reached it, answered from a note alone.
     @Test
     fun `a question that asks for the web searches and reads pages beside the notes, and clips none`() {
         val web = listOf(WebSearchTool.NAME, FetchTool.NAME, ChangeTools.clip.name).map {
@@ -54,13 +52,10 @@ class ToolsetsTest {
         )
     }
 
-    // Third web suite 5 and held-out web 4 (2026-12-12): a research asked only as a question was written into a new
-    // note. Its turn is given no tool that writes; one asked to be kept, added or made a note keeps them.
     @Test
     fun `a research asked only as a question gets no tool that writes, one asked as a note does`() {
         val toolsets = Toolsets(mapOf(WorkKind.WEB to listOf(NamedTool(WebSearchTool.NAME), ChangeTools.writeNote)))
 
-        // What each request asks written is the model's to say, in any language: `WritesEvalChatModelTest`.
         val named = listOf(Writes.NOTHING, Writes.NEW_NOTE, Writes.IN_A_NOTE, null).map { writes ->
             toolsets
                 .of(kind = WorkKind.WEB, task = TurnTask("look it up online"), isWeb = true, writes = writes)
@@ -68,7 +63,6 @@ class ToolsetsTest {
                 .any { it.name == ChangeTools.writeNote.name }
         }
 
-        // "And tag it travel" after a research writes nothing, and is a change.
         val tagged = toolsets
             .of(
                 kind = WorkKind.WEB,
@@ -82,7 +76,6 @@ class ToolsetsTest {
         assertEquals(listOf(false, true, true, true, true), named + tagged)
     }
 
-    // Organizing's set is full: the web's tools take the places of those nothing read on the web asks for.
     @Test
     fun `a change asked with the web has its tools, the ends still there and no more than the limit`() {
         val web = listOf(WebSearchTool.NAME, FetchTool.NAME, ChangeTools.clip.name).map {
@@ -108,8 +101,6 @@ class ToolsetsTest {
         )
     }
 
-    // Held-out 12, batch 20f: "ok save that" under the overview was written again from Home, and cut off halfway. A
-    // file attached is written from, its text no note to keep as it is.
     @Test
     fun `an answer to keep is offered create_note and never write_note, a file attached both`() {
         val tasks = listOf(
@@ -146,7 +137,6 @@ class ToolsetsTest {
         )
     }
 
-    // "Si, guárdalo" under a page's answer clipped the page read, an address the person never wrote.
     @Test
     fun `a page is clipped only in a turn whose task writes its address`() {
         val asked = listOf("research compost and write me a note", "research https://foo.com/a and write me a note")
@@ -163,7 +153,6 @@ class ToolsetsTest {
         assertEquals(List(3) { listOf(false, true) }, clipping)
     }
 
-    // The review of 2026-12-17: an address alone took "trash" from a note to delete, and gave a search none asked.
     @Test
     fun `a change that only writes an address reads that page when asked to write it, and never searches`() {
         val web = listOf(WebSearchTool.NAME, FetchTool.NAME).map { NamedTool(it) }
@@ -207,7 +196,6 @@ class ToolsetsTest {
     }
 
     private companion object {
-        // Organizing's set in the app (`LoopTools`): 27 tools since rewrite_note and answer.
         const val LARGEST = 27
     }
 }

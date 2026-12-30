@@ -27,11 +27,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import kotlin.time.Clock
 
-/**
- * [GitRepository] with JGit on the vault's folder: one remote, `origin`, one branch; what Notekea writes for itself
- * stays out through `.git/info/exclude`, which is never committed nor touches the vault's own `.gitignore`. Whatever
- * changes the vault's files holds [locks], never while the network is waited for.
- */
+/** Whatever changes the vault's files holds [locks], never while waiting for the network. */
 class JGitRepository(
     private val dispatchers: AppDispatchers,
     private val clock: Clock,
@@ -51,8 +47,7 @@ class JGitRepository(
         pointTo(git, remoteUrl)
         var isConnected = false
 
-        // One that could not be reached, or takes no push, leaves the vault as it was, with the remote it syncs with:
-        // its notes brought in would be sent to that one.
+        // A remote that fails leaves the vault and its current remote untouched, or its notes would be sent there.
         try {
             JGitCommit.all(git, FIRST_MESSAGE)
             fetch(git, token)
@@ -67,7 +62,7 @@ class JGitRepository(
 
             pushIn(git, token)
 
-            // Git's calls do not stop when cancelled: it is taken back here, or kept to the end.
+            // Git calls ignore cancellation: it is undone here or kept to the end.
             currentCoroutineContext().ensureActive()
 
             withContext(NonCancellable) {
@@ -82,7 +77,7 @@ class JGitRepository(
     }
 
     override suspend fun takeBack(vaultPath: String, remoteUrl: String?) {
-        // Any other repository is the person's own, perhaps never synced here: nothing is written in it.
+        // Any other repository is the person's own: nothing is written in it.
         val isTried = opened(vaultPath) { JGitStart(it).isOpen }.valueOrNull() ?: false
         if (isTried) git(vaultPath, remoteUrl) {}
     }
@@ -102,8 +97,6 @@ class JGitRepository(
         start.end()
     }
 
-    // The app closed, or going back failed, while another remote was tried: taken back, or ended when it is the one
-    // [kept]. A merge cut short is the person's to repair first.
     private suspend fun settleAttempt(git: Git, kept: String?) {
         val start = JGitStart(git)
         val isLeft = start.isOpen && (start.isGoingBack || !JGitRepair(git).isUnfinished)
@@ -115,7 +108,6 @@ class JGitRepository(
 
     private fun addressOf(git: Git): String? = git.repository.config.getString(REMOTE, ORIGIN, URL)
 
-    // What was fetched is known of the remote it came from: another one starts with nothing known.
     private fun pointTo(git: Git, url: String) {
         if (addressOf(git) != url) JGitBranches.forgetRemote(git)
         val config = git.repository.config
@@ -167,8 +159,7 @@ class JGitRepository(
         val root = File(vaultPath)
         if (!root.isDirectory) return@withContext emptyList()
 
-        // Never into a hidden folder: .git's objects outnumber the notes and this runs after
-        // every sync, and a note beside its copy in .trash would be a conflict nothing settles.
+        // Skips hidden folders: a note beside its copy in .trash would be a conflict nothing settles.
         root
             .walkTopDown()
             .onEnter {
@@ -206,7 +197,6 @@ class JGitRepository(
             }
 
             ConflictChoice.BOTH -> {
-                // "Note (mine).md" may be there from an earlier conflict: a free name, never a failure.
                 val wanted = File(vaultPath, ConflictCopies.mineOf(note).value)
 
                 FreeFile.moveBeside(copy.toFile(), wanted)
@@ -265,8 +255,7 @@ class JGitRepository(
         }
     }
 
-    // In the middle of a merge or a rebase the notes may hold Git's conflict marks, which a commit would send to
-    // every device: the person repairs the vault first (Settings → Sync's repair, `JGitRepair`).
+    // Mid-merge notes may hold conflict marks a commit would send to every device.
     private fun refuseUnfinished(git: Git) {
         check(!JGitRepair(git).isUnfinished) { INTERRUPTED }
     }
@@ -275,9 +264,9 @@ class JGitRepository(
         git
             .fetch()
             .setRemote(ORIGIN)
-            // A branch the remote no longer has is not taken for one that holds our commits.
+            // A branch the remote no longer has must not count as holding our commits.
             .setRemoveDeletedRefs(true)
-            // A network that stopped answering ends the sync with an error, never a ring that turns for good.
+            // A silent network must end the sync with an error, not hang it.
             .setTimeout(NETWORK_SECONDS)
             .setCredentialsProvider(credentialsOf(token))
             .call()
@@ -293,9 +282,7 @@ class JGitRepository(
         val head = git.repository.resolve(JGitMerge.HEAD) ?: return
         val branch = git.repository.branch
 
-        // With nothing the remote lacks there is nothing to push, and the remote is not asked to be written: a
-        // repository the person can only read (someone else's notes, a read-only token) still connects and syncs
-        // what it publishes.
+        // With nothing to push, no write is asked, so a read-only repository still connects.
         val isUpToDate = head == git.repository.resolve(JGitBranches.REMOTE_REFS + branch)
 
         if (isUpToDate) {
@@ -333,9 +320,7 @@ class JGitRepository(
             it.isNotBlank()
         }?.let { UsernamePasswordCredentialsProvider(TOKEN_USER, it) }
 
-    // Written in the vault's own repository, where the person's own Git reads it too. Notes stay byte for byte as
-    // written, whatever line ends the computer's settings want. And nothing here can sign: with a repository that asks
-    // for it every commit, a merge's or a rebase's too, would fail.
+    // Notes stay byte for byte, and commit signing is off as nothing here can sign.
     private fun keepSyncable(git: Git) {
         val config = git.repository.config
         val areLineEndsKept = config.getString(CORE, null, AUTO_CRLF) == FALSE
@@ -348,7 +333,6 @@ class JGitRepository(
     }
 
     private companion object {
-        // As long as a slow connection may stay silent in the middle of a fetch or a push.
         const val NETWORK_SECONDS = 60
         const val MAIN = "main"
         const val CORE = "core"
@@ -370,7 +354,6 @@ class JGitRepository(
         const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
 
-        // Notekea's own files: a half-written save, its trash, Obsidian's window layout, macOS's folder files.
         val EXCLUDED = listOf(
             "*.notekea-tmp",
             ".trash/",

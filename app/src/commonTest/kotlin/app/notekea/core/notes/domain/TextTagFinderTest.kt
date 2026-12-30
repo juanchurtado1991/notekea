@@ -33,7 +33,6 @@ class TextTagFinderTest {
         assertEquals(listOf("outside"), TextTagFinder().tags(lines))
     }
 
-    // Bug hunt S4: parentheses in a link's target, or an address's anchor, ended the target and made a tag.
     @Test
     fun `an anchor after parentheses in a link, in an address or after a quote is no tag`() {
         val lines = sequenceOf(
@@ -45,7 +44,6 @@ class TextTagFinderTest {
         assertEquals(listOf("book"), TextTagFinder().tags(lines))
     }
 
-    // "#हिन्दी" was the tag "ह": its vowel signs are marks, not letters.
     @Test
     fun `a tag in Hindi or Thai is read whole, with its marks`() {
         val text = "Notes on #हिन्दी and #ที่นี่ today."

@@ -7,11 +7,6 @@ import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The chat panel: its [entries] (oldest first), the [question] being written, the [scope] it will be asked of (the
- * open note is [noteName], its folder [folderName]) and the model in use ([tier]); where the person is ([working]) as
- * chips, the place told only once added ([isPlaceShared]), the selection unless removed.
- */
 data class ChatState(
     val entries: List<ChatEntry> = emptyList(),
     val question: String = "",
@@ -26,10 +21,7 @@ data class ChatState(
     val working: WorkContext? = null,
     val isPlaceShared: Boolean = false,
     val isSelectedHidden: Boolean = false,
-    // The folders a note the chat creates can go to, the vault's root first.
     val folders: List<RelativePath> = emptyList(),
-    // A file dropped on the chat, read, which the next request carries; [isDropping] while one is dragged over it,
-    // [isReading] while one dropped is read, and what to say of the last drop ([attachProblem]).
     val attached: AttachedFile? = null,
     val isDropping: Boolean = false,
     val isReading: Boolean = false,
@@ -37,7 +29,6 @@ data class ChatState(
 ) {
     val isAnswering: Boolean get() = entries.lastOrNull()?.isAnswering == true
 
-    /** What the model is told of where the person is: the place added, or the selection, with where it was made. */
     val shared: WorkContext?
         get() {
             val context = working ?: return null

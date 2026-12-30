@@ -1,24 +1,16 @@
 package app.notekea.architecture
 
-/**
- * The operands and brackets of a Kotlin file's tokens, as [GrammarCopies] reads them: what stands before or after an
- * operator, the bracket a token is in, a `when` branch's end, and the scopes whose calls read a text with no receiver.
- */
 internal class TokenOperands(private val values: SourceValues) {
     private val tokens = values.kotlin.tokens
 
-    /** The innermost bracket each token is in, by its index; -1 at the file's top. */
     val openers = openersOf()
 
     fun textOf(at: Int): String = tokens.getOrNull(at)?.let {
         it.literal?.let { "" } ?: it.text
     } ?: ""
 
-    // `for (x in xs)` is a loop, not a test.
     fun isLoop(at: Int): Boolean = openers[at] > 0 && textOf(at = openers[at] - 1) == "for"
 
-    // The operand that ends right before the token at [at]: `line.first()`, `MarkdownSyntax.QUOTE`, `"#"`,
-    // `PIPE.let { it }`.
     fun before(at: Int): Pair<Int, Int>? {
         var start = at
 
@@ -56,7 +48,6 @@ internal class TokenOperands(private val values: SourceValues) {
         return (start to at).takeIf { start < at }
     }
 
-    // The operand that starts right after the token at [at].
     fun after(at: Int): Pair<Int, Int>? {
         var end = at + 1
 
@@ -94,7 +85,6 @@ internal class TokenOperands(private val values: SourceValues) {
         return at
     }
 
-    /** What the lambda the token at [at] is in is called on: `lines` of `lines.map { it.split('|') }`. */
     fun lambdaReceiverOf(at: Int): Pair<Int, Int>? {
         val open = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
             openers[it].takeIf { open -> open >= 0 }
@@ -106,10 +96,6 @@ internal class TokenOperands(private val values: SourceValues) {
         return if (isCalledOn) before(open - 2) else null
     }
 
-    /**
-     * Whether a call with no receiver at [at] reads a text: it is in an extension of a text (`fun String.isQuote() =
-     * startsWith("> ")`) or in a scope function's block on one (`with(l) { … }`, `l.run { … }`).
-     */
     fun isTextScope(at: Int): Boolean {
         val isScoped = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
             openers[it].takeIf { open -> open >= 0 }
@@ -120,7 +106,6 @@ internal class TokenOperands(private val values: SourceValues) {
         return isScoped || isInTextExtension(at)
     }
 
-    // `with(x) {` or `x.run {`, `x.apply {`: a block whose calls with no receiver are on `x`.
     private fun isScopeBlock(open: Int): Boolean {
         val isWith = textOf(at = open - 1) == ")" && textOf(at = values.pairOf(index = open - 1) - 1) == "with"
 
@@ -128,8 +113,6 @@ internal class TokenOperands(private val values: SourceValues) {
         return isWith || isRun
     }
 
-    // Whether a declaration the token at [at] is in extends a text, up to its function: `fun String.x()`,
-    // `fun CharSequence?.x()`, `val String.isQuote get() = …`, its getter on a line of its own too.
     private fun isInTextExtension(at: Int): Boolean {
         for (declared in at - 1 downTo 0) {
             val keyword = textOf(declared)
@@ -149,8 +132,6 @@ internal class TokenOperands(private val values: SourceValues) {
         return false
     }
 
-    // Where the declaration at [declared] ends: past its getter on a line of its own too (`val String.x: Boolean⏎
-    // get() = …`).
     private fun declarationEnd(declared: Int): Int {
         val end = SourceValues.statementEnd(tokens, declared)
         val isGetter = textOf(at = declared) == "val" && textOf(at = end) == "get"

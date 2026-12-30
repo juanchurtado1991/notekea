@@ -15,14 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** [content] with a [card] below it on hover, for detail too rich for a plain tooltip. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotekeaCardTooltip(card: @Composable () -> Unit, content: @Composable () -> Unit) {
     TooltipBox(
         TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
         {
-            // In another layer of the window, like NotekeaTooltip's: selection there crashed across layers.
+            // In another window layer, like the plain tooltip: selection there crashed across layers.
             DisableSelection {
                 Surface(
                     shape = MaterialTheme.shapes.medium,

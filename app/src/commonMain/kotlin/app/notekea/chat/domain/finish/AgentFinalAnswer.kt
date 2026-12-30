@@ -12,26 +12,10 @@ import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
 
-/**
- * The answer agent mode ends a question with, written from what its moves found and nothing else: shaped with
- * Markdown, and saying what the notes do not hold instead of filling it in.
- */
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     private val heldReader = HeldReader(llmEngine)
     private val answerNames = AnswerNames(llmEngine)
 
-    // The person's memory is true as the notes are ("my sister" is Rosa). An answer from the web has more room, as its
-    // links take it. Of no note: its frame found none the task is about, and no tool worked a figure out.
-
-    /**
-     * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
-     * it looked nothing up or the model fails, and with none the model's failure. Of no note ([isOfNoNote]), one
-     * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all. When the
-     * note the task means was read ([isMeantRead]), a conclusion it backs is never told as not found; one that
-     * tells of a change is, when none was made ([isUnchanged]).
-     * One that gives figures nothing backs ([madeUpIn]) is asked for once without them ([backedOf]), beside a [summary]
-     * that gives none.
-     */
     suspend fun written(
         task: TurnTask,
         found: List<Found>,
@@ -48,7 +32,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         isUnchanged: Boolean = false,
         madeUpIn: (String) -> List<String> = { emptyList() }
     ): FoundAnswer {
-        // "(search … again: its result is above)" is no result.
         val looked = found.filter { it.isResult }
         if (looked.isEmpty()) return FoundAnswer(summary)
         val found = saidOf(memory = memory) + Found.textsOf(looked)
@@ -65,7 +48,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
 
-        // The conclusion's names, read when an answer may have lost one, and once for all of them.
         val names = mutableMapOf<String, List<String>>()
 
         val written = try {
@@ -79,8 +61,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written
 
-        // An answer asked short leaves facts out as asked, but none of the notes asked about: a quick summary of
-        // October's meetings must still tell every meeting its conclusion told.
         val isBrief = short.isNotEmpty()
         val isLeft = (isBrief && !isOfEach) || AnswerPrompt.isNotFoundReply(first)
 
@@ -91,8 +71,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 task,
                 first,
                 messages,
-                // What a task of no note lacks is not pushed back in: a trip "in April" would be told as the best time
-                // to visit, over the answer that said the notes lack it.
                 if (held != Held.ALL && isOfNoNote) "" else conclusion,
                 looked,
                 isBrief,
@@ -110,7 +88,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         if (isShort) onText(summary)
         val kept = if (isShort) summary else told
 
-        // The answer may add what the notes write beside the fact asked, and has added a total no one worked out.
         val isBacked =
             summary.isBlank() ||
                 madeUpIn(kept).isEmpty() ||
@@ -125,18 +102,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return FoundAnswer(ToolTraces.without(text).ifEmpty { summary }, held)
     }
 
-    // Whether the move's own [summary] (never a held draft) stands over a not found reply written from the same
-    // results, which said they hold what is asked: all of it, or part, when what was found writes its names and
-    // figures. "What do you think of this trip?" is only part held by the trip's note, as no note writes an opinion.
     private suspend fun isStanding(task: TurnTask, summary: String, found: List<String>, held: Held?): Boolean = when {
         AnswerPrompt.isNotFoundReply(summary) -> false
         held == Held.PART -> answerNames.isBacked(task.text, summary, found + task.text)
         else -> held == Held.ALL
     }
 
-    // [answer] without the figures nothing backs: asked for once so, or the move's own [summary] unless that second one
-    // gives none of them and loses less of what both held and was found, the [names] already read included. A total
-    // made up is worse than a detail left out.
     private suspend fun backedOf(
         task: TurnTask,
         answer: String,
@@ -170,8 +141,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return kept
     }
 
-    // A model that fails on the answer leaves the move's own [summary]; with none, its [failure] ends the turn: an
-    // empty answer would read as the notes lacking it, and offer the web.
     private fun failedOf(
         summary: String,
         failure: LlmError,
@@ -182,8 +151,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         failure.takeIf { summary.isBlank() }
     )
 
-    // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
-    // the answer tells of and what was found backs it.
     private suspend fun isShortOfNotes(
         task: TurnTask,
         answer: String,
@@ -198,10 +165,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             answerNames.isBacked(task.text, summary, Found.textsOf(looked))
     }
 
-    // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
-    // keep them, a model may still answer "no dated task" over the two it drafted. The second answer stands only
-    // when it is one and loses fewer; a not found reply is never pushed into an answer, and a second that does not
-    // fit the context leaves the first.
     private suspend fun keptOf(
         task: TurnTask,
         first: String,
@@ -253,13 +216,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val figures = AnswerFacts.lost(conclusion, looked, answer, asked)
         if (capitals.isEmpty()) return figures
 
-        // A name the conclusion sets aside is not lost: "Atomic Habits is ticked", of the books still to read.
         val written = names.getOrPut(conclusion) { answerNames.of(task.text, conclusion)?.gives.orEmpty() }
         return figures + capitals.filter { word -> written.any { AnswerFacts.isNameIn(word, it) } }
     }
 
-    // The answer [messages] ask for, shown as it is written, as an answer from the notes always was; a failing model
-    // throws its LlmException.
     private suspend fun streamed(
         messages: List<ChatMessage>,
         room: Int,
@@ -272,7 +232,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             .collect { piece ->
                 written.append(piece)
 
-                // The not found reply is said as one, never shown as it is written.
+                // The not-found reply must never be shown while it streams.
                 val text = written.toString()
                 val isMark = AnswerPrompt.NOT_FOUND.startsWith(text.trim()) || AnswerPrompt.opensNotFound(text)
                 if (!isMark) onText(text)
@@ -281,7 +241,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return written.toString()
     }
 
-    // How much of the task what was [looked] up holds: nothing when every search came back empty, else asked.
     private suspend fun heldOf(
         task: String,
         looked: List<Found>,
@@ -311,12 +270,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     }
 
     companion object {
-        /** Said before a result kept aside and made again, which is then shown whole once more. */
         const val SHOWN_AGAIN = "(Made again: its result was kept aside, so here it is whole.)\n"
 
         private const val ANSWER_TOKENS = 700
 
-        // A recipe with its page linked in every line is cut short at 700.
         private const val WEB_ANSWER_TOKENS = 1_200
     }
 }

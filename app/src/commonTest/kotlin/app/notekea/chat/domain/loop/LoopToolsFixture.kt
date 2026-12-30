@@ -13,7 +13,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 
-/** The loop's toolsets as the app builds them, every service a fake that finds nothing. */
 fun loopToolsets(): Toolsets {
     val engine = FakeLlmEngine()
     val cache = NoteTextCache(FakeNoteContentStore())

@@ -30,10 +30,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A note write_note writes may take as sources the pages the turn read, by their address: it is written from the
- * page's text and cites it; an address the turn did not read is refused, and the model told to fetch it first.
- */
 class PageSourcesTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())
@@ -108,10 +104,8 @@ class PageSourcesTest {
             .flatMap { it.content }
             .map { it.text }
 
-        // Written once: the year in the page's address is backed by its citation, not asked to be taken out.
         val writes = engine.generated.count { it.first().text.startsWith(WRITER) }
 
-        // Once the note is written, the card keeps the page by its address, not its text.
         assertEquals(
             listOf(
                 listOf("# Dulce de leche\n\n$TEXT [example.org]($PAGE)\n"),
@@ -155,7 +149,6 @@ class PageSourcesTest {
         )
     }
 
-    // The code review of 2026-12-02: the address the model wrote had to equal the one read, letter for letter.
     @Test
     fun `a page read is the same page written with its letters as codes, a place in it or another case`() = runTest {
         val read = "https://es.wikipedia.org/wiki/T%C3%BAnel_del_Cristo_Redentor"
@@ -189,8 +182,6 @@ class PageSourcesTest {
         assertEquals(listOf(true, true, true), written.map { it.startsWith("write_note: added") })
     }
 
-    // The E2B's research of 2026-12-03: nine failed turns named a page by its title, by a piece of its address or
-    // by the heading of the result that showed it, were told no note is so named, and spent their steps on it.
     @Test
     fun `a page read is the source a model names by its title, a part of its address or its result's heading`() =
         runTest {
@@ -225,7 +216,6 @@ class PageSourcesTest {
             assertEquals(listOf(true, true, true, false), written.map { it.startsWith("write_note: added") })
         }
 
-    // The writer as a model writes from its sources: the first source's text, then how its heading cites it.
     private fun writtenFrom(prompt: String): String = prompt
         .substringAfter(delimiter = "### ")
         .lines()

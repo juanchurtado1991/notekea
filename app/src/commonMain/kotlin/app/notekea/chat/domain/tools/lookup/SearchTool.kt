@@ -14,9 +14,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Note passages that match some words, notes whose properties hold one, and every note whose text writes them all.
- */
 class SearchTool(private val passageSearch: PassageSearch, private val noteTextCache: NoteTextCache) : ChatTool {
     override val name = NAME
     override val description =
@@ -49,8 +46,6 @@ class SearchTool(private val passageSearch: PassageSearch, private val noteTextC
         )
     }
 
-    // The passages are the best few: a task about every note that mentions a word needs them all, by name (the
-    // loop's fifth run tagged all six journal notes for "the ones that mention the garden" from four passages).
     private suspend fun writing(query: String, context: ToolContext): List<String> {
         val words = wordsOf(query)
         if (words.isEmpty()) return emptyList()
@@ -75,8 +70,6 @@ class SearchTool(private val passageSearch: PassageSearch, private val noteTextC
         return listOf("Every note that writes \"$said\" (${names.size}): ${CutList.inLine(names, WRITING_NOTES)}")
     }
 
-    // The notes and charts whose name writes every word of the query: "Study Cards" is the chart "Ecosistema Qwen y
-    // Study Cards", not a contract whose passage writes the words.
     private fun named(query: String, context: ToolContext): List<String> {
         val words = wordsOf(query)
         if (words.isEmpty()) return emptyList()
@@ -101,10 +94,7 @@ class SearchTool(private val passageSearch: PassageSearch, private val noteTextC
         return listOf("Named so: ${CutList.inLine(said, WRITING_NOTES)}")
     }
 
-    // A word as a folded text writes it, whole, in its singular or its plural: "invoice" is written by "invoices" and
-    // "cafe" by "Café", "cat" is not by "category". A note's text is searched as it is, not split into its words.
-    // Of a plural's two singulars, the one the notes write: "notes" is "note" where the notes write "note", not
-    // "not"; "reuniones" is "reunion", as no note writes "reunione".
+    // Of a plural's two singulars, the one the notes write is taken: "notes" is "note", not "not".
     private fun writtenAs(word: String, bodies: Collection<String>): Regex {
         val bare = word.removeSuffix("s")
         val stem = word.removeSuffix("es")
@@ -124,15 +114,12 @@ class SearchTool(private val passageSearch: PassageSearch, private val noteTextC
         return Regex("${WholeWord.START}(?:$forms)(?:s|es)?${WholeWord.END}")
     }
 
-    // The words of a text, folded, split at every mark: split at spaces, commas, stops and "?" only, a word would
-    // keep its quotes, its brackets or its "¿".
     private fun wordsOf(text: String): Set<String> = TextFolder
         .words(text, MIN_WORD)
         .toSet()
 
-    // The index reads a note's text, not its frontmatter: notes whose properties hold a word of the query. One
-    // already among the passages is listed too, as its passage may not say them. They are a few, as the passages are:
-    // one word is enough to match, so how many more do is not said, or the model goes and reads notes of other matters.
+    // The index skips frontmatter, so properties are matched apart; the count left out is not told, or the model
+    // wanders.
     private fun propertiesMatching(query: String, context: ToolContext): List<String> {
         val words = wordsOf(query)
 

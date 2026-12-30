@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.templates.TemplateInsertion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where a template goes in a note: over the selection, or over a note with no text yet. */
 class TemplateInsertionTest {
     private val insertion = TemplateInsertion()
     private val template = NoteDocument.fromText("---\ntags: meeting\n---\n# Sync\n- [ ] \n")
@@ -58,8 +57,6 @@ class TemplateInsertionTest {
         )
     }
 
-    // The code review of 2026-12-11: a note with a byte order mark and no frontmatter lost the mark, and took the
-    // template's line breaks instead of its own.
     @Test
     fun `a note with a byte order mark and no frontmatter keeps the mark and its own line breaks`() {
         val note = NoteDocument.fromText("\uFEFFHello\r\nWorld\r\n")

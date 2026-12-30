@@ -32,12 +32,6 @@ import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.web.domain.PageProblem
 
-/**
- * Writes the text a step will add before its card is shown, so the person confirms the real text: a new note's body, a
- * note written from other notes (long ones digested first), a template filled in, or a pasted text turned into linked
- * notes with an index. Steps that write nothing come back as they were. The web links of what the model writes are
- * checked ([WebLinks]); a page clipped, a note written again and the person's own text keep theirs.
- */
 class ComposeNotesUseCase(
     private val llmEngine: LlmEngine,
     private val noteTextCache: NoteTextCache,
@@ -75,7 +69,6 @@ class ComposeNotesUseCase(
             withCards(step, vaultPath, notes, earlier, links)
         }
 
-        // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
         ActionKind.REWRITE_NOTE -> {
             written { rewriter.of(step, vaultPath, notes, earlier) }
         }
@@ -99,7 +92,6 @@ class ComposeNotesUseCase(
         }
     }
 
-    // What [write] makes of a step, or why it could not: the model failed, or there was nothing to write.
     private suspend fun written(write: suspend () -> ActionStep): Outcome<ActionStep, ActionProblem> = try {
         Outcome.Success(write())
     } catch (exception: LlmException) {
@@ -108,7 +100,6 @@ class ComposeNotesUseCase(
         Outcome.Failure(problem.problem)
     }
 
-    // [step] with the web links of what it adds checked, those of the notes it changes known as the person's own.
     private suspend fun linked(
         step: ActionStep,
         request: TurnTask,
@@ -157,7 +148,6 @@ class ComposeNotesUseCase(
         val placed = PlanPaths.filesAfter(earlier, notes.map { it.file.path })
         val known = LinkResolver.of(placed + step.notes + content.map { it.path })
 
-        // The person's own text is kept as written: its headings, code and links are theirs, not a model's slips.
         val written = if (drafted.isKept) {
             content
         } else {
@@ -173,8 +163,6 @@ class ComposeNotesUseCase(
         )
     }
 
-    // [step] with where its text goes in each of its notes the vault has, as they are once the [earlier] steps added
-    // theirs.
     private suspend fun placed(
         step: ActionStep,
         vaultPath: String,
@@ -191,7 +179,6 @@ class ComposeNotesUseCase(
         return step.copy(places = places.toMap())
     }
 
-    // [text] once [step] adds its own to it, where Do it puts it.
     private fun added(text: String, step: ActionStep): String {
         val own = step.text.orEmpty()
 
@@ -217,7 +204,6 @@ class ComposeNotesUseCase(
             .bodyOf(vaultPath, note)
             .orEmpty()
 
-        // The lines the turn adds before it count: two steps added to a numbered list are its 3 and its 4.
         val added = PlanPaths
             .changesOf(path, earlier)
             .filter { it.kind == ActionKind.APPEND_TEXT }
@@ -232,7 +218,6 @@ class ComposeNotesUseCase(
     private fun pageFailed(reason: PageProblem, url: String): Outcome<ActionStep, ActionProblem> =
         problem(ActionProblem.PageFailed(reason, url))
 
-    // A chart's file, drawn by the app from the steps and arrows the step's text writes, named by its title.
     private suspend fun charted(
         step: ActionStep,
         vaultPath: String,
@@ -245,7 +230,6 @@ class ComposeNotesUseCase(
         val baseName = NoteFileName.of(step.title)
         val fileName = baseName + ChartFile.EXTENSION
 
-        // A folder asked for, else where the chat drew this chart before, else the charts' folder.
         val folder = step.folder
             ?: drawn.firstOrNull { nameKeyOf(it.name) == nameKeyOf(fileName) }?.parent
             ?: ChartFile.FOLDER
@@ -257,7 +241,6 @@ class ComposeNotesUseCase(
             drawn
         )
 
-        // A chart there already is the one changed, written over only as it is now ([ActionStep.line]).
         return Outcome.Success(
             step.copy(
                 notes = listOfNotNull(place.path.takeIf { place.before != null }),
@@ -267,10 +250,6 @@ class ComposeNotesUseCase(
         )
     }
 
-    /**
-     * The study cards of the step's note, to add at its end, made from it with its attached documents, or from what an
-     * [earlier] step of the turn writes it with.
-     */
     private suspend fun withCards(
         step: ActionStep,
         vaultPath: String,
@@ -289,7 +268,6 @@ class ComposeNotesUseCase(
         val attached = read?.text?.takeIf { read.attached.isNotEmpty() }
         val drafted = draftedBy(origin.maker).takeIf { entry == null }
 
-        // Made with no text of its own yet (from a template): what the vault has at its path is another note.
         val isUnwritten =
             entry == null && origin.maker != null && drafted == null
         if (isUnwritten) return problem(ActionProblem.UnknownNote(note.nameWithoutExtension))
@@ -301,17 +279,12 @@ class ComposeNotesUseCase(
             .map { placed(step.copy(text = known.kept(it)), vaultPath, notes, earlier) }
     }
 
-    // The text the step that makes a new note writes: a note's own, or for the index of notes from a text all of
-    // them, the text they were made from; null for a note the vault has, or a template with nothing written in it yet.
     private fun draftedBy(maker: ActionStep?): String? = maker
         ?.takeIf { it.template == null }
         ?.content
         ?.takeIf { it.isNotEmpty() }
         ?.joinToString(separator = "\n\n") { it.text }
 
-    /** A web page clipped as written: its note is the page's, never cleaned like the model's notes. */
-    // The page alone, or with the pages it links under its path when the request says so; asked when it says neither
-    // of the one page it pastes.
     private suspend fun clipped(
         step: ActionStep,
         request: TurnTask,
@@ -362,8 +335,6 @@ class ComposeNotesUseCase(
         }
     }
 
-    // A page the model found is clipped alone. So is one of several the request pastes, as the sources of research,
-    // unless it asks for their linked pages: the question would stop the research for a choice it never offered.
     private suspend fun clipAskedOf(url: String, request: TurnTask): ClipAsked {
         val pasted = UrlsNamed.writtenIn(request.text)
         if (url !in pasted) return ClipAsked(true)
@@ -372,7 +343,6 @@ class ComposeNotesUseCase(
         return if (isAlone) asked else asked.copy(true)
     }
 
-    // The template as Do it fills it in, kept as the person wrote it. One that cannot be read makes no note.
     private suspend fun fromTemplate(
         step: ActionStep,
         template: RelativePath,
@@ -391,7 +361,6 @@ class ComposeNotesUseCase(
         val title = step.title.orEmpty()
         val what = step.text
 
-        // The text the request gives the note is its body, as written; with none and nothing asked of it, it is empty.
         val pasted = request.given
 
         if (pasted != null) {
@@ -415,7 +384,6 @@ class ComposeNotesUseCase(
         return Drafted(listOf(draft))
     }
 
-    // The notes are in the model's own words, so of the text they keep only its figures and addresses can be compared.
     private suspend fun fromText(
         step: ActionStep,
         request: TurnTask,
@@ -447,7 +415,6 @@ class ComposeNotesUseCase(
         earlier: List<ActionStep>,
         links: WebLinks
     ): Drafted {
-        // What the person dictated is the note, as they said it.
         val dictated = DictatedNote.textOf(step, request)
 
         val (written, isKept) = if (dictated != null) {
@@ -477,10 +444,6 @@ class ComposeNotesUseCase(
         )
     }
 
-    /**
-     * [draft]'s text as a note: its own title only (models add their own or stray `# A # B` lines), and links only to
-     * notes that exist or are written with it ([known]); others read as plain words. Its code stays as written.
-     */
     private fun cleaned(draft: NoteDraft, known: LinkResolver): String {
         val lines = draft.text.lines()
         val fences = FenceTracker()
@@ -504,15 +467,11 @@ class ComposeNotesUseCase(
     private fun LinkResolver.isLinked(target: String, from: RelativePath): Boolean =
         closest(NoteLink(0, target.length, target, LinkKind.WIKI), from) != null
 
-    // A title of the model's own: a heading of the first level, at a line's start.
     private fun isTitle(line: String): Boolean {
         val marks = LineMarks.of(line)
         return marks.headingLevel == 1 && marks.blockStart == 0
     }
 
-    // The body [write] gives, or, when what it is written from gives none (a note about something else, or left empty),
-    // the text the request gives the note, which is then the person's own (true): no source makes it "not found". The
-    // addresses of the pages to write it from are no text of it.
     private suspend fun givenOr(request: TurnTask, write: suspend () -> WrittenBody): Pair<WrittenBody, Boolean> = try {
         write() to false
     } catch (problem: ComposeProblem) {
@@ -520,11 +479,6 @@ class ComposeNotesUseCase(
         WrittenBody(given ?: throw problem) to true
     }
 
-    /**
-     * The notes a step writes; [isGiven] when their text is the person's own, and [isKept] when it was pasted, and so
-     * is never cleaned; [dropped] is what they left out of the text they are made of, and [unbacked] what they hold
-     * that it does not.
-     */
     private class Drafted(
         val drafts: List<NoteDraft>,
         val isKept: Boolean = false,

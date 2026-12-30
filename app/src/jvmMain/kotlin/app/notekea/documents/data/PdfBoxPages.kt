@@ -19,21 +19,14 @@ import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.rendering.PDFRenderer
 import java.io.File
 
-/**
- * [PdfPages] with PDFBox: the PDFs open while their tabs read them (a few at a time, the one read longest ago closed
- * when another is asked for, each when its tab closes), each page drawn to a PNG, and a passage found on a page by
- * its text positions ([PageTextPositions]).
- */
 class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     private val lock = Mutex()
 
-    // Where a release closes the PDF, after any page being drawn: a closed tab does not wait for it.
+    // A release closes the PDF after any page being drawn, without the closed tab waiting.
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
 
     internal val openCount: Int get() = open.size
 
-    // The few PDFs last read, by file, size and date, so two tabs side by side never close each other's at every
-    // page. The one read longest ago is closed when another is asked for.
     private val open = LinkedHashMap<String, PDDocument>(MOST_OPEN, LOAD_FACTOR, true)
 
     override suspend fun count(vaultPath: String, path: RelativePath): Outcome<Int, DocumentError> = withDocument(
@@ -94,8 +87,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
             return it
         }
 
-        // The code review of 2026-12-11: the file's earlier version, changed since, stayed open (and its file locked
-        // on Windows) until two other PDFs were read.
+        // An earlier version of the file left open keeps it locked on Windows.
         close(file.absolutePath)
 
         if (open.size >= MOST_OPEN) {
@@ -110,7 +102,6 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         return document
     }
 
-    // Every version of the PDF at the absolute path [file] that is open.
     private fun close(file: String) {
         open
             .keys

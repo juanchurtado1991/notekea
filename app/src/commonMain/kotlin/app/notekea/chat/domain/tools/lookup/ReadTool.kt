@@ -13,10 +13,6 @@ import app.notekea.chat.domain.writing.ReadNote
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 
-/**
- * A note's text with that of its attached documents; what a turn reads is what a note it writes is written from. A note
- * with no text is said, never written from.
- */
 class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private val opener = NoteOpener(noteTextCache)
 
@@ -30,9 +26,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    // A note read is listed by its path in the vault ("Read Recipes/Arepas"), however the model named it.
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
-        // A section is another read: the same note read by two of its sections is not a call made twice.
         val section = call
             .text(name = SECTION)
             .takeIf { it.isNotEmpty() }
@@ -45,7 +39,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(NOTE)
 
-        // The open tab is no note when it is a folder or a view: it reads as a name nothing matches.
         val (note, shown, read) = opener.open(name, context)
             ?: return ToolResult("read \"$name\": ${context.unseenOf(name)}")
 
@@ -59,7 +52,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val section = call.text(SECTION)
 
-        // A section of a short note is all of it: read by "Highlights", Sprint 44 would hide the points above it.
+        // A short note is read whole even when a section is asked, or the rest would be hidden.
         val isSection = section.isNotEmpty() && read.text.length > NOTE_CHARS
 
         if (isSection) {
@@ -68,7 +61,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val properties = NoteProperties.linesOf(note)
 
-        // Counted here, not by the model, which counts "how many words does Arepas have?" differently each time.
         val words = TextOutline.wordsIn(read.text)
 
         val with = attachedOf(read)
@@ -91,7 +83,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         ?.let { ", with its attached ${it.joinToString { path -> path.name }}" }
         .orEmpty()
 
-    // What follows the start of a long note: how much was left out, and its parts closest to the [task].
     private fun moreOf(text: String, task: String): String {
         if (text.length <= NOTE_CHARS) return ""
 
@@ -100,8 +91,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             LongNote.restOf(text, task, NOTE_CHARS)
     }
 
-    // What the notes on the same topic say in the task's words (`docs/agent-loop.md`, "Figures and topics"): a note's
-    // name alone is no reason to read it.
     private suspend fun topicOf(note: NoteEntry, text: String, context: ToolContext): String {
         val topic = TopicNotes.of(note, text, context, noteTextCache)
         if (topic.isEmpty()) return ""
@@ -117,7 +106,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         ?.let { " It attaches ${it.joinToString()}, which holds no text that can be read." }
         .orEmpty()
 
-    // One part of a long note, by its heading, its subheadings with it; a heading the note lacks gets its headings.
     private fun sectionOf(text: String, section: String, shown: String): ToolResult {
         val parts = TextOutline.of(text)
 

@@ -16,22 +16,18 @@ import app.notekea.tree.presentation.model.TreeNotice
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 
-// Pure state transitions of the vault sidebar, unit tested directly (`ARCHITECTURE.md` §4). Rows are not computed
-// here: the ViewModel flattens the tree again after any change to the tree, the expanded folders or the sort.
+// Rows are not computed here: the ViewModel flattens the tree after tree, expansion or sort changes.
 
-/** The folder new entries go to: the selected folder, the folder of the selected note, or the top of the vault. */
 internal fun targetFolder(state: VaultTreeState): RelativePath {
     val selected = state.selectedPath ?: return RelativePath.ROOT
     return if (selected in state.tree.folders) selected else selected.folder
 }
 
 internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTreeState {
-    // An entry being named is kept even when missing: a tree read just before it was created may arrive first, and
-    // its row would leave with the field, which takes the name as typed so far when it loses the keyboard.
+    // An entry being named is kept even if missing: an older tree read may arrive and drop its field.
     val current = state.renaming?.let { tree.withEntryOf(state.tree, it.path) } ?: tree
 
-    // A selected note is kept too: it may be open in the editor, which shows that it is gone and offers Restore or
-    // Close, so its unsaved text is never dropped behind the user's back.
+    // A selected note is kept even if gone, so the editor's unsaved text is never dropped silently.
     val selected = state.selectedPath?.takeIf {
         it.isMarkdown ||
             it in current.folders ||
@@ -39,7 +35,6 @@ internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTree
             it in current.attachments
     }
 
-    // Entries chosen that are gone (deleted or moved by another app) are no longer acted on.
     val marked = state.marked.filterTo(mutableSetOf()) {
         it in current.folders ||
             it in current.notes ||
@@ -55,7 +50,6 @@ internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTree
     )
 }
 
-/** The tree with what [shown] has at [path], when it has nothing there. */
 private fun VaultTree.withEntryOf(shown: VaultTree, path: RelativePath): VaultTree {
     if (path in this) return this
     val note = shown.notes[path]
@@ -77,7 +71,6 @@ internal fun reduceLoadFailed(
 internal fun reduceToggleFolder(state: VaultTreeState, folder: RelativePath): VaultTreeState {
     val isExpanded = folder in state.preferences.expandedFolders
 
-    // A selection hidden inside the folder being collapsed moves up to the folder, so it stays visible.
     val isSelectionHidden = isExpanded &&
         state.selectedPath?.let { it != folder && it.isWithin(folder) } == true
 
@@ -137,11 +130,9 @@ internal fun reduceCollapseSelected(state: VaultTreeState): VaultTreeState {
     return state.copy(selectedPath = parent, marked = emptySet())
 }
 
-/** Shows [path] selected, with every folder above it expanded so it is visible. */
 internal fun reduceReveal(state: VaultTreeState, path: RelativePath): VaultTreeState =
     withExpanded(state) { it + path.ancestors }.copy(selectedPath = path, marked = emptySet())
 
-/** The name is typed in the sidebar, so it opens there with [path] in sight, wherever the rename was asked. */
 internal fun reduceRenameStart(
     state: VaultTreeState,
     path: RelativePath
@@ -151,7 +142,6 @@ internal fun reduceRenameStart(
     actionError = null
 )
 
-/** What was open, selected or chosen inside [from] stays so at its new path; a name being typed there is dropped. */
 internal fun reduceRenamed(
     state: VaultTreeState,
     from: RelativePath,
@@ -168,7 +158,6 @@ internal fun reduceCreated(
     outcome: Outcome<RelativePath, NotesError>,
     isFolder: Boolean
 ): VaultTreeState = when (outcome) {
-    // The sidebar's banner says why.
     is Outcome.Failure -> {
         withSidebarShown(state).copy(actionError = outcome.error)
     }
@@ -228,7 +217,6 @@ internal fun reduceDeleted(
     }
 }
 
-/** What is inside [path] left the vault: its rows and open folders go, and a selection there moves to a row beside. */
 internal fun reduceGone(state: VaultTreeState, path: RelativePath): VaultTreeState {
     val isSelected = state.selectedPath?.isWithin(path) == true
 
@@ -256,7 +244,6 @@ private fun withExpanded(
     change: (Set<RelativePath>) -> Set<RelativePath>
 ): VaultTreeState = state.withPreferences { it.copy(change(it.expandedFolders)) }
 
-/** The row a selection moves to when [path] goes away: the next one outside it, else the one before it. */
 private fun neighborOf(rows: List<TreeRow>, path: RelativePath): RelativePath? {
     val index = rows.indexOfFirst { it.path == path }
 
@@ -269,5 +256,4 @@ private fun neighborOf(rows: List<TreeRow>, path: RelativePath): RelativePath? {
     return (after ?: rows.getOrNull(index - 1))?.path
 }
 
-/** A note just created, shown at once; the watcher replaces it with the real file within moments. */
 private fun placeholderNote(path: RelativePath): NoteEntry = NoteEntry(NoteFile(path, null, null), NoteMetadata.NONE)

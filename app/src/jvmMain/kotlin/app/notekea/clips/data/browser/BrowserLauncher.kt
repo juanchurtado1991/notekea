@@ -10,7 +10,6 @@ import java.nio.file.Path
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** Starts the browser [browserOf] gives with nothing of the person's in it: a new profile, no extension, no account. */
 internal class BrowserLauncher(
     private val browserOf: () -> BrowserProgram?,
     private val system: OperatingSystem,
@@ -20,7 +19,6 @@ internal class BrowserLauncher(
 ) {
     private val logger = Logger.withTag(LOG_TAG)
 
-    /** Deletes the profiles of a Notekea that is gone, those the system lets go. */
     fun sweep() = BrowserProcess.sweep(profiles)
 
     suspend fun launch(): Outcome<RunningBrowser, PageProblem> {
@@ -60,7 +58,7 @@ internal class BrowserLauncher(
         const val LOG_TAG = "BrowserLauncher"
         val START_LIMIT = 30.seconds
 
-        // What a whole browser asks its maker for on its own, which would leave by the guard as a page's request does.
+        // A whole browser's own requests to its maker, which would leave through the guard like a page's.
         val OWN_REQUESTS = listOf(
             "AimEnabled",
             "AimServerEligibilityEnabled",
@@ -69,9 +67,9 @@ internal class BrowserLauncher(
         )
 
         val ARGUMENTS = listOf(
-            // No port, which any program of the computer could give orders to: pipes only Notekea holds.
+            // No port, which any program on the computer could send orders to: pipes only Notekea holds.
             "--remote-debugging-pipe",
-            // Everything goes by the guard, this computer's own addresses too, and it alone looks names up.
+            // Everything, loopback included, goes through the guard, which alone resolves names.
             "--proxy-bypass-list=<-loopback>",
             "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
             "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",

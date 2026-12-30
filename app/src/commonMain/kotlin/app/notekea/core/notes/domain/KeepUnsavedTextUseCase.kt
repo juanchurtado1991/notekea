@@ -2,10 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
 
-/**
- * Keeps [text], what could not be saved over the note or chart at [file], in a new one beside it, `Name (unsaved)`,
- * numbered if taken, so nothing done is lost.
- */
 class KeepUnsavedTextUseCase(
     private val noteFileOperations: NoteFileOperations,
     private val noteContentStore: NoteContentStore

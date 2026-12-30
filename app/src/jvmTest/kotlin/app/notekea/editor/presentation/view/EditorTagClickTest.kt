@@ -16,11 +16,6 @@ import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A `#tag` of a drawn block, rendered headless and clicked: it asks to search the tag. The renderer parses in the
- * background, so the scene renders a few frames with short pauses first; it runs on the AWT event thread, as in the
- * app.
- */
 class EditorTagClickTest {
     @Test
     fun `clicking a tag of a block the cursor is not in asks to search it`() {

@@ -13,11 +13,6 @@ import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
 
-/**
- * What a formatting toolbar button does to a note's text, as a single [TextEdit]. With a selection, bold and italic
- * toggle it, line styles toggle on every selected line and blocks hold it; without one, it inserts an example with the
- * placeholder selected.
- */
 class MarkdownFormatter {
     private val blocks = MarkdownBlocks()
 
@@ -48,10 +43,8 @@ class MarkdownFormatter {
             return TextEdit(start, end, markdown, start + markdown.length, start + markdown.length)
         }
 
-        // A table or a divider holds no text: it goes after the selection, which stays in the note.
         val holdsNothing = action is FormatAction.Table || action == FormatAction.Divider
 
-        // After an embedded file or a divider, typing goes on under it.
         return blocks.edit(
             text,
             if (holdsNothing) end else start,
@@ -91,10 +84,6 @@ class MarkdownFormatter {
         }
     }
 
-    /**
-     * Bold or italic: wraps the selection or the word at the cursor, unwrapping when the marks are around or inside it;
-     * outside a word it inserts [placeholder] to type over.
-     */
     private fun wrap(
         text: String,
         start: Int,
@@ -140,7 +129,6 @@ class MarkdownFormatter {
         return insert(from, to, before = mark, selected = selected, after = mark)
     }
 
-    /** The word [offset] is inside (letters or digits on both sides), or null between words. */
     private fun wordAround(text: String, offset: Int): IntRange? {
         val isWord = { char: Char ->
             char.isLetterOrDigit() || char == StringPatterns.UNDERSCORE_CHAR
@@ -184,7 +172,6 @@ class MarkdownFormatter {
             )
     }
 
-    /** Whether the same stars on both sides hold an italic: one, or three with bold; two are bold alone. */
     private fun isItalicAround(text: String, start: Int, end: Int): Boolean {
         val before = (start - 1 downTo 0)
             .takeWhile {
@@ -201,7 +188,6 @@ class MarkdownFormatter {
             before != MarkdownSyntax.BOLD.length
     }
 
-    /** [style] on every line the selection touches, or off when every non-empty one already has it. */
     private fun styleLines(
         text: String,
         start: Int,
@@ -281,7 +267,7 @@ class MarkdownFormatter {
 
         val selected = text.substring(start, end)
 
-        // `[[C# notes]]` would point to a heading of "C": such a name is reached by a Markdown link instead.
+        // `[[C# notes]]` would point to a heading of "C", so such a name uses a Markdown link.
         val markdownSource = action.source?.takeUnless { isWikiLinkable(target) }
 
         if (markdownSource != null) {
@@ -308,7 +294,6 @@ class MarkdownFormatter {
         return TextEdit(start, end, link, start + link.length, start + link.length)
     }
 
-    /** The tag in place of the selection, with a space before it when needed and one after it to keep typing. */
     private fun tag(text: String, start: Int, end: Int, action: FormatAction.Tag): TextEdit {
         val isAfterText = start > 0 && !text[start - 1].isWhitespace()
         val space = if (isAfterText) StringPatterns.SPACE else StringPatterns.EMPTY
@@ -316,7 +301,6 @@ class MarkdownFormatter {
         return TextEdit(start, end, tag, start + tag.length, start + tag.length)
     }
 
-    /** [selected] between [before] and [after] in place of [start] until [end], with [selected] selected. */
     private fun insert(
         start: Int,
         end: Int,

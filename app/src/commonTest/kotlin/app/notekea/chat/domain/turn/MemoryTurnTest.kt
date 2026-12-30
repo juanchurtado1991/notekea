@@ -26,10 +26,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The loop with the chat's memory: its lines are given to the model, the one that settled the note is shown as a step,
- * and a name the memory settles is not asked back.
- */
 class MemoryTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -60,7 +56,6 @@ class MemoryTurnTest {
 
     private val lauras = notes.take(n = 2).map { it.file.path }
 
-    // What the frame's model says of "Laura's phone": both Lauras fit, unless its memory says which.
     private val open = TaskFrame(
         lauras.map { FrameTarget(it) },
         FrameCount.ONE,
@@ -84,7 +79,6 @@ class MemoryTurnTest {
         - Short, in Spanish
         """.trimIndent()
 
-    // The model answers at once with Laura Castro's phone.
     private fun script() {
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -170,7 +164,6 @@ class MemoryTurnTest {
         )
     }
 
-    // The loop's eighth run: "my goals" asked back with "Goals 2027 (personal)" and "Goals 2027 (work)".
     @Test
     fun `a name the memory settles is no question the model is offered to ask`() = runTest {
         store.texts[VaultGuide.MEMORY] = memory

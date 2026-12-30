@@ -30,8 +30,6 @@ class OkioAttachmentStoreTest {
         )
     }
 
-    // The code review of 2026-12-11: a file that appeared after its name was checked made the write fail, and the
-    // failure then removed it, another writer's picture.
     @Test
     fun `a file that appears after its name was checked stays as the other writer wrote it`() = runTest {
         val fake = FakeFileSystem()
@@ -59,7 +57,6 @@ class OkioAttachmentStoreTest {
         assertEquals(failed to THEIRS, outcome to fake.read(picture) { readUtf8() })
     }
 
-    // A vault opened through a link to its folder copied into itself every picture picked by its real path.
     @Test
     fun `a file is inside the vault by whichever of its paths, the link's or the folder's own`() {
         val fake = FakeFileSystem().apply { emulateUnix() }

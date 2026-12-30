@@ -7,7 +7,6 @@ import app.notekea.chat.domain.understand.WorkKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Organizing can also rewrite a note and answer, not only write a new note. */
 class OrganizingToolsTest {
     @Test
     fun `organizing writes a note again and answers`() {

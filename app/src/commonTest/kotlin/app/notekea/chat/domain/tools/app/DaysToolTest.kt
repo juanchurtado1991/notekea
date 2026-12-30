@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The days between two days, said with which day today is and when a day of an earlier year next comes round. */
 class DaysToolTest {
     private fun contextOn(today: CalendarDate) = ToolContext(
         VAULT,
@@ -30,7 +29,6 @@ class DaysToolTest {
         "to" to to
     )
 
-    // Dev, 2026-11-25: "days until the ledger cutover" was answered "the notes do not hold today's date".
     @Test
     fun `the days are said with today`() = runTest {
         assertEquals(
@@ -48,7 +46,6 @@ class DaysToolTest {
         )
     }
 
-    // Dev, 2026-11-25: a birthday written with its year of birth was counted from that year.
     @Test
     fun `a day of an earlier year says when it next comes round, this year or the next`() = runTest {
         assertEquals(
@@ -87,7 +84,6 @@ class DaysToolTest {
         )
     }
 
-    // The review of 2026-12-22: in January, "since July 1" counted to the July to come, -172 days.
     @Test
     fun `days since a day with no year still to come this year count from last year's`() = runTest {
         assertEquals(

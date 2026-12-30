@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note dragged into a folder in the tree, and a copy of a note from its menu. */
 class MoveAndDuplicateTest {
     private val operations = FakeNoteFileOperations()
     private val contents = FakeNoteContentStore()
@@ -93,7 +92,6 @@ class MoveAndDuplicateTest {
         )
     }
 
-    // The redundancy review of 2026-12-21: a copy the disk refused stayed in the vault as an empty note.
     @Test
     fun `a copy that cannot be written leaves no empty note`() = runTest {
         contents.texts[note] = "# Welcome"

@@ -6,12 +6,7 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Whether a text written from notes holds a placeholder for their content: a line, list item or table cell of only
- * bracketed words its [sources] do not write ("- [Your name]").
- */
 internal object Placeholders {
-    // Words in round or square brackets, alone: not a task box, a link, a citation or a callout ("[!note]").
     private val SLOT = Regex("^[(\\[]\\s*([^!^()\\[\\]\\s][^()\\[\\]]*)[)\\]][.:;,]?$")
 
     private val INSIDE = Regex("(?<![\\[\\]!\\w])\\[\\p{L}[^\\[\\]\\n]+](?![(\\[\\]:])")
@@ -32,10 +27,6 @@ internal object Placeholders {
         }
     }
 
-    /**
-     * The bracketed words [text] leaves to fill that no source writes ("Plant in [Sowing Month]"); never a link,
-     * citation, callout, task box or code.
-     */
     fun slotIn(text: String, sources: List<String>): String? {
         val written = TextFolder.fold(sources.joinToString("\n"))
 
@@ -53,12 +44,9 @@ internal object Placeholders {
             }
     }
 
-    // Each line outside code without its marks, and each cell of a table row, trimmed: an escaped pipe and a
-    // link's stay in it.
     private fun partsOf(text: String): List<String> = MarkdownCode
         .linesOutsideFences(text)
         .flatMap { line ->
-            // A row behind a quote's, a callout's or an item's marks is a row too: `> | (Insert here) | 2 |`.
             val cells = TableRow.rowOf(line)?.let { row ->
                 TableRow.cellsOf(
                     row,

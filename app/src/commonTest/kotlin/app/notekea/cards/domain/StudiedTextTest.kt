@@ -3,10 +3,6 @@ package app.notekea.cards.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Cards from a task or from a row that starts with a date are not worth studying, and the model points at the line it
- * copied a sentence from.
- */
 class StudiedTextTest {
     @Test
     fun `a task is left out, done or to do`() {
@@ -37,8 +33,6 @@ class StudiedTextTest {
         )
     }
 
-    // The developer's review of 2026-12-03: "Home: What is the renovation budget?", "Renovation budget", of a link
-    // alone in an index, and "¿Cuál es la renta mensual?", "[IMPORTE] euros", of a contract's template.
     @Test
     fun `a line of links alone and a line with a template's blank are left out`() {
         val index = "- [[Outline]]\n[[Mortgage]] · [[Car Loan]]\n| [[Sprint 44]] | [[Sprint 45]] |"
@@ -87,7 +81,6 @@ class StudiedTextTest {
         )
     }
 
-    // The code review of 2026-12-20 (X1): a callout's header and a numbered task's box were read as the sentence's.
     @Test
     fun `a card's sentence is past a callout's header and a numbered item's box`() {
         val studied = StudiedText.of("> [!note] Renta: 870 € al mes\n1. [/] Deposit: two months of rent")
@@ -101,7 +94,6 @@ class StudiedTextTest {
         )
     }
 
-    // The 12B's cards of 2026-12-02: one in eight came from a piece of a paragraph cut at its editor's width.
     @Test
     fun `a paragraph cut at its width is one line, and a card's sentence is whole across the cut`() {
         val studied = StudiedText.of(
@@ -119,7 +111,6 @@ class StudiedTextTest {
         )
     }
 
-    // A card's writer reads one line: the headings above it say what the line leaves out.
     @Test
     fun `a line is read as it is shown, under its headings, outermost first`() {
         val studied = StudiedText.of(
@@ -142,7 +133,6 @@ class StudiedTextTest {
         )
     }
 
-    // The developer's review of 2026-12-02: a row alone did not say which of its two amounts was the price.
     @Test
     fun `a table's row is given with its columns' names, its header with no number`() {
         val row = "| [[Tacos al pastor]] (orden de 5) | \$31.20 | \$85 |"
@@ -160,7 +150,6 @@ class StudiedTextTest {
         )
     }
 
-    // The developer's rule of 2026-12-02: "What are the tags of the meeting?" is not studied.
     @Test
     fun `the properties Obsidian keeps for itself are left out with their lists, the note's own stay`() {
         val text =
@@ -170,7 +159,6 @@ class StudiedTextTest {
         assertEquals("---\n[1] inicio_contrato: 2022-11-01\n---\n# Meeting", StudiedText.of(text).text)
     }
 
-    // Suite3 16 (batch 17b, 2026-12-12): no card of a recipe's servings or time, as "servings: 6" was too short.
     @Test
     fun `a fact by its name is a card's line however short, a link, a yes or a short line with no name none`() {
         val text = "---\nservings: 6\ntime: 30 min\nurl: https://x.io\nfavorite: yes\n---\n# Arepas\n- Lima\n" +
@@ -182,7 +170,6 @@ class StudiedTextTest {
             StudiedText.of(text).text
         )
 
-        // A short fact in a line of short pieces leaves the line whole, its card's sentence.
         assertEquals(
             "Dr. Paz. Sala: 2. 9:00.",
             StudiedText
@@ -192,9 +179,6 @@ class StudiedTextTest {
         )
     }
 
-    // The code review of 2026-12-20 (S8): a note's own property said "sí" was a fact to study, as the property's
-    // yes or no were "true", "false", "yes" and "no", while the note's text said a "sí" was no fact. Since 2026-12-23
-    // only YAML's own words are told here: the model sorts the card of any other (CardKind.YES_OR_NO).
     @Test
     fun `a property that only says yes or no as YAML writes it is no fact of the note`() {
         val text = "---\ntravel insurance bought: off\nguide booked for the trip: yes.\n---\n# Trip"
@@ -202,8 +186,6 @@ class StudiedTextTest {
         assertEquals(emptyList(), StudiedText.of(text, "Trip").properties)
     }
 
-    // The code review of 2026-12-03: a code block's lines were numbered and its "# comment" read as a heading; a
-    // skipped level kept the heading before; the note's own cards and an image alone were lines to make cards of.
     @Test
     fun `code, the note's cards and an image alone are no card's line, and a heading is under those of higher levels`() {
         val studied = StudiedText.of(
@@ -227,8 +209,6 @@ class StudiedTextTest {
         )
     }
 
-    // Suite3 15 and 16 of 2026-12-13: "time: 30 min" and "season: spring" were never chosen; alone, a property reads
-    // as a line about the note, not a fact of what it is about.
     @Test
     fun `a property's line is numbered after the note's name, the note's own lines as they are`() {
         val text = "---\nservings: 6\ntime: 30 min\ntags: [recipe]\n---\n# Arepas\n\nCook them five minutes a side."

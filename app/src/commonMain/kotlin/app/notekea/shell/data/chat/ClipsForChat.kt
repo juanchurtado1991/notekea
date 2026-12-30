@@ -22,7 +22,6 @@ import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.web.domain.PageProblem
 import kotlin.time.Clock
 
-/** The chat's [WebPageClipper] and [PageReader]: pages clipped, or only read. */
 class ClipsForChat(
     private val clipWebPage: ClipWebPageUseCase,
     private val findSection: FindSectionUseCase,
@@ -34,7 +33,6 @@ class ClipsForChat(
     private val clock: Clock
 ) : WebPageClipper,
     PageReader {
-    /** A page's article, downloaded and extracted; no notes written. */
     override suspend fun read(url: String): Outcome<String, PageProblem> {
         val page = when (val fetched = fetcher.fetch(url)) {
             is Outcome.Success -> fetched.value
@@ -99,7 +97,6 @@ class ClipsForChat(
         }
     }
 
-    // The pages a count found, kept for the clip the person then confirms: a documentation is not read twice.
     private var scanned: Triple<String, Int, SectionLinks>? = null
 
     private suspend fun scan(
@@ -127,7 +124,6 @@ class ClipsForChat(
             is Outcome.Failure -> return found
         }
 
-        // The whole documentation is every page an index of the site lists, not its closest thirty.
         val every = links.everyPage().most(most)
 
         return Outcome.Success(if (isFull) every else links)
@@ -184,7 +180,6 @@ class ClipsForChat(
         clipSection(
             url = url,
             links = links,
-            // The model writes each page's notes for a section it can read in minutes, not for a documentation.
             withNotes = links.urls.size <= SectionAsked.MOST_SUMMARIZED
         ).collect { step ->
             last = step

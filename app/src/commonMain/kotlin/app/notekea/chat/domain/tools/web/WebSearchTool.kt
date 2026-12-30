@@ -15,10 +15,6 @@ import app.notekea.core.platform.countryNameOf
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 
-/**
- * A web search: the query is written from the request, never from the notes, in the country it or the turn names. The
- * results are someone else's text, cited by link, never followed.
- */
 class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
     override val name = NAME
 
@@ -57,8 +53,6 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
             FoundSource(it, context.trust.of(it.domain))
         }
 
-        // A new site is read at once unless Settings says to ask first: the person asked for the web in words. One the
-        // memory only mentions is always asked: its line may say to avoid it.
         found
             .filter {
                 when (it.trust) {
@@ -87,8 +81,6 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
         )
     }
 
-    // The query sent and shown. A search for where to buy something is made in its country by its name too: the region
-    // alone still brings shops in the United States to a person living in Costa Rica.
     private suspend fun queryOf(call: ToolCall, context: ToolContext): String {
         val written = writtenIn(call)
         if (written.isEmpty()) return written
@@ -115,10 +107,8 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
         private const val READ_ALL = "fetch reads any of them"
         private const val READ_TRUSTED = "fetch reads only the trusted ones, the person approves the rest"
 
-        /** The query [call] writes, cut to the longest one sent. */
         fun writtenIn(call: ToolCall): String = call.text(QUERY).take(MOST_QUERY_CHARS)
 
-        /** Whether [query] looks for where to buy something: it is made in the person's country. */
         suspend fun isBuying(query: String, context: ToolContext): Boolean =
             !context.wordsFor(WordsQuestions.BUYING, query).isNullOrEmpty()
     }

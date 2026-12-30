@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterMerge
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A template's properties merged into a note's, as Obsidian merges them. */
 class FrontmatterMergeTest {
     private val merge = FrontmatterMerge()
 
@@ -72,7 +71,6 @@ class FrontmatterMergeTest {
         )
     }
 
-    // The code review of 2026-12-11: a note with a byte order mark and no frontmatter lost the mark.
     @Test
     fun `a note with a byte order mark and no frontmatter keeps the mark before the template's`() {
         val template = "---\ntags: meeting\n---\n"

@@ -20,7 +20,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** A dismissable informational notice (errors use [ErrorBanner]); screen readers read it when it appears. */
 @Composable
 fun NotekeaNotice(
     message: String,

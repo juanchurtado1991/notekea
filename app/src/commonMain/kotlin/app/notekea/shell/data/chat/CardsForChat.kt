@@ -8,7 +8,6 @@ import app.notekea.chat.domain.writing.CardMaker
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
-/** The chat's [CardMaker]: the cards the note backs, as the block added to it. */
 class CardsForChat(private val makeCards: MakeCardsUseCase) : CardMaker {
     override suspend fun cardsFor(
         vaultPath: String,

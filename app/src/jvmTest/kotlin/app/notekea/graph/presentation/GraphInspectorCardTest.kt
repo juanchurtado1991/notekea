@@ -18,7 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The selected note's card over the graph's map. */
 @OptIn(ExperimentalTestApi::class)
 class GraphInspectorCardTest {
     @Test
@@ -26,7 +25,6 @@ class GraphInspectorCardTest {
         assertEquals(listOf(1, 0), listOf(openButtons(true), openButtons(false)))
     }
 
-    // Review: the card filled its greatest height, a mostly blank box over the map.
     @Test
     fun `the card is as tall as what it says`() = runComposeUiTest {
         setContent {

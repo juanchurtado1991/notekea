@@ -11,7 +11,6 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Notekea QA speaks Spanish the first time, as its manual cases do, and then keeps the tester's choice. */
 class QaLanguageTest {
     private val folder = Files.createTempDirectory("qa-language")
 

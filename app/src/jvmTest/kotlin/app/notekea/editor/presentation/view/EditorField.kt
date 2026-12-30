@@ -14,7 +14,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
 
-/** Shows the editor over [buffer]; what it asks for goes to [onIntent]. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.showEditor(
     buffer: TextFieldState,
@@ -30,7 +29,7 @@ internal fun ComposeUiTest.showEditor(
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.field(): SemanticsNodeInteraction = onAllNodes(hasSetTextAction())[1]
 
-/** The text the field lays out: its semantics' text is the note's, not what is shown of it. */
+/** The field's semantics text is the note's, so this reads the text it actually lays out. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.fieldText(): String? {
     val layouts = mutableListOf<TextLayoutResult>()

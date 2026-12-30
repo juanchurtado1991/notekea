@@ -37,14 +37,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/** A compaction before a late question is the only one: Compact asked meanwhile starts none, and Compacting clears. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CompactionOnceTest {
     private val fake = FakeLlmEngine().apply {
         reply = { "The person asked about their notes." }
     }
 
-    // Each compaction waits for [gate], so another one can be asked while it runs.
     private val gate = CompletableDeferred<Unit>()
 
     private val engine = object : LlmEngine by fake {
@@ -69,7 +67,6 @@ class CompactionOnceTest {
         assertEquals(listOf<Any>(1, false), listOf(fake.generated.size, host.state.value.isCompacting))
     }
 
-    // The Auto-Test on the real app, 2026-11-11: a long chat that failed to compact was compacted after every reply.
     @Test
     fun `a full memory that failed to compact is tried again when asked, not after every reply`() = runTest {
         fake.failure = LlmError.EngineFailed
@@ -88,7 +85,6 @@ class CompactionOnceTest {
         assertEquals(1 to 2, onItsOwn to fake.generated.size)
     }
 
-    // The review of 2026-12-28: it was tried again after a whole memory more, its middle turns in no summary meanwhile.
     @Test
     fun `it is tried again on its own once as much was said since as the model is shown`() = runTest {
         fake.failure = LlmError.EngineFailed
@@ -106,7 +102,6 @@ class CompactionOnceTest {
         assertEquals(listOf(1, 1, 1, 1, 2), tries)
     }
 
-    // The chat of a vault whose history holds [count] turns, read by [host].
     private suspend fun keepingOn(host: Host, count: Long): ChatKeeping {
         val history = FakeChatHistoryStore()
         history.save(VAULT, Conversation(entries(count).map { it.toTurn() }))
@@ -150,7 +145,6 @@ class CompactionOnceTest {
     private companion object {
         const val COUNT = 12L
 
-        // Turns enough to fill the memory.
         const val FULL = 20L
     }
 }

@@ -9,10 +9,6 @@ import app.notekea.core.notes.domain.links.LinkResolver
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/**
- * The vault's notes as a graph: each link a click would follow to another note is one edge, however many times two
- * notes link. Texts come from [NoteTextCache], so only changed notes are read again.
- */
 class BuildNoteGraphUseCase(
     private val noteTextCache: NoteTextCache,
     private val linkFinder: LinkFinder,

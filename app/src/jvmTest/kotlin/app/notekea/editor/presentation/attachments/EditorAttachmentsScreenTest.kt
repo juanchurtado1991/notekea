@@ -26,11 +26,6 @@ import app.notekea.editor.presentation.view.EditorContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A note's attachments on screen, rendered headless on the AWT event thread, in a 1200 × 900 px window at 1.5
- * density: in Edit mode each file shows in place of its line while the cursor is in another block, and its chip
- * opens it; in Preview a missing file offers Locate…; Mod+V and More › Image or file ask the editor to attach.
- */
 class EditorAttachmentsScreenTest {
     @Test
     fun `in edit mode the chip of a file away from the cursor opens it, mod+v pastes and more picks a file`() {

@@ -23,9 +23,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What the real model reads where lists of words did: the topic of the guide a question is about, and the country a
- * text names. Run by hand, `./gradlew :app:chatModelTest -PchatModels=<folder> -PchatSize=<size> --tests
- * "*ChatReadingsChatModelTest"`, skipped without the files.
+ * Run by hand: `./gradlew :app:chatModelTest -PchatModels=<folder> -PchatSize=<size> --tests
+ * "*ChatReadingsChatModelTest"`.
  */
 class ChatReadingsChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

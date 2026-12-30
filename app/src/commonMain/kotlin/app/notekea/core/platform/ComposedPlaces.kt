@@ -1,20 +1,16 @@
 package app.notekea.core.platform
 
-/** [original] [composed] as [text], and where in [original] each piece of it is: what is found in one is in the other. */
 class ComposedPlaces(private val original: String) {
     val text: String = original.composed()
 
-    // Where each character of [text] starts in [original]; null when they are the same.
     private val starts: List<Int>? = if (text == original) null else startsOf()
 
-    /** The characters of [original] that [range] of [text] stands for. */
     fun placeOf(range: IntRange): IntRange {
         if (starts == null) return range
         val end = starts.getOrElse(range.last + 1) { original.length }
         return starts[range.first] until end
     }
 
-    // Letter by letter, each with the marks after it, as they are composed.
     private fun startsOf(): List<Int> = buildList {
         var start = 0
 

@@ -2,7 +2,6 @@ package app.notekea.vault.domain
 
 import app.notekea.core.domain.time.DescribeElapsedTimeUseCase
 
-/** Lists the recent vaults, most recent first, marking the ones whose folder no longer exists. */
 class GetRecentVaultsUseCase(
     private val recentVaultsStore: RecentVaultsStore,
     private val vaultFileSystem: VaultFileSystem,

@@ -9,10 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** Centered empty state with a title, an explanation and an optional action slot (usually a [NotekeaButton]). */
 @Composable
 fun EmptyState(
     title: String,

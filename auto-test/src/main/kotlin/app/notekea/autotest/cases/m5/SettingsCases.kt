@@ -16,10 +16,6 @@ import java.time.LocalDate
 private const val LANGUAGE = "Language"
 private const val OPEN_LAST = "Open the last vault at startup"
 
-/**
- * The Settings cases, laid out as macOS's System Settings: Mod+, opens it, General's last vault, Files written to the
- * vault's `.obsidian`, and the look, by eye.
- */
 fun SuiteBuilder.settingsCases() {
     lastVault()
     filesInObsidian()
@@ -105,7 +101,7 @@ private fun SuiteBuilder.lastVault() {
         press(Mod + Key.Comma)
         expectText(LANGUAGE)
         clickIcon(OPEN_LAST)
-        // The switch turns off once the choice is saved: a relaunch before that read the old one (macOS, busy).
+        // The switch turns off once the choice is saved; a relaunch before that reads the old one.
         expectSwitchOff(OPEN_LAST)
         relaunch()
         expectText("Open folder…")
@@ -121,10 +117,7 @@ private fun SuiteBuilder.filesInObsidian() {
         openPlayground()
 
         press(Mod + Key.Comma)
-        // With bookmarks, the tree's section header says Files too: Settings' section is drawn over it, last.
         clickLast("Files")
-        // Each format shows as a day written in it (the developer's request of 2026-11-13), never as its letters:
-        // today, or a day over 12 on the first twelve of the month, as the app picks it.
         val today = LocalDate.now()
         val date = CalendarDate(today.year, today.monthValue, today.dayOfMonth)
         val choices = DateFormatChoice.choicesOf(date, "")

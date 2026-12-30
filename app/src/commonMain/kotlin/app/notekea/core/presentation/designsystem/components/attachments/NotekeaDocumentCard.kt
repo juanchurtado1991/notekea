@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 private const val PAGE_WIDTH_DP = 72
 private const val PAGE_RATIO = 3f / 4f
 
-/** A PDF in a note: a picture of its first [page] beside its [name] and [hint]; a click opens it. */
 @Composable
 fun NotekeaDocumentCard(
     name: String,

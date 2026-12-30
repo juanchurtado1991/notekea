@@ -31,9 +31,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A turn that changes a line the request does not tell from others, or none where one is open, is held back. */
 class UnsettledEndTest {
-    // What is asked at the end of [state] by the words alone: the model marks nothing that can be read.
     private suspend fun askedAt(
         state: TurnState,
         rewrites: List<ActionStep> = emptyList(),
@@ -86,7 +84,6 @@ class UnsettledEndTest {
             listOf(NOTE)
         )
 
-        // Practice 18 (2026-12-15): a pie of the budget's rows asked which row to update.
         val chart = PlannedStep(ActionKind.CREATE_CHART)
 
         val held = listOf(cards, line, chart).map { step ->
@@ -96,7 +93,6 @@ class UnsettledEndTest {
         assertEquals(listOf(false, true, false), held)
     }
 
-    // The measurement of 2026-12-25: a row added, and a heading renamed, asked which of the rows and tasks.
     @Test
     fun `what is asked to add and a line that is no entry ask nothing, and any other end does`() = runTest {
         val row = PlannedStep(ActionKind.APPEND_TEXT, mapOf(ActionField.TEXT to "1 cup of milk"), listOf(NOTE))
@@ -113,7 +109,6 @@ class UnsettledEndTest {
 
     private fun readOf(note: String) = Found(ToolResult("read", notes = listOf(note)), FoundOrigin.RESULT)
 
-    // The conversations of 2026-12-27: a turn that changed nothing asked among six lines of a guide it never opened.
     @Test
     fun `with nothing changed, lines are asked about unless none writes the thing and others were read`() = runTest {
         val note = candidate("Hus/Guide.md", listOf("- [ ] Vask gulvet", "- [ ] Vand planterne"))
@@ -161,7 +156,6 @@ class UnsettledEndTest {
         return askedAt(state)
     }
 
-    // The first measurement, 2026-12-26: seven asked with one line named, and three changed one that was not.
     @Test
     fun `a line changed is asked about with those the request does not tell it from, open or not`() = runTest {
         val rows = entriesOf("| Lena Ortiz | falta |", "| Marta Ruiz | falta |", "| Lena Vidal | falta |")
@@ -190,7 +184,6 @@ class UnsettledEndTest {
         assertEquals(List(2) { listOf(rows.map { it.line }, emptyList()) }, asked)
     }
 
-    // The review of 2026-12-26: one change told let another go to the card unasked.
     @Test
     fun `each change is told or asked about, whatever the others beside it are`() = runTest {
         val rows = entriesOf("| Lena Ortiz | falta |", "| Marta Ruiz | falta |", "| Lena Vidal | falta |")
@@ -207,7 +200,6 @@ class UnsettledEndTest {
         )
     }
 
-    // The lines asked about when [request], of a [thing], turns [old], which is none of [rows], into [new].
     private suspend fun askedOver(
         request: String,
         thing: String,
@@ -225,7 +217,6 @@ class UnsettledEndTest {
         return askedAt(state)
     }
 
-    // The measurement of 2026-12-26: a visit was written again in the heading above it, and nobody was asked which.
     @Test
     fun `an entry written again in a line that is none is a change of it, in any language`() = runTest {
         val week = listOf("- Mon 10:00 dentist visit", "- Thu 12:00 dentist visit", "- Fri 9:00 piano")
@@ -257,7 +248,6 @@ class UnsettledEndTest {
         )
     }
 
-    // The review of 2026-12-27: a new date was taken for the entry of that date, which was asked about.
     @Test
     fun `a new value that another line writes too copies none, in any language`() = runTest {
         val plan = listOf("- 2026-12-04 dentist", "- 2026-12-10 gardener")
@@ -284,7 +274,6 @@ class UnsettledEndTest {
         )
     }
 
-    // The tasks asked about when [text], of a [thing], is marked done in [lines]: of the note the frame means, or not.
     private suspend fun askedToTick(text: String, thing: String, lines: List<String>, isMeant: Boolean): List<String> {
         val list = candidate("Home/List.md", lines)
         val other = RelativePath("Home/Other.md")
@@ -302,7 +291,6 @@ class UnsettledEndTest {
         return askedAt(state, texts = texts)
     }
 
-    // The review of 2026-12-27: "Milk" was read as the copy done already, and asked about after every click.
     @Test
     fun `a task marked done is looked at among those still to do, in any language and any note`() = runTest {
         val milk = listOf("- [x] Milk", "- [ ] Milk")
@@ -316,7 +304,6 @@ class UnsettledEndTest {
         )
     }
 
-    // The second reading of 2026-12-27: compared as a set, the words of the line were the same, and it went unasked.
     @Test
     fun `a note written again that swaps two words of a line changes it, in any language, a table not`() = runTest {
         val shifts = listOf("- Luis covers Marta", "- Rosa covers Ana")
@@ -336,7 +323,6 @@ class UnsettledEndTest {
         )
     }
 
-    // The entries asked about when [request], of a [thing], has a note of [body] written again as each of [texts].
     private suspend fun askedAgain(body: String, request: String, thing: String, vararg texts: String): List<String> {
         val lists = RelativePath("Haus/Umzug.md")
         val note = candidate(lists.value).copy(entries = NoteEntries.of(body), body = body.lines())
@@ -355,7 +341,6 @@ class UnsettledEndTest {
         return askedAt(state, written)
     }
 
-    // The review of 2026-12-27: an entry counted as kept while any line held its words, its copy or another entry.
     @Test
     fun `a note written again asks about an entry it adds to, or of whose copies it leaves out one`() = runTest {
         val shops = "# Aldi\n- Leite de amêndoa\n- Leite\n\n# Lidl\n- Leite\n- Pão"
@@ -382,7 +367,6 @@ class UnsettledEndTest {
         )
     }
 
-    // The conversations of 2026-12-27: a section was renamed by a rewrite, and which of three tasks was asked.
     @Test
     fun `a note written again asks about an entry it says otherwise, never of headings, order or marks`() = runTest {
         val body = "# Ziele\n- [ ] Kisten packen\n- [ ] Strom ummelden"
@@ -404,7 +388,6 @@ class UnsettledEndTest {
         )
     }
 
-    // The conversations of 2026-12-27: a task added to a trip asked which of six tasks of a guide.
     @Test
     fun `the entries left open in a note are asked about only when the change is in that note`() = runTest {
         val tarefas = RelativePath("Casa/Tarefas.md")

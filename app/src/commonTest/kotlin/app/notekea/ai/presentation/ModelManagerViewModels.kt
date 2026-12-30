@@ -8,7 +8,6 @@ import app.notekea.ai.domain.FakeModelInstaller
 import app.notekea.ai.domain.RecommendModelUseCase
 import app.notekea.core.download.domain.FakeDownloadStorage
 
-/** A [ModelManagerViewModel] of the real use cases over fakes. */
 internal fun modelManagerViewModel(
     storage: FakeDownloadStorage,
     activeModelStore: FakeActiveModelStore,

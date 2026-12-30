@@ -5,10 +5,6 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * A hard card written anew from its note's sentence: the model writes other wordings ([RewritePrompt]), and the first
- * that asks something new and passes [CardChecks] is proposed. Null with no sentence, no model, or no wording passing.
- */
 class RewriteCardUseCase(private val llmEngine: LlmEngine, private val reader: CardsReader) {
     private val checks = CardChecks(llmEngine)
 
@@ -27,7 +23,6 @@ class RewriteCardUseCase(private val llmEngine: LlmEngine, private val reader: C
 
         val old = TextFolder.lettersAndDigits(card.question)
 
-        // Checked and written as the model wrote it, as a new card is; told from the old one, named or not.
         return reader
             .read(json = json)
             .orEmpty()

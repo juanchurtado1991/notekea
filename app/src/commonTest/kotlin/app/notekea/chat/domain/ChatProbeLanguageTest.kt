@@ -4,7 +4,6 @@ import app.notekea.chat.domain.language.SpokenLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which language a reply is in. */
 class ChatProbeLanguageTest {
     @Test
     fun `a message too short to tell is in the chat's language, and a greeting tells alone`() {

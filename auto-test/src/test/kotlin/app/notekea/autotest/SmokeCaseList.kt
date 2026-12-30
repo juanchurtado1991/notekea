@@ -2,7 +2,6 @@ package app.notekea.autotest
 
 import java.io.File
 
-/** The cases of `MVP_SMOKE_TEST.md`: each row's ID and its **Checked by**, the sixth cell from the end. */
 object SmokeCaseList {
     private val row = Regex("""^\| (G-\d+|\d+\.\d+-\d+) \|""")
     private val cellSeparator = Regex("""(?<!\\)\|""")

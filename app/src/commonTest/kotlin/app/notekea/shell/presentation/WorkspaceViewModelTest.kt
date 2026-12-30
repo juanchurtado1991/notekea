@@ -1,39 +1,22 @@
 package app.notekea.shell.presentation
 
-import androidx.compose.ui.unit.IntSize
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.FakeAttachmentStore
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 import app.notekea.core.presentation.effectsOf
-import app.notekea.editor.domain.FakeEditorPreferencesStore
 import app.notekea.shell.domain.EditorPane
-import app.notekea.shell.domain.FakeWorkspaceStore
-import app.notekea.shell.domain.GetNoteCoverUseCase
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceEffect
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import kotlin.io.encoding.Base64
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -106,7 +89,6 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
     @Test
     fun `the cache alone does not restore the tabs, so a note deleted while Notekea was closed stays closed`() =
         runTest(testDispatcher) {
-            // The 1.11-10 Auto-Test case: the cache still lists the note deleted while the app was closed.
             workspaces.workspaces[VAULT] = Workspace.EMPTY.open(path = AREPAS).open(GONE)
             val viewModel = started(false)
 
@@ -240,7 +222,6 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
         assertEquals(360, preferences.sidePanel.widthDp)
     }
 
-    // The Auto-Test's 1.9-06, now and then: a panel hidden right before closing was back in the next run.
     @Test
     fun `closing waits for the panel and the tabs to be saved`() = runTest(testDispatcher) {
         val viewModel = started()

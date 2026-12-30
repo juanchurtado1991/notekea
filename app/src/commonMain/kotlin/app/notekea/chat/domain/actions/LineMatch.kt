@@ -5,13 +5,9 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 
 /**
- * The line of a note a change's words mean: the one written so, else found as [TaskMatch] finds a task, each line
- * without its marks ([LineEdit]) and Markdown; a task box written says which of lines told apart by theirs. Lines alike
- * that differ, in their marks too, are [Several], never the first of them; identical lines are [One] with its copies,
- * which are other places of the note: no change is made to one of them unless its place is said.
+ * Lines alike that differ are Several, never the first; identical ones are One, not changed unless their place is said.
  */
 sealed interface LineMatch {
-    /** The line at index [at] of the lines looked in, as the note writes it, the first of its [copies]. */
     data class One(
         val at: Int,
         val line: String,
@@ -23,13 +19,11 @@ sealed interface LineMatch {
     data object None : LineMatch
 
     companion object {
-        // A code fence, a table's separator row or a thematic break: no line a change means.
         private fun isFrame(line: String): Boolean =
             MarkdownSyntax.FENCE_LINE.containsMatchIn(line) ||
                 TableRow.isDelimiterRow(line, false) ||
                 MarkdownSyntax.RULE_LINE.matches(line)
 
-        /** The line of [lines] [wanted] means. */
         fun of(lines: List<String>, wanted: String): LineMatch {
             val changeable = lines.withIndex().filter { (_, line) ->
                 line.isNotBlank() && !isFrame(line)

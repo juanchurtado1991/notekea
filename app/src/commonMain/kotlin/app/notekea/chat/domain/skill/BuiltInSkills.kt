@@ -4,7 +4,6 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
-/** The skills Notekea ships with; a vault folder may add the person's own or replace one by name ([VaultGuide]). */
 object BuiltInSkills {
     val all: List<Skill> = listOf(
         Skill(
@@ -23,8 +22,6 @@ object BuiltInSkills {
                 "paragraph or a bullet for each part that matters, with its figures and dates as written, and " +
                 "the tasks it gives, each with who does it. " +
                 "Say what it does not cover only if it was asked. No opening line about what a summary is.",
-            // A summary of every meeting ("Resúmeme todas las notas de reuniones") is an answer, not a note to write,
-            // and keeps each meeting's tasks.
             isAnswer = true
         ),
         Skill(
@@ -33,9 +30,7 @@ object BuiltInSkills {
             "Read the note. Make a card for each fact worth remembering: a question that has " +
                 "one answer, and the answer in the note's own words, short. No card for what the note does " +
                 "not say, and no two cards for one fact. Propose them with make_cards for that note.",
-            // make_cards is a writing tool: "study cards of the folder Biology" went to organize, and wrote a note.
             WorkKind.WRITE,
-            // A skill of its own: offered to any writing, a model adds cards nobody asked for.
             setOf(ChangeTools.makeCards.name)
         ),
         chart(
@@ -46,21 +41,15 @@ object BuiltInSkills {
                 "from one step to the next; a decision is a step ending with ?, with one arrow for each " +
                 "answer. A mind map is an arrow from its centre to each branch. Propose it with make_chart."
         ),
-        // Apart from the steps: with both in one skill, a model draws a FODA as arrows.
         chart(
             "grouped chart",
             "draw ideas grouped by kind in a chart: a SWOT or FODA, pros and cons",
-            // "hazme un foda de lo de la cocina" is not answered not found for want of strengths written in the
-            // notes: the sorting is the chart's work.
             "The ideas are the facts written in the notes the request is about, or what it " +
                 "says; leave out notes on other subjects. Sort each fact that fits under its kind yourself, even " +
                 "when no note names the kinds; never add a fact the notes do not give, and leave a kind out if " +
                 "nothing fits it. Write a ## heading for each kind, in the language of the request, and its ideas " +
                 "under it, a line each, with no arrow. Propose it with make_chart."
         ),
-        // Written only from the request's notes, never filled from other meetings or invented (a call still to come
-        // has none). Its description is worded for a meeting held, as a wider one draws other rewrites. With no notes
-        // at all, the note is made from its template and nothing written in it.
         Skill(
             "meeting notes",
             "turn rough notes of a meeting into tidy ones",
@@ -73,8 +62,7 @@ object BuiltInSkills {
         )
     )
 
-    // A chart's skill: only make_chart offered, as offered to any writing a model draws charts nobody asked for. A
-    // chart's turn makes no new note ("mejora el gráfico" writes none); its appends only put the chart in a note.
+    // make_chart is offered only under a chart skill, or models draw charts nobody asked for.
     private fun chart(name: String, description: String, instructions: String) = Skill(
         name,
         description,

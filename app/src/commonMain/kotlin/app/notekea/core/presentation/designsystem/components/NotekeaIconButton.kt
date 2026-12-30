@@ -28,10 +28,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val MARKED_ALPHA = 0.14f
 
-/**
- * Tooltip and screen readers say [label], then [shortcutHint]. With [takesFocus] false a click leaves the keyboard
- * focus where it was. [isMarked] shows its toggle is on.
- */
+/** With [takesFocus] false a click leaves the keyboard focus where it was. */
 @Composable
 fun NotekeaIconButton(
     icon: ImageVector,

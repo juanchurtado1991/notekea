@@ -52,10 +52,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/**
- * The Charts tab: the vault's charts, each opening in its own tab; New chart asks for a name, and Delete asks first,
- * naming the notes that show the chart.
- */
 @Composable
 internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventions) {
     val charts = chartsOf(vaultPath)
@@ -107,7 +103,6 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
     }
 }
 
-/** A chart in its editor, once read; one that is no JSON Canvas says so. */
 @Composable
 internal fun ChartTab(path: RelativePath, vaultPath: String) {
     key(path) { ChartPane(path, vaultPath) }
@@ -140,7 +135,6 @@ private fun ChartPane(path: RelativePath, vaultPath: String) {
     }
 }
 
-// One part of the charts' state, about [path]: its reader is drawn again only when that part changes.
 @Composable
 private fun <T> partOf(charts: ChartsViewModel, path: RelativePath, part: (ChartsState) -> T): T {
     val parts = remember(charts, path) {
@@ -151,7 +145,6 @@ private fun <T> partOf(charts: ChartsViewModel, path: RelativePath, part: (Chart
     return shown
 }
 
-/** Why the disk refused the last chart written: its change is kept, and written with the next one. */
 @Composable
 private fun SaveError(error: NotesError?) {
     error?.let {
@@ -179,7 +172,6 @@ private fun actionsOf(charts: ChartsViewModel, path: RelativePath) = ChartEditor
     { charts.onIntent(ChartsIntent.OnDragEnd(path)) }
 )
 
-/** The chart at [path] as a note shows it: as it is being edited when it is open, else as its file has it. */
 @Composable
 internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modifier) {
     val charts = chartsOf(vaultPath)
@@ -202,10 +194,6 @@ internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modi
     }
 }
 
-/**
- * What the charts follow while the vault is open: its `.canvas` files, whether the list shows and which charts are open
- * in a pane; a chart to open goes to a tab, and closing waits for the changes not saved yet.
- */
 @Composable
 internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val charts = viewModels.charts
@@ -241,7 +229,6 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
                     viewModels.workspace.onIntent(open)
                 }
 
-                // Already checked in the Charts tab: the tree renames it at once, and the links to it follow.
                 is ChartsEffect.Rename -> {
                     val rename = VaultTreeIntent.OnRename(effect.path, effect.name)
                     viewModels.tree.onIntent(rename)
@@ -257,7 +244,6 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
                     viewModels.tree.onIntent(reveal)
                 }
 
-                // Already confirmed in the Charts tab: the tree trashes it at once, as its own Delete does.
                 is ChartsEffect.MoveToTrash -> {
                     val delete = VaultTreeIntent.OnDelete(effect.path)
                     viewModels.tree.onIntent(delete)
@@ -267,7 +253,6 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
     }
 }
 
-// The vault's charts, the window's own view model.
 @Composable
 private fun chartsOf(vaultPath: String): ChartsViewModel = koinViewModel(
     key = vaultViewModelKey<ChartsViewModel>(vaultPath)

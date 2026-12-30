@@ -12,10 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The open note's related notes: closest in meaning first, never itself nor a note it links, at
- * most eight, each with the passage that matched; the notes it links apart.
- */
 class FindRelatedNotesUseCaseTest {
     private val contents = FakeNoteContentStore()
     private val embedder = FakeTextEmbedder()
@@ -70,7 +66,6 @@ class FindRelatedNotesUseCaseTest {
         )
     }
 
-    // Audit: the note a click opens was missing from "Already linked" when another note shared its name.
     @Test
     fun `a link to a name two notes share counts as linking the note a click opens`() = runTest {
         val root = RelativePath("Arepas.md")
@@ -86,7 +81,6 @@ class FindRelatedNotesUseCaseTest {
         assertEquals(listOf(root), (result as Outcome.Success).value.linked)
     }
 
-    // Audit: a note the model could not read showed as the search model failing to load.
     @Test
     fun `a note too long for the model is told apart from a failing model, its links still shown`() = runTest {
         embedder.failure = EmbeddingError.TextTooLong(600)
@@ -130,7 +124,6 @@ class FindRelatedNotesUseCaseTest {
         assertEquals(Outcome.Failure(IndexRunError.Model), model)
     }
 
-    // The developer's smoke of 2026-12-18: Related quoted "#flashcards", "::" and the cards' comments.
     @Test
     fun `a deck's passage reads as its questions and answers, without its tag, marks or comments`() = runTest {
         indexed(SOUP to "#flashcards\nWhat ripens in July?::Tomatoes <!--source: They ripen.-->")

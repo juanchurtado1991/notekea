@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** What the chat clips is a web source as any other: an update of it never takes what the person wrote. */
 class ClipsForChatTest {
     @Test
     fun `the notes the chat clips say which article they keep, a page alone and a section`() = runTest {

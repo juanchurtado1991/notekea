@@ -10,10 +10,6 @@ import app.notekea.core.llm.domain.ReplyText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/**
- * A reply the model writes from [messages], shown as it comes, with the [sources] it was written from: help, the
- * vault's overview, talk about a note, an answer from clipped pages. It links only what they write.
- */
 internal fun streamedReply(
     llmEngine: LlmEngine,
     messages: List<ChatMessage>,

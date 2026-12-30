@@ -1,11 +1,6 @@
 package app.notekea.architecture
 
-/** The calls of kotlin.text that read a text by another, as [GrammarCopies] judges what they are given. */
 internal object TextReads {
-    /**
-     * kotlin.text's API that reads a text by another (String, CharSequence and Char, from the stdlib's Strings,
-     * StringsJVM and Regex sources), each argument judged; [READ_FIRST]'s judge their first only.
-     */
     val READ = setOf(
         "startsWith",
         "endsWith",
@@ -36,7 +31,6 @@ internal object TextReads {
         "containsAll"
     )
 
-    /** Read by their first argument: what is looked for; the second is what is written or returned instead. */
     val READ_FIRST = setOf(
         "substringBefore",
         "substringAfter",
@@ -50,11 +44,9 @@ internal object TextReads {
         "replaceAfterLast"
     )
 
-    // The calls whose receiver, a collection, holds what is looked for: `listOf("---").contains(line)`.
     val IN_COLLECTION = setOf("contains", "indexOf", "lastIndexOf", "containsAll")
     val CONVERTERS = setOf("toRegex", "toPattern")
 
-    // The reads that take a text from its start or whole: a list's marker or a pipe there opens a line.
     val ANCHORING = setOf(
         "matches",
         "matchEntire",
@@ -75,7 +67,6 @@ internal object TextReads {
     val TRIMS = setOf("trimStart")
     val ALL_TRIMS = setOf("trim", "trimStart", "trimEnd")
 
-    /** What reads a text's first character, by the call's name and its arguments: `[0]` is "[" and "0". */
     val FIRST_READS = mapOf(
         "first" to "",
         "firstOrNull" to "",
@@ -93,10 +84,6 @@ internal object TextReads {
     private const val STAR = "*"
     private val BLANKS = setOf(" ", "\t")
 
-    /**
-     * Whether [chars] looked for at a line's start are a list's markers: `*` and another, or one and a blank when
-     * [isBlankRead]; `+` and `-` alone are a number's sign (`t.trimStart('+', '-').toIntOrNull()`).
-     */
     fun isMarkerSet(chars: List<String>, isBlankRead: Boolean): Boolean {
         val markers = chars
             .filter {
@@ -110,7 +97,6 @@ internal object TextReads {
 
     private val ADDRESS_NAMES = listOf("url", "uri", "href", "address")
 
-    /** Whether [name] names a web address (`url`, `pageUrl`, `href`), whose `#` is its fragment's. */
     fun isAddressName(name: String): Boolean = ADDRESS_NAMES.any {
         name.contains(it, true)
     }

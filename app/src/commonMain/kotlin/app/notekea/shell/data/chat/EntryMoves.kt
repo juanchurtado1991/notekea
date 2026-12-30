@@ -16,11 +16,6 @@ import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.Trash
 
-/**
- * The plan's steps that move vault entries: renames and moves, which update links as the tree does and are undone by
- * Undo, and trashing, which is not, so the runner trashes last ([TrashLast]). Each move or trash is reported
- * ([ChatChangeReporter]).
- */
 internal class EntryMoves(
     private val noteFileOperations: NoteFileOperations,
     private val noteScanner: NoteScanner,
@@ -38,8 +33,7 @@ internal class EntryMoves(
         val from = step.renamed ?: return Outcome.Success(Unit)
         val newName = step.title.orEmpty()
 
-        // Renamed with its links as the editor's title renames ([RenameAndUpdateLinksUseCase]); its own name again
-        // moves nothing, and leaves Undo nothing to move back.
+        // Renaming to its own name moves nothing and leaves Undo nothing to move back.
         val result = when (
             val result = renameAndUpdateLinks(vaultPath, from, newName)
         ) {
@@ -70,8 +64,7 @@ internal class EntryMoves(
         val folder = step.target ?: return Outcome.Success(Unit)
         val journal = writer.journal
 
-        // "Move it to .." would take the note out of the vault (createFolder refuses it). A folder that could not be
-        // made fails as the folder, where the move said the note was not found (code review 2026-12-11).
+        // A folder ".." would take the note out of the vault; createFolder refuses it.
         val made = if (folder.isRoot) null else writer.createFolder(folder)
         if (made is Outcome.Failure) return made
 
@@ -89,8 +82,6 @@ internal class EntryMoves(
         return Outcome.Success(Unit)
     }
 
-    // One entry moved as the tree moves it ([MoveEntryUseCase]); a name in the way or a folder moved into itself
-    // fails the plan, as the move said done and moved nothing (A11).
     private suspend fun moved(
         vaultPath: String,
         from: RelativePath,
@@ -122,8 +113,6 @@ internal class EntryMoves(
         else -> ActionProblem.UnknownNote(from.value)
     }
 
-    // A rename to a name taken says so and names what is in the way, where every failure said the renamed note was
-    // not found (code review 2026-12-11).
     private fun renameProblemOf(from: RelativePath, error: NotesError): ActionProblem = when (error) {
         is NotesError.NameTaken -> ActionProblem.Exists(from.folder.child(error.name))
         else -> ActionProblem.UnknownNote(from.value)
@@ -138,8 +127,7 @@ internal class EntryMoves(
         return true
     }
 
-    // A note the trash refuses fails the plan, as it was said trashed (A11). The trash cannot be taken back, so
-    // every entry is checked first: one missing fails the step before anything went to the trash.
+    // Trashing cannot be undone, so every entry is checked before anything goes to the trash.
     suspend fun trashed(
         vaultPath: String,
         step: ActionStep,
@@ -165,7 +153,6 @@ internal class EntryMoves(
         return Outcome.Success(Unit)
     }
 
-    // The vault's attachments go along with its notes, so links to pictures and files follow a move too (A5).
     private suspend fun updateLinks(
         vaultPath: String,
         before: VaultListing,
@@ -179,7 +166,6 @@ internal class EntryMoves(
         to
     )
 
-    // A vault that cannot be listed updates no links, as there is nothing to read them from.
     private suspend fun listingOf(vaultPath: String): VaultListing = when (val listing = noteScanner.scan(vaultPath)) {
         is Outcome.Success -> listing.value
         is Outcome.Failure -> VaultListing(emptySet(), emptyList())

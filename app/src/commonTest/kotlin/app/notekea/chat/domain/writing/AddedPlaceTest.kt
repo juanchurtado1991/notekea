@@ -14,10 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The card says under which headings a text goes before Do it (the review of 2026-12-28: nothing told a task put after
- * the last one, or a text put in the first of two sections of one name).
- */
 class AddedPlaceTest {
     private val store = FakeNoteContentStore().apply { texts[WEEK] = TEXT }
 

@@ -12,11 +12,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The tool rail and the sidebar header, as in Android Studio: the rail's Search, Files and side panel, its views under
- * a line (Today, tasks, graph, queries, study), Open another vault and Settings work with the sidebar shown or hidden,
- * and the header expands, collapses and minimizes.
- */
 class SidebarRailTest {
     @Test
     fun `the rail's buttons work with the sidebar shown or hidden, and the header expands, collapses and minimizes`() {

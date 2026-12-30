@@ -21,10 +21,6 @@ import app.notekea.editor.presentation.markdown.LineOpening
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.toolbar.FormatActions
 
-/**
- * The text keys the editor handles itself: formatting shortcuts, list keys, and the keys that cross the edges of the
- * shown blocks, where the text field stops.
- */
 internal class EditorKeys(
     private val page: EditorPageState,
     private val platformConventions: PlatformConventions,
@@ -41,7 +37,6 @@ internal class EditorKeys(
 
     private val isMac = platformConventions.primaryModifier == ShortcutModifier.COMMAND
 
-    /** False for the text field to handle the key. */
     fun onKey(event: KeyEvent): Boolean {
         val isHandled =
             cardKeys.onKey(event) ||
@@ -81,7 +76,7 @@ internal class EditorKeys(
             EditorIntent.OnPieceAdd(FormatActions.NEW_WEB_LINK)
         }
 
-        // A copied image is attached; copied text is pasted by the editor too, so both behave the same.
+        // Copied text is pasted by the editor too, so it behaves the same as an image.
         platformConventions.pasteShortcut.matches(event) -> {
             EditorIntent.OnPaste
         }
@@ -91,7 +86,6 @@ internal class EditorKeys(
         }
     }
 
-    /** Enter at the end of a line that starts code, a table or a video: the element takes its place. */
     private fun completionKey(event: KeyEvent): EditorIntent? {
         val isEnter = event.type == KeyEventType.KeyDown &&
             (event.key == Key.Enter || event.key == Key.NumPadEnter)
@@ -102,7 +96,6 @@ internal class EditorKeys(
         return completion?.let { EditorIntent.OnLineComplete }
     }
 
-    /** Enter, Tab, Shift+Tab or Backspace where they edit a list; null where the key types as usual. */
     private fun listKey(event: KeyEvent): EditorIntent? {
         val isIgnored = event.type != KeyEventType.KeyDown || event.hasCommandKey
 
@@ -122,7 +115,6 @@ internal class EditorKeys(
             ?.let { EditorIntent.OnListKey(it) }
     }
 
-    /** Select all, and the keys that move the cursor out of the shown blocks; Shift selects up to there. */
     private fun moveAcross(event: KeyEvent): Boolean {
         val buffer = page.buffer
         val isMod = if (isMac) event.isMetaPressed else event.isCtrlPressed
@@ -141,7 +133,6 @@ internal class EditorKeys(
         return true
     }
 
-    /** Where the cursor goes when the key takes it out of the shown blocks; null when it stays in them. */
     private fun target(event: KeyEvent, isMod: Boolean): Int? {
         val selection = page.buffer.selection
         val length = page.buffer.text.length
@@ -194,7 +185,6 @@ internal class EditorKeys(
         return line == if (isLast) layout.lineCount - 1 else 0
     }
 
-    /** Backspace at the start of the shown blocks and Delete at their end remove the line break across the edge. */
     private fun deleteAcross(event: KeyEvent): Boolean {
         val selection = page.buffer.selection
         val shown = page.mode.range
@@ -227,10 +217,7 @@ internal class EditorKeys(
         return true
     }
 
-    /**
-     * Text is not joined to a card: deleting the line break at [start], between them, selects the card instead. An
-     * empty line beside a card does go, and the cursor is then on the card.
-     */
+    /** Deleting the line break beside a card selects it instead of joining text; an empty line does go. */
     private fun selectsCard(start: Int): Boolean {
         val text = page.buffer.text
         val cursor = page.buffer.selection.end
@@ -241,7 +228,6 @@ internal class EditorKeys(
         return true
     }
 
-    /** How long the marks are of the line that starts after [start], when it joins the end of one with text. */
     private fun openingAfter(start: Int): Int {
         val text = page.buffer.text
         val isAfterText = start > text.lineStartAt(start)

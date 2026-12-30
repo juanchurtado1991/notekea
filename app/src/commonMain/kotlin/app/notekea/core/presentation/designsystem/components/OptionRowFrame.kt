@@ -16,10 +16,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/**
- * A whole-row button among a few options: full width, [fill] behind, a [border] line, the focus ring, padded; hovering
- * shows in [interaction].
- */
 @Composable
 internal fun Modifier.optionRowFrame(
     fill: Color,

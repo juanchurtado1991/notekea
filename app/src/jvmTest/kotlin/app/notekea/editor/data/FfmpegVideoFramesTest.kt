@@ -13,18 +13,16 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A video's frame, with a shell script standing in for FFmpeg. Skipped on Windows, with no shell. */
 class FfmpegVideoFramesTest {
     private val tools = Files.createTempDirectory("ffmpeg-frames")
 
-    // The wait for FFmpeg began once it had closed its output, which one that hangs never does.
     @Test
     fun `an FFmpeg that hangs is given up, and one that ends gives its frame`() {
         if (File.separatorChar == '\\') return
 
         val frame = frameWith("printf frame")
 
-        // On a thread of its own, so a read that never gives up fails the test instead of hanging it.
+        // On its own thread, so a read that never gives up fails the test instead of hanging it.
         val waiting = Executors.newSingleThreadExecutor()
 
         val hung = try {
@@ -62,7 +60,6 @@ class FfmpegVideoFramesTest {
         const val PROGRAM = "ffmpeg"
         const val WAIT_SECONDS = 30L
 
-        // The file ArchiveInstaller writes once FFmpeg is unpacked.
         const val INSTALLED_MARK = "installed"
     }
 }

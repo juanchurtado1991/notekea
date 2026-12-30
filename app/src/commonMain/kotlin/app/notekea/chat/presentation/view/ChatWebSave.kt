@@ -16,10 +16,6 @@ import app.notekea.resources.chat_web_save_new
 import app.notekea.resources.chat_web_save_new_request
 import app.notekea.resources.chat_web_save_no
 
-/**
- * Under an answer read from the web, an offer to keep it: a new note, asked with the pages read so they are read again
- * and cited ([onSave]), or No ([onClose]).
- */
 @Composable
 internal fun ChatWebSave(
     question: String,

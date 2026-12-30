@@ -16,7 +16,6 @@ import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebResult
 import kotlin.test.Test
 
-/** The sources left under a page that could not be read are not told as just found, nor as ticked already. */
 @OptIn(ExperimentalTestApi::class)
 class ChatSourcesLeftTest {
     @Test

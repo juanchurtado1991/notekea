@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A new note where the turn organizes the one note it means is held once. */
 class NewNoteOfTargetTest {
     private val budget = RelativePath("Projects/Budget 2026.md")
 
@@ -60,7 +59,6 @@ class NewNoteOfTargetTest {
         "text" to "the totals"
     ).substringBefore(".")
 
-    // Held-out 2 again (2026-12-16): the frame meant no note, and the total asked of the table was a note of its own.
     @Test
     fun `with no note meant, the note written from is the one to change when only text is asked`() = runTest {
         val none = TaskFrame(
@@ -117,8 +115,6 @@ class NewNoteOfTargetTest {
         place = "to my budget 2026"
     )
 
-    // The first batch's web 6 (2026-12-15): "add them to my reading list", of books found on the web, wrote a note New
-    // Books beside the lines added. A note asked for, or one there is named as the subject, holds nothing.
     @Test
     fun `from the web, a new note is held once where the request adds to a note it names`() = runTest {
         val asked = listOf(
@@ -136,7 +132,6 @@ class NewNoteOfTargetTest {
         )
     }
 
-    // The same batch again (2026-12-15): told once, then twice, the model still wrote notes beside the lines added.
     @Test
     fun `once the named note has its lines a new one is added only when the words ask for a note`() = runTest {
         suspend fun last(note: String, routed: WorkKind = WorkKind.WEB): String {

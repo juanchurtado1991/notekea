@@ -4,11 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.ui.text.TextRange
 
-/** From the first to the last character this edit changed, as the text is now; null when it changed none. */
 @OptIn(ExperimentalFoundationApi::class)
 internal fun TextFieldBuffer.changedRange(): TextRange? = joined(List(changes.changeCount, changes::getRange))
 
-/** From the first to the last character this edit changed, as the text was before it; null when it changed none. */
 @OptIn(ExperimentalFoundationApi::class)
 internal fun TextFieldBuffer.originalChangedRange(): TextRange? =
     joined(List(changes.changeCount, changes::getOriginalRange))

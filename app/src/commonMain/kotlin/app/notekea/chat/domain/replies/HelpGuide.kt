@@ -2,14 +2,12 @@ package app.notekea.chat.domain.replies
 
 import app.notekea.core.domain.markdown.LineMarks
 
-/** The app's guide as [HelpTopic]s, one per `# ` heading with its `try:` line. */
 class HelpGuide(val topics: List<HelpTopic>) {
     companion object {
         private const val TRY = "try:"
         private val SHORTCUT = Regex("\\{([a-zA-Z]+)\\}")
         private val COMMENT = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
 
-        /** The guide in [markdown]: everything before the first `# ` heading is left out. */
         fun of(markdown: String): HelpGuide {
             val blocks = mutableListOf<MutableList<String>>()
 
@@ -35,7 +33,7 @@ class HelpGuide(val topics: List<HelpTopic>) {
             )
         }
 
-        /** [text] with every `{name}` written as [shortcuts] has it; a name it lacks stays as it was. */
+        /** A name without a shortcut stays as written. */
         fun filled(text: String, shortcuts: Map<String, String>): String = SHORTCUT.replace(text) { match ->
             shortcuts[match.groupValues[1]] ?: match.value
         }

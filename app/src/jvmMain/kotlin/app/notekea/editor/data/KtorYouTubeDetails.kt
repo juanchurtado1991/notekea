@@ -22,10 +22,6 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 
-/**
- * [YouTubeDetails] from YouTube's oEmbed (its title and picture address) and the picture itself, at YouTube's own
- * addresses only, with limits on time and size; the picture is kept in [folder] by the video's id.
- */
 class KtorYouTubeDetails(
     private val client: HttpClient,
     private val fileSystem: FileSystem,
@@ -78,7 +74,7 @@ class KtorYouTubeDetails(
         fileSystem.writeWhole(file, Buffer().write(bytes))
     }
 
-    // The id is YouTube's eleven letters, digits, "-" and "_", so it never names a file outside the folder.
+    // The id is YouTube's eleven characters, so it never names a file outside the folder.
     private fun fileOf(id: String): Path? = id
         .takeIf { ID.matches(it) }
         ?.let { folder / "$it$PICTURE_EXTENSION" }
@@ -86,7 +82,6 @@ class KtorYouTubeDetails(
     private fun isYouTubePicture(url: String): Boolean = PICTURE_HOST.containsMatchIn(url)
 
     companion object {
-        /** The client these details are asked with, given up after [TIMEOUT_MILLIS]. */
         fun client(): HttpClient = HttpClient(OkHttp) {
             expectSuccess = false
             install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }

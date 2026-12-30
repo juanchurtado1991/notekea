@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 
-/** Which of several notes of one name a request means is proved by what the person said, never by the model's pick. */
 class NamesakesTest {
     private val home = RelativePath("Home/Budget.md")
     private val work = RelativePath("Work/Budget.md")
@@ -96,7 +95,6 @@ class NamesakesTest {
         )
     }
 
-    // The review of 2026-12-28: a call that named both made both meant, and so did any answer in words.
     @Test
     fun `a call that names them all proves none, and an answer in words proves the one it says`() {
         val task = TurnTask("verknüpfe Reise mit dem Budget")
@@ -147,7 +145,6 @@ class NamesakesTest {
         )
     }
 
-    // Two of three named apart: each is said.
     @Test
     fun `each of several the words tell apart is meant, and the one left is not`() {
         val lab = RelativePath("Lab/Budget.md")

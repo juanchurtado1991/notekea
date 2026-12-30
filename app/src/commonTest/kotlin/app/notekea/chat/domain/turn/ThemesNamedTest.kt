@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The app's themes are named only to the work that sets a theme. */
 class ThemesNamedTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())

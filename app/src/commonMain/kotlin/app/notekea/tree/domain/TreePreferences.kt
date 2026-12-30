@@ -3,7 +3,6 @@ package app.notekea.tree.domain
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 
-/** How the user left the vault sidebar; expanded folders are per vault, the rest is shared by every vault. */
 data class TreePreferences(
     val expandedFolders: Set<RelativePath>,
     val sort: TreeSort,
@@ -11,12 +10,10 @@ data class TreePreferences(
     val isSidebarCollapsed: Boolean = false
 ) {
     companion object {
-        /** As wide as the outline panel on the other side, so the note sits in the middle. */
         const val DEFAULT_SIDEBAR_WIDTH_DP = SidePanelPreferences.DEFAULT_WIDTH_DP
         const val MAX_SIDEBAR_WIDTH_DP = 480
         const val MIN_SIDEBAR_WIDTH_DP = 200
 
-        /** In a window narrower than this the sidebar floats over the note. */
         const val SIDEBAR_OVERLAY_BELOW_DP = 760
         val DEFAULT = TreePreferences(emptySet(), TreeSort.NAME)
 

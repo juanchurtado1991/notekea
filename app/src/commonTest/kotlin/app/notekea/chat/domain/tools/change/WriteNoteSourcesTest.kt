@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A new note's notes are what it is written from, not what it changes. */
 class WriteNoteSourcesTest {
     private val context = ToolContext(
         VAULT,
@@ -76,7 +75,6 @@ class WriteNoteSourcesTest {
         assertEquals(listOf("The garden's planned cost, take 2."), texts)
     }
 
-    // The code review of 2026-12-02: the second note took the first one's place, whatever its folder.
     @Test
     fun `new notes of one title in two folders are two notes`() = runTest {
         listOf("Projects", "Archive").forEach { folder ->
@@ -106,8 +104,6 @@ class WriteNoteSourcesTest {
         assertEquals(listOf(listOf("Garden plan", "Budget 2026"), listOf("Garden plan")), work.changes.map { it.notes })
     }
 
-    // The dictated diary note (dev exam Familia): the E2B names the note it creates as its source, and was told again
-    // and again that no note has that name.
     @Test
     fun `a new note is not written from itself, nor from the open note then`() = runTest {
         val diary = ToolContext(
@@ -139,8 +135,6 @@ class WriteNoteSourcesTest {
         )
     }
 
-    // A person's report of 2026-12-04: in an empty vault, the E4B gave its new note the folder "Themes" and the
-    // template "default", which the vault did not have and the request did not name, and asked where to put it.
     @Test
     fun `a folder and a template the request does not name are left out of a new note`() = runTest {
         val empty = ToolContext(
@@ -174,7 +168,6 @@ class WriteNoteSourcesTest {
         )
     }
 
-    // The same report, an untitled note open: the E4B made "Martell" empty, then wrote it, and the second failed.
     @Test
     fun `a note written after being made empty with the same title takes its place`() = runTest {
         val context = ToolContext(
@@ -194,7 +187,6 @@ class WriteNoteSourcesTest {
         assertEquals(listOf(ActionKind.WRITE_FROM_NOTES), context.work.changes.map { it.kind })
     }
 
-    // The same report: the E4B made a note of each line of the text given, each holding all of it.
     @Test
     fun `the text a request gives goes into one new note, not one a line`() = runTest {
         val context = ToolContext(
@@ -216,7 +208,6 @@ class WriteNoteSourcesTest {
         assertEquals(listOf("create_note: added", "create_note: not added"), results)
     }
 
-    // The code review of the fix: the other way round, an empty note took the written one's place.
     @Test
     fun `a note made empty after one written with the same title is not added`() = runTest {
         val context = ToolContext(
@@ -236,7 +227,6 @@ class WriteNoteSourcesTest {
         assertEquals(listOf(ActionKind.WRITE_FROM_NOTES), context.work.changes.map { it.kind })
     }
 
-    // The code review of the fix: a task's due date, "mañana" written as a date, was left out as a made-up place.
     @Test
     fun `a due date the task gives in words is kept, only a made-up folder or template is left out`() = runTest {
         val context = ToolContext(

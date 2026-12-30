@@ -21,15 +21,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A proposal written out for its card: the writing said as a step, and cards asked of several notes made from the ones
- * that back any.
- */
 class ProposalWritingTest {
     private val wordpress = RelativePath("Work/WordPress.md")
     private val hosting = RelativePath("Work/Hosting.md")
 
-    // Only the WordPress note backs a card.
     private val cards = CardMaker { _, note, _ ->
         if (note == wordpress) {
             Outcome.Success("What powers the blog?::WordPress")
@@ -132,7 +127,6 @@ class ProposalWritingTest {
         assertEquals(stopped, last)
     }
 
-    // The Mac's probe of PR B: the E4B asked each note's cards with the note and its folder, and each note got two.
     @Test
     fun `a note's cards asked twice in a turn are made once`() = runTest {
         val twice = AgentProposal(

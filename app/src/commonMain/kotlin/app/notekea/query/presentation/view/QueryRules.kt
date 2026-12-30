@@ -42,11 +42,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val POPUP_WIDTH_DP = 120
 
-/**
- * The query's filters as rules, one a row. A rule is edited in place and reaches the query only once whole
- * ([QueryRuleDrafts]); [isAdding] shows a new one after the last. A value that does not fit its property is outlined in
- * red and not taken.
- */
 @Composable
 internal fun QueryRules(
     filters: List<QueryFilter>,
@@ -87,7 +82,6 @@ internal fun QueryRules(
     }
 }
 
-/** A rule: what it looks at, how, and against what, with [onAdd] after the last one. A new rule has no [filter]. */
 @Composable
 private fun QueryRule(
     catalog: QueryCatalog,
@@ -135,7 +129,6 @@ private fun QueryRule(
     }
 }
 
-/** The − of a rule and, after the last one, the + that adds another. */
 @Composable
 private fun RuleActions(onRemove: () -> Unit, onAdd: (() -> Unit)?) {
     NotekeaIconButton(
@@ -162,7 +155,6 @@ private fun fieldLabel(filter: QueryFilter): String = when (filter.condition) {
     else -> filter.property
 }
 
-/** Folder and Tag, when the vault has any, then its properties. */
 @Composable
 private fun fieldSections(
     catalog: QueryCatalog,
@@ -197,7 +189,6 @@ private fun fieldSections(
     return listOf(noteItems, keyItems).filter { it.isNotEmpty() }
 }
 
-/** What the rule's kind can test; a folder or a tag only one thing. */
 @Composable
 private fun conditionItems(
     draft: QueryFilter,
@@ -215,7 +206,6 @@ private fun conditionItems(
     }
 }
 
-/** The rule's value: picked from the vault's folders or tags, yes or no for a checkbox, or typed. */
 @Composable
 private fun RuleValue(
     draft: QueryFilter,

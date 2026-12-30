@@ -10,7 +10,6 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
-/** The notes chosen by their property values, asked for in plain words. */
 class FindTool(actionRunner: ActionRunner) : ChatTool {
     private val foundRows = FoundRows(actionRunner)
 

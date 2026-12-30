@@ -37,10 +37,6 @@ import app.notekea.resources.query_sort_descending
 import app.notekea.resources.query_sort_name
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The query above its table: Sort, Columns and, with a note at hand, saving it in [saveTarget], over its filters. With
- * no filter, Add filter starts the first.
- */
 @Composable
 internal fun QueryBar(
     state: QueryState,
@@ -78,7 +74,6 @@ internal fun QueryBar(
     }
 }
 
-/** What the rules below do or, with none, Add filter. */
 @Composable
 private fun RulesTitle(hasRules: Boolean, onAdd: () -> Unit) {
     if (hasRules) {

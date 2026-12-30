@@ -1,18 +1,10 @@
 package app.notekea.core.domain.markdown
 
-/**
- * A table row cut at every pipe that is neither escaped (`\|`) nor inside a wiki link, so every reader finds the same
- * cells.
- */
 object TableRow {
     private const val ESCAPE = '\\'
     private const val PIPE = '|'
     private const val MIN_PIPES = 2
 
-    /**
-     * Each cell's range between its pipes, spaces included; null when [line] is no row. With [isClosingPipeNeeded]
-     * false the closing pipe may be left out, as GFM allows; [linkPipe] says how a wiki link's pipe is read.
-     */
     fun cellRanges(
         line: String,
         isClosingPipeNeeded: Boolean = true,
@@ -44,7 +36,6 @@ object TableRow {
         }
     }
 
-    // Which of [pipes] are inside a wiki link of [row]: `[[Plan|Draft]]`.
     private fun linkPipesOf(row: String, pipes: List<Int>): List<Int> {
         if (pipes.isEmpty()) return emptyList()
 
@@ -60,7 +51,6 @@ object TableRow {
         }
     }
 
-    /** Whether [line] is the delimiter row under a header: `| --- | :-: |`. */
     fun isDelimiterRow(line: String, isClosingPipeNeeded: Boolean = true): Boolean = cellsOf(
         line = line,
         isClosingPipeNeeded = isClosingPipeNeeded
@@ -68,14 +58,12 @@ object TableRow {
         TableAlignment.of(delimiterCell = it) != null
     } == true
 
-    /** [cells] as a row: `| Rent | 870 |`. */
     fun written(cells: List<String>): String = cells.joinToString(
         MarkdownSyntax.TABLE_CELL_SEPARATOR,
         MarkdownSyntax.TABLE_ROW_START,
         MarkdownSyntax.TABLE_ROW_END
     )
 
-    /** Trimmed; null when [line] is not a row. */
     fun cellsOf(
         line: String,
         isClosingPipeNeeded: Boolean = true,
@@ -86,32 +74,23 @@ object TableRow {
         linkPipe
     )?.map { line.substring(it).trim() }
 
-    /**
-     * The row in [line] past a quote's, a callout's or a list item's marks, from its first pipe; null when none opens
-     * there.
-     */
     fun rowOf(line: String): String? = line
         .substring(startIndex = LineMarks.of(line).itemTextStart)
         .takeIf { opensRow(it) }
 
-    /** Every `|` but an escaped one (`\|`). */
     fun pipesOf(row: String): List<Int> = row.indices.filter {
         row[it] == PIPE && row.getOrNull(index = it - 1) != ESCAPE
     }
 
-    /** Whether the line starting at [start] opens with a table's pipe. */
     fun opensRow(text: CharSequence, start: Int = 0): Boolean = text.getOrNull(index = start) == PIPE
 
-    /** Whether [line] opens with a pipe and does not close with one. */
     fun isCut(line: String): Boolean {
         val row = line.trim()
         return row.startsWith(PIPE) && !row.endsWith(PIPE)
     }
 
-    /** `| Rent | 870 |` is `Rent | 870`. */
     fun withoutEdges(line: String): String = line.trim(PIPE, ' ')
 
-    /** `| Rent | 870 |` is `Rent, 870` by `", "`. */
     fun cellsJoined(line: String, separator: String): String = CELL_EDGE.replace(withoutEdges(line), separator)
 
     private val CELL_EDGE = Regex("\\s*\\|\\s*")

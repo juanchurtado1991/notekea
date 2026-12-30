@@ -31,7 +31,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.BeforeTest
 
-/** A vault of a few linked notes under the real graph and layout, for the tests of the graph tab. */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class GraphViewModelFixture : ViewModelTestBase() {
     protected val store = FakeNoteContentStore()

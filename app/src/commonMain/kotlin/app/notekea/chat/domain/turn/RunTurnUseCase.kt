@@ -47,12 +47,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
-/**
- * The agent loop: the model is given the task and a few tools, calls one, sees its result, and goes on until it
- * answers, proposes or asks, at most [MAX_STEPS] calls in [TIME_LIMIT]. An unreadable call is a result it can correct,
- * twice at most. It goes through the vault's notes and their text, so it all runs in [workContext], off the UI's thread
- * in the app, and its steps are collected where they are shown.
- */
+/** Runs in workContext, off the UI thread; steps are collected where they are shown. */
 class RunTurnUseCase(
     private val llmEngine: LlmEngine,
     private val toolsets: Toolsets,
@@ -125,12 +120,10 @@ class RunTurnUseCase(
         openNote: RelativePath?,
         scope: Set<RelativePath>? = null
     ): Flow<AgentStep> = flow {
-        // One reader a turn: what it was asked once is remembered.
         val words = ModelWordsReader(llmEngine, modelJson)
         val said = DictatedText(words = words).of(task)
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
-        // The route: the kind of work, the skill that fits it, and whether it needs the web.
         val route = understanding.routeOf(
             said,
             vaultGuide.skillsOf(vaultPath, notes),
@@ -142,9 +135,6 @@ class RunTurnUseCase(
 
         emit(AgentStep.Routed(route.kind, route.skill?.tools.orEmpty()))
 
-        // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
-        // once; a question that changes none reads them all, and work on the web that touches no note there is, is
-        // about none of them. A task to mark done is one of those still to do.
         val isToTick = route.asked?.changes == setOf(AskedChange.FINISH_TASK)
         val isChange = route.asked?.touchesNotes == true
 
@@ -161,12 +151,10 @@ class RunTurnUseCase(
             return@flow emit(turnEnd.question.askedOf(frame, said, context.language))
         }
 
-        // The tools and the prompt: what the model is given.
         val state = with(start) {
             started(said, vaultPath, notes, context, route, remembered, words, openNote, scope, frame)
         }
 
-        // The steps, each call checked before it is made, until one ends the turn.
         try {
             // One browser for every page the turn reads.
             pageBrowser.kept { with(steps) { run(state) } }

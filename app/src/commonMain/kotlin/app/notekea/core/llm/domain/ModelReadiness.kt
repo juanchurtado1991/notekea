@@ -10,7 +10,6 @@ enum class ModelReadiness {
 
     FAILED;
 
-    /** The model answers, or is still being checked. */
     val canAsk: Boolean get() = this == READY || this == CHECKING
 
     companion object {

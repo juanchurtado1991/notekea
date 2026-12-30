@@ -9,20 +9,14 @@ import app.notekea.charts.domain.ChartNode
 import app.notekea.charts.domain.ChartSide
 import app.notekea.charts.domain.ChartSides
 
-// How near, on screen, a dragged arrow's end snaps to a box.
 private const val MAGNET = 28f
 
-/** The four dots of [node] an arrow is drawn from, on screen, by side. */
 internal fun joinHandles(node: ChartNode, view: ChartView): Map<ChartSide, Offset> =
     ChartSide.entries.associateWith { side ->
         val point = ChartSides.pointOf(node, side)
         view.screenOf(point.x, point.y)
     }
 
-/**
- * An arrow dragged from [side] of [node]: its end snaps to the nearest side of a box it comes near, and let go there
- * it joins them by those sides; let go elsewhere, nothing.
- */
 internal suspend fun AwaitPointerEventScope.join(
     down: PointerInputChange,
     node: ChartNode,

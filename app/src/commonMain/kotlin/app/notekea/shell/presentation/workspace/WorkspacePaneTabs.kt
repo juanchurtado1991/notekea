@@ -106,10 +106,6 @@ internal fun PaneTabs(
     }
 }
 
-/**
- * A tab's menu: close it, close the others, and split right (or, with two panes, move it to the other one); a note's
- * tab also opens the note's graph.
- */
 @Composable
 private fun tabMenu(
     state: WorkspaceState,
@@ -186,7 +182,6 @@ private fun tabMenu(
     }
 }
 
-/** A tab's name, as its tab and the status bar show it; null [kind] for a path not known yet. */
 @Composable
 internal fun tabLabelOf(path: RelativePath, kind: TabKind?): String = when (kind) {
     TabKind.NOTE -> path.nameWithoutExtension

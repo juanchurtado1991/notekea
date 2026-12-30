@@ -14,10 +14,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * The models are let go before the process ends: with nothing still using them no halt is needed, and an engine closed
- * for good takes no new reply.
- */
 class ModelsAtExitTest {
     private val engine = LlamaLlmEngine(
         { Outcome.Failure(LlmError.NoModel) },

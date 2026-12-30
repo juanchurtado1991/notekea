@@ -2,20 +2,13 @@ package app.notekea.query.domain
 
 import app.notekea.core.domain.time.CalendarDate
 
-/**
- * Rules for editing a query's filters a row at a time: where a new rule starts, what its field, condition and value may
- * be, and when it is whole enough to reach the query, so the table never runs on half a rule.
- */
 object QueryRuleDrafts {
-    /** A checkbox's values, as a rule tests them. */
     const val TRUE = "true"
     const val FALSE = "false"
 
-    /** The rule on a note's folder, and the one on its tags. */
     val FOLDER_RULE = QueryFilter(QueryCondition.IN_FOLDER)
     val TAG_RULE = QueryFilter(QueryCondition.HAS_TAG)
 
-    /** Where a rule starts: the first of Folder, Tag and the properties the vault has. */
     fun newRule(catalog: QueryCatalog): QueryFilter {
         val key = catalog.keys.firstOrNull()
 
@@ -27,37 +20,30 @@ object QueryRuleDrafts {
         }
     }
 
-    /** A rule on the property [key], with the first test its kind allows. */
     fun ruleOn(key: QueryKey): QueryFilter = QueryFilter(key.kind.conditions.first(), key.name)
 
-    /** What [filter]'s property holds across the vault; text when unknown. */
     fun kindOf(filter: QueryFilter, catalog: QueryCatalog): QueryValueKind = catalog
         .keys
         .firstOrNull { it.name == filter.property }
         ?.kind ?: QueryValueKind.TEXT
 
-    /** Whether [field] looks at what [draft] looks at: the same property, or the same folder or tag test. */
     fun isSameField(field: QueryFilter, draft: QueryFilter): Boolean = if (field.condition.needsProperty) {
         field.property == draft.property
     } else {
         field.condition == draft.condition
     }
 
-    /** The tests [draft] can make: its kind's for a property; a folder or tag test has only one. */
     fun conditionsOf(draft: QueryFilter, kind: QueryValueKind): List<QueryCondition> =
         if (draft.condition.needsProperty) kind.conditions else listOf(draft.condition)
 
-    /** [draft] testing by [condition], its value kept only when the new test takes one. */
     fun withCondition(draft: QueryFilter, condition: QueryCondition): QueryFilter = draft.copy(
         condition,
         value = draft.value.takeIf { condition.needsValue }.orEmpty()
     )
 
-    /** Whether [filter] can reach the query: it needs no value, or has one that fits its property's [kind]. */
     fun isWhole(filter: QueryFilter, kind: QueryValueKind): Boolean = !filter.condition.needsValue ||
         (filter.value.isNotBlank() && fits(filter.value, kind))
 
-    /** Whether [text] is a value of [kind]: a number, an ISO date, or a checkbox's true or false. */
     fun fits(text: String, kind: QueryValueKind): Boolean = when (kind) {
         QueryValueKind.NUMBER -> {
             text.toDoubleOrNull() != null

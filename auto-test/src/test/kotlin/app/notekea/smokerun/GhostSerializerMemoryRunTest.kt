@@ -4,11 +4,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import java.io.File
 import kotlin.test.Test
 
-/**
- * The memory run of the Ghost Serializer vault, a code repository as notes: the vault opened, 20
- * of its larger notes opened in tabs and closed, a text search over all of them, the app idle, and the vault left and
- * opened again. Run in a JVM of its own by `smokeRun`.
- */
 @OptIn(ExperimentalTestApi::class)
 class GhostSerializerMemoryRunTest {
     @Test
@@ -34,7 +29,6 @@ class GhostSerializerMemoryRunTest {
             )
         }
 
-    /** The note's opening sentence, under its title: a line only the note's own text shows. */
     private fun firstLineOf(note: String): String = File(VAULT_FOLDER)
         .walkTopDown()
         .first { it.name == "$note.md" }
@@ -53,7 +47,6 @@ class GhostSerializerMemoryRunTest {
         private const val VAULT_FOLDER = "../smoke-data/vaults/$VAULT"
         private val SEARCH = "perfect hash" to "PerfectHashFinder"
 
-        // Large notes from every module: the parsers, writers, code generation and integrations.
         private val NOTES = listOf(
             "Ghost",
             "GhostJsonFlatReader",

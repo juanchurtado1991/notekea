@@ -53,12 +53,10 @@ private const val TIPS_HEADER = "tips"
 private const val EMPTY = "empty"
 private const val MODEL = "model"
 
-// A header, the empty state, the model's row and the tip take the whole line above the cards.
 private val WHOLE_LINE: LazyGridItemSpanScope.() -> GridItemSpan = {
     GridItemSpan(maxLineSpan)
 }
 
-/** The Suggestions tab: the tips first, then the findings as a grid of cards of one height, or "All caught up". */
 @Composable
 fun SuggestionsContent(
     state: SuggestionsState,
@@ -93,7 +91,6 @@ fun SuggestionsContent(
     }
 }
 
-// Under the tips, the header keeps a section's room from them.
 private fun LazyGridScope.found(
     suggestions: List<Suggestion>,
     onIntent: (SuggestionsIntent) -> Unit,

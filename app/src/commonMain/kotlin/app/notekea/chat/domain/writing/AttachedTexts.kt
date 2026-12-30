@@ -10,21 +10,13 @@ import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
 
-/**
- * A note read with the documents it attaches (`![[contract.pdf]]`), so the chat works from what a pasted PDF says
- * rather than the embed line.
- */
 internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
-    /** [note]'s text and, under a heading each, the text of the documents among [notes] it attaches. */
     suspend fun of(vaultPath: String, note: NoteEntry, notes: Collection<NoteEntry>): ReadNote {
         val whole = noteTextCache.bodyOf(vaultPath, note).orEmpty()
 
-        // A clipped page is read from the page's own text: the notes a model wrote about it above are no source
-        // to answer or write from either.
         val original = WebSourcesFolder.originalStartIn(whole)
         val body = original?.let { whole.substring(it) } ?: whole
 
-        // What it attaches is looked for in all of it: a document pasted above a clipped page's text is attached too.
         val targets = targetsIn(whole)
         val found = targets.associateWith(documentsOf(notes, note.file.path))
 
@@ -38,8 +30,6 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
             it.file.path to noteTextCache.bodyOf(vaultPath, it).orEmpty()
         }
 
-        // A document attached that is not in the vault, or one with no text in it. A link to a note whose name has
-        // a dot ("Dr. Who") and a picture are no documents, and are not said to be unread ones.
         val unread = targets
             .filter { found[it] == null }
             .map { it.target.substringAfterLast('/') }
@@ -48,7 +38,6 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
 
         val attached = read.filter { it.second.isNotBlank() }
 
-        // A note of embeds alone says nothing itself: with none of them read, it holds no text to work from.
         val own = body
             .takeIf {
                 MarkdownPatterns.LINK.replace(it, "").isNotBlank()
@@ -65,7 +54,6 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         )
     }
 
-    // The files a note embeds or links, as written: `![[a.pdf]]`, `[[Folder/a.pdf|the contract]]`, `[x](a%20b.pdf)`.
     private fun targetsIn(body: String): List<NoteLink> {
         val wiki = MarkdownPatterns.notesLinkedIn(body).map { linkOf(it, LinkKind.WIKI) }
         val inline = MarkdownPatterns.destinationsIn(text = body).map { (address, isEmbed) ->
@@ -89,10 +77,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         return NoteLink(0, target.length, target, kind, isEmbed)
     }
 
-    /**
-     * The document a link of [source] leads to, as the app resolves it. A bare name several share is the one beside
-     * [source], or none: which of them is not guessed.
-     */
+    /** A bare name several documents share is the one beside the source, or none; never guessed. */
     private fun documentsOf(notes: Collection<NoteEntry>, source: RelativePath): (NoteLink) -> NoteEntry? {
         val byPath = notes.filter { DocumentFormat.of(it.file.path) != null }.associateBy { it.file.path }
         val resolver = LinkResolver.of(byPath.keys)
@@ -103,8 +88,6 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         }
     }
 
-    // Whether [link] says where [path] is: by its folder, beside [source], or at the root for a Markdown link
-    // that is no embed.
     private fun isNamed(path: RelativePath, link: NoteLink, source: RelativePath): Boolean =
         RelativePath.SEPARATOR in link.target ||
             path.folder == source.folder ||

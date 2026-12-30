@@ -11,12 +11,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
-/**
- * Downloads [url] to [file] once and checks it is the file it must be: its SHA-256 is [sha256]. A file already there
- * with that hash is kept (it is never downloaded again), one with another hash is replaced, and a download that does
- * not match or breaks halfway fails the build and leaves nothing behind. A server that stops answering fails it after
- * [timeoutMillis], never hangs it. Used for the embedding model the app bundles.
- */
 abstract class DownloadVerifiedFileTask : DefaultTask() {
     @get:Input
     abstract val url: Property<String>
@@ -27,7 +21,6 @@ abstract class DownloadVerifiedFileTask : DefaultTask() {
     @get:OutputFile
     abstract val file: RegularFileProperty
 
-    /** How long connecting, and then each read, may wait for the server. */
     @get:Internal
     abstract val timeoutMillis: Property<Int>
 

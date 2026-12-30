@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A figure added to a note, or given in an answer, is held back unless something backs it (a made-up total). */
 class AddedFiguresTest {
     private fun stateOf(history: List<ChatExchange> = emptyList()): TurnState = RulesOfApp
         .stateOf(TASK, listOf(ChangeTools.append), words = SaidWords(), today = "2026-12-14", history = history)
@@ -44,7 +43,6 @@ class AddedFiguresTest {
             }
         }
 
-        // Held, its note is among what the turn found, as the loop adds it (batch 18y).
         fun heldIn(state: TurnState, row: String = MADE): String? = AnswerFigures
             .heldOf(appended(row), state)
             ?.told
@@ -60,7 +58,6 @@ class AddedFiguresTest {
         assertEquals(listOf(true, true, false, false), held.map { it != null })
     }
 
-    // The final review of 2026-12-28: "1.250" was only 1250, so the note's own 1.25 passed for made up.
     @Test
     fun `a figure is backed by the note's own written with other decimals`() {
         val state = stateOf().also { it.found += foundOf("read \"Teig\": Mehl 1.250 kg.") }
@@ -73,7 +70,6 @@ class AddedFiguresTest {
         )
     }
 
-    // The review of 2026-12-29: "1 200 + 300 = 1 500" was read as "200 + 300 = 1", and 500 told as made up.
     @Test
     fun `nothing is said of a sum that cannot be read whole, and the wrong total of one that can be is told`() {
         val state = stateOf().also { it.found += foundOf("read \"Dach\": 1 200, 300, 1 300, 800, 400, 450, 320.") }
@@ -95,7 +91,6 @@ class AddedFiguresTest {
         )
     }
 
-    // Practice web of 2026-12-17: "Plant in [Sowing Month]" went on the card beside the line that says it.
     @Test
     fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() =
         runTest {
@@ -114,7 +109,6 @@ class AddedFiguresTest {
             assertEquals(
                 listOf(0, 1),
                 texts.indices.filter {
-                    // Held, its note is among what the turn found, as the loop adds it.
                     val held = UnfilledText.heldOf(appended(texts[it]), state)
 
                     held?.also { said ->
@@ -124,7 +118,6 @@ class AddedFiguresTest {
             )
         }
 
-    // Words that ask for a blank and are not the person's let the second try pass.
     @Test
     fun `a text with words left to be filled is held each time when the words for a blank are not the person's`() =
         runTest {
@@ -141,8 +134,6 @@ class AddedFiguresTest {
             assertEquals(listOf(listOf(true, true), listOf(true, false)), held)
         }
 
-    // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000. The third time it is written from the
-    // figure worked out.
     @Test
     fun `a figure made up in an answer is held back twice, then gives way to the one a tool worked out`() = runTest {
         val sum = "calculate: (4500 + 300 + 2000 + 250) - (120 + 450 + 190) = 6290"
@@ -151,7 +142,6 @@ class AddedFiguresTest {
             it.found += listOf(foundWorked(sum), foundWorked("tally sum of 7: 7810", TallyTool.NAME))
         }
 
-        // One the sum backs is what the answer is written from.
         val concluded = listOf("Te quedan 3,000.", "Te quedan 6,290.").map {
             AnswerFigures.workedFor(it, state)
         }
@@ -166,13 +156,11 @@ class AddedFiguresTest {
             concluded + held.map { "the answer says 3,000, which no tool gave. The tools gave: $sum;" in it }
         )
 
-        // A text added is held its own two times.
         val added = List(3) { AnswerFigures.heldOf(appended(MADE), state)?.told.orEmpty() }
 
         assertEquals(listOf(true, true, false), added.map { "The tools gave: $sum;" in it })
     }
 
-    // The measurement of 2026-12-27: with nothing worked out in the turn, "ponle un total" was answered with 360.
     @Test
     fun `a total no tool gave is held back in an answer and in the one beside the changes, in any language`() {
         val answers = listOf(
@@ -210,8 +198,6 @@ class AddedFiguresTest {
         )
     }
 
-    // The chat's own words prove nothing: a wrong total of an answer before would back itself, and so would one written
-    // in a text for a note, which the tool's reply says again.
     @Test
     fun `a figure the person said before backs an answer and a text added, one the chat said backs neither`() {
         val state = stateOf(listOf(ChatExchange("ich habe 85 Gäste", "Das macht 1.275 Euro."))).also {
@@ -225,7 +211,6 @@ class AddedFiguresTest {
         assertEquals(listOf(false, true), figures.take(2).map { AnswerFigures.heldOf(appended(it), state) != null })
     }
 
-    // The review of 2026-12-16: a share said as a percentage, and a figure rounded, were taken as made up.
     @Test
     fun `a figure worked out may be said rounded or as a percentage`() {
         val state = stateOf().also {
@@ -242,7 +227,6 @@ class AddedFiguresTest {
         assertEquals(listOf(false, false, false, true, true), made)
     }
 
-    // Held-out 2, batch 18z: held twice, the same wrong row was added the third time, tally never called.
     @Test
     fun `a row added under a table read is given its columns' sums, which then back it`() = runTest {
         val state = stateOf().also { it.found += foundRead("Budget 2026", TABLE) }
@@ -261,7 +245,6 @@ class AddedFiguresTest {
         )
     }
 
-    // Review of 7d2969811: another note's table gives no sums, and a total row already there is not summed again.
     @Test
     fun `the sums are of the note's own table, a total row already there left out`() {
         val trip = foundRead("Trip", "| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |")
@@ -275,10 +258,8 @@ class AddedFiguresTest {
         assertEquals(listOf(null, "sums of the columns of the table read: Planned 7050; Spent 760"), sums)
     }
 
-    // The review of 2026-12-27: each of these took the place of a good answer.
     @Test
     fun `an hour, a sum written out right and the count of what is listed are no figures made up`() {
-        // Without the table, whose 0 backs the minutes of any hour.
         val state = stateOf().also {
             it.found.clear()
             it.found += foundRead("Reunião", "Às 10 am.\nAluguer 450.\nLuz 320.")
@@ -302,8 +283,6 @@ class AddedFiguresTest {
         )
     }
 
-    // The final answer is written from the lines given of related notes; a total is still not concluded from them, as
-    // they are not the whole of their note.
     @Test
     fun `a line of a note not read backs the final answer's figure, and none concluded`() {
         val line = "Garten: Zaun 640"
@@ -320,7 +299,6 @@ class AddedFiguresTest {
         )
     }
 
-    // Review of a8ae99e29: today's date written as a heading is no figure made up.
     @Test
     fun `today written into a note is added`() {
         val held = AnswerFigures.heldOf(appended("## 2026-12-14"), stateOf())

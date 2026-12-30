@@ -3,7 +3,6 @@ package app.notekea.editor.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the editor always draws as a card: a file on a line of its own, closed code, a query and a divider. */
 class NoteCardTest {
     @Test
     fun `a file on its own line, closed code, a query and a divider are cards, and nothing else is`() {

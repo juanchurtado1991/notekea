@@ -1,9 +1,5 @@
 package app.notekea.search.presentation.switcher
 
-/**
- * The quick switcher palette: [rows] answer [query] in [mode] once [isAnswered], and `Enter` opens [selectedIndex];
- * [showsExactWords] when content search only has the exact words.
- */
 data class QuickSwitcherState(
     val isOpen: Boolean = false,
     val mode: QuickSwitcherMode = QuickSwitcherMode.NOTES,

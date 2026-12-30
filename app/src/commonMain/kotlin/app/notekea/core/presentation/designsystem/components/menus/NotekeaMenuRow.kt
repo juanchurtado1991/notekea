@@ -51,7 +51,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val SHORTCUT_MIN_WIDTH_DP = 48
 
-/** One menu row, with the submenu its item opens beside it. */
 @Composable
 internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu: SubmenuControl) {
     if (item.isHeading) {
@@ -134,7 +133,6 @@ private fun submenuOf(sections: List<List<NotekeaMenuItem>>): @Composable (onCho
 @Composable
 private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
     Column {
-        // One line, cut with an ellipsis: a long name (a tab's) would otherwise wrap out of its 32 dp row.
         Text(
             item.label,
             style = MaterialTheme.typography.bodyMedium.copy(
@@ -155,7 +153,6 @@ private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
     }
 }
 
-/** The current item's row, selected for screen readers, on a wash of the brand's blue inset from the edges. */
 @Composable
 private fun Modifier.currentWash(isCurrent: Boolean): Modifier {
     if (!isCurrent) return this
@@ -167,7 +164,6 @@ private fun Modifier.currentWash(isCurrent: Boolean): Modifier {
         .background(MaterialTheme.colorScheme.primaryContainer, shape)
 }
 
-/** Desktop menus have 32 dp rows; a row with a second line grows to hold it. */
 private fun menuRowHeight(item: NotekeaMenuItem): Modifier = if (item.supportingText == null) {
     Modifier.height(NotekeaDimensions.MenuItemHeight)
 } else {
@@ -205,10 +201,6 @@ private fun trailingOf(item: NotekeaMenuItem): (@Composable () -> Unit)? = when 
     }
 }
 
-/**
- * A submenu's panel beside its row. Opened by pointer it leaves the keyboard where it was; opened from the keyboard
- * ([hasKeyboard]) it takes it on its first row.
- */
 @Composable
 private fun Submenu(
     hasKeyboard: Boolean,
@@ -226,7 +218,7 @@ private fun Submenu(
         val focusManager = LocalFocusManager.current
 
         LaunchedEffect(hasKeyboard) {
-            // One frame later: its rows are not laid out before.
+            // Its rows are not laid out until one frame later.
             withFrameNanos { }
             if (hasKeyboard) focusManager.moveFocus(FocusDirection.Next)
         }
@@ -245,7 +237,6 @@ private fun Submenu(
     }
 }
 
-/** Returns whether the key moved inside the submenu or left it. */
 private fun handleSubmenuKey(
     event: KeyEvent,
     focusManager: FocusManager,
@@ -263,7 +254,6 @@ private fun handleSubmenuKey(
     return true
 }
 
-/** The item's icon, or for a choice its check mark (an empty slot of the same size when unchecked). */
 private fun leadingIconOf(item: NotekeaMenuItem, color: Color): (@Composable () -> Unit)? {
     val icon = if (item.isChecked != null) {
         NotekeaIcons.Checked.takeIf { item.isChecked }

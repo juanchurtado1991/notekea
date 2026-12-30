@@ -13,7 +13,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** The tabs and panes of the vault at [vaultPath], saved on every change and restored when the vault opens again. */
 class WorkspaceViewModel(
     private val vaultPath: String,
     private val tools: WorkspaceTools
@@ -28,11 +27,9 @@ class WorkspaceViewModel(
     private val savingPanel = Mutex()
     private val savingTabs = Mutex()
 
-    // The tabs of the last run, until the vault's files are known ([treeLoaded]).
     private var saved: Workspace? = null
     private var treeLoaded = false
 
-    // The cards in view and the size each is drawn at.
     private val coverSizes = mutableMapOf<RelativePath, IntSize>()
 
     private val previews = ShownFiles(::sourceOf, ::readPreview)
@@ -41,11 +38,9 @@ class WorkspaceViewModel(
     private val panelRestored = CompletableDeferred<Unit>()
 
     init {
-        // Restored or not, the panel is no longer waited for: a read that failed would leave every later toggle,
-        // resize and mode waiting for good.
+        // Restored or not, stop waiting: a failed read would leave every later panel change waiting for good.
         launchGuarded(::showUnexpectedError) {
             try {
-                // As wide as it may be: a width stored by an older version can be out of bounds.
                 val panel = tools.editorPreferencesStore.sidePanel().let {
                     it.copy(SidePanelPreferences.clampWidth(it.widthDp))
                 }
@@ -57,7 +52,6 @@ class WorkspaceViewModel(
         }
 
         launchGuarded(::showUnexpectedError) {
-            // The tabs and panes the vault was left with, or a single empty pane the first time.
             saved = tools.workspaceStore.read(vaultPath) ?: Workspace.EMPTY
             restoreIfReady()
         }
@@ -163,7 +157,6 @@ class WorkspaceViewModel(
                 updateSidePanel { it.copy(SidePanelPreferences.clampWidth(intent.widthDp)) }
             }
 
-            // The outline is at the note's edge: the panel stays as it is.
             WorkspaceIntent.OnOutlineFocusRequest -> {
                 emit(WorkspaceEffect.FocusOutline)
             }
@@ -175,7 +168,6 @@ class WorkspaceViewModel(
         }
     }
 
-    /** Applies [transform] to the tabs, saves them once they are restored, and reads the files they now show. */
     private fun change(transform: (Workspace) -> Workspace) {
         val before = state.value.workspace
         reduce { it.copy(transform(it.workspace)) }
@@ -187,8 +179,7 @@ class WorkspaceViewModel(
     private fun changeTree(intent: WorkspaceIntent.OnTreeChange) {
         reduce { it.copy(tree = intent.tree) }
 
-        // The tree remembered from the last run can still list files deleted while Notekea was closed (1.11-10), so
-        // the tabs come back against the scanned one.
+        // The cached tree can still list files deleted while closed, so tabs restore against the scanned one.
         val isScanned = intent.isLoaded && !intent.tree.isFromCache
 
         if (isScanned) {
@@ -199,7 +190,6 @@ class WorkspaceViewModel(
         readPictures()
     }
 
-    /** Once the vault's files are known, the last run's tabs come back, those of files that are gone closed. */
     private fun restoreIfReady() {
         val workspace = saved ?: return
         val current = state.value
@@ -229,7 +219,6 @@ class WorkspaceViewModel(
         }
     }
 
-    /** The pictures on screen, the panes' files and the cards in view, read when they need it; the others let go. */
     private fun readPictures() {
         val current = state.value
 
@@ -276,8 +265,7 @@ class WorkspaceViewModel(
         it.notes[path]?.file ?: it.attachments[path]
     }
 
-    // At once when the stored panel is back; a change made before waits for it, or it would save the defaults
-    // over what was stored and then be undone by the restore.
+    // A change before the restore waits for it, or it would save the defaults over what was stored.
     private fun updateSidePanel(change: (SidePanelPreferences) -> SidePanelPreferences) {
         val isRestored = panelRestored.isCompleted
         if (isRestored) reduce { it.copy(sidePanel = change(it.sidePanel)) }

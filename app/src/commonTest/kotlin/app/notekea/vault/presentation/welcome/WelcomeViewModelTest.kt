@@ -32,7 +32,6 @@ class WelcomeViewModelTest : ViewModelTestBase() {
         assertEquals(Vault.fromPath(VaultFixture.NOTES), state.openedVault)
     }
 
-    // Settings → General (5.2, 2026-11-11): the welcome screen instead of the last vault, with it still listed.
     @Test
     fun `startup shows the welcome screen when General says not to reopen the last vault`() = runTest(testDispatcher) {
         fixture.addFolder(VaultFixture.NOTES)
@@ -43,7 +42,6 @@ class WelcomeViewModelTest : ViewModelTestBase() {
         assertEquals(listOf<Any?>(null, 1), listOf(state.openedVault, state.recentVaults.size))
     }
 
-    // 5.1 (2026-11-11): the sample vault is copied into Documents and opened, a second one numbered.
     @Test
     fun `the sample vault opens from a fresh copy in Documents, a second one numbered`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
@@ -349,7 +347,6 @@ class WelcomeViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
     }
 
-    /** Notes is open, and the next folder picked is Work. */
     private fun TestScope.viewModelWithNotesOpen(): WelcomeViewModel {
         fixture.addFolder(VaultFixture.NOTES)
         fixture.addFolder(VaultFixture.WORK)

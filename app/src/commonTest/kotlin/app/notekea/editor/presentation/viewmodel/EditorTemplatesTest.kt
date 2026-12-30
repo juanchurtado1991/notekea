@@ -36,8 +36,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
 
         send(EditorIntent.OnTemplateRequest)
 
-        // The picker takes the keyboard, which moves the text field's selection: the template still goes where it
-        // was.
+        // The picker takes the keyboard, which moves the text field's selection.
         viewModel.buffer.edit { selection = TextRange(0) }
 
         send(EditorIntent.OnTemplateInsert(TEMPLATE))
@@ -111,7 +110,6 @@ class EditorTemplatesTest : ViewModelTestBase() {
         send(EditorIntent.OnOpen(path))
     }
 
-    /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
     private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent)
 
     companion object {

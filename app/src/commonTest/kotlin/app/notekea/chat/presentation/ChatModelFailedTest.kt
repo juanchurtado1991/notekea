@@ -16,10 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A model that failed in one turn (a prompt over its context, say) is not lost for the chat: the turn that then
- * answers, its Retry, shows the chat ready again.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatModelFailedTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A new folder is named only where the request says it goes. */
 class PlaceNamedTest {
     private fun isNamed(task: TurnTask, folder: String, place: String?): Boolean = PlaceNamed.of(
         ActionField.FOLDER,
@@ -40,7 +39,6 @@ class PlaceNamedTest {
         assertEquals(listOf(false, true, true, true, true, true), named)
     }
 
-    // "Projects/Web" was a folder the vault lacks where it is Work/Projects/Web, and was left out (2026-12-21).
     @Test
     fun `a folder of the vault is known by the last names of its path`() {
         val context = ToolContext(

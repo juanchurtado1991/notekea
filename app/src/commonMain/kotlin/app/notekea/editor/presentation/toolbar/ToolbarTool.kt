@@ -12,7 +12,6 @@ import app.notekea.resources.format_tag
 import app.notekea.resources.format_template
 import org.jetbrains.compose.resources.StringResource
 
-/** A button of the bar, marked while its [format] is at the cursor; an item of More when the bar has no room. */
 internal data class ToolbarTool(
     val icon: ImageVector,
     val label: StringResource,

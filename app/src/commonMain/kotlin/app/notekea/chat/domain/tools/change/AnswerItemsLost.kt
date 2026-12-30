@@ -9,19 +9,13 @@ import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * Items the last answer named in bold that a text added from it leaves out ("add them to my reading list" adding four
- * of five books).
- */
 internal object AnswerItemsLost {
-    /** What the model is told, once, when [step] adds most of what the last answer named and not all, else null. */
     fun heldOf(step: PlannedStep, context: ToolContext): String? {
         val answer = context.lastAnswer
         if (step.kind != ActionKind.APPEND_TEXT || answer == null) return null
 
         val lines = step[ActionField.TEXT].orEmpty().lines().map { wordsOf(it) }
 
-        // Each name as its words read: bold italic's too, no emphasis inside the bold (`**_Dune_**` is "Dune").
         val named = InlineMarks
             .boldWordsIn(text = answer)
             .map {
@@ -32,8 +26,6 @@ internal object AnswerItemsLost {
             }.filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
 
-        // A line with every word of it says it: "Regular pruning and harvesting" is not lost from "Regular pruning and
-        // frequent harvesting".
         val (added, left) = named.partition { item ->
             val words = wordsOf(item)
             lines.any { it.containsAll(words) }

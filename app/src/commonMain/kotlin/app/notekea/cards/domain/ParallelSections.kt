@@ -3,12 +3,7 @@ package app.notekea.cards.domain
 import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 
-/**
- * The sections that tell the same kind of fact as a sibling, each about its own thing ("## Toledo 14" and "## Delicias
- * 40", both with "Rent:"): a card of their lines names the section; "## Ingredients" beside "## Steps" may be left out.
- */
 internal object ParallelSections {
-    // The headings, outermost first, of every section among the lines read (headings and text) sharing a label.
     fun of(read: List<Pair<List<String>, String>>): Set<List<String>> {
         val labelled = read.mapNotNull { (headings, line) ->
             val label = InlineMarks

@@ -9,15 +9,9 @@ import net.ladenthin.llama.parameters.InferenceParameters
 import net.ladenthin.llama.parameters.ModelParameters
 import net.ladenthin.llama.value.ChatMessage as LlamaMessage
 
-/** How [LlamaLlmEngine] loads the chat model and the reranker of a [ModelSetup], and asks the chat model. */
 internal object ChatParameters {
-    /** The reranker's context, its batch whole. */
     const val RERANKER_CONTEXT = 4_096
 
-    /**
-     * The slots share one context: a lone call may use it whole, and [TokenRoom] keeps the calls side by side within
-     * it.
-     */
     fun chatOf(setup: ModelSetup): ModelParameters = LlamaParameters
         .of(modelPath = setup.modelPath, isOnGpu = setup.onGpu)
         .setParallel(setup.slots)
@@ -35,7 +29,6 @@ internal object ChatParameters {
         .setGpuLayers(if (setup.onGpu) ALL_LAYERS else 0)
         .setLoadMode(loadModeOf(setup))
 
-    /** The chat model can think before it answers, unless told not to. */
     fun inferenceOf(messages: List<ChatMessage>, options: GenerationOptions): InferenceParameters {
         val parameters = InferenceParameters("")
             .withMessages(
@@ -51,14 +44,12 @@ internal object ChatParameters {
         return options.jsonSchema?.let { parameters.withJsonSchema(it) } ?: parameters
     }
 
-    // On the CPU the weights are read without mmap (3.0: 24–31 % less memory).
     private fun loadModeOf(setup: ModelSetup): LoadMode = if (setup.onGpu) {
         LoadMode.AUTO
     } else {
         LoadMode.NONE
     }
 
-    // Every layer when the GPU holds the model, else its share of them, the others on the CPU.
     private fun gpuLayersOf(setup: ModelSetup): Int = when {
         !setup.onGpu -> {
             0

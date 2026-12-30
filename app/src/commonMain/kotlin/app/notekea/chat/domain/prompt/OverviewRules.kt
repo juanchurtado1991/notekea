@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.prompt
 
-/** What the instructions of several [OverviewKind]s say alike. */
 internal object OverviewRules {
     const val PROPERTIES =
         "A property goes by its own name as the map gives it: a `date` is when it was, never a due date."

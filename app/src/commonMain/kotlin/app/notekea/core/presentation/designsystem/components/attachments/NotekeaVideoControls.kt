@@ -29,7 +29,6 @@ private const val TRACK_DP = 4
 private const val TRACK_TOUCH_DP = 16
 private const val VOLUME_WIDTH_DP = 72
 
-/** A video's controls in one row; [volume] runs from 0 to 1 and [time] reads like "0:42 / 3:10". */
 @Composable
 fun NotekeaVideoControls(
     isPlaying: Boolean,
@@ -93,7 +92,6 @@ fun NotekeaVideoControls(
     }
 }
 
-// A fraction as a bar; a click or a drag on it gives the fraction under the pointer.
 @Composable
 private fun VideoBar(
     fraction: () -> Float,

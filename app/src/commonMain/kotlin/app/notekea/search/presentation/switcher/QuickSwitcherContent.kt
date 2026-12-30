@@ -47,11 +47,6 @@ private const val PREVIEW_HEIGHT_DP = 520
 private const val PREVIEW_WIDTH_DP = 760
 private const val RESULTS_MAX_HEIGHT_DP = 440
 
-/**
- * The quick switcher palette while [QuickSwitcherState.isOpen]: names or content (Tab switches), the search
- * field and the results, the selected one kept in view. A running content search keeps the previous results, with a
- * small indicator.
- */
 @Composable
 fun QuickSwitcherContent(
     state: QuickSwitcherState,
@@ -88,7 +83,6 @@ fun QuickSwitcherContent(
     ) { SwitcherBody(state, onIntent) }
 }
 
-/** The search field's placeholder: a note to link, a note name, or text inside notes. */
 private fun placeholderOf(state: QuickSwitcherState): StringResource = when {
     state.purpose == QuickSwitcherPurpose.LINK -> Res.string.switcher_placeholder_link
     state.mode == QuickSwitcherMode.NOTES -> Res.string.switcher_placeholder_notes

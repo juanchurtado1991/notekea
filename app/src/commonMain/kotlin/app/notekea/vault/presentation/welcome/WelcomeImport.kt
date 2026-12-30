@@ -5,10 +5,6 @@ import app.notekea.vault.domain.ImportVaultUseCase
 import app.notekea.vault.domain.VaultFileSystem
 import kotlinx.coroutines.Job
 
-/**
- * The welcome screen's "Import from a repository": its panel and the import, which Cancel stops half way; the vault
- * opens through the [host].
- */
 internal class WelcomeImport(
     private val host: WelcomeHost,
     private val importVault: ImportVaultUseCase,
@@ -45,7 +41,6 @@ internal class WelcomeImport(
 
             is WelcomeIntent.OnImportUrlChange -> {
                 update { form ->
-                    // The folder is named after the repository until the person names it.
                     val followed = ImportVaultUseCase.nameOf(intent.url)
                     val name = if (form.isNamed) form.name else followed
                     form.copy(intent.url, name = name)
@@ -72,9 +67,7 @@ internal class WelcomeImport(
         }
     }
 
-    // An import under way stops, and the panel stays to try again; with none, the panel closes. The screen stays busy
-    // until the import has really ended: Git's work is not interrupted at once, and Import pressed meanwhile would
-    // do nothing.
+    // The screen stays busy until the import really ends: Git's work is not interrupted at once.
     private fun cancel() {
         val running = job?.takeIf { it.isActive }
 
@@ -115,7 +108,6 @@ internal class WelcomeImport(
         }
     }
 
-    // Editing the form clears its error, as the new vault's form does.
     private fun update(transform: (ImportVaultForm) -> ImportVaultForm) {
         host.reduce { state ->
             val form = state.panel as? ImportVaultForm ?: return@reduce state

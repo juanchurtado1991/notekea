@@ -1,25 +1,16 @@
 package app.notekea.sync.data
 
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.ConflictCopies
 import app.notekea.sync.domain.SyncError
 import kotlinx.coroutines.runBlocking
-import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
 import org.eclipse.jgit.storage.file.WindowCacheConfig
 import java.io.File
-import java.nio.file.Files
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
-/**
- * On real repositories: a merge that did not happen must not pass for a pull that worked, nor a note against a folder
- * of its name be committed with one side only.
- */
 class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
     private suspend fun bothConnected() {
         laptop.write("Plan.md", "# Plan\n")
@@ -48,7 +39,6 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
 
         git.commitAll(desktop.path, "work")
 
-        // Written after the commit and before the pull, as a save that lands between the two.
         desktop.write("Plan.md", WRITTEN_MEANWHILE)
 
         val pulled = git.pull(desktop.path, null)
@@ -71,7 +61,6 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
 
         git.commitAll(desktop.path, "work")
 
-        // Saved while the remote answered: going back to the last commit took it away.
         desktop.write("Plan.md", WRITTEN_MEANWHILE)
 
         val pulled = git.pull(desktop.path, null)
@@ -87,7 +76,6 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
         )
     }
 
-    // A merge that left the notes as they were here was never committed: every sync after it stopped as interrupted.
     @Test
     fun `a note deleted on one side and edited on the other stays, and the merge ends`() = runBlocking {
         val outcomes = listOf(laptop to desktop, desktop to laptop).map { (deleting, editing) ->
@@ -120,7 +108,6 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
 
     @Test
     fun `a clashing note whose conflict copy clashes too keeps the four versions`() = runBlocking {
-        // Several notes, as which of the two clashes is settled first hangs on their names.
         val notes = listOf("Plan", "Ideas", "Garden", "Trip", "Budget", "Reading").flatMap {
             listOf("$it.md", "$it (conflict).md")
         }
@@ -150,7 +137,7 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
 
     @Test
     fun `a file too large for memory changed on both sides keeps both versions`() = runBlocking {
-        // As a video of over 50 MB is to JGit, which reads none of that size whole.
+        // A video over 50 MB is streamed by JGit, which reads nothing that size whole.
         WindowCacheConfig().apply { streamFileThreshold = SMALL }.install()
 
         try {

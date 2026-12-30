@@ -3,7 +3,6 @@ package app.notekea.chat.domain.frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a thing is called, by the task's own words, whatever the model gives for it. */
 class FrameCountReplyTest {
     private fun nameOf(words: String, named: String?): Pair<String, Boolean> =
         FrameCountReply(FrameCount.ONE, words, "", isItem = false, named = named).let { it.name to it.isPointed }

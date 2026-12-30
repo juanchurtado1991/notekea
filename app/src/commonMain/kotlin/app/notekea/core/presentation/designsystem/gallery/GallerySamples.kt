@@ -1,6 +1,5 @@
 package app.notekea.core.presentation.designsystem.gallery
 
-// The sample texts and sizes of the design system gallery, a developer tool (`ARCHITECTURE.md` §7).
 internal const val BUTTON_CANCEL = "Cancel"
 internal const val BUTTON_DELETE = "Delete note"
 internal const val BUTTON_DISABLED = "Disabled"

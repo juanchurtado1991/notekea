@@ -45,7 +45,6 @@ class OkioNoteMetadataReaderTest {
                 "---\ntags: [a]\n---\n# Plan\n- [ ] Write\n",
                 "Intro\n- [ ] Write\n",
                 "---\r\ntags: [a]\r\n---\r\nIntro\r\n- [ ] Write\r\n",
-                // One line pasted with another ending: the body keeps every line's own.
                 "Intro\r\nMore\r\n- [ ] Write\r\nPasted\n",
                 "Intro\r\nPasted\n- [ ] Write\r\n",
                 "Intro\r\n- [ ] Write\n",
@@ -56,7 +55,6 @@ class OkioNoteMetadataReaderTest {
                 val task = requireNotNull(readNote()).tasks.single()
                 val body = NoteDocument.fromText(content).body
 
-                // Up to its line feed, as the line is found again when the task is marked done.
                 assertEquals(
                     listOf("- [ ] Write", body.lineEndAt(task.stateIndex)),
                     listOf(body.substring(task.stateIndex - 3, task.endIndex).trimEnd('\r'), task.endIndex)
@@ -87,7 +85,6 @@ class OkioNoteMetadataReaderTest {
         assertEquals(listOf("inbox", "later"), readNote()?.textTags)
     }
 
-    // The code review of 2026-11-13: a first line of "---" never closed took the whole note's tags with it.
     @Test
     fun `a note that opens with a rule and never closes it keeps the tags of its text`() = runTest(testDispatcher) {
         writeNote("---\nA rule, then #inbox to sort.\nAnd #later.\n")
@@ -103,10 +100,9 @@ class OkioNoteMetadataReaderTest {
             assertEquals(listOf("first", "later"), readNote()?.textTags)
         }
 
-    // The cut line was read as ended by a line feed alone: every task of the note was one place off.
     @Test
     fun `a line cut in a note with Windows line endings leaves its tasks where they are`() = runTest(testDispatcher) {
-        // Its return at the end of a part read, and in the middle of one.
+        // Puts the carriage return at the end of a part read, and in the middle of one.
         val places = listOf(1024 * 1024 - 1, 2 * 1024 * 1024 - 1, LONG_LINE + 5).map { length ->
             writeNote("Intro\r\n- [ ] Write\r\n" + "x".repeat(length) + "\r\nEnd\r\n")
             readNote()?.tasks?.map { it.stateIndex to it.endIndex }
@@ -123,7 +119,6 @@ class OkioNoteMetadataReaderTest {
             assertEquals("Arepas", readNote()?.title)
         }
 
-    // Bug hunt K2: the reader closed on `...` and the editor did not, so a task listed there was never toggled.
     @Test
     fun `the frontmatter ends where the note's document says, so a task's place is in its body`() =
         runTest(testDispatcher) {
@@ -133,7 +128,6 @@ class OkioNoteMetadataReaderTest {
                 val task = requireNotNull(readNote()).tasks.single()
                 val body = NoteDocument.fromText(content).body
 
-                // Up to its line feed, as the line is found again when the task is marked done.
                 assertEquals(
                     listOf("- [ ] Write", body.lineEndAt(task.stateIndex)),
                     listOf(body.substring(task.stateIndex - 3, task.endIndex).trimEnd('\r'), task.endIndex)

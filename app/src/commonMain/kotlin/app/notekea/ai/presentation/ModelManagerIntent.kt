@@ -3,7 +3,6 @@ package app.notekea.ai.presentation
 import app.notekea.core.llm.domain.ModelSize
 
 sealed interface ModelManagerIntent {
-    /** Download, resume or try again. */
     data class OnInstall(val size: ModelSize) : ModelManagerIntent
 
     data object OnPause : ModelManagerIntent

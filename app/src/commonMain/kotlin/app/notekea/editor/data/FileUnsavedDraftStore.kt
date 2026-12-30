@@ -14,10 +14,6 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 
-/**
- * [UnsavedDraftStore] as plain files per note in [folder], so the draft can be read without Notekea too: the draft, the
- * text it was typed over and the note's path.
- */
 class FileUnsavedDraftStore(
     private val fileSystem: FileSystem,
     private val folder: Path,
@@ -25,7 +21,7 @@ class FileUnsavedDraftStore(
 ) : UnsavedDraftStore {
     private val logger = Logger.withTag(LOG_TAG)
 
-    // Both panes tell of the same rename: the second must find the draft moved, not half way.
+    // Both panes report the same rename: the second must find the draft moved, not half way.
     private val changes = Mutex()
 
     override suspend fun read(vaultPath: String, note: RelativePath): UnsavedDraft? = withContext(dispatchers.io) {
@@ -43,7 +39,7 @@ class FileUnsavedDraftStore(
         try {
             fileSystem.createDirectories(drafts)
             fileSystem.writeWhole(drafts / PATH, note.value)
-            // An older base beside a new draft only asks before the draft replaces the note.
+            // An older base beside a new draft only makes it ask before the draft replaces the note.
             fileSystem.writeWhole(drafts / DRAFT, draft.text)
             draft.basedOn?.let { fileSystem.writeWhole(drafts / BASE, it) }
             true
@@ -78,7 +74,7 @@ class FileUnsavedDraftStore(
 
         try {
             fileSystem.writeWhole(drafts / PATH, note.value)
-            // What is there is of a note gone before this one took its name.
+            // Whatever is there belongs to a note removed before this one took its name.
             fileSystem.deleteRecursively(place)
             fileSystem.atomicMove(drafts, place)
         } catch (exception: IOException) {

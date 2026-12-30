@@ -33,11 +33,6 @@ import app.notekea.resources.welcome_new_vault_location_label
 import app.notekea.vault.domain.VaultError
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Inline "Import from a repository" panel: the repository's address, the token
- * a private one needs, and the folder it is brought into, named after the repository. Each problem shows under the
- * field it is about; while it imports the fields wait and Cancel stops it. Enter imports and Esc cancels.
- */
 @Composable
 internal fun ImportVaultPanel(
     form: ImportVaultForm,

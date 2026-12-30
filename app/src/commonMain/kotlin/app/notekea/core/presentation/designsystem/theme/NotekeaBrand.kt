@@ -7,10 +7,6 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.theme.palette.FixedPalette
 
-/**
- * Notekea's logo as vectors: a kea and an "N" on a note with a folded corner. [Logo], the window's icon, has the
- * default theme's light colors; [logoOf] takes others.
- */
 object NotekeaBrand {
     private const val LOGO_NAME = "NotekeaLogo"
     private const val LOGO_SIZE_DP = 64

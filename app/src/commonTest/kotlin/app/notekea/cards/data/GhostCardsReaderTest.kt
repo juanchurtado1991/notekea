@@ -5,11 +5,9 @@ import app.notekea.cards.domain.ChosenLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The model's replies when making cards: its cards, whole or cut before their end, and its lines. */
 class GhostCardsReaderTest {
     private val reader = GhostCardsReader()
 
-    // The code review of 2026-12-02: a reply cut within its room was no cards at all.
     @Test
     fun `a reply cut within a card keeps the cards written whole before it`() {
         val whole = (1..2).joinToString(",") { cardOf(it) }

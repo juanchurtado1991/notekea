@@ -36,10 +36,6 @@ private val NAMES: Map<WebUpdateEvery, StringResource> = mapOf(
     WebUpdateEvery.MONTHLY to Res.string.settings_web_update_monthly
 )
 
-/**
- * Settings → General's web sources: how often they update on their own (never unless chosen) and, with a vault open,
- * when they were last updated and Update now.
- */
 @Composable
 internal fun WebUpdateSetting(preferences: AppPreferences, onIntent: (PreferencesIntent) -> Unit) {
     val label = stringResource(Res.string.settings_web_update)
@@ -87,7 +83,6 @@ private fun LastUpdate(isUpdating: Boolean, hasFailed: Boolean, onUpdate: () -> 
         else -> stringResource(Res.string.settings_web_last_days, days)
     }
 
-    // Update now runs without its dialog: what went wrong is said here, in its place.
     val detail = if (hasFailed) stringResource(Res.string.settings_web_failed) else last
 
     val button = if (isUpdating) Res.string.settings_web_updating else Res.string.settings_web_now

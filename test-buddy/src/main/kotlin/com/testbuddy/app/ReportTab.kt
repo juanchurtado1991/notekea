@@ -18,10 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * The report to send: what to do with it, the report itself (the tab scrolls), Copy report, and the Report folder with
- * the screenshots, the app's output and a copy of the report.
- */
 @Composable
 internal fun ReportTab(state: ManagerState, actions: ManagerActions) {
     var isCopied by remember(state.report) { mutableStateOf(false) }

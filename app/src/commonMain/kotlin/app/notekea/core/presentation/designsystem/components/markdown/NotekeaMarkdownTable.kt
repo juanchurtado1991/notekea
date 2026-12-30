@@ -27,13 +27,8 @@ import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
-/**
- * A modifier for each table cell by row (header is 0) and column, so the editor can take their clicks; null draws plain
- * cells.
- */
 val LocalMarkdownTableCells = compositionLocalOf<((row: Int, column: Int) -> Modifier)?> { null }
 
-/** A Markdown table with each column aligned as its delimiter cell says (`:--`, `:-:`, `--:`). */
 @Composable
 internal fun NotekeaMarkdownTable(content: String, node: ASTNode, style: TextStyle) {
     val alignments = remember(content, node) { alignmentsOf(content, node) }

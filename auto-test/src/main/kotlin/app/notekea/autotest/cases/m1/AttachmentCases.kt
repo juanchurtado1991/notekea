@@ -17,7 +17,6 @@ private const val IMAGES_NOTE = "Images and files"
 private const val IMAGES_FILE = "$PLAYGROUND/Editor/Images and files.md"
 private const val IMAGES_SHOWN = "A picture at its own size"
 
-/** The attachment cases the program checks: embeds as text, the attachments folder and notes shown in a note. */
 fun SuiteBuilder.attachmentCases() {
     embedsInEdit()
     attachmentFiles()
@@ -37,7 +36,6 @@ private fun SuiteBuilder.embedsInEdit() {
         }
 
         val field = noteText(IMAGES_SHOWN)
-        // The note opens with a title, whose mark is not seen: Enter at its start makes a line over it.
         cursorToNoteStart()
         press(Key.Enter)
         press(Key.DirectionUp)
@@ -72,7 +70,6 @@ private fun SuiteBuilder.attachmentFiles() {
         expectText("Image · 480 × 240", true)
 
         clickInTree("Weekly menu.pdf")
-        // A PDF opens as its pages (4.5), with the system's app one click away.
         expectText("Open in the system’s app")
         clickInTree("broken.png")
 

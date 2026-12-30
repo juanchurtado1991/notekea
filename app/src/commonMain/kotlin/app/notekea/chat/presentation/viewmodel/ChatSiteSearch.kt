@@ -13,10 +13,6 @@ import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.domain.toggled
 import kotlinx.coroutines.Job
 
-/**
- * "I do not have it, shall I look for it?": a question the notes do not answer is offered the vault's web source sites;
- * the pages the person ticks are clipped into their section and answer it. Nothing is clipped unasked.
- */
 internal class ChatSiteSearch(
     private val vaultPath: String,
     private val answerFromPages: AnswerFromPagesUseCase,
@@ -24,7 +20,6 @@ internal class ChatSiteSearch(
     private val onAnswered: () -> Unit,
     private val sourceSites: SourceSites
 ) {
-    /** What [intent] asks of the search; the work it starts, which Stop and Clear end, when it writes an answer. */
     fun on(intent: ChatIntent.SiteIntent): Job? = when (intent) {
         is ChatIntent.OnSiteSearch -> {
             host.launch { search(intent.id) }
@@ -41,10 +36,8 @@ internal class ChatSiteSearch(
         }
     }
 
-    /** The ticked pages of turn [id] clipped and the turn answered from them: the work Stop and Clear then end. */
     fun clip(id: Long): Job = host.launch { clipAndAnswer(id) }
 
-    /** Offers the sites to turn [id] when it ended on not found, unless its web was a private person's. */
     suspend fun offer(id: Long) {
         val entry = host.state.value.entryOf(id)
         val isOfferable = entry?.outcome == TurnOutcome.NOT_FOUND && !entry.isPersonWithheld
@@ -81,10 +74,6 @@ internal class ChatSiteSearch(
         it.copy(pickedPages = it.pickedPages.toggled(intent.url))
     }
 
-    /**
-     * The ticked pages clipped, and turn [id] answered again from them; not found again when they do not say, and
-     * failed, its pages kept for Retry, when none of them could be clipped.
-     */
     private suspend fun clipAndAnswer(id: Long) {
         val entry = host.state.value.entryOf(id) ?: return
 
@@ -103,12 +92,10 @@ internal class ChatSiteSearch(
                 sitePages = null,
                 sites = emptyList(),
                 cut = emptyList(),
-                // The thumbs were on the answer it had; the new one is not judged yet.
                 feedback = null
             )
         }
 
-        // Null while nothing is clipped; the model's failure, if it failed to answer.
         var answer: String? = null
         var failure: ChatError? = null
 
@@ -129,7 +116,6 @@ internal class ChatSiteSearch(
                 answerFromPages(question = entry.task.request, pages = clipped).collect { step ->
                     if (step is AnswerStep.Failed) {
                         failure = step.error
-                        // A clip's model failure shows on the model as a turn's does.
                         host.noteFailure(step.error)
                     }
 
@@ -147,8 +133,7 @@ internal class ChatSiteSearch(
         onAnswered()
     }
 
-    // The turn ends on [answer], while it still answers: a clip answer that was stopped is not written as not found
-    // or answered. Stopped before it answered, it keeps its [pages] to clip again, for a Retry.
+    // A stopped clip answer is not written as answered; its pages are kept for Retry.
     private fun finish(
         id: Long,
         answer: String?,
@@ -162,8 +147,6 @@ internal class ChatSiteSearch(
         }
     }
 
-    // Nothing clipped (offline, say) is the clip's failure, not the pages' silence: its [pages] come back for Retry to
-    // clip again. A model that failed on the answer is its [failure], with Retry.
     private fun ChatEntry.endedOn(
         answer: String?,
         pages: List<SourcePage>?,

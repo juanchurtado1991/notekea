@@ -10,10 +10,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.editor.domain.CardKind
 import app.notekea.editor.domain.NoteCard
 
-/**
- * Keeps a selected [card] whole: nothing is typed into it, and a deletion from it takes all of it. Only `***` and `___`
- * are typed after it, as they also open bold italic text.
- */
+/** Only `***` and `___` are typed after a card, as they also open bold italic text. */
 internal class CardInput(private val card: () -> NoteCard?) : InputTransformation {
     @OptIn(ExperimentalFoundationApi::class)
     override fun TextFieldBuffer.transformInput() {

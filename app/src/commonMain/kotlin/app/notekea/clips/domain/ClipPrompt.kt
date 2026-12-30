@@ -3,10 +3,6 @@ package app.notekea.clips.domain
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * Prompt to write notes about a clipped article: the article cut to what the model can read, and a summary plus key
- * points under short headings, in its language, only what it says.
- */
 object ClipPrompt {
     private const val MAX_ARTICLE_CHARS = 9_000
 

@@ -3,7 +3,6 @@ package com.testbuddy.app
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** Where the tester is in the manager (the tab, the manual case and its step), kept in [file] across restarts. */
 internal class PositionStore(private val file: Path) {
     data class Position(
         val tab: ManagerTab,

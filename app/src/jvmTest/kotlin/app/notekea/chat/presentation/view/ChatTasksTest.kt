@@ -14,7 +14,6 @@ import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** Repeated steps fold under one line with the goal, in the chat's language, a move made again counted. */
 @OptIn(ExperimentalTestApi::class)
 class ChatTasksTest {
     @Test
@@ -51,7 +50,6 @@ class ChatTasksTest {
         onNodeWithText("Preparé Perfil de Daniela").assertExists()
     }
 
-    // The review of 2026-12-07: a greeting got "What I did · 2 steps". A reply that made no move folds nothing.
     @Test
     fun `a reply that made no move shows no steps`() = runComposeUiTest {
         val entry = ChatPreviewData.answered.copy(passed = listOf(ChatStep.PLANNING, ChatStep.WRITING))

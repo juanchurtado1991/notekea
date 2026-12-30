@@ -1,6 +1,5 @@
 package app.notekea.vault.domain
 
-/** [name] is the folder's last path segment, shown instead of the full path. */
 data class Vault(val path: String, val name: String) {
     companion object {
         private val PATH_SEPARATORS = charArrayOf('/', '\\')

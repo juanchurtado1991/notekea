@@ -10,15 +10,9 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.Properties
 
-/**
- * App settings as `settings.properties` in the app data directory. Each change is written to a temporary file of its
- * own and moved into place, so a crash never leaves a half-written file and two processes never move one away from the
- * other; saves run one at a time. An unreadable file is logged and replaced by empty settings.
- */
 class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
     private val logger = Logger.withTag(LOG_TAG)
 
-    // The settings as this Notekea last read or wrote them: what differs from it is what it changed.
     private val written = Properties()
 
     fun create(): Settings {
@@ -32,7 +26,6 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
 
     private fun load(file: Path): Properties = read(file) ?: Properties()
 
-    /** The settings in [file], empty when there is none, or null when it is there but could not be read. */
     private fun read(file: Path): Properties? {
         val properties = Properties()
         if (!Files.exists(file)) return properties
@@ -67,14 +60,11 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         Files.createDirectories(file.parent)
         val temporaryFile = Files.createTempFile(file.parent, SETTINGS_FILE_NAME, TEMPORARY_SUFFIX)
 
-        // Another Notekea running writes the same file: what this one changed since it last wrote goes over what
-        // is on disk now, never its whole memory, which would undo the other's settings. When the file cannot be read
-        // now (another Notekea replacing it on Windows), the settings this one last read or wrote stand for it:
-        // merged onto nothing, the save would keep only this one's changes and wipe every other setting.
+        // Only this process's changes are merged over the disk, so another Notekea's settings survive; never write the
+        // whole memory.
         val merged = read(file) ?: (written.clone() as Properties)
 
-        // One picture of the settings for the whole save: a key another thread adds after its names were read
-        // would be taken as written without having been.
+        // Snapshot first: a key added by another thread mid-save would be taken as written without being.
         val saved = properties.clone() as Properties
 
         (saved.stringPropertyNames() + written.stringPropertyNames()).forEach { key ->
@@ -92,8 +82,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
             Files.newOutputStream(temporaryFile).use { merged.store(it, null) }
             moveIntoPlace(temporaryFile, file)
 
-            // Only once it is on disk: taken as written before, a save that failed would never be tried again, and
-            // the setting would go back at the next start.
+            // Marked written only once on disk, so a failed save is retried.
             written.clear()
             written.putAll(saved)
         } finally {

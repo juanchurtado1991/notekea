@@ -12,7 +12,6 @@ import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConvent
 import app.notekea.editor.domain.NoteStats
 import app.notekea.editor.presentation.noteinfo.NoteInfo
 
-/** Sample values shared by the editor's previews: an arepas recipe. */
 internal object EditorPreviewData {
     private const val BODY = "# Arepas\n\n## Ingredients\n\n- 2 cups of **pre-cooked** corn flour\n" +
         "- 1 teaspoon of salt #shopping\n\nServe with [[Café con leche]].\n"
@@ -25,7 +24,6 @@ internal object EditorPreviewData {
 
     val path = RelativePath("Recipes/Arepas.md")
 
-    /** The sample frontmatter with one property of each type. */
     val typedProperties = FrontmatterContent.Properties(
         listOf(
             NoteProperty("tags", PropertyValue.Items(listOf("recipe", "venezuelan"))),

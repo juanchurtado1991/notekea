@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A tag added to the tags a note writes, never twice. */
 class AddTagUseCaseTest {
     private val store = FakeNoteContentStore()
 
@@ -29,7 +28,6 @@ class AddTagUseCaseTest {
         )
     }
 
-    // The audit of 2026-12-21: tags under `Tags`, as another app writes them, were replaced by the one added.
     @Test
     fun `tags under a key in capitals keep theirs and the new one, under that key`() = runTest {
         store.texts[NOTE] = "---\nTags: reading\n---\nDune\n"
@@ -52,7 +50,6 @@ class AddTagUseCaseTest {
         assertEquals("---\ntags:\n  - scifi\n---\nDune\n", store.texts[NOTE])
     }
 
-    // Tags Prettier wraps over two lines read as none, so the one added took their place.
     @Test
     fun `tags in a list over several lines keep theirs, their quotes and the new one`() = runTest {
         store.texts[NOTE] = "---\ntags: [\n  reading, # mine\n  \"to read\"\n]\nrating: 4\n---\nDune\n"

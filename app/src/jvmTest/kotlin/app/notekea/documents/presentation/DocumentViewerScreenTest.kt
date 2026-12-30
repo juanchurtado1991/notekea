@@ -29,7 +29,6 @@ import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The documents of an open vault, rendered headless: only the one on screen is kept in memory. */
 class DocumentViewerScreenTest {
     private val opened = mutableListOf<DocumentViewerViewModel>()
 
@@ -50,7 +49,6 @@ class DocumentViewerScreenTest {
         )
     }
 
-    // Each document opened kept its whole text until the vault closed.
     @Test
     fun `a document that leaves the screen leaves nothing alive while the vault stays open`() {
         var shown by mutableStateOf<RelativePath?>(null)

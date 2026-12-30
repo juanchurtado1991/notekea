@@ -2,19 +2,12 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.documents.domain.DocumentFormat
 
-/**
- * Kept flat, keyed by path, so a watcher change applies without rebuilding. Adding an entry adds its missing parents;
- * removing a folder removes its content. [isFromCache] marks the tree remembered from the last run.
- */
 data class VaultTree(
     val folders: Set<RelativePath>,
     val notes: Map<RelativePath, NoteEntry>,
     val attachments: Map<RelativePath, NoteFile> = emptyMap(),
     val isFromCache: Boolean = false
 ) {
-    /**
-     * The documents among the other files, as entries without metadata, so the index, the chat and search read them.
-     */
     val documents: List<NoteEntry> by lazy {
         attachments
             .values
@@ -23,7 +16,6 @@ data class VaultTree(
             }.map { NoteEntry(it, NoteMetadata.NONE) }
     }
 
-    /** What the index and the chat read. */
     val readable: Collection<NoteEntry> by lazy {
         notes.values + documents
     }
@@ -37,7 +29,6 @@ data class VaultTree(
             path in attachments ||
             path in folders
 
-    /** Counting subfolders. */
     fun fileCountIn(folder: RelativePath): Int = notes.keys.count {
         it.isWithin(folder)
     } + attachments.keys.count { it.isWithin(folder) }
@@ -51,7 +42,6 @@ data class VaultTree(
 
         val knownFolders = folders.takeIf { it.containsAll(parentFolders) }
 
-        // A watcher event for a note already known as it is changes nothing: the same tree, no copy.
         if (knownFolders != null && notes[path] == note) return this
 
         return copy(knownFolders ?: (folders + parentFolders), notes + (path to note))
@@ -69,10 +59,6 @@ data class VaultTree(
         return copy(knownFolders ?: (folders + parentFolders), attachments = attachments + (file.path to file))
     }
 
-    /**
-     * A note keeps its metadata and a folder takes its content along, so the change shows before the file watcher
-     * reports it.
-     */
     fun renamed(from: RelativePath, to: RelativePath): VaultTree {
         val withMovedFolders = folders
             .filter { it.isWithin(from) }
@@ -96,7 +82,6 @@ data class VaultTree(
     }
 
     fun without(path: RelativePath): VaultTree = when {
-        // Only a folder has entries inside it: a note or file goes alone, and an unknown path changes nothing.
         !path.isRoot && path !in folders -> {
             if (path in notes || path in attachments) {
                 copy(notes = notes - path, attachments = attachments - path)
@@ -126,7 +111,6 @@ data class VaultTree(
     companion object {
         val EMPTY = VaultTree(emptySet(), emptyMap())
 
-        /** Built in one pass, without empty folders. */
         fun fromNotes(notes: List<NoteEntry>): VaultTree {
             val folders = notes.flatMap { it.file.path.ancestors }
 

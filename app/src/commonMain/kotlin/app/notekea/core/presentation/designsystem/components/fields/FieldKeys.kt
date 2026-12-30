@@ -9,7 +9,6 @@ import androidx.compose.ui.input.key.type
 
 internal val SUBMIT_KEYS = setOf(Key.Enter, Key.NumPadEnter)
 
-/** Enter submits ([onSubmit]) and Escape cancels ([onCancel]); the field never sees either key. */
 internal fun Modifier.submitOrCancelOnKeys(
     onSubmit: () -> Unit,
     onCancel: () -> Unit

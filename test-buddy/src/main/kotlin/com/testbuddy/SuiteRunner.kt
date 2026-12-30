@@ -10,11 +10,6 @@ import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.time.TimeSource
 
-/**
- * Runs a suite's automated cases one at a time, each on fresh folders under [workFolder] and in its own app, and
- * never stops at the first failure. A failed case keeps a screenshot in `screenshots/` of [workFolder]. Each
- * expectation waits up to [waitMillis] for the app, long enough for a slow machine.
- */
 public class SuiteRunner(
     private val suite: Suite,
     private val workFolder: Path,
@@ -22,8 +17,8 @@ public class SuiteRunner(
     private val waitMillis: Long = DEFAULT_WAIT_MILLIS
 ) {
     init {
-        // Compose's runDesktopComposeUiTest wraps a case in a runTest bound by this property (a minute by default),
-        // not by the case's timeout: it is raised to the longest case's before the first case runs.
+        // Compose's runDesktopComposeUiTest bounds a case by this property (a minute by default), not the case's
+        // timeout.
         if (System.getProperty(TEST_TIMEOUT_PROPERTY) == null) {
             val longest = suite.automated.maxOfOrNull { it.timeout }
             if (longest != null) System.setProperty(TEST_TIMEOUT_PROPERTY, longest.toString())
@@ -32,10 +27,6 @@ public class SuiteRunner(
 
     private val workspace = CaseWorkspace(workFolder, suite.dataSources)
 
-    /**
-     * Runs [cases] in order, telling [onStart] when each starts, [onStep] each of its steps and [onResult] how it
-     * ended; once [shouldStop] says so, the rest are skipped.
-     */
     public fun run(
         cases: List<AutomatedCase> = suite.automated,
         shouldStop: () -> Boolean = { false },
@@ -84,7 +75,6 @@ public class SuiteRunner(
         }
     }
 
-    /** Runs [case] in its own app on [folders]: how it failed, if it did, and the screenshot taken then. */
     private fun runInApp(
         case: AutomatedCase,
         folders: CaseFolders,
@@ -133,7 +123,6 @@ public class SuiteRunner(
     private companion object {
         const val PNG = "png"
 
-        // The steps a failure's report lists: what led to it, not the whole case.
         const val KEPT_STEPS = 8
         const val DEFAULT_WAIT_MILLIS = 10_000L
         const val TEST_TIMEOUT_PROPERTY = "kotlinx.coroutines.test.default_timeout"

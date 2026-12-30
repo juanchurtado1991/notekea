@@ -11,10 +11,6 @@ import app.notekea.core.presentation.texts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * With no recent vault, the welcome screen lists what Notekea is under its actions and shows a sample note beside
- * them; once there are recent vaults, those take the place of both.
- */
 class WelcomeFirstLaunchScreenTest {
     private val clock = SceneClock()
 

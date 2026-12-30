@@ -24,7 +24,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where an addition goes is marked: which note, and which of the lists and tables of the note. */
 class PlaceMarksTest {
     private val engine = FakeLlmEngine()
     private var body = ""
@@ -40,7 +39,6 @@ class PlaceMarksTest {
         notes.associate { it.file.path to body }
     }
 
-    // The model marks each thing shown that holds one of [fits], and no other.
     private fun mark(vararg fits: String) {
         engine.reply = { messages ->
             messages
@@ -56,7 +54,6 @@ class PlaceMarksTest {
         }
     }
 
-    // The end of a turn on [task] that adds each of [texts] to [note], settled by the request unless [isGuessed].
     private fun added(
         task: TurnTask,
         note: RelativePath,
@@ -117,7 +114,6 @@ class PlaceMarksTest {
         assertEquals(listOf(emptyList<String>(), 0, 0), listOf(asked, engine.calls, settings.dailyReads))
     }
 
-    // The day is 2026-12-16, and the vault names its days DD.MM.YYYY in Dagbok.
     @Test
     fun `an addition to today's note costs no call, and one to another day's or folder's is asked about`() = runTest {
         body = PARTY
@@ -216,7 +212,6 @@ class PlaceMarksTest {
         assertEquals(texts.map { emptyList<String>() to it } to 0, ends to engine.calls)
     }
 
-    // The review of 2026-12-28: with two texts added, neither was looked at.
     @Test
     fun `each of several items goes under the list marked or is asked about, and one that says its list stays`() =
         runTest {
@@ -238,7 +233,6 @@ class PlaceMarksTest {
             )
         }
 
-    // The review of 2026-12-29: the list chosen for the first item was the second's too, unasked.
     @Test
     fun `a list chosen for one of several items is that one's alone, and the next is asked about`() = runTest {
         body = PARTY

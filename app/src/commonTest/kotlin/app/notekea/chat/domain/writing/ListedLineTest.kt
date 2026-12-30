@@ -3,7 +3,6 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line added to a note that ends in a list is its next item. */
 class ListedLineTest {
     @Test
     fun `a short line under a list is its next item, its page linked in it`() {
@@ -31,10 +30,9 @@ class ListedLineTest {
         )
     }
 
-    // The review of 2026-12-19 (T11): a list numbered past an Int threw while the append was composed.
     @Test
     fun `a line under a list numbered with many digits takes the next number`() {
-        // Ten digits make no list item, as CommonMark reads it (LineMarks): that list is a paragraph.
+        // Ten digits make no list item in CommonMark: that list is a paragraph.
         val written =
             listOf("9. Mix\n10. Fold", "99999998. Mix\n99999999. Fold", "9999999998. Mix\n9999999999. Fold").map {
                 ListedLine.of("Rest it", it)
@@ -61,7 +59,6 @@ class ListedLineTest {
         assertEquals(kept.map { it.first }, kept.map { (text, body) -> ListedLine.of(text, body) })
     }
 
-    // The first batch's web 6 (2026-12-16): the books added to the reading list were plain bullets under its boxes.
     @Test
     fun `bullets under a list of linked notes with boxes take its open box, under any other they stay`() {
         val books = "- Digital Minimalism (2019)\n- Slow Productivity (2024)"
@@ -86,7 +83,6 @@ class ListedLineTest {
         )
     }
 
-    // The review of 2026-12-16: a remark under a reading list became a task to do.
     @Test
     fun `a remark under a list with boxes is no task`() {
         val remark = "- Ana recommended it."

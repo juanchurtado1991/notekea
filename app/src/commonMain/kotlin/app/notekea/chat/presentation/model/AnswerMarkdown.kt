@@ -5,11 +5,6 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.presentation.designsystem.components.markdown.InlineLinks
 
-/**
- * An answer's text as the Markdown the chat draws, as the model writes Markdown: each `[n]` of a source it has becomes
- * that citation's inline content, a wiki link its name in bold, and while the model writes a caret stands where it
- * writes next.
- */
 object AnswerMarkdown {
     const val CITATION = "citation:"
     const val CARET = "caret"
@@ -27,7 +22,7 @@ object AnswerMarkdown {
 
         val shown = cited(lines.joinToString("\n"), numbers)
 
-        // Inside an open block of code a caret would be read as code.
+        // Inside an open code block the caret would be read as code.
         if (!isWriting || fences.isOpen) return shown
 
         return shown.trimEnd() + InlineLinks.of(CARET, "\u200B")
@@ -37,7 +32,6 @@ object AnswerMarkdown {
         "**${it.groups[3]?.value?.ifEmpty { null } ?: it.groupValues[2]}**"
     }
 
-    // What is a citation is the answer check's rule ([CitationMarks]): one drawn is one the check counted.
     private fun cited(text: String, numbers: Set<Int>): String {
         val drawn = StringBuilder()
         var copied = 0

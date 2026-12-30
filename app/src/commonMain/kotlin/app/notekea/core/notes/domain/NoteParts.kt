@@ -2,10 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.markdown.FenceTracker
 
-/**
- * A note cut into parts no longer than [max]: whole sections as many as fit, a too long one cut at its paragraphs, then
- * at [max].
- */
 object NoteParts {
     fun of(text: String, sections: List<NoteSection>, max: Int): List<String> {
         if (text.length <= max) return listOf(text)
@@ -18,9 +14,6 @@ object NoteParts {
         return packed(pieces, max)
     }
 
-    // [text] in pieces of [max] characters at most: at its paragraphs, never inside a code block, and a block too long
-    // at its lines, a line only when it alone is too long: a code block with a blank line in it stays one part, and
-    // a table is never cut in the middle of a row.
     private fun cut(text: String, max: Int): List<String> {
         if (text.length <= max) return listOf(text)
 
@@ -35,7 +28,6 @@ object NoteParts {
         return packed(pieces, max)
     }
 
-    /** The paragraphs of [text], a code block whole with its blank lines. */
     fun blocksOf(text: String): List<String> {
         val fences = FenceTracker()
         val blocks = mutableListOf<String>()
@@ -52,7 +44,6 @@ object NoteParts {
         return blocks
     }
 
-    // Consecutive [pieces] joined by [separator] while they fit in [max]: paragraphs, or a too long block's lines.
     private fun packed(
         pieces: List<String>,
         max: Int,

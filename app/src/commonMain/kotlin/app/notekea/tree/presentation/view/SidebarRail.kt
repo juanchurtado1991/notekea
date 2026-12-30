@@ -31,7 +31,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val LOGO_SIZE_DP = 24
 
-/** The vault's tool rail on the window's left edge, shown with or without the sidebar. */
 @Composable
 internal fun SidebarRail(
     state: VaultTreeState,
@@ -90,10 +89,6 @@ private fun panelItems(
     )
 }
 
-/**
- * The views, by use: the day (Today, tasks), what is made (study cards, charts), what is looked through (the graph,
- * the Kanban board), then suggestions; study cards and suggestions say how many wait.
- */
 @Composable
 private fun toolItems(
     state: VaultTreeState,

@@ -3,10 +3,6 @@ package app.notekea.documents.presentation
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 
-/**
- * A block of a document's text as the viewer shows it: a paragraph, a heading of [level] (1 to 6; 0 for none) or a
- * table row, with the [range] of text it covers.
- */
 data class DocumentBlock(
     val text: String,
     val range: IntRange,
@@ -14,7 +10,6 @@ data class DocumentBlock(
     val isTableRow: Boolean = false
 ) {
     companion object {
-        /** The blocks of [text]: one per paragraph or line of a list or table, leaving out a table's rule line. */
         fun of(text: String): List<DocumentBlock> {
             val blocks = mutableListOf<DocumentBlock>()
             var offset = 0

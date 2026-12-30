@@ -16,13 +16,7 @@ import app.notekea.editor.presentation.markdown.LineMark
 import app.notekea.editor.presentation.markdown.MarkdownElement
 import app.notekea.editor.presentation.markdown.ShownText
 
-/**
- * The keys beside the marks the field hides, where the field finds nothing to move over or delete: Right leaves a
- * format at its end, Left leaves a line at its text's start, Backspace there removes the line's kind (heading, item,
- * quote), and Enter inside a format ends it and reopens it on the next line.
- */
 internal class MarkKeys(private val page: EditorPageState) {
-    /** False for a key that is not for the marks, or that another has still to handle. */
     fun onKey(event: KeyEvent): Boolean {
         val isIgnored =
             event.type != KeyEventType.KeyDown ||
@@ -67,7 +61,6 @@ internal class MarkKeys(private val page: EditorPageState) {
         return end != cursor
     }
 
-    /** Where the formats that end at the [cursor] end, with their marks. */
     private fun outside(shown: ShownText, cursor: Int): Int = shown
         .elements
         .sortedBy { it.end }
@@ -100,14 +93,12 @@ internal class MarkKeys(private val page: EditorPageState) {
         return true
     }
 
-    /** What Backspace takes of a line's marks: the last of them, and a quote's line joins the one above it. */
     private fun removed(shown: ShownText, mark: LineMark): TextRange {
         val window = shown.window
         val isQuote = mark.quoteEnd > mark.start
         val hasMore = mark.end > mark.quoteEnd
 
         if (hasMore || !isQuote) {
-            // An item keeps its indentation, so what is under another item stays under it.
             val marker = (mark.quoteEnd until mark.end).first {
                 !shown.source[it - window.min].isWhitespace()
             }
@@ -128,7 +119,6 @@ internal class MarkKeys(private val page: EditorPageState) {
         return TextRange(if (isUnderQuote) mark.start - 1 else mark.start, mark.end)
     }
 
-    /** Ends the formats around the cursor and opens them again after it, where Enter then breaks the line. */
     private fun splitFormat(): Boolean {
         val shown = page.shown
         val cursor = page.buffer.selection.end

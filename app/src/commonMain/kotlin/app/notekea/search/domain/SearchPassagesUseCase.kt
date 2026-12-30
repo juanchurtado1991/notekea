@@ -16,11 +16,6 @@ import app.notekea.core.notes.domain.index.PassageSnippet
 import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 
-/**
- * Hybrid search: the query reaches the index by meaning and keywords together, each note counted once with its best
- * passage. A chunk stays only if it holds every searched word or is at least [MIN_CLOSENESS] close. Tags limit the
- * search to notes that have them; tags alone find nothing.
- */
 class SearchPassagesUseCase(
     private val textEmbedder: TextEmbedder,
     private val vectorIndex: VectorIndex,
@@ -80,7 +75,6 @@ class SearchPassagesUseCase(
         return Outcome.Success(results)
     }
 
-    /** The notes that have every one of [tags], by path; all of them with no tag in the query. */
     private suspend fun allowedNotes(
         vaultPath: String,
         notes: Collection<NoteEntry>,
@@ -100,7 +94,6 @@ class SearchPassagesUseCase(
         return tagged.associateBy { it.file.path }
     }
 
-    /** [hit] as a result: the line of its chunk with most of [words], with the heading above it. */
     private fun resultOf(
         note: NoteEntry,
         hit: SearchHit,
@@ -147,10 +140,7 @@ class SearchPassagesUseCase(
         )
     }
 
-    /**
-     * Which of [lines], ranges of the passage that starts at [start] in [body], are headings: a `# comment` in a code
-     * block is none, so the body before the passage is read for open fences.
-     */
+    /** A `# comment` in a code block is no heading, so earlier body is read for open fences. */
     private fun headingsIn(body: String, start: Int, lines: List<IntRange>): Set<IntRange> {
         val fences = FenceTracker()
         var lineStart = 0
@@ -192,10 +182,6 @@ class SearchPassagesUseCase(
         }
     }
 
-    /**
-     * What of [word] the [folded] text holds: the word, or else its longest stem (up to [MAX_ENDING] last letters off,
-     * at least [MIN_STEM] long), so "planting" finds "plants".
-     */
     private fun foundPart(folded: String, word: String): String? {
         if (folded.contains(word)) return word
 
@@ -206,12 +192,9 @@ class SearchPassagesUseCase(
             .firstOrNull { folded.contains(it) }
     }
 
-    /** [line] as plain text, from its sentence with most of [words], as long as a row shows, with those words found. */
     private fun snippetOf(line: String, words: List<String>): Pair<String, List<IntRange>> {
         val plain = markdownLineStripper.strip(line, emptyList()).text
 
-        // The sentence is chosen as the line was, by the words it holds in part too: a short word, a prefix or
-        // another form of a word found no sentence, and the row showed none of them (bug hunt S3).
         val found = PassageSnippet.of(
             plain,
             words.toSet(),
@@ -237,15 +220,12 @@ class SearchPassagesUseCase(
     }
 
     private companion object {
-        // Enough chunks for many to come from one note and still fill the list.
         const val CANDIDATES = 200
 
-        // Closeness runs from 0 to 1. Measured with the bundled model on the Sample Vault: related passages reach 0.83,
-        // unrelated ones stay at 0.80.
+        // With the bundled model, related passages reach 0.83 closeness and unrelated ones stay at 0.80.
         const val MIN_CLOSENESS = 0.82f
         const val MAX_SNIPPET = 140
 
-        // A stem drops at most a word's ending ("-ing", "-es", "-ción") and keeps enough letters to mean something.
         const val MAX_ENDING = 3
         const val MIN_STEM = 4
         const val ELLIPSIS = "…"

@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** What the update of the web sources says when it ends. */
 @OptIn(ExperimentalTestApi::class)
 class ClipUpdateDialogTest {
     @Test

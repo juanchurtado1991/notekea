@@ -6,11 +6,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-/**
- * A [GitRepository] that records what it was asked and answers as set: [pullError] and [pushErrors] fail those
- * steps (each push error once), [conflictsAfterPull] are left by the next pull, [pending] files wait to be pushed,
- * [waiting] were left out for their size and not told yet. [tried] is the remote of a connection cut short.
- */
 class FakeGitRepository : GitRepository {
     val calls = mutableListOf<String>()
     var connectError: SyncError? = null

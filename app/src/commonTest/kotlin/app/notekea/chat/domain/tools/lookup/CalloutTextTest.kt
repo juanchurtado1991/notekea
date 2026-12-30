@@ -3,7 +3,6 @@ package app.notekea.chat.domain.tools.lookup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A callout reads as its title and its lines. */
 class CalloutTextTest {
     @Test
     fun `a callout reads as its title, a colon and its lines`() {

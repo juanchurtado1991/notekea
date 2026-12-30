@@ -6,10 +6,6 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * Headings in text order: one to six `#` and a space, outside fenced code. Text as a reader sees it; closing `#`s
- * dropped; empty headings left out.
- */
 class OutlineFinder {
     private val stripper = MarkdownLineStripper()
 
@@ -35,7 +31,6 @@ class OutlineFinder {
         return headings
     }
 
-    /** One step deeper than the lower levels still open above it; null for a non-heading line. */
     private fun headingOf(line: String, offset: Int, openLevels: ArrayDeque<Int>): OutlineHeading? {
         val match = MarkdownSyntax.HEADING.matchEntire(line) ?: return null
         val marks = match.groupValues[1]

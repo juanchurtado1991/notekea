@@ -16,7 +16,6 @@ private const val OPEN_AREPAS =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
         "diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y baja hasta Related, al pie de la nota."
 
-/** The related notes cases: Related at the note's foot. */
 fun SuiteBuilder.relatedCases() {
     linkedLeftOut()
     newLinkLeftOut()
@@ -51,7 +50,6 @@ private fun SuiteBuilder.newLinkLeftOut() {
     }
 }
 
-/** The header sits below Related's rows at the note's foot, made only when it is scrolled to. */
 private fun CaseScope.expectAlreadyLinked() {
     scrollInNote(ALREADY_LINKED)
 }

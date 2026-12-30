@@ -9,9 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A docs page clipped with the pages it links under its path: which links count, and the folder with the page as index.
- */
 class ClipSectionTest {
     private val engine = FakeLlmEngine().apply {
         readiness = Outcome.Failure(LlmError.NoModel)
@@ -162,7 +159,6 @@ class ClipSectionTest {
         assertEquals(true, INDEXED in notes.first().second)
     }
 
-    // Two pages of three with the same heading or the same command lost it, as the site's menu.
     @Test
     fun `what several pages say stays in each, and only the site's name leaves their titles`() {
         val pages = listOf("Docs", "Axiom", "Datadog").map { name ->

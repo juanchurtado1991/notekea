@@ -4,7 +4,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a KDoc points at exists: its `[Name]` links resolve from the file, and the project files it names are there. */
 class KDocLinksTest : ArchitectureTestBase() {
     private val sources = allCodeScope.files.map {
         Source(
@@ -75,7 +74,6 @@ class KDocLinksTest : ArchitectureTestBase() {
         )
     }
 
-    /** A source file: its [text], and its [code], which is the text without its comments. */
     private class Source(
         val path: String,
         val packageName: String,
@@ -87,7 +85,6 @@ class KDocLinksTest : ArchitectureTestBase() {
             .map { it.value }
             .toList()
 
-        /** The names in `[Name]` links, those of code written in backticks and of Markdown links left out. */
         fun links(): List<String> = docs.flatMap { doc ->
             LINK
                 .findAll(input = doc.replace(CODE_SPAN, ""))
@@ -96,7 +93,6 @@ class KDocLinksTest : ArchitectureTestBase() {
                 }
         }
 
-        /** The project files written in backticks: code, scripts, and the documents with a name in capitals. */
         fun namedFiles(): List<String> = docs.flatMap { doc ->
             PROJECT_FILE.findAll(input = doc).map {
                 it.groupValues[1]

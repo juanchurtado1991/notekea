@@ -13,7 +13,6 @@ class EmbedChunksTest {
     private val embedder = FakeTextEmbedder(maxTokens = 10)
     private val long = chunk(1, List(size = 20) { "word" }.joinToString(" "))
 
-    // Every chunk the model refused threw away the vectors made before it.
     @Test
     fun `a chunk too long is left out, and each of the others is embedded once`() = runTest {
         val chunks = listOf(chunk(0, "Corn"), long, chunk(2, "Water"))

@@ -13,7 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The memory read as the size people know their computer by, and the video memory of its GPU. */
 @OptIn(ExperimentalPathApi::class)
 class JvmHardwareProbeTest {
     private val drm = Files.createTempDirectory(TEMP_PREFIX)
@@ -39,7 +38,6 @@ class JvmHardwareProbeTest {
         assertEquals(listOf(8, 16, 16, 24, 32, 64, 201), sizes)
     }
 
-    // The review of 2026-12-28: a Mac of 18 GB was taken for one of 24, and offered the model that asks for 24.
     @Test
     fun `a Mac has the memory it shows, whatever its size`() {
         val mac = probe(OperatingSystem.MACOS, null)

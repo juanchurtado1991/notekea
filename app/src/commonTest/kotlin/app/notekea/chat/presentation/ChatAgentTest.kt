@@ -23,7 +23,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The agent in the chat: the loop works every request of the whole vault, its moves listed, its end a card. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatAgentTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -41,14 +40,9 @@ class ChatAgentTest : ViewModelTestBase() {
 
             when {
                 asked.startsWith(ROUTER_PROMPT) -> route
-
                 asked.startsWith(LOOP_PROMPT) -> calls.removeFirst()
-
                 asked.startsWith(OVERVIEW_PROMPT) -> "Books, mostly science fiction."
-
-                // The answer written from what was found: here the notes hold nothing of what is asked.
                 asked.startsWith("Write the answer to the task") -> "NOT_FOUND"
-
                 else -> "Hello."
             }
         }
@@ -74,7 +68,6 @@ class ChatAgentTest : ViewModelTestBase() {
 
             assertEquals(
                 listOf<Any?>(
-                    // The proposal is the turn's end, not a move.
                     listOf("read", "add_tag"),
                     ActionStatus.PROPOSED,
                     "Tag Dune.",
@@ -89,8 +82,6 @@ class ChatAgentTest : ViewModelTestBase() {
             )
         }
 
-    // The developer's chat of 2026-11-11: "what are my notes about?" went to the agent, which searched for the word
-    // "notes"; the loop hands the vault's overview to the chat's own reply.
     @Test
     fun `the vault's overview is the chat's own reply, with no move of the agent`() = runTest(testDispatcher) {
         route = RouteReply.of("overview")

@@ -15,11 +15,6 @@ import app.notekea.core.notes.domain.TextTagFinder
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/**
- * Content search: every word of `query` must appear in the body, ignoring case and accents; a tag must be the note's
- * and also finds its nested tags. Notes with the most matches come first, then by name. Matching stops as soon as the
- * caller is cancelled.
- */
 class SearchNoteContentUseCase(
     private val noteTextCache: NoteTextCache,
     private val naturalNameComparator: NaturalNameComparator,
@@ -101,7 +96,6 @@ class SearchNoteContentUseCase(
         )
     }
 
-    /** The line of [body] with the most [hits], the first on a tie. */
     private fun bestLine(body: String, hits: List<IntRange>): IntRange? {
         var best: IntRange? = null
         var bestCount = 0
@@ -131,7 +125,6 @@ class SearchNoteContentUseCase(
         return start until end
     }
 
-    /** `#tags` written in the body, with their folded names and places. */
     private fun inlineTagsOf(body: String): List<InlineTag> {
         val tags = mutableListOf<InlineTag>()
 
@@ -149,10 +142,6 @@ class SearchNoteContentUseCase(
         return tags
     }
 
-    /**
-     * The line of [body] holding [first] as plain text, shortened around the first match when long, with [hits] moved
-     * into it.
-     */
     private fun snippetAround(
         body: String,
         hits: List<IntRange>,
@@ -189,7 +178,6 @@ class SearchNoteContentUseCase(
         return prefix + plain.text.substring(start, end) + suffix to ranges
     }
 
-    /** The search split into plain [words] and [tags] (without `#`), both folded. */
     private class Terms(val words: List<String>, val tags: List<String>)
 
     private class InlineTag(val name: String, val range: IntRange)

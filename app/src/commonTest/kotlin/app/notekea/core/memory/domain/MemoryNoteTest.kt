@@ -52,7 +52,6 @@ class MemoryNoteTest {
         )
     }
 
-    // 72e618863: a "+ " bullet was no line, and a heading closed by "##" was a section the app did not know.
     @Test
     fun `a plus bullet is a line, and a heading's closing marks do not change its section`() {
         assertEquals(
@@ -70,7 +69,6 @@ class MemoryNoteTest {
         )
     }
 
-    // A line that said "automatically" or "sin preguntar" was dropped for a permission, whatever it was about.
     @Test
     fun `a line the person wrote is read whatever its words`() {
         val said = listOf("My backup runs automatically on Sundays", "Mi hija entra sin avisar")

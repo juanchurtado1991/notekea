@@ -11,7 +11,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Every task and callout the smoke guide promises, checked against the file the Playground Vault gets. */
 class SmokeTasksAndCalloutsTest {
     private val note = NoteDocument.fromText(File(SMOKE_NOTE).readText()).body
 

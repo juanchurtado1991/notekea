@@ -31,7 +31,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a change touches is marked among its alikes, and the person is asked by how many are marked. */
 class ChangeMarksTest {
     private val engine = FakeLlmEngine()
     private val texts = mutableMapOf<RelativePath, String>()
@@ -48,10 +47,8 @@ class ChangeMarksTest {
         texts.filterKeys { it in paths }
     }
 
-    // What the model says a request in Dutch is in English; null when the request is in English too.
     private var translated: Wording? = null
 
-    // The model marks each thing shown that holds one of [fits], and no other.
     private fun mark(vararg fits: String) {
         engine.reply = { messages ->
             val own = translated?.let { "Dutch" } ?: ENGLISH
@@ -73,7 +70,6 @@ class ChangeMarksTest {
             "\"${line.substringBefore(':')}\":\"$mark\""
         }
 
-    // What the model was asked, once.
     private fun question(): String = engine.generated
         .single()
         .last()
@@ -87,7 +83,6 @@ class ChangeMarksTest {
     private val clients = listOf(client("Fjord", "Bergen"), client("Harbor", "Bergen"), client("Nilsson", "Oslo"))
     private val harbor = clients[1].file.path
 
-    // The end of a turn that tags the note of Harbor, which the model picked by itself when [isGuessed].
     private fun tagged(
         task: TurnTask = TurnTask("ponle la etiqueta vip al cliente de Bergen"),
         isGuessed: Boolean = true,
@@ -191,7 +186,6 @@ class ChangeMarksTest {
 
         assertEquals(List(2) { listOf("Clients/Fjord", "Clients/Harbor") }, listOf(state, beside).map { askedAt(it) })
 
-        // One note added to another and then changed is no doubt of which of the two.
         mark()
         val two = tagged()
         two.turn.work.change(PlannedStep(ActionKind.APPEND_TEXT, added + (ActionField.NOTE to "Clients/Fjord")))
@@ -270,7 +264,6 @@ class ChangeMarksTest {
         )
     }
 
-    // The end of a turn on [request], its thing said by [thing], that changes [line] of a note of [body].
     private fun changed(request: String, thing: String, body: String, vararg line: String): TurnState {
         val path = RelativePath("Home/Plan.md")
         texts[path] = body
@@ -288,8 +281,6 @@ class ChangeMarksTest {
         return state
     }
 
-    // The measurement of 2026-12-28: of several lines that fit, the model marked the one changed, and 24 of 874
-    // requests lost their question or the right line of it.
     @Test
     fun `lines the words do not tell apart are all offered, with no marks that could take one away`() = runTest {
         val menu = "# Menu\n- Monday: omelette\n- Thursday: lentil soup\n- Friday: fish soup"
@@ -311,7 +302,6 @@ class ChangeMarksTest {
         )
     }
 
-    // The bench of 2026-12-28: two paragraphs of a note fitted, and one was changed with nobody asked.
     @Test
     fun `a paragraph is told from the others of its note, whose headings and rules are no lines to choose`() = runTest {
         val table = "| Was | Wann |\n|---|---|\n| Ofen | 10 |"
@@ -372,7 +362,6 @@ class ChangeMarksTest {
         )
     }
 
-    // A note of open [tasks], as the vault knows it.
     private fun listOfTasks(name: String, vararg tasks: String): NoteEntry {
         val path = "Journal/$name.md"
         texts[RelativePath(path)] = tasks.joinToString("\n") { "- [ ] $it" }
@@ -380,8 +369,6 @@ class ChangeMarksTest {
         return entry(path, metadata = NoteMetadata.NONE.copy(tasks = known))
     }
 
-    // The end of a turn on [request] that marks the first [count] tasks of the first of [notes] done, a note picked by
-    // the model alone.
     private fun ticked(
         request: String,
         thing: String,
@@ -427,7 +414,6 @@ class ChangeMarksTest {
                 asked?.choices
             )
 
-            // Offered by its note, it is the same task once the person answers in words.
             val offered = asked?.choices.orEmpty()
             val answered = TurnTask(own.request)
                 .answered("Which one?", "week 40", offered.keys.toList(), offered = offered.values.toList())
@@ -436,7 +422,6 @@ class ChangeMarksTest {
         }
     }
 
-    // The review of 2026-12-28: what the model had told of the words was lost for the tasks of the other notes.
     @Test
     fun `a task told by its translation is told from those of other notes too, with none marked`() = runTest {
         val weeks = listOf(
@@ -444,7 +429,6 @@ class ChangeMarksTest {
             listOfTasks("Week 40", "Water the plants", "Buy paint")
         )
 
-        // The frame took another line of the note as the one meant.
         texts[weeks[0].file.path] = "- Keys\n" + texts.getValue(weeks[0].file.path)
         translated = Wording("the drill", "i returned the drill, tick it off")
         mark("drill", "plants")
@@ -478,7 +462,6 @@ class ChangeMarksTest {
         assertEquals(emptyList<String>() to 0, asked to engine.generated.size)
     }
 
-    // The measure of 2026-12-28: "the lisbon task is done" had both its tasks marked done.
     @Test
     fun `of one task to mark done, two marked done are asked about, whatever the model replies`() = runTest {
         val trip = listOf(listOfTasks("Lisbon", "Book the flights", "Find a flat"))

@@ -16,9 +16,7 @@ import okio.Path
 import okio.Path.Companion.toPath
 import kotlin.time.Instant
 
-/**
- * The vault folder must be listable; an unlistable subfolder shows empty. Symbolic links are neither folders nor notes.
- */
+/** Symbolic links are skipped; an unlistable subfolder shows empty. */
 class OkioNoteScanner(private val fileSystem: FileSystem, private val dispatchers: AppDispatchers) : NoteScanner {
     override suspend fun scan(vaultPath: String): Outcome<VaultListing, NotesError> = withContext(dispatchers.io) {
         listRoot(vaultPath = vaultPath).map { listingOf(it) }
@@ -93,7 +91,6 @@ class OkioNoteScanner(private val fileSystem: FileSystem, private val dispatcher
         Outcome.Failure(NotesError.PermissionDenied(vaultPath))
     }
 
-    /** The vault folder itself may be a symbolic link; null when it is missing. */
     private fun resolvedRoot(vaultPath: String): Path? {
         val root = vaultPath.toPath()
         val metadata = fileSystem.metadataOrNull(root) ?: return null

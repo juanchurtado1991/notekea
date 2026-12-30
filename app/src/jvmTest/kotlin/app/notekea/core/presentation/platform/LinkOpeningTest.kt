@@ -27,7 +27,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A link clicked anywhere in the window goes through the one opener, and one it refuses is said. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class LinkOpeningTest {
     private val asked = mutableListOf<String>()

@@ -5,7 +5,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The guide's topics a question is about, as the model says from their titles. */
 class HelpTopicReaderTest {
     private val engine = FakeLlmEngine()
     private val guide = HelpGuide.of("# A tour\nPress keys.\n\n# Tags\ntry: tag …\nType #.\n\n# Tasks\nType - [ ].")

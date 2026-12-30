@@ -13,10 +13,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The tabs smoke cases on the smoke data: the Playground Vault's folders show the cards and pictures the smoke guide
- * names.
- */
 class SmokeTabsTest {
     private val vaultFiles = File(PERSONAL_NOTES)
         .walkTopDown()

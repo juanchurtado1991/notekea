@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A closed dialog kept its spotlight, a reply's words jumped sections, and errors were mute. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsHelpRegressionTest : ViewModelTestBase() {
     private val model = FakeLlmEngine()

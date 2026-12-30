@@ -25,7 +25,6 @@ import javax.swing.JPanel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The properties' source, rendered headless: typing sends each change, and clicking the note's text saves. */
 class PropertiesSourceScreenTest {
     private val clock = SceneClock()
 
@@ -46,7 +45,6 @@ class PropertiesSourceScreenTest {
                 type(scene, TYPED)
                 click(scene, BODY_TEXT)
 
-                // Read before the window closes, when the note's text loses the focus too.
                 assertEquals(
                     listOf(
                         PropertyIntent.OnSourceEdit(RelativePath(NOTE), BROKEN_SOURCE + TYPED),
@@ -93,7 +91,6 @@ class PropertiesSourceScreenTest {
     }
 
     companion object {
-        // Not the note's name: that first heading would hide while the cursor is elsewhere.
         private const val BODY = "# Steps\n\nMix the flour.\n"
         private const val BROKEN_SOURCE = "title: Broken on purpose\nthis line is not a property"
         private const val HEIGHT = 520

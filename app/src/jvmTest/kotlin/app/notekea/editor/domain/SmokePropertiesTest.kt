@@ -10,10 +10,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The properties smoke cases on the smoke data: `Properties practice` reads one property of each type, the edits of the
- * cases change only their own lines, and `Broken properties` is not valid YAML.
- */
 class SmokePropertiesTest {
     private val reader = FrontmatterReader()
     private val patch = FrontmatterPatch()

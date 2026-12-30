@@ -7,7 +7,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** The same instant is a different day and hour in each time zone, daylight saving time included. */
 class JvmLocalCalendarTest {
     @Test
     fun `an instant near midnight UTC falls on the day of each time zone`() {

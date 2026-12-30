@@ -12,12 +12,7 @@ import app.notekea.editor.domain.TableCell
 import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.model.EditorIntent
 
-/**
- * The keys of a table cell: Tab and Enter go to the next cell and the one below (a new row after the last), the arrows
- * cross cells and leave the table, and Backspace and Delete stop at the cell's edges.
- */
 internal class CellKeys(private val page: EditorPageState, private val onIntent: (EditorIntent) -> Unit) {
-    /** False for a key that is not the table's, so the next one handles it. */
     fun onKey(event: KeyEvent): Boolean {
         val inCell = page.mode as? FieldMode.InCell
 
@@ -29,7 +24,6 @@ internal class CellKeys(private val page: EditorPageState, private val onIntent:
 
         val selection = page.buffer.selection
         val isPlain = !event.isShiftPressed
-        // Shift changes what an arrow does, but Backspace and Delete still delete with it.
         val isAtCellStart = selection.collapsed && selection.start == cell.start
         val isAtCellEnd = selection.collapsed && selection.start == cell.end
         val isAtStart = isPlain && isAtCellStart
@@ -89,7 +83,6 @@ internal class CellKeys(private val page: EditorPageState, private val onIntent:
 
     private fun go(to: TableCell?): Boolean = go(to?.end)
 
-    /** Whether the cursor went to [offset]: not when there is none. */
     private fun go(offset: Int?): Boolean {
         if (offset == null) return false
         page.buffer.edit { selection = TextRange(offset) }
@@ -101,14 +94,12 @@ internal class CellKeys(private val page: EditorPageState, private val onIntent:
         return true
     }
 
-    /** Out of the table to the line over it, if the note has one. */
     private fun leaveUp(table: TableText): Boolean {
         go((table.start - 1).takeIf { it >= 0 })
 
         return true
     }
 
-    /** Out of the table to the text under it; a table that ends the note gets a line to write on. */
     private fun leaveDown(table: TableText): Boolean {
         val nextBlock = (page.items.shown.max + 1).takeIf { it <= page.buffer.text.length }
         return go(table.afterStart ?: nextBlock) || edit(TableAction.AFTER)

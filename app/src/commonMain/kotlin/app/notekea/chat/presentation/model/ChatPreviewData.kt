@@ -11,7 +11,6 @@ import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.notes.domain.RelativePath
 
-/** A chat as the previews show it: an answered question with its sources, and one being written. */
 internal object ChatPreviewData {
     private val AREPAS = RelativePath("Recipes/Arepas.md")
     private val DEEP_WORK = RelativePath("Books/Deep Work.md")
@@ -53,7 +52,6 @@ internal object ChatPreviewData {
         outcome = null
     )
 
-    /** A note to write from two books, on its card. */
     val proposed = ChatAction(
         ActionStatus.PROPOSED,
         steps = listOf(
@@ -72,7 +70,6 @@ internal object ChatPreviewData {
         )
     )
 
-    /** The books rated 4 or more, as the chat finds them. */
     val found = ChatAction(
         ActionStatus.FINISHED,
         listOf(

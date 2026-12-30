@@ -29,10 +29,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat's memory ring on screen, over the real [ChatViewModel]: it fills as the chat talks, and Compact chat in the
- * ⋯ menu empties it into a summary.
- */
 @OptIn(ExperimentalTestApi::class)
 class ChatMemoryRingUiTest {
     private val engine = FakeLlmEngine().apply {
@@ -82,7 +78,6 @@ class ChatMemoryRingUiTest {
         waitForIdle()
     }
 
-    /** The ring's share, read from what it says to a screen reader ("Chat memory 42 % · …"). */
     private fun ComposeUiTest.ringPercent(): Int {
         val said = onNode(matcher = ring())
             .fetchSemanticsNode()

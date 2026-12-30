@@ -4,7 +4,6 @@ import app.notekea.autotest.cases.m1.SAMPLE
 import app.notekea.autotest.cases.m1.scrollNoteTo
 import app.notekea.autotest.openNote
 import app.notekea.autotest.openVault
-import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
@@ -15,7 +14,6 @@ private const val OPEN_AREPAS = "1. En Notekea, abre la Sample Vault (mira DATOS
     "barra de abajo diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y " +
     "baja hasta el pie de la nota."
 
-/** The backlinks cases: "Linked from" and "Mentioned without a link" at the note's foot. */
 fun SuiteBuilder.backlinksCases() {
     linkedMentions()
     linkUnlinked()
@@ -28,7 +26,6 @@ private fun SuiteBuilder.linkedMentions() {
         openVault(SAMPLE, "Recipes")
         openNote(AREPAS, AREPAS_TEXT)
         scrollNoteTo(LINKED_FROM)
-        // Weekly menu links to Arepas and embeds its ^dough block; Embeds embeds its Ingredients heading.
         expectText("Recipes · 2 mentions")
         expectText("Arepas#Ingredients", true)
         expectText("Best next to Arepas", true)

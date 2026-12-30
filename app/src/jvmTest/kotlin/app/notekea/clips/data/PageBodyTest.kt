@@ -9,7 +9,6 @@ import java.nio.charset.Charset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A page's body as text, read from its stream with no network. */
 class PageBodyTest {
     private suspend fun read(
         bytes: ByteArray,
@@ -22,8 +21,6 @@ class PageBodyTest {
         maxBytes = maxBytes
     )
 
-    // E5: the cap was checked after `get` had the whole body in memory. A length declared over it is refused before
-    // reading, and a stream over it stops there, without waiting for its end (this one never ends).
     @Test
     fun `a body over the cap is refused by its declared length, or as soon as the stream passes it`() = runTest {
         val endless = ByteChannel(true)
@@ -66,7 +63,6 @@ class PageBodyTest {
         assertEquals(true, failure is IOException)
     }
 
-    // E11: with no charset in the HTTP header, an older site's Latin-1 page lost its accents to UTF-8.
     @Test
     fun `with no charset in the header the page's meta names it, the header wins, UTF-8 is the default`() = runTest {
         val meta = "<meta charset=\"iso-8859-1\"><p>café</p>"
@@ -84,7 +80,6 @@ class PageBodyTest {
         )
     }
 
-    // Kept as sent, a page's code never read the same as its note, and every update rewrote it.
     @Test
     fun `a page's Windows line endings are read as line feeds`() = runTest {
         assertEquals("<pre>a\nb</pre>", read("<pre>a\r\nb</pre>".toByteArray(), maxBytes = PAGE))

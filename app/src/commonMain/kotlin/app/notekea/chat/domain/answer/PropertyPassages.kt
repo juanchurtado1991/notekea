@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * The properties of the notes a question names, as passages beside the index's, which reads a note's text but not its
- * frontmatter. A note is named by a word of its name, folder or properties, or [found] by the index for the question.
- */
 internal object PropertyPassages {
     private const val MAX_PASSAGES = 8
     private const val MIN_WORD = 3
@@ -30,7 +26,7 @@ internal object PropertyPassages {
             )
         }
 
-        // A word counts less the more notes it names, so "what" never leaves out the one note asked for.
+        // A word counts less the more notes it names, so "what" never crowds out the note asked for.
         val weights = stemsOf(question).associateWith { stem ->
             1.0 / described.count { stem in it.stems }.coerceAtLeast(1)
         }
@@ -62,7 +58,6 @@ internal object PropertyPassages {
         val stems: Set<String>
     )
 
-    // Without accents, so "cafe" names "Café".
     private fun stemsOf(text: String): Set<String> = TextFolder
         .words(text, MIN_WORD)
         .map { it.take(STEM) }

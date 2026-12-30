@@ -66,10 +66,6 @@ private val SKELETON_ROWS = listOf(
     1 to 0.5f
 )
 
-/**
- * The vault sidebar: header with the vault's name and the tree actions, then the tree in its current state; action
- * errors and notices sit above it until dismissed.
- */
 @Composable
 internal fun VaultSidebar(
     state: VaultTreeState,
@@ -96,7 +92,6 @@ internal fun VaultSidebar(
                 Modifier.padding(top = NotekeaDimensions.SpacingS)
             )
 
-            // "Files" only tells the tree from the bookmarks above it: alone, the tree needs no name.
             if (state.bookmarks.paths.isNotEmpty()) {
                 NotekeaSectionHeader(
                     stringResource(Res.string.tree_files),
@@ -111,7 +106,6 @@ internal fun VaultSidebar(
     }
 }
 
-/** A note or a folder made in a vault with nothing in it, where no row is there to right-click. */
 @Composable
 private fun EmptyVaultActions(onIntent: (VaultTreeIntent) -> Unit, untitledNote: String) {
     val untitledFolder = stringResource(Res.string.tree_untitled_folder)
@@ -194,7 +188,6 @@ private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -
     }
 
     state.notice?.let { notice ->
-        // A notice reports something that went well: it leaves by itself, and OK closes it sooner.
         LaunchedEffect(notice) {
             delay(NOTICE_VISIBLE_MILLIS)
             onIntent(VaultTreeIntent.OnNoticeDismiss)
@@ -212,7 +205,6 @@ private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -
     }
 }
 
-/** Up to three note names, then how many more. */
 @Composable
 private fun namedNotes(notes: List<String>): String {
     val shown = notes.take(n = NAMED_NOTES).joinToString(NAME_SEPARATOR)

@@ -7,10 +7,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * An answer of the loop is shown with the sources of the notes it names: a passage its search gave, or the note it read
- * whole.
- */
 class TurnSourcesTest {
     private val arepas = RelativePath("Recipes/Arepas.md")
     private val soup = RelativePath("Recipes/Soup.md")
@@ -94,7 +90,6 @@ class TurnSourcesTest {
         assertEquals(emptyList(), TurnSources.of("", listOf(passage), listOf(arepas)))
     }
 
-    // Suite 28 (2026-12-15): "what's still open for the lisbon trip?" listed the vault's 18 open tasks, twice over.
     @Test
     fun `asked of one note, a list of tasks shows that note's alone, unless the answer tells of another's`() {
         val own = FoundRow(soup, listOf("Buy the leeks"))
@@ -108,7 +103,6 @@ class TurnSourcesTest {
             soup to leeks,
             arepas to leeks,
             null to leeks,
-            // The review of 2026-12-15: "what else is open, besides the soup?".
             soup to "Besides the Soup: sign the lease."
         ).map { (meant, answer) ->
             TurnSources

@@ -3,7 +3,6 @@ package app.notekea.chat.domain.sources
 import app.notekea.chat.domain.prompt.ExamplesPrompt
 import app.notekea.core.llm.domain.ChatMessage
 
-/** The question [CountryReader] asks of a text, its examples and the shape of its reply. */
 internal object CountryPrompt {
     const val PLACE = "place"
     const val COUNTRY = "country"

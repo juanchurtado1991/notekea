@@ -8,10 +8,6 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.CalloutKind
 import app.notekea.editor.presentation.find.FindState
 
-/**
- * Shows the note's text field only the note's window (the blocks the cursor is in), without its Markdown marks,
- * highlighted, with Find's matches on top; cursor, selection and undo stay the whole note's.
- */
 class MarkdownOutputTransformation(
     private val styles: MarkdownStyles,
     private val shown: () -> ShownText,
@@ -22,13 +18,12 @@ class MarkdownOutputTransformation(
         val shown = shown()
         val window = shown.window
 
-        // Between an edit and the next window the text may be shorter than the window: it is shown as it is.
+        // Between an edit and the next window, the text may be shorter than the window: show it as is.
         if (window.max > length) return
 
         replace(window.max, length, "")
 
-        // A glyph takes the place of one character, so it moves no offset. What is hidden goes from the end, so
-        // the rest of the offsets stay the note's.
+        // A glyph replaces one character, so it moves no offset; hidden ranges go from the end.
         shown.glyphs.forEach {
             replace(
                 it.index,
@@ -47,11 +42,11 @@ class MarkdownOutputTransformation(
 
         replace(0, window.min, "")
 
-        // Before the styles: added after a title's, it would be a part of the title.
+        // Before the styles: added after a title's, it would be part of the title.
         keepLastLine(shown)
 
         shown.spans.forEach { span ->
-            // The line break that ends a title has its size: a smaller one makes the line taller than the drawn title.
+            // The line break ending a title takes its size: smaller, the line is taller than the drawn title.
             val isBreakAfter = span.end < length && charAt(index = span.end) == NEW_LINE_CHAR
             val isTitleLine = span.kind in HighlightKind.HEADINGS && isBreakAfter
 
@@ -90,10 +85,6 @@ class MarkdownOutputTransformation(
         }
     }
 
-    /**
-     * An empty last line takes the size of the break before it, a heading's; an unseen character in it keeps the text's
-     * size.
-     */
     private fun TextFieldBuffer.keepLastLine(shown: ShownText) {
         val isUnderTitle = shown.text.endsWith(NEW_LINE_CHAR) && shown.spans.any {
             it.kind in HighlightKind.HEADINGS && it.end == shown.text.length - 1
@@ -103,7 +94,6 @@ class MarkdownOutputTransformation(
     }
 
     companion object {
-        /** Takes no room: it only gives an empty line its size. */
         const val UNSEEN = '\u200B'
     }
 }

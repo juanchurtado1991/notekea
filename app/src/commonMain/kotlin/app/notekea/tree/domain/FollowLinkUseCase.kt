@@ -15,12 +15,6 @@ import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.links.wikiPath
 
-/**
- * Where a link clicked in a note leads, resolved among `notes` and `attachments` from the note `source`
- * ([LinkResolver]). A wiki link to a name several notes share opens the closest one; one to a missing note creates it
- * where the link says ([wikiPath]), unless it leaves the vault or cannot be a file. A Markdown link to a missing file,
- * or a wiki link to one ([EmbedTarget]), is reported instead.
- */
 class FollowLinkUseCase(
     private val createNote: CreateNoteUseCase,
     private val noteFileOperations: NoteFileOperations,

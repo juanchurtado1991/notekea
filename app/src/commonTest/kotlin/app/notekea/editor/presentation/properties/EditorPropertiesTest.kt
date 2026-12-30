@@ -22,7 +22,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The properties above a note, edited over real use cases and fakes: saved at once, line by line. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorPropertiesTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher)
@@ -86,7 +85,6 @@ class EditorPropertiesTest : ViewModelTestBase() {
             )
         }
 
-    // The fixed YAML cannot wait for the source to be left: a click on Preview's text never leaves it.
     @Test
     fun `YAML typed in the source is saved once typing pauses, so a fix shows at once`() =
         runViewModelTest(::viewModel) {
@@ -182,7 +180,6 @@ class EditorPropertiesTest : ViewModelTestBase() {
             assertEquals(FIXED to "---\n$FIXED\n---\n# Arepas\n", shown to fixture.store.texts[NOTE])
         }
 
-    // The form's edit was dropped, untold, while YAML typed in the source waited for the answer.
     @Test
     fun `an edit of the form made while a conflict waits, or that meets it, is shown and written by Keep mine`() =
         runViewModelTest(::viewModel) {
@@ -286,8 +283,6 @@ class EditorPropertiesTest : ViewModelTestBase() {
         assertEquals(false to true, isDoneBefore to done.isCompleted)
     }
 
-    // The code review of 2026-12-21: opening a note started the editor's state anew, and the statuses and custom
-    // properties of Settings, read once, were lost until Settings changed them again.
     @Test
     fun `the statuses and custom properties of Settings stay when another note opens`() =
         runViewModelTest(::viewModel) {

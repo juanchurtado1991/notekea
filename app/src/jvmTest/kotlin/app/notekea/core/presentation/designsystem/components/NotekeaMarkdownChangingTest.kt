@@ -24,7 +24,6 @@ import java.util.concurrent.CountDownLatch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A drawn text that changes, as an answer being written does. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaMarkdownChangingTest {
     @Test
@@ -45,7 +44,6 @@ class NotekeaMarkdownChangingTest {
         onNodeWithText(FIRST).assertIsDisplayed()
     }
 
-    // A block of the editor may show the block that was there before: its clicks are not the new one's.
     @Test
     fun `a task or a link clicked before its change is read does nothing`() = runComposeUiTest {
         var content by mutableStateOf(TASK_AND_LINK)
@@ -63,7 +61,6 @@ class NotekeaMarkdownChangingTest {
             }
         }
 
-        // The names of the box and the button are loaded in the background too, so they show once before it is busy.
         clickTaskAndLink(LINK)
         clicks.clear()
 
@@ -86,7 +83,6 @@ class NotekeaMarkdownChangingTest {
         onNodeWithContentDescription("Edit link").performClick()
     }
 
-    /** Runs [block] with every thread that reads Markdown at work on something else. */
     private fun whileBackgroundIsBusy(block: () -> Unit) {
         val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(MIN_THREADS)
         val taken = CountDownLatch(threads)

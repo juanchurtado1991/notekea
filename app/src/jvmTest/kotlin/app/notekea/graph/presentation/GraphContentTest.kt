@@ -16,10 +16,8 @@ import app.notekea.graph.presentation.model.GraphPreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The graph tab beside an editor. */
 @OptIn(InternalComposeUiApi::class)
 class GraphContentTest {
-    // Review: in a split, the graph took Mod+F from the note the keyboard was in.
     @Test
     fun `Mod+F finds on the graph only while its pane is the active one`() {
         assertEquals(listOf(true, false), listOf(offersFind(true), offersFind(false)))

@@ -11,10 +11,7 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/**
- * [VaultFileSystem] on Okio. A path that exists but is a file counts as a missing folder, and a folder that cannot be
- * listed counts as not readable.
- */
+/** A path that is a file counts as a missing folder; a folder that cannot be listed counts as unreadable. */
 class OkioVaultFileSystem(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,
@@ -49,9 +46,7 @@ class OkioVaultFileSystem(
         val folder = path.toPath()
 
         try {
-            // All of it: notes already checked out without their Git folder would be a vault that no longer syncs,
-            // and would take the folder's name from the next try. A folder that was there before keeps existing,
-            // emptied again (code review 2026-12-11).
+            // All of it goes: notes left without their Git folder would no longer sync and would take the name.
             if (keepFolder) {
                 listOrEmpty(folder = folder).forEach { brought ->
                     fileSystem.deleteRecursively(brought)

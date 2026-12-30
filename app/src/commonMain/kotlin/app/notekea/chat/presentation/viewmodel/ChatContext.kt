@@ -10,16 +10,13 @@ import app.notekea.core.notes.domain.TextFolder
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** What the chat's requests are worked on with: today, what changed in the vault and what it holds. */
 internal class ChatContext(
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val host: ChatHost
 ) {
-    /** Today's date as the model reads it, YYYY-MM-DD. */
     fun today(): String = day().iso
 
-    /** Today for the talk, with what changed in [notes]: "2026-11-11. Notes changed today: none. Last changed: …". */
     fun todayIn(notes: Collection<NoteEntry>): String {
         val (latest, changedToday) = changesIn(notes)
         val changed = changedToday.joinToString().ifEmpty { NONE }
@@ -32,7 +29,6 @@ internal class ChatContext(
         return "${today()}. Notes changed today: $changed.$last"
     }
 
-    /** The note changed last in [notes], with when, and those changed today, by their paths without the extension. */
     private fun changesIn(notes: Collection<NoteEntry>): Pair<Pair<RelativePath, Instant>?, List<String>> {
         val latest = notes
             .mapNotNull { note ->
@@ -51,7 +47,6 @@ internal class ChatContext(
         return latest to changedToday
     }
 
-    /** What the loop may name: the [looked] notes, the closest to [request] first, and every folder and tag. */
     fun contextOf(
         request: String,
         notes: Collection<NoteEntry>,
@@ -98,7 +93,6 @@ internal class ChatContext(
         const val NONE = "none"
         const val SHORTEST_WORD = 3
 
-        // The app's light or dark mode, which set_theme also takes.
         val MODE_THEMES = listOf("dark", "light", "system")
     }
 }

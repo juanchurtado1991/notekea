@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A plan cancelled in the middle of a step, as when its vault closes: the step ends, then the plan is taken back. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultActionRunnerCancelledTest {
     private val fixture = ChatRunnerFixture()
@@ -66,7 +65,6 @@ class VaultActionRunnerCancelledTest {
         running.join()
     }
 
-    // The entry is moved already, and the notes that link to it wait to be read.
     private fun TestScope.cancelledAtTheDisk(cancel: () -> Unit) {
         val disk = CompletableDeferred<Unit>()
         store.readGate = disk

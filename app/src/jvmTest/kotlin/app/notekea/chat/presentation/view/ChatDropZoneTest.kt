@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A file dragged onto the chat: rings while it is over, a flight down once dropped. */
 @OptIn(ExperimentalTestApi::class)
 class ChatDropZoneTest {
     @Test
@@ -53,7 +52,6 @@ class ChatDropZoneTest {
         assertTrue(moves[1] < 1f, "the file of a drag that left moved ${moves[1]} px")
     }
 
-    // The code review of 2026-12-14: a small file read before the flight ended sent the file back up.
     @Test
     fun `a dropped file read at once still lands`() {
         val moved = moveOf(true, READ_MS)
@@ -61,7 +59,6 @@ class ChatDropZoneTest {
         assertTrue(moved > MIN_FLIGHT_PX, "the dropped file moved $moved px down")
     }
 
-    // How far down the file is, part of the way out, after the drag ends dropped or not.
     private fun moveOf(isLanding: Boolean, readMs: Long? = null): Float {
         var moved = 0f
 

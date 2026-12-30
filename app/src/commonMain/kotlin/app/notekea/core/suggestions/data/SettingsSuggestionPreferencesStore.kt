@@ -11,10 +11,6 @@ import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 
-/**
- * [SuggestionPreferencesStore] on Multiplatform Settings under `suggestions.*` keys; sets are written one item per
- * line.
- */
 class SettingsSuggestionPreferencesStore(
     private val settings: Settings,
     dispatchers: AppDispatchers

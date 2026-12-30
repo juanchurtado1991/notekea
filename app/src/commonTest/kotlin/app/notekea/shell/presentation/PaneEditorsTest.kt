@@ -29,10 +29,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * With two panes and the note open in the one that is not active, what follows opening it (a mention's selection, the
- * palette's keyboard) reaches that note's pane, not the pane that was active when it was asked.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PaneEditorsTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher)
@@ -107,7 +103,6 @@ class PaneEditorsTest : ViewModelTestBase() {
         return effects
     }
 
-    /** Two panes, [AREPAS] in the active one and [WELCOME] in the other, each open in its editor. */
     private fun runPanesTest(body: suspend TestScope.(WorkspaceViewModel) -> Unit) = runTest(testDispatcher) {
         workspaces.workspaces[VAULT] = Workspace(
             listOf(EditorPane(listOf(AREPAS), 0), EditorPane(listOf(WELCOME), 0)),

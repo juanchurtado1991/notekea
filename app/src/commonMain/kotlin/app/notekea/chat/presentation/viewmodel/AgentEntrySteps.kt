@@ -12,7 +12,6 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatGoal
 import app.notekea.chat.presentation.model.ChatStep
 
-/** The entry once the loop's turn reached [step]: its moves listed, its notes or answer being written, how it ended. */
 internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     is AgentStep.Moving -> {
         copy(
@@ -28,7 +27,6 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
         copy(goal = ChatGoal.of(step.kind, step.tools))
     }
 
-    // Its notes being written, a clip's pages counted as they come; or its answer so far.
     is AgentStep.Writing -> {
         copy(
             step = if (step.answer == null) ChatStep.COMPOSING else ChatStep.WRITING,
@@ -86,15 +84,11 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
         stopped(step)
     }
 
-    // The chat's own reply is written next; a failing model is shown as a failing answer's, before the entry changes.
     is AgentStep.Replied, is AgentStep.Failed -> {
         this
     }
 }
 
-// Whether what was found answers the task is asked of the model before the answer is written, which is then empty:
-// an answer that says what the notes lack beside what they hold is shown. The notes or tasks found show as tables
-// under the answer, each row opening its note.
 private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     if (AnswerPrompt.isNotFoundReply(step.summary)) {
         return ended(outcome = TurnOutcome.NOT_FOUND).copy(
@@ -128,7 +122,6 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     )
 }
 
-// A clip of a page that links pages under it asks how much to clip, in the turn's place.
 private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
     val section = (step.problem as? ActionProblem.SectionAsked)?.section
     val told = copy(answer = step.beside, isAnswered = step.beside.isNotEmpty(), unbacked = step.unbacked)

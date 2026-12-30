@@ -17,10 +17,6 @@ private const val ELEVATION_DP = 12
 private const val DEFAULT_SIDE_DP = 340
 private const val MIN_SIDE_DP = 260
 
-/**
- * A modal panel: Esc or a click outside calls [onDismiss]. A [side] card beside [content], as tall, [sideWidth] wide or
- * what the window leaves (left out under [MIN_SIDE_DP]), both centered together.
- */
 @Composable
 fun NotekeaDialog(
     onDismiss: () -> Unit,
@@ -66,7 +62,7 @@ fun NotekeaDialog(
 @Composable
 private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> Unit) {
     Surface(
-        // A dialog is a root of its own: its clicks too take the focus ring away.
+        // A dialog is a root of its own: its clicks too must take the focus ring away.
         modifier.followsFocusInput(LocalFocusVisibility.current),
         MaterialTheme.shapes.large,
         MaterialTheme.colorScheme.surface,

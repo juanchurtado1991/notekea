@@ -8,24 +8,17 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.memory.domain.MemoryLine
 
-/**
- * What the model is given at each step of the one loop: how it works, the tools of this turn as they describe
- * themselves, the vault's own instructions and the skill chosen, then the task and what its calls gave back.
- */
 internal object LoopPrompt {
-    /** Told to the model when its last call could not be read, before it is asked for it again. */
     const val UNREAD =
         "(Your last call could not be read. Reply with one short JSON object: the tool, then its arguments.)"
 
     const val MUST_END = "You have looked enough: end the task now."
 
-    // The memory is what the person approved; their request still wins over it (`docs/agent-memory.md`).
     private const val MEMORY_HEADING =
         "What the person approved for you to remember. Their request wins over it. When it says which note a " +
             "name means, that is settled: use that note and never ask which."
     private const val MAX_NAMES = 120
 
-    // What the task means, said before the turn by its frame (`docs/agent-frame.md`).
     private const val FRAME_HEADING = "What this task means, settled before this turn (follow it):"
 
     private const val RULES =
@@ -89,7 +82,6 @@ Tools:
             .orEmpty() +
         skill?.let { "\n\nFor this kind of work (${it.name}):\n${it.instructions}" }.orEmpty()
 
-    /** What every step's prompt holds whatever was found, at its longest: what the budget counts as fixed. */
     fun fixedOf(system: String, task: String, context: ActionContext): String =
         "$system\n${head(task, context)}\n\n\n${tail(0, true)}"
 

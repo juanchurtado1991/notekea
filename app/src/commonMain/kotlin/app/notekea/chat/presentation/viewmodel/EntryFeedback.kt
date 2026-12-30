@@ -7,12 +7,7 @@ import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 
-/**
- * Puts the person's thumbs on an entry (the same thumb again takes it back; only a thumbs down asks what was expected)
- * and answers the offer to keep what the web said.
- */
 internal object EntryFeedback {
-    /** [intent] put on its entry by [update] and [keep]t at once. */
     fun on(
         intent: ChatIntent.FeedbackIntent,
         update: (Long, (ChatEntry) -> ChatEntry) -> Unit,
@@ -35,10 +30,6 @@ internal object EntryFeedback {
         keep()
     }
 
-    /**
-     * Whether [entry] can be judged: finished, not failed (it has Retry), kept in the history, and not waiting on the
-     * person (a card before Do it, a question back with its answers to choose).
-     */
     fun isJudged(entry: ChatEntry): Boolean {
         val isWaiting = entry.action?.status == ActionStatus.PROPOSED || entry.options.isNotEmpty()
 

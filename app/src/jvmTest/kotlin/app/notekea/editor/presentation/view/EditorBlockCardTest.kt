@@ -25,10 +25,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-/**
- * An embedded file, code and a query are always cards: the keys select one whole, go past it, add a line under it or
- * take it out of the note, and its button edits it.
- */
 @OptIn(ExperimentalTestApi::class)
 class EditorBlockCardTest {
     private val sent = mutableListOf<EditorIntent>()

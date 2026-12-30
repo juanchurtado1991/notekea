@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a done plan says it made is where its later steps left it. */
 class ChatPlanFollowedTest {
     private val fixture = ChatRunnerFixture()
 

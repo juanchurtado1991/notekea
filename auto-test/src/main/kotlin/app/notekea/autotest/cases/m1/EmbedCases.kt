@@ -52,7 +52,6 @@ private fun SuiteBuilder.embedsInOrder() {
             )
         )
 
-        // The frame of the note itself, under its line; the one inside Loop A is above the page's top by then.
         scrollNoteTo("A note that embeds itself:")
         expectText(CIRCULAR)
 
@@ -140,27 +139,23 @@ private fun SuiteBuilder.embedsInEdit() {
         val text = field.editableText()
 
         field.clickWhenStill()
-        // The empty line above the embed, which is a card and takes no text.
         val above = text.indexOf("![[Pantry]]") - 1
         field.performTextInputSelection(TextRange(above))
         field.performTextInput("Shopping\n")
 
         expectFile("$PLAYGROUND/Editor/Embeds/$EMBEDS.md", containing = "Shopping\n\n![[Pantry]]")
 
-        // With the cursor on it the embed is still drawn.
         field.performTextInputSelection(TextRange(text.indexOf("![[Pantry]]")))
         expectText("Corn flour, rice and beans.")
     }
 }
 
-/** Goes back to the tab of Embeds practice, once it has scrolled back to where it was left. */
 private fun CaseScope.backToEmbeds() {
     tab(EMBEDS).clickWhenStill()
     settle(SCROLL_RESTORE_MILLIS)
     ui.waitForIdle()
 }
 
-/** Opens Embeds practice with the cursor in its title, so every embed shows its frame. */
 private fun CaseScope.openEmbeds() {
     openPlaygroundNote(EMBEDS, EMBEDS_TEXT)
     cursorToNoteStart()
@@ -176,7 +171,6 @@ private fun CaseScope.clickTextOnRowOf(rowText: String, text: String) {
     ).clickWhenStill()
 }
 
-/** Fails unless [texts] first show in that order down the note, each found from the note's top. */
 private fun CaseScope.expectOrderInNote(texts: List<String>) {
     val places = texts.map { placeInNote(it) }
 
@@ -185,7 +179,6 @@ private fun CaseScope.expectOrderInNote(texts: List<String>) {
     }
 }
 
-/** How far down the note [text] first shows: where it is on screen plus how far the note is scrolled. */
 private fun CaseScope.placeInNote(text: String): Float {
     scrollNoteTo(text)
 
@@ -208,18 +201,13 @@ private fun CaseScope.placeInNote(text: String): Float {
 
 private fun CaseScope.noteColumn() = ui.onAllNodes(hasTestTag(TestTags.NOTE))[0]
 
-/**
- * Scrolls the open note, a step at a time from its top, until [text] is drawn on screen in it: the note draws only the
- * blocks on screen. An embedded note is read once its frame is on screen, and a slow machine scrolls past the frame
- * before its text shows: a second pass waits at every step.
- */
+/** The note draws only visible blocks, and a slow machine can pass an embed before it loads, hence two passes. */
 internal fun CaseScope.scrollNoteTo(text: String) {
     val isFound = scrollPassTo(text, 0L) || scrollPassTo(text, SLOW_STEP_MILLIS)
 
     if (!isFound) throw CaseFailure("expected \"$text\" in the note")
 }
 
-/** One pass down the note from its top; at each step [text] has [stepMillis] to show. False if it never does. */
 private fun CaseScope.scrollPassTo(text: String, stepMillis: Long): Boolean {
     val column = noteColumn()
     column.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -SCROLL_TOP) }
@@ -236,7 +224,7 @@ private fun CaseScope.scrollPassTo(text: String, stepMillis: Long): Boolean {
         val top = firstShownTop(text)
 
         if (top != null) {
-            // Near the column's top, so what follows it (a frame's buttons) is on screen too.
+            // Near the column's top, so what follows it, such as a frame's buttons, is on screen too.
             val columnTop = column.top()
 
             column.performSemanticsAction(SemanticsActions.ScrollBy) {
@@ -267,5 +255,4 @@ private const val TOP_MARGIN = 40f
 private const val MAX_SCREENS = 40
 private const val SLOW_STEP_MILLIS = 1_000L
 
-// What the note's page holds, not the tree's rows nor the tabs of the same names.
 private val inNote = hasAnyAncestor(hasTestTag(TestTags.NOTE))

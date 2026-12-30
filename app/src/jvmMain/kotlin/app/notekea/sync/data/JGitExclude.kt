@@ -3,10 +3,7 @@ package app.notekea.sync.data
 import org.eclipse.jgit.api.Git
 import java.io.File
 
-/**
- * Paths of the vault left out of its repository through `.git/info/exclude`, which is never committed. The person may
- * write there too: each path Notekea leaves out follows a [MARK] line, and only those are ever taken back.
- */
+/** The person may write in exclude too: only paths after a [MARK] line are ever taken back. */
 internal object JGitExclude {
     private const val FILE = "info/exclude"
     private const val MARK = "# Left out by Notekea:"
@@ -18,14 +15,12 @@ internal object JGitExclude {
     private val ESCAPE = Regex("\\\\(.)")
     private val MARKED = Regex("(?m)^$MARK\\R$VAULT_ROOT(.+)\\R?")
 
-    /** Adds [paths], relative to the vault, as patterns that match each of them and nothing else. */
     fun add(git: Git, paths: List<String>) = ensure(
         git,
         paths.map { VAULT_ROOT + it.replace(SPECIAL, ESCAPED) },
         MARK + NEW_LINE
     )
 
-    /** Adds those of [patterns] that are not there yet, each after [mark]. */
     fun ensure(git: Git, patterns: List<String>, mark: String = "") {
         val exclude = fileOf(git)
         val lines = if (exclude.isFile) exclude.readLines() else emptyList()
@@ -36,7 +31,6 @@ internal object JGitExclude {
         exclude.appendText(missing.joinToString(NEW_LINE, NEW_LINE, NEW_LINE) { mark + it })
     }
 
-    /** Takes back what [add] left out and [isLeftOut] no longer holds for. */
     fun review(git: Git, isLeftOut: (file: File) -> Boolean) {
         val exclude = fileOf(git)
         if (!exclude.isFile) return

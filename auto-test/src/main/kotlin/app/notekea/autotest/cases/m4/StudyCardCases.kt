@@ -14,10 +14,6 @@ import com.testbuddy.SuiteBuilder
 private const val QUESTION = "What do I buy for arepas"
 private const val ANSWER = "Corn flour"
 
-/**
- * Study cards: one written by hand from the editor's More menu, and the cards of a whole folder made from the tree's
- * menu by the chat.
- */
 internal fun SuiteBuilder.studyCardCases() {
     automated("4.6-05", "More › Study card adds a card written by hand at the note's end") {
         openPlaygroundNote(FORMATTING, FORMATTING_TEXT)

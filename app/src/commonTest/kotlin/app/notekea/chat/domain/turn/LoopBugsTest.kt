@@ -25,10 +25,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Bugs of the loop's code, not the model's: two refused changes taking turns until the step limit, and a figure the
- * task writes settling which note it meant.
- */
 class LoopBugsTest {
     private val engine = FakeLlmEngine()
 
@@ -94,8 +90,6 @@ class LoopBugsTest {
         )
     }
 
-    // The code review of 2026-11-22: a change put in an earlier one's place left the proposal's size as it was, so
-    // it was taken as refused and its tool was not offered next.
     @Test
     fun `a change that replaces an earlier one is not refused, and its tool is offered next`() = runTest {
         val one = """{"tool":"add_tag","notes":["Recipes/Arepas"],"tag":"latin"}"""
@@ -118,8 +112,6 @@ class LoopBugsTest {
         assertEquals(true, "add_tag" in offered[2])
     }
 
-    // How the turn on [task], read as one that asks for [change], ends when its first [adds] calls add the task the
-    // note has still to do; and whether the call after the first may add a task.
     private suspend fun added(task: String, change: AskedChange, adds: Int): Pair<List<ActionKind>?, Boolean> {
         val family = entry(
             FAMILY.value,
@@ -158,7 +150,6 @@ class LoopBugsTest {
         return (end as? AgentStep.Proposed)?.steps?.map { it.kind } to isOffered
     }
 
-    // The review of 2026-12-27: one more call to grandma was refused, and the tool to add it was not offered next.
     @Test
     fun `a task asked to be added is, and one told to be there already may be added right after`() = runTest {
         val oneMore = added("aggiungi a Famiglia: telefonare alla nonna, venerdì", AskedChange.ADD_TASK, 1)

@@ -3,10 +3,6 @@ package app.notekea.editor.domain
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 import kotlinx.coroutines.delay
 
-/**
- * The editor's side panel and properties fold in memory; a side panel save takes as long as the next of
- * [sidePanelSaveMillis], as a disk may.
- */
 class FakeEditorPreferencesStore : EditorPreferencesStore {
     val sidePanelSaveMillis = ArrayDeque<Long>()
     var sidePanel = SidePanelPreferences.DEFAULT

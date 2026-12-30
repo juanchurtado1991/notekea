@@ -14,7 +14,6 @@ import app.notekea.charts.domain.ChartGeometry
 
 private const val PADDING_DP = 12
 
-/** A chart drawn whole in the room it is given, read only: a list's thumbnail, or a chart shown in a note. */
 @Composable
 fun ChartPicture(chart: Chart, description: String, modifier: Modifier = Modifier) {
     val paint = ChartPaint.current()

@@ -10,11 +10,6 @@ import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.vault.domain.Vault
 import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * Collects [WelcomeViewModel] and renders [WelcomeContent]; the open-folder shortcut works whatever has focus.
- * [onVaultNameChange] reports the open vault's name for the window title; the screens of [openedVaultContent] register
- * with the guard it gets.
- */
 @Composable
 fun WelcomeScreen(
     onVaultNameChange: (String?) -> Unit,

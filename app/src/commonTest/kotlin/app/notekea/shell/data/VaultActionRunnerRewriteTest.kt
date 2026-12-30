@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note written again by the chat (`rewrite_note`): its text replaced at Do it, its properties kept, Undo's back. */
 class VaultActionRunnerRewriteTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store
@@ -41,7 +40,6 @@ class VaultActionRunnerRewriteTest {
         )
     }
 
-    // The review of 2026-12-07: a line typed after the card was made was lost at Do it, the draft written over it.
     @Test
     fun `a note edited since its card is left as it is`() = runTest {
         val edited = "Daniela. Proyectos web.\nUna línea nueva.\n"

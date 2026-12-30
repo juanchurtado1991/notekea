@@ -13,10 +13,6 @@ import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 
-/**
- * The notes closest in meaning to the open note's [text]: each of its chunks is embedded and matched, a note scores its
- * closest chunk, and the [LIMIT] best are kept with their matching passage. Linked notes come apart.
- */
 class FindRelatedNotesUseCase(
     private val chunkNote: ChunkNoteUseCase,
     private val textEmbedder: TextEmbedder,
@@ -69,7 +65,6 @@ class FindRelatedNotesUseCase(
         return Outcome.Success(RelatedNotes(related, linked))
     }
 
-    /** A note too long to compare is not a failing model. */
     private fun refused(
         error: EmbeddingError,
         linked: List<RelativePath>
@@ -79,7 +74,6 @@ class FindRelatedNotesUseCase(
         Outcome.Failure(IndexRunError.Model)
     }
 
-    /** The closest chunk of each note but [leftOut], closest first; null when the index cannot be read. */
     private suspend fun closest(
         vaultPath: String,
         vectors: List<FloatArray>,
@@ -109,7 +103,6 @@ class FindRelatedNotesUseCase(
         return best.values.sortedByDescending { it.score }
     }
 
-    /** The notes [text]'s links lead to ([LinkResolver.closest]) among [notes], once each, in order. */
     private fun linkedNotes(
         note: RelativePath,
         text: String,
@@ -124,7 +117,6 @@ class FindRelatedNotesUseCase(
             .distinct()
     }
 
-    /** Null when the note can no longer be read. */
     private suspend fun relatedOf(
         vaultPath: String,
         hit: SearchHit,
@@ -146,7 +138,6 @@ class FindRelatedNotesUseCase(
         return RelatedNote(hit.note, hit.score, snippet)
     }
 
-    /** [line] without its Markdown marks; in a deck, also without its tag and card separator. */
     private fun plainLine(line: String, isDeck: Boolean): String {
         val text = stripper.strip(line, emptyList()).text
         if (!isDeck) return text
@@ -158,7 +149,6 @@ class FindRelatedNotesUseCase(
     companion object {
         const val LIMIT = 8
 
-        // The nearest chunks of each of the open note's chunks: enough for eight notes after the linked ones go.
         private const val CANDIDATES = 30
     }
 }

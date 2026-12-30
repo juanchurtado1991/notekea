@@ -66,10 +66,6 @@ private const val EDGE_DP = 64
 private const val EDGE_STEP_PX = 24f
 private const val EDGE_TICK_MILLIS = 16L
 
-/**
- * The Kanban board: a column per value of the grouped property, scrolled sideways when they do not fit. A dragged card
- * floats above every column, the board scrolls near an edge, and a drop on another column gives its note that value.
- */
 @Composable
 internal fun KanbanBoard(
     columns: List<BoardColumn>,
@@ -95,7 +91,6 @@ internal fun KanbanBoard(
             ) {
                 columns.forEachIndexed { index, column ->
                     key(column.value) {
-                        // The status's color by its place among the person's statuses, as its pill shows elsewhere.
                         val colorAt = if (isStatus) statuses.indexOf(column.value) else index
 
                         ColumnView(
@@ -121,7 +116,6 @@ internal fun KanbanBoard(
     }
 }
 
-/** While a card is dragged near the board's left or right edge, the board scrolls that way. */
 @Composable
 private fun EdgeScroll(drag: KanbanDrag, area: Rect, scroll: ScrollState) {
     val edge = with(LocalDensity.current) { EDGE_DP.dp.toPx() }
@@ -143,7 +137,6 @@ private fun EdgeScroll(drag: KanbanDrag, area: Rect, scroll: ScrollState) {
     }
 }
 
-/** The dragged card, where the pointer holds it, above every column. */
 @Composable
 private fun Lifted(drag: KanbanDrag, area: Rect) {
     val card = drag.card ?: return

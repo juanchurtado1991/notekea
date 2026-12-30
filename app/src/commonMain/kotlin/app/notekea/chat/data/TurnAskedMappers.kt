@@ -7,7 +7,6 @@ import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.RelativePath
 
-/** A [TurnAsked] to and from what the history file holds. */
 internal object TurnAskedMappers {
     fun toStored(asked: TurnAsked): StoredTurnAsked = StoredTurnAsked(
         asked.task.said,

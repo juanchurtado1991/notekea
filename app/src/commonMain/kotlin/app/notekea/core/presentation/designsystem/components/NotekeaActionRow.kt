@@ -24,9 +24,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val ROW_HEIGHT_DP = 36
 
-/**
- * An action offered on an empty place, with its shortcut's [keys] as keycaps at the end, so the row also teaches it.
- */
 @Composable
 fun NotekeaActionRow(
     icon: ImageVector,

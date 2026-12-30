@@ -33,10 +33,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val BULLET = "•  "
 
-/**
- * A sample note and the chat answering from it, showing what the app is while there is no recent vault; screen readers
- * hear only what it is.
- */
 @Composable
 internal fun WelcomeSampleNote(modifier: Modifier = Modifier) {
     val label = stringResource(Res.string.welcome_sample_label)

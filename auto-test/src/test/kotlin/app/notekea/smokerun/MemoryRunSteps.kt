@@ -27,8 +27,7 @@ private const val MILLIS = 1_000L
 private const val MINUTE = 60L
 private const val RECENT = "Recent"
 
-// More turns of the wheel than the long note needs anywhere: a turn scrolls far less on macOS than on Linux, and
-// the scroll stops as soon as the note's end is drawn.
+// A wheel turn scrolls far less on macOS than on Linux; scrolling stops once the end is drawn.
 private const val SCROLL_STEPS = 2_000
 private const val SOURCE_SCROLL_STEPS = 240
 private const val SEARCH_MILLIS = 60_000L
@@ -36,11 +35,6 @@ private const val SEARCH_PLACEHOLDER = "Search the text of your notes"
 private const val SCROLL_TICKS = 25f
 private const val SWITCH_VAULT = "Open another vault"
 
-/**
- * The steps of a memory run, each followed by a sample of [run]'s memory named after it: open the
- * [notes] (name to a text it shows) in tabs and close them, search the notes' text for [search] (a word to a result it
- * shows), scroll [longNote] to its end as it reads and in Source, stay idle, then leave the vault and open it again.
- */
 internal fun ComposeUiTest.measureVault(
     app: SmokeRunApp,
     run: String,
@@ -87,7 +81,6 @@ internal fun ComposeUiTest.measureVault(
     SmokeRunReport.sample(run, "reopened")
 }
 
-/** Searches the text of the notes for [word] (`Mod+Shift+F`) until [result] shows, then closes the search. */
 internal fun ComposeUiTest.searchText(word: String, result: String) {
     pressShortcut(Key.F, true)
 
@@ -104,22 +97,18 @@ internal fun ComposeUiTest.searchText(word: String, result: String) {
     waitForIdle()
 }
 
-/** Opens [name], scrolls it to [end] as it reads, then as written in Source (`Mod+E`), with a sample after each. */
 private fun ComposeUiTest.scrollLongNote(run: String, name: String, end: String) {
     openNote(name, name)
     scrollDownTo(end)
     SmokeRunReport.sample(run, "long-note")
     pressShortcut(Key.E)
     waitForIdle()
-    // Source draws no block to say where its end is: the one text field is scrolled a fixed way down.
+    // Source draws no block to mark its end, so the one text field is scrolled a fixed way down.
     repeat(SOURCE_SCROLL_STEPS) { scrollDown() }
     SmokeRunReport.sample(run, "long-note-source")
 }
 
-/**
- * Turns the mouse wheel until the note draws [end], its last line: the text field always holds the whole note, so
- * only a drawn text says the end is on screen.
- */
+/** The text field always holds the whole note, so only drawn text says the end is on screen. */
 private fun ComposeUiTest.scrollDownTo(end: String) {
     val drawn = SemanticsMatcher("draws \"$end\"") { node ->
         node
@@ -136,7 +125,6 @@ private fun ComposeUiTest.scrollDownTo(end: String) {
     waitUntilAtLeastOneExists(drawn, END_MILLIS)
 }
 
-/** One turn of the mouse wheel over the middle of the window, where the note is. */
 private fun ComposeUiTest.scrollDown() {
     window().performMouseInput {
         moveTo(Offset(width * 0.6f, height * 0.5f))
@@ -147,7 +135,6 @@ private fun ComposeUiTest.scrollDown() {
     waitForIdle()
 }
 
-/** Closes every tab with its close button; fails if a tab stays open. */
 internal fun ComposeUiTest.closeAllTabs() {
     val closeButtons = { onAllNodes(hasContentDescription(CLOSE_TAB)) }
 
@@ -163,7 +150,6 @@ internal fun ComposeUiTest.closeAllTabs() {
     error("Tabs still open after closing $MAX_TABS")
 }
 
-/** With the `smokeRun` task's idle time, waits one minute and then the rest, with a sample after each. */
 internal fun idle(run: String) {
     val idle = SmokeRunReport.idleSeconds
     if (idle <= 0) return

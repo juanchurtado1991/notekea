@@ -9,15 +9,12 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Dictated text ("anota esto: …") has a way to its note. */
 class DictatedTextTest {
-    // The text [task]'s note is given when the model copies [copied] as the words it dictates.
     private suspend fun givenBy(task: TurnTask, copied: String): String? {
         val words = SaidWords(WordsQuestions.DICTATED to listOf(copied))
         return DictatedText(words = words).of(task).given
     }
 
-    // The review of 2026-12-28: "que sea corta" under the request was the whole note.
     @Test
     fun `the lines that say how to write are no text of the note, and the others are kept as written`() = runTest {
         suspend fun givenOf(said: String, how: String?): String? {
@@ -40,7 +37,6 @@ class DictatedTextTest {
         )
     }
 
-    // The review of 2026-12-29: a line was left out when what says how to write only held its words.
     @Test
     fun `a line whose words are also said of how to write, and one of the file sent, are kept`() = runTest {
         suspend fun givenOf(said: String, how: String, file: String? = null): String? =
@@ -70,14 +66,12 @@ class DictatedTextTest {
         assertEquals(
             listOf(long, "Oma ruft an", null, null, null, null, null),
             listOf(
-                // Only the first words of a long text are copied.
                 givenBy(TurnTask("anota esto: $long"), "el dentista me dijo q vuelva"),
                 givenBy(TurnTask("notiere: Oma ruft an"), "Oma ruft an"),
                 givenBy(TurnTask("crea una nota llamada Reunión: martes"), ""),
                 givenBy(TurnTask("Reunión: martes"), "Reunión: martes"),
                 givenBy(TurnTask("make a note of Monday's decisions"), "Monday's decisions"),
                 givenBy(TurnTask("note that the gym opens at 7:30"), "the gym opens at 7:30"),
-                // The web's offer taken is the app's own sentence.
                 givenBy(TurnTask("los vuelos").searched(), "los vuelos")
             )
         )

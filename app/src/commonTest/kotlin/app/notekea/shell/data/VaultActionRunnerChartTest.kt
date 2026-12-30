@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A chart the chat draws again under its name: written over at Do it, Undo's back, never over a change made since. */
 class VaultActionRunnerChartTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store
@@ -24,7 +23,6 @@ class VaultActionRunnerChartTest {
         content = listOf(NoteDraft(FODA, AFTER))
     )
 
-    // Followed, the chart drawn again opens as a chart made does.
     @Test
     fun `the chart is written over and opened, and Undo brings it back`() = runTest {
         store.texts[FODA] = BEFORE

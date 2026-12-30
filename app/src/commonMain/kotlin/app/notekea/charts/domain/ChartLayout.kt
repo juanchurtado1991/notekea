@@ -3,17 +3,11 @@ package app.notekea.charts.domain
 import kotlin.math.ceil
 import kotlin.math.max
 
-/**
- * A flowchart laid out by the code, as the chat writes one: a tree ([ChartTree]), each box under the box its arrow
- * comes from, its boxes beside each other, sized to its words so none spills; a tree too wide to read downwards
- * (more than [MOST_ACROSS] boxes at a depth) is laid out left to right.
- */
 object ChartLayout {
     const val WIDTH = 200
     const val HEIGHT = 70
     private const val MOST_ACROSS = 4
 
-    // Words are measured by an average letter of the chart's text; a box keeps room around them.
     private const val LETTER = 8
     private const val LINE = 20
     private const val ROOM_ACROSS = 32
@@ -24,13 +18,11 @@ object ChartLayout {
     private const val DECISION_WIDER = 1.4
     private const val DECISION_TALLER = 1.6
 
-    // Between boxes side by side, and between depths: room for an arrow and its label.
     private const val BESIDE_GAP = 40
     private const val DEPTH_GAP = 80
     private const val STACKED_GAP = 20
     private const val COLUMN_GAP = 110
 
-    /** The chart of the boxes named in [steps], in order, joined by [arrows]. */
     fun of(steps: List<String>, arrows: List<ChartArrow>): Chart {
         val trimmed = arrows.map { ChartArrow(it.from.trim(), it.to.trim(), it.label.trim()) }
         val ends = trimmed.flatMap { listOf(it.from, it.to) }
@@ -59,11 +51,9 @@ object ChartLayout {
             )
         }
 
-        // An arrow back up goes round by the boxes' outer side, off the arrows down.
         val aside = if (isAcross) ChartSide.BOTTOM.written else ChartSide.RIGHT.written
 
         val edges = trimmed.mapIndexed { index, arrow ->
-            // An arrow that skips a depth would run straight through the boxes between: it goes round them too.
             val skipped = tree.depth.getValue(arrow.to) - tree.depth.getValue(arrow.from)
             val isBack = arrow in tree.back || skipped > 1
 
@@ -80,7 +70,6 @@ object ChartLayout {
         return Chart(nodes, edges)
     }
 
-    // Wide enough for a short name on one line; a long one wraps at the widest, and the box grows down.
     private fun sizeOf(name: String, shape: ChartShape): Box {
         val letters = name.length * LETTER
 
@@ -111,10 +100,6 @@ object ChartLayout {
         val shape: ChartShape
     )
 
-    /**
-     * Where each box goes: across, a box's subtree takes the room of its boxes side by side and the box is centred
-     * over its children; down, each depth takes the room of its tallest (left to right, widest) box.
-     */
     private class Places(
         private val tree: ChartTree,
         private val boxes: Map<String, Box>,

@@ -4,12 +4,7 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.WholeWord
 
-/**
- * A follow-up carries on an earlier request's change, not its condition: a property value only the earlier request
- * writes is set only when that turn set the property too.
- */
 internal object FollowedValue {
-    /** What the model is told of a set_property [step] that writes a value only the earlier request chose by. */
     fun unasked(step: ActionStep, context: ToolContext): String? {
         val parts = context.task.messages.map { it.text }
         val property = step.property?.trim() ?: return null
@@ -29,8 +24,6 @@ internal object FollowedValue {
             return null
         }
 
-        // "pasa los libros de 5 estrellas a favoritos", then "sapiens también": Sapiens is moved, not also rated 5 to
-        // fit the condition.
         return "\"$value\" is written only by the earlier request, where it chooses the notes, and the turn of that " +
             "request set no $property. This message does not ask to change $property: do the earlier change to " +
             "the note it names and leave its $property as it is."

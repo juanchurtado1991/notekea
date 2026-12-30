@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chat suggests asking next: the headings of the notes it read. */
 class FollowUpsTest {
     private fun source(
         number: Int,
@@ -42,7 +41,6 @@ class FollowUpsTest {
         )
     }
 
-    // "Videos", "Summary" and "Notas" were left out by name, whoever wrote them.
     @Test
     fun `a heading is left out for being the app's own in a clip, never for its word`() {
         val answered = ChatPreviewData.answered.copy(

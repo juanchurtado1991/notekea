@@ -87,7 +87,6 @@ class CrashReportsTest {
         assertEquals("crash-2026-10-26T10-15-13Z.txt", names.first())
     }
 
-    // The code review of 2026-11-22: the second error of a second replaced the report of the first, the root cause.
     @Test
     fun `two errors in the same second leave two reports`() {
         record(IllegalStateException("The root cause"), emptyList())

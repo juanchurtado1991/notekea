@@ -6,10 +6,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What the web offer searches for: a question whole, a note's or a research's subject without what is asked done with
- * it, never words the request does not write.
- */
 class WebQueryTest {
     private val engine = FakeLlmEngine()
     private val query = WebQuery(engine, GhostModelJson())

@@ -6,11 +6,6 @@ import app.notekea.core.embedding.domain.TextEmbedder
 import kotlinx.coroutines.yield
 import kotlin.math.sqrt
 
-/**
- * The embedder of a case when the bundled model is not there (the Auto-Test's JUnit runs in CI, where no test loads a
- * real model): a text's vector counts its words by their hash, scaled to length 1, so the index works as with the
- * model, only less wisely. Notekea QA, installed, has the model and uses it.
- */
 class StandInTextEmbedder : TextEmbedder {
     override val modelId: String = MODEL_ID
 

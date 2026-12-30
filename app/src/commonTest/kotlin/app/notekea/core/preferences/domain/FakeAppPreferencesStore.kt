@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-/** [AppPreferencesStore] in memory, starting at [initial]; what was saved last is [saved]. */
 class FakeAppPreferencesStore(initial: AppPreferences = AppPreferences()) : AppPreferencesStore {
     private val current = MutableStateFlow(initial)
 

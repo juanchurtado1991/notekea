@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a proposal's new note is written from, whatever sources the model named for it. */
 class GroundedStepsTest {
     private val page = "https://example.org/figs"
     private val other = "https://example.org/plums"

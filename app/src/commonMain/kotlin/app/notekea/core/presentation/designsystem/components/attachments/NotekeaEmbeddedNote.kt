@@ -19,10 +19,6 @@ import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/**
- * A note embedded in another (`![[Other note]]`): an accent bar, its [title] (a click opens it) and its rendered
- * [content].
- */
 @Composable
 fun NotekeaEmbeddedNote(
     title: String,

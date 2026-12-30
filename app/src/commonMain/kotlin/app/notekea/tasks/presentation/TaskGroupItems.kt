@@ -41,10 +41,6 @@ import app.notekea.tasks.domain.TaskRow
 import app.notekea.tasks.domain.TaskWhen
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The head of a group in the Tasks tab's one sheet, under a hairline unless [isFirst]: a note with its icon, folder and
- * tasks done, or a date's name (Overdue in the error color, Today in the theme's) with how many tasks it holds.
- */
 @Composable
 internal fun TaskGroupHead(group: TaskGroup, isFirst: Boolean, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
@@ -89,7 +85,6 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
         colors.onSurfaceVariant
     )
 
-    // The name and the folder take the room left, so the progress stays at the card's end.
     Row(
         Modifier.weight(1f),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
@@ -139,7 +134,6 @@ private fun RowScope.DateHead(group: TaskGroup.OfDate) {
     NotekeaMutedText(group.rows.size.toString(), maxLines = 1)
 }
 
-/** The color that says a task is late or for today; null for any other day. */
 @Composable
 private fun dueColor(due: TaskWhen): Color? = when (due) {
     TaskWhen.OVERDUE -> MaterialTheme.colorScheme.error
@@ -147,10 +141,6 @@ private fun dueColor(due: TaskWhen): Color? = when (due) {
     else -> null
 }
 
-/**
- * A task under its group's head: its box, its text, which opens it, its date (red when late, in the theme's color for
- * today) and where it is: its heading in a note's group, its note in a date's. [isLast] leaves room under the group.
- */
 @Composable
 internal fun TaskGroupRow(
     row: TaskRow,

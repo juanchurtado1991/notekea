@@ -10,22 +10,17 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import app.notekea.editor.domain.TableCell
 
-/**
- * Where the drawn table has the cell being edited, inside [container]; known a frame after the cursor enters the cell.
- */
 @Stable
 internal class CellPlace {
     var container: LayoutCoordinates? = null
 
     private var placed: Placed? by mutableStateOf(null)
 
-    /** The place of [cell]; null while the last one known is another cell's. */
     fun of(cell: TableCell): Rect? = placed
         ?.takeIf {
             it.row == cell.row && it.column == cell.column
         }?.rect
 
-    /** For the drawn cell at [row] and [column], the one being edited: tells its place when it changes. */
     fun watch(row: Int, column: Int): Modifier = Modifier.onGloballyPositioned { cell ->
         val rect = container
             ?.takeIf { it.isAttached }

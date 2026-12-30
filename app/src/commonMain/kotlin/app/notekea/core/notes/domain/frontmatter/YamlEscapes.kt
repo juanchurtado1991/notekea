@@ -1,6 +1,5 @@
 package app.notekea.core.notes.domain.frontmatter
 
-/** Backslash escapes of a double-quoted YAML text. */
 internal object YamlEscapes {
     private const val FIRST_PRINTABLE = ' '
     private const val FIRST_SUPPLEMENTARY = 0x10000
@@ -39,10 +38,8 @@ internal object YamlEscapes {
         '\t' to "\\t"
     )
 
-    /** Whether [text] holds a line break or another character only an escape can write. */
     fun needsEscapes(text: String): Boolean = text.any { it < FIRST_PRINTABLE }
 
-    /** An unknown escape stays as written. */
     fun decoded(text: String): String = ESCAPE.replace(text) { match ->
         val named = match.groupValues[4].firstOrNull()
 
@@ -83,7 +80,6 @@ internal object YamlEscapes {
         }
     }
 
-    /** Two chars outside the first plane; null past the last code point. */
     private fun textOf(codePoint: Int): String? = when {
         codePoint !in 0..LAST_CODE_POINT -> {
             null

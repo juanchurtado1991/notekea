@@ -1,17 +1,11 @@
 package app.notekea.charts.domain
 
-/**
- * The boxes of a chart the chat writes as a tree, for [ChartLayout]: an arrow back up (a loop, kept in [back]) is
- * left out, a box's [depth] is one more than the deepest box an arrow comes to it from, and its [children] are the
- * boxes one deeper its arrows reach first. [roots] are the boxes no arrow comes to, in the order they were named.
- */
 internal class ChartTree private constructor(
     val roots: List<String>,
     val children: Map<String, List<String>>,
     val depth: Map<String, Int>,
     val back: Set<ChartArrow>
 ) {
-    /** The most boxes at one depth. */
     val widest: Int = depth.values
         .groupingBy { it }
         .eachCount()
@@ -50,7 +44,6 @@ internal class ChartTree private constructor(
             )
         }
 
-        // The arrows that do not go back to a box on the way to them, found from the first boxes no arrow comes to.
         private fun forwardOf(names: List<String>, arrows: List<ChartArrow>): List<ChartArrow> {
             val reached = arrows
                 .filter { it.from != it.to }
@@ -89,7 +82,6 @@ internal class ChartTree private constructor(
             }
         }
 
-        // The boxes, each after every box an arrow comes to it from.
         private fun orderOf(names: List<String>, arrows: List<ChartArrow>): List<String> {
             val placed = linkedSetOf<String>()
 

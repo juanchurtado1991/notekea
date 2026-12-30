@@ -5,6 +5,5 @@ sealed interface WorkspaceEffect {
 
     data object FocusChat : WorkspaceEffect
 
-    /** Restoring or saving the tabs failed unexpectedly. */
     data object UnexpectedError : WorkspaceEffect
 }

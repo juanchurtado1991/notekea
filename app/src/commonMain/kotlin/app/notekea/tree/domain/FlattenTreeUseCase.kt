@@ -7,12 +7,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import kotlin.time.Instant
 
-/**
- * Turns the vault tree into the rows the sidebar shows: inside each folder, subfolders first by name, then notes and
- * other files together by name or most recently modified first (entries without a date last). Only the contents of
- * expanded folders are listed. Each folder shows how many files it holds, counting its subfolders. A folder's grid
- * shows the rows of its `folder` alone.
- */
 class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparator) {
     operator fun invoke(
         tree: VaultTree,
@@ -86,7 +80,7 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
             path.ancestors.forEach { counts[it] = (counts[it] ?: 0) + 1 }
         }
 
-        // Each key set on its own: joining them would copy every path of the vault into a new set first.
+        // Each key set on its own: joining them would copy every path of the vault first.
         tree.notes.keys.forEach(count)
 
         tree.attachments.keys.forEach(count)
@@ -120,7 +114,6 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
         .orEmpty()
         .sortedWith(compareBy(naturalNameComparator) { it.name })
 
-    /** The tree grouped once per flattening, so building the rows never scans it again. */
     private class TreeIndex(
         val foldersByParent: Map<RelativePath, List<RelativePath>>,
         val notesByParent: Map<RelativePath, List<NoteEntry>>,

@@ -2,10 +2,7 @@ package com.testbuddy.crash
 
 import javax.swing.JOptionPane
 
-/**
- * The crash notice as a plain Swing dialog, only when the Compose notice itself fails: it looks foreign to the app,
- * but it does not depend on Compose. Same texts and actions as [CrashNotice]; it returns once Close is chosen.
- */
+/** Plain Swing, used only when the Compose notice fails, as it does not depend on Compose. */
 internal class SwingCrashNotice(private val config: CrashConfig) {
     fun show(crash: CrashReport) {
         val texts = config.texts

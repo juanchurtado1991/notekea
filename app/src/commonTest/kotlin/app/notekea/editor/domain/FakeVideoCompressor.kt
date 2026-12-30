@@ -4,10 +4,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/**
- * [VideoCompressor] in memory: files over the limit are those in [sizes]; compressing gives [steps], or waits until it
- * is cancelled when [isStuck] or throws [failure], and the copies discarded are kept in [discarded].
- */
 class FakeVideoCompressor(
     val sizes: MutableMap<String, Long> = mutableMapOf(),
     var steps: List<CompressStep> = emptyList(),

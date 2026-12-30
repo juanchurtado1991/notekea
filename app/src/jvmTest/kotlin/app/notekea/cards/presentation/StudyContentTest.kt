@@ -24,7 +24,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class StudyContentTest {
-    // Auto-Test 4.6-03, 2026-11-13: the option clicked took the focus and lost it, and Enter went nowhere.
     @Test
     fun `an option clicked, Enter goes to the next card`() = runComposeUiTest {
         val intents = mutableListOf<StudyIntent>()
@@ -66,7 +65,6 @@ class StudyContentTest {
         assertEquals(listOf(StudyIntent.OnChoose(1), StudyIntent.OnNext), intents)
     }
 
-    // The code review of 2026-12-14: a deck chip clicked took the focus, and Space pressed the chip again.
     @Test
     fun `a deck chip clicked, Space still shows the answer`() = runComposeUiTest {
         val intents = mutableListOf<StudyIntent>()
@@ -99,7 +97,6 @@ class StudyContentTest {
         assertEquals(listOf(StudyIntent.OnDeckChoose(RelativePath("kmp")), StudyIntent.OnReveal), intents)
     }
 
-    // Design A of 2026-11-26: the sentence a card comes from under its answer, and a chip when the note dropped it.
     @Test
     fun `a card's sentence shows under its answer, and the note changed when it no longer says it`() =
         runComposeUiTest {
@@ -133,7 +130,6 @@ class StudyContentTest {
             assertEquals(0, hidden)
         }
 
-    // Plan step 4, 2026-11-26: a hard card offers a new wording in its sentence's box, shown beside it, chosen or not.
     @Test
     fun `a hard card offers to be written anew, and the new wording shows with its choice`() = runComposeUiTest {
         val card = StudyCard(

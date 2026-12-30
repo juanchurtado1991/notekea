@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Two files, as a chat model and its reranker, install as one, resume, and stop at the first failure. */
 class DownloadFilesUseCaseTest {
     private val storage = FakeDownloadStorage()
     private val downloader = FakeFileDownloader(storage)
@@ -115,7 +114,6 @@ class DownloadFilesUseCaseTest {
         assertEquals(listOf("compact.gguf" to 60L), downloader.calls)
     }
 
-    // What a first start counts: the files not installed yet.
     private suspend fun missingOf(file: DownloadFile): List<DownloadFile> = listOf(RERANKER, file).filterNot {
         storage.isInstalled(it)
     }

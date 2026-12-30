@@ -30,10 +30,6 @@ import app.notekea.core.presentation.BaseViewModel
 import kotlin.time.Clock
 import kotlinx.coroutines.CompletableDeferred
 
-/**
- * The chat of the vault at [vaultPath]: requests worked on one at a time by the agent's loop ([RunTurnUseCase]), kept
- * in the vault's history ([historyStore]); without a usable model it offers Settings → AI model.
- */
 class ChatViewModel(
     private val vaultPath: String,
     converse: ConverseUseCase,
@@ -107,7 +103,6 @@ class ChatViewModel(
         host
     )
 
-    // Asks through [asking], which in turn takes its file: reached only once a button is clicked.
     private val attaching = ChatAttaching(
         host,
         { asking.askAttached(it) },
@@ -285,7 +280,6 @@ class ChatViewModel(
         }
     }
 
-    // The changes under way and what the history says of them: the vault closes after both.
     private fun flush(done: CompletableDeferred<Unit>) {
         launchLogged(UNEXPECTED_ERROR_MESSAGE) {
             host.changesEnded()

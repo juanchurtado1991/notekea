@@ -6,14 +6,9 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The trimming of [ContextBudget] over many random turns: what holds for every fit of every turn, whatever was found
- * and however little room there is.
- */
 class ContextBudgetPropertyTest {
     private val engine = FakeLlmEngine()
 
-    // One turn: results of any size found one after another, fitted before each move as the agent does.
     private suspend fun turn(random: Random): List<String> {
         val tokens = random.nextInt(200, 4_000)
 
@@ -42,7 +37,6 @@ class ContextBudgetPropertyTest {
             if (fitted.dropped < dropped) broken += "what was dropped came back"
             val newest = fitted.entries.last()
 
-            // The newest alone over the room is cut to it (the bug hunt of 2026-11-17, E4): its start is kept.
             val isCut = isAlone && newest.endsWith(ContextBudget.CUT)
             val start = newest.removeSuffix(ContextBudget.CUT)
             val shown = if (isCut) kept.dropLast(n = 1) + newest else kept

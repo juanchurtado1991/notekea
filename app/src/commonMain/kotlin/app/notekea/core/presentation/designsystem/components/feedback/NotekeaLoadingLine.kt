@@ -14,9 +14,6 @@ import androidx.compose.ui.unit.dp
 
 private const val HEIGHT_DP = 2
 
-/**
- * A moving hairline in place of a divider while work of unknown length runs; [label] is announced to screen readers.
- */
 @Composable
 fun NotekeaLoadingLine(label: String, modifier: Modifier = Modifier) {
     LinearProgressIndicator(

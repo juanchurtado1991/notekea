@@ -17,7 +17,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Code, queries, links and files changed by a button or a menu, over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorPiecesTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher)
@@ -167,7 +166,6 @@ class EditorPiecesTest : ViewModelTestBase() {
         assertEquals("![A video]($VIDEO)", text.trim().lines().last())
     }
 
-    // Any line that began with a pipe was taken for a table's row.
     @Test
     fun `a new link to YouTube is its video under a line of code that begins with a pipe, and a link in a table`() =
         runPieceTest {
@@ -204,7 +202,6 @@ class EditorPiecesTest : ViewModelTestBase() {
         )
     }
 
-    // Each would have taken the card's place, and the file gone from the note.
     @Test
     fun `what the toolbar inserts with a card selected goes on a line under it`() = runPieceTest {
         select(rangeOf(FILE))
@@ -295,7 +292,6 @@ class EditorPiecesTest : ViewModelTestBase() {
         selection = TextRange(range.first, range.last + 1)
     }
 
-    /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
     private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent, SETTLE_MILLIS)
 
     private fun runPieceTest(body: suspend TestScope.() -> Unit) = runViewModelTest(::viewModel) {

@@ -4,11 +4,9 @@ import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.Job
 
-/** The files on screen: each is [read] when it shows and again when it changes on disk, and no longer once hidden. */
 internal class ShownFiles(private val fileOf: (RelativePath) -> NoteFile?, private val read: (RelativePath) -> Job) {
     private val readings = mutableMapOf<RelativePath, Reading>()
 
-    /** Exactly [paths] are on screen now. */
     fun show(paths: Set<RelativePath>) {
         (readings.keys - paths).forEach { readings.remove(it)?.job?.cancel() }
 

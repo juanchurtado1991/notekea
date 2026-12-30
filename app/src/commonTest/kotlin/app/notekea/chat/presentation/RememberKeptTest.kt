@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the person asks the chat to remember is kept at once; any other change still waits for Do it. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RememberKeptTest : ViewModelTestBase() {
     private val runner = FakeActionRunner()
@@ -111,7 +110,6 @@ class RememberKeptTest : ViewModelTestBase() {
         )
     }
 
-    // No check digit tells them from a phone or a date, and kept at once no one would be asked.
     @Test
     fun `a line with a number as long as an account's waits for Do it`() = runTest(testDispatcher) {
         val lines = listOf(
@@ -126,7 +124,7 @@ class RememberKeptTest : ViewModelTestBase() {
         assertEquals(List(lines.size) { ActionStatus.PROPOSED } to 0, ended to runner.ran.size)
     }
 
-    // The review of 2026-12-29: in lower case, words after a code have the shape of an IBAN.
+    // Lower-case words after a code have the shape of an IBAN.
     @Test
     fun `a line with a code before its words is kept at once`() = runTest(testDispatcher) {
         val lines = listOf("CS50 homework goes in Study", "KW12 meetings go in Work")
@@ -151,7 +149,6 @@ class RememberKeptTest : ViewModelTestBase() {
         )
     }
 
-    // Remember, Forget and Trust that failed showed nothing and left no trace.
     @Test
     fun `a line that could not be kept is logged`() = runTest(testDispatcher) {
         val logged = mutableListOf<String>()

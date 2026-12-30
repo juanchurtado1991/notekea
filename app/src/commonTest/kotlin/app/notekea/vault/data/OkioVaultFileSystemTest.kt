@@ -78,8 +78,6 @@ class OkioVaultFileSystemTest {
         }
     }
 
-    // Import a vault from a repository (2026-11-14): a failed or cancelled import leaves no folder half made, not
-    // even the notes it had already brought.
     @Test
     fun `the folder a failed import was making goes with all it had brought`() = runTest(testDispatcher) {
         val imported = "$DOCUMENTS/Imported"
@@ -95,7 +93,6 @@ class OkioVaultFileSystemTest {
         )
     }
 
-    // Code review 2026-12-11: a folder that was there before the import is emptied, never removed.
     @Test
     fun `a folder that was there before the import keeps existing, emptied`() = runTest(testDispatcher) {
         val imported = "$DOCUMENTS/Imported"

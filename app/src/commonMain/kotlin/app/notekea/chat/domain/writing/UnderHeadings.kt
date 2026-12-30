@@ -7,19 +7,10 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
-/**
- * Text added under a heading the note has goes at the end of that section, without writing the heading twice. The first
- * section of a title wins. An item or a row joins the list or the table right under the heading, before the headings
- * under it.
- */
+/** The first section of a title wins. */
 internal object UnderHeadings {
-    // CommonMark's: a heading indented four spaces or a tab is code.
     private const val MOST_INDENT = 3
 
-    /**
-     * [added] after [before]: each top part whose heading [before] has goes at that section's end, the rest by [atEnd]
-     * at the note's end.
-     */
     fun placed(before: String, added: String, atEnd: (String, String) -> String): String {
         val parts = partsOf(added.trim())
         var text = before
@@ -36,7 +27,6 @@ internal object UnderHeadings {
         }
     }
 
-    // The added text cut at its top headings, each part keeping the headings under it; text before the first is one.
     private fun partsOf(text: String): List<String> {
         val lines = text.lines()
         val levels = levelsOf(lines)
@@ -52,7 +42,6 @@ internal object UnderHeadings {
         return parts.map { it.joinToString("\n").trim() }.filter { it.isNotEmpty() }
     }
 
-    // [before] with [part]'s body at the end of the section its heading names; null when it names none of the note's.
     private fun under(before: String, part: String, atEnd: (String, String) -> String): String? {
         val partLines = part.lines()
         val level = levelOf(partLines.first()) ?: return null
@@ -88,7 +77,6 @@ internal object UnderHeadings {
 
         val sectionText = section.joinToString(end)
 
-        // In the note's own line ending: a section of one line holds none for [atEnd] to take.
         val written = LineEnds.withEnds(atEnd(sectionText, body.joinToString("\n")).trimEnd(), end)
 
         val rest = lines.subList(next, lines.size)
@@ -100,7 +88,6 @@ internal object UnderHeadings {
         }
     }
 
-    // The section without the blank lines and empty template items at its end; a setext underline and code kept.
     private fun keptOf(
         lines: List<String>,
         levels: List<Int>,
@@ -125,7 +112,6 @@ internal object UnderHeadings {
         return lines.subList(0, last)
     }
 
-    // Each line's heading level, 0 when it is none: an ATX heading or a setext heading's text, never in code.
     private fun levelsOf(lines: List<String>): List<Int> {
         val isCode = NoteEntries.fencedIn(lines)
 
@@ -138,19 +124,18 @@ internal object UnderHeadings {
         }
     }
 
-    // The level of the setext heading whose text is the line at [index], under it its = or - line.
     private fun setextOf(lines: List<String>, isCode: List<Boolean>, index: Int): Int? {
         val line = lines[index]
         val under = lines.getOrNull(index + 1) ?: return null
 
-        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
+        // Tags over a rule ("#recipe\n---") are no setext heading.
         val isText = MarkdownBlocks.isSetextText(line, false) && !isCode[index + 1]
 
         if (!isText) return null
         return MarkdownBlocks.setextLevelOf(line = under).takeIf { it > 0 }
     }
 
-    // An ATX heading's level; closing #s only after a space, so "## C#" is not "## C".
+    // Closing #s count only after a space, so "## C#" is not "## C".
     private fun levelOf(line: String): Int? = headingOf(line)?.headingLevel
 
     private fun titleOf(line: String): String? = headingOf(line)?.headingTitle
@@ -162,7 +147,6 @@ internal object UnderHeadings {
             it.headingTitle.isNotEmpty()
     }
 
-    // An empty list item a template leaves under a heading for what is written there: "-", "- [ ]".
     private fun isEmptyItem(line: String): Boolean {
         val marks = LineMarks.of(line)
 

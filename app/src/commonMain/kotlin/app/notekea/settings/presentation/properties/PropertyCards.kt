@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val TAG_SEPARATOR = ", "
 
-/** A property Notekea knows: dates start on the day the note is made, tags as typed, the status at the start one. */
 @Composable
 internal fun KnownPropertyCard(
     property: KnownProperty,
@@ -52,7 +51,6 @@ internal fun KnownPropertyCard(
     }
 }
 
-/** A property the person made: a text or number starts as typed, a date on the day the note is made. */
 @Composable
 internal fun CustomPropertyCard(
     property: CustomProperty,

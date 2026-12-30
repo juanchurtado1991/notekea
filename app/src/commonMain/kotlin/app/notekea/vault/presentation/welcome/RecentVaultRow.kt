@@ -22,11 +22,6 @@ import app.notekea.resources.welcome_recent_remove
 import app.notekea.vault.domain.RecentVaultStatus
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * A recent vault: its name, its folder as users write it ("~/Notes") and when it was last opened. A vault whose
- * folder is gone is muted and offers "Locate…" and "Remove" instead of failing when clicked. Its menu offers the same,
- * and any recent vault can be removed from it.
- */
 @Composable
 internal fun RecentVaultRow(
     recentVault: RecentVaultStatus,
@@ -70,7 +65,6 @@ internal fun RecentVaultRow(
     }
 }
 
-/** Open, or Locate… for a vault whose folder is gone, then Remove. */
 @Composable
 private fun recentVaultMenu(
     isMissing: Boolean,

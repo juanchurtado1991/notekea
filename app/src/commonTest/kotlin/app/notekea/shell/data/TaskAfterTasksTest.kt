@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A task goes after the note's last task, never one in a code block; with none, at the end. */
 class TaskAfterTasksTest {
     private val fixture = ChatRunnerFixture()
 
@@ -37,8 +36,6 @@ class TaskAfterTasksTest {
         )
     }
 
-    // Review of #244: a callout stays whole, an item keeps its lines, an open task goes with the open ones, and
-    // the note's other line endings stay as they were.
     @Test
     fun `a task joins the last open item whole, in its callout, other lines as they were`() = runTest {
         assertEquals(

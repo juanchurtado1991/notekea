@@ -94,9 +94,7 @@ class NaturalNameComparatorTest {
         }
     )
 
-    /**
-     * The older pattern-based comparison, kept to prove the faster one orders names the same; only ASCII digits count.
-     */
+    /** A simple pattern-based comparison the faster one must agree with; only ASCII digits count. */
     private fun referenceCompare(a: String, b: String): Int {
         val chunksA = CHUNK
             .findAll(input = a)

@@ -7,10 +7,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * DuckDuckGo's HTML results read from a recorded page with no network. Its ads, links to DuckDuckGo's own click
- * address, are never results.
- */
 class DuckDuckGoSearchTest {
     private val asked = mutableListOf<String>()
 
@@ -51,7 +47,6 @@ class DuckDuckGoSearchTest {
         )
     }
 
-    // DuckDuckGo's list of regions: the United Kingdom's is "uk-en", and it has none for Ecuador or Iceland.
     @Test
     fun `the region sent is DuckDuckGo's own for the country, and none for a country it has none for`() = runTest {
         val search = DuckDuckGoSearch { url ->
@@ -79,8 +74,6 @@ class DuckDuckGoSearchTest {
         )
     }
 
-    // The bug hunt of 2026-11-17 (E6): a rate-limited search gets HTTP 202 with a challenge page and no results, which
-    // was told as nothing found.
     @Test
     fun `a challenge page for bots is a block, and DuckDuckGo's own no results is nothing found`() = runTest {
         val challenge =
@@ -105,7 +98,6 @@ class DuckDuckGoSearchTest {
         )
     }
 
-    // A page of no results was a block only by the words of its challenge: any other was told as nothing on the web.
     @Test
     fun `a page that gives no results and does not say there are none could not be read`() = runTest {
         val redrawn = "<div class=\"r2\"><a href=\"https://fao.org\">Tomato</a></div>"

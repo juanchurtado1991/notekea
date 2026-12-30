@@ -3,11 +3,6 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.CompletableDeferred
 
-/**
- * A vault on paper (notes and files bring their folders along): [files], [attachments] and [folders] are what a scan
- * finds, with what [stored] holds, as the disk would; [failure] makes every scan fail, and
- * a scan waits for [scanGate].
- */
 class FakeNoteScanner(private val stored: () -> Set<RelativePath> = { emptySet() }) : NoteScanner {
     val files = mutableMapOf<RelativePath, NoteFile>()
     val folders = mutableSetOf<RelativePath>()

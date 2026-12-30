@@ -10,16 +10,10 @@ import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.platform.composed
 
-/**
- * Notes that write another's name without linking it, one suggestion a note with the notes it names. Only a name
- * that can only be that note is taken: of two words or more ("Tía Rosa"), or one word with its capital in a sentence
- * ("Hogao", never "plan", nor "Home." starting one); a day's name, the note's own and those it links are left out.
- */
 class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFinder: MentionFinder) {
     fun of(look: VaultLook): List<Suggestion.Mentions> {
         val names = namesOf(look)
 
-        // How many words the names that start with each word have.
         val lengths = names.keys.groupBy({ it.substringBefore(' ') }, { it.split(' ').size }).mapValues { (_, counts) ->
             counts.toSet()
         }
@@ -55,7 +49,6 @@ class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFind
         }
     }
 
-    // Each note's names a mention can only mean it by, as [keyOf] has them, with how they are written.
     private fun namesOf(look: VaultLook): Map<String, Pair<RelativePath, String>> = look
         .written
         .filter {
@@ -65,7 +58,6 @@ class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFind
                 keyOf(name = it) to (note.file.path to it)
             }
         }.groupBy(keySelector = { it.first }, valueTransform = { it.second })
-        // A name two notes have could be either: it is left out. A note's alias that repeats its name is not two.
         .filterValues { named ->
             named.map { it.first }.distinct().size == 1
         }.mapValues { it.value.first() }
@@ -86,7 +78,6 @@ class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFind
         return words.size >= 2 || isOneCapitalized
     }
 
-    // The notes whose names [text] holds, word for word: a quick look before the Markdown is read.
     private fun candidatesOf(
         text: String,
         names: Map<String, Pair<RelativePath, String>>,
@@ -111,8 +102,6 @@ class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFind
         return found
     }
 
-    // Where each candidate first shows as plain words, all looked for at once so the longer of two names at a place
-    // wins ("Abuela Rosa" over "Rosa"); one word counts only with its capital, inside a sentence.
     private fun firstMentions(body: String, candidates: Map<RelativePath, String>): List<Pair<RelativePath, IntRange>> {
         if (candidates.isEmpty()) return emptyList()
 
@@ -133,10 +122,8 @@ class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFind
             }.distinctBy { it.first }
     }
 
-    // A name's key as its words: "Dr. Who" and "dr who" are one.
     private fun keyOf(name: String): String = WORD.findAll(input = nameKeyOf(name)).joinToString(" ") { it.value }
 
-    // A word that starts a sentence, a line or a list item has its capital from there, not from its name.
     private fun isSentenceStart(body: String, index: Int): Boolean {
         val before = body.substring(startIndex = 0, endIndex = index).trimEnd {
             it == ' ' || it == '\t'
@@ -153,8 +140,6 @@ class MentionsFinder(private val linkFinder: LinkFinder, private val mentionFind
         const val LEAST_LETTERS = 4
         const val SENTENCE_ENDS = ".!?:\n"
 
-        // An apostrophe parts two words, whatever it joins: "Rosa's", "l'Hogao", "Ankara'da". A hyphen makes one name
-        // of two: "Ana-María" is not María.
         val WORD = Regex("[\\p{L}\\p{N}-]+")
     }
 }

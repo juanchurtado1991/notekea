@@ -18,10 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A pasted text turned into notes on the loop: the turn proposes the notes the app writes from it, a note per topic and
- * the folder's index.
- */
 class NotesFromTextTurnTest {
     private val engine = FakeLlmEngine()
 

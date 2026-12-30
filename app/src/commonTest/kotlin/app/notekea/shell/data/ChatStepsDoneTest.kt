@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Done or Undone only for what was written, bookmarks and window follow the chat's moves, and a taken name says so. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatStepsDoneTest {
     private val fixture = ChatRunnerFixture()

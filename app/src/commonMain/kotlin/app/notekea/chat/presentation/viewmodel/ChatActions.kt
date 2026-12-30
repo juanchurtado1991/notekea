@@ -12,7 +12,6 @@ import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
-/** The action card for [ChatViewModel]: its steps left out or placed, Do it, Cancel and Undo. */
 internal class ChatActions(
     private val vaultPath: String,
     private val actionRunner: ActionRunner,
@@ -20,12 +19,10 @@ internal class ChatActions(
 ) {
     private val undoing = mutableSetOf<Long>()
 
-    /** Do it: the card's steps are carried out; the first note made opens. */
     suspend fun confirm(entry: ChatEntry) {
         entry.proposed?.let { carryOut(entry, it) }
     }
 
-    /** Do it once the person says which note is today's: [note], or a new one when null. */
     suspend fun confirmOnDay(entry: ChatEntry, note: RelativePath?) {
         val asking = entry.proposed ?: return
         val day = asking.unclearDay?.day ?: return
@@ -35,7 +32,6 @@ internal class ChatActions(
     private suspend fun carryOut(entry: ChatEntry, proposed: ChatAction) {
         if (proposed.chosen.isEmpty()) return
 
-        // What was left out is gone from the card once Do it is pressed: it shows what was made, and Undo undoes it.
         val action = proposed.copy(steps = proposed.chosen, left = emptySet(), problem = null)
 
         host.update(entry.id) { it.copy(action = action.copy(ActionStatus.RUNNING)) }
@@ -58,7 +54,6 @@ internal class ChatActions(
             }
 
             is Outcome.Failure -> {
-                // Which note is today's is asked on the card, still to be done: the plan was taken back whole.
                 val isAsked = done.error is ActionProblem.DayUnclear
                 val status = if (isAsked) ActionStatus.PROPOSED else ActionStatus.FAILED
 
@@ -69,7 +64,6 @@ internal class ChatActions(
         }
     }
 
-    /** The card's step [step] creates its note in [folder], while the card still waits for Do it. */
     fun place(intent: ChatIntent.OnActionPlace) {
         val entry = host.state.value.entryOf(intent.id)
 
@@ -92,8 +86,7 @@ internal class ChatActions(
         host.update(entry.id) { it.copy(action = action.copy(ActionStatus.CANCELLED)) }
     }
 
-    // The card is read as it is now, and one undo of it runs: a second Undo while the first runs would undo the plan
-    // twice, and say the card it had undone failed.
+    // The card is read as it is now; a second Undo while one runs would undo the plan twice.
     suspend fun undo(entry: ChatEntry) {
         val action = host.state.value
             .entryOf(entry.id)
@@ -109,7 +102,6 @@ internal class ChatActions(
             undoing -= entry.id
         }
 
-        // Only what was taken back is said to be: an undo that could not run says so, on the card.
         val after = when (undone) {
             is Outcome.Success -> action.copy(ActionStatus.UNDONE)
             is Outcome.Failure -> action.copy(ActionStatus.FAILED, problem = undone.error)

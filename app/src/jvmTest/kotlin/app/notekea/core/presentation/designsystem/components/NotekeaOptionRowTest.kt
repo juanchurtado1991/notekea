@@ -11,7 +11,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An option's badge stays on one line in a narrow panel. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaOptionRowTest {
     private fun badgeHeightAt(widthDp: Int): Int {

@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The model is told when a page or a note it is given is only its start. */
 class AnswerFromPagesTest {
     private val engine = FakeLlmEngine().apply { isBounded = true }
 
@@ -20,7 +19,6 @@ class AnswerFromPagesTest {
         return engine.generated.last().joinToString("\n") { it.text }
     }
 
-    // The review of 2026-12-28: each page was cut at 4,000 characters, and answered from as if read whole.
     @Test
     fun `a page is given whole when it fits, and one cut to its room says so`() = runTest {
         val short = "Opening hours. ".repeat(400) + "It opens at nine."
@@ -35,7 +33,6 @@ class AnswerFromPagesTest {
         )
     }
 
-    // The review of 2026-12-29: the mark reached the model alone, and the person was told nothing.
     @Test
     fun `the person is told which of the pages was cut`() = runTest {
         val pages = listOf("Short.", "Opening hours. ".repeat(9_000)).mapIndexed { at, text ->

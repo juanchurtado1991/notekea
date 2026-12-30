@@ -13,10 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A new note from a template goes to the folder set for new notes, else where the notes with all the template's tags
- * are, not the vault's root.
- */
 class NewNoteFolderTest {
     private val notes = listOf(
         entry("Templates/Recipe.md", metadata = tags("recipe")),
@@ -35,7 +31,6 @@ class NewNoteFolderTest {
         entry("Recipe three.md", metadata = tags("recipe"))
     )
 
-    // The folder of the new note made from [template], with the new notes' folder set to [newNotes].
     private suspend fun folderOf(template: String, newNotes: String? = null): String? {
         val context = ToolContext(
             VAULT,
@@ -56,8 +51,6 @@ class NewNoteFolderTest {
             ?.get(ActionField.FOLDER)
     }
 
-    // Baking and Cooking tie, two notes each: the first by path. Not the templates' folders, the root, nor the notes
-    // whose tag is only nested under the template's, though each holds more.
     @Test
     fun `a note from a template goes where the notes with its tags are, the folder set for new notes first`() =
         runTest {
@@ -71,7 +64,7 @@ class NewNoteFolderTest {
             )
         }
 
-    // The folder of the note written from [sources] with write_note.
+    // Baking and Cooking tie, so the first by path wins; templates' folders, the root and nested tags do not count.
     private suspend fun writtenFolderOf(sources: List<String>): String? {
         val context = ToolContext(
             VAULT,
@@ -96,8 +89,6 @@ class NewNoteFolderTest {
             ?.get(ActionField.FOLDER)
     }
 
-    // Suite3 2 and held-out 20 (2026-12-11): write_note from the meeting template and other notes went to the root.
-    // Written from no template, from two, or from one without tags, the folder is not chosen here.
     @Test
     fun `a note written from a template and other notes goes where the notes with its tags are`() = runTest {
         assertEquals(

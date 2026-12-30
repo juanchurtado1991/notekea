@@ -8,7 +8,6 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** [ActiveModelStore] on Multiplatform Settings: `models.active`, by the size's id, read once and then held. */
 class SettingsActiveModelStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
@@ -31,7 +30,6 @@ class SettingsActiveModelStore(
         }
     }
 
-    /** A size read or saved: [size] null means none was kept. */
     private data class Kept(val size: ModelSize?)
 
     private companion object {

@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The rules a written note's text goes through leave its code as the model wrote it. */
 class CodeKeptTest {
     private val engine = FakeLlmEngine()
 

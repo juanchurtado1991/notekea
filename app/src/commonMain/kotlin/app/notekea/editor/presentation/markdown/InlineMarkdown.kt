@@ -8,17 +8,13 @@ import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.notes.domain.links.EmbedTarget
 
-/**
- * The formats and links of one [line], which starts [offset] characters into the note, in order of precedence: what
- * code or a link target covers is not searched again.
- */
 internal class InlineMarkdown(private val line: String, private val offset: Int) {
     private val spans = mutableListOf<HighlightSpan>()
     private val elements = mutableListOf<MarkdownElement>()
     private val covered = mutableListOf<IntRange>()
 
     fun read(from: Int): MarkdownReading {
-        // Every pattern needs one of these characters: a line without any (most prose) is not searched.
+        // A line without any of these characters (most prose) is not searched.
         val hasMarks = InlineMarks.mayHoldFormat(line) || ADDRESS_MARK in line
         if (hasMarks) find(from)
 
@@ -58,7 +54,6 @@ internal class InlineMarkdown(private val line: String, private val offset: Int)
         matches(regex = MarkdownSyntax.TAG, from = from).forEach { tag(it) }
     }
 
-    /** Matches from [from] that do not touch what is already covered; a format may hold it whole, as a bold link. */
     private fun matches(
         regex: Regex,
         from: Int,
@@ -75,14 +70,12 @@ internal class InlineMarkdown(private val line: String, private val offset: Int)
             }
         }.toList()
 
-    /** Group 1 is the opening syntax, group 2 the content and group 3 the closing syntax. */
     private fun wrapped(match: MatchResult, kind: HighlightKind, inner: HighlightKind? = null) {
         val content = match.groups[2]!!.range
         add(match, content, kind)
         inner?.let { spans += span(it, content) }
     }
 
-    /** A wiki link shows its label, else its target; an embedded file its caption, never its width. */
     private fun wikiLink(match: MatchResult) {
         val written = match.groups[3]?.takeIf { it.value.isNotEmpty() }
         val label = written?.range ?: match.groups[2]!!.range
@@ -91,7 +84,6 @@ internal class InlineMarkdown(private val line: String, private val offset: Int)
 
         val end = label.last + 1
 
-        // The size at the end, its `|` with it, is no part of what is read.
         val size = MarkdownPatterns.EMBED_SIZE_AT_END
             .find(line.substring(targetStart, end))
             ?.takeIf { isEmbed }
@@ -103,11 +95,9 @@ internal class InlineMarkdown(private val line: String, private val offset: Int)
         add(match, content, HighlightKind.WIKI_LINK, isEmbed, isFile)
     }
 
-    /** Whether [target] names a file that is neither a picture nor a note, read in the text as a link. */
     private fun isOtherFile(target: String): Boolean = EmbedTarget.isFile(target) &&
         AttachmentKind.of(name = EmbedTarget.nameOf(target)) != AttachmentKind.IMAGE
 
-    /** `[text](target)`: the text is the link; an image without text shows its address. */
     private fun markdownLink(match: MatchResult) {
         val text = match.groups[2]!!.range
         val written = match.groupValues[2]
@@ -129,7 +119,6 @@ internal class InlineMarkdown(private val line: String, private val offset: Int)
         if (shown == 0) covered += content
     }
 
-    /** A bare address is a link that shows itself, without any `<` and `>` around it. */
     private fun addresses(from: Int) {
         listOf(WebAddress.BRACKETED, WebAddress.BARE).forEach { regex ->
             val links = elements.toList()
@@ -169,7 +158,6 @@ internal class InlineMarkdown(private val line: String, private val offset: Int)
         spans += span(HighlightKind.SYNTAX, element.closing)
     }
 
-    /** The tag that makes a note a deck is not shown at all. */
     private fun tag(match: MatchResult) {
         spans += span(HighlightKind.TAG, match.range)
         val isDeckTag = match.groupValues[1].equals(StudyDeck.TAG, true)

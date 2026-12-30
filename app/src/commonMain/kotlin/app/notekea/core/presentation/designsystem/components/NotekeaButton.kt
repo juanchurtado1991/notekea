@@ -33,7 +33,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val SHORTCUT_HINT_ALPHA = 0.72f
 private val BUTTON_PADDING = PaddingValues(NotekeaDimensions.SpacingM, 0.dp)
 
-/** [shortcutHint] ("Ctrl+O", "⌘O") shows muted after the text. A focused button shows its focus as a border. */
 @Composable
 fun NotekeaButton(
     text: String,
@@ -48,10 +47,9 @@ fun NotekeaButton(
         shortcutHint?.let { ShortcutHint(it) }
     }
 
-    // Read from the focus modifier, not from interactions: a dialog may focus the button before it collects them.
+    // Read from the focus modifier, not interactions: a dialog may focus the button before it collects them.
     var isFocused by remember { mutableStateOf(false) }
 
-    // Material's 48 dp touch target is for phones: a pointer needs none around the 24 dp button.
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         StyledButton(
             style,
@@ -77,7 +75,6 @@ private fun StyledButton(
 ) {
     val shape = RoundedCornerShape(NotekeaDimensions.PushButtonRadius)
 
-    // The hand while it can be pressed, the arrow once disabled.
     val pointed = modifier.pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
 
     when (style) {
@@ -128,10 +125,6 @@ private fun filledColors(style: NotekeaButtonStyle): ButtonColors = if (style ==
     ButtonDefaults.buttonColors()
 }
 
-/**
- * Focus is a 2 dp border on the shape: primary, or the text color on filled buttons where primary would not show.
- * Unfocused, only the outlined button keeps its 1 dp outline.
- */
 @Composable
 private fun borderOf(
     style: NotekeaButtonStyle,

@@ -32,10 +32,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The web's checks by what the turn knows of itself, not by the request's words: the route it was given, the
- * query a search sends, and a question the loop asked for.
- */
 class WebRouteTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -78,7 +74,6 @@ class WebRouteTest {
 
     private val runTurn = loopTurn(engine, cache, toolsets)
 
-    // The model makes [calls] in turn, then answers.
     private suspend fun run(
         task: String,
         work: String,
@@ -106,7 +101,6 @@ class WebRouteTest {
                     if ("buy" in query) """{"buying":"buy"}""" else """{"buying":""}"""
                 }
 
-                // The web's work is asked for in words here ("online", "search the web").
                 ReadingReply.ASKED in asked -> {
                     if (work == "web") {
                         ReadingReply.webOf(messages, *changes.toTypedArray())
@@ -134,7 +128,6 @@ class WebRouteTest {
         ).toList()
     }
 
-    // "restaurants in Lisbon" with two notes of Lisbon: the web is asked, about neither.
     @Test
     fun `a search of the web is never stopped to ask which note, though its words fit several`() = runTest {
         val paths = listOf("Trips/Lisbon.md", "Food/Lisbon.md")
@@ -152,7 +145,6 @@ class WebRouteTest {
         assertEquals(listOf(false, listOf("restaurants Lisbon")), listOf(steps.last() is AgentStep.Asked, searched))
     }
 
-    // "Look up the opening hours and add them to my Lisbon note", with two notes of Lisbon: the chat chose one.
     @Test
     fun `a search of the web that ends in a note there is asks which note before it searches`() = runTest {
         val paths = listOf("Trips/Lisbon.md", "Food/Lisbon.md")
@@ -171,7 +163,6 @@ class WebRouteTest {
         assertEquals(listOf(true, emptyList<String>()), listOf(steps.last() is AgentStep.Asked, searched))
     }
 
-    // The final review (2026-12-28): what a note read says of the person went out in the query.
     @Test
     fun `a search after a note was read says nothing of the note`() = runTest {
         store.texts[RelativePath("Salud/Rodilla.md")] = "# Rodilla\n\nMenisco roto, operación en marzo."
@@ -192,7 +183,6 @@ class WebRouteTest {
         assertEquals(listOf("buen fisioterapeuta", task), searched)
     }
 
-    // The Costa Rica bug: the question of where the person lives was held as "never searched".
     @Test
     fun `the question of where the person lives is asked before the search`() = runTest {
         val steps = run(

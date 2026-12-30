@@ -37,10 +37,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val NEW_STATUS_WIDTH_DP = 120
 
-/**
- * The status property's statuses in order: colored pills, the start one starred; a click makes one the start one or
- * removes it, and a new one is typed at the end.
- */
 @Composable
 internal fun StatusesGroup(preferences: PropertyPreferences, onIntent: (PropertySettingsIntent) -> Unit) {
     NotekeaSettingsGroup(
@@ -61,7 +57,6 @@ internal fun StatusesGroup(preferences: PropertyPreferences, onIntent: (Property
                     )
                 }
 
-                // Made again for each status added, so the field is empty for the next one.
                 key(preferences.statuses) {
                     NotekeaPropertyField(
                         "",
@@ -75,7 +70,6 @@ internal fun StatusesGroup(preferences: PropertyPreferences, onIntent: (Property
     )
 }
 
-// A name typed in the new status field joins the statuses; an empty one adds nothing.
 private fun added(status: String, onIntent: (PropertySettingsIntent) -> Unit) {
     if (status.isNotBlank()) onIntent(PropertySettingsIntent.OnStatusAdd(status))
 }
@@ -111,7 +105,6 @@ private fun StatusChip(
     StatusMenuPill(status, index, items, isStart)
 }
 
-/** The status new notes start at, in the Status card; a click picks another. */
 @Composable
 internal fun StartStatusPill(preferences: PropertyPreferences, onIntent: (PropertySettingsIntent) -> Unit) {
     val start = preferences.startStatus

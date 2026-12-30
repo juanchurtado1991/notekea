@@ -21,10 +21,6 @@ import androidx.compose.ui.unit.sp
 import com.testbuddy.Suite
 import java.nio.file.Path
 
-/**
- * The manager window's content: the app, its version and the machine at the top, the Automatic, Manual and Report
- * tabs, and the tab's screen.
- */
 @Composable
 internal fun ManagerContent(
     suite: Suite,

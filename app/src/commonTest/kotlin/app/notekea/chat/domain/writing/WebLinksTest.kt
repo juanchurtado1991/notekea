@@ -3,7 +3,6 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chat writes links only to addresses the turn knows, and cites the page opened that says a line. */
 class WebLinksTest {
     private val flights = "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
     private val train = "https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-sintra/"
@@ -49,7 +48,6 @@ class WebLinksTest {
         )
     }
 
-    // Review: an address with brackets of its own, as Wikipedia's, is unwrapped too.
     @Test
     fun `a page's link wrapped as a note's is unwrapped, brackets in its address and all`() {
         val address = "https://es.wikipedia.org/wiki/Ocimum_(planta)"
@@ -60,7 +58,6 @@ class WebLinksTest {
         assertEquals(expected, kept)
     }
 
-    // Of an open set of web tasks (2026-12-28): an address altered in one place led nowhere.
     @Test
     fun `an address never seen becomes the one page opened on its site, and goes when there are two or none`() {
         val other = ReadPage("https://www.skyscanner.es/hoteles", "Hoteles.")
@@ -154,7 +151,6 @@ class WebLinksTest {
         )
     }
 
-    // Case 3.3-10 (2026-12-28): a note's path written as an address, spaces and all, was no link to look at.
     @Test
     fun `a note's path written as a web address is its name alone, and a link within the vault stays`() {
         assertEquals(
@@ -165,7 +161,6 @@ class WebLinksTest {
         )
     }
 
-    // The first batch's web 4 (2026-12-15): "09:30-17:30 [https://…/hours]" could not be opened.
     @Test
     fun `an address in brackets alone is made a link, and a whole link stays as it is`() {
         val answers = listOf(
@@ -181,7 +176,6 @@ class WebLinksTest {
         )
     }
 
-    // A held-out web task (2026-12-28): links seen inside a page read stood as the sources of the answer.
     @Test
     fun `a source only seen inside a page leads to the opened page that says its line`() {
         val said = "Climbing roses are pruned in March before buds open"
@@ -198,7 +192,6 @@ class WebLinksTest {
         )
     }
 
-    // A web task (2026-12-29): an address copied wrong left the word "site" where the source should be.
     @Test
     fun `a source copied wrong leads to the opened page that says its line, and to none when no page does`() {
         val said = "Climbing roses are pruned in March before buds open"
@@ -226,7 +219,6 @@ class WebLinksTest {
         assertEquals(texts, asSeen + asResult)
     }
 
-    // The second review of 2026-12-29: what the page tells of is the link itself, and it became the page's own.
     @Test
     fun `a link the page gives where it says the line stays`() {
         val lines = listOf(
@@ -257,7 +249,6 @@ class WebLinksTest {
         )
     }
 
-    // The review of 2026-12-29: a link's words led to another page, or went with it.
     @Test
     fun `the words of a link to nowhere always stay, and never lead to another page`() {
         val arepa = ReadPage("https://es.wikipedia.org/wiki/Arepa", "Arepa.")
@@ -329,7 +320,6 @@ class WebLinksTest {
         assertEquals(listOf(texts.first(), "Roses"), texts.map { WebLinks(listOf(climbers)).kept(it) })
     }
 
-    // Four thousand spaces took 0.66 s and twenty thousand 29: read again from each of these, they would not end.
     @Test
     fun `a long run of spaces is read once`() {
         val spaces = " ".repeat(2_000_000)

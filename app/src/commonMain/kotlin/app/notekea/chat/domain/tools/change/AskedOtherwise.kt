@@ -22,12 +22,7 @@ import app.notekea.chat.domain.understand.AskedChange.TAG
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * A change that is not what the request asks, by the request's reading: a task added where a tag is asked. Nothing is
- * said when the reading names no change.
- */
 internal object AskedOtherwise {
-    // The changes asked that a call of each kind answers: a task is written as text as often, and a line as a task.
     private val WRITING = setOf(NEW_NOTE, ADD_TEXT, EDIT_TEXT)
 
     private val ANSWERS = mapOf(
@@ -37,7 +32,6 @@ internal object AskedOtherwise {
         ActionKind.SET_PROPERTY to setOf(PROPERTY, FINISH_TASK, EDIT_TEXT)
     )
 
-    // Those of the kinds only a change already made as asked leaves nothing for.
     private val BESIDE = ANSWERS + mapOf(
         ActionKind.ADD_TAG to setOf(TAG, PROPERTY),
         ActionKind.LINK_NOTES to setOf(LINK, ADD_TEXT, EDIT_TEXT),
@@ -46,7 +40,6 @@ internal object AskedOtherwise {
         ActionKind.TRASH to setOf(DELETE)
     )
 
-    // The calls for the changes those kinds are taken for.
     private val CALLS = mapOf(
         ADD_TASK to "add_task adds a task",
         REMINDER to "add_task adds a task",
@@ -54,24 +47,15 @@ internal object AskedOtherwise {
         PROPERTY to "set_property sets a property"
     )
 
-    /**
-     * What the model is told when [step] is not the change asked, else null: a task the request's words ask for no
-     * more than its reading each time it is tried, and any other so once the proposal holds what is asked; before that,
-     * once.
-     */
     suspend fun heldOf(step: PlannedStep, context: ToolContext): String? {
         val kind = step.kind
 
-        // What a message before asked and was never done is asked still: "add pack the bags to Trip" that found no such
-        // note, then "it is Lisbon trip, and tag it travel".
         val asked = context
             .reading
             ?.let {
                 it.changes + it.earlier
             }.orEmpty()
 
-        // One the card still waiting holds goes on the card that replaces it (`WaitingChanges`); one of a card already
-        // done is not asked again by "and tag it travel".
         val isKept = context.waiting.any { it.kind == kind } || isUnderPlace(step, context)
         if (isKept) return null
 
@@ -95,16 +79,12 @@ internal object AskedOtherwise {
         }
     }
 
-    // Whether the newest message's words ask for a change of [kind], asked on its own before it is refused each time:
-    // its reading may have left it out. Words no one could read hold nothing back.
     private suspend fun isSaid(kind: ActionKind, context: ToolContext): Boolean {
         val question = ChangeQuestions.of(kind) ?: return false
 
         return context.wordsFor(question = question, text = context.task.newest.words) != ""
     }
 
-    // Whether the text added writes the place the request names, its heading: "agenda: go over the inspector panel" is
-    // read as a task, and its line, refused under "## Agenda", must not then be added loose.
     private fun isUnderPlace(step: PlannedStep, context: ToolContext): Boolean {
         val place = TextFolder.fold(context.reading?.place.orEmpty()).trim()
         val text = TextFolder.fold(step[ActionField.TEXT].orEmpty())
@@ -117,31 +97,24 @@ internal object AskedOtherwise {
             }
     }
 
-    /** What the model is told when a call of [kind] answers none of the changes [asked], else null. */
     fun of(kind: ActionKind, asked: Set<AskedChange>): String? {
         val answers = ANSWERS[kind] ?: return null
         val isAnswer = asked.isEmpty() || asked.any { it in answers }
         if (isAnswer) return null
 
-        // A task no one asked for leaves nothing else to call: told of add_tag, a model goes on tagging and runs out
-        // of steps, where told to propose it ends.
+        // Told of add_tag, a model keeps tagging until out of steps; told to propose, it ends.
         if (kind == ActionKind.ADD_TASK) return TASK_UNASKED
 
         val calls = asked.mapNotNull {
             CALLS[it]
         }
 
-        // Text, a property or a task done may be part of a change with no call of its own here.
         if (calls.isEmpty()) return null
 
         return "The task does not ask for that. ${calls.joinToString()}. When the proposal holds what the task asks, " +
             "call propose now."
     }
 
-    /**
-     * What the model is told each time the proposal holds a change [asked] among those [made] and one of [kind] answers
-     * none; else null.
-     */
     fun besideOf(kind: ActionKind, asked: Set<AskedChange>, made: Set<ActionKind>): String? {
         val answers = BESIDE[kind] ?: return null
         val isAnswer = asked.isEmpty() || asked.any { it in answers }

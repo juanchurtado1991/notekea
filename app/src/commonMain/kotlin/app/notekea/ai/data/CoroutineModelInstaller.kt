@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.first
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 
-/** [ModelInstaller] on an [InstallJob]: a chat model with its reranker, in use once installed. */
 class CoroutineModelInstaller(
     private val downloadFiles: DownloadFilesUseCase,
     private val deleteModel: DeleteModelUseCase,
@@ -64,7 +63,7 @@ class CoroutineModelInstaller(
                 .modelOf(size)
                 ?.file
 
-            // Cancelled a moment after it finished: the model is the one in use now, and is not deleted under it.
+            // If cancelled just after finishing, the model is now in use and must not be deleted.
             val active = activeModelStore.observe().first()
 
             val isInUse =
@@ -76,9 +75,7 @@ class CoroutineModelInstaller(
         }
     }
 
-    /** The files an installation of [size] counted when it began, kept while it is paused or failed. */
     private data class Counted(val size: ModelSize, val files: List<DownloadFile>)
 
-    /** Stops every download, keeping their bytes; the installer is not used after it. */
     fun close() = job.close()
 }

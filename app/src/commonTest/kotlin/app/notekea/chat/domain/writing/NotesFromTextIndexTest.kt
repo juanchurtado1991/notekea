@@ -15,7 +15,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 
-/** A pasted text turned into notes: a note per topic and the folder's index, each path written once. */
 class NotesFromTextIndexTest {
     private val engine = FakeLlmEngine()
 
@@ -25,7 +24,6 @@ class NotesFromTextIndexTest {
         GhostTextNotesReader()
     )
 
-    // The code review of 2026-12-01: a part titled as the folder took the index's path, and the plan never ran.
     @Test
     fun `a part titled as the folder is the index's own text, written once beside the links to the others`() = runTest {
         engine.reply = { NOTES }
@@ -44,7 +42,6 @@ class NotesFromTextIndexTest {
         )
     }
 
-    // The review of 2026-12-28: nothing said that a year, a price or an address of the text was in none of its notes.
     @Test
     fun `the figures and addresses the notes left out of the text are told, and those they made up`() = runTest {
         engine.reply = { noteOf("Tomaten", "Gepflanzt 2019, 45 Stück.") }
@@ -119,7 +116,6 @@ class NotesFromTextIndexTest {
     private companion object {
         const val HALF = 2_500
 
-        // Two parts: one of "a" and one of "b", each longer than a half.
         val LONG = listOf("a", "a", "b", "b").joinToString("\n\n") { it.repeat(2_400) }
 
         const val PASTED = "The garden is a small plot behind the house.\n\n" +

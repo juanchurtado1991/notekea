@@ -35,10 +35,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
-/**
- * The Kanban tab for the vault at [vaultPath], and the writes of its notes' query blocks. The query, kept between runs,
- * runs off the UI thread on each change, never while the tab is closed; [QueryState.notesVersion] reruns the blocks.
- */
 class QueryViewModel(
     private val vaultPath: String,
     private val runQuery: RunQueryUseCase,
@@ -194,7 +190,6 @@ class QueryViewModel(
         }
     }
 
-    /** Turns [request] into the query's controls; when it cannot, nothing changes and the notice says why. */
     private fun describe(request: String) {
         val isIgnored =
             request.isBlank() ||
@@ -205,7 +200,7 @@ class QueryViewModel(
 
         reduce { it.copy(isDescribing = true, notice = null) }
 
-        // Any failure ends the filling with a notice: it stayed on "Filling the rules…" for good.
+        // Any failure ends the filling with a notice, or "Filling the rules…" would stay for good.
         describeJob = launchGuarded(::describeFailed) {
             val iso = CalendarDate.today(localCalendar, clock).iso
             val catalog = withContext(dispatchers.default) { buildCatalog(notes) }
@@ -225,13 +220,11 @@ class QueryViewModel(
         reduce { it.copy(isDescribing = false, notice = QueryNotice.NotTranslated(QueryTranslation.Failed)) }
     }
 
-    /** The columns with [column] toggled; choosing the first keeps the ones the table shows until now. */
     private fun toggled(query: VaultQuery, column: String): VaultQuery {
         val shown = query.columns ?: state.value.result.columns
         return query.copy(columns = if (column in shown) shown - column else shown + column)
     }
 
-    /** What [query], a block's, finds in the vault as this view model knows it. */
     suspend fun resultOf(query: VaultQuery): QueryResult {
         val shown = notes
         return withContext(dispatchers.default) { runQuery(query, shown) }
@@ -243,7 +236,6 @@ class QueryViewModel(
         refresh()
     }
 
-    // Filtering or describing shows the table: what was found, property by property.
     private fun change(isFiltering: Boolean = false, update: (VaultQuery) -> VaultQuery) {
         reduce {
             val view = if (isFiltering) QueryView.TABLE else it.view
@@ -251,7 +243,7 @@ class QueryViewModel(
         }
 
         launchLogged(UNEXPECTED_ERROR) {
-            // The latest query, in turn: of two quick changes, the first must not be the one that stays.
+            // Writes go in turn, so of two quick changes the first is not the one that stays.
             queryWrites.withLock {
                 preferencesStore.write(vaultPath, state.value.query)
             }
@@ -292,7 +284,6 @@ class QueryViewModel(
         }
     }
 
-    // The tab's table, until its columns are chosen, shows every property the notes found have, as their cards do.
     private fun withEveryProperty(
         result: QueryResult,
         query: VaultQuery,
@@ -310,7 +301,7 @@ class QueryViewModel(
         return runQuery.withColumns(result, (query.properties + keys).distinct(), notes)
     }
 
-    // A list is on the column of its first item: that one gives way to [value], the rest stay.
+    // A list is on its first item's column: only that item is replaced.
     private fun move(path: RelativePath, value: String) {
         val groupBy = state.value.groupBy
         val entry = notes.firstOrNull { it.file.path == path }
@@ -325,7 +316,6 @@ class QueryViewModel(
         write(path, NoteProperty(groupBy, moved))
     }
 
-    // A cell changes its note, whose row shows the new value at once.
     private fun write(path: RelativePath, property: NoteProperty) {
         launchGuarded(::showFailure) {
             val rewrite = noteWrites.withLock { setProperty(vaultPath, path, property) }
@@ -340,7 +330,6 @@ class QueryViewModel(
         }
     }
 
-    // A new note at the vault's top, with the column's value unless it is the column of notes without one, opened.
     private fun addCard(value: String, name: String) {
         val groupBy = state.value.groupBy
 
@@ -360,7 +349,6 @@ class QueryViewModel(
 
             val property = NoteProperty(groupBy, PropertyValue.Text(value))
 
-            // Opened all the same: the note exists, and a failed write says so (finishWrite's notice).
             finishWrite(noteWrites.withLock { setProperty(vaultPath, path, property) })
 
             emit(QueryEffect.OpenNote(path))
@@ -393,7 +381,6 @@ class QueryViewModel(
         }
     }
 
-    /** Tells the editors about the note written, or the person that none was; returns whether it was. */
     private fun finishWrite(rewrite: NoteRewrite?): Boolean {
         if (rewrite == null) {
             reduce { it.copy(notice = QueryNotice.WriteFailed) }

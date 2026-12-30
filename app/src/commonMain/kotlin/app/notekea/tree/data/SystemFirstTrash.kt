@@ -11,11 +11,7 @@ import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path.Companion.toPath
 
-/**
- * [Trash] that prefers the operating system's trash, where users look first, and falls back to [vaultTrash] when the
- * system trash is not available or refuses the entry (a vault on another disk, a desktop without a trash service).
- * [moveToSystemTrash] takes an absolute path and returns whether the entry is now in the system trash.
- */
+/** moveToSystemTrash takes an absolute path and returns whether the entry is now in the system trash. */
 class SystemFirstTrash(
     private val moveToSystemTrash: (String) -> Boolean,
     private val fileSystem: FileSystem,
@@ -28,7 +24,7 @@ class SystemFirstTrash(
 
         val metadata = withContext(dispatchers.io) { fileSystem.metadataOrNull(entry) }
 
-        // A system that answers too late has moved it all the same: an entry that is gone is in its trash.
+        // A system that answers too late still moved it: an entry that is gone is in its trash.
         val isInSystemTrash = apart(path, metadata?.isRegularFile == true) {
             withContext(dispatchers.io) {
                 moveToSystemTrash(entry.toString()) || (metadata != null && !fileSystem.exists(entry))
@@ -42,7 +38,7 @@ class SystemFirstTrash(
         }
     }
 
-    // The system may take seconds to answer: only a folder, which takes every note in it along, stops them all.
+    // The system trash may take seconds: only moving a folder blocks all writes.
     private suspend fun apart(path: RelativePath, isFile: Boolean, move: suspend () -> Boolean): Boolean =
         if (isFile) locks.writing(path, move) else locks.moving(move)
 }

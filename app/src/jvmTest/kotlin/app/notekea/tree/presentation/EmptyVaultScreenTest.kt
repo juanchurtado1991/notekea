@@ -14,7 +14,6 @@ import app.notekea.tree.presentation.view.VaultTreeContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** In a vault with nothing in it, there is still a row to right-click for a folder. */
 class EmptyVaultScreenTest {
     @Test
     fun `an empty vault offers a new note and a new folder`() {

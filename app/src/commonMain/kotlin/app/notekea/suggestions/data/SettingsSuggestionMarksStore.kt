@@ -10,7 +10,6 @@ import app.notekea.suggestions.domain.SuggestionMarksStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/** One key per vault, one mark per line (`dismissed|id`, `snoozed|2026-12-12|id`); other lines are skipped. */
 class SettingsSuggestionMarksStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

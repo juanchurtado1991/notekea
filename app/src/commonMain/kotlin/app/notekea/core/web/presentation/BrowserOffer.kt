@@ -13,10 +13,6 @@ import app.notekea.resources.Res
 import app.notekea.resources.browser_explain
 import app.notekea.resources.browser_go_on
 
-/**
- * Under what needed a page and had no browser to read it with: the download, its size told first, after which it goes
- * on by itself ([onGoOn]); a button to go on when a browser is there already, or is the person's to install.
- */
 @Composable
 fun BrowserOffer(onGoOn: () -> Unit, modifier: Modifier = Modifier) {
     val browser = LocalWebBrowser.current

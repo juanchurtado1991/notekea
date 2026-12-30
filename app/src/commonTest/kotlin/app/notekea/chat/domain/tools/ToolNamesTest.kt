@@ -8,7 +8,6 @@ import app.notekea.chat.domain.tools.lookup.TasksTool
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A result and a refusal name a tool as the model calls it: under a second name it called one that is not there. */
 class ToolNamesTest {
     @Test
     fun `an action is told of by the name of its tool`() {

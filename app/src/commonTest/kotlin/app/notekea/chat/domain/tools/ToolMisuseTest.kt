@@ -19,10 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * A change tool called for what another one does is told once which to call, and the tasks tool gives each task's date
- * and keeps those of a range.
- */
 class ToolMisuseTest {
     private val runner = FakeActionRunner()
 
@@ -93,7 +89,6 @@ class ToolMisuseTest {
         assertTrue("add_task adds a task" in appended)
     }
 
-    // Held-out 20 (2026-12-16): read as a task, the line was refused under its heading, then added loose at the end.
     @Test
     fun `a line put under the heading the task names is added, though it reads as a task`() = runTest {
         val appended = said(

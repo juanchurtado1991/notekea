@@ -15,7 +15,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A list property edited by its chips and its field. */
 @OptIn(ExperimentalTestApi::class)
 class PropertyItemsScreenTest {
     @Test

@@ -42,11 +42,6 @@ import app.notekea.resources.chat_sources_trusted
 
 private const val INITIAL_DP = 18
 
-/**
- * The sources a web search found, to approve before any is read: a checkbox row each, trusted ones ticked, new ones
- * with Remember ▾ (always or never trust the site), and the omitted ones counted. Under an end that read none of those
- * ticked, the ones left, none ticked.
- */
 @Composable
 internal fun ChatFoundSources(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val sources = entry.foundSources
@@ -151,7 +146,7 @@ private fun SourceRow(
     }
 }
 
-// The site's first letter on a quiet square, in place of a favicon, which would be a request of its own.
+// A letter in place of a favicon, which would be a web request of its own.
 @Composable
 private fun Initial(domain: String) {
     Box(

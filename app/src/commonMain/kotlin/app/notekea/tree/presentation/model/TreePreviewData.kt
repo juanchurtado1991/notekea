@@ -12,7 +12,6 @@ import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeSort
 import kotlin.time.Instant
 
-/** A believable vault for the sidebar previews. */
 internal object TreePreviewData {
     const val VAULT_NAME = "Personal Notes"
     const val VAULT_PATH = "/home/ana/Notes"

@@ -7,10 +7,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 
-/**
- * Renames an entry and updates the links to it, for callers that do not hold the vault's tree. The vault is listed
- * before the rename, so old links resolve as they did.
- */
+/** The vault is listed before the rename, so old links resolve as they did. */
 class RenameAndUpdateLinksUseCase(
     private val noteScanner: NoteScanner,
     private val renameEntry: RenameEntryUseCase,

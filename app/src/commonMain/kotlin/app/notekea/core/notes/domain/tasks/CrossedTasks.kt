@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * The tasks done unlike the note they are about says it is. A task is about a note when its whole text is that note's
- * name, as a link reads; a name two notes share is none's, and with two checkbox properties nothing tells which counts.
- */
 object CrossedTasks {
     fun of(notes: Collection<NoteEntry>): List<CrossedTask> {
         val byName = notes.groupBy { nameKeyOf(it.file.path.nameWithoutExtension) }
@@ -20,7 +16,6 @@ object CrossedTasks {
         }
     }
 
-    // A scanned task's text has no brackets; one written `[[Dune]]` is the same.
     private fun nameIn(task: NoteTask): String = nameKeyOf(MarkdownPatterns.targetOf(task.text).trim())
 
     private fun crossedOf(list: NoteEntry, task: NoteTask, named: NoteEntry): CrossedTask? {

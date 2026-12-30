@@ -5,16 +5,10 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
 
-/*
- * How a note's chunks reach the embedding model, for the search index and for Related alike: each with the note's
- * title and headings in front, which give it its subject. The chunks fit the model by the estimate; the words in
- * front get what room is left, since a chunk's text matters more. What the model still refuses is a chunk it counts
- * longer than the estimate: that chunk is left out, and the rest of its note still found.
- */
+// Title and headings give each chunk its subject; a chunk the model still refuses is skipped.
 
 private const val HEADING_JOIN = " › "
 
-/** Skips chunks too long to embed; [EmbeddingError.TextTooLong] when none can be read. */
 suspend fun embedChunks(
     textEmbedder: TextEmbedder,
     title: String,
@@ -42,7 +36,6 @@ suspend fun embedChunks(
     return Outcome.Failure(refusal)
 }
 
-/** [chunk] after its [title] and headings, cut to fit [maxTokens]: a character is at most a token. */
 private fun embeddingText(title: String, chunk: NoteChunk, maxTokens: Int): String {
     val heading = (listOf(title) + chunk.headingPath).joinToString(HEADING_JOIN)
     val room = maxTokens - chunk.tokens - 1

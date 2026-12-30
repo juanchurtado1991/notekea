@@ -30,7 +30,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A turn that added no change never says it made one. */
 class UnchangedEndTest {
     private val engine = FakeLlmEngine()
 
@@ -51,11 +50,9 @@ class UnchangedEndTest {
         )
     )
 
-    // What the last prompt, the answer's, tells the model, and the turn's end, of a request that asks for [changes].
     private suspend fun endOf(call: String, vararg changes: AskedChange): Pair<AgentStep, Boolean> =
         endOf(call, TurnTask(TASK), emptyList(), *changes)
 
-    // The same of [task], whose changes [done] are made: only its first message asks for [changes].
     private suspend fun endOf(
         call: String,
         task: TurnTask,
@@ -92,7 +89,6 @@ class UnchangedEndTest {
         assertEquals(AgentStep.Finished(SAID) to true, endOf(PROPOSE, AskedChange.PROPERTY))
     }
 
-    // "I have lowered the rating", with no change tried: only a change refused was told to the answer.
     @Test
     fun `an answer to a change asked and never made is written knowing nothing was changed`() = runTest {
         assertEquals(
@@ -101,8 +97,6 @@ class UnchangedEndTest {
         )
     }
 
-    // The open conversations of 2026-12-28: whether "I have lowered it" settles the request was asked with no word that
-    // nothing was changed, and it was shown.
     @Test
     fun `an answer that says a change was made when none was is not shown`() = runTest {
         engine.reply = { messages ->
@@ -132,7 +126,6 @@ class UnchangedEndTest {
         assertTrue(AnswerPrompt.isNotFoundReply((last as AgentStep.Finished).summary))
     }
 
-    // "Créala" was answered "created" with nothing made; and a message after the change was made was told none was.
     @Test
     fun `a message that goes on with a change is written knowing nothing was changed while it is not made`() = runTest {
         val task = TurnTask(TASK).goingOn("go on, please")
@@ -144,7 +137,6 @@ class UnchangedEndTest {
         )
     }
 
-    // Written from nothing found, the answer would tell of a change in place of what the notes lack.
     @Test
     fun `a change not made whose searches came back empty is no answer of a change`() = runTest {
         val told = listOf(ToolResult("Nothing found.", true), ToolResult("Sapiens is rated 5.")).map { result ->
@@ -183,7 +175,6 @@ class UnchangedEndTest {
         assertEquals(listOf(false, true), told)
     }
 
-    // A tool that looks and gives back [result].
     private class Looking(private val result: ToolResult) : ChatTool {
         override val name = "look"
         override val description = "what the notes say."

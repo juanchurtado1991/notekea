@@ -16,9 +16,6 @@ import app.notekea.editor.presentation.reading.ReadLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A note embedded with `![[Note]]` shows its text in place, as in Obsidian; a click on its title opens the note.
- */
 class EmbeddedNoteScreenTest {
     @Test
     fun `clicking an embedded note's title opens that note`() {

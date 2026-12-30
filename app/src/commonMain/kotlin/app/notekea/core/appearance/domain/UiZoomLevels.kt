@@ -2,10 +2,6 @@ package app.notekea.core.appearance.domain
 
 import kotlin.math.roundToInt
 
-/**
- * How large the whole app is drawn: [DEFAULT] is the system's size, each step [STEP] larger or smaller, within [MIN]
- * and [MAX].
- */
 object UiZoomLevels {
     const val DEFAULT = 1f
     const val MAX = 1.6f
@@ -17,6 +13,5 @@ object UiZoomLevels {
 
     fun smaller(scale: Float): Float = clamp(scale - STEP)
 
-    /** [scale] kept between [MIN] and [MAX] and rounded to a tenth, so steps never drift. */
     fun clamp(scale: Float): Float = ((scale * TENTHS).roundToInt() / TENTHS.toFloat()).coerceIn(MIN, MAX)
 }

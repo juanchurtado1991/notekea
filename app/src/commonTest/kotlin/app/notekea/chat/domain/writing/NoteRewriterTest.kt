@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note is rewritten from its own text, its lists numbered, and a figure it does not write fails it. */
 class NoteRewriterTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
@@ -52,7 +51,6 @@ class NoteRewriterTest {
         )
     }
 
-    // The Mac's probe of 2026-12-07: the Arepas written again lost its picture, "![[plate.png|240]]" made "!240".
     @Test
     fun `a note written again keeps its links, pictures and block ids, or fails`() = runTest {
         store.texts[cv] = "Daniela Pérez. ^perfil\n\n![[foto.png|240]] Ver [[Proyectos]]."
@@ -63,8 +61,6 @@ class NoteRewriterTest {
         assertEquals(listOf<Any>("$kept\n", ActionProblem.NotKept), listOf(rewritten(kept), rewritten(lost)))
     }
 
-    // The user suite of 2026-12-09: the summary of Dune formatted as a table left out its "#Dune" and "[[Dune]]",
-    // each on a line of its own, and nothing was written. Such lines are put back at the end.
     @Test
     fun `lines that are only a link or a tag, left out, are put back at the end`() = runTest {
         store.texts[cv] = "# Dune\n\nRated 5.\n\n#Dune\n\n[[Dune]]"
@@ -72,15 +68,12 @@ class NoteRewriterTest {
         assertEquals("| Rating | 5 |\n\n#Dune\n[[Dune]]\n", rewritten("| Rating | 5 |"))
     }
 
-    // A block id alone is its paragraph's: put at the end it would be another's, so the rewrite still fails.
     @Test
     fun `a block id left out is not put back, and the rewrite fails`() = runTest {
         store.texts[cv] = "Rated 5.\n^rating\n\n[[Dune]]"
         assertEquals(ActionProblem.NotKept, rewritten("| Rating | 5 |"))
     }
 
-    // The developer's use of 2026-12-10: a contract of 2,444 words was refused whole. A note the context cannot hold is
-    // written again part by part, its sections in order.
     @Test
     fun `a note too long for one call is written again part by part`() = runTest {
         val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(18).trim()
@@ -93,7 +86,6 @@ class NoteRewriterTest {
         assertEquals(listOf<Any>("$first\n\n$second\n", 2), listOf(written(), engine.generated.size))
     }
 
-    // The review of 2026-12-11: a part that came back empty or cut short was joined to the others, its text lost.
     @Test
     fun `of a note in parts, one written back short is refused`() = runTest {
         val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(18).trim()
@@ -125,8 +117,6 @@ class NoteRewriterTest {
         problem.problem
     }
 
-    // The developer's feedback, 2026-12-10: "sin los números de página" took "13" out of "Page 2 of 13", and the
-    // contract was refused. A figure left out is said on the card; one added still fails it.
     @Test
     fun `a figure left out is kept to show on the card, and one added still fails`() = runTest {
         store.texts[cv] = "## Page 2\n\nContract Page 2 of 13\n\nThe fee is 450 a month."
@@ -147,9 +137,6 @@ class NoteRewriterTest {
         )
     }
 
-    // Held-out 16 (2026-12-11): Café con leche made a recipe left out "Mornings in Lisbon taste like this too." and
-    // was refused. It is written once more with the sentence named; left out again, it was refused until 2026-12-29,
-    // and so was every note asked to be shorter: the card now lists it.
     @Test
     fun `a sentence left out is named in one more writing, and left out again the card lists it`() = runTest {
         store.texts[cv] =
@@ -172,7 +159,6 @@ class NoteRewriterTest {
         )
     }
 
-    // The review of 2026-12-29: a paragraph made shorter in other words showed no warning at all.
     @Test
     fun `a note written in other words says it is replaced whole, one with its lines does not`() = runTest {
         val note = "Yesterday we walked along the river until sunset and talked about moving abroad."
@@ -198,7 +184,6 @@ class NoteRewriterTest {
         assertEquals(listOf<Any>(ActionProblem.NotKept, "- [ ] Bread\n- [ ] Milk\n"), ticked)
     }
 
-    // "ordena mi lista de lectura alfabeticamente" (practice, 2026-12-17): its boxes came back all ticked.
     @Test
     fun `a list put in order keeps each task's box as the note has it`() = runTest {
         store.texts[cv] = "- [x] [[Pragmatic]]\n- [ ] [[Dune]]\n- [ ] [[Sapiens]]"

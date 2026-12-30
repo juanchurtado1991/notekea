@@ -26,12 +26,7 @@ import kotlin.io.path.isDirectory
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * [FileWatcher] on directory-watcher, with native events on every desktop. Collecting the flow returns once every
- * folder is registered. Hidden entries are never reported; lost events report [VaultChange.Overflow]. The vault folder
- * itself is checked every [rootCheckInterval]: native watchers do not see it move. A vault that is not watched, or no
- * longer, reports the overflow every [rescanInterval], so what changes in it is still seen.
- */
+/** Native watchers do not see the vault folder move, so it is checked periodically. */
 class DirectoryWatcherFileWatcher(
     private val dispatchers: AppDispatchers,
     private val rootCheckInterval: Duration = ROOT_CHECK_INTERVAL,
@@ -69,7 +64,7 @@ class DirectoryWatcherFileWatcher(
         }
     }.buffer(capacity = Channel.UNLIMITED).flowOn(dispatchers.io)
 
-    // Watched where it really is: a vault opened through a link would be walked as a file, and no folder watched.
+    // Watch the real path: a vault opened through a link would be walked as a file.
     private fun buildWatcher(vaultPath: String, onChange: (VaultChange) -> Unit): DirectoryWatcher? = try {
         val root = Path(vaultPath).toRealPath()
 
@@ -116,9 +111,6 @@ class DirectoryWatcherFileWatcher(
         }
     }
 
-    /**
-     * The path inside the vault with `/` separators; null for the vault folder itself, which only a rescan can judge.
-     */
     private fun relativePathOf(root: Path, path: Path): RelativePath? {
         val relative = root.relativize(path)
 
@@ -137,7 +129,7 @@ class DirectoryWatcherFileWatcher(
         private val logger = Logger.withTag("FileWatcher")
         private val ROOT_CHECK_INTERVAL = 2.seconds
 
-        // Longer than the pause in the changes that sync waits for, which each one starts again.
+        // Longer than the pause in changes that sync waits for, which each rescan restarts.
         private val RESCAN_INTERVAL = 30.seconds
     }
 }

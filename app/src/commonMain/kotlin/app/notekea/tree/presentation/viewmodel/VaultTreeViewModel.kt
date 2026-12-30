@@ -31,11 +31,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.TimeSource
 
-/**
- * Vault sidebar: the vault tree, kept up to date by the file watcher, and the actions on its entries; expanded folders
- * and sort are restored on open and saved on every change. It lives as the vault is open, so the vault's note texts
- * ([NoteTextCache]) follow its tree and are let go with it.
- */
 class VaultTreeViewModel(
     private val vaultPath: String,
     platformConventions: PlatformConventions,
@@ -80,7 +75,7 @@ class VaultTreeViewModel(
     private val dailyNotes = TreeDays(host, vaultPath, days)
     private val templates = TreeTemplates(host, vaultPath, newNotes)
 
-    // Whether the vault's files are known from the disk, not only remembered, or will not be: its scan failed.
+    // True once the scan has read the disk, or failed.
     private val isScanned = MutableStateFlow(false)
 
     private val savingPreferences = Mutex()
@@ -113,8 +108,7 @@ class VaultTreeViewModel(
         }
     }
 
-    // Beside the tree, which never waits for it: where days are named, their language takes listing the vault and the
-    // names of every calendar.
+    // Loaded beside the tree, which never waits: finding the day names' language lists the whole vault.
     private fun loadDailyNotes() {
         launchGuarded(::showUnexpectedError) {
             dailyNotes.loadSettings()
@@ -139,7 +133,7 @@ class VaultTreeViewModel(
             VaultTreeIntent.OnDeleteConfirm -> {
                 val asked = state.value.pendingDelete
 
-                // Asked no more before the trash ends, so a second Enter does not trash the entry again.
+                // Cleared before the trash ends, so a second Enter does not trash the entry again.
                 reduce { it.copy(pendingDelete = emptyList(), marked = emptySet()) }
                 delete(asked)
             }
@@ -162,7 +156,7 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnFlushRequest -> {
-                // Side by side: a settings disk that is slow, or fails, never takes the time of the links.
+                // Side by side: a slow or failing settings disk never takes the links' time.
                 val saving = launchGuarded(::showUnexpectedError) { writePreferences() }
 
                 launchGuarded(::showUnexpectedError) {
@@ -203,7 +197,6 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnMoveInto -> {
-                // A folder never goes into itself or into a folder inside it.
                 val moved = state
                     .value
                     .actedOn(path = intent.path)
@@ -256,7 +249,6 @@ class VaultTreeViewModel(
         dailyNotes.update()
     }
 
-    // The intents of renaming, revealing, selecting and the sidebar: the rest of [handleIntent].
     private fun handleSelection(intent: VaultTreeIntent.Selection) {
         when (intent) {
             VaultTreeIntent.OnRenameCancel -> {
@@ -353,7 +345,6 @@ class VaultTreeViewModel(
         }
     }
 
-    /** The editors and the tabs have no banner of their own: the sidebar's says what happened to them. */
     private fun tellFromOutside(intent: VaultTreeIntent) {
         reduce {
             if (intent is VaultTreeIntent.OnUnsavedKept) {
@@ -373,31 +364,22 @@ class VaultTreeViewModel(
         state.value.selectedPath?.let { clickRow(it, false) }
     }
 
-    /**
-     * A note, file or folder clicked (or chosen with Enter) opens in a tab; a folder also opens or closes in the tree.
-     */
     private fun clickRow(path: RelativePath, inBackground: Boolean) {
         updateTree { reduceRowClick(it, path) }
         open(path, inBackground)
     }
 
-    /** An entry chosen outside the tree (the quick switcher) is selected with its folders open, and opened in a tab. */
     private fun reveal(path: RelativePath) {
         updateTree { reduceReveal(it, path) }
         open(path)
     }
 
-    /** Asks the tabs to open [path]; [inBackground] keeps the current tab shown (a middle click). */
     private fun open(path: RelativePath?, inBackground: Boolean = false) {
         path?.let {
             emit(VaultTreeEffect.OpenEntry(it, inBackground))
         }
     }
 
-    /**
-     * A folder or file named outside the tree (the status bar, the folder above a title) is shown in Files, opening the
-     * sidebar if it was hidden; a note chosen in the quick switcher goes to [reveal].
-     */
     private fun revealInTree(path: RelativePath) {
         updateTree { withSidebarShown(reduceReveal(it, path)) }
     }
@@ -416,7 +398,6 @@ class VaultTreeViewModel(
         }
     }
 
-    // Each entry goes to the trash in turn; one refused stops there, saying why.
     private fun delete(paths: List<RelativePath>) {
         launchGuarded(::showUnexpectedError) {
             for (path in paths) {
@@ -461,9 +442,6 @@ class VaultTreeViewModel(
         }
     }
 
-    /**
-     * Selects the note or file a clicked link leads to; a created note joins the tree at once, before the watcher sees it.
-     */
     private fun follow(intent: VaultTreeIntent.OnFollowLink) {
         launchGuarded(::showUnexpectedError) {
             val tree = state.value.tree
@@ -504,24 +482,22 @@ class VaultTreeViewModel(
         reduce { it.copy(isLoading = false, hasUnexpectedError = true) }
     }
 
-    /** Saves the preferences as they change after the restored ones. */
     private suspend fun savePreferences() {
         state.map { it.preferences }.distinctUntilChanged().drop(1).collect {
             launchGuarded(::showUnexpectedError) { writePreferences() }.join()
         }
     }
 
-    /** One write at a time, each of the latest preferences; none before the stored ones are back, or it loses them. */
+    /** One write at a time; none before the stored preferences are restored, or they are lost. */
     private suspend fun writePreferences() = savingPreferences.withLock {
         if (arePreferencesRestored) treePreferencesStore.write(vaultPath, state.value.preferences)
     }
 
-    /** Applies [transform], and flattens the rows again if their tree, open folders or sort changed. */
     private fun updateTree(transform: (VaultTreeState) -> VaultTreeState) {
         reduce { current ->
             val next = transform(current)
 
-            // A change of selection, rename or dialog leaves the rows as they are: flattening walks the whole vault.
+            // Flatten only on layout changes: it walks the whole vault.
             val isLayoutSame =
                 next.tree === current.tree &&
                     next.preferences.expandedFolders == current.preferences.expandedFolders &&

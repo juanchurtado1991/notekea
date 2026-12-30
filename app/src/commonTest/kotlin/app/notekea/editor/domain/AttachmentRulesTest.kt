@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.links.LinkResolver
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The kind of an attachment, the folder new ones go to, how an embed finds its file and how a new one is written. */
 class AttachmentRulesTest {
     @Test
     fun `images are the formats Notekea can draw, videos those a player plays, everything else is a file`() {

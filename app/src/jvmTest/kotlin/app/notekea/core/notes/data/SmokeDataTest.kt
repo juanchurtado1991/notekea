@@ -9,10 +9,6 @@ import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Keeps `smoke-data/README.md` true: the sample vaults hold exactly the note counts it documents, as the vault tree
- * counts them (hidden folders and files that are not Markdown left out).
- */
 class SmokeDataTest {
     private val testDispatcher = StandardTestDispatcher()
 

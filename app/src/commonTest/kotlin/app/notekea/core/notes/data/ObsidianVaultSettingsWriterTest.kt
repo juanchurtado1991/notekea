@@ -11,7 +11,6 @@ import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A vault's `.obsidian` files are replaced whole or left as they were, nothing left beside. */
 class ObsidianVaultSettingsWriterTest {
     private val testDispatcher = StandardTestDispatcher()
     private val disk = FakeFileSystem().apply {
@@ -19,7 +18,6 @@ class ObsidianVaultSettingsWriterTest {
         write(FOLDER / APP_FILE) { writeUtf8(ORIGINAL) }
     }
 
-    // The code review of 2026-11-22: a refused move left `app.json.notekea-tmp` beside the file.
     @Test
     fun `a write that fails leaves the settings file as it was and no temporary file behind`() =
         runTest(testDispatcher) {
@@ -39,7 +37,6 @@ class ObsidianVaultSettingsWriterTest {
             )
         }
 
-    // The code review of 2026-11-22: one refusal, as Windows gives while Obsidian reads, failed it.
     @Test
     fun `a move refused for a moment is tried again, and the field is set`() = runTest(testDispatcher) {
         val outcome = writer(fileSystem = disk.refusingMoves(2)).setAttachmentFolder(VAULT, "Files")

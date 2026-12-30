@@ -19,10 +19,6 @@ import java.net.InetSocketAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A vault that syncs with one remote and tries another that can be read and takes no push: the vault stays as it was,
- * and nothing of the other remote reaches its own.
- */
 class FailedConnectionTest : TwoComputers("notekea-not-connected") {
     private val other = File(root, "other.git")
 
@@ -81,7 +77,6 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
         )
     }
 
-    // The settings an attempt keeps, put back as they were at the push: what the app leaves when it is closed there.
     @Test
     fun `an attempt cut short by the app closing is taken back before the next sync`() {
         laptop.write("Home.md", "# Home")
@@ -127,7 +122,6 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
         )
     }
 
-    // Stopped where the branch is back and no file is, with more written before it is done again.
     @Test
     fun `going back that fails half way is done again, with everything written before and after`() {
         laptop.write("Home.md", "# Home")
@@ -283,7 +277,6 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
         git.push(vault.path, null)
     }
 
-    // The other remote, on `master`, from the desktop's vault.
     private fun fillOther(vararg notes: Pair<String, String>) {
         listOf(desktop to false, other to true).forEach { (folder, isBare) ->
             Git

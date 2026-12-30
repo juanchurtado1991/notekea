@@ -6,10 +6,6 @@ import com.testbuddy.SuiteBuilder
 
 private const val REMOVE = "Don’t share with the chat"
 
-/**
- * The chat knows where the person is: a chip over the question field names the open note, and its × keeps it from the
- * chat.
- */
 internal fun SuiteBuilder.chatWorkCases() {
     automated(
         "3.3-12",

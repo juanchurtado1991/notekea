@@ -7,7 +7,6 @@ import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A folder the task does not name is asked for, never named by the model. */
 class FolderNameTest {
     private fun folder(name: String) = PlannedStep(ActionKind.CREATE_FOLDER, mapOf(ActionField.FOLDER to name))
 
@@ -25,7 +24,6 @@ class FolderNameTest {
         assertEquals(listOf(true, true, false, false), held)
     }
 
-    // A fresh batch, 2026-12-13: "write a new note called Focus" put the note in a folder "Focus", then asked where.
     @Test
     fun `the new note's title names no folder, a folder written besides it does`() {
         val written = listOf(

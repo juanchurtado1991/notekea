@@ -23,7 +23,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How a clip of the vault's web sources ends when it does not answer. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClipEndsTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -36,7 +35,6 @@ class ClipEndsTest : ViewModelTestBase() {
 
     private val sites = FakeSourceSites(listOf(page))
 
-    // Whether the model fails on the answer from the pages clipped.
     private var failsOnPages = false
 
     @BeforeTest
@@ -98,7 +96,6 @@ class ClipEndsTest : ViewModelTestBase() {
         )
     }
 
-    // A turn not found, its site's pages listed, and the ones ticked clipped.
     private fun TestScope.clipped(viewModel: ChatViewModel): ChatEntry {
         val id = ask(viewModel, "how do I open a store?").id
         send(viewModel, ChatIntent.OnSiteSearch(id))

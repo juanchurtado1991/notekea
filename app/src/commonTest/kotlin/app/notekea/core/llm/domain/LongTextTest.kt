@@ -6,7 +6,6 @@ import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A long text in a prompt: as it is when it fits, cut to the room left when it does not. */
 class LongTextTest {
     private val engine = FakeLlmEngine().apply {
         isBounded = true

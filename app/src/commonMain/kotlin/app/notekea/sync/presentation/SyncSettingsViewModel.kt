@@ -9,13 +9,8 @@ import app.notekea.sync.domain.TokenStore
 import app.notekea.sync.domain.VaultSizes
 import app.notekea.sync.domain.VaultSync
 import app.notekea.sync.domain.VaultSyncs
-import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 
-/**
- * Settings → Sync for the vault at [vaultPath] (null with none); the vault's size ([VaultSizes]) warns before a GitHub
- * remote that it may be too large for GitHub's free account.
- */
 class SyncSettingsViewModel(
     engines: VaultSyncs,
     private val settingsStore: SyncSettingsStore,
@@ -112,7 +107,6 @@ class SyncSettingsViewModel(
         }
     }
 
-    // A connection that threw is logged, and Connect is enabled again to try once more.
     private fun connectFailed(thrown: Throwable) {
         logger.w(thrown) { FAILED_MESSAGE }
         reduce { it.copy(isBusy = false) }
@@ -125,7 +119,7 @@ class SyncSettingsViewModel(
         if (!current.isConnected) return
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
-            // The address it is connected to: one typed in the field counts only once Connect is clicked.
+            // A typed address counts only once Connect is clicked.
             val saved = vault?.let { settingsStore.read(it) } ?: return@launchLogged
 
             engine.change(saved.copy(isAuto = current.isAuto, intervalMinutes = current.intervalMinutes))

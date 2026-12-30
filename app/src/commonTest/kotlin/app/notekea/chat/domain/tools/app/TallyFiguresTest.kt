@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A tally counts each figure as its line writes it, and says what it does not count. */
 class TallyFiguresTest {
     private val note = RelativePath("Ausgaben.md")
 
@@ -31,7 +30,6 @@ class TallyFiguresTest {
         )
     }
 
-    // The final review of 2026-12-28: -45 and 38 gave 83.
     @Test
     fun `a negative amount takes away, whether the item writes its minus or not`() = runTest {
         val text = "Brot: 38\nRabatt: -45"
@@ -52,7 +50,6 @@ class TallyFiguresTest {
         )
     }
 
-    // The person is told under the answer how such a figure was read: told to the model, it answered worse.
     @Test
     fun `a figure whose mark nothing in its note explains is worked with, and said how it was read`() = runTest {
         val texts = listOf("Dach: 1.250\nBad: 300", "Dach: 1.250\nBad: 300,50")
@@ -68,7 +65,6 @@ class TallyFiguresTest {
         )
     }
 
-    // The pools of 2026-12-28: four areas in "m2" were added as 2 each, eight in all.
     @Test
     fun `the digit of a unit is no amount beside the one it measures`() = runTest {
         val text = "Küche: 12 m2\nBad: 6 m2"
@@ -86,7 +82,6 @@ class TallyFiguresTest {
         )
     }
 
-    // The measurement of 2026-12-28: seven who paid the one price a note writes were counted as one.
     @Test
     fun `a price written once counts each time it is named, and two lines alike count both`() = runTest {
         val text = "Frühbucher: 50 €\n- Ana, bezahlt\n- Uwe, bezahlt"
@@ -99,7 +94,6 @@ class TallyFiguresTest {
         )
     }
 
-    // The grammar lets a call list no more, so the lines past them were left out with no word of it.
     @Test
     fun `a tally of as many lines as a call may list says there may be more`() = runTest {
         val days = (1..ToolRegistry.MOST_ITEMS).map { "Tag $it" }

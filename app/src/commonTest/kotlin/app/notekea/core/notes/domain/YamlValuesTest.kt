@@ -87,8 +87,6 @@ class YamlValuesTest {
         assertEquals(mapOf("Smith, John" to "\"Smith, John\"", "JS" to "JS"), YamlValues.writtenItems(block))
     }
 
-    // The code review of 2026-12-11: a backslash before a quote was taken for an escape in single quotes and after
-    // an escaped backslash, so the quote never closed and the comment stayed in the value.
     @Test
     fun `a comment after a value that ends in a backslash is cut`() {
         assertEquals(

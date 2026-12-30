@@ -24,16 +24,12 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * How a turn starts: the router's schema with a skill named with a quote, the vault's own web sources trusted, the
- * country a search is made in, and a turn that writes framed as a change.
- */
 class TurnStartTest {
     private val engine = FakeLlmEngine()
 
     @Test
     fun `a skill named with a quote and a backslash is escaped in the schema, and its name fits the reply`() = runTest {
-        // Longer than the router's reply was given room for: the reply was cut and read as no route.
+        // Long enough to be cut, and read as no route, if the router's reply limit is too small.
         val long = " of writing a note".repeat(20)
         val name = "Sam's \"best\" way\\$long"
         val written = "\"Sam's \\\"best\\\" way\\\\$long\""
@@ -72,7 +68,6 @@ class TurnStartTest {
         )
     }
 
-    // Asked beside the work, the E2B took a yes for the web's work: the web is a question of its own (2026-12-01).
     @Test
     fun `whether a request needs the web is asked apart from its work, and only of a work that can use it`() = runTest {
         val router = TurnRouter(engine, GhostModelJson())
@@ -93,22 +88,19 @@ class TurnStartTest {
             router.route(TurnTask("research compost"), emptyList()).isWeb
         }
 
-        // The work's schema has no web field: "web" is one of its works only.
         val isAskedTogether = engine.options.any {
             val schema = it.jsonSchema.orEmpty()
             "\"work\"" in schema && "\"web\":{" in schema
         }
 
-        // Organizing can use it since 2026-12-17: "busca en internet… y agrégalo a la nota" is often routed there.
-        // Two calls each, the reading and the work, and whether it is about a person for the three that ask for
-        // the web; the web's work the web was not asked for goes to the notes (2026-12-07).
+        // Two calls each, the reading and the work, plus the private-person question for the three that ask for the
+        // web.
         assertEquals(
             listOf(listOf(true, true, false, true, false), false, 13),
             listOf(routes, isAskedTogether, engine.options.size)
         )
     }
 
-    // The web's runs of 2026-12-03: told to search, the 12B looked up eight neighbours, clients and students.
     @Test
     fun `a request about a private person never gets the web, and the web's work becomes the notes'`() = runTest {
         val router = TurnRouter(engine, GhostModelJson())
@@ -172,7 +164,6 @@ class TurnStartTest {
         assertEquals(listOf(SourceTrust.Trust.TRUSTED, SourceTrust.Trust.NEW), trusts)
     }
 
-    // The web's exams of 2026-12-02: a retired teacher "from Bristol, England" who lives in Lisbon.
     @Test
     fun `where the person lives is what Settings wrote alone, else every line about them`() {
         val about = listOf("Soy de Lima.", "I live in Campo de Ourique, Lisbon, Portugal, since March 2025.")

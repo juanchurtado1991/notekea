@@ -20,7 +20,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat knows where the person is when they say so. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatWorkTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -74,8 +73,6 @@ class ChatWorkTest : ViewModelTestBase() {
             )
         }
 
-    // The developer's smoke of 2026-12-14: with Journal open, notes made from an attachment went to Journal. The place
-    // is told only once its chip is added, a selection unless removed, and both end when the person moves on.
     @Test
     fun `the place is told only once added, and no longer after the person moves on`() = runTest(testDispatcher) {
         val viewModel = started()

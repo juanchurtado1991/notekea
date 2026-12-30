@@ -21,7 +21,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Git settings of a person who uses Git for more than their notes: none of them keeps a vault from syncing. */
 class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
     private val computer = SystemReader.getInstance()
     private val settings = File(root, "gitconfig")
@@ -167,7 +166,6 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         )
     }
 
-    // Their own `git pull` there reads the computer's settings whole: only the vault's keep its line ends.
     @Test
     fun `the vault's own repository says its line ends are kept, and nothing of signing unless it asked for it`() {
         system.writeText("[core]\n\tautocrlf = true\n")
@@ -185,7 +183,6 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         assertEquals(listOf(listOf("false", null), listOf("false", "false")), listOf(connected, keptBy(laptop)))
     }
 
-    // The vault's own repository can ask it too, and JGit throws in the middle of the rebase.
     @Test
     fun `a rebase that fails leaves the vault as it was, not half way`() = runBlocking {
         laptop.write("Plan.md", "first\n")
@@ -220,7 +217,6 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         return connected + rebased + listOf(laptop, desktop).flatMap { synced(it) }
     }
 
-    // Each commit of the remote, the last one first: who made it and the files it holds.
     private fun sharedBy(): List<String> = Git.open(remote).use { git ->
         git.log().all().call().map { commit ->
             val files = TreeWalk(git.repository).use { walk ->
@@ -232,7 +228,6 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         }
     }
 
-    // The line ends and the signature the vault's own file asks for, whatever the computer's settings say.
     private fun keptBy(vault: File): List<String?> {
         val own = Config().apply { fromText(File(vault, ".git/config").readText()) }
         return listOf(own.getString("core", null, "autocrlf"), own.getString("commit", null, "gpgsign"))
@@ -253,7 +248,6 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         }
     }
 
-    // Undoes itself: what cleans a file for the remote gives it back on the other computer.
     private class SwappedCase(input: InputStream, output: OutputStream) : FilterCommand(input, output) {
         override fun run(): Int {
             val text = `in`.use { it.readBytes() }.decodeToString()

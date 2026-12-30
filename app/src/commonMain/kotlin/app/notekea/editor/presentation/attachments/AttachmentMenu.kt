@@ -29,7 +29,6 @@ private const val WIDTH_LARGE_DP = 600
 private const val WIDTH_MEDIUM_DP = 400
 private const val WIDTH_SMALL_DP = 200
 
-/** The ⋯ menu of an embedded file's [card]; what was read of the file ([view]) decides which items it has. */
 @Composable
 internal fun AttachmentMenu(
     card: NoteCard,
@@ -80,7 +79,6 @@ internal fun AttachmentMenu(
     )
 }
 
-/** What opens the file, the note or the video of [view]; null when it is missing. */
 private fun openOf(
     view: AttachmentView,
     openLink: (String) -> Unit,
@@ -113,7 +111,6 @@ private fun openOf(
     }
 }
 
-/** The width submenu, with the one the note asks for checked. */
 @Composable
 private fun widthItem(
     card: NoteCard,

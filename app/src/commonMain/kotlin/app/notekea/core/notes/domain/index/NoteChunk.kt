@@ -2,10 +2,7 @@ package app.notekea.core.notes.domain.index
 
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * [range] is in the note's body; [text] is exactly that part, so a citation can be checked word for word; [tokens] as
- * [TokenEstimate] counts it.
- */
+/** text is exactly the body part at range, so citations can be checked word for word. */
 data class NoteChunk(
     val note: RelativePath,
     val index: Int,

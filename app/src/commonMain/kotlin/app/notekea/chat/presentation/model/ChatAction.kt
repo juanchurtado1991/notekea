@@ -6,11 +6,6 @@ import app.notekea.chat.domain.actions.DonePlan
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.PlanPaths
 
-/**
- * What the chat did or proposes for a request that is not a question: the tables it [found], the steps [shown] at once,
- * the [steps] on the card, those the person [left] out (by index), what was [done], why some are not on it
- * ([leftOut]), or the [problem] that stopped it.
- */
 data class ChatAction(
     val status: ActionStatus,
     val found: List<FoundNotes> = emptyList(),
@@ -21,29 +16,18 @@ data class ChatAction(
     val left: Set<Int> = emptySet(),
     val leftOut: List<ActionProblem> = emptyList()
 ) {
-    /**
-     * A request that only showed a note leaves nothing to continue, so the next message is its own; a change made still
-     * may be continued.
-     */
     val isOver: Boolean get() = shown.isNotEmpty()
 
-    /** The doubt about today's note, while the card waits to be told which one takes a change still [chosen]. */
     val unclearDay: ActionProblem.DayUnclear?
         get() = (problem as? ActionProblem.DayUnclear)
             ?.takeIf { status == ActionStatus.PROPOSED && chosen.any { it.isForToday } }
 
-    /** [steps] as they are with those [left] out: a change of a note no longer moved finds it where it is. */
     val current: List<ActionStep> get() = if (left.isEmpty()) steps else PlanPaths.of(steps, left)
 
-    /** The steps Do it makes: those still checked. */
     val chosen: List<ActionStep> get() = current.filterIndexed { index, _ ->
         index !in left
     }
 
-    /**
-     * The step at [index] left out, or back: the steps that need a note it makes go out with it, and those that make a
-     * note it needs come back with it.
-     */
     fun toggled(index: Int): ChatAction {
         val isLeaving = index !in left
         val makers = PlanPaths.makersOf(steps)

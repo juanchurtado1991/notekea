@@ -6,7 +6,6 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Text added to a note again takes the earlier one's place when it holds all of it; other text is its own. */
 class RewrittenAppendTest {
     private fun appended(text: String) = PlannedStep(
         ActionKind.APPEND_TEXT,
@@ -25,7 +24,6 @@ class RewrittenAppendTest {
         )
     }
 
-    // Two tips under one label, or two lists under one heading: the second took the first's place, and it was lost.
     @Test
     fun `text that starts as the earlier did and leaves a line of it out stays beside it`() {
         val pairs = listOf(
@@ -44,7 +42,6 @@ class RewrittenAppendTest {
         assertEquals(listOf(null, null, null, null), replaced)
     }
 
-    // Two lines of small letters that differ in one word were taken for one said again, and the first was lost.
     @Test
     fun `lines that differ in a word are both kept, in any language, and so is one said in other words`() {
         val pairs = listOf(
@@ -90,7 +87,6 @@ class RewrittenAppendTest {
         )
     }
 
-    // Review of the repeated text (2026-12-12): close items of their own are not one said again.
     @Test
     fun `items alike but of their own stay apart`() {
         val pairs = listOf(
@@ -112,7 +108,6 @@ class RewrittenAppendTest {
         assertEquals(listOf(null, null, null, null, null, null), replaced)
     }
 
-    // The review of 2026-12-20: a box with no space after it and a link left open stopped counting as items.
     @Test
     fun `a task written with no space after its box and a link left open are items of their own`() {
         val pairs = listOf(
@@ -129,7 +124,6 @@ class RewrittenAppendTest {
         assertEquals(listOf(null, null), replaced)
     }
 
-    // Review of #240: links, times, dates and a one-word label are each their own line.
     @Test
     fun `lines whose start is a link, a time, a date or a short label stay apart`() {
         val pairs = listOf(

@@ -8,7 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 
-/** The sums an answer writes out: the right ones are known, and none is ever written over. */
 class SumsCheckedTest {
     @Test
     fun `the total of a sum is given when it is right and whole`() {
@@ -24,7 +23,6 @@ class SumsCheckedTest {
         )
     }
 
-    // Review 2026-12-11: a decimal with three digits after the point was read as thousands.
     @Test
     fun `a decimal with three digits is no thousands when the sum reads it as a decimal`() {
         assertEquals(
@@ -39,7 +37,6 @@ class SumsCheckedTest {
         )
     }
 
-    // The review of 2026-12-28: "1 200 + 300 = 1 500" came out as "1 200 + 300 = 500 500", and "2 h" as "120 h".
     @Test
     fun `a sum is given as the model wrote it, stopped by the person or not`() = runTest {
         val sums = listOf(

@@ -5,7 +5,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Asked whether the chat can search the web, the guide says it can. */
 class HelpWebTopicTest {
     private val guide = HelpGuide.of(File(GUIDE).readText())
 

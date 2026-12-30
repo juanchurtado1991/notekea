@@ -8,12 +8,7 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
-/**
- * A note's text with a task added after its last open task (else its last task) and that item's lines, in its quote or
- * callout. At the note's end ([AppendedText]) when it has no task.
- */
 internal object TaskInserted {
-    // What is before a line's text: its indent and the quote marks of a quote or callout.
     private val LEAD = MarkdownSyntax.QUOTE_PREFIX
 
     fun of(before: String, added: String): String {
@@ -31,8 +26,7 @@ internal object TaskInserted {
             lead
         )
 
-        // Before the item's last line break, in that line's own ending, or the note's where the note ends with it: no
-        // other line of the note changes.
+        // Inserted with that line's own ending, so no other line of the note changes.
         val isCrlf = at > 0 && before[at - 1] == '\r'
         val cut = if (isCrlf) at - 1 else at
 
@@ -46,8 +40,6 @@ internal object TaskInserted {
             before.substring(cut)
     }
 
-    // Where the item whose line ends at [from] ends: past the lines under it, indented deeper than [lead] or carrying
-    // on its text, in the same quote; never past a blank line, a heading or another item of its list.
     private fun itemEndOf(text: String, from: Int, lead: String): Int {
         var end = from
 

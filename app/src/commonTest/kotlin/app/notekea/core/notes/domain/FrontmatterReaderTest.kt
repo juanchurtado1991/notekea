@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note's frontmatter read as typed properties, as Obsidian types them. */
 class FrontmatterReaderTest {
     private val reader = FrontmatterReader()
 
@@ -37,7 +36,6 @@ class FrontmatterReaderTest {
         )
     }
 
-    // The code review of 2026-11-13: "rating: 4 # of 5" was the text "4 # of 5", no number.
     @Test
     fun `a comment after a value is no part of it, a hash inside quotes or at its start is`() {
         val values = listOf("4 # of 5", "true   # for now", "\"Issue #12\" # the ticket", "#inbox", "C#")
@@ -45,7 +43,6 @@ class FrontmatterReaderTest {
         assertEquals(listOf("4", "true", "\"Issue #12\"", "#inbox", "C#"), values.map { YamlValues.withoutComment(it) })
     }
 
-    // Bug hunt S7: the apostrophe in "Don't" opened a quote, so the comment after it stayed in the value.
     @Test
     fun `an apostrophe inside a value opens no quote, one at its start or in a list item does`() {
         val values = listOf(
@@ -62,7 +59,6 @@ class FrontmatterReaderTest {
         )
     }
 
-    // Bug hunt S6: a comment line under a property turned its value into an unreadable one.
     @Test
     fun `a comment line under a property leaves its value as it is`() {
         val content = reader.read("---\nstatus: draft\n# kept for later\nrating: 4\n  # five\n---\n")

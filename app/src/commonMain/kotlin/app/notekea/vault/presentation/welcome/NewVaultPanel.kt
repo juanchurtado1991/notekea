@@ -34,11 +34,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val UNIX_SEPARATOR = "/"
 private const val WINDOWS_SEPARATOR = "\\"
 
-/**
- * Inline "Create a new vault" panel: a suggested name and location, so a first-time user only has to press "Create
- * vault", and a sentence saying exactly which folder will be created. The name field takes focus when the panel opens,
- * Enter creates and Esc cancels; errors appear under the field they are about.
- */
 @Composable
 internal fun NewVaultPanel(
     form: NewVaultForm,

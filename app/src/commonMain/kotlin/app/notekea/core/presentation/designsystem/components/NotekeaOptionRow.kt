@@ -22,7 +22,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val TINT_ALPHA = 0.10f
 
-/** One of a few ways to go on; the [isSuggested] one takes the theme's color. The whole row is the button. */
 @Composable
 fun NotekeaOptionRow(
     title: String,
@@ -83,8 +82,7 @@ fun NotekeaOptionRow(
 private fun OptionTitle(title: String, badge: String?) {
     val colors = MaterialTheme.colorScheme
 
-    // Where the two do not fit on a line the badge goes under the title, whole: squeezed beside it, its word would
-    // break in two.
+    // Squeezed beside the title, the badge's word would break in two, so it wraps whole.
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalArrangement = Arrangement.spacedBy(2.dp),

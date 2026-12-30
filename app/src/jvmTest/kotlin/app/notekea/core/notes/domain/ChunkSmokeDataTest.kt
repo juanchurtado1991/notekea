@@ -8,11 +8,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.measureTime
 
-/**
- * Chunking on every note of `smoke-data` (the Sample Vault, the Ghost Serializer repository as notes and the
- * rest): each chunk is exactly its part of the body and at most the maximum size, the chunks keep every word of the
- * body in order, and their headings are the outline's. Chunking the Ghost Serializer vault stays quick.
- */
 class ChunkSmokeDataTest {
     private val sections = NoteSections(OutlineFinder())
     private val chunkNote = ChunkNoteUseCase(sections)
@@ -34,7 +29,7 @@ class ChunkSmokeDataTest {
 
         notes.forEach { chunkNote(NOTE, it) }
 
-        // The best of a few runs: another process on a busy machine is not the chunker being slow.
+        // The best of a few runs, so another process on a busy machine does not fail the test.
         val time = List(TIMED_RUNS) {
             measureTime {
                 notes.forEach { chunkNote(NOTE, it) }
@@ -55,7 +50,6 @@ class ChunkSmokeDataTest {
         }
     } + outOfOrder(chunks) + lostText(body, chunks)
 
-    /** Whether [chunk]'s headings are those of the outline's section it starts in, or the first of them. */
     private fun hasOutlineHeadings(body: String, chunk: NoteChunk): Boolean = sections.of(body = body).any { section ->
         chunk.range.first in section.range &&
             section.headingPath.take(n = chunk.headingPath.size) == chunk.headingPath
@@ -77,7 +71,7 @@ class ChunkSmokeDataTest {
     private companion object {
         val NOTE = RelativePath("Note.md")
 
-        // Generous for the slowest CI runner: it takes a few tens of milliseconds on a laptop.
+        // Generous for the slowest CI runner: a laptop takes a few tens of milliseconds.
         private const val TIMED_RUNS = 3
         const val BUDGET_MILLIS = 1_000
     }

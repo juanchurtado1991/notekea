@@ -12,10 +12,6 @@ import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 
-/**
- * Automated smoke runs of the editor: typing saved to the file, a task checked with its shortcut, the outline beside
- * the note (in its margin or from its toolbar button) and a toolbar format, on a copy of the Sample Vault.
- */
 @OptIn(ExperimentalTestApi::class)
 class EditorRunTest {
     @Test
@@ -45,7 +41,6 @@ class EditorRunTest {
         openVault(app, SAMPLE_VAULT, HOME)
         openNote(AREPAS, INGREDIENTS)
 
-        // A narrow pane shows the outline as a toolbar button, a wide one in the note's margin.
         val button = hasContentDescription(OUTLINE)
         val list = hasContentDescription(OUTLINE_LIST)
 

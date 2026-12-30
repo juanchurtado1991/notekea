@@ -28,10 +28,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val FIELD_VERTICAL_PADDING_DP = 1
 
-/**
- * Single-line field that edits a name in place: it selects all when it appears, Enter submits, Esc cancels. Key events
- * stop at the field, so it can sit inside a clickable row.
- */
 @Composable
 fun NotekeaInlineTextField(
     value: String,
@@ -46,7 +42,7 @@ fun NotekeaInlineTextField(
 
     val focusRequester = remember { FocusRequester() }
 
-    // Whole, with the letters an input method is still composing, not the text and selection alone.
+    // Keeps the whole TextFieldValue, so letters an input method is composing are not lost.
     var field by remember {
         mutableStateOf(TextFieldValue(value, TextRange(0, value.length)))
     }
@@ -70,8 +66,7 @@ fun NotekeaInlineTextField(
                 if (state.isFocused) hasHadFocus = true
                 if (!state.isFocused && hasHadFocus) onFocusLost?.invoke()
             }.submitOrCancelOnKeys(onSubmit = onSubmit, onCancel = onCancel)
-            // Space is typed as text; its key events must not reach a clickable parent (a tree row), where Space
-            // clicks, which would take focus from the field and end the edit.
+            // Space must not reach a clickable parent, where it clicks, taking focus and ending the edit.
             .onKeyEvent { it.key == Key.Spacebar },
         textStyle = MaterialTheme.typography.bodyMedium.copy(colors.onSurface),
         singleLine = true,

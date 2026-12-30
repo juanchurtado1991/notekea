@@ -10,11 +10,9 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import org.apache.poi.xwpf.usermodel.XWPFDocument
 import java.io.File
 
-/** Real documents written for the tests, each with one sentence to find: what a vault holds, made on the spot. */
 internal object DocumentFixtures {
     const val SENTENCE = "Trams climb the hills of Alfama."
 
-    /** A PDF of two pages, [SENTENCE] on the second; with [isBlank], two pages without text, as a scan. */
     fun pdf(file: File, isBlank: Boolean = false) = PDDocument().use { document ->
         listOf("Lisbon, first page.", SENTENCE).forEach { line ->
             val page = PDPage()
@@ -74,7 +72,6 @@ internal object DocumentFixtures {
 
     fun html(file: File) = file.writeText("<html><body><h1>Lisbon</h1><p>$SENTENCE</p></body></html>")
 
-    /** An EPUB of one chapter, written by hand: the zip layout every e-book reader opens. */
     fun epub(file: File) = zip(
         file,
         listOf(
@@ -90,10 +87,8 @@ internal object DocumentFixtures {
         )
     )
 
-    /** An OpenDocument text, written by hand: its mimetype first, then its content. */
     fun odt(file: File) = odt(file, "<text:p>$SENTENCE</text:p>")
 
-    /** A title, then a table whose cells hold paragraphs, a list and a table of their own, then a last line. */
     fun odtWithTable(file: File) = odt(
         file,
         "<text:p>Costs</text:p><table:table>" +

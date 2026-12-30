@@ -1,9 +1,5 @@
 package app.notekea.charts.domain
 
-/**
- * Ideas under headings with no arrow between them, laid out by the code as a grid of groups, two to a row, each of the
- * canvas's colours with a box per idea: a SWOT's four quadrants, the pros and cons of a choice.
- */
 internal object ChartGroups {
     private const val COLUMNS = 2
     private const val GROUP_WIDTH = 380
@@ -13,11 +9,8 @@ internal object ChartGroups {
     private const val ITEM_GAP = 15
     private const val PADDING = 20
 
-    // Green, red, cyan, orange, yellow, purple: a SWOT's strengths, weaknesses, opportunities and threats in the
-    // colours they are drawn in, as Obsidian numbers its six.
     private val COLORS = listOf("4", "1", "5", "2", "3", "6")
 
-    /** The chart of [groups], each its heading and its ideas, in order. */
     fun of(groups: List<Group>): Chart {
         val heights = groups.map { heightOf(it.items.size) }
         val rowHeights = heights.chunked(size = COLUMNS).map { it.max() }
@@ -74,6 +67,5 @@ internal object ChartGroups {
 
     private fun heightOf(items: Int): Int = HEADER + items * (ITEM_HEIGHT + ITEM_GAP) + PADDING
 
-    /** A heading of the chart's text and the ideas written under it. */
     data class Group(val name: String, val items: List<String>)
 }

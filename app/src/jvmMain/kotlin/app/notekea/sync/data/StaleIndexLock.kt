@@ -6,16 +6,12 @@ import java.io.File
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * The `.git/index.lock` a sync killed half way leaves behind: while it is there Git refuses every commit, so the vault
- * never synced nor repaired again. A lock minutes old is no one's: a sync holds it for seconds.
- */
+/** A sync killed midway leaves index.lock and Git refuses every commit; an old one is nobody's. */
 internal object StaleIndexLock {
     private val logger = Logger.withTag("Sync")
     private val STALE_AFTER = 5.minutes
     private const val INDEX_LOCK = "index.lock"
 
-    /** Deletes the index lock of the repository in [vault] when it is old enough to be left over. */
     fun clear(vault: File, now: Instant) {
         val lock = File(vault, "${Constants.DOT_GIT}/$INDEX_LOCK")
         val age = now.toEpochMilliseconds() - lock.lastModified()

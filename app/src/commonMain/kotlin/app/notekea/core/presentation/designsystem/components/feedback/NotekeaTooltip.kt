@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 
 private const val TOOLTIP_SEPARATOR = "  "
 
-/** [content] with a tooltip of [label] and [shortcutHint] on hover, below it or beside it when [isBeside]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotekeaTooltip(
@@ -26,8 +25,8 @@ fun NotekeaTooltip(
             if (isBeside) TooltipAnchorPosition.End else TooltipAnchorPosition.Below
         ),
         {
-            // Its text is in another layer of the window: left selectable inside selectable text, a press there
-            // crashes while the selection sorts texts of two layers.
+            // Selectable text in another window layer, inside selectable text, crashes on press while selection sorts
+            // the two layers.
             DisableSelection {
                 PlainTooltip {
                     Text(listOfNotNull(label, shortcutHint).joinToString(TOOLTIP_SEPARATOR))

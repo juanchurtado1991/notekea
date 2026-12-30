@@ -34,10 +34,6 @@ private const val MUTED_ALPHA = 0.5f
 private const val PROGRESS_HEIGHT_DP = 3
 private const val PROGRESS_WIDTH_DP = 56
 
-/**
- * Note info's rows as a compact table: words, reading time, links, tags, tasks when there are any, then the file's
- * times where known.
- */
 @Composable
 internal fun NoteInfoRows(info: NoteInfo) {
     Column(Modifier.padding(bottom = NotekeaDimensions.SpacingS)) {
@@ -83,10 +79,6 @@ private fun StatsRows(stats: NoteStats) {
     }
 }
 
-/**
- * One inspector row: muted [label] in its own column and [value] beside it, muted too when [isMuted], with an optional
- * [progress] bar.
- */
 @Composable
 private fun InfoRow(
     label: String,

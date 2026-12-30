@@ -14,7 +14,6 @@ import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The graph button beside a note's star opens the graph around that note. */
 @OptIn(ExperimentalTestApi::class)
 class EditorHeaderGraphTest {
     @Test

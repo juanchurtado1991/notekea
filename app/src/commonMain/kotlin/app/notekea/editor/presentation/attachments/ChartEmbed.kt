@@ -24,7 +24,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PICTURE_DP = 280
 
-/** A chart embedded in a note, drawn whole over its name; a click opens it in its editor. */
 @Composable
 internal fun ChartEmbed(
     path: RelativePath,
@@ -40,7 +39,6 @@ internal fun ChartEmbed(
         .clip(shape = shape)
         .border(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant, shape = shape)
         .clickable(role = Role.Button, onClick = onOpen)
-        // A hand, as over every other thing a click opens; the picture's own cursor never shows through.
         .pointerHoverIcon(PointerIcon.Hand, true)
 
     Column(card) {

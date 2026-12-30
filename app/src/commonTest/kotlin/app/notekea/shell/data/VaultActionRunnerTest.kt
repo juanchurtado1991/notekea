@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat's actions carried out on fakes of the vault: each change written as planned and taken back by Undo. */
 class VaultActionRunnerTest {
     private val vault = ChatRunnerFixture()
     private val store = vault.store
@@ -93,8 +92,6 @@ class VaultActionRunnerTest {
 
         val newest = runner.undo(VAULT, plans.last())
 
-        // The oldest journal was let go (memory leak hunt): undoing it does nothing, and says it cannot (the
-        // code review of 2026-11-13: it said "undone"); the newest still undoes.
         assertEquals(
             listOf<Any>(Outcome.Failure(ActionProblem.CannotUndo), Outcome.Success(Unit)),
             listOf<Any>(oldest, newest)
@@ -135,8 +132,6 @@ class VaultActionRunnerTest {
         )
     }
 
-    // The code review of 2026-11-13: Undo trashed a note the chat made even after the person wrote in it, and
-    // "move it to .." took a note out of the vault.
     @Test
     fun `a note made is not trashed by Undo once the person changed it, and nothing moves out of the vault`() =
         runTest {

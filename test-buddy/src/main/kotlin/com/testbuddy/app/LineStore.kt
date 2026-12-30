@@ -3,10 +3,6 @@ package com.testbuddy.app
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * Keeps items in [file], one line each of tab-separated fields ([LineEscape]d): [fields] writes an item, [parse] reads
- * one back (null for a line it cannot read) and [id] keys the items loaded.
- */
 internal class LineStore<T>(
     private val file: Path,
     private val fields: (T) -> List<String>,

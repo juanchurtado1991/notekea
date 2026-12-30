@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.FuzzyMatcher
 import app.notekea.graph.presentation.model.GraphScope
 import app.notekea.graph.presentation.model.GraphState
 
-/** Find in the graph: notes whose names match the query, stepped through and centered one by one. */
 internal class GraphSearch(private val fuzzyMatcher: FuzzyMatcher, private val host: GraphHost) {
     fun close() {
         host.reduce {

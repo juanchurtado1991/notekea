@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The notes a turn worked on, which a follow-up's "that note" may mean. */
 class TurnNotesTest {
     private val cited = AnswerSource(
         1,
@@ -63,8 +62,6 @@ class TurnNotesTest {
         )
     }
 
-    // The user suite of 2026-12-09: "now format that note" after a summary of Dune rewrote Books/Dune, the note the
-    // summary was written from, and took two of its lines.
     @Test
     fun `a note written from another is the new one, never the one it was written from`() {
         val summary = ChatTurn(
@@ -92,7 +89,6 @@ class TurnNotesTest {
         assertEquals(listOf("Summary of Dune"), pathsOf(summary))
     }
 
-    // Review: a chart drawn from a recipe leaves the recipe meant, and a new note is named as its file is.
     @Test
     fun `a chart keeps the cited note meant, and a new note is named by its file`() {
         fun proposed(change: ProposedChange) = ChatTurn(
@@ -138,7 +134,6 @@ class TurnNotesTest {
         null
     )
 
-    // The review of 2026-12-28: known by its title, "that note" was the first of the vault with its name.
     @Test
     fun `a new note is known by the file it was made in, or by its name when it was moved since`() {
         val made = RelativePath("Work/Plan.md")
@@ -165,7 +160,6 @@ class TurnNotesTest {
         assertEquals(listOf(TurnNote("Recipes/Arepas")), TurnNotes.of(kept(clip), emptyList()))
     }
 
-    // Review of #233: "ponle rating 5 a dune", its card still waiting, then "sapiens también", which replaces it.
     @Test
     fun `the properties a proposal sets, its card replaced or not`() {
         val rated = ChatTurn(

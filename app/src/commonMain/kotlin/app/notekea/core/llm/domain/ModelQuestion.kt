@@ -2,10 +2,7 @@ package app.notekea.core.llm.domain
 
 import app.notekea.core.domain.Outcome
 
-/**
- * A short question to the model whose failure the asker handles. Under a JSON schema it runs at temperature 0 unless
- * asked otherwise.
- */
+/** With a JSON schema, the temperature is 0 unless asked otherwise. */
 object ModelQuestion {
     suspend fun outcomeOf(
         llmEngine: LlmEngine,

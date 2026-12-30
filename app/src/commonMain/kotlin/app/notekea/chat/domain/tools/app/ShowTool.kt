@@ -14,10 +14,6 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeChecks
 import app.notekea.core.domain.Outcome
 
-/**
- * Something the app shows at once as the turn's end: a note opened, a panel, a search, the theme; nothing changes, so
- * no card.
- */
 class ShowTool(
     override val name: String,
     override val description: String,
@@ -40,10 +36,6 @@ class ShowTool(
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = ToolResult("$name: shown.")
 
-    /**
-     * The step [call] shows, checked against the vault, or what is wrong with it, bracketed as the loop's own line
-     * rather than a result.
-     */
     suspend fun shown(call: ToolCall, context: ToolContext): Outcome<List<ActionStep>, ToolResult> {
         val step = PlannedStep(
             kind,

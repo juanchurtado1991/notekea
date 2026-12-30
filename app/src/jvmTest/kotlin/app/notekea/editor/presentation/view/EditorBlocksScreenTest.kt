@@ -22,11 +22,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The editor's page is a list of the note's blocks, and only the cursor's block is a text field: clicks, keys and
- * drags move the cursor and the selection from one block to another as if the note were one text. Rendered headless
- * on the AWT event thread; positions are those of a 900 × 600 px window.
- */
 @OptIn(InternalComposeUiApi::class)
 class EditorBlocksScreenTest {
     private val clock = SceneClock(frameNanos = SceneClock.MENU_FRAME_NANOS)
@@ -62,7 +57,6 @@ class EditorBlocksScreenTest {
             focus.requestFocus()
             clock.settle(scene)
 
-            // The block keeps the blank line after it: one arrow to it, another out of the block.
             listOf(Key.DirectionRight, Key.DirectionRight).forEach {
                 press(scene, it)
             }
@@ -102,7 +96,6 @@ class EditorBlocksScreenTest {
 
             assertEquals(TextRange(rest - 1), buffer.selection)
 
-            // The heading's block ends before its blank line's break, which Delete takes.
             buffer.edit { selection = TextRange("# Arepas\n".length) }
             clock.settle(scene)
 

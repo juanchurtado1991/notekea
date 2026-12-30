@@ -4,7 +4,6 @@ import app.notekea.chat.domain.replies.HelpTopic
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/** Asks which topics of the app's guide a question is about, by their titles, whatever its language. */
 internal object HelpTopicPrompt {
     const val MOST_TOPICS = 3
 
@@ -28,7 +27,6 @@ internal object HelpTopicPrompt {
         )
     }
 
-    /** The shape of the reply about [count] topics. */
     fun schemaOf(count: Int): String {
         val numbers = (0..count).joinToString(",") { "\"$it\"" }
 
@@ -36,7 +34,6 @@ internal object HelpTopicPrompt {
             "$numbers]},\"minItems\":1,\"maxItems\":$MOST_TOPICS}},\"required\":[\"$TOPICS\"]}"
     }
 
-    /** The [topics] the model's [reply] numbers, in its order; none for 0, null when it names no number. */
     fun of(reply: String, topics: List<HelpTopic>): List<HelpTopic>? {
         val numbers = NUMBER
             .findAll(reply)

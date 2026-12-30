@@ -14,11 +14,7 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 
-/**
- * [ChatHistoryStore] as one JSON file per vault in [folder], named by a hash of the vault's path, written whole as a
- * note is ([writeWhole]), so a crash never leaves half a history; writes go one at a time. A file that cannot be read
- * is an empty chat: the chat goes on, and the file is set aside before the next write, never written over.
- */
+/** A file that cannot be read is an empty chat, set aside before the next write, never written over. */
 class FileChatHistoryStore(
     private val fileSystem: FileSystem,
     private val folder: Path,
@@ -27,7 +23,6 @@ class FileChatHistoryStore(
     private val logger = Logger.withTag(LOG_TAG)
     private val writing = Mutex()
 
-    // The files not read, whose turns are still in them.
     private val unread = mutableSetOf<Path>()
 
     override suspend fun load(vaultPath: String): Conversation = withContext(dispatchers.io) {
@@ -42,7 +37,6 @@ class FileChatHistoryStore(
         } catch (exception: IOException) {
             unreadable(file, exception)
         } catch (exception: RuntimeException) {
-            // A file written by another version or damaged.
             unreadable(file, exception)
         }
     }
@@ -70,7 +64,6 @@ class FileChatHistoryStore(
         }
     }
 
-    // [file] kept under a name of its own; it throws when it cannot be, and nothing is written over it.
     private fun setAside(file: Path) {
         val aside = generateSequence(1) { it + 1 }
             .map { folder / "${file.name.removeSuffix(JSON_SUFFIX)}$ASIDE$it$JSON_SUFFIX" }
@@ -80,7 +73,6 @@ class FileChatHistoryStore(
         unread -= file
     }
 
-    /** The history of the vault emptied, with what was set aside of it. */
     override suspend fun clear(vaultPath: String) = withContext(dispatchers.io) {
         writing.withLock {
             try {

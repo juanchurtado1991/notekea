@@ -3,7 +3,6 @@ package app.notekea.core.notes.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A YouTube video's address in each form people paste, and what is not one. */
 class YouTubeLinksTest {
     @Test
     fun `every form of a video's address gives its id, other addresses none`() {
@@ -20,7 +19,7 @@ class YouTubeLinksTest {
                 "https://www.youtube.com/@notekea",
                 "https://www.youtube.com/playlist?list=PL123",
                 "https://notyoutube.com/watch?v=$ID",
-                // A page of youtube.com named with eleven letters is not a video (bug hunt, 2026-11-11).
+                // A youtube.com page named with eleven letters is not a video.
                 "https://www.youtube.com/channelpage",
                 "attachments/trip.mp4"
             ).map { YouTubeLinks.idOf(it) }

@@ -16,10 +16,6 @@ import app.notekea.settings.domain.SettingsHelpStep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 
-/**
- * Ask about Settings, built on the chat's help ([AnswerHelpUseCase]): the guide's topic on the open section is always
- * read, beside the ones the question names.
- */
 class SettingsHelpFromGuide(
     private val answerHelp: AnswerHelpUseCase,
     private val conventions: PlatformConventions
@@ -56,7 +52,6 @@ class SettingsHelpFromGuide(
     internal companion object {
         private const val ABOUT_TITLE = "Settings: keyboard shortcuts, version, diagnostics, licenses"
 
-        /** The title of the guide's topic on the section [topic], read whatever the question says; null for none. */
         fun titleOf(topic: SettingsTopic): String? = when (topic) {
             SettingsTopic.GENERAL -> "Settings, General: the app's language and what shows at startup"
             SettingsTopic.APPEARANCE -> "Color theme and appearance: light, dark, less motion"

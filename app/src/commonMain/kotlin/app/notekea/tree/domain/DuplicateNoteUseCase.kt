@@ -8,10 +8,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.createFilled
 import app.notekea.core.notes.domain.createUnderFreeName
 
-/**
- * Makes a copy of a note beside it, named after it with `suffix` (the localized "copy"), numbered when that is
- * taken, and returns the copy's path. The note itself is only read.
- */
 class DuplicateNoteUseCase(
     private val noteFileOperations: NoteFileOperations,
     private val noteContentStore: NoteContentStore

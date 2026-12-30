@@ -44,11 +44,6 @@ private const val DOT_SIZE = 2f
 private const val DOT_EVERY = 2
 private const val TEXT_CACHE = 64
 
-/**
- * The editor's canvas on a grid of dots: a press chooses a box or an arrow (Shift adds or takes out) and a drag moves
- * every box chosen; the dot on a chosen box's right side joins it to the box it is dragged to, its corner resizes it;
- * a drag elsewhere pans, with Shift it frames boxes to choose; the wheel zooms, and a second click writes.
- */
 @Composable
 internal fun ChartCanvas(
     chart: Chart,
@@ -65,7 +60,7 @@ internal fun ChartCanvas(
     val edits by rememberUpdatedState(onEdit)
     val ended by rememberUpdatedState(onDragEnd)
 
-    // Read as each press starts: a key of the chart would end a drag at its first move, which changes the chart.
+    // Read as each press starts: keying on the chart would end a drag at its first move.
     val gestures = modifier
         .onSizeChanged {
             editing.fit(it.toSize(), density)
@@ -124,7 +119,7 @@ private fun DrawScope.drawGhost(shape: ChartShape, at: Offset, view: ChartView, 
     drawPath(outline, paint.chosen, style = Stroke(1.5f))
 }
 
-// The grid's dots in one call: one circle each was thousands of calls a frame.
+// One draw call for all the dots: a circle each was thousands of calls a frame.
 private fun DrawScope.drawGrid(view: ChartView, paint: ChartPaint) {
     val step = ChartEdits.GRID * DOT_EVERY * view.scale
     if (step < DOT_SIZE * 4) return
@@ -186,7 +181,6 @@ private fun DrawScope.drawHandles(
 private fun singleChosen(chart: Chart, editing: ChartEditing): ChartNode? =
     editing.chosen.singleOrNull()?.let { chart.nodeOf(it) }
 
-// The corner to resize by, when the box is tall enough on screen that it does not cover the side dots.
 private fun cornerHandle(node: ChartNode, view: ChartView): Offset? {
     val isRoomy = node.height * view.scale / 2 > HANDLE_RADIUS * 4
 
@@ -195,7 +189,6 @@ private fun cornerHandle(node: ChartNode, view: ChartView): Offset? {
         .takeIf { isRoomy }
 }
 
-// What the press [down] does, by where it starts: the corner, a side's dot, a box, an arrow, or nothing.
 private suspend fun AwaitPointerEventScope.pressed(
     down: PointerInputChange,
     chart: Chart,
@@ -267,7 +260,6 @@ private suspend fun AwaitPointerEventScope.chooseAndDrag(
         id
     )
 
-    // A box Shift took out of the choice moves nothing.
     val isMoving = node != null && node.id in editing.chosen
 
     val moving = chart
@@ -309,7 +301,6 @@ private suspend fun AwaitPointerEventScope.resize(
     onEdit(ChartEdit.Resize(node.id, width, height))
 }
 
-// Follows the pointer that went [down] until it is let go: [onMove] gets how far it moved, the last step and where.
 internal suspend fun AwaitPointerEventScope.drag(
     down: PointerInputChange,
     onMove: (moved: Offset, delta: Offset, position: Offset) -> Unit

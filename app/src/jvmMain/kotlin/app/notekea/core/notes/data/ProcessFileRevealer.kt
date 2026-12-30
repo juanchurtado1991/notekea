@@ -12,11 +12,6 @@ import kotlin.io.path.Path
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 
-/**
- * [FileRevealer] with each system's own command: `open -R` on macOS, `explorer /select,` on Windows (which exits with 1
- * even when it worked, so starting it counts as success) and on Linux the `FileManager1.ShowItems` D-Bus call, or
- * `xdg-open` on the containing folder. An entry that no longer exists is reported instead.
- */
 class ProcessFileRevealer(
     private val operatingSystem: OperatingSystem,
     private val runCommand: (List<String>) -> Int?,
@@ -54,7 +49,6 @@ class ProcessFileRevealer(
         }
     }
 
-    /** The vault itself when its folder is gone (moved or renamed while open), otherwise the entry. */
     private fun missingError(vaultPath: String, path: RelativePath): NotesError = if (Path(vaultPath).isDirectory()) {
         NotesError.EntryMissing(path.value)
     } else {
@@ -84,7 +78,7 @@ class ProcessFileRevealer(
         private const val DBUS_DESTINATION = "--dest=org.freedesktop.FileManager1"
         private const val DBUS_OBJECT_PATH = "/org/freedesktop/FileManager1"
 
-        // A method call that waits for its answer: without it, dbus-send succeeds with no file manager there.
+        // Without waiting for the reply, dbus-send succeeds even with no file manager there.
         private const val DBUS_PRINT_REPLY = "--print-reply"
         private const val DBUS_SEND = "dbus-send"
         private const val DBUS_SESSION = "--session"

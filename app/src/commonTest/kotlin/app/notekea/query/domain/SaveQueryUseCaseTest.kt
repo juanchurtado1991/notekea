@@ -7,7 +7,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A query saved to a note, as a block at its end. */
 class SaveQueryUseCaseTest {
     private val store = FakeNoteContentStore()
     private val apply = ApplyLinkUpdatesUseCase(store)

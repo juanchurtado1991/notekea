@@ -10,13 +10,7 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * Whether the person speaks of one note where the frame reads every one and the turn changes several: "delete the note
- * in the Trips folder" is one, whichever of its notes it is. It is asked by the grammar of the request, once a turn,
- * and only of such a change. A reply that cannot be read, or cannot tell, is no word for several.
- */
 internal class OneOrMore(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
-    /** The notes the turn of [state] changes when the request is of one of them; empty when it is not in doubt. */
     suspend fun openIn(state: TurnState): List<RelativePath> {
         val frame = state.frame?.takeIf { it.isEvery } ?: return emptyList()
         val notes = ChangedNotes.of(state.turn.work.changes, state)
@@ -45,7 +39,6 @@ internal class OneOrMore(private val llmEngine: LlmEngine, private val modelJson
         private const val MORE = "more"
         private const val UNCLEAR = "unclear"
 
-        /** The words measured best of two (docs/agent-frame.md). */
         const val INSTRUCTIONS =
             """A person asks their notes app for something. You get the request, and the words for what it is about,
 which may be in another language: only the request counts. First write "shown": the words of the request that show

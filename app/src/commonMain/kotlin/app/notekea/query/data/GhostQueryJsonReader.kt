@@ -8,12 +8,11 @@ import app.notekea.query.domain.QuerySort
 import app.notekea.query.domain.VaultQuery
 import com.ghost.serialization.Ghost
 
-/** A filter with a condition the query tab does not have fails the whole query. */
 class GhostQueryJsonReader : QueryJsonReader {
     override fun read(json: String): VaultQuery? {
         val query = jsonOrNull { Ghost.deserialize<QueryJson>(json) } ?: return null
 
-        // Leaving the filter out would widen the result: the notes it should have kept out would match.
+        // Dropping the filter would widen the result, matching notes it should exclude.
         val filters = query.filters.map { filter ->
             QueryFilter(
                 QueryCondition.of(filter.condition) ?: return null,

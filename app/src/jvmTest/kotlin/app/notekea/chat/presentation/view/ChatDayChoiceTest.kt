@@ -18,7 +18,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The card asks which note is today's: those that may be it by name, or a new one; Do it waits for the answer. */
 @OptIn(ExperimentalTestApi::class)
 class ChatDayChoiceTest {
     @Test

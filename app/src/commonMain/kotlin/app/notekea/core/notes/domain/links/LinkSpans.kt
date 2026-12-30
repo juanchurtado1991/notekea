@@ -3,11 +3,6 @@ package app.notekea.core.notes.domain.links
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 
-/*
- * Where a whole link sits in a note's text, around the target a [NoteLink] covers, and how a wiki link is written again
- * as a Markdown link when the note it names can no longer be named by one.
- */
-
 private const val ANGLE_CLOSE = '>'
 private const val BAR = "|"
 private const val BLOCK = '^'
@@ -20,7 +15,6 @@ private const val MARKDOWN_OPEN = '['
 private const val WIKI_CLOSE = "]]"
 private const val WIKI_OPEN = "[["
 
-/** From its first bracket (or an embed's `!`) to its last. */
 fun linkSpan(body: String, link: NoteLink): IntRange = when (link.kind) {
     LinkKind.WIKI -> {
         val open = body.lastIndexOf(WIKI_OPEN, link.targetStart)
@@ -39,10 +33,6 @@ fun linkSpan(body: String, link: NoteLink): IntRange = when (link.kind) {
     }
 }
 
-/**
- * The wiki [link] as a Markdown link from [source] to [target], keeping embed, heading or block and alias: `![[C#
- * notes#Steps|the notes]]` becomes `![the notes](C%23%20notes.md#Steps)`.
- */
 fun wikiAsMarkdown(
     body: String,
     link: NoteLink,
@@ -51,7 +41,6 @@ fun wikiAsMarkdown(
 ): String {
     val span = linkSpan(body, link)
 
-    // What follows the target inside the brackets: `#heading` or `^block`, then `|alias` (`\|` in a table).
     val rest = body.substring(link.targetEnd, span.last - 1)
 
     val alias = rest.substringAfter(BAR, "")
@@ -77,18 +66,12 @@ fun wikiAsMarkdown(
     return if (body[span.first] == EMBED) EMBED + markdown else markdown
 }
 
-/** None of [target]'s characters ends an angle-bracket target. */
 fun isAngleLinkable(target: String): Boolean = !target.contains(HEADING) &&
     !target.contains(ANGLE_CLOSE)
 
-/** With its brackets and heading: `<Note.md#Steps>`. */
 fun angleSpan(body: String, link: NoteLink): IntRange =
     (link.targetStart - 1)..body.indexOf(ANGLE_CLOSE, link.targetEnd)
 
-/**
- * What replaces [angleSpan] when [written] cannot stand in angle brackets: target and heading encoded, without
- * brackets.
- */
 fun angleAsEncoded(body: String, link: NoteLink, written: String): String {
     val span = angleSpan(body, link)
 
@@ -101,7 +84,6 @@ fun angleAsEncoded(body: String, link: NoteLink, written: String): String {
     return spacesEncoded(target = written) + fragment
 }
 
-/** Skips brackets escaped inside the text. */
 private fun openingBracket(body: String, before: Int): Int {
     var index = before + 1
 

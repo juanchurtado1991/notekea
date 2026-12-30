@@ -11,7 +11,6 @@ import app.notekea.resources.tree_today_unclear_create
 import app.notekea.resources.tree_today_unclear_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Asks before today's note is made beside those that may already be it, naming them. */
 @Composable
 internal fun UnclearTodayDialog(
     unclear: NotesError.DayUnclear,

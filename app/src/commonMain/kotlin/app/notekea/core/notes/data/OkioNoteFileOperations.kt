@@ -14,9 +14,7 @@ import okio.Path
 import okio.Path.Companion.toPath
 
 /**
- * Creation uses `mustCreate` so nothing is truncated, moves are atomic, and a path leaving the vault changes nothing.
- * Where the disk tells no case or accent form apart, a rename that changes only that finds the same file, not a name
- * in use.
+ * `mustCreate` avoids truncation, moves are atomic, paths leaving the vault are refused; case-only renames are allowed.
  */
 class OkioNoteFileOperations(
     private val fileSystem: FileSystem,
@@ -42,7 +40,6 @@ class OkioNoteFileOperations(
         }
     }
 
-    // The disk itself refuses to delete a folder that holds anything, hidden files included.
     override suspend fun deleteEmptyFolder(
         vaultPath: String,
         path: RelativePath
@@ -114,7 +111,7 @@ class OkioNoteFileOperations(
         Outcome.Failure(NotesError.OperationFailed(path.value))
     }
 
-    // Never while an entry moves: its free place, taken after it was looked at, would be written over.
+    // Never while an entry moves, or the free place could be written over.
     private suspend fun createIfFree(
         vaultPath: String,
         path: RelativePath,
@@ -151,7 +148,7 @@ class OkioNoteFileOperations(
         }
     }
 
-    /** Whether [file], once its `..` are followed (Okio takes `\\` for a separator too), is inside the vault. */
+    /** Okio takes `\` as a separator too. */
     private fun isInVault(vaultPath: String, file: Path): Boolean {
         val vault = vaultPath.toPath(true)
         val normalized = file.normalized()
@@ -160,10 +157,7 @@ class OkioNoteFileOperations(
             normalized.segments.take(n = vault.segments.size) == vault.segments
     }
 
-    /**
-     * Whether [file]'s folder lists it by that exact name; a case-insensitive disk finds `Foo.md` when only `foo.md`
-     * exists.
-     */
+    /** A case-insensitive disk finds `Foo.md` when only `foo.md` exists. */
     private fun isListed(file: Path): Boolean = file
         .parent
         ?.let { fileSystem.listOrNull(it) }

@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** A [NotekeaDialog] with a [title], a muted [explanation] and [content] below, spaced as every such dialog is. */
 @Composable
 fun NotekeaFormDialog(
     title: String,

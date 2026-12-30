@@ -9,13 +9,6 @@ import org.xml.sax.Attributes
 import org.xml.sax.SAXException
 import org.xml.sax.helpers.DefaultHandler
 
-/**
- * Tika's XHTML of a document as Markdown: headings, paragraphs, list items and tables as a person would write them,
- * a `## Page n` before each page of a PDF and `## Slide n` before each slide, `## Sheet` and its name before each
- * sheet of a workbook, and the [DocumentPart] of each, so a citation knows the page it is on. A cell is one line of its
- * row: whatever it holds (paragraphs, a list, another table) is parted by spaces. A table whose rows have one cell
- * each only lays the page out, and what it holds is written as if it were not there; a workbook's never does.
- */
 internal class MarkdownContentHandler(
     private val format: DocumentFormat,
     private val maxChars: Int
@@ -34,11 +27,9 @@ internal class MarkdownContentHandler(
     private var isSheetTitle = false
     private var isInHead = false
 
-    // The element being read inside a table, which is held until it ends: only then is it known to be one.
     private var held: Element? = null
     private var heldChars = 0
 
-    /** Whether the text reached [maxChars]: the parse was stopped there, and the parts end within it. */
     var isFull = false
         private set
 
@@ -49,7 +40,6 @@ internal class MarkdownContentHandler(
 
         val written = text.toString().trimEnd() + "\n"
 
-        // The trimmed end may be shorter than where the last part closed.
         return DocumentText(
             written,
             parts.map {
@@ -83,7 +73,6 @@ internal class MarkdownContentHandler(
         write(table)
     }
 
-    // In a table that only lays the page out ([isLaidOut]), the table, its rows and its cells are plain blocks.
     private fun write(element: Element, isLaidOut: Boolean = false) {
         val isLayout = if (element.name == TABLE) element.isLayout else isLaidOut
         val isPlain = isLayout && element.name in TABLE_PARTS
@@ -184,7 +173,6 @@ internal class MarkdownContentHandler(
         stopIfFull(line.length)
     }
 
-    // A long document stops being read at the limit, so it is never held whole; what was read is then written.
     private fun stopIfFull(waiting: Int) {
         if (isFull || text.length + waiting <= maxChars) return
         isFull = true
@@ -204,7 +192,6 @@ internal class MarkdownContentHandler(
             isSheetTitle = false
             part(DocumentPartKind.SHEET, title)
         } else if (title.isNotEmpty()) {
-            // A document's own headings sit under the page or slide headings.
             val level = if (parts.isEmpty()) heading else heading + 2
             paragraph("#".repeat(n = level.coerceAtMost(MAX_HEADING)) + " " + title)
         }
@@ -264,7 +251,6 @@ internal class MarkdownContentHandler(
         row.clear()
     }
 
-    /** Starts a new page, slide or sheet: the last one ends here. */
     private fun part(kind: DocumentPartKind, title: String? = null) {
         flush()
         closeLastPart()
@@ -312,7 +298,6 @@ internal class MarkdownContentHandler(
         text.append(value).append(if (isListItem) "\n" else "\n\n")
     }
 
-    /** An element inside a table, with its texts and elements in order. */
     private class Element(
         val name: String,
         val css: String,
@@ -330,7 +315,6 @@ internal class MarkdownContentHandler(
         val isLayout: Boolean
             get() = all(ROWS).all { it.all(CELLS).size <= 1 }
 
-        /** Its elements named one of [names], a table's inside it left to that table. */
         private fun all(names: Set<String>): List<Element> = children.filterIsInstance<Element>().flatMap {
             when (it.name) {
                 in names -> listOf(it)

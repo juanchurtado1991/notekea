@@ -12,11 +12,6 @@ import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * The notes that name [note], read from [texts]: by a link to it ([LinkResolver.closest]) or only as plain text
- * ([MentionFinder]), never both, the note itself left out. Only texts holding the name are parsed, for speed in large
- * vaults.
- */
 class FindMentionsUseCase(private val linkFinder: LinkFinder, private val mentionFinder: MentionFinder) {
     operator fun invoke(
         note: NoteEntry,
@@ -58,7 +53,6 @@ class FindMentionsUseCase(private val linkFinder: LinkFinder, private val mentio
         return NoteMentions(linked.sortedWith(order), unlinked.sortedWith(order))
     }
 
-    /** Where [body] links to [target]: each whole link, from its first bracket (or `!`) to its last. */
     private fun linksTo(
         body: String,
         source: RelativePath,

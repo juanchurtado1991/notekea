@@ -15,11 +15,6 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.domain.Outcome
 
-/**
- * A change to the vault as a tool: it only adds a step of [kind] to the proposal on the card. A step the vault cannot
- * take, a call meant for another tool ([misuse], once) or a change the task does not ask ([unasked]) is not added and
- * the result says why.
- */
 class ChangeTool(
     override val name: String,
     override val description: String,
@@ -51,7 +46,6 @@ class ChangeTool(
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = run(call, context, place = null)
 
-    /** As [run], of the line at [place]; with none, the change it corrects is found by what it says. */
     internal suspend fun run(call: ToolCall, context: ToolContext, place: StepPlace?): ToolResult {
         val titled = NewNoteTitle.placed(calledOf(call, context, place?.section), context.notes)
 
@@ -76,12 +70,9 @@ class ChangeTool(
             context
         )
 
-        // A change put right replaces the one it corrects, so it is checked in that one's place.
         val earlier = if (place == null) ChangeChecks.corrected(written, context.work.changes) else place.corrects
         val step = placedOf(written, earlier)
 
-        // A chart drawn again in the turn replaces its first drawing, one chart kept, as any change put right
-        // does: a chart redrawn without a step made up takes the first one's place.
         val refused = notAddedOf(
             call,
             step,
@@ -93,7 +84,6 @@ class ChangeTool(
         val untaken = refused ?: UnwrittenValue.refusedOf(name, step, context)
         if (untaken != null) return toldOf(untaken, context)
 
-        // Held once for a question: notes the task may not mean, a word it does not write.
         val held = AppendedAgain
             .heldOf(
                 step,
@@ -115,8 +105,7 @@ class ChangeTool(
         return ToolResult(refused.said, isOnce = refused.isOnce)
     }
 
-    // A chart drawn again keeps its new drawing, in the folder the first named when it names none: the drawing put
-    // right in the task's folder never lands where the app puts charts.
+    // A chart redrawn keeps the first one's folder, or it lands where the app puts charts.
     private fun placedOf(step: PlannedStep, earlier: PlannedStep?): PlannedStep {
         if (step.kind != ActionKind.CREATE_CHART || step[ActionField.FOLDER] != null) return step
 
@@ -138,7 +127,6 @@ class ChangeTool(
         return PlannedStep(kind, written + place, call.list(ActionField.NOTES.written))
     }
 
-    // Why the step is not added, every time: the vault cannot take it, or the task does not ask it.
     private suspend fun notAddedOf(
         call: ToolCall,
         step: PlannedStep,
@@ -146,7 +134,6 @@ class ChangeTool(
         words: NewNoteWords,
         earlier: PlannedStep?
     ): Refusal? {
-        // Checked with the changes before it, so a note moved into a folder the turn creates is found there.
         val checked = checkPlan(
             context.work.changes - listOfNotNull(earlier).toSet() + step,
             context.notes,
@@ -174,7 +161,6 @@ class ChangeTool(
 
         val found = (checked as Outcome.Success).value
 
-        // Before what says no more than that a task is not asked for: this one names the line to change.
         val there = HeldAlready.taskOf(found.last(), found.dropLast(1), context)
 
         val refused = there ?: refusedOf(
@@ -236,8 +222,6 @@ class ChangeTool(
         )
     }
 
-    // A folder no one named, beside the changes the proposal holds, is left out, not asked about: "ok save that"
-    // makes the note and asks nothing of a folder of its title.
     private fun unaskedOf(step: PlannedStep, context: ToolContext): Refusal? {
         val refused = unasked(context.task, step) ?: return null
 
@@ -249,7 +233,6 @@ class ChangeTool(
         return if (isBeside) Refusal(FOLDER_LEFT_OUT) else refused
     }
 
-    // A change the task does not ask, every time; a call another tool is for, once.
     private suspend fun refusedOf(
         step: PlannedStep,
         context: ToolContext,
@@ -271,7 +254,6 @@ class ChangeTool(
 
         if (otherwise != null) return Refusal(otherwise)
 
-        // A chart's turn appends only the chart's embed ([Skill.appends]).
         val embeds = context
             .skill
             ?.appends
@@ -283,17 +265,14 @@ class ChangeTool(
         return misuse(context.task, step)?.takeIf { isFirstMisuse(context) }
     }
 
-    // Whether a call another tool is for was not told yet: it is told once.
     private fun isFirstMisuse(context: ToolContext): Boolean = context.work.told.add(Told.MISUSE, name)
 
-    // A new note that takes the text the task gives ([TurnTask.given]): appended again, it would be written twice.
     private fun pastedOf(context: ToolContext): String {
         val isPasted = kind == ActionKind.CREATE_NOTE && context.task.given != null
 
         return if (isPasted) PASTED_NOTE else ""
     }
 
-    // A rewrite keeps every box as the note has it ([RewriteKept]), so a task asked done beside it is done after it.
     private fun tickLeftOf(context: ToolContext): String {
         val isLeft =
             kind == ActionKind.REWRITE_NOTE &&
@@ -303,8 +282,6 @@ class ChangeTool(
         return if (isLeft) TICKS_NOTHING else ""
     }
 
-    // What was left out of [called], said, so the model does not ask about a folder it made up, nor tell of a day the
-    // task does not have.
     private fun leftOutOf(step: PlannedStep, called: PlannedStep): String {
         val places = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
             val value = called[field]
@@ -321,13 +298,11 @@ class ChangeTool(
         return " Left out, as the task does not name it: $named.$after"
     }
 
-    // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}".
     private fun writtenOf(call: ToolCall, field: ActionField): String {
         val text = call.text(field.written)
         return if (field in BARE) ChangeChecks.writtenOf(text) else text
     }
 
-    // A field written as braces and quotes alone ("}"), said with what was written: left out, it was only "missing".
     private fun emptyOf(call: ToolCall): String? {
         val field = fields.firstOrNull {
             val written = call.text(it.written)
@@ -353,7 +328,6 @@ class ChangeTool(
         return (listOf(step.kind.written) + step.notes + fields).joinToString(", ")
     }
 
-    // A chart's steps and arrows, shown whole: cut to a line, they read as lost, and a model writes them again.
     private fun shownOf(field: ActionField, value: String): String {
         val isScript = kind == ActionKind.CREATE_CHART && field == ActionField.TEXT
         if (!isScript) return value
@@ -366,12 +340,10 @@ class ChangeTool(
 
         const val TARGET_CHARS = 60
 
-        // A folder no one named, beside the changes asked: nothing to ask about.
         const val FOLDER_LEFT_OUT =
             "create_folder: not added. The task names no folder, and the proposal holds what it asks: " +
                 "Notekea places the note. Call propose."
 
-        // An append of a chart's turn that does not put the chart in a note.
         const val LOOSE_APPEND =
             "This turn draws a chart: append only puts the chart in a note, as ![[Chart title.canvas]]. A step or " +
                 "an idea of the chart is added by calling make_chart again, the whole chart with it."

@@ -28,10 +28,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat panel on screen: what it offers without a model, a source that opens its passage, Enter that sends, and
- * the model in use under the field.
- */
 @OptIn(ExperimentalTestApi::class)
 class ChatPanelTest {
     private fun ComposeUiTest.show(state: ChatState, intents: MutableList<ChatIntent>) = setContent {

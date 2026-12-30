@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A clip of an address that is none of those the task writes is refused with them, never made of the first. */
 class ClipUnwrittenTest {
     @Test
     fun `a clip of none of the addresses the task writes is told which they are, each time`() = runTest {

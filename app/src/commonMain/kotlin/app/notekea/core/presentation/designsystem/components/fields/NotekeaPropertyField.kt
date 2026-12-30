@@ -28,10 +28,6 @@ import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 
 private const val FIELD_VERTICAL_PADDING_DP = 2
 
-/**
- * A value edited in place, plain text until hovered or focused: Enter or leaving commits, Esc restores [value], and
- * text [isValid] rejects is not committed.
- */
 @Composable
 fun NotekeaPropertyField(
     value: String,

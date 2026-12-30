@@ -5,10 +5,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Every setting has a place the chat can show: each [SettingsPlace] is spotlit on some screen, so a setting added
- * without one is caught here.
- */
 class SettingsPlacesShownTest {
     @Test
     fun `every place is spotlit on a settings screen`() {

@@ -6,7 +6,7 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 
-/** [NotesError.EntryMissing] only when the file is really gone: the JVM reports an unreadable file as not found too. */
+/** The JVM reports an unreadable file as not found too. */
 internal fun FileSystem.readFailureOf(file: Path, path: RelativePath): NotesError = try {
     if (exists(file)) {
         NotesError.Unreadable(path.value)

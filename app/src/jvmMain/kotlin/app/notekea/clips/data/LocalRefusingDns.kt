@@ -7,10 +7,7 @@ import java.net.NetworkInterface
 import java.net.SocketException
 import java.net.UnknownHostException
 
-/**
- * The lookup OkHttp connects with, refusing a host that resolves to this computer or its local network, so an
- * address checked once cannot turn local when it is looked up again to connect (DNS rebinding).
- */
+/** Refuses hosts resolving to this computer or its network when connecting, against DNS rebinding. */
 internal class LocalRefusingDns(
     private val system: Dns = Dns.SYSTEM,
     private val isOwn: (InetAddress) -> Boolean = ::isOfThisComputer
@@ -21,7 +18,6 @@ internal class LocalRefusingDns(
         val isRefused = try {
             addresses.any { isLocal(it) || isOwn(it) }
         } catch (_: SocketException) {
-            // The system does not say which addresses are its own: none is connected to.
             throw UnknownHostException(hostname)
         }
 
@@ -29,7 +25,6 @@ internal class LocalRefusingDns(
         return addresses
     }
 
-    /** A host refused for being local: an [UnknownHostException], so OkHttp gives up on it at once. */
     class Refused(host: String) : UnknownHostException("$host is on this computer or its network")
 
     companion object {
@@ -44,7 +39,7 @@ internal class LocalRefusingDns(
         private const val RESERVED_FIRST = 240
         private const val UNIQUE_LOCAL_MASK = 0xfe
 
-        // With IPv6 a computer has public addresses of its own, and what it serves answers there too.
+        // With IPv6 a computer has public addresses of its own, which also reach what it serves.
         private fun isOfThisComputer(address: InetAddress): Boolean = NetworkInterface.getByInetAddress(address) != null
 
         fun isLocal(address: InetAddress): Boolean {
@@ -60,8 +55,7 @@ internal class LocalRefusingDns(
                 isReserved(address)
         }
 
-        // Ranges Java does not call local and no public page lives in: a provider's shared space (100.64/10),
-        // "this network" (0/8), benchmarks (198.18/15), the reserved top (240/4) and IPv4 written inside IPv6.
+        // Ranges Java does not call local: 100.64/10, 0/8, 198.18/15, 240/4 and IPv4 inside IPv6.
         private fun isReserved(address: InetAddress): Boolean {
             val bytes = address.address.map {
                 it.toInt() and BYTE

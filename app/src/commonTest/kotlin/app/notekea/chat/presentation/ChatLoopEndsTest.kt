@@ -29,9 +29,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A loop's answer shows the notes it found as a table and a note it read whole among its sources, opened by a click.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatLoopEndsTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
@@ -151,7 +148,6 @@ class ChatLoopEndsTest : ViewModelTestBase() {
     }
 }
 
-// The chat after one question, with that question's entry.
 private class ChatViewModelAsked(val viewModel: ChatViewModel) {
     val entry get() = viewModel.state.value.entries
         .single()

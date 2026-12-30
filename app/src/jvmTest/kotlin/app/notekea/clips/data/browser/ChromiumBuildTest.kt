@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Which of Google's zips each computer downloads. */
 class ChromiumBuildTest {
     private val computers = listOf(
         OperatingSystem.LINUX to "amd64",

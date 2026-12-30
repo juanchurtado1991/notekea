@@ -9,12 +9,10 @@ import com.testbuddy.SuiteBuilder
 
 private const val GHOST = "Ghost Serializer"
 
-// The 40 notes and Assets/Weekly menu.pdf, which 4.5 reads as a document.
 private const val SAMPLE_READY = "41 notes ready to search"
 private const val GHOST_READY = "371 notas listas para buscar"
 private const val OPEN_GHOST = "1. En Notekea, abre la bóveda Ghost Serializer (mira DATOS DE PRUEBA arriba)."
 
-/** The index cases: the index follows the vault's notes. */
 fun SuiteBuilder.indexCases() {
     vaultReady()
     editedNote()

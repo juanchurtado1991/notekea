@@ -5,10 +5,6 @@ import app.notekea.core.presentation.designsystem.components.menus.paletteSelect
 import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionMoved
 import app.notekea.tree.domain.TagSearch
 
-/**
- * A search over the vault's tags, most used first; the tags come from the vault tree ([TagPickerIntent.OnTagsChange]),
- * so the picker never reads the vault.
- */
 class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPickerEffect>(TagPickerState()) {
     private val tagSearch = TagSearch()
     private var tags: List<String> = emptyList()
@@ -67,7 +63,6 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
         emit(effect)
     }
 
-    /** The rows for the state's query: matching tags, then the query as a new tag; [selected] stays, else the first. */
     private fun rowsFor(state: TagPickerState, selected: TagPickerRow? = null): TagPickerState {
         val limit = if (state.query.isBlank()) SUGGESTED_TAGS else MATCHING_TAGS
 

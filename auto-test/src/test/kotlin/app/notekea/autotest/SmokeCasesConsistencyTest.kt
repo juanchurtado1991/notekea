@@ -5,10 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Keeps `MVP_SMOKE_TEST.md` and the Auto-Test together: every case of the file is written in the
- * suite as its **Checked by** says, or still listed in `pending-cases.txt`; the suite has no case the file lacks.
- */
 class SmokeCasesConsistencyTest {
     private val cases = SmokeCaseList.read(File(SMOKE_TEST_FILE))
     private val pending = File(PENDING_FILE)

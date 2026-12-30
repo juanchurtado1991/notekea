@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Settings → AI model on its [ModelManagerViewModel], showing the help's [spotlight]; the app gives it to Settings. */
 @Composable
 fun ModelManagerScreen(
     modifier: Modifier = Modifier,

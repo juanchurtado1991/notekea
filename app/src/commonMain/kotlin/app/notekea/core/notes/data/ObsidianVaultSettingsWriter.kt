@@ -10,10 +10,6 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/**
- * Each field is set in place with [JsonFields], so the rest stays as Obsidian wrote it; a missing file or folder is
- * made.
- */
 class ObsidianVaultSettingsWriter(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
@@ -61,8 +57,7 @@ class ObsidianVaultSettingsWriter(
                 JsonFields.withText(json, name, value)
             }
 
-            // A crash half way never leaves Obsidian a cut file, and a move refused (Windows, while
-            // Obsidian reads the file) leaves no `app.json.notekea-tmp` behind.
+            // A crash never leaves Obsidian a cut file, and a refused move (Windows, file open) leaves no temp file.
             fileSystem.writeWhole(file, after)
 
             Outcome.Success(Unit)

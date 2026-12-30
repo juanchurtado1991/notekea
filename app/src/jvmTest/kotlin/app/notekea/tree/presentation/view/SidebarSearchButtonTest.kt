@@ -12,10 +12,6 @@ import app.notekea.tree.presentation.model.TreePreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The "Search notes" button of the tool rail, so search is not hidden behind a shortcut: clicking it opens the
- * search, and clicking the tree beside it does not.
- */
 class SidebarSearchButtonTest {
     @Test
     fun `clicking search notes in the sidebar opens the search`() {

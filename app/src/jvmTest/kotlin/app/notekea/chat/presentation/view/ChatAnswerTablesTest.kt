@@ -26,7 +26,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** What the chat says is shown beside what it found or kept. */
 @OptIn(ExperimentalTestApi::class)
 class ChatAnswerTablesTest {
     private val table = ChatPreviewData.found.found.single()
@@ -39,7 +38,6 @@ class ChatAnswerTablesTest {
         }
     }
 
-    // The final review of 2026-12-28: the tables took the answer's place, and it was only in what the model read.
     @Test
     fun `an answer is shown above the tables it is from, whose rows open their notes`() = runComposeUiTest {
         val intents = mutableListOf<ChatIntent>()

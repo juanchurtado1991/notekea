@@ -31,7 +31,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** The window asks the chat's sites for pages of megabytes: they are read on the default dispatcher. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SourceSitesDispatcherTest {
     private val default = InlineDispatcher()
@@ -77,7 +76,6 @@ class SourceSitesDispatcherTest {
         sites.clip("/vault", listOf(SourcePage("https://x.com/docs/axiom", "Axiom", index.value))) {}
 
         assertEquals(listOf(true, true, true), listOf(looked > 0, isOff.size > looked, isOff.all { it }))
-        // One for the search and one for the clip, whatever pages each reads.
         assertEquals(2, browser.openings)
     }
 }

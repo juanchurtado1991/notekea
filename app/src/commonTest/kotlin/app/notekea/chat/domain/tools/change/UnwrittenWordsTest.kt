@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A property every note of the step already has is theirs, never a word the model chose. */
 class UnwrittenWordsTest {
     private val rated = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("rating", PropertyValue.Number("4"))))
 
@@ -35,7 +34,6 @@ class UnwrittenWordsTest {
         assertEquals(listOf(true, false), added)
     }
 
-    // "I finished reading Sapiens, mark it" (practice, 2026-12-16): "read" was taken as written, being in "reading".
     @Test
     fun `a property written only inside another word is held, told with the ones the note has`() = runTest {
         val said = listOf("I finished reading Sapiens, mark it", "set read on Sapiens").map { task ->
@@ -56,7 +54,6 @@ class UnwrittenWordsTest {
         )
     }
 
-    // The review of 2026-12-11: "rating" beside a note's "Rating" was added as a second key, the old value kept.
     @Test
     fun `a property spelt otherwise than the note spells it is asked, never a second key`() = runTest {
         val capital = NoteMetadata.NONE.copy(properties = listOf(NoteProperty("Rating", PropertyValue.Number("4"))))

@@ -20,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The note a change to one of its lines is worked out from: read by the loop, unless the model has the line. */
 class MustReadTest {
     private val cache = NoteTextCache(FakeNoteContentStore())
     private val tools = listOf(ReadTool(cache), ChangeLineTool(cache), CompleteTaskTool(cache), ChangeTools.append)
@@ -39,7 +38,6 @@ class MustReadTest {
         return RulesOfApp.stateOf("put soup instead of salad", tools, notes, frame)
     }
 
-    // The notes the loop reads before [call] is made.
     private suspend fun readsOf(call: ToolCall, state: TurnState): List<String> = RulesOfApp
         .rules
         .heldOf(call, state, state.tools[call.name])
@@ -47,7 +45,6 @@ class MustReadTest {
         .orEmpty()
         .map { it.text(ReadTool.NOTE) }
 
-    // A row of a menu never read was changed from the one line given of it, and the lunch was lost.
     @Test
     fun `a line changed or a task ticked in a note not read has it read first, once, a text added does not`() =
         runTest {
@@ -87,7 +84,6 @@ class MustReadTest {
         assertEquals(listOf(emptyList(), listOf(MENU.bare())), reads)
     }
 
-    // Told which of the two it means, the model is not first shown one that may be the other.
     @Test
     fun `a name two notes share has neither read`() = runTest {
         val state = stateOf(others = listOf("Old/Menu.md"))

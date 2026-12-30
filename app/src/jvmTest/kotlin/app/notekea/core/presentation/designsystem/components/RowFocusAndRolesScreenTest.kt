@@ -37,10 +37,6 @@ import app.notekea.editor.presentation.properties.PropertiesView
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Rows with a click show the focus border when Tab reaches them, read in pixels at their left edge; chevrons and
- * property chips are read as buttons, and a checkbox says its state from the resources.
- */
 class RowFocusAndRolesScreenTest {
     private val clock = SceneClock()
 
@@ -122,7 +118,6 @@ class RowFocusAndRolesScreenTest {
             }
         }
 
-        // The row, its chevron, the property's chip and Add property.
         assertEquals(4, buttons)
     }
 
@@ -150,9 +145,6 @@ class RowFocusAndRolesScreenTest {
         assertEquals(listOf<String?>("checked", "not checked"), said)
     }
 
-    /**
-     * Whether, after [tabs] presses of Tab, the left edge of the row showing [text] is in the theme's primary color.
-     */
     private fun edgePixelFocusedAt(
         text: String,
         tabs: Int,

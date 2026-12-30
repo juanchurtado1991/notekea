@@ -24,23 +24,14 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A request in another language than its note writes no word of the line it changes (the conversations of 2026-12-27):
- * the rule judges by what it says in the note's, and the person is asked only when that tells no line either.
- */
 class NoteLanguageTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
 
-    // The basic form the model writes of each word; of any other, the word itself.
     private var forms = emptyMap<String, String>()
 
-    // What it writes instead, when that is no form of each.
     private var formsReply: String? = null
 
-    // The options asked with when the turn on [request], its thing said by [words], changes [line] of [lines] and ends
-    // on [end]; none when the card is shown. The model names the languages as [languages], the note's first, and says
-    // it as [said].
     private suspend fun askedOf(
         request: String,
         words: String,
@@ -101,7 +92,6 @@ class NoteLanguageTest {
         return (last as? AgentStep.Asked)?.options.orEmpty()
     }
 
-    // The reply that gives the form of each word of [asked], by its number.
     private fun formsOf(asked: String): String = Regex("(\\d+): \"([^\"]+)\"")
         .findAll(asked)
         .joinToString(",", "{", "}") { found ->
@@ -109,7 +99,6 @@ class NoteLanguageTest {
             "\"$number\":\"${forms[word] ?: word}\""
         }
 
-    // What the model was asked by [prompt], the request it was given with it.
     private fun toldBy(prompt: String): List<String> =
         engine.generated.filter { it.first().text == prompt }.map { it.last().text }
 
@@ -154,7 +143,6 @@ class NoteLanguageTest {
         assertEquals(listOf(visits, 1), listOf(asked, toldBy(FramePrompts.TRANSLATE).size))
     }
 
-    // The review of 2026-12-27: the only line that writes a tomato was asked about, after a translation.
     @Test
     fun `a line with the thing in another form is it when both have one basic form, in no other language`() = runTest {
         val shop = listOf("- Tomate 2 kg", "- Pan 1")
@@ -198,7 +186,6 @@ class NoteLanguageTest {
         assertEquals(List(4) { listOf(shop, calls) }, asked)
     }
 
-    // As it was measured: the capitals and the accents say what a word is, and a line shown is not needed.
     @Test
     fun `the forms are asked of the words as written, the request's in it and the note's alone, in its language too`() =
         runTest {
@@ -218,7 +205,6 @@ class NoteLanguageTest {
             )
         }
 
-    // The most serious of a cold reading of 2026-12-27: Luisa's line was changed for "luis", and nobody was asked.
     @Test
     fun `a line with another name alike the one said is asked about, in any language`() = runTest {
         val visits = listOf("- Luisa 10:00", "- Marta 12:00")
@@ -233,7 +219,6 @@ class NoteLanguageTest {
         )
     }
 
-    // A word said in the note's language is told as the person's own are.
     @Test
     fun `a line that writes a word of its note's language as it is said is it, and one that inflects it is asked`() =
         runTest {
@@ -254,7 +239,6 @@ class NoteLanguageTest {
             )
         }
 
-    // "Visita" is alike "visit" by chance: it tells no line, and the note's language does.
     @Test
     fun `a line that writes a word of the request only alike is told by the language of its note`() = runTest {
         val visits = listOf("- Visit of the plumber", "- Visit to Ana")
@@ -300,7 +284,6 @@ class NoteLanguageTest {
         )
     }
 
-    // The conversations of 2026-12-27: the note's title, in every label, passed for a word of the line changed.
     @Test
     fun `a word that every line has, as the heading over them, tells none, and the language is asked`() = runTest {
         val steps = listOf("- Mix the flour", "- Rest for an hour", "- Bake until golden")
@@ -326,7 +309,6 @@ class NoteLanguageTest {
         assertEquals(listOf(emptyList<String>(), 0), listOf(asked, toldBy(FramePrompts.LANGUAGES).size))
     }
 
-    // A review of 2026-12-27: the clicks of every message were taken again once the request was translated.
     @Test
     fun `a line chosen for an earlier message is in doubt when the newest names another thing`() = runTest {
         val visits = listOf("- 10:00 Fitting with Nadia", "- 12:00 Rehearsal with Pablo", "- 13:00 Lunch with Irma")

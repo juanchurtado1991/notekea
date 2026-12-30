@@ -26,10 +26,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/**
- * A file dropped on the chat: read whole from its folder and shown above the field, its text carried by the next
- * request only; a kind Notekea cannot read, or a file that fails, says so and attaches nothing.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatAttachingTest : ViewModelTestBase() {
     private val reader = RecordingReader()
@@ -89,7 +85,6 @@ class ChatAttachingTest : ViewModelTestBase() {
         assertNull(viewModel.state.value.attached)
     }
 
-    // The note is written by the code from all of the file; only what each step's prompt holds of it is cut.
     @Test
     fun aLongFileIsKeptWholeForItsNoteAndCutInThePromptWhenItsTurnStarts() = runTest {
         val counted = mutableListOf<String>()
@@ -256,7 +251,6 @@ class ChatAttachingTest : ViewModelTestBase() {
 
     private fun TestScope.started(): ChatViewModel = ready(chatViewModel(FakeLlmEngine(), documentReader = reader))
 
-    // Reads every file as TEXT but a scan, and keeps where and how each was read; [isSlow], a second to read.
     private class RecordingReader : DocumentReader {
         val reads = mutableListOf<String>()
         var isSlow = false

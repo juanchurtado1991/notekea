@@ -91,8 +91,6 @@ class UiArchitectureTest : ArchitectureTestBase() {
             }
     }
 
-    // The developer's smoke of 2026-12-14: charts, videos and cards in notes kept the arrow. Lists, menus, the tree and
-    // the tabs keep it, as on every desktop.
     @Test
     fun `what a click acts on shows the hand under the pointer`() {
         productionScope

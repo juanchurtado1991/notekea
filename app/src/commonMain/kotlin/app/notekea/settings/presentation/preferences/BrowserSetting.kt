@@ -31,10 +31,6 @@ import app.notekea.resources.settings_browser_none
 import app.notekea.resources.settings_browser_unused
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Settings → General's browser: which one web pages are read with, the download of Notekea's own where there is none,
- * and its deletion.
- */
 @Composable
 internal fun BrowserSetting() {
     val browser = LocalWebBrowser.current

@@ -33,7 +33,6 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat history on the disk: one file per vault, read back as written, and an empty chat for a damaged file. */
 class FileChatHistoryStoreTest {
     private val folder = Files.createTempDirectory("notekea-chat")
     private val store = storeOn(FileSystem.SYSTEM)
@@ -106,7 +105,6 @@ class FileChatHistoryStoreTest {
         assertEquals(Conversation() to listOf(turn), damaged to store.load(VAULT).turns)
     }
 
-    // The review of 2026-12-28: the first turn after a damaged file, or one of a newer version, wrote over every turn.
     @Test
     fun `a file that is not read is set aside whole, each its own, until the chat is cleared`() = runBlocking {
         val damaged = listOf("{ no se lee", "{ ni esto")
@@ -124,7 +122,6 @@ class FileChatHistoryStoreTest {
         assertEquals(damaged.toSet() to 0, aside.toSet() to folder.listDirectoryEntries().size)
     }
 
-    // `docs/agent-loop.md`, step 3: a chat reopened knows what it read and did, and what was compacted.
     @Test
     fun `a turn's calls and proposal, and the chat's summary, are read back as written`() = runBlocking {
         val worked = ChatTurn(
@@ -160,7 +157,6 @@ class FileChatHistoryStoreTest {
         assertEquals(conversation, store.load(VAULT))
     }
 
-    // A history written before step 3 holds, for each turn, only its answer and its sources.
     @Test
     fun `a history of the format before is read once as turns that only answered`() = runBlocking {
         store.save(VAULT, Conversation())
@@ -175,7 +171,6 @@ class FileChatHistoryStoreTest {
         assertEquals(Conversation(listOf(turn)), store.load(VAULT))
     }
 
-    // A chat saved when an item could hold what a tool gave back, and where it came from.
     @Test
     fun `a turn that holds a tool's result and origins is read with its other items`() = runBlocking {
         store.save(VAULT, Conversation())
@@ -196,7 +191,6 @@ class FileChatHistoryStoreTest {
         )
     }
 
-    // The macOS smoke of 2026-11-12: two saves at once shared the partial file, and the second found it moved away.
     @Test
     fun `saves at the same time each land, and none fails on the other's partial file`() = runBlocking {
         val failures = mutableListOf<String>()
@@ -228,8 +222,6 @@ class FileChatHistoryStoreTest {
         assertEquals(emptyList(), failures)
     }
 
-    // The code review of 2026-12-20: Windows refuses to replace a file while it is read, and the history was moved
-    // in place once, so a save while the chat read it was lost.
     @Test
     fun `a save the system refuses for a moment lands when tried again`() = runBlocking {
         storeOn(FileSystem.SYSTEM.refusingMoves(2)).save(VAULT, Conversation(listOf(turn)))

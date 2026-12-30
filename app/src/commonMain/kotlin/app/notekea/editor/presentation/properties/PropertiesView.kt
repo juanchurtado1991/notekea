@@ -31,10 +31,6 @@ import app.notekea.resources.properties_show_form
 import app.notekea.resources.properties_title
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The note's properties under its title as a line of chips, then "Add property". The source view swaps the chips for
- * the YAML as written; frontmatter the form cannot read is shown that way, so nothing is lost.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PropertiesView(
@@ -44,7 +40,7 @@ internal fun PropertiesView(
 ) {
     val content = state.properties
 
-    // The source stays while it is being typed in, even once its YAML is valid, empty or saved: it never vanishes.
+    // The source view never vanishes while being typed in, even once its YAML is valid, empty or saved.
     var isEditingSource by remember(state.notePath) { mutableStateOf(false) }
 
     val isHidden =
@@ -87,7 +83,6 @@ internal fun PropertiesView(
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         Alignment.CenterVertically
     ) {
-        // Keyed by name, so an open chip stays with its property when another is added or removed.
         properties.forEach {
             key(it.key) {
                 PropertyChip(
@@ -108,10 +103,6 @@ internal fun PropertiesView(
     }
 }
 
-/**
- * "Properties" over the source, with Show properties at the end, which saves the source first. YAML the form cannot
- * read has no way back until it is fixed.
- */
 @Composable
 private fun SourceHeader(
     state: EditorState,

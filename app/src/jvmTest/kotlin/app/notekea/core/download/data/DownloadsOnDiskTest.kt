@@ -20,10 +20,6 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The model manager on real files and a real HTTP server: a model downloads with Ktor, resumes with a `Range`, survives
- * a server that ignores it or a dropped connection, and is installed only when its SHA-256 matches.
- */
 @OptIn(ExperimentalPathApi::class)
 class DownloadsOnDiskTest {
     private val bytes = Random(seed = 7).nextBytes(300_000)
@@ -52,7 +48,6 @@ class DownloadsOnDiskTest {
         root.deleteRecursively()
     }
 
-    // A folder with a file in it stands for a file the system keeps, as one in use on Windows.
     @Test
     fun `a file the disk does not delete is a failure, never thrown`() = runBlocking {
         val kept = folder.installed(file)
@@ -100,7 +95,7 @@ class DownloadsOnDiskTest {
 
         assertEquals(DownloadStep.Finished(Outcome.Failure(DownloadError.Network)), dropped)
 
-        // What reaches the disk before the cut depends on the machine's buffers, never more than was sent.
+        // What reaches the disk before the cut depends on buffers, never more than was sent.
         assertTrue(kept in 0L..100_000L, "kept $kept bytes")
 
         assertEquals(listOf(null, "bytes=$kept-".takeIf { kept > 0 }), server.ranges)

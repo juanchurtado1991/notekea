@@ -25,10 +25,6 @@ import kotlin.math.roundToInt
 private const val BOX_DP = 16
 private const val BOX_RATIO = 0.8f
 
-/**
- * A task's checkbox over its brackets, starting at [boxStart], in the editor and in drawn lists alike; [background]
- * hides what is under it.
- */
 @Composable
 internal fun TaskBoxOver(
     layout: TextLayoutResult,

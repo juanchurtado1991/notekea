@@ -6,7 +6,6 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineAt
 
-/** Tells [onTyped] the line each key writes in, by its start, or null when the key ends it. */
 internal class TypedLine(private val onTyped: (IndexedValue<String>?) -> Unit) : InputTransformation {
     @OptIn(ExperimentalFoundationApi::class)
     override fun TextFieldBuffer.transformInput() {

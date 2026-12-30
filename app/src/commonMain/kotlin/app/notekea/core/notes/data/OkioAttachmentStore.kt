@@ -12,7 +12,6 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/** New files are written with `mustCreate`, so one that appears meanwhile is never overwritten. */
 class OkioAttachmentStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
@@ -56,7 +55,6 @@ class OkioAttachmentStore(
         return insideOf(realRoot, realFile)
     }
 
-    // Where the disk has it, whatever links lead there: a vault may be opened through one.
     private fun realOf(path: Path): Path? = try {
         fileSystem.canonicalize(path)
     } catch (_: IOException) {
@@ -80,7 +78,6 @@ class OkioAttachmentStore(
         )
     }
 
-    /** Creates [path]'s folders, then the file; a path in use is [NotesError.NameTaken]. */
     private suspend fun create(
         vaultPath: String,
         path: RelativePath,
@@ -88,8 +85,7 @@ class OkioAttachmentStore(
     ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
         val target = resolve(vaultPath, path)
 
-        // Only a file this call created is removed on failure: one that appeared after the check above makes
-        // `mustCreate` fail, and it is another writer's picture.
+        // Only a file this call created is removed on failure: one that appeared meanwhile is another writer's.
         var isCreated = false
 
         try {
@@ -111,12 +107,11 @@ class OkioAttachmentStore(
         }
     }
 
-    /** This call created [target], so removing a half-written file removes nothing of the person's. */
     private fun removeHalfWritten(target: Path) {
         try {
             fileSystem.delete(target, false)
         } catch (_: IOException) {
-            // It could not be written, nor removed: the failure the caller returns is what is told.
+            // Could not be written nor removed; the caller reports the failure.
         }
     }
 

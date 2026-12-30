@@ -3,10 +3,6 @@ package app.notekea.chat.domain.skill
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The meeting skill writes only from the notes the request writes or names; with none, the note is made from the
- * template with nothing written in it.
- */
 class MeetingSkillTest {
     @Test
     fun `the meeting skill writes from the request's notes only`() {

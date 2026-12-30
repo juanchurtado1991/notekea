@@ -3,10 +3,6 @@ package app.notekea.cards.domain
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * What the model is given to write a hard card anew: its sentence, the card, and up to [VERSIONS] other wordings from
- * that sentence only. The reply is the cards' JSON ([SCHEMA]).
- */
 object RewritePrompt {
     const val VERSIONS = 3
 

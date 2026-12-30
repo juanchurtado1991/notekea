@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A request of one note that the frame reads as every one: the person is asked which of those the turn changes. */
 class OneOrMoreTest {
     private val engine = FakeLlmEngine()
     private val oneOrMore = OneOrMore(engine, GhostModelJson())
@@ -32,7 +31,6 @@ class OneOrMoreTest {
         engine.reply = { """{"shown":"notatet","number":"$number"}""" }
     }
 
-    // What is offered at the end of a turn of [steps], and how many times the model was asked.
     private suspend fun endOf(
         vararg steps: PlannedStep,
         count: FrameCount = FrameCount.EVERY,

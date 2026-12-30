@@ -4,7 +4,6 @@ import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.download.domain.InstallSession
 import app.notekea.core.llm.domain.ModelSize
 
-/** Sample states of Settings → AI model for the previews, on a 16 GB computer. */
 internal object ModelManagerSamples {
     val small = ModelRow(
         ModelSize.COMPACT,

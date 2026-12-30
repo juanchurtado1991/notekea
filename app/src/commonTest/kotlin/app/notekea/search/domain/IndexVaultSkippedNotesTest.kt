@@ -1,28 +1,18 @@
 package app.notekea.search.domain
 
 import app.notekea.core.domain.Outcome
-import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.FakeTextEmbedder
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFile
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.IndexError
-import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.notes.domain.index.NoteChunk
 import app.notekea.core.notes.domain.index.VectorIndex
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.last
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Instant
 
-/** What a run of the search index cannot index is skipped and named, and the other notes still go in. */
 class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
     @Test
     fun `a note too large, unreadable or too long is skipped and named, the others indexed`() = runTest {
@@ -50,7 +40,6 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
         assertEquals(setOf(AREPAS), index.notes.getValue(VAULT).keys)
     }
 
-    // Audit: one note that broke the chunker ended every run, so no note after it was ever indexed.
     @Test
     fun `an unexpected failure on one note skips it, the others still indexed`() = runTest {
         val broken = object : VectorIndex by index {
@@ -85,7 +74,6 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
         assertEquals(true to setOf(AREPAS, LISBON), last.isFinished to index.notes.getValue(VAULT).keys)
     }
 
-    // Audit: both kept the vectors of their old text, in search results, and were read and embedded again every run.
     @Test
     fun `a note grown too large or too long leaves the index, and is not read again until it changes`() = runTest {
         val shortModel = indexVault(shortEmbedder)
@@ -130,7 +118,6 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
         assertEquals(setOf(AREPAS), index.notes.getValue(VAULT).keys)
     }
 
-    // Audit: one chunk the model refused left its whole note out of the index.
     @Test
     fun `a chunk the model refuses is left out, the rest of its note indexed`() = runTest {
         val longSection = List(size = 150) { "word" }.joinToString(" ")
@@ -149,7 +136,6 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
         assertEquals(listOf(listOf("Two")), held)
     }
 
-    // Audit: the title and headings in front of a chunk that just fits pushed it past the model's limit.
     @Test
     fun `a long title is cut to what the chunk leaves, so the note is still indexed`() = runTest {
         val title = RelativePath(List(size = 50) { "title" }.joinToString(separator = " ") + ".md")

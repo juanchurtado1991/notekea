@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Link updates for moved notes, attachments and names a wiki link cannot hold. */
 class LinkUpdateMovesTest {
     private val store = FakeNoteContentStore()
     private val settings = FakeVaultSettingsReader()
@@ -19,7 +18,6 @@ class LinkUpdateMovesTest {
         settings
     )
 
-    // A4: a moved note's relative links kept pointing from its old folder, and broke.
     @Test
     fun `a moved note's own relative links are rewritten from its new folder, the rest left as written`() = runTest {
         store.texts[path(MOVED)] = "[x](../Recipes/Arepas.md) and [[./Plan]] and [[Arepas]]"
@@ -66,7 +64,6 @@ class LinkUpdateMovesTest {
         assertEquals(List(2) { expected }, rewrites.map { it.single().updated })
     }
 
-    // Only the notes naming the moved folder were looked at, so [[Plan]] went on to open the one it brought closer.
     @Test
     fun `a link by name still opens its note when a moved folder brings another of that name closer`() = runTest {
         store.texts[path("Index.md")] = "[[Plan]] and [[Arepas]]"
@@ -111,7 +108,6 @@ class LinkUpdateMovesTest {
         assertEquals(List(2) { listOf("[[Old/2023/Drafts/Plan]]") }, rewrites)
     }
 
-    // A5: links and embeds to a renamed picture were left pointing at the old name.
     @Test
     fun `links and embeds to a renamed attachment follow it`() = runTest {
         store.texts[path(WELCOME)] = "![[pic.png]] ![](assets/pic.png) ![[assets/pic.png|200]]"
@@ -127,7 +123,6 @@ class LinkUpdateMovesTest {
         assertEquals("![[photo.png]] ![](assets/photo.png) ![[assets/photo.png|200]]", rewrites.single().updated)
     }
 
-    // A5: a renamed folder of attachments left the links into it pointing at the old folder.
     @Test
     fun `links and embeds into a renamed folder of attachments follow it, a bare name left as written`() = runTest {
         store.texts[path(WELCOME)] = "![[assets/pic.png]] ![](assets/pic.png) [doc](assets/a.pdf) ![[pic.png]]"
@@ -143,8 +138,6 @@ class LinkUpdateMovesTest {
         assertEquals("![[media/pic.png]] ![](media/pic.png) [doc](media/a.pdf) ![[pic.png]]", rewrites.single().updated)
     }
 
-    // A5: a bare name two pictures share was rewritten to the renamed one, which it may not have meant; left as
-    // written, it lost the one its note was showing. It is that one's: the closest, by the rule that shows it.
     @Test
     fun `a bare name two attachments share follows the one its note shows, and stays when the other is renamed`() =
         runTest {
@@ -199,7 +192,6 @@ class LinkUpdateMovesTest {
         assertEquals(listOf("[x](photo.png) ![](pic.png)", "[x](pic.png) ![](assets/photo.png)"), updated)
     }
 
-    // G4: `[[C# arepas]]` was written, which leads to the heading "arepas" of a note "C".
     @Test
     fun `a wiki link to a note renamed with a hash becomes a Markdown link, keeping its embed, heading and alias`() =
         runTest {
@@ -212,7 +204,6 @@ class LinkUpdateMovesTest {
             )
         }
 
-    // G5 and G7: a link with no extension was not found, and a leading slash was lost.
     @Test
     fun `a Markdown link with no extension or a leading slash keeps its form`() = runTest {
         val rewrites = renameArepas("Recipes/Arepas reina.md", "[x](Recipes/Arepas) [y](/Recipes/Arepas.md)")

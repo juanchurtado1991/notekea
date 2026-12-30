@@ -10,7 +10,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A rename whose link updates rewrite the open note itself, because it links to itself. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
     @BeforeTest
@@ -49,7 +48,6 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
             assertEquals("See [[Reina]].\n", store.texts[RENAMED])
 
-            // The code review of 2026-12-11: the rename's link update is carried onto edits that do not touch it.
             assertEquals("See [[Reina]], mine.\n", viewModel.buffer.text.toString())
 
             typeAndSave("See [[Reina]], mine.\n")
@@ -57,7 +55,6 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             assertEquals(false to "See [[Reina]], mine.\n", viewModel.state.value.hasConflict to store.texts[RENAMED])
         }
 
-    // The code review of 2026-12-11: the buffer kept the old self-link, and the next autosave wrote it back.
     @Test
     fun `text typed while the rename runs keeps the rewritten link, and the save does not undo it`() =
         runViewModelTest(::viewModel) {
@@ -118,7 +115,6 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             open(AREPAS)
             type("Theirs, see [[Arepas]], and mine.\n")
 
-            // The save meets the rewritten file before the watcher does.
             store.texts[AREPAS] = "Theirs, see [[Reina]].\n"
             autosave()
             scanner.addNote(file(AREPAS.value, 2L))
@@ -146,7 +142,6 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             assertEquals(true to "Theirs, see [[Reina]].\n", viewModel.state.value.hasConflict to store.texts[AREPAS])
         }
 
-    /** The title renames the note, then the tree updates the links to it, its own included. */
     private fun TestScope.rename() {
         commitTitle("Reina")
         store.texts[RENAMED] = store.texts.getValue(RENAMED).replace("Arepas", "Reina")

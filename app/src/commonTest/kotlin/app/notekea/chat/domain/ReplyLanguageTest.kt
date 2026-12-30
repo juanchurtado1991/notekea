@@ -29,8 +29,6 @@ class ReplyLanguageTest {
         assertEquals(ReplyLanguage.entries, told.map { ReplyLanguage.named(it) })
     }
 
-    // The code review of 2026-12-01: "necesito recetas" was answered in Spanish under the app's lines in English, as
-    // two detectors told the reply's language and the app's.
     @Test
     fun `the app's lines are in the language the reply is written in`() {
         val messages = listOf("necesito recetas", "quiero libros", "show me my notes", "¿qué leí?")
@@ -43,7 +41,6 @@ class ReplyLanguageTest {
         )
     }
 
-    // The code review of 2026-12-01: a language a question asks about is not the language it asks to be answered in.
     @Test
     fun `a language a question asks about is no reply's, and one asked for is`() {
         assertEquals(
@@ -58,7 +55,6 @@ class ReplyLanguageTest {
         )
     }
 
-    // Words Spanish shares with others ("la", "de", "en") were counted for Spanish alone.
     @Test
     fun `a text is in the language that has words of its own in it, whatever words it shares with others`() {
         assertEquals(

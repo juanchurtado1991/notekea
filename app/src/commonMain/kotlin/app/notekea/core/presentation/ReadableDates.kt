@@ -12,12 +12,6 @@ import app.notekea.resources.months_short
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
-/*
- * Dates as people read them, in the interface's language (5.2): "Nov 11, 2026" or "11 nov 2026". File names and
- * Obsidian's formats keep MomentFormat, whose names are English or the vault's own.
- */
-
-/** Without the year when [withYear] is false. */
 @Composable
 fun readableDate(date: CalendarDate, withYear: Boolean = true): String {
     val month = stringArrayResource(resource = Res.array.months_short)[date.month - 1]
@@ -29,7 +23,6 @@ fun readableDate(date: CalendarDate, withYear: Boolean = true): String {
     }
 }
 
-/** 24-hour clock: "Nov 11, 2026, 15:58". */
 @Composable
 fun readableMoment(moment: LocalMoment): String = stringResource(
     Res.string.date_with_time,

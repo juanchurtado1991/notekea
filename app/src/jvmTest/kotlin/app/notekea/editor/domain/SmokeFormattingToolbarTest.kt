@@ -9,10 +9,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The formatting toolbar smoke cases on the practice note: each case's steps are applied with the toolbar's formatter,
- * in the guide's order, against the file the Playground Vault gets. Placeholders are the app's English ones.
- */
 class SmokeFormattingToolbarTest {
     private val practice = File(SMOKE_NOTE).readText()
 
@@ -187,11 +183,7 @@ class SmokeFormattingToolbarTest {
 
         val header = steps.selected()
 
-        steps.at(
-            steps.text.length,
-            // As the dialog of More › Code block puts it in the note.
-            FormatAction.Embed(PieceText.write(PieceContent.Code("kotlin", "code")))
-        )
+        steps.at(steps.text.length, FormatAction.Embed(PieceText.write(PieceContent.Code("kotlin", "code"))))
 
         steps.at(steps.text.length, FormatAction.Divider)
 

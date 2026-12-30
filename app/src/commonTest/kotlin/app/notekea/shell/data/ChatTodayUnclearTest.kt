@@ -24,7 +24,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** A card that writes in today's note, in a vault where another note may be it: which one is asked, then done once. */
 class ChatTodayUnclearTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store

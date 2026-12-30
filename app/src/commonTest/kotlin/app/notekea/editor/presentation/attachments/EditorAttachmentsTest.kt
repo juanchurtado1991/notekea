@@ -1,7 +1,5 @@
 package app.notekea.editor.presentation.attachments
 
-import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.text.TextRange
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
@@ -10,23 +8,11 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.EmbedProblem
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.reading.ReadingSegment
-import app.notekea.editor.presentation.viewmodel.EditorViewModels
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import kotlin.io.encoding.Base64
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-/** The files and notes the open note embeds, over real use cases, an in-memory vault and a real PNG. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorAttachmentsTest : EditorAttachmentsTestBase() {
     @Test
@@ -80,7 +66,6 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             )
         }
 
-    // The developer's request of 2026-11-11: a video plays from its note.
     @Test
     fun `an embedded video is found, to play, and nothing else is`() = runViewModelTest(::viewModel) {
         open("![[Arepas.mp4]]\n![[menu.pdf]]\n")
@@ -119,7 +104,6 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             send(EditorIntent.OnOpen(PLAIN))
             send(EditorIntent.OnOpen(NOTE))
 
-            // Read again only because another note was shown in between: kept for the session before (bug hunt).
             assertEquals(listOf(VIDEO_ID, VIDEO_ID), fixture.youTube.read)
         }
 
@@ -133,7 +117,6 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             send(EditorIntent.OnOpen(PLAIN))
             send(EditorIntent.OnOpen(NOTE))
 
-            // Read when the note opened, and again only because another note was shown in between.
             assertEquals(2, fixture.attachmentStore.reads.count { it == plate })
         }
 

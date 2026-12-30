@@ -24,7 +24,6 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuIt
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/** A pop-up button: it shows the current choice [text] and opens [sections] below itself. */
 @Composable
 internal fun QueryPopup(
     text: String,

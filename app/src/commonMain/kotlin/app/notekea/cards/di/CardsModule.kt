@@ -15,7 +15,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Study cards: made from a note by the model, reviewed in the Study tab, kept in the notes. */
 val cardsModule = module {
     factory<CardsReader> { GhostCardsReader() }
     factory<ChoicesReader> { GhostChoicesReader() }

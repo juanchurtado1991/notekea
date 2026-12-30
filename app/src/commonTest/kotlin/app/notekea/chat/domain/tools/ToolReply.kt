@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools
 
-/** What [tool], called with [arguments], tells the model. */
 suspend fun replyOf(
     tool: ChatTool,
     context: ToolContext,

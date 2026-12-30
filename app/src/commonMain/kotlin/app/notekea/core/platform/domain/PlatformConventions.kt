@@ -1,8 +1,5 @@
 package app.notekea.core.platform.domain
 
-/**
- * Everything that differs between operating systems, resolved once at startup, so no caller checks the system itself.
- */
 data class PlatformConventions(
     val operatingSystem: OperatingSystem,
     val primaryModifier: ShortcutModifier,
@@ -37,11 +34,9 @@ data class PlatformConventions(
     val splitRightShortcut: Shortcut,
     val templateShortcut: Shortcut,
     val bookmarkShortcut: Shortcut,
-    /** `Mod+1` to `Mod+9`: the first tabs, the last one for 9. */
     val goToTabShortcuts: List<Shortcut>,
     val dialogButtonOrder: DialogButtonOrder,
     val appDataDirectory: String,
     val homeDirectory: String,
-    /** A hidden second delete key in the notes list: Backspace on macOS, whose Delete key it is. */
     val alternateDeleteShortcut: Shortcut?
 )

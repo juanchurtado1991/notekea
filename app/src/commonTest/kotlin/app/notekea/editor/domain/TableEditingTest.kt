@@ -111,7 +111,7 @@ class TableEditingTest {
         action: TableAction
     ): String = applyOrNull(marked, action) ?: error("No edit for $marked")
 
-    /** The text after [action] on [marked], where `^` is the cursor, written back the same way; null for no edit. */
+    /** `^` is the cursor; null for no edit. */
     private fun applyOrNull(marked: String, action: TableAction): String? {
         val cursor = marked.indexOf(CURSOR)
 

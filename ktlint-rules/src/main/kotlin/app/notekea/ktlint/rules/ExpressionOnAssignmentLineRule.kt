@@ -13,9 +13,8 @@ import com.pinterest.ktlint.rule.engine.core.api.ifAutocorrectAllowed
 import org.jetbrains.kotlin.com.intellij.lang.ASTNode
 
 /**
- * Where the expression after the `=` of a function, a property or a getter starts: on the line of the `=` while
- * its first line fits, on the next line otherwise. Three or more operands of `&&` or `||` always start on the next
- * line, and a comment or a raw string of several lines stays where it is.
+ * The expression starts on the `=` line if it fits; 3+ `&&`/`||` operands go below; comments and multi-line raw strings
+ * stay.
  */
 class ExpressionOnAssignmentLineRule : NotekeaRule(RULE_ID, setOf(MAX_LINE_LENGTH_PROPERTY)) {
     private val assignmentOwners = setOf(

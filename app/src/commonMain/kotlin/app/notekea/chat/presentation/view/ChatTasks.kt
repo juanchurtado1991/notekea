@@ -20,10 +20,6 @@ import app.notekea.resources.chat_goal_steps
 
 private const val ELLIPSIS = "…"
 
-/**
- * What an answer did and is doing, folded under one line: its goal and the step under way or its move count; open, each
- * step and move, a repeated move counted once.
- */
 @Composable
 internal fun ChatTasks(
     entry: ChatEntry,
@@ -32,20 +28,16 @@ internal fun ChatTasks(
 ) {
     val isGoing = entry.isAnswering
 
-    // A line of the memory the turn went by stays in sight, with its Forget.
     val (memory, moves) = entry.moves.partition { it.move == MemoryLines.MOVE }
 
-    // While the turn works, its last move is the one under way (a web search takes a while): it turns, not ticked.
     val going = moves.lastOrNull()?.takeIf {
         isGoing && entry.step == ChatStep.WORKING
     }
 
     val folded = TaskLines.folded(moves)
 
-    // A reply of the chat's own (a greeting, help) made no move: nothing to fold.
     val isHeaderShown = isGoing || folded.isNotEmpty()
 
-    // Saved per entry, so steps opened stay open when the list scrolls them away and back.
     var isOpen by rememberSaveable(entry.id) { mutableStateOf(false) }
 
     Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
@@ -91,7 +83,6 @@ internal fun ChatTasks(
     }
 }
 
-// The goal, when the router has said it, and the step under way or the moves made: "Look in your notes · Steps: 3".
 @Composable
 private fun headerOf(
     entry: ChatEntry,

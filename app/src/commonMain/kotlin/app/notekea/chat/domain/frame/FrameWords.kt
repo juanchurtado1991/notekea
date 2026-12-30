@@ -5,11 +5,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * The words the frame's candidates are matched by (`FrameCandidates`): letters and digits, accents folded, of four
- * letters or more, or of three when written with a capital (a name: Ana, Leo). A word finds another alike ("cita" and
- * "citas", but "Luis" and "Luisa" too), so it opens a choice; the code alone settles one by the word itself.
- */
 internal object FrameWords {
     fun of(text: String): Set<String> = WORD
         .findAll(input = text)
@@ -19,22 +14,18 @@ internal object FrameWords {
         }.map { TextFolder.fold(it) }
         .toSet()
 
-    /** Every word of [text], however short, with its codes and the words it joins whole; no "s" of "Ana's". */
     fun everyOf(text: String): Set<String> = EVERY_WORD
         .findAll(input = text)
         .map { TextFolder.fold(it.value) }
         .toSet() + compoundsOf(text) + codesOf(text)
 
-    /** [word], one of [everyOf] the [text], with the capitals and the accents it has there. */
     fun asWrittenIn(text: String, word: String): String = (WORD.findAll(input = text) + CODE.findAll(input = text))
         .map { it.value }
         .firstOrNull { TextFolder.fold(it) == word }
         ?: word
 
-    /** The words of [text] that may tell a thing: the long ones and names, initials, joined words and codes. */
     fun tellingOf(text: String): Set<String> = of(text) + initialsOf(text) + compoundsOf(text) + codesOf(text)
 
-    /** The words of three letters [text] writes in any case: one names a note only as a word of its path, "lab". */
     fun shortOf(text: String): Set<String> = WORD
         .findAll(input = text)
         .map { it.value }
@@ -42,11 +33,9 @@ internal object FrameWords {
         .map { TextFolder.fold(it) }
         .toSet()
 
-    /** Whether the notes at [one] and [other] share their name: Home/Budget and Work/Budget. */
     fun isNamesake(one: RelativePath, other: RelativePath): Boolean =
         nameKeyOf(one.nameWithoutExtension) == nameKeyOf(other.nameWithoutExtension)
 
-    /** The words [text] joins with hyphens, whole and folded: "e-bike" is no "bike". */
     fun compoundsOf(text: String): Set<String> = CODE
         .findAll(input = text)
         .map { TextFolder.fold(it.value) }
@@ -54,12 +43,10 @@ internal object FrameWords {
             '-' in word && word.all { it.isLetter() || it == '-' }
         }.toSet()
 
-    /** The names [text] writes: its words of three letters or more with a capital, and its numbers and codes whole. */
     fun namesOf(text: String): Set<String> = writtenNamesOf(text = text)
         .map { TextFolder.fold(it) }
         .toSet()
 
-    /** The words [text] writes without a capital. */
     fun smallOf(text: String): Set<String> = WORD
         .findAll(input = text)
         .map { it.value }
@@ -67,16 +54,10 @@ internal object FrameWords {
         .map { TextFolder.fold(it) }
         .toSet()
 
-    /** The names of a request, [text]: [namesOf], but for the first word of a sentence, as any is written so there. */
     fun namesSaidIn(text: String): Set<String> = namesOf(withoutOpeners(text))
 
-    /** [text] without the first word of each sentence, a code but for: "Mark the invoice as paid" names no Mark. */
     fun withoutOpeners(text: String): String = OPENER.replace(text, " ")
 
-    /**
-     * The names [text] writes, as [namesOf] finds them, with their capitals: a text made of them reads again as names,
-     * "Tom" and "IBM" too, which folded are no words of four letters.
-     */
     fun writtenNamesOf(text: String): List<String> {
         val words = WORD
             .findAll(input = text)
@@ -92,7 +73,6 @@ internal object FrameWords {
         return (capitalized + writtenCodesOf(text) + initials).distinct()
     }
 
-    /** The initials [text] writes, two capitals: "JM" names Bed 3 JM and Bed 7 JM, a word of no other length. */
     fun initialsOf(text: String): Set<String> = WORD
         .findAll(input = text)
         .map { it.value }
@@ -100,7 +80,6 @@ internal object FrameWords {
         .map { TextFolder.fold(it) }
         .toSet()
 
-    /** The numbers and codes [text] writes, each whole: "11:00" is not "09:00", nor "2026-038" another of 2026. */
     fun codesOf(text: String): Set<String> = writtenCodesOf(text = text)
         .map { TextFolder.fold(it) }
         .toSet()
@@ -114,20 +93,14 @@ internal object FrameWords {
 
     private fun isInitials(word: String): Boolean = word.length == INITIALS && word.all { it.isUpperCase() }
 
-    /** The numbers [text] writes, as written: a number names a note only exactly, "47" is no "470". */
     fun numbersOf(text: String): Set<String> = NUMBER
         .findAll(input = text)
         .map { it.value }
         .toSet()
 
-    /** Whether one of [words] is [word] or alike. */
     fun holds(words: Collection<String>, word: String): Boolean = words.any { isAlike(it, word) }
 
-    /**
-     * Whether one of [one] and [other] starts the other, of four letters or more, and is two letters longer at most:
-     * an inflection in most languages, and at times another word. A number or a code is alike only itself: "1044" is
-     * no "104412", nor "R-05" the "R-055".
-     */
+    /** An inflection heuristic; numbers and codes match only themselves: "1044" is not "104412". */
     fun isAlike(one: String, other: String): Boolean {
         if (one == other) return true
 

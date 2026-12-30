@@ -26,10 +26,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val COLUMNS = 2
 
-/**
- * Settings → Properties: a card per property, the known ones then the person's, two a row, then "+ New property" and
- * the statuses. The page scrolls as the cards grow.
- */
 @Composable
 fun PropertySettings(
     preferences: PropertyPreferences,
@@ -83,7 +79,6 @@ fun PropertySettings(
     }
 }
 
-/** The cards two a row, both of a row as tall as the taller. */
 @Composable
 private fun CardGrid(cards: List<@Composable (Modifier) -> Unit>) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {

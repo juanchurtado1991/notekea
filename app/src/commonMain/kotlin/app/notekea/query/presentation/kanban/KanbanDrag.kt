@@ -9,12 +9,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import app.notekea.query.domain.BoardCard
 
-/**
- * A card dragged across the board: where the pointer took it ([grab], inside the card) and is now ([at], in the
- * window).
- */
 internal class KanbanDrag {
-    /** Where each column is in the window, by its index on the board. */
     val places = mutableStateMapOf<Int, Rect>()
 
     var card by mutableStateOf<BoardCard?>(null)
@@ -51,7 +46,6 @@ internal class KanbanDrag {
         at += by
     }
 
-    /** Ends the drag: the column it was dropped on, unless it is the one it came from. */
     fun end(): Int? {
         val target = over?.takeIf { it != from }
         card = null

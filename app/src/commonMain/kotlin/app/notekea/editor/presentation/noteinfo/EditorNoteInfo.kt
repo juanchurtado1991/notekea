@@ -8,13 +8,8 @@ import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.presentation.viewmodel.EditorDates
 import app.notekea.editor.presentation.viewmodel.EditorHost
-import app.notekea.editor.presentation.viewmodel.EditorReadings
 import kotlinx.coroutines.withContext
 
-/**
- * What the editor tells about the open note besides its text: its outline and Note info, read once typing pauses so
- * typing is never held up.
- */
 internal class EditorNoteInfo(
     private val host: EditorHost,
     private val vaultPath: String,
@@ -23,10 +18,6 @@ internal class EditorNoteInfo(
 ) {
     private val outlineFinder = OutlineFinder()
 
-    /**
-     * Reads [body] once typing paused: its headings and whether it is a deck, then its stats off the UI thread. Shown
-     * only if the same note is still open.
-     */
     suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
         val outline = outlineFinder.headings(body)
@@ -68,7 +59,6 @@ internal class EditorNoteInfo(
         }
     }
 
-    /** The tags listed in the note's properties, which Note info counts with the text's. */
     private fun propertyTagsOf(content: FrontmatterContent): List<String> = (content as? FrontmatterContent.Properties)
         ?.properties
         .orEmpty()

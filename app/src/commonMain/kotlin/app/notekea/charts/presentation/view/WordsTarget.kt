@@ -5,9 +5,6 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartGeometry
 
-/**
- * What is written in: a box over its frame ([isBox]), or an arrow's label at its middle, and the change its words make.
- */
 internal class WordsTarget(
     val text: String,
     val frame: Rect,
@@ -18,7 +15,6 @@ internal class WordsTarget(
         private const val LABEL_WIDTH = 160f
         private const val LABEL_HEIGHT = 34f
 
-        /** The box or arrow [id] of [chart] as [view] shows it; null when there is none. */
         fun of(chart: Chart, id: String, view: ChartView): WordsTarget? {
             val node = chart.nodeOf(id)
 

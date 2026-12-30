@@ -54,8 +54,6 @@ class FollowLinkUseCaseTest {
                 RelativePath(it)
             }.toSet()
 
-        // From the vault root and from Journal the shallowest wins (Recipes before Travel by name); from Archive, its
-        // own.
         assertEquals(
             listOf(SOUP_IN_RECIPES, SOUP_IN_ARCHIVE, SOUP_IN_RECIPES).map {
                 Outcome.Success(FollowedLink(RelativePath(it), false))
@@ -80,7 +78,6 @@ class FollowLinkUseCaseTest {
         assertEquals(Outcome.Success(FollowedLink(RelativePath("Café con leche.md"), true)), outcome)
     }
 
-    // Audit: [[folder/New]] made New.md at the root, which never matched the link, so every click made another.
     @Test
     fun `a wiki link with a folder creates the note there, folders too, and then opens it`() = runTest {
         val created = follow("Ideas/2026/Café", LinkKind.WIKI)
@@ -135,7 +132,6 @@ class FollowLinkUseCaseTest {
         )
     }
 
-    // Audit: [[..\\..\\evil]] created a file outside the vault: Okio takes `\\` for a separator and keeps `..`.
     @Test
     fun `a link that leaves the vault or cannot be a file creates nothing`() = runTest {
         val refused = listOf(
@@ -173,7 +169,6 @@ class FollowLinkUseCaseTest {
         )
     }
 
-    // A click on [[menu.zip]] made a note "menu.zip.md" beside the file.
     @Test
     fun `a link to a file of the vault opens it, and one to a file it lacks is reported and makes no note`() = runTest {
         val files = setOf("Recipes/menu.zip", "Recipes/menu.pdf").map { RelativePath(it) }.toSet()

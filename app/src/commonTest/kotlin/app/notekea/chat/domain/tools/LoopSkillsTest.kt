@@ -18,10 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The notes with no tag and the broken links listed as the app lists them, the tables found kept for the answer, and a
- * question of a note or a folder that looks only there.
- */
 class LoopSkillsTest {
     private val runner = FakeActionRunner()
     private val store = FakeNoteContentStore()

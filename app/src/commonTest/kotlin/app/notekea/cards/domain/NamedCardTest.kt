@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The code says which note a card is of: an unnamed subject was the small models' most common card failure. */
 class NamedCardTest {
     private val flat = RelativePath("Pisos/Delicias 40.md")
 
@@ -47,7 +46,6 @@ class NamedCardTest {
         )
     }
 
-    // The drop's probe of PR B: each card of a text's index was named "Huerta Viva/Huerta Viva: …".
     @Test
     fun `a folder's own note is named once`() {
         val card = ProposedCard("¿Cuándo se riega?", "temprano", "")

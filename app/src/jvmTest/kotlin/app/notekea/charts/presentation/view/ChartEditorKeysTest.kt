@@ -26,7 +26,6 @@ import app.notekea.core.presentation.platform.WindowShortcut
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chart editor's keys work from the moment it opens, and after one of its bars' buttons is clicked. */
 @OptIn(ExperimentalTestApi::class)
 class ChartEditorKeysTest {
     @Test
@@ -101,7 +100,6 @@ class ChartEditorKeysTest {
                     )
 
                     NotekeaTheme(false) {
-                        // As the window does, every key reaches its shortcuts first.
                         val window = Modifier.onPreviewKeyEvent(dispatcher::dispatch)
 
                         Box(window) {
@@ -123,9 +121,8 @@ class ChartEditorKeysTest {
             assertEquals(1, edits.filterIsInstance<ChartEdit.Paste>().size)
         }
 
-    // Ctrl with [key], pressed wherever the window's focus is.
     private fun ComposeUiTest.command(key: Key) {
-        // The first root is the window's: a tooltip shown over a button is a root of its own.
+        // The first root is the window's: a tooltip is a root of its own.
         onAllNodes(matcher = isRoot()).onFirst().performKeyInput {
             withKeyDown(Key.CtrlLeft) { pressKey(key) }
         }

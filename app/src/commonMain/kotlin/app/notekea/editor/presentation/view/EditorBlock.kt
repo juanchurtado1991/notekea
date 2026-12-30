@@ -27,10 +27,6 @@ import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.reading.ReadingView
 
-/**
- * A block the cursor is not in, drawn as it reads with Find's [marks]; [textStart] is its offset in the note. A deck's
- * ([isDeck]) study cards are cards.
- */
 @Composable
 internal fun EditorBlock(
     text: String,
@@ -118,7 +114,6 @@ internal fun EditorBlock(
     }
 }
 
-/** The page's [block] as an [EditorBlock], [text] being how much of it is drawn; clicks go to [page]. */
 @Composable
 internal fun PageBlock(
     page: EditorPageState,

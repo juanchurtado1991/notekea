@@ -28,7 +28,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 private const val LABEL_MAX_WIDTH_DP = 180
 private const val UNSAVED_DOT_DP = 8
 
-/** A tab's icon, label (ellipsized when long) and its close button or unsaved dot. */
 @Composable
 internal fun NotekeaTabLabel(
     tab: NotekeaTabStripItem,
@@ -77,10 +76,6 @@ internal fun NotekeaTabLabel(
     }
 }
 
-/**
- * The tab's close button, shown on the selected or hovered tab and keeping its room otherwise; an unsaved tab shows a
- * dot there until hovered.
- */
 @Composable
 private fun CloseOrDot(
     look: TabLook,

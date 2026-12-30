@@ -47,7 +47,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** What the chat finds in the vault: a task by all its words, and no property answer is not every note. */
 class VaultActionFinderTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
@@ -166,8 +165,6 @@ class VaultActionFinderTest {
         assertEquals(listOf("Work/Projects/Garden.md"), found.value.rows.map { it.note.value })
     }
 
-    // The 12B's blind pool, 2026-11-29: "socios con status activo" found none, as no socio's note has status, and
-    // the model asked for status again until its steps ran out.
     @Test
     fun `a filter by a property none of a folder's notes has gives those notes, as the filter tells none apart`() =
         runTest {
@@ -238,7 +235,6 @@ class VaultActionFinderTest {
         )
     }
 
-    // What a query of [filters] that finds nothing among [notes] gives of the notes near it.
     private suspend fun nearbyOf(vararg filters: String, notes: List<NoteEntry>): NearbyNotes? {
         engine.reply = { """{"filters":[${filters.joinToString()}]}""" }
 
@@ -259,7 +255,6 @@ class VaultActionFinderTest {
         )
     )
 
-    // A7: "call" ticked "Call mom" of "Call mom" and "Call dentist".
     @Test
     fun `of two tasks the words fit alike neither is ticked, and the step fails`() = runTest {
         store.texts[home] = "- [ ] Call mom\n- [ ] Call dentist\n"
@@ -276,7 +271,6 @@ class VaultActionFinderTest {
         )
     }
 
-    // Its task was the only one when the card was shown: one written since, nothing says which it was.
     @Test
     fun `of two tasks written the same neither is ticked when nothing says which`() = runTest {
         val note = "- [ ] Call mom\n- [ ] Call mom\n"
@@ -291,7 +285,6 @@ class VaultActionFinderTest {
         assertEquals(note, store.texts[home])
     }
 
-    // A8: a zip code lost its zero and a phone its plus in any YAML reader.
     @Test
     fun `only a plain decimal is written as a number, text that looks like one stays text`() = runTest {
         val written = listOf("08001", "007", "0.5", "42").map { value ->
@@ -322,7 +315,6 @@ class VaultActionFinderTest {
         )
     }
 
-    // Both the chat and the suggestions told of broken links, each by its own rule, and their counts differed.
     @Test
     fun `the broken links are the suggestions', and making their notes mends them all`() = runTest {
         store.texts[home] = "[[Hogao]] [[hogao|again]] [soup](Recipes/Soup.md) [[Ideas]] [[#Steps]] [[pic.png]] " +

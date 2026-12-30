@@ -53,7 +53,6 @@ class SystemFirstTrashTest {
         NoteLocks()
     )
 
-    // A system's trash that answered too late was told as refused, and the vault's found nothing left to move.
     @Test
     fun `an entry the system trash took before it was given up on is in the system trash`() = runTest(testDispatcher) {
         val disk = FakeFileSystem()

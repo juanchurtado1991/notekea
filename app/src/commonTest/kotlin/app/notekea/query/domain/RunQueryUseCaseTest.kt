@@ -22,7 +22,6 @@ class RunQueryUseCaseTest {
         assertEquals(listOf("Dune"), namesOf(filter(QueryCondition.IS, "rating", "10.0")))
     }
 
-    // "4 or more" was asked as "more than 3", which took a 3.5 too.
     @Test
     fun `at least and at most take the number itself, and nothing past it`() {
         assertEquals(
@@ -86,8 +85,6 @@ class RunQueryUseCaseTest {
         assertEquals(listOf("Dune", "Emma", "Plan", "Sapiens"), namesOf(VaultQuery()))
     }
 
-    // "books with rating" is run as "rating is" and no value: the 4B was told nothing was found (the loop's seventh
-    // run), read four of five books and added their ratings.
     @Test
     fun `is with no value keeps the notes that have the property`() {
         assertEquals(listOf("Dune", "Emma", "Sapiens"), namesOf(filter(QueryCondition.IS, "rating", "")))

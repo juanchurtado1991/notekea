@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Several entries chosen in the tree with Mod+click and Shift+click, and acted on together. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
     @Test
@@ -42,7 +41,6 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
         val rows = viewModel.state.value.rows
             .map { it.path }
 
-        // From a note, upward: a click on a folder would open it, adding rows.
         viewModel.onIntent(VaultTreeIntent.OnRowClick(rows.last()))
         viewModel.onIntent(VaultTreeIntent.OnRowExtend(rows.first()))
 
@@ -112,7 +110,6 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
             )
         }
 
-    // Code review of 2026-12-14: a chart deleted from its tab trashed every entry chosen in the tree, unasked.
     @Test
     fun `a deletion confirmed outside the tree is of that entry only, and leaves what is chosen`() =
         runTest(testDispatcher) {
@@ -130,7 +127,6 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
             )
         }
 
-    // Code review of 2026-12-14: a chosen folder renamed was still chosen by its old path, and nothing was deleted.
     @Test
     fun `an entry chosen keeps being chosen after a rename, at its new path`() = runTest(testDispatcher) {
         scanner.addNote(file(IDEAS))
@@ -139,7 +135,6 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
 
-        // Renamed from the editor's title, as the tree is told.
         viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Hello.md")))
 
         advanceUntilIdle()

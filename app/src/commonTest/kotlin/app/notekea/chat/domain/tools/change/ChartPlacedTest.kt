@@ -10,12 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A chart drawn again in a turn keeps its new drawing, in the folder either drawing names, so a drawing put right never
- * leaves the folder the task named.
- */
 class ChartPlacedTest {
-    // The redraw fix: a chart drawn again keeps its new drawing, wherever either drawing names the folder.
     @Test
     fun `a chart drawn again keeps its new drawing, in either drawing's folder`() = runTest {
         val folders = listOf(null to "Projects", "Projects" to null).map { (first, second) ->

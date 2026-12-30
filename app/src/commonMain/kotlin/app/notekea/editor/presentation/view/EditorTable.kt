@@ -16,10 +16,6 @@ import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.reading.ReadingView
 
-/**
- * A table block drawn for the editor: [text] starts [textStart] into the note, every cell takes [cells], and the
- * [bar]'s room over the table is kept while empty so nothing moves when the cursor comes in.
- */
 @Composable
 internal fun EditorTable(
     text: String,
@@ -45,10 +41,6 @@ internal fun EditorTable(
     }
 }
 
-/**
- * A press on a table cell: [onPress] gets how far into the cell's text it was. A right-button press is left for the
- * table's menu while [isMenuKept].
- */
 internal fun Modifier.cellPress(isMenuKept: Boolean, onPress: (x: Float) -> Unit): Modifier = pointerInput(isMenuKept) {
     awaitEachGesture {
         val down = awaitFirstDown()

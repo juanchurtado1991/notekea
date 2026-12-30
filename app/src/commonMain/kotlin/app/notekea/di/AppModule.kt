@@ -24,7 +24,6 @@ import app.notekea.tree.di.treeModule
 import app.notekea.vault.di.vaultModule
 import org.koin.dsl.module
 
-/** Composition root of the shared code: includes every feature module. */
 val appModule = module {
     includes(
         coreModule,

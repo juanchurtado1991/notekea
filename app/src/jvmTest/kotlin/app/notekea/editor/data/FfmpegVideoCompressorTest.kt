@@ -18,10 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The compressor with a stand-in for FFmpeg, a shell script: a copy that does not fit or is cancelled is deleted, and a
- * cancelled FFmpeg stops instead of writing on its own. Skipped on Windows, with no shell.
- */
 class FfmpegVideoCompressorTest {
     private val root = Files.createTempDirectory("ffmpeg-compressor")
     private val work = root.resolve("work")
@@ -71,7 +67,6 @@ class FfmpegVideoCompressorTest {
         assertEquals(listOf<CompressStep>(CompressStep.Failed(CompressError.Failed)), steps)
     }
 
-    // The disk was full and the person was told to check the connection.
     @Test
     fun `an FFmpeg with no room on the disk says so`() {
         val steps = runBlocking {
@@ -96,7 +91,7 @@ class FfmpegVideoCompressorTest {
                 }
         }
 
-        // The stand-in writes a second line, then its copy a second later: left running, the copy would appear.
+        // Left running, the stand-in would write its copy a second after its second line.
         Thread.sleep(LATER_MILLIS)
 
         assertEquals(emptyList(), copiesLeft())
@@ -145,7 +140,6 @@ class FfmpegVideoCompressorTest {
         FakeAppDispatchers(Dispatchers.IO)
     )
 
-    // One line for each time the stand-in was asked for a copy.
     private fun encodings(): List<String> = Files.readAllLines(
         root.resolve("tools").resolve(FfmpegTool.VERSION).resolve("$PROGRAM.runs")
     )
@@ -161,7 +155,6 @@ class FfmpegVideoCompressorTest {
         const val MAX_BYTES = 1_000L
         const val PROGRAM = "ffmpeg"
 
-        // The file ArchiveInstaller writes once FFmpeg is unpacked.
         const val INSTALLED_MARK = "installed"
 
         // The last argument is the copy; "-i" alone asks for the length.

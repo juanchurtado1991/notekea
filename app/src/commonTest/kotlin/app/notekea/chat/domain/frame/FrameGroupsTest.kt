@@ -3,10 +3,6 @@ package app.notekea.chat.domain.frame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The sets of notes a task fits alike, found by the notes' own names, and those the names alone settle; no word list
- * about what a task means.
- */
 class FrameGroupsTest {
     private val castro = candidate("People/Laura Castro.md")
     private val mendez = candidate("People/Laura Méndez.md")
@@ -18,7 +14,6 @@ class FrameGroupsTest {
     private val habits = candidate("Books/Atomic Habits.md")
     private val shown = listOf(castro, mendez, contacts, home, work, dune, habits)
 
-    // Dev, 2026-11-25: of the sets left open across folders by names that differ, none was right to ask.
     @Test
     fun `rivals are notes of one folder or one name, and a meeting with Marco is no rival of Marco`() {
         val marco = candidate("People/Marco Brandt.md")
@@ -39,8 +34,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The code review of 2026-12-01: in a vault with no folders, every two notes were rivals, a person and a
-    // meeting with her too.
     @Test
     fun `at the vault's root a meeting with a person is no rival of them, only a note of their name is`() {
         val marco = candidate("Marco Brandt.md")
@@ -53,7 +46,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The review of 2026-12-23: in a vault with no folders the model picked between two Lauras, and nobody was asked.
     @Test
     fun `two people at the vault's root are rivals, as two meetings with one are, never a meeting and a person`() {
         val gomez = candidate("Laura Gómez.md")
@@ -83,7 +75,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The frame alone, 2026-11-18: "the food in the Azores" was open between two notes named Food.
     @Test
     fun `notes sharing one word of several the names write are no set, and one name writing them all is one`() {
         val bank = candidate("Hobbies/Food bank shifts.md")
@@ -98,8 +89,6 @@ class FrameGroupsTest {
         assertEquals(listOf(null, listOf(azoresFood)), listOf(none, named))
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: in "Chris's note", note is a word of Meeting Notes too, so the two
-    // Chris made no set and the model picked one.
     @Test
     fun `a name the task writes makes its set alone`() {
         val doyle = candidate("People/Chris Doyle.md")
@@ -109,8 +98,6 @@ class FrameGroupsTest {
         assertEquals(listOf(doyle, okafor), FrameGroups.of("Chris's note", listOf(doyle, okafor, minutes)))
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "JM's handover" was no set of Bed 3 JM and Bed 7 JM, as JM has
-    // two letters.
     @Test
     fun `initials the task writes make a set of the notes they name`() {
         val three = candidate("Handover/Bed 3 JM.md")
@@ -120,9 +107,6 @@ class FrameGroupsTest {
         assertEquals(listOf(three, seven), FrameGroups.of("JM's handover", listOf(three, seven, five)))
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "the retreat" was left to the model, which picked Retreat/Bookings,
-    // though one note alone, Blue Mountains Retreat, has the word in its name; "Dr. Abernathy's letter", made a set
-    // of her own note, missed the recommendation letters.
     @Test
     fun `the one note whose name writes the task's words is a set of one, not a person's alone`() {
         val retreat = candidate("Retreat/Blue Mountains Retreat.md")
@@ -139,7 +123,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The batch of 2026-12-26: the task of the trip's note was looked for in the note called Tasks.
     @Test
     fun `a line's words that another note writes in one line are not of the note named by the rest of them`() {
         val tasks = candidate("Guides/Task.md", listOf("- [ ] An open task"))
@@ -162,11 +145,9 @@ class FrameGroupsTest {
             }
         )
 
-        // A question changes nothing: the note its words name is read.
         assertEquals(listOf(tasks), FrameGroups.of("the reserve the ferry task", listOf(tasks, trip), isItem = true))
     }
 
-    // "Plan" is no "planta", and no list of endings tells it so in every language: alike opens, and settles nothing.
     @Test
     fun `names that write the task's word only alike are in the set, and one alone makes none`() {
         val lunch = candidate("Küche/Rezepte Mittag.md")
@@ -198,7 +179,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The review of 2026-12-26: "Rechnung" was settled on the one name that writes it so, and nobody was asked.
     @Test
     fun `a name that inflects the task's word stays in the choice beside one that writes it as it is`() {
         val sets = listOf(
@@ -212,7 +192,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {
         assertEquals(listOf(home, work), FrameGroups.of("how much of the books budget is still unspent?", shown))
@@ -230,7 +209,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The 12B's blind pool, seeds 10 to 14, 2026-11-30: "el lote" was settled on the one note writing lotes.
     @Test
     fun `a word another name writes in another form settles nothing`() {
         val lots = listOf(
@@ -257,8 +235,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The frame alone, 2026-11-18: "mark ADR-015 as accepted" was asked which ADR.
-    // The frame alone, 2026-11-18: "pon Jaén 9 como reservado" was open between the flat and its visits.
     @Test
     fun `the one note whose whole name the task writes settles the set, and two do not`() {
         val flat = candidate("Pisos/Jaén 9.md")
@@ -286,8 +262,6 @@ class FrameGroupsTest {
         )
     }
 
-    // Dev, 2026-11-24: "my lab budget" was open between Lab/Budget and Travel/Budget, as "lab" has three letters, and
-    // "the team budget" between two whose first heading says which is the team's.
     @Test
     fun `a folder of three letters and a note's own title settle the set`() {
         val lab = candidate("Lab/Budget.md")

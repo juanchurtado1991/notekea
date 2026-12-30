@@ -14,7 +14,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Every format a vault may hold read by Tika, with the sentence of each found, and what cannot be read told apart. */
 class TikaDocumentReaderTest {
     private val vault = Files.createTempDirectory("notekea-documents").toFile()
     private val reader = TikaDocumentReader(JvmAppDispatchers())

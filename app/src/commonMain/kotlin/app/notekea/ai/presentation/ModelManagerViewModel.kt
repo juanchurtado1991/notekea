@@ -12,10 +12,6 @@ import app.notekea.core.download.domain.DownloadStorage
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.BaseViewModel
 
-/**
- * Settings → AI model: reads the catalog and this computer once, recommends a size, and follows the
- * model in use and the installation, which runs in [ModelInstaller] and so goes on when Settings closes.
- */
 class ModelManagerViewModel(
     private val catalogSource: ModelCatalogSource,
     private val hardwareProbe: HardwareProbe,
@@ -26,7 +22,6 @@ class ModelManagerViewModel(
     private val deleteModel: DeleteModelUseCase
 ) : BaseViewModel<ModelManagerState, ModelManagerIntent, Nothing>(ModelManagerState()) {
 
-    /** The catalog once read, to find a size's files; the state keeps only what the screen shows. */
     private var loadedCatalog: ModelCatalog? = null
 
     init {
@@ -91,7 +86,6 @@ class ModelManagerViewModel(
         }
     }
 
-    // Read again after every change on the disk: the catalog and the computer are kept by their sources.
     private suspend fun load() {
         val catalog = catalogSource.load()
         val hardware = hardwareProbe.probe()
@@ -130,8 +124,8 @@ class ModelManagerViewModel(
         reduce { it.copy(pendingDelete = null, hasChangeFailed = false) }
 
         launchGuarded(::onChangeError) {
-            // Review 2026-12-11: deleting the last model during another size's download took the reranker, which
-            // that download had skipped as installed, and it finished without one.
+            // While another size installs, deleting the last model must not take the reranker, which that download
+            // skipped.
             val isInstalling = installer.session.value != null
             val deleted = deleteModel(size, isInstalling)
             reduce { it.copy(hasChangeFailed = deleted is Outcome.Failure) }
@@ -146,7 +140,6 @@ class ModelManagerViewModel(
         reduce { it.copy(false, true) }
     }
 
-    // A model that could not be put in use or deleted leaves the list as it was: only the change is said failed.
     private fun onChangeError(throwable: Throwable) {
         logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
         reduce { it.copy(hasChangeFailed = true) }

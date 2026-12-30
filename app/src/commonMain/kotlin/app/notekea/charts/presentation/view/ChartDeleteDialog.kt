@@ -13,7 +13,6 @@ import app.notekea.resources.chart_name_cancel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Asks before a chart goes to the trash, naming the notes that show it: they will show it as missing. */
 @Composable
 fun ChartDeleteDialog(
     deletion: ChartDeletion,

@@ -5,12 +5,9 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The model's notes kept sentence by sentence where the article backs them. */
 class SupportCheckTest {
     private val engine = FakeLlmEngine()
 
-    // The code review of 2026-12-11: sentences were cut at every dot, so versions, links and file names came back
-    // with spaces inside ("Node. js 3. 5"), and a piece of one could be dropped alone.
     @Test
     fun `a sentence is kept whole through the dots of its versions, links and file names`() = runTest {
         engine.scoreOf = { query, _ ->

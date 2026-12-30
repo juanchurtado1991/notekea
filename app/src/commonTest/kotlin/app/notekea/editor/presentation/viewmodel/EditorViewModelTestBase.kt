@@ -16,8 +16,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.BeforeTest
 
 /**
- * The editor over real use cases and fake ports. The open note is polled forever, so time only moves with
- * [advanceTimeBy] and [runCurrent], never `advanceUntilIdle`, and every test ends by cancelling the ViewModel's scope.
+ * The open note is polled forever: move time with advanceTimeBy, never advanceUntilIdle, and cancel the ViewModel's
+ * scope.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class EditorViewModelTestBase : ViewModelTestBase() {
@@ -40,7 +40,6 @@ abstract class EditorViewModelTestBase : ViewModelTestBase() {
         runCurrent()
     }
 
-    /** Types into the text field: replaces the body and lets the ViewModel see the change. */
     protected fun TestScope.type(text: String) {
         viewModel.buffer.edit { replace(0, length, text) }
         Snapshot.sendApplyNotifications()

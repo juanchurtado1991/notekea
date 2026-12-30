@@ -31,10 +31,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The note a web task means is read by the loop with the page, so an answer about a note and the web is not given from
- * the page alone.
- */
 class ReadAheadTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -52,7 +48,6 @@ class ReadAheadTest {
         )
     )
 
-    // The frame settles that the task means the Tipping note.
     private val turn = loopTurn(
         engine,
         cache,
@@ -66,8 +61,6 @@ class ReadAheadTest {
         }
     )
 
-    // The model's first call of a web turn on [task], where it answers at once: what it is shown, and the tools it
-    // is offered.
     private suspend fun firstCallOf(task: String): Pair<String, String> {
         store.texts[tipping] = "# Tipping 2024\n\n$TIP"
 

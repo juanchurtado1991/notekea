@@ -8,12 +8,10 @@ import app.notekea.chat.domain.context.StepMemory
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** The turn's steps kept in an in-memory SQLite full-text table, ranked by BM25 against what the task needs. */
 class SqliteStepMemory : StepMemory {
     private val lock = Mutex()
 
-    // A table a turn: BM25 weighs a word by its whole table, so turns side by side (the evaluation's four at once)
-    // would rank each other's parts differently from one run to the next.
+    // A table per turn: BM25 weighs words over the whole table, so concurrent turns would skew each other's ranking.
     private val tables = mutableMapOf<String, SqlDriver>()
 
     override suspend fun keep(space: String, entry: Int, chunks: List<String>) = lock.withLock {
@@ -66,7 +64,7 @@ class SqliteStepMemory : StepMemory {
         it.execute(null, CREATE, 0)
     }
 
-    // The need's words, any of them, a long one by its start: "memorizar" also matches "memorizing" and "memorize".
+    // A long word matches by its start: "memorizar" also matches "memorizing" and "memorize".
     private fun matchOf(need: String): String? = WORD
         .findAll(input = need.lowercase())
         .map { it.value }
@@ -87,7 +85,6 @@ class SqliteStepMemory : StepMemory {
 
         const val INSERT = "INSERT INTO step_chunk (entry, chunk, text) VALUES (?, ?, ?)"
 
-        // A lower rank is a better one; parts that rank alike come in the order they were kept.
         const val RANKED = "SELECT entry, chunk FROM step_chunk " +
             "WHERE step_chunk MATCH ? ORDER BY bm25(step_chunk), entry, chunk"
     }

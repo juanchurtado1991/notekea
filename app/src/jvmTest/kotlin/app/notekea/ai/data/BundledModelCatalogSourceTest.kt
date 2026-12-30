@@ -8,7 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The bundled catalog has the four sizes, pinned to a commit and with their SHA-256. */
 class BundledModelCatalogSourceTest {
     @Test
     fun `the catalog reads the four sizes and the reranker, each pinned and checked`() = runBlocking {
@@ -33,8 +32,6 @@ class BundledModelCatalogSourceTest {
         assertEquals(listOf(16, 32, 48, 64), catalog.models.map { it.minimumMemoryGb })
     }
 
-    // Measured on the 12B at 3 bits, 2026-12-11: all 48 layers took 8.2 GB, 34 took 6.0 GB, with ~0.4 GB the desktop's.
-    // On an 8 GB card all of them did not fit, nor 34 on a 6 GB one.
     @Test
     fun `the compact model leaves an 8 or a 6 GB card room for the desktop`() = runBlocking {
         val compact = BundledModelCatalogSource(dispatchers = JvmAppDispatchers())

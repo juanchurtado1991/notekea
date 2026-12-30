@@ -5,7 +5,6 @@ import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
 
-/** [driver] with a bug, no broken database, in every query. */
 internal class BuggyDriver(driver: SqlDriver) : SqlDriver by driver {
     override fun <R> executeQuery(
         identifier: Int?,

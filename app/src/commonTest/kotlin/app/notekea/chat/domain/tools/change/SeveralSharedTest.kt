@@ -13,13 +13,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A task about several notes that share a name means each of them. */
 class SeveralSharedTest {
     private val goals = listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
         RelativePath(it)
     }
 
-    // What the frame's model says the task means: both notes, or one of the two that both fit.
     private fun frameOf(count: FrameCount) = TaskFrame(
         goals.map { FrameTarget(it) },
         count,

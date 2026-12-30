@@ -128,6 +128,20 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-29, `chore/less-lines` (one pull request into `main`, for the developer to review):** the same app in fewer
+lines. Nothing it does changes, so the chat is not measured. To know to go on:
+
+- **Previews are of whole screens alone:** every `<Screen>Content`, plus the chat's panel, the settings and the first
+  steps. A component is seen in the developer gallery.
+- **No model ends in `Dto`:** `Stored…` is what the chat's history keeps, `…Json` what is read from a reply or from the
+  catalog, the plain name the rest. The JSON written is the same, so older chats still open.
+- **Up to two parameters or arguments go on one line** when they fit. It was done once by a rule of ktlint that is not
+  in the repository; no lint asks for it.
+- **One comment in nine stays,** shortened: those that say a danger, a limit of something else or why the simple way is
+  wrong. What the others told of the past is in `docs/history.md` and in Git.
+- The files of the exams (`eval/`, `WebExam…`, `Blind…`) were left as they were.
+- **Left open:** nothing.
+
 **2026-12-29, `fix/tests-that-check` (one pull request into `main`):** the tests, the build and the CI of the review of
 fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To know to go on:
 

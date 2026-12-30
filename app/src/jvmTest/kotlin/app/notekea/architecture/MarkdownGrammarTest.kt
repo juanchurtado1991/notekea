@@ -3,13 +3,7 @@ package app.notekea.architecture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Outside core's homes no regex holds a Markdown token, and no token is read by: given to kotlin.text's read API
- * ([TextReads.READ]), compared or set as a line's characters, values resolved and escapes decoded first. Writing
- * is free; a read of what is no Markdown is [KEPT_APART], each with why it is no Markdown.
- */
 class MarkdownGrammarTest : ArchitectureTestBase() {
-    // Every production file's constants, so a value is known wherever it is set (`WebClipNote.ORIGINAL`).
     private val core = FileConstants.of(productionScope.files.map { it.text })
 
     @Test
@@ -83,10 +77,6 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
         )
     }
 
-    /**
-     * A file that reads by a token's character what is no Markdown, in one declaration of it, and why; with
-     * [tokens], only reads of those tokens there are kept apart.
-     */
     private class KeptApart(
         val file: String,
         val declaration: String,
@@ -212,7 +202,6 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 "isReduced",
                 "a gsettings reply, <false>"
             ),
-            // The twenty-second review: a value's own pipe is kept apart by name, not trusted by a rule.
             KeptApart(
                 "Suggestion",
                 "dateOf",

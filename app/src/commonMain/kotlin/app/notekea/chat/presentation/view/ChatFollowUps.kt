@@ -32,10 +32,6 @@ import app.notekea.resources.chat_follow_up_title
 private const val HOVER_ALPHA = 0.06f
 private const val ARROW = "→"
 
-/**
- * Under the last answer, what to ask next ([FollowUps]), a line each asked on click ([onAsk]); a heading that is a
- * question is asked as is, any other as "Tell me more about …".
- */
 @Composable
 internal fun ChatFollowUps(
     entry: ChatEntry,

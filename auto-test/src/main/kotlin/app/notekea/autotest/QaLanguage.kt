@@ -8,10 +8,6 @@ import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * Notekea QA starts in Spanish the first time on a data folder, the language its manual cases name the screens in;
- * after that it keeps what the tester picks in Settings → General.
- */
 object QaLanguage {
     fun startInSpanishOnce(folder: Path) {
         val marker = folder.resolve(MARKER)

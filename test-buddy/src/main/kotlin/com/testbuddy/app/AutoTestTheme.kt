@@ -5,7 +5,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** Test Buddy's own quiet look, the same for every host app. */
 @Composable
 internal fun AutoTestTheme(content: @Composable () -> Unit) {
     MaterialTheme(

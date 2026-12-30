@@ -15,7 +15,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line of the chat's memory offers Forget without a mouse: by keyboard, by touch and to a screen reader. */
 @OptIn(ExperimentalTestApi::class)
 class ChatMemoryStepTest {
     private fun ComposeUiTest.show(onForget: () -> Unit) = setContent {

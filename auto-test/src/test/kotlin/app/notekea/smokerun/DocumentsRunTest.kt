@@ -9,10 +9,6 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import java.io.File
 import kotlin.test.Test
 
-/**
- * The documents run: large documents dropped into the open Sample Vault (a PDF of 300 pages and an HTML page of 2 MB of
- * text), the time until they are ready to search, and memory once they are and after the app sits idle.
- */
 @OptIn(ExperimentalTestApi::class)
 class DocumentsRunTest {
     @Test
@@ -52,7 +48,6 @@ class DocumentsRunTest {
         }
     }
 
-    // What the index reads, as the tree lists it: notes and documents outside hidden folders.
     private fun readableIn(vault: File): Int = vault
         .walkTopDown()
         .onEnter {

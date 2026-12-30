@@ -4,7 +4,6 @@ import app.notekea.core.llm.domain.ModelSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The size comes from the memory and the GPU, with nothing technical to choose. */
 class RecommendModelUseCaseTest {
     private val recommend = RecommendModelUseCase()
 
@@ -54,14 +53,9 @@ class RecommendModelUseCaseTest {
             Hardware(24, 6)
         ).map { ModelCatalogs.large.fits(it) }
 
-        assertEquals(
-            // Half of it on a 6 GB GPU, the rest in 24 GB of memory: the model runs, more slowly.
-            listOf(true, true, false, true),
-            fits
-        )
+        assertEquals(listOf(true, true, false, true), fits)
     }
 
-    // Review 2026-12-11: a Mac's GPU shares its RAM, so a model fits from its memory with a GPU, as it runs.
     @Test
     fun `a Mac runs a model on its shared GPU from the memory a GPU needs, a PC without one does not`() {
         val mac = Hardware(24, null, true)
@@ -76,7 +70,6 @@ class RecommendModelUseCaseTest {
         assertEquals(listOf(true, false, false, false), fits)
     }
 
-    // The developer, 2026-12-10: the 26B and 31B are offered for powerful computers, not measured, never recommended.
     @Test
     fun `a model Notekea did not measure is never recommended`() {
         val untested = ModelCatalogs.large.copy(ModelSize.LARGEST, isTested = false)

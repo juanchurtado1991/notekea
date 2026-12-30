@@ -16,10 +16,6 @@ import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 
-/**
- * The cursor's block is the text field, which shows an embedded file and a query block as written: the file and the
- * query's table are drawn under it, and once more nowhere when the cursor leaves the block.
- */
 @OptIn(ExperimentalTestApi::class)
 class EditorWindowEmbedsTest {
     @Test

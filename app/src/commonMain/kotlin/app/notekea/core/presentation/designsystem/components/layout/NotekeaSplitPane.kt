@@ -40,10 +40,6 @@ import app.notekea.core.presentation.platform.LocalResizePointerIcon
 private const val HANDLE_WIDTH_DP = 8
 private const val OVERLAY_SHADOW_DP = 8
 
-/**
- * A [panel] beside [content] with a draggable edge; [onPanelWidthChange] gets the width when a drag ends, and with
- * [isOverlay] the panel floats over the content, which keeps its state.
- */
 @Composable
 fun NotekeaSplitPane(
     panelWidth: Dp,
@@ -108,7 +104,6 @@ fun NotekeaSplitPane(
     )
 }
 
-/** Dragging towards the content widens a start panel ([isStart]) and narrows an end one. */
 @Composable
 private fun rememberPanelDrag(
     isStart: Boolean,
@@ -123,7 +118,6 @@ private fun rememberPanelDrag(
     }
 }
 
-/** [content] less the [docked] width, with the [panel] and its resize [handle] (null when not resizable) over it. */
 @Composable
 private fun SplitLayout(
     isStart: Boolean,
@@ -156,10 +150,6 @@ private fun SplitLayout(
     }
 }
 
-/**
- * The panel clipped to [shownWidth] while it slides; when floating, a shadow and an edge hairline make it read as a
- * sheet.
- */
 @Composable
 private fun PanelBox(
     shownWidth: Dp,
@@ -207,8 +197,6 @@ private fun ResizeHandle(modifier: Modifier) {
         modifier
             .width(width = HANDLE_WIDTH_DP.dp)
             .fillMaxHeight()
-            // The panes' surface, so the handle reads as their hairline and not as a gap down to the window's
-            // background.
             .background(color = MaterialTheme.colorScheme.surface)
             .pointerHoverIcon(LocalResizePointerIcon.current),
         Alignment.Center

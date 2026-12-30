@@ -7,11 +7,6 @@ import app.notekea.core.notes.domain.index.RankFusion
 import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 
-/**
- * [VectorIndex] in memory, per vault: each note's chunks and vectors, found by the dot product of the vectors and by
- * the question's words in the text, the two merged by [RankFusion] as the real index does. [isBusy] makes every change
- * fail as an index another Notekea holds; [puts] lists every note put, in order.
- */
 class FakeVectorIndex : VectorIndex {
     val notes = mutableMapOf<String, MutableMap<RelativePath, List<Pair<NoteChunk, FloatArray>>>>()
     val puts = mutableListOf<RelativePath>()

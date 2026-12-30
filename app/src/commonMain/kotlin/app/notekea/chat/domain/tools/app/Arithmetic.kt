@@ -6,11 +6,7 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.round
 
-/**
- * Arithmetic done by the app, since the model gets sums wrong: `+ - * / ^`, parentheses and percents ("15% of 240"),
- * with the usual precedence. Its figures may be written in English or Spanish style; "1.234", which may be either, is
- * read in English.
- */
+/** A figure like "1.234", ambiguous between English and Spanish style, is read as English. */
 internal object Arithmetic {
     private val PERCENT_OF = Regex("(\\d+(?:\\.\\d+)?)%\\s*of\\s*")
     private val PERCENT = Regex("(\\d+(?:\\.\\d+)?)%")
@@ -24,14 +20,10 @@ internal object Arithmetic {
     private const val THOUSAND = 1_000
     private const val WHOLE_LIMIT = 1e15
 
-    // A minus before a number binds less than a power: -2^2 is -(2^2), as it is written by hand.
+    // A minus before a number binds less than a power: -2^2 is -(2^2).
     private val PRECEDENCE = mapOf("+" to 1, "-" to 1, "*" to 2, "/" to 2, NEGATE to 3, "^" to 4)
     private val RIGHT = setOf("^", NEGATE)
 
-    /**
-     * What [expression] comes to, a figure of [known] worth what it says; null when it is not arithmetic or divides by
-     * zero.
-     */
     fun valueOf(expression: String, known: List<Figure> = emptyList()): Double? {
         val written = expression
             .lowercase()
@@ -60,14 +52,10 @@ internal object Arithmetic {
         ?.let { written(abs(it.value)) }
         ?: FigureValues.plainOf(figure, DECIMAL_MARK)
 
-    /** Those of [figures] that may be thousands or decimals and nothing told which, with how each was read. */
     fun assumedIn(figures: List<Figure>): List<String> =
         figures.filter { it.isUnclear }.map { "${it.written} = ${written(it.value)}" }.distinct()
 
-    /**
-     * [value] as a person writes it, never in scientific notation: whole when it is, else to four decimals. Three
-     * decimals that could be read as thousands get a fourth: 1.234 is written 1.2340.
-     */
+    /** Three decimals that could read as thousands get a fourth: 1.234 is written 1.2340. */
     fun written(value: Double): String {
         if (abs(value) >= WHOLE_LIMIT) return value.toString()
 
@@ -87,7 +75,6 @@ internal object Arithmetic {
         return if (shown.isEmpty()) "$sign$whole" else "$sign$whole.$shown"
     }
 
-    // The shunting yard: operators wait on a stack until one that binds no tighter comes.
     private fun postfixOf(tokens: List<String>): List<String>? {
         val output = mutableListOf<String>()
         val waiting = ArrayDeque<String>()
@@ -116,7 +103,6 @@ internal object Arithmetic {
                     waiting.removeLastOrNull() ?: return null
                 }
 
-                // A minus before a number waits for what follows it: it takes nothing off the stack.
                 operator == NEGATE -> {
                     waiting.addLast(operator)
                 }

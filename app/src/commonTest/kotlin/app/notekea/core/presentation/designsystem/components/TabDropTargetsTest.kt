@@ -7,10 +7,6 @@ import app.notekea.core.presentation.designsystem.components.tabs.TabDropTargets
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A tab dragged along its row: the others slide aside by its width to open the place it would take,
- * it stays on the row's line while the pointer is on the row, follows the pointer off it, and glides into its place.
- */
 class TabDropTargetsTest {
     private val targets = TabDropTargets().apply {
         row = Rect(0f, 0f, ROW_WIDTH, ROW_HEIGHT)

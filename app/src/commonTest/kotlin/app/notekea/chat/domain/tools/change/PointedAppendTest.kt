@@ -16,9 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Text is added to a note the person points at: named, open, the last answer's, the frame's, or one the turn made. */
 class PointedAppendTest {
-    // How many changes the proposal holds after text is added to [note] for [task], the frame meaning [framed].
     private suspend fun addedTo(
         note: String,
         task: String,
@@ -73,14 +71,12 @@ class PointedAppendTest {
                     "make a note for my shopping and write milk in it",
                     made = "Shopping list"
                 ),
-                // Practice web 14 (2026-12-15): the answer kept in the note named in another language.
                 addedTo(
                     "Projects/Garden",
                     "ponlo en la nota del huerto",
                     place = "en la nota del huerto",
                     kept = "San Marzano is from Campania."
                 ),
-                // Held-out web 3 (2026-12-15): only the answer's own text names the note, or the frame guesses it.
                 addedTo(
                     "Projects/Garden",
                     "si guárdalo",
@@ -103,8 +99,6 @@ class PointedAppendTest {
         assertEquals(1, addedTo("Errands", "make a note for my shopping and write milk in it", made = "Errands"))
     }
 
-    // The review of 2026-12-19 (T2): a word of a note's name counted when the task held it anywhere, so "To Do",
-    // "My Ideas" and "Home" were named in almost any task.
     @Test
     fun `a name is said by whole words, never by a short word or one cut inside another`() = runTest {
         val lists = listOf("To Do.md", "My Ideas.md")
@@ -129,8 +123,6 @@ class PointedAppendTest {
         )
     }
 
-    // The review of 2026-12-15: the person's words say where a kept answer goes, by a word of the note's name or a
-    // place text is added to, in any language; a place something new goes to is asked about once.
     @Test
     fun `a kept answer goes where the person's words point, and nowhere else`() = runTest {
         suspend fun kept(

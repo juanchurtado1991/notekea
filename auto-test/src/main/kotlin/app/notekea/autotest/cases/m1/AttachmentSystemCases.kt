@@ -16,10 +16,8 @@ private const val MENU_PDF = "Weekly menu.pdf"
 
 private const val SCRIPT = "Kitchen timer.sh"
 
-// The PDF's tab says it, the note never does.
 private const val OPEN_WITH_APP = "Open in the system’s app"
 
-/** The attachment cases that need the system's dialogs and apps, checked through the case's own picker and opener. */
 internal fun SuiteBuilder.attachmentSystemCases() {
     pdfOpens()
     locateMissing()
@@ -27,7 +25,6 @@ internal fun SuiteBuilder.attachmentSystemCases() {
     unknownFileShows()
 }
 
-// The developer's smoke of 2026-11-13: a PDF opens in a tab of Notekea, as a double click in Files opens it.
 private fun SuiteBuilder.pdfOpens() {
     automated("1.8-03", "A PDF's card and a link to it open the PDF in a tab of Notekea, not with the system's app") {
         openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
@@ -53,7 +50,7 @@ private fun SuiteBuilder.locateMissing() {
         openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
         notekea().attachmentPicker.nextPick = outside("Found plate.png")
         cursorToNoteStart()
-        // Under the pinned toolbar the click was the toolbar's: this scroll leaves the button below it.
+        // Scrolled so the button is below the pinned toolbar, which would otherwise take the click.
         scrollNoteTo("Locate…")
         click("Locate…")
         expectFile(IMAGES_FILE, containing = "![[Found plate.png]]")
@@ -99,5 +96,4 @@ private fun CaseScope.expectShown(times: Int) {
     }
 }
 
-/** The file [name] of the test data's Outside files folder, outside every vault. */
 private fun CaseScope.outside(name: String): String = file("Outside files/$name").toString()

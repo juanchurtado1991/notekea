@@ -3,7 +3,6 @@ package app.notekea.chat.presentation.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A move made again is one line, not a line each time. */
 class TaskLinesTest {
     @Test
     fun `a move made again right after itself is one line, counted`() {

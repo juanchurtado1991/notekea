@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/** One result of a [NotekeaPalette]; the keyboard stays in the palette's field, so items are clicked, not focused. */
 @Composable
 fun NotekeaPaletteItem(
     title: String,
@@ -93,7 +92,6 @@ private fun TitleLine(title: String, highlights: List<IntRange>, supportingText:
     }
 }
 
-/** [text] with the characters of [ranges] bold in [color]; ranges outside the text are ignored. */
 @Composable
 private fun highlighted(
     text: String,

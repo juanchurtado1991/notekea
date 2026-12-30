@@ -6,23 +6,13 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.TitleHeading
 import app.notekea.editor.presentation.model.EditorEffect
 
-/**
- * Where the keyboard and cursor go: a focus request gives the text the keyboard once its note is open, each note gets
- * its cursor back when it opens again in this pane, and a mention or passage chosen elsewhere is selected once its note
- * opens.
- */
 internal class EditorFocus(private val host: EditorHost, private val textEdits: EditorTextEdits) {
-    // Where the cursor was in each note left in this pane, so going back to its tab puts it there again.
     private val selections = mutableMapOf<RelativePath, TextRange>()
 
-    // A note whose text takes the keyboard as soon as it finishes opening; dropped if another note opens instead.
     private var pending: RelativePath? = null
 
-    // A place of a note to select once it opens: a mention chosen in Connections, dropped if another note opens
-    // instead.
     private var revealed: Pair<RelativePath, IntRange>? = null
 
-    /** Another note ([path]) is about to open: the open one's cursor is kept, and a request for a third one dropped. */
     fun leave(path: RelativePath?) {
         if (path != pending) pending = null
         if (path != revealed?.first) revealed = null
@@ -31,10 +21,6 @@ internal class EditorFocus(private val host: EditorHost, private val textEdits: 
             ?.let { selections[it] = host.buffer.selection }
     }
 
-    /**
-     * [path] is open: its cursor comes back, or the first time goes under the heading that repeats its name, which
-     * stays hidden under the title.
-     */
     fun arrive(path: RelativePath) {
         val underTitle = TitleHeading
             .endOf(host.buffer.text, path.nameWithoutExtension)
@@ -49,13 +35,11 @@ internal class EditorFocus(private val host: EditorHost, private val textEdits: 
         }
     }
 
-    /** Called once the open note is shown: the text takes the keyboard if a request waited for it. */
     fun onShown(path: RelativePath) {
         revealed?.takeIf { it.first == path }?.let { (_, range) -> select(range) }
         if (pending == path) focusText()
     }
 
-    /** Selects [range] of [path]'s body and scrolls to it, now if the note is open or once it opens. */
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
         textEdits.releasePickerSelection(false)
 
@@ -65,7 +49,6 @@ internal class EditorFocus(private val host: EditorHost, private val textEdits: 
         } else {
             revealed = path to range
 
-            // A passage only shown leaves the keyboard where it is: in the chat, to go on asking.
             pending = path.takeIf { !isShownOnly }
         }
     }
@@ -79,14 +62,12 @@ internal class EditorFocus(private val host: EditorHost, private val textEdits: 
         host.buffer.edit { selection = TextRange(start, end) }
     }
 
-    /** The text of [path] (the open note when null) takes the keyboard now if it is open, or once it opens. */
     fun request(path: RelativePath?) {
         textEdits.releasePickerSelection(false)
         val target = path ?: host.state.value.notePath ?: return
         if (host.state.value.isOpen(target)) focusText() else pending = target
     }
 
-    /** Scrolls to the chosen outline heading and puts the cursor, with the keyboard, at the end of its line. */
     fun revealHeading(index: Int) {
         val heading = host.state.value.outline
             .getOrNull(index) ?: return

@@ -21,10 +21,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 private const val NAME_WIDTH_DP = 160
 private const val SEPARATOR = "/"
 
-/**
- * Where a new note goes: the folder as a pop-up of the root and [folders], then "New folder…". A folder not in
- * [folders] yet, as one a plan creates, is listed all the same.
- */
 @Composable
 fun NotekeaFolderPicker(
     folder: String,

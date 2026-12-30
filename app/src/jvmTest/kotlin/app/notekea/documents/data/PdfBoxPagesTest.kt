@@ -22,7 +22,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A PDF's real pages: counted, drawn, and a cited sentence marked on its page only. */
 class PdfBoxPagesTest {
     private val vault = Files.createTempDirectory("notekea-pdf").toFile()
     private val pages = PdfBoxPages(JvmAppDispatchers())
@@ -70,7 +69,6 @@ class PdfBoxPagesTest {
         )
     }
 
-    // Code review of 2026-11-11: the last PDF opened stayed loaded after its tab closed.
     @Test
     fun `a PDF is let go when its tab closes, and another PDF's release leaves it open`() = runBlocking {
         DocumentFixtures.pdf(File(vault, path.value))
@@ -86,7 +84,6 @@ class PdfBoxPagesTest {
         assertEquals(listOf(true, false), listOf(afterOther, afterItsOwn))
     }
 
-    // The code review of 2026-12-11: a PDF changed on disk opened as a new one, and the old version stayed open.
     @Test
     fun `a PDF changed on disk closes its earlier version`() = runBlocking {
         val file = File(vault, path.value)
@@ -127,7 +124,6 @@ class PdfBoxPagesTest {
             assertEquals(emptyList(), far.map { places[it] })
         }
 
-    // A page whose crop box is a part of it, away from its corner, turned [turn], its sentence written at [direction].
     private fun croppedPage(document: PDDocument, turn: Int, direction: Int): PDPage {
         val page = PDPage(PDRectangle(700f, 900f))
         page.cropBox = PDRectangle(100f, 200f, 400f, 600f)
@@ -144,7 +140,6 @@ class PdfBoxPagesTest {
         return page
     }
 
-    // Where the page's ink is, as a mark says it.
     private suspend fun drawnOn(page: Int): PageMark {
         val png = (pages.render(vault.path, path, page, 1f) as Outcome.Success).value
         val image = ImageIO.read(png.inputStream())
@@ -164,7 +159,6 @@ class PdfBoxPagesTest {
         )
     }
 
-    // Whether the PDF is open once the release, done in the background, has run.
     private suspend fun settledOpen(): Boolean {
         delay(SETTLE_MILLIS)
         return pages.openCount > 0
@@ -175,7 +169,6 @@ class PdfBoxPagesTest {
         const val CHANGED_MILLIS = 2_000L
         const val DARK = 128
 
-        // A letter's height is measured without its tail and with some air: a few points of a page of hundreds.
         const val NEAR = 0.02f
     }
 }

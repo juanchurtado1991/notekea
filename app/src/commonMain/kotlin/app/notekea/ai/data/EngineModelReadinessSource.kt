@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 
-/** The [llmEngine]'s readiness, asked at once and again after each change of the model in use. */
 class EngineModelReadinessSource(
     private val llmEngine: LlmEngine,
     private val models: ActiveModelStore,

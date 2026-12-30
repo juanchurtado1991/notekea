@@ -10,10 +10,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * Read once on the first [observe] and then held, so every window sees each [update] at once. Updates run one at a
- * time in order, so the file and the windows never disagree.
- */
 class HeldSetting<T : Any>(
     private val dispatchers: AppDispatchers,
     private val read: () -> T,
@@ -30,10 +26,7 @@ class HeldSetting<T : Any>(
         emitAll(current.filterNotNull())
     }
 
-    /**
-     * Applies [change] to the value held at the time, serialized with other updates so two windows' changes both stay;
-     * writes nothing when unchanged.
-     */
+    /** [change] applies to the value held then, serialized with other updates so two windows' changes both stay. */
     suspend fun update(change: (T) -> T) = saving.withLock {
         current.value = withContext(dispatchers.io) {
             val held = current.value ?: read()

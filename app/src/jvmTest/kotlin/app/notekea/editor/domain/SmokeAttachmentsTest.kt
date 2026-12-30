@@ -10,10 +10,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The images and attachments smoke cases on the smoke data: the note's embeds are found and resolved in the Playground
- * Vault as `smoke.sh prepare` builds it, and the image files decode as the smoke guide says.
- */
 class SmokeAttachmentsTest {
     private val note = RelativePath("Editor/Images and files.md")
     private val embeds = EmbedFinder().embeds(File(SMOKE_NOTE).readText())

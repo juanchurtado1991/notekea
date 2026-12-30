@@ -9,10 +9,6 @@ import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.nameKeyOf
 
-/**
- * Turns a request in plain words into a vault query: the model only writes the query, which is checked against the
- * [QueryCatalog] before it runs. An unknown property is not guessed: it comes back with the closest ones.
- */
 class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader: QueryJsonReader) {
     suspend operator fun invoke(
         request: String,
@@ -45,7 +41,6 @@ class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader
         return checked(written, catalog)
     }
 
-    /** [query] with the catalog's spelling of every name, or the first property it does not know. */
     private fun checked(query: VaultQuery, catalog: QueryCatalog): QueryTranslation {
         val names = catalog.keys.associateBy { PropertyKeys.nameOf(it.name) }
 
@@ -66,7 +61,6 @@ class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader
                     filter.copy(property = "", value = MarkdownSyntax.tagNameOf(filter.value))
                 }
 
-                // A property no note has is empty in every note: "no priority" with no priority written yet.
                 else -> {
                     filter.copy(
                         property = names[PropertyKeys.nameOf(filter.property)]?.name
@@ -77,11 +71,9 @@ class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader
             }
         }
 
-        // A test with nothing to look for ("has tag" and no tag) is no request understood: run without it, the query
-        // would show more notes than were asked for.
+        // A test with nothing to look for fails the query: run without it, it would show more notes than asked.
         if (filters.any { !it.isWhole }) return QueryTranslation.Failed
 
-        // An order by a property the vault lacks asks which was meant too, rather than leaving the order out.
         val sort = query.sort?.let { sort ->
             val known = names[PropertyKeys.nameOf(sort.property)]
                 ?: return unknown(sort.property, catalog.keys.map { it.name })
@@ -100,7 +92,6 @@ class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader
         return QueryTranslation.UnknownTag(unknownTag, closest(unknownTag, catalog.tags), checked)
     }
 
-    // A folder by its path, or by its own name where one folder alone has it: "Projects" is Work/Projects.
     private fun folderOf(
         named: String,
         folders: List<String>
@@ -119,7 +110,6 @@ class TranslateQueryUseCase(private val llmEngine: LlmEngine, private val reader
             closeness(it.lowercase(), name.lowercase())
         }.take(SUGGESTIONS)
 
-    /** How far apart two names are: shared start counts most, then length. */
     private fun closeness(first: String, second: String): Int {
         val shared = first.commonPrefixWith(second).length
         return kotlin.math.abs(first.length - second.length) - shared * PREFIX_WEIGHT

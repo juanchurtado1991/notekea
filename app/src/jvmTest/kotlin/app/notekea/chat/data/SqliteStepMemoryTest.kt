@@ -5,7 +5,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The turn's steps in SQLite's full-text table, ranked by BM25. */
 class SqliteStepMemoryTest {
     private val memory = SqliteStepMemory()
 
@@ -71,7 +70,6 @@ class SqliteStepMemoryTest {
         )
     }
 
-    // A list of English and Spanish words left the need empty, and nothing was found.
     @Test
     fun `a need of common words alone finds the parts that write them, the rarest first`() = runTest {
         memory.keep(
@@ -83,7 +81,6 @@ class SqliteStepMemoryTest {
         assertEquals(listOf(StepChunk(0, 1), StepChunk(0, 2)), memory.ranked("turn", "find the notes", setOf(0), 5))
     }
 
-    // A part under a fifth of the best one's rank was left out, though there was room for it.
     @Test
     fun `parts that share only the words most parts have come last, and none is left out while they fit`() = runTest {
         memory.keep(
@@ -121,7 +118,6 @@ class SqliteStepMemoryTest {
         )
     }
 
-    // The hidden part ranked under a fifth of one still shown, and was never given back.
     @Test
     fun `a hidden part is not left out for one still shown that says more`() = runTest {
         memory.keep(
@@ -161,7 +157,6 @@ class SqliteStepMemoryTest {
         assertEquals(listOf(listOf(StepChunk(0, 0), StepChunk(0, 1), StepChunk(1, 1)), listOf(StepChunk(1, 1))), ranked)
     }
 
-    // The evaluation runs four turns at once: one turn's parts weighed the words of another's (2026-12-01).
     @Test
     fun `a turn's parts rank the same whatever another turn running beside it keeps`() = runTest {
         val own = listOf("beta stone", "gamma stone")

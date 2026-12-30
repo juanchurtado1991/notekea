@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.tasks.NoteTask
 
-/**
- * The vault's tasks as the Tasks tab shows them, from the note cache: by note, in name order, each
- * note's in its text's order; or by date, the earliest first, with [TaskWhen.THIS_WEEK] the seven days after [today].
- */
 class ListTasksUseCase {
     private val names = NaturalNameComparator()
 
@@ -60,7 +56,6 @@ class ListTasksUseCase {
         (view.folder == null || view.folder in note.folders) &&
             (view.tag?.let(note::hasTag) ?: true)
 
-    /** The [rows] shown under their notes, each with how many of [all] its tasks are done. */
     private fun byNote(rows: List<TaskRow>, all: List<TaskRow>): List<TaskGroup> {
         val ofNote = all.groupBy { it.path }
 

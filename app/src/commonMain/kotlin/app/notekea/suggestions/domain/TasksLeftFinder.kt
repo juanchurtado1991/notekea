@@ -3,7 +3,6 @@ package app.notekea.suggestions.domain
 import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.domain.lineRangeOf
 
-/** The daily notes of the last week, before today, that still hold open tasks: one suggestion a note. */
 internal class TasksLeftFinder {
     fun of(look: VaultLook): List<Suggestion.TasksLeft> {
         val since = look.today.plusDays(-WEEK_DAYS)

@@ -10,11 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.testbuddy.CaseFolders
 
-/**
- * Notekea as an automated case shows it: a [CaseApp] on the case's folders, closed with the case. A case can quit it
- * ([CaseApps.quit]): the window's close guard runs, as when a person closes the window, then a new Notekea starts on
- * the same folders, as a person launching it again.
- */
 @Composable
 fun NotekeaCase(folders: CaseFolders) {
     var launch by remember { mutableIntStateOf(0) }

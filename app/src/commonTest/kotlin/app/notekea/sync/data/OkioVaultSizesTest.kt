@@ -8,7 +8,6 @@ import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A vault's size: its files in every folder, its Git history not, as GitHub's 1 GB is warned of from it. */
 class OkioVaultSizesTest {
     private val dispatcher = StandardTestDispatcher()
     private val fileSystem = FakeFileSystem()

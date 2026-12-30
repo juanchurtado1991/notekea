@@ -26,7 +26,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** A vault's sync over a fake repository: when it commits, pulls and pushes, and what the status bar is told. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncEngineTest {
     private val repository = FakeGitRepository()
@@ -90,7 +89,6 @@ class SyncEngineTest {
             )
         }
 
-    // Settings outlive the vault: a slow connection that ended after it closed watched and synced it from then on.
     @Test
     fun `a vault closed while it connects, or changed once closed, is not watched nor synced`() = runTest {
         val engine = engine()
@@ -249,7 +247,6 @@ class SyncEngineTest {
         )
     }
 
-    // Code review, 2026-11-14: a refused token stayed in the keychain and was sent again with the field empty.
     @Test
     fun `a token the remote refuses is not kept, one that only met no connection is`() = runTest {
         val engine = engine()
@@ -313,7 +310,6 @@ class SyncEngineTest {
         assertEquals(listOf("take back $URL", "keep $URL"), repository.calls)
     }
 
-    // Left open on 2026-11-13, done on 2026-11-14: a vault left in the middle of a merge by a crash.
     @Test
     fun `a vault left in the middle of a merge syncs nothing until it is repaired, then syncs`() = runTest {
         val engine = engine()
@@ -337,7 +333,6 @@ class SyncEngineTest {
         )
     }
 
-    // Code review, 2026-11-15: a failed repair was dropped, and the vault showed as interrupted again with no reason.
     @Test
     fun `a repair that fails says why, and nothing is synced`() = runTest {
         val engine = engine()
@@ -370,8 +365,6 @@ class SyncEngineTest {
         )
     }
 
-    // A sync asked for by hand is not the engine's to cancel: the running one wrote "up to date" over the disconnected
-    // vault, and one waiting its turn synced with the settings it had read before.
     @Test
     fun `disconnecting while a sync runs and another waits leaves the vault not configured`() = runTest {
         val engine = engine()
@@ -392,7 +385,6 @@ class SyncEngineTest {
         )
     }
 
-    // The code review of 2026-11-22: a file that grew past 100 MB left the repository without a word.
     @Test
     fun `the files a commit left out are kept until the person read them`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL)
@@ -411,7 +403,6 @@ class SyncEngineTest {
         )
     }
 
-    // The review of that fix, 2026-11-23: connecting commits the whole vault, and what it left out was told nowhere.
     @Test
     fun `the files connecting left out are told too`() = runTest {
         val engine = engine()
@@ -420,7 +411,6 @@ class SyncEngineTest {
         assertEquals(listOf(FILM), engine.leftOut.value)
     }
 
-    // The review of 2026-12-20: a keychain that refused the token left the status bar turning, "Syncing", for good.
     @Test
     fun `a token the keychain refuses leaves the status as it was`() = runTest {
         val engine = engine()

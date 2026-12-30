@@ -25,10 +25,6 @@ import com.russhwolf.settings.Settings
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
-/**
- * Binds the desktop implementations of the platform ports (the system's dark theme too), the dispatchers, the app
- * settings file and database.
- */
 val jvmPlatformModule = module {
     single<AppDispatchers> { JvmAppDispatchers() }
 

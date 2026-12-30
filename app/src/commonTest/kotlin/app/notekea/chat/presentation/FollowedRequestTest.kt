@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A message that only goes on with the request before it is worked on with that request. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FollowedRequestTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -68,7 +67,6 @@ class FollowedRequestTest : ViewModelTestBase() {
         return ready(chatViewModel(engine), listOf(entry("Books/Deep Work.md")))
     }
 
-    // The requests the router was asked to route, in order.
     private fun routed(): List<String> = engine
         .generated
         .filter { it.first().text.startsWith(ROUTER_PROMPT) }
@@ -124,8 +122,6 @@ class FollowedRequestTest : ViewModelTestBase() {
             )
         }
 
-    // Held-out 2, batch 20a: "y de viajes cuanto me queda" after "cuanto llevo gastado este año?" was taken as
-    // going on with it, and "ponle un total a la tabla" then went on with two questions, so it only answered.
     @Test
     fun `the router is told a question of its own does not go on with the one before it`() = runTest(testDispatcher) {
         val viewModel = started("no")
@@ -142,7 +138,6 @@ class FollowedRequestTest : ViewModelTestBase() {
         assertEquals(true, "asks a question of its own in full" in told)
     }
 
-    // Practice web 3, 4 and 12 (2026-12-15): "dale" to the web offered searched the notes again and offered it again.
     @Test
     fun `a yes to the web offered asks what the offer's button asks, another message does not`() =
         runTest(testDispatcher) {
@@ -156,7 +151,6 @@ class FollowedRequestTest : ViewModelTestBase() {
             assertEquals(listOf("Request: Search the web: cual es la capital de australia", "Request: dale"), requests)
         }
 
-    // The button's request was known by its English or Spanish label, and its question asked again of the model.
     @Test
     fun `the offer's button searches the web in any language of the app, as a yes does`() = runTest(testDispatcher) {
         val viewModel = started("yes", "ask")

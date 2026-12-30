@@ -1,9 +1,5 @@
 package app.notekea.core.platform.domain
 
-/**
- * Maps [SystemEnvironment] to [PlatformConventions]: the primary modifier (Cmd on macOS, Ctrl elsewhere) and its
- * shortcuts, the dialog button order, home and app data folders, honoring `APPDATA` and `XDG_DATA_HOME`.
- */
 class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnvironment) {
     private val macosNamePattern = Regex(MACOS_NAME_MARKERS)
 
@@ -60,7 +56,6 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
         )
     }
 
-    /** Ctrl+Tab on every system, macOS included, as browsers do; with Shift ([extra]) the other way. */
     private fun controlTab(extra: ShortcutModifier?): Shortcut = shortcut(
         ShortcutKey.TAB,
         ShortcutModifier.CONTROL,
@@ -157,7 +152,6 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
         }
     }
 
-    // Finder renames with Enter and opens with Cmd+Down; File Explorer and Linux file managers open with Enter.
     private fun openSelectedShortcutFor(operatingSystem: OperatingSystem): Shortcut = when (operatingSystem) {
         OperatingSystem.MACOS -> {
             Shortcut(ShortcutKey.DOWN, setOf(ShortcutModifier.COMMAND))
@@ -186,7 +180,6 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
     }
 
     companion object {
-        // Mod+1 to Mod+9 go to tabs; Mod+0 resets the zoom.
         private val DIGITS = ShortcutKey.entries.filter {
             it.name.startsWith(DIGIT_PREFIX) &&
                 it != ShortcutKey.DIGIT_0

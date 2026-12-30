@@ -15,7 +15,6 @@ import com.testbuddy.SuiteBuilder
 
 private const val THREE_LINES = "Buy corn flour\nBuy fresh cheese\nSoak the beans"
 
-/** The formatting cases about the toolbar's buttons and the shortcuts. */
 fun SuiteBuilder.formattingCases() {
     toolbarButtons()
     headingAndEmphasis()
@@ -154,7 +153,6 @@ private fun SuiteBuilder.noteLink() {
         expectNoText("Choose a note to link")
         type(" hot")
         expectInNote("[[Café con leche|coffee]] hot")
-        // In the cursor's block the words are the editor's text, not a link.
         cursorToNoteStart()
         clickWords("coffee")
         tab("Café con leche")

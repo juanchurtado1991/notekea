@@ -9,7 +9,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The web's findings offered to keep: a new note asked with the pages read, and No hides the offer. */
 @OptIn(ExperimentalTestApi::class)
 class ChatWebSaveTest {
     @Test

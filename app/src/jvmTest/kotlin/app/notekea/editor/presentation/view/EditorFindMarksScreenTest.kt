@@ -19,10 +19,6 @@ import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * Find marks its matches in the blocks drawn as Read mode draws them, not only in the cursor's block, which is the
- * text field. The page is rendered headless, with Find and without it, and compared.
- */
 class EditorFindMarksScreenTest {
     @Test
     fun `a match in a block the cursor is not in is marked`() {
@@ -36,14 +32,12 @@ class EditorFindMarksScreenTest {
             plain[it] != found[it]
         }
 
-        // Without marks in the drawn blocks only the cursor's line changes, which is one line tall.
         assertTrue(
             changed.isNotEmpty() && changed.last() - changed.first() > BLOCKS_APART_PX,
             "The rows that changed are $changed"
         )
     }
 
-    /** The page's rows of pixels, with the cursor on the first match and [find] open or not. */
     private fun rows(find: FindState?): List<List<Int>> {
         val first = BODY.indexOf(QUERY)
 

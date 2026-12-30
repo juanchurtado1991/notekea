@@ -12,10 +12,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
-/**
- * When a vault's web sources update on their own: checked when the vault opens and every [pause] after, due once the
- * interval Settings sets has passed since the last update that read pages ([done]).
- */
 class AutomaticWebUpdate(
     private val preferences: AppPreferencesStore,
     private val log: WebUpdateLog,
@@ -23,7 +19,6 @@ class AutomaticWebUpdate(
     private val localCalendar: LocalCalendar,
     private val pause: Duration = 1.hours
 ) {
-    /** Emits each time an update of the vault at [vaultPath] is due, for as long as it is collected. */
     fun turns(vaultPath: String): Flow<Unit> = flow {
         while (true) {
             val isDue = preferences.observe().first().webUpdate.isDue(
@@ -36,10 +31,8 @@ class AutomaticWebUpdate(
         }
     }
 
-    /** The update of the vault at [vaultPath] read its pages today: its next turn counts from here. */
     suspend fun done(vaultPath: String) = log.mark(vaultPath, CalendarDate.today(localCalendar, clock).epochDay)
 
-    /** How many days ago the vault at [vaultPath]'s web sources were last updated: 0 for today, null for never. */
     suspend fun daysSinceLast(vaultPath: String): Int? = log
         .lastDay(vaultPath)
         ?.let { (CalendarDate.today(localCalendar, clock).epochDay - it).toInt().coerceAtLeast(0) }

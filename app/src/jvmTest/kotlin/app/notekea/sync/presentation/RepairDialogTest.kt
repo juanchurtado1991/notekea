@@ -11,7 +11,6 @@ import app.notekea.sync.domain.RepairChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The two ways to repair a vault left in the middle of a merge, on screen. */
 @OptIn(ExperimentalTestApi::class)
 class RepairDialogTest {
     @Test

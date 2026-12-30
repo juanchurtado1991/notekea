@@ -19,7 +19,6 @@ private const val MORE_THAN = "more than"
 private const val RATING_EN = "notes with a rating of 4 or more"
 private const val RATING_ES = "notas con calificación de más de 3"
 
-/** Plain-word queries and actions, with a chat model on the machine ([ChatModels]). */
 fun SuiteBuilder.actionCases() {
     describeQuery()
     describeWithoutModel()
@@ -63,7 +62,6 @@ private fun SuiteBuilder.describeQuery() {
     }
 }
 
-// The developer, 2026-12-18: with no model that can answer, the field took a description anyway.
 private fun SuiteBuilder.describeWithoutModel() {
     automated(
         "3.8-03",

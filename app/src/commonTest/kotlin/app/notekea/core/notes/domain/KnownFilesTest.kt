@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class KnownFilesTest {
-    // They opened with their app before, and only showed in their folder.
     @Test
     fun `common files that run nothing are known, and still not drawn, played or read as documents`() {
         val files = listOf(

@@ -15,12 +15,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The broken links of a chat asked about some notes alone. */
 class LinksToolScopeTest {
     private val soup = RelativePath("Recipes/Soup.md")
     private val lease = RelativePath("Home/Lease.md")
 
-    // A chat on one folder said every link out of it was broken: only that folder's notes were looked in.
     @Test
     fun `the whole vault says what is broken, and the scope whose links are told`() = runTest {
         val notes = listOf(soup, lease).map { entry(it.value) }

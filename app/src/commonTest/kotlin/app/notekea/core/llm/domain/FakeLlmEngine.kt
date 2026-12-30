@@ -4,12 +4,6 @@ import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/**
- * The chat model in memory: [reply] gives each reply, written in [pieces] of the text; [scoreOf] scores a text for
- * the reranker. Every call is kept, and [failure] makes the next ones fail. With [cutsReplies], a reply longer than
- * its options' maxTokens, counted by [tokensOf], is cut there, as the engine cuts it; with [isBounded], a call longer
- * than the model's context fails, as in the engine.
- */
 class FakeLlmEngine : LlmEngine {
     val generated = mutableListOf<List<ChatMessage>>()
     val options = mutableListOf<GenerationOptions>()
@@ -49,7 +43,6 @@ class FakeLlmEngine : LlmEngine {
 
     override suspend fun countTokens(text: String): Int = tokensOf(text)
 
-    // The longest start of [text] of at most [most] tokens.
     private fun cut(text: String, most: Int): String = (text.length downTo 0)
         .map { text.take(it) }
         .first {

@@ -2,7 +2,6 @@ package app.notekea.search.presentation.switcher
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** Sample values shared by the quick switcher's previews and screen tests. */
 internal object QuickSwitcherPreviewData {
     val noteRows = listOf(
         QuickSwitcherRow(

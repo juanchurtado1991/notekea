@@ -1,6 +1,5 @@
 package app.notekea.search.domain
 
-/** The first [n] elements as `sortedWith(comparator).take(n)` gives them, ties in order, without sorting the rest. */
 fun <T> Iterable<T>.firstSorted(n: Int, comparator: Comparator<in T>): List<T> {
     val first = ArrayList<T>(n.coerceAtLeast(0))
     if (n <= 0) return first
@@ -9,7 +8,6 @@ fun <T> Iterable<T>.firstSorted(n: Int, comparator: Comparator<in T>): List<T> {
         val isFull = first.size == n
         val isBeyondFirst = isFull && comparator.compare(element, first.last()) >= 0
         if (isBeyondFirst) return@forEach
-        // After every element that is not greater, so equal elements keep their order, as a stable sort does.
         var low = 0
         var high = first.size
 

@@ -44,10 +44,6 @@ import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import kotlin.time.Instant
 
-/**
- * The chat's runner on fakes of the vault, its clock at 2026-11-10; with [hasDefaults], new notes start with the app's
- * default properties.
- */
 class ChatRunnerFixture(hasDefaults: Boolean = false) {
     val store = FakeNoteContentStore()
     val operations = FakeNoteFileOperations()
@@ -94,7 +90,6 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
         changes
     )
 
-    /** The vault holds [notes], and a move takes a note's text along, as on the disk. */
     fun holding(notes: Map<RelativePath, String>) {
         store.texts += notes
         operations.existing += notes.keys
@@ -126,7 +121,6 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
     companion object {
         const val VAULT = "/vault"
 
-        /** New notes with no property of their own. */
         fun noDefaults(): NewNoteDefaults = NewNoteDefaults(
             FakeLocalCalendar(),
             FakeClock(Instant.fromEpochMilliseconds(0)),

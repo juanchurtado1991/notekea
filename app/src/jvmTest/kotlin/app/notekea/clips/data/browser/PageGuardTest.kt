@@ -15,16 +15,13 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The proxy the browser goes out by, spoken to over real sockets with a real site behind it. */
 class PageGuardTest {
     private val site = StandInSite(mapOf("/page" to StandInSite.Page("the page")))
     private val looked = CopyOnWriteArrayList<String>()
     private val connected = CopyOnWriteArrayList<InetSocketAddress>()
 
-    // What the site's name resolves to, one answer a look; any other name is looked up as the system does.
     private var answers = mutableListOf(PUBLIC)
 
-    // The addresses whose connection is refused, or is not answered.
     private val refusing = mutableSetOf<String>()
     private val silent = mutableSetOf<String>()
 
@@ -37,7 +34,6 @@ class PageGuardTest {
         }
     }
 
-    // A public address answers as the site of these tests does, so nothing leaves the computer.
     private val guard = PageGuard(LocalRefusingDns(names)) {
         connected += it
         if (it.address.hostAddress in silent) throw SocketTimeoutException()
@@ -118,7 +114,6 @@ class PageGuardTest {
         )
     }
 
-    // The review of 2026-12-28: the first address that did not answer hid the site's others.
     @Test
     fun `a site is reached by any of its addresses, and is slow only when none answers`() {
         answers = mutableListOf("$PUBLIC $OTHER")
@@ -131,7 +126,6 @@ class PageGuardTest {
         assertEquals<Any?>(listOf(true, null, PageProblem.TOO_SLOW), listOf(reached, problem, guard.problemOf(SITE)))
     }
 
-    // The browser would send its next request down it, and the guard would pass it on as it came, password and all.
     @Test
     fun `a site that keeps its connection is said to close it`() {
         val head = asked("GET http://$SITE/page HTTP/1.1").lines()
@@ -143,11 +137,9 @@ class PageGuardTest {
     fun `closed with the browser, it takes no one in`() {
         guard.close()
 
-        // One that comes as it closes may be let in by the system, and is given nothing.
         assertEquals("", runCatching { asked("GET http://$SITE/page HTTP/1.1") }.getOrDefault(""))
     }
 
-    // The whole reply to a request that starts with [line]; [then] is what goes through a tunnel after it.
     private fun asked(line: String, password: String? = guard.password, then: String = ""): String {
         val address = URI(guard.address)
 

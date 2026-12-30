@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.io.encoding.Base64
 import kotlin.test.BeforeTest
 
-/** An editor over an in-memory vault that holds a real PNG and a PDF, and the steps its attachment tests take. */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class EditorAttachmentsTestBase : ViewModelTestBase() {
     protected val fixture = EditorViewModels(testDispatcher)
@@ -33,7 +32,6 @@ abstract class EditorAttachmentsTestBase : ViewModelTestBase() {
         send(EditorIntent.OnOpen(NOTE))
     }
 
-    /** Types [text] over the body, then lets the attachments be read again. */
     protected fun TestScope.type(text: String) {
         viewModel.buffer.edit { replace(0, length, text) }
         Snapshot.sendApplyNotifications()
@@ -41,7 +39,6 @@ abstract class EditorAttachmentsTestBase : ViewModelTestBase() {
         runCurrent()
     }
 
-    /** Sends [intent], then lets the edits reach the ViewModel and the attachments be read again. */
     protected fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent)
 
     protected companion object {

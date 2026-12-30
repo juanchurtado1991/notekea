@@ -50,10 +50,6 @@ private const val MARK_ALPHA = 0.35f
 private const val TEXT_MAX_WIDTH_DP = 760
 private const val PAGE_MAX_WIDTH_DP = 900
 
-/**
- * A document's read-only tab: a PDF's real pages (drawn as they come into view) or the document's text, scrolled to and
- * marking the requested passage.
- */
 @Composable
 fun DocumentViewerContent(
     state: DocumentViewerState,
@@ -218,7 +214,6 @@ private fun ScrollToPassage(list: LazyListState, state: DocumentViewerState) {
 
 @Composable
 private fun styleOf(block: DocumentBlock) = when {
-    // A document reads on the note's scale (NotekeaTypography), as its text does.
     block.level in 1..2 -> {
         MaterialTheme.typography.displaySmall
     }

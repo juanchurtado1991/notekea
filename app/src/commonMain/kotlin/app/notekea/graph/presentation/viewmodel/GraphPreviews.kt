@@ -9,7 +9,6 @@ import app.notekea.graph.domain.GraphEdge
 import app.notekea.graph.domain.GraphNode
 import app.notekea.graph.presentation.model.GraphPreview
 
-/** The inspector's view of a note: a few plain-text lines from its body, and what the map joins it to. */
 internal class GraphPreviews(
     private val vaultPath: String,
     private val noteTextCache: NoteTextCache,

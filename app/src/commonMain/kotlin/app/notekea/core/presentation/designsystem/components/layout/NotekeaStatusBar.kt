@@ -37,19 +37,13 @@ private const val PROGRESS_HEIGHT_DP = 3
 private const val PROGRESS_WIDTH_DP = 120
 private const val SEPARATOR_HEIGHT_DP = 12
 
-/**
- * The window's bottom bar: [start] shows where the user is, [end] the work in progress and facts about what is open.
- */
 @Composable
 fun NotekeaStatusBar(
     start: @Composable RowScope.() -> Unit,
     end: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        // On the note's own color, so the window reads as the note with a line under it (macOS redesign).
-        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
-    ) {
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -75,7 +69,6 @@ fun NotekeaStatusBar(
     }
 }
 
-/** A short muted fact of the status bar; with [onClick] it shows a hand and a hover fill. */
 @Composable
 fun NotekeaStatusLabel(
     text: String,
@@ -140,7 +133,6 @@ fun NotekeaStatusSeparator() {
     )
 }
 
-/** Work in progress with no known end: its [label] and a thin moving bar. */
 @Composable
 fun NotekeaStatusProgress(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {

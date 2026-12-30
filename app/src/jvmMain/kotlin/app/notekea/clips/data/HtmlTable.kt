@@ -3,7 +3,6 @@ package app.notekea.clips.data
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import org.jsoup.nodes.Element
 
-/** A page's table as a Markdown one: its first row the header, every row as wide as the widest. */
 internal object HtmlTable {
     fun of(table: Element): String {
         val rows = table
@@ -21,7 +20,6 @@ internal object HtmlTable {
         val width = rows.maxOfOrNull { it.size } ?: 0
         val isTable = rows.size >= 2 && width >= 2
 
-        // A table of one column or one row lays a page out: its text is read as paragraphs.
         if (!isTable) {
             return rows
                 .flatten()

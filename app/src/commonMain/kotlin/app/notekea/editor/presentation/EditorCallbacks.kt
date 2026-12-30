@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorEffect
 
-/** What a pane's editor asks of the panes around it; [onBeforeOpen] runs, and is awaited, before it opens a note. */
 @Immutable
 data class EditorCallbacks(
     val onClosed: () -> Unit,

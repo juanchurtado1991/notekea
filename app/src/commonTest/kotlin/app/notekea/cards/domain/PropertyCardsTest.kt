@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A property of the note's own ("season: spring") is studied by the code's choice; Obsidian's own (tags) are not. */
 class PropertyCardsTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
@@ -52,7 +51,6 @@ class PropertyCardsTest {
         assertEquals(expected, writtenOf(properties))
     }
 
-    // The lines the cards were asked of, when the model chose the body's line alone.
     private suspend fun writtenOf(properties: List<String>): List<String> {
         val note = RelativePath("Projects/Garden plan.md")
         val front = properties.joinToString("\n")
@@ -78,7 +76,6 @@ class PropertyCardsTest {
         return written
     }
 
-    // The number the body's line is shown with.
     private fun numberOf(asked: String): String {
         val match = NUMBERED.find(asked)
         return match?.groupValues?.get(1) ?: "0"

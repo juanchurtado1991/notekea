@@ -17,7 +17,6 @@ private const val OPEN_GRAPH =
 private const val MENU = "Weekly menu"
 private const val MENU_TEXT = "Monday"
 
-/** The graph cases: its tab, opened around a note or on the whole vault. */
 fun SuiteBuilder.graphCases() {
     graphFromNote()
     aroundANote()
@@ -37,7 +36,7 @@ private fun SuiteBuilder.graphFromNote() {
         press(Mod + Key.G)
         expectText("This note")
         clickIcon(MENU)
-        // The card shows Arepas until the menu's is read, and Open moves with it.
+        // The card shows Arepas until the menu's note is read, and Open moves with it.
         expectText(MENU_TEXT, true)
         click("Open note")
         expectNoText("Connected to")

@@ -7,10 +7,6 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
-/**
- * The turn's end when it changes the vault: the changes added go on the card with a line of what they are for; with
- * none, the line is the answer. A question asked beside the changes ([isAsked]) is answered here.
- */
 class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
     override val name = NAME
 

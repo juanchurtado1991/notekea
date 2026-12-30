@@ -20,11 +20,9 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A web that could not be reached is told by the end of the turn, never left to the model, and not offered again. */
 class WebUnreachedTurnTest {
     private val engine = FakeLlmEngine()
 
-    // How the turn ends whose searches give each of [replies] in order.
     private suspend fun endOf(vararg replies: Outcome<List<WebResult>, WebSearchProblem>): AgentStep.Finished {
         val searches = ArrayDeque(replies.toList())
         val tools = listOf(WebSearchTool { _, _ -> searches.removeFirst() }, AnswerTool())
@@ -56,7 +54,6 @@ class WebUnreachedTurnTest {
             .last() as AgentStep.Finished
     }
 
-    // The sealed conversations of 2026-12-28: "the notes lack it" was all the person was told.
     @Test
     fun `a web not reached is told and not offered, and one that gave pages after all is not`() = runTest {
         val offline = Outcome.Failure(WebSearchProblem.OFFLINE)

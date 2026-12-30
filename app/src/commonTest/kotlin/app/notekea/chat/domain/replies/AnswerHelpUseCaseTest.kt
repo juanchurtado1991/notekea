@@ -13,7 +13,6 @@ class AnswerHelpUseCaseTest {
 
     private val answerHelp = AnswerHelpUseCase(engine, { guide })
 
-    // The model was asked for the topics to say the question is of the guide, then again to answer it.
     @Test
     fun `the topics read already are answered from, and only those not read are asked for`() = runTest {
         engine.reply = { """{"topics":["1"]}""" }

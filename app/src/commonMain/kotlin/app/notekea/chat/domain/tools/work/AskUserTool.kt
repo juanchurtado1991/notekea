@@ -7,10 +7,6 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
-/**
- * A question to the person, with answers as buttons, in place of a guess when the request is ambiguous or lacks
- * something; it ends the turn.
- */
 class AskUserTool : ChatTool {
     override val name = NAME
 
@@ -46,11 +42,9 @@ class AskUserTool : ChatTool {
         const val QUESTION = "question"
         const val OPTIONS = "options"
 
-        // More than the model is asked for, so the fifth of seven meetings, or "all of them" after six notes, is not
-        // cut and stays for the person to choose.
+        // Above what the model is asked for, so extra options are not cut off.
         private const val MAX_OPTIONS = 8
 
-        /** The answers [call] offers, each once, eight at most. */
         fun optionsOf(call: ToolCall): List<String> = call
             .list(name = OPTIONS)
             .distinct()

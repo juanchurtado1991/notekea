@@ -7,17 +7,12 @@ import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.findChildOfType
 import org.intellij.markdown.ast.getTextInNode
 
-/**
- * A Markdown link to `inline:<id>` stands for inline content `<id>` the caller draws there; its text is what a copy
- * keeps.
- */
+/** A link to `inline:<id>` stands for inline content drawn by the caller; its text is what a copy keeps. */
 object InlineLinks {
     const val PREFIX = "inline:"
 
-    /** The Markdown for inline content [id], with [text] where it cannot be drawn. */
     fun of(id: String, text: String): String = "[$text]($PREFIX$id)"
 
-    /** Appends the inline content [child] stands for; false for any other node, which is then drawn as usual. */
     fun annotate(builder: AnnotatedString.Builder, content: String, child: ASTNode): Boolean {
         if (child.type != MarkdownElementTypes.INLINE_LINK) return false
 

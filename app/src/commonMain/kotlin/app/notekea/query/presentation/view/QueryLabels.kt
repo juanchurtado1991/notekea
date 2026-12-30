@@ -27,7 +27,6 @@ import app.notekea.resources.query_invalid_order
 import app.notekea.resources.query_invalid_part
 import org.jetbrains.compose.resources.stringResource
 
-/** How a person reads [condition]; a folder and a tag are just "is". */
 @Composable
 internal fun conditionLabel(condition: QueryCondition): String = when (condition) {
     QueryCondition.IS, QueryCondition.IN_FOLDER, QueryCondition.HAS_TAG -> {

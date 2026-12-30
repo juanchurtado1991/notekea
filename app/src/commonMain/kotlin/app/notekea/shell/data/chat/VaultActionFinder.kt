@@ -41,11 +41,6 @@ import app.notekea.tasks.domain.TaskView
 import app.notekea.tasks.domain.TaskWhen
 import kotlin.time.Clock
 
-/**
- * What the chat's actions find, and the writes that go through the features' own use cases: notes by property query,
- * tasks from the Tasks tab's list, untagged notes and broken links from the note cache, setting a property or tag,
- * checking a task.
- */
 class VaultActionFinder(
     private val translateQuery: TranslateQueryUseCase,
     private val buildCatalog: BuildQueryCatalogUseCase,
@@ -106,7 +101,6 @@ class VaultActionFinder(
                 return Outcome.Failure(ActionProblem.UnknownQuery(translated.property))
             }
 
-            // The model is shown the query that found nothing, and tries other words by itself.
             is QueryTranslation.UnknownTag -> {
                 translated.query
             }
@@ -118,8 +112,7 @@ class VaultActionFinder(
             }
         }
 
-        // No filter and no order chooses nothing: every note came back as if it matched ("projects with open
-        // tasks", which no property says).
+        // No filter and no order chooses nothing, or every note would come back as a match.
         if (query.filters.isEmpty() && query.sort == null) {
             return Outcome.Failure(ActionProblem.UnknownQuery(null))
         }
@@ -140,8 +133,6 @@ class VaultActionFinder(
         )
     }
 
-    // The notes the query's folder and tag filters choose; null when it has no such filter, as the whole vault's would
-    // tell nothing. A filter by a property none of them has a value for tells none of them apart, so it is left out.
     private fun nearbyOf(query: VaultQuery, notes: Collection<NoteEntry>): NearbyNotes? {
         val scope = query.filters.filter { it.property.isEmpty() }
         if (scope.isEmpty()) return null
@@ -169,7 +160,6 @@ class VaultActionFinder(
     private fun pathsOf(query: VaultQuery, notes: Collection<NoteEntry>): List<RelativePath> =
         runQuery(query, notes).rows.map { it.path }
 
-    // Most written first.
     private fun propertiesOf(notes: Collection<NoteEntry>): List<String> = notes
         .flatMap { note ->
             note.metadata.properties.map { it.key }
@@ -208,7 +198,6 @@ class VaultActionFinder(
             .map { FoundRow(it.file.path) }
     )
 
-    // The links the suggestions offer to make a note for.
     private suspend fun brokenLinks(vaultPath: String, notes: Collection<NoteEntry>): FoundNotes {
         val broken = brokenLinks.of(
             notes,
@@ -227,10 +216,6 @@ class VaultActionFinder(
         return FoundNotes(rows = broken.map { FoundRow(it.source, listOf(it.target)) })
     }
 
-    /**
-     * Sets the step's property or adds its tag, and returns what was written, null when the note already had the tag,
-     * or why nothing was.
-     */
     suspend fun setProperty(
         vaultPath: String,
         step: ActionStep,
@@ -249,11 +234,6 @@ class VaultActionFinder(
         return setPropertyUseCase.written(vaultPath, path, property)
     }
 
-    /**
-     * Checks the open task of [tasks] (the note's current ones) that the card's words mean ([TaskMatch]) and returns
-     * what was written. Among several written the same the first is ticked, once the step says where they are: with no
-     * section, its task was the only one of the note.
-     */
     suspend fun completeTask(
         vaultPath: String,
         step: ActionStep,
@@ -297,8 +277,7 @@ class VaultActionFinder(
     private companion object {
         const val MOST_NEARBY = 12
 
-        // Written bare only as a plain decimal: "08001", "+34600111222", "1e5" or "NaN" stay text, as a YAML reader
-        // drops the zero or the plus, or reads another number (A8).
+        // Only plain decimals go bare: "08001", "+34600111222" or "1e5" would be read as other values.
         val PLAIN_NUMBER = Regex("-?(0|[1-9]\\d*)(\\.\\d+)?")
     }
 }

@@ -45,10 +45,6 @@ private const val CELL_INSET_DP = 4
 private const val ITEM_FIELD_WIDTH_DP = 48
 private const val NAME_WEIGHT = 1.5f
 
-/**
- * The table's header: with [onSortChange], a click sorts by a column, again reverses, and once more clears. A block's
- * order is in its YAML, so its header only shows it.
- */
 @Composable
 internal fun QueryHeader(
     columns: List<String>,
@@ -146,7 +142,6 @@ private fun RowScope.HeaderText(
     }
 }
 
-/** A result row, striped every other: its name opens the note, and each cell edits its property. */
 @Composable
 internal fun QueryTableRow(
     row: QueryRow,
@@ -209,7 +204,6 @@ private fun NoteName(row: QueryRow, onIntent: (QueryIntent) -> Unit, modifier: M
     }
 }
 
-/** The property, or an empty field whose text adds it to the note. */
 @Composable
 private fun QueryCell(column: String, onChange: (NoteProperty) -> Unit, property: NoteProperty?) {
     if (property == null) {

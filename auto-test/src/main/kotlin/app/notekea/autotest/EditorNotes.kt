@@ -4,10 +4,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.writeText
 
-/**
- * The notes of the editor cases that `smoke.sh` writes rather than copies: every Markdown element Read mode shows, a
- * note other apps change, and a note with Windows line breaks and frontmatter that must be written back unchanged.
- */
 object EditorNotes {
     fun write(folder: Path) {
         Files.createDirectories(folder)

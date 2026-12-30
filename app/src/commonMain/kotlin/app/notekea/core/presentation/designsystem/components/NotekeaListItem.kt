@@ -18,10 +18,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-/**
- * A row that is not [enabled] cannot be clicked and shows its title muted; [onClickLabel] tells screen readers what a
- * click does.
- */
 @Composable
 fun NotekeaListItem(
     title: String,

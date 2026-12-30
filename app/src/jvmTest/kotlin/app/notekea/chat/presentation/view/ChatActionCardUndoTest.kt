@@ -10,7 +10,6 @@ import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** Undo is offered only where something can be taken back. */
 @OptIn(ExperimentalTestApi::class)
 class ChatActionCardUndoTest {
     @Test

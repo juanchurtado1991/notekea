@@ -4,7 +4,6 @@ import com.testbuddy.CaseResult
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.milliseconds
 
-/** A [CaseResult] as a list of texts and back, for the runner's output and the results kept on disk. */
 internal object CaseResultFields {
     fun of(result: CaseResult): List<String> = when (result) {
         is CaseResult.Passed -> {
@@ -65,6 +64,5 @@ internal object CaseResultFields {
     private const val SKIPPED = "skipped"
 }
 
-/** Keeps the automatic results in [file], so an app closed after the automatic part still reports them. */
 internal fun resultStore(file: Path): LineStore<CaseResult> =
     LineStore(file, CaseResultFields::of, CaseResultFields::parse) { it.id }

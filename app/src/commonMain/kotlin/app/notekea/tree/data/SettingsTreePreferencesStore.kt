@@ -11,10 +11,6 @@ import app.notekea.tree.domain.TreeSort
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/**
- * The sort and the sidebar's width and visibility are one key each for all vaults; a vault's expanded folders are one
- * key ([VaultKeyHash]). An unknown sort falls back to by name and an out-of-bounds width is clamped.
- */
 class SettingsTreePreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

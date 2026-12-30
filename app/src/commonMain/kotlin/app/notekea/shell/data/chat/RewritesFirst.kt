@@ -4,11 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlanPaths
 
-/**
- * Orders a plan's steps so its rewrites go first, each on the note where it is before the plan: a rewrite is made for
- * the card from the note as it was then. The others change the note written again, so nothing they write is lost, and a
- * note that is not as the card's was changed by the person.
- */
+/** Rewrites go first: each was made from the note as it was, and other steps must land on top. */
 internal object RewritesFirst {
     fun ordered(steps: List<ActionStep>): List<ActionStep> {
         val rewrites = steps

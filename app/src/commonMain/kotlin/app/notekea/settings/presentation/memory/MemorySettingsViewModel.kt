@@ -20,10 +20,6 @@ import kotlin.time.Clock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Settings → Chat memory for the vault at [vaultPath]: read from `Notekea/Memory.md` and written back to it, so the
- * note stays what is kept and this page only shows it. Forget everything moves the note to the trash.
- */
 class MemorySettingsViewModel(
     private val noteContentStore: NoteContentStore,
     private val noteFileOperations: NoteFileOperations,
@@ -35,7 +31,6 @@ class MemorySettingsViewModel(
     private val vaultPath: String?
 ) : BaseViewModel<MemorySettingsState, MemorySettingsIntent, Nothing>(MemorySettingsState(vaultPath != null)) {
 
-    // Each change reads and writes the whole note, and shows what it left: taken one at a time, none is lost.
     private val using = Mutex()
 
     init {
@@ -111,8 +106,7 @@ class MemorySettingsViewModel(
         using.withLock { read(vault)?.let(::show) }
     }
 
-    // The memory's note, empty when there is none yet. One that cannot be read is null, and said: taken for an empty
-    // one, the next change would be written over it.
+    // Null when unreadable: taken for an empty note, the next change would overwrite it.
     private suspend fun read(vault: String): String? {
         val read = noteContentStore.readText(vault, pathIn(vault))
         if (read.errorOrNull() is NotesError.EntryMissing) return ""
@@ -120,7 +114,6 @@ class MemorySettingsViewModel(
         return read.valueOrNull()
     }
 
-    // An older vault has it in "Notekea".
     private suspend fun pathIn(vault: String): RelativePath = noteFileOperations.placeOf(vault, MemoryNote.PATH)
 
     private fun show(text: String) {
@@ -151,7 +144,6 @@ class MemorySettingsViewModel(
         }
     }
 
-    // The memory's note read, changed and written whole; made when missing, with its folder.
     private fun edit(change: (String) -> String) {
         val vault = vaultPath ?: return
 
@@ -174,7 +166,6 @@ class MemorySettingsViewModel(
         }
     }
 
-    // Through the trash, which makes its folder and picks a free name.
     private suspend fun forgetAll() {
         val vault = vaultPath ?: return
 
@@ -189,7 +180,6 @@ class MemorySettingsViewModel(
         }
     }
 
-    // When and how a field was written, kept as its line's hidden comment: "2026-11-15, settings".
     private fun originOf(): String = "${CalendarDate.today(localCalendar, clock).iso}$ORIGIN"
 
     private fun logError(throwable: Throwable) {

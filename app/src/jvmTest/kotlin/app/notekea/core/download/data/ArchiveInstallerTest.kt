@@ -21,7 +21,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A program in a zip, from a real server to a real folder: whole and checked, or not installed at all. */
 @OptIn(ExperimentalPathApi::class)
 class ArchiveInstallerTest {
     private val root = Files.createTempDirectory("notekea-archives")
@@ -76,7 +75,6 @@ class ArchiveInstallerTest {
         )
     }
 
-    // FFmpeg's download, before it was the same as a model's, waited for ever on both.
     @Test
     fun `too little disk is said before anything is asked, and a server gone silent is given up`() = runBlocking {
         val large = programOf(zipOf("tool/run" to "program"), size = Long.MAX_VALUE / 4)

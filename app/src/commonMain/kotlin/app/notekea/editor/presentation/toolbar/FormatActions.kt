@@ -4,10 +4,6 @@ import app.notekea.core.domain.markdown.CalloutKind
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
 
-/**
- * The toolbar's [FormatAction]s with placeholders in the app's language, so the toolbar and the shortcuts insert the
- * same text.
- */
 data class FormatActions(
     val bold: FormatAction.Wrap,
     val italic: FormatAction.Wrap,
@@ -24,7 +20,6 @@ data class FormatActions(
     val calloutPlaceholder: String,
     val calloutTitles: Map<CalloutKind, String>
 ) {
-    /** A table of [columns] (at most [TABLE_MAX_COLUMNS]) and [rows] rows of sample text. */
     fun table(columns: Int, rows: Int): FormatAction.Table = FormatAction.Table(
         tableColumnNames.take(columns),
         rows,
@@ -39,10 +34,8 @@ data class FormatActions(
     )
 
     companion object {
-        /** A query to start from: every note by its name. */
         const val QUERY_TEXT = "sort:\n  property: title\n  order: ascending\ncolumns: [tags]"
 
-        /** An empty web link, written in its dialog. */
         val NEW_WEB_LINK = PieceContent.Link("", "", false)
 
         const val TABLE_MAX_COLUMNS = 8

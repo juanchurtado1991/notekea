@@ -4,11 +4,6 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * What the plan may name, by name only: [today], the [openNote], [folders], the [notes] closest to the request,
- * [properties], [tags], [themes], the chat so far ([history]), its last answer's notes ([lastNotes]), where the person
- * is ([working]) and whether pages found wait for them ([asksBeforePages]).
- */
 data class ActionContext(
     val today: String,
     val openNote: String? = null,
@@ -21,29 +16,20 @@ data class ActionContext(
     val themes: List<String> = emptyList(),
     val history: List<ChatExchange> = emptyList(),
     val lastNotes: List<String> = emptyList(),
-    // Those of the last answer's notes it made: told by their names, as the person has just read them on the card.
     val lastMade: List<String> = emptyList(),
-    // The properties the last answer set, given to its tools only.
     val lastProperties: List<String> = emptyList(),
-    // The chat's earlier searches of the web and the requests they were for, given to its checks only.
     val searched: List<String> = emptyList(),
-    // The vault's charts by path: files apart from its notes, never among them.
     val charts: List<String> = emptyList(),
     val language: String? = null,
     val working: String? = null,
     val asksBeforePages: Boolean = false,
-    // The changes of the card this turn's one replaces, given to its checks only.
     val waiting: List<ActionStep> = emptyList(),
-    // The changes done already of the request this turn goes on with, which are not asked again.
     val done: List<ActionStep> = emptyList()
 ) {
-    /**
-     * The context as the model reads it, a line each. The last answer's charts are said apart, so "add a step to the
-     * chart" is not taken for a note.
-     */
+    /** The last answer's charts are listed apart, so "add a step to the chart" is not taken for a note. */
     fun described(): String {
-        // The last answer's charts apart from the vault's: named [charts] too, they would hide the vault's and list
-        // the last answer's twice.
+        // Kept apart from the vault's charts: under the same name they would hide them and list the last answer's
+        // twice.
         val (lastCharts, lastOnes) =
             lastNotes.partition { it.endsWith(ChartFile.EXTENSION) }
 
@@ -52,8 +38,7 @@ data class ActionContext(
         return listOfNotNull(
             "Today: $today",
             working,
-            // Where the person is says the open note already, as what "this note" means: said twice, it reads as the
-            // task's subject.
+            // The open note is already in "where the person is"; said twice, it reads as the task's subject.
             openNote?.takeIf { working == null }?.let { "Open note: $it" },
             latestNote?.let { "Last changed note: $it" },
             listed("Notes of the last answer", lastOnes.map(::toldOf)),
@@ -74,7 +59,6 @@ data class ActionContext(
         ).joinToString("\n")
     }
 
-    // A path when another note has the name.
     private fun toldOf(note: String): String {
         val name = nameOf(note)
         return if (note in lastMade && notes.count { nameOf(it) == name } < 2) name else note
@@ -93,7 +77,6 @@ data class ActionContext(
         private const val CHARTS =
             "Charts of the last answer (a chart is changed by make_chart, drawn again whole with its title)"
 
-        /** Every folder of [paths] up to the vault's root: Projects holds only Projects/Garden, yet may be named. */
         fun foldersOf(paths: List<RelativePath>): List<String> = paths
             .flatMap { path -> path.ancestors.map { it.value } }
             .distinct()

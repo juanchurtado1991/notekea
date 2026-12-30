@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Find, modes, tasks, toolbar formats, pickers, list keys and links clicked in Read mode. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorTextEditsTest : EditorViewModelTestBase() {
     @Test
@@ -76,7 +75,6 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             assertEquals(null to TextRange(8, 11), viewModel.state.value.find to viewModel.buffer.selection)
         }
 
-    // The code review of 2026-12-11: kept by its index, the current match became an earlier one.
     @Test
     fun `text typed above the current match keeps that match current`() = runViewModelTest(::viewModel) {
         open(AREPAS)

@@ -27,10 +27,6 @@ import app.notekea.resources.chat_from_web
 
 private const val HEADING_SEPARATOR = " › "
 
-/**
- * What an answer is from, a line each, notes apart from web pages: a note by its citation number and heading, opening
- * the passage; a page by its title and site, opening the browser.
- */
 @Composable
 internal fun ChatSources(
     sources: List<AnswerSource>,
@@ -107,7 +103,6 @@ private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
         Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         Alignment.CenterVertically
     ) {
-        // The row opens the passage: the chip is no second button for it.
         NotekeaCitationChip(source.number, source.text, null)
 
         Text(

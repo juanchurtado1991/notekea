@@ -54,7 +54,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private val NEW_QUERY = PieceContent.Query(FormatActions.QUERY_TEXT)
 
-/** The buttons [fit] leaves out of the bar, as items for the top of More. */
 @Composable
 private fun overflowItems(
     fit: ToolbarFit,
@@ -73,7 +72,6 @@ private fun overflowItems(
     }
 }
 
-/** More: the buttons that do not fit ([fit]) first, then the ones used less often. */
 @Composable
 internal fun MoreMenu(
     actions: FormatActions,
@@ -165,7 +163,6 @@ private fun textItems(actions: FormatActions, format: (FormatAction) -> Unit): L
     moreItem(NotekeaIcons.InlineCode, Res.string.format_inline_code) { format(actions.inlineCode) }
 )
 
-/** Add property: the properties the note does not have yet, in a menu beside it. */
 @Composable
 private fun addPropertyItem(
     choices: PropertyChoices,
@@ -177,10 +174,9 @@ private fun addPropertyItem(
     items = addPropertySections(choices.keys, choices.custom, onIntent)
 )
 
-/** Callout: its types with their icons beside the menu, "Start folded" first. */
 @Composable
 private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem {
-    // Read when an item is clicked, never captured: the open menu may still hold the items of an earlier composition.
+    // Read on click, never captured: an open menu may still hold items from an earlier composition.
     val isFolded = remember { mutableStateOf(false) }
 
     val callouts = CalloutKind.entries.map { kind ->
@@ -210,7 +206,6 @@ private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit):
     )
 }
 
-/** Code block: plain text, then the most used languages, beside the menu. */
 @Composable
 private fun codeBlockItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem {
     val add = { language: String ->
@@ -232,7 +227,6 @@ private fun codeBlockItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem {
     )
 }
 
-/** Table: its size picked on a grid beside the menu. */
 @Composable
 private fun tableItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem = NotekeaMenuItem(
     stringResource(Res.string.format_table),

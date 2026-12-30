@@ -8,11 +8,7 @@ import app.notekea.editor.domain.PicturedText
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
-/**
- * [ClipboardReader] on a Wayland desktop, where Java reads the clipboard through XWayland, which does not pass images
- * on. A copied image is read with `wl-paste` first, turned into PNG, and [primary] is asked only when that finds none
- * or is not installed; an image neither can give tells the user to install wl-clipboard. Text comes from [primary].
- */
+/** On Wayland, XWayland does not pass images to Java, so images are read with wl-paste. */
 class WaylandClipboardReader(
     private val primary: ClipboardReader,
     private val readCommand: (List<String>) -> ByteArray?
@@ -55,11 +51,9 @@ class WaylandClipboardReader(
         return if (type == PNG_TYPE) bytes else png(bytes)
     }
 
-    /** The image in [bytes] encoded as PNG, or null when Java cannot read its format. */
     private fun png(bytes: ByteArray): ByteArray? = ImageIO.read(ByteArrayInputStream(bytes))?.pngBytes()
 
     companion object {
-        /** The environment variable a Wayland session sets, naming its display. */
         const val WAYLAND_DISPLAY = "WAYLAND_DISPLAY"
         private const val IMAGE_TYPE_PREFIX = "image/"
         private const val PNG_TYPE = "image/png"

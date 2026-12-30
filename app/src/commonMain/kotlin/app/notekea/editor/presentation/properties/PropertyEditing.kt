@@ -9,10 +9,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.presentation.model.PropertyIntent
 
-/**
- * The note's frontmatter after a [PropertyIntent]; null when the edit is invalid (an invalid or taken name, a missing
- * property), so nothing is written.
- */
 internal class PropertyEditing {
     private val patch = FrontmatterPatch()
 
@@ -90,7 +86,6 @@ internal class PropertyEditing {
         return patch.rename(header, intent.from, intent.to)
     }
 
-    /** The frontmatter holding [yaml] as typed, with the note's line breaks; none when the source was emptied. */
     private fun sourceHeader(yaml: String, header: String, lineBreak: String): String {
         if (yaml.isBlank()) {
             return FrontmatterBlocks.of(header)?.prefix
@@ -105,11 +100,10 @@ internal class PropertyEditing {
         return prefix + lines.joinToString(lineBreak) + lineBreak
     }
 
-    // Added beside the property it is read from (`Status` for `status`), a key would be written twice and never read.
+    // Added beside `Status` for `status`, a key would be written twice and never read.
     private fun List<String>.has(key: String): Boolean = any { PropertyKeys.isSame(it, key) }
 
     companion object {
-        /** The YAML between [header]'s `---` lines, as the source view shows it; empty without frontmatter. */
         fun sourceOf(header: String): String = FrontmatterBlocks
             .of(header)
             ?.blocks

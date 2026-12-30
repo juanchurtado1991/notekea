@@ -3,7 +3,6 @@ package app.notekea.core.domain.time
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The days a name no language reads may be: its numbers say, and the names that are known. */
 class PossibleDaysTest {
     @Test
     fun `a name whose numbers are a day's may be it, whatever marks or script it is in, and no other text`() {

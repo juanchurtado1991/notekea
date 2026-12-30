@@ -3,9 +3,7 @@ package app.notekea.templates.presentation
 import app.notekea.core.notes.domain.RelativePath
 
 sealed interface TemplateTarget {
-    /** Into the note of the active pane, at the cursor (the whole note when it has no text yet). */
     data object CurrentNote : TemplateTarget
 
-    /** Into a new note made in [folder] ("New note from template", or `Mod+T` with no note open). */
     data class NewNote(val folder: RelativePath) : TemplateTarget
 }

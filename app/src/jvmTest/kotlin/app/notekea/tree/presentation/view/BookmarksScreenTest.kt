@@ -26,10 +26,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Bookmarks on screen: the section above the tree folds, a bookmark opens its entry, one dragged
- * down a row moves there, a gone one is removed with its ✕, and the star beside the note's title toggles its bookmark.
- */
 class BookmarksScreenTest {
     private val base = TreePreviewData.state()
     private val missing = RelativePath("Old plan.md")
@@ -70,7 +66,6 @@ class BookmarksScreenTest {
 
     @Test
     fun `a bookmarked row's menu removes its bookmark with the whole label in view`() {
-        // A longer label, "Remove from bookmarks", does not fit in the menu.
         val treeIntents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {

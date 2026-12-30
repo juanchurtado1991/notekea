@@ -56,7 +56,6 @@ private const val TAB_HEIGHT_DP = 30
 private const val TAB_MIN_WIDTH_DP = 96
 private const val TAB_RADIUS_DP = 8
 
-/** The tab at [index] with its menu, drawn where the drag puts it, above the others while dragged. */
 @Composable
 internal fun DraggableTab(
     tab: NotekeaTabStripItem,
@@ -99,10 +98,6 @@ internal fun DraggableTab(
     }
 }
 
-/**
- * Where the tab at [index] is drawn during a drag: the dragged one where [TabDropTargets.offsetOf] puts it, the others
- * sliding aside.
- */
 @Composable
 private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -> Offset {
     val isDragged = drag?.index == index
@@ -124,10 +119,6 @@ private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -
     }
 }
 
-/**
- * One tab; a click leaves the keyboard where it was, and the selected tab is a focus stop of its own, for its menu's
- * keys.
- */
 @Composable
 private fun StripTab(
     tab: NotekeaTabStripItem,
@@ -206,7 +197,6 @@ private fun Modifier.accentLine(isShown: Boolean): Modifier {
     }
 }
 
-/** Only the selected tab is a focus stop. */
 @Composable
 private fun Modifier.focusStop(
     isSelected: Boolean,
@@ -240,10 +230,7 @@ private fun Separator(isShown: Boolean) {
     )
 }
 
-/**
- * Reports a tab drag; [start] is measured from where the tab is laid out, because the strip clips a tab dragged out of
- * it. The drag outlives recompositions, so it reads the latest callbacks.
- */
+/** [start] is measured from the laid-out tab since the strip clips a dragged tab; the drag outlives recompositions. */
 @Composable
 private fun Modifier.tabDrag(
     start: (pressed: Offset) -> Offset,

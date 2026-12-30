@@ -17,12 +17,10 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A question asked while an earlier session's chat is still read waits for it, so its write keeps the history. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHistoryLoadTest : ViewModelTestBase() {
     private val kept = FakeChatHistoryStore()
 
-    // The history is read only once [read] completes, as a slow disk reads it.
     private val read = CompletableDeferred<Unit>()
 
     private val slowHistory = object : ChatHistoryStore {

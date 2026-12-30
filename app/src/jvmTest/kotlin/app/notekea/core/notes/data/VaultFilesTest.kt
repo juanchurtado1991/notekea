@@ -20,10 +20,6 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Folders Notekea makes are named in lowercase, and a vault's own folder of that name in another case ("Journal") is
- * the one used: a note is read and written in it, never in a second folder beside it.
- */
 class VaultFilesTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()
     private val operations = OkioNoteFileOperations(

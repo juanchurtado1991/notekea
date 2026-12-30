@@ -15,17 +15,11 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 
-/**
- * What the model is given to say what the vault holds ("what is in my notes?") or how its folders could be laid out:
- * its folders with how many notes and their names, the notes at its root and its most used tags; given the notes'
- * texts, each note with its first words.
- */
 object OverviewPrompt {
     private const val ASSISTANT = "You are the assistant of Notekea, a notes app."
     private const val LANGUAGE = "Reply in the language of the user's message."
     private const val FOUND = "Found by the app:"
 
-    /** The most notes a map gives each note's first words for; a bigger vault is mapped by its names. */
     const val MOST_SAID = 60
 
     private const val NAMES_PER_FOLDER = 8
@@ -36,7 +30,6 @@ object OverviewPrompt {
     private const val MAX_FOLDERS = 25
     private const val MAX_TAGS = 15
 
-    // Properties by their keys, as the app and Obsidian write them whatever the person's language: no words of a text.
     private const val PRIORITY = "priority"
     private val MARKS = setOf(PRIORITY, KnownProperty.STATUS.key, KnownProperty.DUE.key)
 
@@ -47,10 +40,6 @@ object OverviewPrompt {
     )
     private val EMPHASIS = InlineMarks.dropped()
 
-    /**
-     * The messages for [question], which asks [kinds] of the vault of [notes]: its map, with the [texts] begun, and
-     * what the app [found] when asked how it could be better.
-     */
     fun messages(
         question: String,
         kinds: List<OverviewKind>,
@@ -81,17 +70,15 @@ object OverviewPrompt {
         )
     }
 
-    /** The notes a map gives the first words of: all but those of a folder of daily notes, kept by their dates. */
+    /** Daily-note folders are left out, as their dates say enough. */
     fun saidNotes(notes: Collection<NoteEntry>): List<NoteEntry> = notes
         .groupBy { it.file.path.parent }
         .values
         .filterNot { isDated(it) }
         .flatten()
 
-    /** The vault as the model reads it: a line per folder, the root's notes, the tags; each note's [texts] begun. */
     fun mapOf(notes: Collection<NoteEntry>, texts: Map<RelativePath, String> = emptyMap()): String {
-        // A PDF or an image is no note, and not every one is indexed: counted, they would make the vault's 40 notes
-        // 41.
+        // PDFs and images are left out of the count: they are no notes.
         val written = notes.filter {
             it.file.path.isMarkdown || it.file.path.isChart
         }
@@ -128,7 +115,6 @@ object OverviewPrompt {
             .takeIf { it.isNotEmpty() }
             ?.let { "Tags: $it" }
 
-        // What marks a note as one that matters: "which are the most important?" found nothing marked "important".
         val marked = notes
             .mapNotNull { note ->
                 val keys = note.metadata.properties.filter {
@@ -152,8 +138,6 @@ object OverviewPrompt {
         return lines.joinToString("\n")
     }
 
-    // A note's properties but its tags, beside its name: what is written only in them (a launch's date, a project on
-    // hold) is otherwise never told. When it is due goes first: the model tells the first one, "status: active".
     private fun propertiesOf(note: NoteEntry): String = NoteProperties
         .of(note = note)
         .filterNot { line ->
@@ -163,20 +147,15 @@ object OverviewPrompt {
         ?.joinToString(separator = "; ", prefix = " (", postfix = ")")
         .orEmpty()
 
-    // A folder's line; given texts, a line under it for each of its notes with its first words, so a summary of the
-    // vault is not told by the names alone. A folder of daily notes keeps its dates.
     private fun folderOf(
         title: String,
         notes: List<NoteEntry>,
         texts: Map<RelativePath, String>
     ): String {
-        // The folder's line names its notes as before, so a layout still sees where each note is: with the names only
-        // under it, notes were moved to the folder they were in.
         val folder = "- $title (${notes.size}): ${namesOf(notes)}"
         val isNamed = texts.isEmpty() || isDated(notes)
         if (isNamed) return folder
 
-        // Each note's words fewer as the notes are more, so the map fits a small model's window.
         val length = (SAID_IN_ALL / texts.size).coerceIn(SHORTEST_SAID, SAID_LENGTH)
 
         val said = notes
@@ -192,12 +171,9 @@ object OverviewPrompt {
         return (listOf(folder) + said).joinToString("\n")
     }
 
-    // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
-    // by its words. A task keeps its box, done or open: without it, "A done task" reads as one to do.
     private fun saidOf(text: String, length: Int): String {
         val prose = MarkdownCode.linesOutsideFences(text).joinToString("\n")
 
-        // An autolink is its address, as the reading shows it, and no HTML tag dropped.
         val linked = WebAddress.BRACKETED_ANY.replace(prose, "$1")
 
         val words = DROPPED
@@ -215,14 +191,12 @@ object OverviewPrompt {
         return words.take(n = length).substringBeforeLast(delimiter = ' ') + "…"
     }
 
-    // [line] past its quote marks, a callout's header and a list's marker; a task's box and a heading's marks stay.
     private fun unmarked(line: String): String {
         val marks = LineMarks.of(line)
         val start = if (marks.isListItem) marks.boxStart else marks.blockStart
         return line.substring(start).trim()
     }
 
-    // A line that says something: not blank, not a heading or a tag, not a table's rule.
     private fun isSaid(line: String): Boolean {
         val isRule = TableRow.isDelimiterRow(line) || MarkdownSyntax.RULE_LINE.matches(line)
 
@@ -230,8 +204,6 @@ object OverviewPrompt {
         return line.isNotBlank() && !isMark
     }
 
-    // A folder's names, the first ones; a folder of daily notes by its first and last date, as a journal told by a
-    // few names reads as "October 2026".
     private fun namesOf(notes: List<NoteEntry>): String {
         val names = notes.map { it.file.path.nameWithoutExtension }.sorted()
         if (isDated(notes)) return "dated ${names.first()} to ${names.last()}"
@@ -240,7 +212,6 @@ object OverviewPrompt {
         return names.take(n = NAMES_PER_FOLDER).joinToString() + rest
     }
 
-    // A folder of daily notes: two or more, each named by its date.
     private fun isDated(notes: List<NoteEntry>): Boolean =
         notes.size > 1 && notes.all { CalendarDate.ISO_DAY.matches(it.file.path.nameWithoutExtension) }
 }

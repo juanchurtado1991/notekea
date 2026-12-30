@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A new note's title that says its folder too. */
 class NewNoteTitleTest {
     private val notes = listOf("Diary/2026-11-10.md", "Music/Queen.md").map { entry(it) }
 
@@ -71,7 +70,6 @@ class NewNoteTitleTest {
         )
     }
 
-    // Practice 15 (2026-12-16): "Meetings/Stone and Co call" for a note in Meetings, a name the rename refuses.
     @Test
     fun `a rename's title written with the note's own folder is the title alone, another folder's stays`() {
         val titles = listOf(

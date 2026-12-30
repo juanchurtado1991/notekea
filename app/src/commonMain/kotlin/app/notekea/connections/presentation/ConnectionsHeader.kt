@@ -22,10 +22,6 @@ import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-/**
- * A section's [title] at the note's foot, starting where its rows and the note's text do, with its [count] at the end
- * and room above that sets it apart; one that folds ([onToggle]) has a chevron after the title.
- */
 @Composable
 internal fun ConnectionsHeader(
     title: String,

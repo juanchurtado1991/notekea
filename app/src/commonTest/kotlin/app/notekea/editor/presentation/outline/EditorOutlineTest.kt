@@ -113,7 +113,6 @@ class EditorOutlineTest : ViewModelTestBase() {
             )
         }
 
-    // The developer's request of 2026-11-14: a source clicked in the chat took the keyboard from it.
     @Test
     fun `a passage only shown is selected without the keyboard, any other takes it`() = runViewModelTest(::viewModel) {
         open(AREPAS)
@@ -167,7 +166,6 @@ class EditorOutlineTest : ViewModelTestBase() {
         settleEditor()
     }
 
-    /** Sends [intent], then lets the edits reach the ViewModel and the outline be found again. */
     private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent)
 
     companion object {

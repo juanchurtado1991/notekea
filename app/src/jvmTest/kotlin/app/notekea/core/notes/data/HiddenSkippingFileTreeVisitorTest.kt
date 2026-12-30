@@ -9,11 +9,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The watcher's walk of the vault: hidden folders below it are skipped, the vault itself never is. */
 class HiddenSkippingFileTreeVisitorTest {
     private val root: Path = Files.createTempDirectory("notekea-visitor")
 
-    // Bug hunt, 2026-11-17: on Linux a vault in a folder named with a dot was never watched.
     private val vault: Path = root.resolve(".notes")
 
     @AfterTest
@@ -47,7 +45,6 @@ class HiddenSkippingFileTreeVisitorTest {
 
         val walked = walk(visitor, vault)
 
-        // Folders created later: one hidden, one inside a hidden one, one plain.
         val hidden = vault.resolve(".trash").createDirectories()
         val insideHidden = vault.resolve(".git/refs").createDirectories()
         val plain = vault.resolve("Projects").createDirectories()

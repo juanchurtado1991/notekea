@@ -3,7 +3,6 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An answer names its notes, never the results of the tools they were read in. */
 class ToolTracesTest {
     @Test
     fun `a result cited is its note's name, and a listing's is left out`() {
@@ -42,7 +41,6 @@ class ToolTracesTest {
         )
     }
 
-    // "The list is in `tasks.md`" lost its last words: any code opening with "tasks" was read as the listing's heading.
     @Test
     fun `a file, a folder or a word of the person's called tasks stays in the answer`() {
         val answers = listOf(
@@ -55,7 +53,6 @@ class ToolTracesTest {
         assertEquals(answers, answers.map { ToolTraces.without(it) })
     }
 
-    // The suite's web 3 and a practice (2026-12-16) told the person the call itself, over the card.
     @Test
     fun `a change's call written as its summary says nothing, words about the change stay`() {
         val said = listOf(

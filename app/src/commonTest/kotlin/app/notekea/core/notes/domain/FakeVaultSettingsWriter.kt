@@ -2,10 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
 
-/**
- * [VaultSettingsWriter] in memory: what was written, by file, and a failure to give instead when [fails]. An attachment
- * folder written is what [reader] gives from then on, as on the disk.
- */
 class FakeVaultSettingsWriter(
     private val reader: FakeVaultSettingsReader? = null,
     var fails: Boolean = false

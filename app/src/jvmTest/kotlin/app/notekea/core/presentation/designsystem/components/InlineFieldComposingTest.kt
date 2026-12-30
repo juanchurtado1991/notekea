@@ -16,7 +16,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A name typed with an input method (pinyin, a dead key): the letters being composed are replaced, not added to. */
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 class InlineFieldComposingTest {
     private var value by mutableStateOf("")

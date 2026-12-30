@@ -3,27 +3,25 @@ package app.notekea.ai.data
 import app.notekea.core.domain.markdown.MarkdownBlocks
 
 /**
- * Takes the Markdown fence off a reply held to a schema, as it streams: Gemma 4 writes the JSON in ` ```json ` after
- * its thought (`<|channel>thought<channel|>`, empty with thinking off); Qwen3.5 writes it bare, which passes as it is.
+ * Gemma 4 wraps schema JSON in a ```json fence after an empty-able `<|channel>thought<channel|>`; Qwen3.5 writes it
+ * bare.
  */
 internal class JsonFence {
     private val held = StringBuilder()
     private var isOpen = false
 
-    /** What [piece] adds to the reply once the fence is off: nothing while it may still be the fence's own text. */
     fun taken(piece: String): String {
         held.append(piece)
         val isSettled = isOpen || opened()
         if (!isSettled) return ""
 
-        // A fence's end is backticks and blanks: the reply's tail of them waits until it is known not to be one.
+        // Trailing backticks and blanks wait until known not to be the closing fence.
         val kept = held.takeLastWhile(MarkdownBlocks::isFenceEnd).length
         val sent = held.substring(0, held.length - kept)
         held.delete(0, held.length - kept)
         return sent
     }
 
-    /** What is left once the model stops writing: the reply's own last characters, without the fence's end. */
     fun ended(): String {
         val left = held.toString()
 
@@ -36,8 +34,6 @@ internal class JsonFence {
         }
     }
 
-    // Whether the reply's start is settled: no fence, or a whole first line of one (dropped with its language), once
-    // a thought before it is whole and dropped, as a reply may begin with an empty thought.
     private fun opened(): Boolean {
         val written = held.trimStart()
         val isThought = written.startsWith(THOUGHT) || THOUGHT.startsWith(written)

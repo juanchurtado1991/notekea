@@ -11,14 +11,12 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Attachments on real files: a temporary vault with Obsidian's settings folder, written and read by the adapters. */
 class AttachmentsOnDiskTest : VaultOnDiskTestBase() {
     private val store = OkioAttachmentStore(FileSystem.SYSTEM, dispatchers)
     private val settings = ObsidianVaultSettingsReader(FileSystem.SYSTEM, dispatchers)
 
     @Test
     fun `a file without read permission is unreadable, and a missing file says so`() = runTest(testDispatcher) {
-        // Windows has no POSIX permissions to take away.
         if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runTest
 
         val file = vault.resolve("private.png").also { Files.write(it, PNG) }

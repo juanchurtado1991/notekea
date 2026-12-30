@@ -2,7 +2,6 @@ package app.notekea.editor.presentation.toolbar
 
 import androidx.compose.ui.geometry.Offset
 
-/** What the toolbar tests click: a button by its label, a menu row by its text, or a spot of the window. */
 internal sealed interface ToolbarSpot {
     data class Button(val label: String) : ToolbarSpot
 
@@ -11,7 +10,6 @@ internal sealed interface ToolbarSpot {
     data class At(val position: Offset) : ToolbarSpot
 }
 
-/** The toolbar's buttons and menu rows, and the spots of a 1200 × 900 px window at 1.5 density. */
 internal object ToolbarSpots {
     val BOLD = ToolbarSpot.Button("Bold")
     val CALLOUT = ToolbarSpot.Row("Callout")
@@ -30,11 +28,9 @@ internal object ToolbarSpots {
     val TABLE_ROW = ToolbarSpot.Row("Table")
     val TIP = ToolbarSpot.Row("Tip")
 
-    /** The cell of the table grid four columns across and three rows down, with More › Table open. */
-    // The grid opens beside Table, which moves up as the More menu grows (Chart, Study card, Query).
+    // The grid opens beside Table, which moves up as the More menu grows.
     val FOUR_BY_THREE = ToolbarSpot.At(Offset(460f, 752f))
 
-    /** Bold where the toolbar is when the note is not scrolled. */
     val BOLD_SPOT = Offset(625f, 78f)
     val TOOLBAR_GAP = ToolbarSpot.At(Offset(400f, 78f))
     val THIRD_STEP = Offset(137f, 430f)

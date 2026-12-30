@@ -5,10 +5,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The notes and entries the frame's model is shown are found by the code, with no word list about what the task means;
- * the model only says which it means.
- */
 class FrameCandidatesTest {
     private val notes = listOf(
         "Home/Budget.md",
@@ -31,8 +27,6 @@ class FrameCandidatesTest {
             first = first.map { RelativePath(it) }
         ).map { it.value }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: asked between Personal/Mantenimiento and Taller/Mantenimiento, no
-    // one could tell which was the van's.
     @Test
     fun `a note is offered with its title when the title says what its name does not`() {
         fun option(path: String, title: String) = FrameCandidates.optionOf(
@@ -53,8 +47,6 @@ class FrameCandidatesTest {
         )
     }
 
-    // The 12B's blind pool, seed 12, 2026-11-29: "add to Callum's note … office hours" named a dozen notes by office
-    // and hours, and the second Callum was cut from the ten shown.
     @Test
     fun `the notes a name the task writes names are shown before those a common word names`() {
         val hours = (1..12).map { "Teaching/Office hours week $it.md" }
@@ -71,7 +63,6 @@ class FrameCandidatesTest {
         assertEquals(true, shown.containsAll(people))
     }
 
-    // Cut at 140 characters, two such lines were one entry, and the line chosen was found in the note by no change.
     @Test
     fun `a long line is an entry whole, and apart from one that starts alike`() {
         val note = RelativePath("Home/Repairs.md")

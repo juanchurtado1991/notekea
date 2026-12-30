@@ -11,7 +11,6 @@ import app.notekea.core.domain.figures.FigureReader
 import app.notekea.core.domain.figures.FigureValues
 import kotlin.math.abs
 
-/** Lets the model compute an expression with the figures it read instead of making the result up. */
 class CalculateTool : ChatTool {
     override val name = NAME
 
@@ -48,8 +47,6 @@ class CalculateTool : ChatTool {
         return ToolResult(worked, worked = worked, assumed = Arithmetic.assumedIn(copied))
     }
 
-    // The figures of [expression] that may be read two ways and a note read writes ("1.234"), as that note reads them.
-    // Any other is the model's own, written as the tool's description writes its figures.
     private fun copiedIn(expression: String, texts: List<String>): List<Figure> {
         val twoWay = FigureValues.writtenIn(expression).filter { FigureValues.isTwoWay(it) }.distinct()
         if (twoWay.isEmpty()) return emptyList()
@@ -58,7 +55,6 @@ class CalculateTool : ChatTool {
         return twoWay.mapNotNull { written -> agreedOf(noted.filter { it.written == written }) }
     }
 
-    // One figure as the notes that write it read it: the first of them when none tells, or two tell otherwise.
     private fun agreedOf(noted: List<Figure>): Figure? {
         val clear = noted.filterNot { it.isUnclear }.distinctBy { abs(it.value) }
         return clear.singleOrNull() ?: noted.firstOrNull()

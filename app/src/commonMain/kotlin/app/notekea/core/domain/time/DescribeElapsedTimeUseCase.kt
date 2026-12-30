@@ -7,7 +7,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** Future times (a clock moved backwards) count as "just now". */
 class DescribeElapsedTimeUseCase(private val clock: Clock) {
     operator fun invoke(since: Instant): ElapsedTime {
         val elapsed = clock.now() - since

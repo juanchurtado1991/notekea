@@ -51,7 +51,6 @@ class MemoryEditTest {
         )
     }
 
-    // docs/agent-memory.md: a line that contradicts one already kept replaces it; two lines never disagree.
     @Test
     fun `a name said again, or a site said again, replaces the line that said it before`() {
         val laura = remembered("\"Laura\" is [[Laura Méndez]]", MemorySection.PEOPLE)
@@ -66,7 +65,6 @@ class MemoryEditTest {
         )
     }
 
-    // Bug hunt S9: a line of another section was overwritten, and a line's second name was not seen as said again.
     @Test
     fun `only a line of the same section clashes, by any of its names`() {
         val twoSections =
@@ -95,7 +93,6 @@ class MemoryEditTest {
         )
     }
 
-    // The whole older line was replaced, and only its first site was looked at.
     @Test
     fun `a site said again leaves its older line, and the others on it stay`() {
         val sources = "# Memory\n\n## Sources\n"
@@ -118,8 +115,6 @@ class MemoryEditTest {
         )
     }
 
-    // The code review of 2026-11-22: a heading with two spaces after `##` was read but not
-    // found by the edit, and got a second section.
     @Test
     fun `a line goes under its heading however many spaces the heading was written with`() {
         val spaced = "# Memory\n\n##  Sources\n- Trusted: fao.org\n"
@@ -142,7 +137,6 @@ class MemoryEditTest {
         )
     }
 
-    // The code review of 2026-12-11: clearing a field of Settings took the same words out of every section.
     @Test
     fun `a field cleared is taken out of its section only`() {
         val withFields =

@@ -44,7 +44,6 @@ class LinkNotesUseCaseTest {
         assertEquals("Text\n\n[[Sauces/Salsa]]\n", store.texts[SOURCE])
     }
 
-    // Bug hunt 2026-11-17 (G4): `[[C# notes]]` was written, which leads to the heading "notes" of a note "C".
     @Test
     fun `a note whose name a wiki link cannot hold gets a Markdown link`() = runTest {
         val target = RelativePath("Code/C# notes.md")

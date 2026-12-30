@@ -23,10 +23,6 @@ import com.testbuddy.AutomatedCase
 import com.testbuddy.CaseResult
 import com.testbuddy.canRun
 
-/**
- * A tab's screen: its [body], which scrolls when the window is too short for it, and its [actions] under it, always
- * on screen (at 200% on macOS and on Windows the window is shorter than a case).
- */
 @Composable
 internal fun TabLayout(actions: @Composable ColumnScope.() -> Unit, body: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize(), Arrangement.spacedBy(10.dp)) {
@@ -43,7 +39,6 @@ internal fun TabLayout(actions: @Composable ColumnScope.() -> Unit, body: @Compo
     }
 }
 
-/** A small rounded count in a color: `✓ 31 passed`. */
 @Composable
 internal fun CountChip(text: String, color: Color) {
     Text(
@@ -56,7 +51,6 @@ internal fun CountChip(text: String, color: Color) {
     )
 }
 
-/** Under the counts, what this machine lacks for the cases it skipped: "3 skipped: they need a chat model…". */
 @Composable
 internal fun UnmetNote(cases: List<AutomatedCase>, results: Collection<CaseResult>) {
     val skipped = results.filterIsInstance<CaseResult.Skipped>().map { it.id }.toSet()
@@ -74,7 +68,6 @@ internal fun UnmetNote(cases: List<AutomatedCase>, results: Collection<CaseResul
         }
 }
 
-/** A section's small capital title: NOW, RECENT. */
 @Composable
 internal fun SectionLabel(text: String) {
     Text(
@@ -85,10 +78,6 @@ internal fun SectionLabel(text: String) {
     )
 }
 
-/**
- * Steps as a line: the [done] ones with ✓, the [current] one in bold with …, the [pending] ones grey; how both the
- * running automatic case and the manual case show where they are.
- */
 @Composable
 internal fun StepTimeline(
     done: List<String>,

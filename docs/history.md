@@ -1011,3 +1011,10 @@ The rules taken out, and why they were there:
 - A new folder's name field closed by itself in the Auto-Test on the Mac (1.4-04), before this round too. A change of
   another note, told before the folder just made was, brought a tree without it. Its row left with the field, which
   takes the name typed so far when it loses the keyboard. The entry being named stays now in the tree that arrives.
+
+### Fewer lines 2026-12-29
+
+The developer asked for less code that does the same. A preview for each component, asked for since the first screens,
+cost about 7,000 lines with its imports and samples, and the gallery already shows the components. The layout of one
+argument a line cost 16,000, and comments that told again what the names say 18,500. That no code changed was checked by
+comparing its symbols, without white space or comments, before and after; the tests then ran whole.

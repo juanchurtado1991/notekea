@@ -14,27 +14,23 @@ internal const val FORMATTING = "Formatting practice"
 internal const val FORMATTING_TEXT = "Plain text to format with the toolbar"
 internal const val FORMATTING_FILE = "$PLAYGROUND/Editor/Formatting practice.md"
 
-// Wide enough for every button of the toolbar outside More, with the sidebar and the side panel shown.
+// Wide enough for every toolbar button outside More, with the sidebar and side panel shown.
 internal val WIDE_WINDOW = WindowSize(1700, 900)
 
 internal fun CaseScope.openFormatting() {
     openPlaygroundNote(FORMATTING, FORMATTING_TEXT)
 }
 
-/** The open note's text field, Formatting practice unless [part] says another. */
 internal fun CaseScope.editor(part: String = FORMATTING_TEXT): SemanticsNodeInteraction = noteText(part)
 
-/** The open note's text as the editor holds it. */
 internal fun CaseScope.editorText(part: String = FORMATTING_TEXT): String = editor(part).editableText()
 
-/** Selects [words] in the note, as a person dragging over them. */
 internal fun CaseScope.select(words: String, part: String = FORMATTING_TEXT) {
     val start = indexOf(words, part)
 
     selectRange(TextRange(start, start + words.length), part)
 }
 
-/** Puts the cursor right after [words] in the note, or before them with [before]. */
 internal fun CaseScope.cursorAt(
     words: String,
     before: Boolean = false,
@@ -45,12 +41,10 @@ internal fun CaseScope.cursorAt(
     selectRange(TextRange(if (before) start else start + words.length), part)
 }
 
-/** Puts the cursor at the very end of the note. */
 internal fun CaseScope.cursorAtEnd(part: String = FORMATTING_TEXT) {
     selectRange(TextRange(editorText(part).length), part)
 }
 
-/** Waits until the note's text holds [text], as the editor shows it. */
 internal fun CaseScope.expectInNote(text: String, part: String = FORMATTING_TEXT) {
     val holds = runCatching {
         ui.waitUntil(timeoutMillis = waitMillis) {
@@ -65,7 +59,6 @@ internal fun CaseScope.expectInNote(text: String, part: String = FORMATTING_TEXT
     }
 }
 
-/** Fails unless the note's selection is [words]. */
 internal fun CaseScope.expectSelected(words: String, part: String = FORMATTING_TEXT) {
     val node = editor(part).fetchSemanticsNode().config
     val range = node[SemanticsProperties.TextSelectionRange]

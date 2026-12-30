@@ -5,11 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 
-/**
- * Installs files as one: checks the disk has room, downloads each missing file from where it stopped and checks its
- * SHA-256, stopping at the first failure. [counted] are the files the installation counted when it began, so a resumed
- * one keeps its total.
- */
+/** [counted] is what the installation counted when it began, so a resumed one keeps its total. */
 class DownloadFilesUseCase(private val storage: DownloadStorage, private val downloader: FileDownloader) {
     operator fun invoke(files: List<DownloadFile>, counted: List<DownloadFile> = files): Flow<InstallProgress> = flow {
         val missing = files.filterNot { storage.isInstalled(it) }
@@ -51,7 +47,6 @@ class DownloadFilesUseCase(private val storage: DownloadStorage, private val dow
         is Outcome.Success -> DownloadError.NotEnoughDisk(bytes - free.value).takeIf { free.value < bytes }
     }
 
-    /** Downloads and verifies one file, reporting its bytes after the [doneBefore] of the files before it. */
     private suspend fun FlowCollector<InstallProgress>.install(
         file: DownloadFile,
         fromByte: Long,
@@ -83,7 +78,6 @@ class DownloadFilesUseCase(private val storage: DownloadStorage, private val dow
     }
 
     private companion object {
-        /** Room left on the disk after the download, so the files never fill it. */
         const val SPARE_BYTES = 500_000_000L
     }
 }

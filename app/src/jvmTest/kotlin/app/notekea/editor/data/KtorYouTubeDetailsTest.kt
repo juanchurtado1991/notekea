@@ -24,7 +24,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What YouTube says of a video, answered here: nothing leaves this computer. */
 @OptIn(ExperimentalPathApi::class)
 class KtorYouTubeDetailsTest {
     private val folder = Files.createTempDirectory("notekea-youtube")
@@ -68,7 +67,6 @@ class KtorYouTubeDetailsTest {
             .build()
     }
 
-    /** A disk that takes the start of what is written and no more. */
     private class FullDisk : ForwardingFileSystem(SYSTEM) {
         override fun openReadWrite(file: Path, mustCreate: Boolean, mustExist: Boolean): FileHandle {
             startOf(file)

@@ -49,7 +49,6 @@ class JetBrainsMarkdownLinkFinderTest {
         )
     }
 
-    // Audit: in a table the target came out as `Note\`, so the link had no backlink and renames missed it.
     @Test
     fun `the backslash of a wiki link's escaped bar in a table is not part of its target`() {
         val markdown = "| [[Note\\|alias]] | ![[Other#Part\\|alias]] |"
@@ -61,7 +60,6 @@ class JetBrainsMarkdownLinkFinderTest {
         assertEquals("Note", markdown.substring(links[0].targetStart, links[0].targetEnd))
     }
 
-    // Audit: an angle link with no `)` was found, and the mentions that looked for its end crashed.
     @Test
     fun `an angle link must be closed, and may carry a title`() {
         assertEquals(emptyList(), finder.find("[x](<Target.md>"))
@@ -69,7 +67,6 @@ class JetBrainsMarkdownLinkFinderTest {
         assertEquals(listOf("Target.md"), finder.find(markdown = "[x](<Target.md> \"A title\")").map { it.target })
     }
 
-    // Bug hunt 2026-11-17 (G5): `[text](Note)` opened the note on a click and was missing from the graph.
     @Test
     fun `a markdown link with no extension or with a title is a note link, a page or a heading is not`() {
         val markdown = "[a](Arepas), [b](Recipes/Menu.md \"The menu\"), [c](<Garden plan>), " +
@@ -81,13 +78,11 @@ class JetBrainsMarkdownLinkFinderTest {
         )
     }
 
-    // Bug hunt 2026-11-17 (G8): only the third kind of link was checked for a URL scheme.
     @Test
     fun `a web page in angle brackets is no note link, even when it ends in md`() {
         assertEquals(emptyList(), finder.find("[site](<https://example.com/README.md>)"))
     }
 
-    // Bug hunt 2026-11-17 (A5): links and embeds to attachments were never found, so a rename broke them.
     @Test
     fun `with attachments, links and embeds to any file of the vault are found, web pages still are not`() {
         val markdown = "![pic](assets/pic.png), [doc](<Files/Plan v2.pdf>), ![[assets/pic.png]], " +
@@ -106,7 +101,6 @@ class JetBrainsMarkdownLinkFinderTest {
         assertEquals(listOf("C%5B1%5D.md"), finder.find(markdown = "[C\\[1\\]](C%5B1%5D.md)").map { it.target })
     }
 
-    // The third review of 2026-12-20: in angle brackets a target may hold any parenthesis, and without them one level.
     @Test
     fun `a target keeps its parentheses, in angle brackets of any kind and without them one level`() {
         assertEquals(

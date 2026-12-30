@@ -5,7 +5,6 @@ import java.nio.file.Path
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
-/** The builder of [testBuddy]: each call adds to the suite, and every case ID may be used once. */
 @TestBuddyDsl
 public class SuiteBuilder internal constructor(
     private val appName: String,
@@ -20,27 +19,23 @@ public class SuiteBuilder internal constructor(
     private var openDataHint: String? = null
     private var content: (@Composable (CaseFolders) -> Unit)? = null
 
-    /** Shows the app on a case's [CaseFolders]: its data folder must be [CaseFolders.appData], never the real one. */
+    /** The app's data folder must be [CaseFolders.appData], never the real one. */
     public fun launch(content: @Composable (folders: CaseFolders) -> Unit) {
         this.content = content
     }
 
-    /** A folder whose contents every case gets a fresh copy of, in [CaseFolders.data]. */
     public fun data(from: Path) {
         dataSources.add(from)
     }
 
-    /** The size of the window automated cases show the app in. */
     public fun window(width: Int, height: Int) {
         window = WindowSize(width, height)
     }
 
-    /** What the report ends with, read when it is made: the installed app's recent log, for one. */
     public fun diagnostics(read: () -> String?) {
         diagnostics = read
     }
 
-    /** How a tester opens a case's folder of test data in the app, in the suite's language. */
     public fun openDataHint(text: String) {
         openDataHint = text
     }

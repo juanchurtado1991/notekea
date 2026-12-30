@@ -3,10 +3,6 @@ package app.notekea.chat.presentation.model
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.understand.WorkKind
 
-/**
- * What a turn sets out to do, as the folded list of its steps is titled: told by the code from the work the router
- * chose and the tools its skill owns, whatever the skill is named.
- */
 enum class ChatGoal {
     LOOK,
     WRITE,

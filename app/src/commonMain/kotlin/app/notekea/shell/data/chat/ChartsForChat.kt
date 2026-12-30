@@ -12,10 +12,6 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.freePathOf
 
-/**
- * The chat's [ChartMaker]: the script laid out and written as JSON Canvas under its name; a chart the chat drew under
- * it is read as is, so drawing it again changes it.
- */
 class ChartsForChat(
     private val codec: ChartCodec,
     private val contentStore: NoteContentStore,
@@ -25,7 +21,6 @@ class ChartsForChat(
         codec.write(it)
     }
 
-    // A chart of that name the person drew, or a file that cannot be read, is left alone: the chart takes a free name.
     override suspend fun placeOf(
         vaultPath: String,
         folder: RelativePath,

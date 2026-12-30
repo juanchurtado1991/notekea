@@ -21,7 +21,6 @@ import app.notekea.resources.error_notes_unreadable
 import app.notekea.resources.error_notes_vault_missing
 import org.jetbrains.compose.resources.stringResource
 
-/** Entries are named by their vault path (`Recipes/Arepas.md`); the vault folder as users read paths (`~/Notes`). */
 @Composable
 internal fun notesErrorMessage(error: NotesError, platformConventions: PlatformConventions): String {
     val shownVault: (String) -> String = {

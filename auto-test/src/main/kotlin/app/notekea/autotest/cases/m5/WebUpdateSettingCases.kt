@@ -17,11 +17,6 @@ private const val NOTE = "$PLAYGROUND/web sources/Page 4.md"
 private const val NO_BROWSER = "None found on this computer"
 private const val ASK_PAGES = "Ask before reading web pages"
 
-/**
- * Settings → General, Web sources: chosen every week, a clipped note whose page changed is rewritten on its own the
- * next time the vault opens, with no dialog; Update now does it at once. And Settings → Chat memory's switch to ask
- * before the chat reads web pages; and the browser pages are read with.
- */
 internal fun SuiteBuilder.webUpdateSettingCases() {
     automated(
         "5.2-06",
@@ -95,7 +90,6 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
     }
 }
 
-/** Writes a note clipped from the stand-in site's page 4 as it was before it changed, then opens the Playground. */
 private fun CaseScope.openPlaygroundWithClippedPage() {
     val page = StandInDocsSite.ADDRESS.replace("intro", "page-4")
     Files.createDirectories(file("$PLAYGROUND/web sources"))

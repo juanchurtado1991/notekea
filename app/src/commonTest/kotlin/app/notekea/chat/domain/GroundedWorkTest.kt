@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat's work is written from what it read, not from a note that only embeds the document. */
 class GroundedWorkTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -140,7 +139,6 @@ class GroundedWorkTest {
         assertEquals(true, "figures the notes do not write: 4500" in bodyPrompts().last())
     }
 
-    // The review of 2026-12-28: only the first writing was checked, so one made up twice went unsaid.
     @Test
     fun `a figure made up again in the second writing is told with the note`() = runTest {
         store.texts[note] = TERMS
@@ -152,8 +150,6 @@ class GroundedWorkTest {
         assertEquals(listOf("4700"), written?.unbacked)
     }
 
-    // Code review, 2026-11-14: thirty long notes asked for 6,600 tokens of digests, and a long source for more
-    // output than the 4,096-token context has left.
     @Test
     fun `many long notes and a long source are written within the model's context`() = runTest {
         val many = (1..30).map { RelativePath("Folder/Note $it.md") }
@@ -184,8 +180,6 @@ class GroundedWorkTest {
         assertEquals(listOf(30, true, true), listOf(engine.options.size - 1, digests <= 2_200, written + read <= 4_096))
     }
 
-    // `docs/agent-loop.md`, step 2: 12,000 characters are 3,000 tokens, more than a 4,096 context reads at once and
-    // well within the 8,192 the loop is given where the machine has them.
     @Test
     fun `a document the model's context holds is read whole, and digested only where it does not fit`() = runTest {
         val long = RelativePath("Folder/Long.md")
@@ -220,7 +214,6 @@ class GroundedWorkTest {
         )
     }
 
-    // The code review of 2026-12-01: a source longer than its share of digests was read only to that share.
     @Test
     fun `a source longer than its share of digests is read to its end`() = runTest {
         val long = RelativePath("Folder/Long.md")
@@ -255,7 +248,6 @@ class GroundedWorkTest {
         )
     }
 
-    // The code review of 2026-12-01: a placeholder was told by its words, so "(TBD)" a note writes was one.
     @Test
     fun `placeholders and unbacked figures are told from a text taken from the notes`() {
         assertEquals(
@@ -274,8 +266,6 @@ class GroundedWorkTest {
         )
     }
 
-    // The code review of 2026-12-02: written from the request alone, a note "listing my unpaid invoices" was the
-    // model's own invention, with nothing to check it against.
     @Test
     fun `a note written from no note and no page is not written, and says what is missing`() = runTest {
         val step = ActionStep(
@@ -300,7 +290,6 @@ class GroundedWorkTest {
     }
 
     private companion object {
-        // Longer than the line or two that may only say the notes lack it, which is asked about.
         val SUMMARY = "A summary of the lease, as its notes tell it. ".repeat(8).trim()
         const val TERMS = "The lease lasts 12 months. Rent is 950 dollars a month, paid on day 5."
         const val TABLE = "| Pros | Cons |\n| --- | --- |\n| A lease of 12 months | Rent of 950 dollars |"

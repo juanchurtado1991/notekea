@@ -10,7 +10,6 @@ import java.awt.desktop.QuitResponse
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** After a crash, the system's quit goes ahead though text could not be kept: nothing can show the question. */
 @OptIn(ExperimentalTestApi::class)
 class FollowWindowCrashTest {
     private val closeGuard = WindowCloseGuard()

@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Changes that cannot be done, and a note used as a template copied whole, are refused before the card, saying why. */
 class ImpossibleChangeTest {
     private val home = entry(
         "Home.md",
@@ -47,7 +46,6 @@ class ImpossibleChangeTest {
         null,
         lastNotes = lastNotes,
         frame = frame,
-        // Every word of a task these tests give may name its place.
         reading = Asked("", asked, place = task),
         words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
     )
@@ -81,7 +79,6 @@ class ImpossibleChangeTest {
         )
     }
 
-    // Chosen between "Call mom" and "Call dentist": the call may still name the other.
     @Test
     fun `the task the person chose is the one ticked, a call of another told so until it is`() = runTest {
         val store = FakeNoteContentStore()
@@ -190,7 +187,6 @@ class ImpossibleChangeTest {
         )
     }
 
-    // T12: the quoted task's own "set" read as another change, every time.
     @Test
     fun `a task is added whatever its words, and not where a tag is asked`() = runTest {
         assertEquals(

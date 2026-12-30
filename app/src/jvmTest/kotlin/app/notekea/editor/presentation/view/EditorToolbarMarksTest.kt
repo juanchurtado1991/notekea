@@ -11,7 +11,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 
-/** The toolbar marks the buttons of the formats the cursor is in, while the text has the keyboard. */
 @OptIn(ExperimentalTestApi::class)
 class EditorToolbarMarksTest {
     private val buffer = TextFieldState(BODY, TextRange(BODY.indexOf("corn")))

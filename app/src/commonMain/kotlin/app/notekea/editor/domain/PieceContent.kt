@@ -3,28 +3,21 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.WebAddress
 
-/** What the user edits of a piece of a note apart from the text, without its Markdown marks ([PieceText]). */
 sealed interface PieceContent {
     data class Code(val language: String, val text: String) : PieceContent
 
     data class Query(val text: String) : PieceContent
 
-    /** A link to [address]: a vault note when [isNote], as `[[address|text]]`, or a web address. */
     data class Link(
         val text: String,
         val address: String,
         val isNote: Boolean
     ) : PieceContent {
-        /** Whether it leads to a vault note, including a Markdown link whose address has no scheme (`https:`). */
         val isInVault: Boolean
             get() = isNote || (address.isNotBlank() && !MarkdownPatterns.SCHEME.containsMatchIn(address))
 
-        /**
-         * Whether its button edits it; an address that is no web page's and is all its text is edited as text instead.
-         */
         val hasButton: Boolean get() = isNote || WebAddress.isEditable(address, text)
     }
 
-    /** The title of a video embedded by its [address]. */
     data class Title(val title: String, val address: String) : PieceContent
 }

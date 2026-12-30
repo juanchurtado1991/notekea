@@ -3,7 +3,6 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.domain.prompt.ExamplesPrompt
 import app.notekea.core.llm.domain.ChatMessage
 
-/** The one question [RequestReader] asks of a message, its examples and the shape of its reply. */
 internal object RequestPrompt {
     const val WEB = "web"
     const val CHANGES = "changes"
@@ -55,7 +54,7 @@ internal object RequestPrompt {
 
     fun of(said: String): List<ChatMessage> = ExamplesPrompt.of(SYSTEM, EXAMPLES, said)
 
-    /** The longest reply to [said], a field a line: one with less room is cut before its "}", and not read. */
+    /** A reply with too little room is cut before its "}" and not read. */
     fun longestOf(said: String): String {
         val words = said.take(MOST_WORDS)
         val change = AskedChange.entries.maxBy { it.written.length }.written

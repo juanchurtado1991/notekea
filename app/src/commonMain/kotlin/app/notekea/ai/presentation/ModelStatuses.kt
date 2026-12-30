@@ -3,7 +3,6 @@ package app.notekea.ai.presentation
 import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.llm.domain.ModelSize
 
-/** Where [size] stands: its installation first, then whether it is on the disk and in use. */
 internal fun ModelManagerState.statusOf(size: ModelSize): ModelStatus {
     val session = session
 
@@ -35,7 +34,6 @@ internal fun ModelManagerState.statusOf(size: ModelSize): ModelStatus {
     }
 }
 
-/** The disk space deleting [row] frees: its file, and the reranker's when no other chat model is installed. */
 internal fun ModelManagerState.freedBy(row: ModelRow): Long {
     val isLast = models.none {
         it.isInstalled && it.size != row.size

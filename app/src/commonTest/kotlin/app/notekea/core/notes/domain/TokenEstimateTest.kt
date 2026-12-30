@@ -4,12 +4,7 @@ import app.notekea.core.notes.domain.index.TokenEstimate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A text's size in tokens, estimated: never less than its characters or words suggest, at the multilingual model's
- * worst.
- */
 class TokenEstimateTest {
-    // Audit: without spaces a run of ideographs was one word, and counted half of what the model reads.
     @Test
     fun `scripts written without spaces count a token a character`() {
         assertEquals(8, TokenEstimate.of("日本語のテキスト"))

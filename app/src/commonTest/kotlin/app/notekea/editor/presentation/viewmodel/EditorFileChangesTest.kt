@@ -238,7 +238,6 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         )
     }
 
-    // The watch compared with its last look, from before the note was back: gone in both, it told nothing.
     @Test
     fun `a note restored and deleted again at once says so again`() = runViewModelTest(::viewModel) {
         open(AREPAS)

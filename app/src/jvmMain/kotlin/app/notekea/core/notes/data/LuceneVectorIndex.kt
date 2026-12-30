@@ -46,13 +46,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 
-/**
- * [VectorIndex] on Lucene, one index per vault in [indexRoot], named by a hash of the vault's path. Each chunk is a
- * document: its text indexed for BM25 as its note's language reads it ([NoteLanguages]), all languages in one field so
- * a word weighs the same in each, each word marked with its language, and its vector for nearest-neighbour search; a
- * search merges both ([RankFusion]). Every change commits and closes the index, so another Notekea only waits
- * ([IndexError.Busy]).
- */
+/** Every change commits and closes the index, so another Notekea only waits. */
 class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: AppDispatchers) : VectorIndex {
     private val logger = Logger.withTag(LOG_TAG)
     private val languages = NoteLanguages()
@@ -65,7 +59,6 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         vectors: List<FloatArray>
     ): Outcome<Unit, IndexError> = write(vaultPath) { writer ->
         writer.deleteDocuments(Term(NOTE, note.value))
-        // Told from the whole note: a chunk may be a list of names.
         val language = languages.of(chunks.joinToString("\n") { textOf(it) }) {
             DirectoryReader.open(writer).use { languagesIn(it) }
         }
@@ -84,8 +77,7 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         it.deleteDocuments(Term(NOTE, note.value))
     }
 
-    // The files go without being read, so an index that cannot be opened (damaged, or of an old version) is made
-    // again. The one that lists the others goes first: with it gone there is no index, whatever is left.
+    // Files are deleted unread so a damaged index can be rebuilt; the segments file goes first.
     override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = onDisk(vaultPath) { directory ->
         directory.obtainLock(IndexWriter.WRITE_LOCK_NAME).use {
             directory
@@ -121,7 +113,6 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         hitsOf(it, text, vector, limit, only)
     }
 
-    /** [query] on the vault's index as it is on disk; [none] when it has none yet. */
     private suspend fun <T> read(
         vaultPath: String,
         none: T,
@@ -158,7 +149,7 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         val vectors = part.reader().getFloatVectorValues(VECTOR)
         val place = vectors.iterator()
         place.advance(document - part.docBase)
-        // The reader writes the next one over it.
+        // The reader reuses the array for the next vector.
         return vectors.vectorValue(place.index()).copyOf()
     }
 
@@ -206,7 +197,6 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
             }
     }
 
-    // The codes of the languages the index has chunks in, the one of most chunks first.
     private fun languagesIn(reader: IndexReader): List<String> {
         val counts = mutableMapOf<String, Int>()
         val terms = MultiTerms.getTerms(reader, LANGUAGE)?.iterator()
@@ -217,10 +207,6 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         return counts.keys.sortedByDescending { counts.getValue(it) }
     }
 
-    /**
-     * The first [MAX_QUERY_TERMS] words of the question, each as every one of [spoken] reads it, whatever language the
-     * question is in; null when it has none.
-     */
     private fun keywordQuery(
         text: String,
         spoken: List<NoteLanguage>,
@@ -245,9 +231,7 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         return query.build()
     }
 
-    // What each language makes of [word] is one word to the score, as rare as its commonest form: in the few notes of
-    // one language it is not worth less than passing by in another. A language that parts it into several is only
-    // answered by all of them together, and the word counts once, by whichever of its forms answers best.
+    // A word's per-language forms score as one term, so rarity in a small language does not skew it.
     private fun wordQuery(word: String, spoken: List<NoteLanguage>): Query? {
         val earlier = languages.named(EARLIER_LANGUAGE)?.termsOf(word).orEmpty()
         val readings = (spoken.map { it.indexedTermsOf(word) } + listOf(earlier)).filter { it.isNotEmpty() }
@@ -303,7 +287,6 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         }
     }
 
-    /** Runs [change] on the vault's index folder, made when missing, one change at a time. */
     private suspend fun onDisk(
         vaultPath: String,
         change: (Directory) -> Unit
@@ -326,7 +309,6 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         Outcome.Failure(IndexError.Unavailable)
     }
 
-    /** The vault's index folder: a hash of its path, so no path is written in the folder's name. */
     private fun folderOf(vaultPath: String): Path {
         val hash = Sha256.of(vaultPath.toByteArray(Charsets.UTF_8))
 
@@ -343,16 +325,13 @@ class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: 
         private const val TEXT = "text"
         private const val VECTOR = "vector"
 
-        // A chunk put before each had its language was read as Spanish, whatever its language, and its words have no
-        // mark: they are looked for without one, which no other chunk answers to.
+        // Chunks indexed before per-language marks were analyzed as Spanish and are searched unmarked.
         private const val EARLIER_LANGUAGE = "es"
         private const val HEADING_SEPARATOR = "\u001f"
 
-        // The best chunks of each ranking merged: enough for the related notes and the chat to pick from.
         private const val FOLDER_BYTES = 8
 
-        // Lucene refuses a query of over 1,024 clauses: one per word, and one for the notes to keep to.
-        // A pasted page is no sharper a question for its last words.
+        // Lucene refuses a query of over 1,024 clauses.
         private const val MAX_QUERY_TERMS = 256
         private const val LOG_TAG = "LuceneVectorIndex"
         private const val UNAVAILABLE_MESSAGE = "The search index is unavailable"

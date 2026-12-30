@@ -32,10 +32,6 @@ import app.notekea.core.notes.domain.templates.TemplateSettings
 import kotlinx.coroutines.flow.FlowCollector
 import kotlin.random.Random
 
-/**
- * The start of a turn, once its route is known: the frame of what the task means, then the tools and the prompt the
- * model is given and the budget of what it is shown ([TurnState]).
- */
 internal class TurnStart(
     private val llmEngine: LlmEngine,
     modelJson: ModelJson,
@@ -50,7 +46,6 @@ internal class TurnStart(
     private val countryQuestion = replyLines?.let { CountryQuestion(it) }
     private val countryReader = CountryReader(llmEngine, modelJson)
 
-    /** What [task] means, of the notes it may look in: asked of a note or a folder, only those there. */
     suspend fun frameOf(
         task: TurnTask,
         vaultPath: String,
@@ -84,11 +79,9 @@ internal class TurnStart(
         scope: Set<RelativePath>?,
         frame: TaskFrame?
     ): TurnState {
-        // Only what is typed to that question: a country typed for another says nothing of where to search.
         val answered = countryQuestion?.answeredIn(task)
         val country = SearchCountry(countryReader, task.words, TurnSetup.homeOf(remembered), answered)
 
-        // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(
             vaultPath,
             TurnSetup.ownOf(notes),
@@ -121,7 +114,6 @@ internal class TurnStart(
 
         val memory = TurnSetup.memoryOf(remembered, frame)
 
-        // A line the turn went by is said as a step, so a wrong memory is seen the first time it matters.
         TurnSetup.usedOf(task.text, remembered, frame).forEach {
             val line = AgentStep.Moving(0, MemoryLines.MOVE, it.text)
             emit(line)
@@ -151,7 +143,6 @@ internal class TurnStart(
         )
     }
 
-    // The task as each step's prompt holds it, its file cut to the room it leaves ([ShownFile]).
     private suspend fun shownOf(task: TurnTask, system: String, context: ActionContext): String {
         val file = task.file ?: return task.text
         val fixed = LoopPrompt.fixedOf(system, task.copy(file = null).text, context)
@@ -177,7 +168,7 @@ internal class TurnStart(
     private companion object {
         const val WORK_TOKENS = 300
 
-        // The retry's room is kept as well as the work's: less overflows a small context.
+        // The retry's room is kept too: less overflows a small context.
         const val REPLY_TOKENS = StepLoop.RETRY_TOKENS + WORK_TOKENS
     }
 }

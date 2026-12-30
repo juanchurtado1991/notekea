@@ -10,12 +10,7 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * A note's text is changed only when the person points at it: named in the task, open, or written or changed by the
- * last answer; added text may also go to the note the frame means.
- */
 internal object PointedNote {
-    /** What the model is told of [step] when it changes the text of a note nobody points at; null otherwise. */
     fun unpointed(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? = when (step.kind) {
         ActionKind.REWRITE_NOTE -> {
             keptElsewhere(step, context)
@@ -31,8 +26,7 @@ internal object PointedNote {
         }
     }
 
-    // A whole note is written again only when pointed at: "now format that note" after a summary of Dune does not
-    // rewrite Books/Dune, the note it was written from, on the frame's guess.
+    // A whole note is rewritten only when pointed at, never on the frame's guess.
     private fun rewritten(step: ActionStep, context: ToolContext): String? {
         val note = step.notes.singleOrNull() ?: return null
         if (isPointed(note, context)) return null
@@ -45,9 +39,6 @@ internal object PointedNote {
             "again the note the task means."
     }
 
-    // "recuerda que soy alergico al mani" is not appended to Home, a note nobody named.
-    // A chart's turn appends the chart's embed to the note it was drawn from, as the app does ([Skill.appends]); a
-    // note the proposal makes [before] is the turn's own.
     private fun appended(
         step: ActionStep,
         before: List<ActionStep>,
@@ -80,17 +71,12 @@ internal object PointedNote {
             "(remember it, where that tool is given)."
     }
 
-    // An answer to keep put in a note that is there: the person's own words must point at it, never the answer's. "si
-    // guárdalo" does not put a train's price in Trip to Lisbon, which only the answer was about.
-    // Words that name some place are asked about once, as the model may read in them what the code cannot: "ponlo en
-    // el presupuesto" is Budget 2026.
     private fun keptElsewhere(step: ActionStep, context: ToolContext): String? {
         val note = step.notes.singleOrNull()
         if (note == null || context.task.kept == null) return null
 
         val isSaid = isNamed(note.nameWithoutExtension, context.task.words)
 
-        // Where the request says it goes, read in any language; unread, it may say one, and is told once.
         val place = context.reading?.place.orEmpty()
         val isThere = place.isNotEmpty() && context.reading?.writes == Writes.IN_A_NOTE
 
@@ -114,7 +100,6 @@ internal object PointedNote {
     }
 
     private fun isPointed(note: RelativePath, context: ToolContext): Boolean {
-        // The message as said: the request it goes on with names its notes only when the last answer named none.
         val task = if (context.lastNotes.isEmpty()) context.task else context.task.newest
 
         return note == context.openNote ||
@@ -122,22 +107,16 @@ internal object PointedNote {
             isLast(note, context)
     }
 
-    /** Whether the last answer wrote, changed or cited [note]. */
     fun isLast(note: RelativePath, context: ToolContext): Boolean = note.bare() in context.lastNotes
 
-    // A name is said by whole words: all of them in a row, or one long enough to name something on its own. A short
-    // word of a name ("to" of "To Do", "my" of "My Ideas") is in almost any task, and a word cut inside another
-    // ("home" in "homework") is no word of it.
     private fun isNamed(name: String, text: String): Boolean {
         val said = TextFolder.words(text).toSet()
         return WordRun.isIn(name, text) || TextFolder.words(name, NAME_LETTERS).any { it in said }
     }
 
-    // The note the last answer wrote, by its path: never a chart.
     private fun writtenOf(context: ToolContext): String? =
         context.lastNotes.firstOrNull { !it.endsWith(ChartFile.EXTENSION) }
 
-    // "to", "del" and "de" of a note's name name nothing.
     private const val NAME_LETTERS = 4
 
     private const val KEPT_NOWHERE =

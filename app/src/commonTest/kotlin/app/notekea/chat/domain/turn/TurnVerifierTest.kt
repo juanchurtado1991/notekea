@@ -30,10 +30,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The loop's checks before a turn ends: a task that can mean several notes is asked back, and each note of a change to
- * several is marked before the card.
- */
 class TurnVerifierTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -68,7 +64,6 @@ class TurnVerifierTest {
         FrameSource { _, _, _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
-    // The frame a test gives its turn, as the frame's model would say it; none when a test gives none.
     private val frames = mutableListOf<TaskFrame>()
 
     private val lauras = listOf("People/Laura Castro.md", "People/Laura Méndez.md").map {
@@ -86,8 +81,6 @@ class TurnVerifierTest {
         null
     ).toList()
 
-    // The 12B's blind pool, seed 10, 2026-11-28: asked to give Begoña's note a phone property, it was held to ask
-    // which of the note's entries, though a property is on the note, none of its entries.
     @Test
     fun `entries left open hold back a change written in the note, not one to the note as a whole`() = runTest {
         val laura = RelativePath("People/Laura Castro.md")
@@ -119,8 +112,6 @@ class TurnVerifierTest {
         assertEquals(listOf(true, true), listOf(tagged is AgentStep.Proposed, written is AgentStep.Asked))
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: told to ask between two notes with their titles, the model wrote
-    // the paths alone, and Personal/Mantenimiento told no one it is the van's.
     @Test
     fun `a question between notes shows each as the frame offered it`() = runTest {
         frames += TaskFrame(
@@ -144,7 +135,6 @@ class TurnVerifierTest {
         assertEquals(listOf("People/Laura Castro (Book club)", "People/Laura Méndez"), asked.options)
     }
 
-    // An entry left open is asked about by the code, whichever way the turn ends: by a call or by one unread.
     @Test
     fun `a line changed where an entry is open ends in the question between its entries, however the turn ends`() =
         runTest {
@@ -164,7 +154,6 @@ class TurnVerifierTest {
                 return run("change Laura's phone to 600 123 987", notes + entry(lauras[0].value)).last()
             }
 
-            // The model's own question between the entries, as it writes them: clicked, it named no line of the note.
             val which =
                 """{"tool":"ask_user","question":"Which phone?","options":["Home: 8701-9032","Work: 8712-6650"]}"""
             val open = """{"tool":"ask_user","question":"Which phone do you mean?"}"""
@@ -191,7 +180,6 @@ class TurnVerifierTest {
         )
     }
 
-    // The card of a change to both books, each marked as [marks] says.
     private suspend fun cardWith(marks: String): AgentStep.Proposed {
         engine.scriptTurn(
             """{"tool":"add_tag","notes":["Dune","Sapiens"],"tag":"later"}""",
@@ -205,14 +193,12 @@ class TurnVerifierTest {
         return steps.last() as AgentStep.Proposed
     }
 
-    // The notes left on that card.
     private suspend fun taggedWith(marks: String): List<String> = cardWith(marks = marks)
         .steps
         .single()
         .notes
         .map { it.nameWithoutExtension }
 
-    // Dev, 2026-11-24: asked to name the notes to drop, the Gemma E4B named those it meant to keep.
     @Test
     fun `each note of a change to several is marked by what it holds, and the ones marked no are left out`() = runTest {
         val tagged = taggedWith("""{"N1":"yes","N2":"no"}""")
@@ -234,7 +220,6 @@ class TurnVerifierTest {
         )
     }
 
-    // Dev, 2026-11-25: the card's summary, written before the review, named the notes it had taken out.
     @Test
     fun `a card the review took a note out of drops the summary that names it, and any other keeps its own`() =
         runTest {

@@ -41,11 +41,6 @@ import app.notekea.resources.menu_view
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * macOS's menu bar: File, Note, View, Go and Help, each item the app's own shortcut, shown beside it and doing what
- * pressing it does ([ShortcutDispatcher.trigger]); Help opens the keyboard shortcuts. The app menu's About, Settings
- * and Quit stay the system's ([SystemAppMenu]). Text editing (undo, copy, paste) is the editor's own.
- */
 object MacMenuBar {
     @Composable
     fun FrameWindowScope.Menus(

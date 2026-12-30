@@ -38,7 +38,6 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         assertEquals(emptyList(), preferences.saved)
     }
 
-    // The review of the word lists: with days named in words, the calendars of every language took a second to be read.
     @Test
     fun `the vault opens without waiting for the language of its days`() = runTest(testDispatcher) {
         val ready = CompletableDeferred<Unit>()
@@ -146,7 +145,6 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         assertEquals(TreeSort.MODIFIED to listOf(modified), viewModel.state.value.preferences.sort to preferences.saved)
     }
 
-    // The Auto-Test's 1.4-03, now and then: Notekea closed right after sorting came back sorted by name.
     @Test
     fun `closing waits for the sort just chosen to be saved`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
@@ -206,7 +204,6 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         preferences.gate.open()
         advanceUntilIdle()
 
-        // The one being written, then only the last: the one between was already old.
         assertEquals(listOf(300, 320), preferences.saved.map { it.sidebarWidthDp })
     }
 

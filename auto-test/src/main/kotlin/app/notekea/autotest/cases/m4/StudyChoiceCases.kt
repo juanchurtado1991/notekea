@@ -14,10 +14,6 @@ private const val QUESTION = "Longest river of Portugal"
 private const val ANSWER = "Tagus"
 private const val RIGHT = "Right!"
 
-/**
- * With a chat model a study card is a multiple choice question: its answer among three the model wrote; the right one
- * chosen and Enter schedule it as Good.
- */
 internal fun SuiteBuilder.studyChoiceCases() {
     automated(
         "4.6-03",

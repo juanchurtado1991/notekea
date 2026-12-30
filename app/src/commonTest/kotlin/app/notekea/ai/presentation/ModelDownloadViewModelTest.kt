@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The model's installation in the status bar: its progress as it goes, and a click that opens Settings. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ModelDownloadViewModelTest : ViewModelTestBase() {
     private val installer = FakeModelInstaller()

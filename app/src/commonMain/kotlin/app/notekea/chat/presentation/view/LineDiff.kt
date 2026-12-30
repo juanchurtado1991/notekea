@@ -1,9 +1,5 @@
 package app.notekea.chat.presentation.view
 
-/**
- * The words that differ between two lines: what is left between the words they start and end with alike, in each.
- * An empty range (a word only added, or only taken out) is the place where it was.
- */
 internal object LineDiff {
     class Change(val old: IntRange, val new: IntRange)
 
@@ -32,7 +28,6 @@ internal object LineDiff {
 
     private fun wordsOf(text: String): List<MatchResult> = WORD.findAll(text).toList()
 
-    // The characters from the first changed word's start to the last one's end; empty where none changed.
     private fun rangeOf(text: String, words: List<MatchResult>, start: Int, end: Int): IntRange {
         val changed = words.subList(start, words.size - end)
 

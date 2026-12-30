@@ -52,10 +52,6 @@ private const val FACT_LABEL_DP = 90
 private const val SECONDS_PER_MINUTE = 60
 private const val SHOWN_SKIPPED = 5
 
-/**
- * The search index's details in the status bar's popover: a running run's bar, count and time left; then the last run's
- * time, duration, skipped notes and Rebuild index; and why the last run stopped, if it did.
- */
 @Composable
 internal fun ColumnScope.SearchIndexDetails(state: SearchIndexState, onIntent: (SearchIndexIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
@@ -131,7 +127,6 @@ private fun ErrorText(error: IndexRunError) {
     )
 }
 
-/** How many notes were skipped, then the first [SHOWN_SKIPPED] with why, and how many more. */
 @Composable
 private fun Skipped(skipped: List<SkippedNote>) {
     if (skipped.isEmpty()) return
@@ -169,7 +164,6 @@ private fun Fact(label: String, value: String) {
     }
 }
 
-/** How long a run took: "1 min 48 s", or "12 s" under a minute. */
 @Composable
 private fun tookText(took: Duration): String {
     val seconds = took.inWholeSeconds.toInt()
@@ -182,7 +176,6 @@ private fun tookText(took: Duration): String {
     }
 }
 
-/** How long a run has left: "about 2 minutes left", or "less than a minute left". */
 @Composable
 private fun remainingText(remaining: Duration): String {
     val minutes = remaining.inWholeMinutes.toInt()
@@ -194,7 +187,6 @@ private fun remainingText(remaining: Duration): String {
     }
 }
 
-/** Why a note was skipped, after its path: "larger than 5 MB". */
 @Composable
 private fun skipReasonText(reason: SkipReason): String = when (reason) {
     SkipReason.TOO_LARGE -> stringResource(Res.string.search_index_too_large)

@@ -46,11 +46,6 @@ private const val PILL_HEIGHT_DP = 22
 private const val PILL_ICON_DP = 12
 private const val PILL_GAP_DP = 4
 
-/**
- * At the note's foot, "Linked from" ([isLinked]) or "Mentioned without a link": a row per note that names the open one,
- * with the line where it does, a click opening that note; a linked row offers Open to the side, an unlinked one Link.
- * Left out while it has nothing to show or say; [page] draws each item at the page's width.
- */
 fun LazyListScope.mentionItems(
     state: NoteMentionsState,
     isLinked: Boolean,
@@ -101,7 +96,6 @@ fun LazyListScope.mentionItems(
     }
 }
 
-/** The search failed: it says so and offers to try again, never that nothing was found. */
 @Composable
 private fun MentionsFailed(onRetry: () -> Unit) {
     ConnectionsMuted(stringResource(Res.string.mentions_failed))
@@ -158,7 +152,6 @@ private fun MentionRow(
     }
 }
 
-/** The note's folder and, when it names the open one more than once, how many times. */
 @Composable
 private fun subtitleOf(mention: NoteMention): String {
     val times = if (mention.count > 1) {
@@ -172,7 +165,6 @@ private fun subtitleOf(mention: NoteMention): String {
         .joinToString(SUBTITLE_SEPARATOR)
 }
 
-/** Unlinked's Link: small, in the accent color, the row's one action. */
 @Composable
 private fun LinkButton(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme

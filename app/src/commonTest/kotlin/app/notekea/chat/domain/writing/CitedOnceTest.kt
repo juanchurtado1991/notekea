@@ -3,7 +3,6 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A source cited once, not after every line of a note written from it alone. */
 class CitedOnceTest {
     private val written =
         """
@@ -55,7 +54,6 @@ class CitedOnceTest {
         )
     }
 
-    // The review of the fix: a line of the link alone, a label, an embed and code keep what they write.
     @Test
     fun `a link a line needs, an embed and code are left, and a link in another case is cut`() {
         val text =

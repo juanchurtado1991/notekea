@@ -13,10 +13,6 @@ import app.notekea.resources.query_describe_fill
 import app.notekea.resources.query_describe_wait
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * "Describe what you want": a plain-words request the local model turns into the rules below, which stay to be checked
- * before the table is trusted. Enter fills them.
- */
 @Composable
 internal fun QueryDescribeField(
     isDescribing: Boolean,

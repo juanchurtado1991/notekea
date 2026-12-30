@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The country a web search is made in, read by the model in whatever language it is said. */
 class SearchCountryTest {
     private val engine = FakeLlmEngine()
     private val reader = CountryReader(engine, GhostModelJson())
@@ -29,7 +28,6 @@ class SearchCountryTest {
         return (reader.of(text) as? CountryReading.In)?.place?.code
     }
 
-    // Two languages' names were the only ones read: "in Österreich" was no country, and "en Chile" one by its "en".
     @Test
     fun `a country is read in any language, by itself or by a city of it`() = runTest {
         assertEquals(
@@ -81,7 +79,6 @@ class SearchCountryTest {
         assertEquals(listOf("PE", "AT", "PT", null), places)
     }
 
-    // "me da igual" was asked again, and so was a country the reply gave no code for, each time it was typed.
     @Test
     fun `an answer says a country, anywhere or nothing of it, and one that could not be read is searched as typed`() =
         runTest {
@@ -124,7 +121,6 @@ class SearchCountryTest {
         assertEquals(2, engine.generated.size)
     }
 
-    // "buy camera Japan" from a person living in Spain was sent as "buy camera Japan Spain", and searched there.
     @Test
     fun `a country the query itself names is where it is searched, whatever was answered or remembered`() = runTest {
         engine.reply = { messages ->

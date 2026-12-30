@@ -10,9 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note is read with the documents it attaches, however their names are written in its links. */
 class AttachedTextsTest {
-    // Only "%20" was decoded: a document with an accent in its name was said to be missing (2026-12-21).
     @Test
     fun `a document linked by an encoded name with accents is read`() = runTest {
         val store = FakeNoteContentStore()
@@ -99,7 +97,6 @@ class AttachedTextsTest {
         assertEquals(listOf(true, false), listOf("El piso." in read.text, "La oficina." in read.text))
     }
 
-    // A bare Markdown link names the file at the root, where an embed shows the attachments folder's.
     @Test
     fun `of two documents of a name, a Markdown link reads the root's and an embed neither`() = runTest {
         val store = FakeNoteContentStore()

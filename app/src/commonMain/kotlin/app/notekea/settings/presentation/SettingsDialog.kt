@@ -42,13 +42,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_HEIGHT_DP = 580
 private const val DIALOG_WIDTH_DP = 780
 
-// Ask about Settings, a card beside the dialog.
 private const val HELP_WIDTH_DP = 340
 
-/**
- * Settings: the sections in a sidebar, the chosen one beside it (AI model and Sync come from the app: [aiModelSection],
- * [syncSection]), and Ask about Settings in a card. Esc, a click outside or ✕ closes it.
- */
 @Composable
 fun SettingsDialog(
     onDismiss: () -> Unit,
@@ -62,7 +57,6 @@ fun SettingsDialog(
 ) {
     val help by viewModels.help.state.collectAsState()
 
-    // macOS's menus stay reachable over the dialog, and can ask for another section, or for the same one again.
     var section by remember(initialSection, asked) { mutableStateOf(initialSection) }
     val spotlight = help.spotlight
 
@@ -70,7 +64,6 @@ fun SettingsDialog(
         onDispose { viewModels.help.onIntent(SettingsHelpIntent.OnClose) }
     }
 
-    // A setting the help shows opens its section first, as an intent opens its screen.
     LaunchedEffect(spotlight) {
         spotlight?.let { section = SettingsSection.of(it.place.topic) }
     }

@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A link to a chart puts the chart in the note by its file's name: a bare name would lead to a note. */
 class ChartLinkEmbedTest {
     @Test
     fun `a link to a chart puts the chart in the note`() = runTest {

@@ -2,10 +2,6 @@ package app.notekea.suggestions.domain
 
 import app.notekea.core.notes.domain.StudyDeck
 
-/**
- * Notes with no study cards in a folder the person studies: where at least [LEAST_DECKS] notes, and half of them,
- * have cards, a note long enough to study that has none. One suggestion a note; a daily note is left out.
- */
 internal class NoCardsFinder {
     fun of(look: VaultLook): List<Suggestion.NoCards> = look
         .byFolder

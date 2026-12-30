@@ -6,7 +6,6 @@ import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.DuplicateNoteUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 
-/** What the sidebar needs to make notes, grouped so its constructor stays short. */
 class NewNoteTools(
     val createNote: CreateNoteUseCase,
     val applyTemplate: ApplyTemplateUseCase,

@@ -23,7 +23,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note dragged onto a folder in the tree. */
 @OptIn(ExperimentalTestApi::class)
 class TreeDragTest {
     @Test
@@ -64,8 +63,6 @@ class TreeDragTest {
         )
     }
 
-    // Code review, 2026-11-14: a mouse moves a pixel or two during a click, and that was taken for a drag, which
-    // swallowed the click.
     @Test
     fun `a click during which the mouse moves a little still opens the note, and moves nothing`() = runComposeUiTest {
         val intents = mutableListOf<VaultTreeIntent>()

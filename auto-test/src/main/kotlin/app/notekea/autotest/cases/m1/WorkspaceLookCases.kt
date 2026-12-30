@@ -25,7 +25,6 @@ private const val TASKS_TEXT = "Buy corn flour"
 private const val OUTLINE_LIST = "Headings of this note"
 private const val WELCOME_TEXT = "This is a sample vault"
 
-/** The cases about the side panel, the status bar and the zoom. */
 fun SuiteBuilder.workspaceLookCases() {
     noteInfo()
     chatPanel()
@@ -117,7 +116,6 @@ private fun CaseScope.firstTask(state: String) = ui.onAllNodes(
     matcher = hasContentDescription(value = "Task") and hasStateDescription(state)
 )[0]
 
-/** Fails unless the status bar shows the cursor's line:column. */
 private fun CaseScope.expectCursorShown() {
     val cursor = SemanticsMatcher("a line:column") { node ->
         node

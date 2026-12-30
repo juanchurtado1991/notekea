@@ -4,11 +4,6 @@ import com.testbuddy.crash.AppEnvironment
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.ZERO
 
-/**
- * The plain-text report a tester sends back, so it pastes into any chat: the app and the machine, then the automatic
- * and the manual results, each failure on a line of its own with its ID, title and message and the steps that led to
- * it, and [diagnostics] last.
- */
 public fun formatReport(
     suite: Suite,
     environment: AppEnvironment,
@@ -57,7 +52,6 @@ private fun StringBuilder.appendAutomatic(suite: Suite, results: List<CaseResult
     appendUnmet(suite, results)
 }
 
-// The skipped cases this machine could not run, by what they need, so the tester knows what to add.
 private fun StringBuilder.appendUnmet(suite: Suite, results: List<CaseResult>) {
     val skipped = results.filterIsInstance<CaseResult.Skipped>().map { it.id }.toSet()
 
@@ -90,7 +84,6 @@ private fun StringBuilder.appendManual(suite: Suite, answers: List<ManualAnswer>
         appendSteps("Last steps in ${suite.appName}", answer.steps)
     }
 
-    // Named, so the run's record can tell them from the passed ones (the macOS run of m1-rc1 could not).
     if (notRun.isNotEmpty()) appendLine("  Not run: ${notRun.joinToString { it.id }}")
 }
 

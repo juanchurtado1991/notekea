@@ -16,10 +16,6 @@ import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A vault's scope, rendered headless: leaving the vault first lets its screens save, and once the
- * vault is gone its ViewModels are cleared; the window closing also waits for the vault's screens.
- */
 class VaultScopeScreenTest {
     private val events = mutableListOf<String>()
 

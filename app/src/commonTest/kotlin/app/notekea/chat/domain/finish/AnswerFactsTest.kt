@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An answer that lost the dates and figures its drafted conclusion had is written again once. */
 class AnswerFactsTest {
     private val found = foundOf(
         "tasks:\n- \"Projects/Notekea launch\" Write the announcement 2026-10-30 (overdue)\n" +
@@ -21,7 +20,6 @@ class AnswerFactsTest {
         "Two dated tasks, both overdue: Write the announcement 2026-10-30, Book the flights 2026-11-20 (from " +
             "2026-11-05), with 1,550 left. The trip is in 2027 and lasts 7 days."
 
-    // Suite3 25, batch 20n: the conclusion named the vendor Stone & Co, the answer written from it left it out.
     @Test
     fun `a word with a capital drafted and found, missing from the answer, may be a name lost`() {
         val call = foundOf("Meetings/Vendor call: vendor: Stone & Co. Quartz counters, six weeks.")
@@ -57,7 +55,6 @@ class AnswerFactsTest {
         )
     }
 
-    // Every noun of a German conclusion was a name, and an answer without one of them was written again for nothing.
     @Test
     fun `an answer is written again for a name it lost, never for a noun its language writes with a capital`() =
         runTest {
@@ -91,7 +88,6 @@ class AnswerFactsTest {
             assertEquals(listOf(whole to 1, whole to 0), answers)
         }
 
-    // The conversations of 2026-12-27: the books still to read were written again with the one ticked among them.
     @Test
     fun `a name the conclusion sets aside is not asked back into the answer, nor any when none is read`() = runTest {
         val drafts = listOf(
@@ -186,7 +182,6 @@ class AnswerFactsTest {
         )
     }
 
-    // An answer that named Luisa was backed by a note that names Luis, as the two are alike.
     @Test
     fun `one name is no proof of another it starts, and a script without spaces is read inside its words`() {
         assertEquals(
@@ -196,8 +191,6 @@ class AnswerFactsTest {
         )
     }
 
-    // Fresh 20, batch 20v: the conclusion gave Kickoff's tasks, the answer written from it left both out; batch 20w:
-    // written again, Notekea launch's tasks landed under Retro October: a note the answer leaves out keeps them out.
     @Test
     fun `a task found and drafted, none of whose words the answer says, is lost`() {
         val call = listOf(
@@ -228,7 +221,6 @@ class AnswerFactsTest {
         )
     }
 
-    // Fresh 20, batch 20y: Kickoff's own "[[Notekea launch]] tracks it" counted as telling of that note.
     @Test
     fun `a task of a note the answer only links is not lost`() {
         val call = listOf(foundRead("Notekea launch", "- [ ] Record a demo video"))
@@ -259,7 +251,6 @@ class AnswerFactsTest {
         )
     }
 
-    // The conversations of 2026-12-27: "2026", asked and in every date given, was asked back, and a false item with it.
     @Test
     fun `a figure the request writes is not lost, one it does not write is`() {
         val drafted = "Os itens de março de 2031 são: Aluguel 2031-03-09, 1450 em 12 parcelas."
@@ -290,7 +281,6 @@ class AnswerFactsTest {
         )
     }
 
-    // The month of one date is not the day of another.
     @Test
     fun `a whole date is not said by the month of another`() {
         val lost = AnswerFacts.lost("Rent on 2031-03-09.", foundOf("Rent 2031-03-09"), "Rent, since 2030-09-01.", "")
@@ -329,7 +319,6 @@ class AnswerFactsTest {
             )
         }
 
-    // A not found answer from what was said to answer leaves the move's own (suite3 26, batch 17h), never asked again.
     @Test
     fun `a not found answer, or one that keeps every fact, is not written again`() = runTest {
         assertEquals(
@@ -361,7 +350,6 @@ class AnswerFactsTest {
         assertEquals(0, engine.generated.count { it.last().text.startsWith(AGAIN) })
     }
 
-    // The answer written when the model answers [first], then [second] when told what it lost; and how often told.
     private suspend fun answerOf(
         first: String,
         second: String,
@@ -400,7 +388,6 @@ class AnswerFactsTest {
         return answer.text to told
     }
 
-    // Suite 28 (2026-12-15): asked about the Lisbon trip, the answer was written again for not saying Lisbon.
     @Test
     fun `a name the task itself says is not lost`() {
         val drafted = "Still open for the Lisbon trip: book the flights with Marta."
@@ -440,7 +427,6 @@ class AnswerFactsTest {
         )
     }
 
-    // The review of 2026-12-16: a note Ana found by a search was lost from every answer with no "semana" in it.
     @Test
     fun `a note's name inside another word names no note`() {
         val lost = listOf("Esta semana hay pan.", "Llamar a Ana.").map { conclusion ->

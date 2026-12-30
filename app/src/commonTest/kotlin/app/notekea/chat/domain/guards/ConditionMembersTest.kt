@@ -30,10 +30,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The last look before a change to every note a condition picks out: each note chosen, and each beside them in their
- * folders, is read alone and marked; a choice the marks do not agree with is held once, with the notes that meet it.
- */
 class ConditionMembersTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -48,7 +44,6 @@ class ConditionMembersTest {
         "the clients who owe"
     )
 
-    // The model tags [tagged] once, then proposes, and again when told; each note meets the request when it owes.
     private fun script(tagged: String) {
         val calls = ArrayDeque(listOf(tagged, PROPOSE))
 
@@ -90,8 +85,6 @@ class ConditionMembersTest {
             HELD + shown.substringAfter(delimiter = HELD).substringBefore(")") + ")"
         }.orEmpty()
 
-    // The E4B's blind pool, seed 12, 2026-12-04: of its wrong changes, the most were tags that left out notes meeting
-    // the request or added others.
     @Test
     fun `a tag left off a note that meets the request, and put on one that does not, is held with those that do`() =
         runTest {
@@ -118,8 +111,6 @@ class ConditionMembersTest {
         assertEquals(listOf(true, ""), listOf(endOf() is AgentStep.Proposed, held()))
     }
 
-    // Suite3 31, batch 18w: the Vendor call's date is in its frontmatter alone, and shown its text, it was no meeting
-    // of October.
     @Test
     fun `a note whose properties alone meet the request is marked by them`() = runTest {
         store.texts.putAll(clients.zip(listOf(OWES, PAID, PAID)).toMap())

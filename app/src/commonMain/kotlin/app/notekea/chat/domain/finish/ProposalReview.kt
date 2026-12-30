@@ -10,13 +10,8 @@ import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * The notes of a change to many, each marked by the model as one the task asks to change or not, by what it holds,
- * and those it does not ask taken out before the card. Asked to name the ones to drop, a model names the ones it
- * means to keep and empties its own proposal: it marks each one, as the frame's questions do.
- */
+/** The model marks each note: asked to name ones to drop, it names those to keep and empties the proposal. */
 internal class ProposalReview(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
-    /** Takes out of the turn's changes the notes the task does not ask for, and gives their paths. */
     suspend fun review(state: TurnState, found: List<String>): List<String> {
         val notes = notesOf(state)
         if (notes.size !in MANY..MOST) return emptyList()
@@ -27,7 +22,6 @@ internal class ProposalReview(private val llmEngine: LlmEngine, private val mode
             marks["$ID${at + 1}"] == FramePrompts.NO
         }
 
-        // Every note marked no says nothing of any: the changes go on the card, where the person sees them.
         val saysNothing = unasked.isEmpty() || unasked.size == notes.size
         if (saysNothing) return emptyList()
 
@@ -58,8 +52,7 @@ internal class ProposalReview(private val llmEngine: LlmEngine, private val mode
         )
     }
 
-    // The notes the changes act on, each once, as they were written: a new note's sources are what it is written
-    // from, and dropping them empties the note.
+    // A new note's sources are not reviewed: dropping them would empty the note.
     private fun notesOf(state: TurnState): List<String> = state
         .turn
         .work
@@ -69,10 +62,8 @@ internal class ProposalReview(private val llmEngine: LlmEngine, private val mode
             it.notes + listOfNotNull(it[ActionField.NOTE])
         }.distinctBy { noteOf(it, state) }
 
-    // The note [name] names, by its path; a new note, not in the vault yet, by its name.
     private fun noteOf(name: String, state: TurnState): String = state.turn.noteNamed(name)?.value ?: name
 
-    // Its properties, tags and open tasks, then what it says: what a condition of the task is checked on.
     private fun heldBy(name: String, state: TurnState): String {
         val path = state.turn.noteNamed(name)
 

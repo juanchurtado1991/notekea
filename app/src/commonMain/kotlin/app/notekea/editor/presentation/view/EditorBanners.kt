@@ -38,10 +38,6 @@ import app.notekea.resources.video_compress_progress
 import app.notekea.resources.video_compress_tool_unavailable
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The editor's questions and problems above the note: a note that could not be opened, an outside change over unsaved
- * edits, a deleted note, a failed save, a file that could not be attached, opened or located.
- */
 @Composable
 internal fun EditorBanners(
     state: EditorState,
@@ -103,7 +99,6 @@ private fun compressErrorMessage(error: CompressError): String = when (error) {
     }
 }
 
-// A video over GitHub's 100 MB being made smaller, or FFmpeg downloaded for it the first time, with Cancel.
 @Composable
 private fun CompressionBanner(compression: VideoCompression, onCancel: () -> Unit) {
     val label = if (compression.isDownloading) {

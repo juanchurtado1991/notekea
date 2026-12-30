@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.Gate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** The properties' settings in memory; an update goes through [gate], as the disk takes its time. */
 class FakePropertyPreferencesStore(
     preferences: PropertyPreferences = PropertyPreferences()
 ) : PropertyPreferencesStore {

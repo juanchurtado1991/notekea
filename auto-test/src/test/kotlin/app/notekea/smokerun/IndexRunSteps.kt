@@ -17,11 +17,6 @@ private const val READY = "ready to search"
 private const val RECENT = "Recent"
 private const val SWITCH_VAULT = "Open another vault"
 
-/**
- * The steps of an index memory run, each followed by a sample of [run]'s memory named after it: the first indexing of
- * [vault], whose [notes] end up ready to search, a search with the model loading and one with it loaded, the model let
- * go when idle, one note added and indexed, the app idle, and the vault left and opened again.
- */
 internal fun ComposeUiTest.measureIndexing(
     app: SmokeRunApp,
     run: String,

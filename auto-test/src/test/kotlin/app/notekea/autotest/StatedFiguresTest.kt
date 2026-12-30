@@ -4,9 +4,7 @@ import app.notekea.autotest.cases.m3.StatedFigures
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How a chat case reads the figures of a reply, whose words it cannot know. */
 class StatedFiguresTest {
-    // A reply passed by six ways of writing two and a half and four of writing five minutes, in English and Spanish.
     @Test
     fun `an amount is one figure however it is written and in any language`() {
         val replies = listOf(
@@ -19,7 +17,6 @@ class StatedFiguresTest {
         assertEquals(replies.map { setOf(2.5) }, replies.map { StatedFigures.of(it) })
     }
 
-    // The review of the word lists: "5 hours" passed for five minutes.
     @Test
     fun `an amount of something else is no amount of the unit asked for`() {
         val replies = listOf(

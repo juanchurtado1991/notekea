@@ -29,10 +29,6 @@ import app.notekea.tree.presentation.model.VaultTreeState
 import app.notekea.tree.presentation.tags.TagPickerIntent
 import org.jetbrains.compose.resources.getString
 
-/**
- * What the suggestions follow while the vault is open: its notes, looked at a moment after they change, and whether the
- * tab shows. Their actions reach the window: notes opened, made, compared side by side or written, and a tip's Try it.
- */
 @Composable
 internal fun FollowSuggestions(
     chat: ChatViewModel,
@@ -104,7 +100,6 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
     }
 }
 
-// The note's cards asked of the chat, as its menu in the tree asks them.
 private suspend fun askCards(
     path: RelativePath,
     chat: ChatViewModel,
@@ -114,7 +109,6 @@ private suspend fun askCards(
     chatAsker(chat = chat, workspace = viewModels.workspace)(request)
 }
 
-// What a tip's Try it opens: the chat with its request written (not sent), the feature, or its dialog.
 private suspend fun tryTip(
     tip: Tip,
     chat: ChatViewModel,

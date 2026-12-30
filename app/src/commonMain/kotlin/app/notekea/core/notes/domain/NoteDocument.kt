@@ -5,19 +5,12 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks.Companion.BYTE_ORDER_MARK
 
-/**
- * [header] (byte order mark and frontmatter, as stored) is never touched by the editor; [body] always uses `\n`.
- * [usesCrLf] when the file used `\r\n` throughout, so [toText] writes them back.
- */
+/** [header] is never edited; [body] always uses `\n`, converted back on write when usesCrLf. */
 data class NoteDocument(
     val header: String,
     val body: String,
     val usesCrLf: Boolean
 ) {
-    /**
-     * A header whose closing `---` ended the file gets a line break before a body typed after it, so the frontmatter
-     * stays one.
-     */
     fun toText(): String {
         val text = if (usesCrLf) {
             body.replace(LF, CRLF)
@@ -28,7 +21,6 @@ data class NoteDocument(
         return header + breakBeforeBody() + text
     }
 
-    /** With [text] as the body's last paragraph, a blank line after what is there. */
     fun withAppended(text: String): NoteDocument {
         val kept = body.trimEnd()
         val gap = if (kept.isEmpty()) StringPatterns.EMPTY else StringPatterns.BLANK_LINE
@@ -52,10 +44,6 @@ data class NoteDocument(
         private const val CRLF = StringPatterns.WINDOWS_NEW_LINE
         private const val LF = StringPatterns.NEW_LINE
 
-        /**
-         * Frontmatter as Obsidian reads it: the first line is `---` and a later line is `---` (trailing spaces
-         * allowed); anything else is body.
-         */
         fun fromText(text: String): NoteDocument {
             val start = if (text.startsWith(BYTE_ORDER_MARK)) BYTE_ORDER_MARK.length else 0
 
@@ -66,8 +54,7 @@ data class NoteDocument(
             val header = text.substring(0, headerEnd)
             val lineBreaks = body.count { it == NEW_LINE_CHAR }
 
-            // A body without a line break of its own follows the header's: a CRLF note with a one-line body would get
-            // LF lines typed after it, mixed line endings.
+            // A CRLF note with a one-line body must not get LF lines typed after it.
             val usesCrLf = if (lineBreaks == 0) {
                 header.contains(CRLF)
             } else {
@@ -83,7 +70,6 @@ data class NoteDocument(
             return NoteDocument(header, bodyWithLf, usesCrLf)
         }
 
-        // How many times the part occurs in the text, counted without splitting it.
         private fun countOf(text: String, part: String): Int {
             var count = 0
             var index = text.indexOf(part)
@@ -97,7 +83,6 @@ data class NoteDocument(
             return count
         }
 
-        /** Where the frontmatter starting at [start] ends (after its closing line's break), or null. */
         private fun frontmatterEnd(text: String, start: Int): Int? {
             var lineStart = start
             var lineIndex = 0

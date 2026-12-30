@@ -24,7 +24,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chat searched on the web is searched again with no question, also once the chat is opened again. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchedBeforeTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

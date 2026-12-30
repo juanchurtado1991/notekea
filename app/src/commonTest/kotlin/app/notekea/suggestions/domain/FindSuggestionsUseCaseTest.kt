@@ -7,7 +7,6 @@ import app.notekea.suggestions.domain.SuggestionFixtures.lookOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the code finds in the notes, each kind sure of itself, and silent where it could guess wrong. */
 class FindSuggestionsUseCaseTest {
     private val find = FindSuggestionsUseCase(JetBrainsMarkdownLinkFinder(), JetBrainsMarkdownMentionFinder())
 
@@ -88,7 +87,6 @@ class FindSuggestionsUseCaseTest {
         assertEquals(emptyList(), found)
     }
 
-    // The suggestions' review: a name two notes share was called broken.
     @Test
     fun `a link to a name two notes share is not broken`() {
         val texts = mapOf(
@@ -100,7 +98,6 @@ class FindSuggestionsUseCaseTest {
         assertEquals(emptyList(), idsOf(texts, SuggestionKind.BROKEN_LINKS))
     }
 
-    // The suggestions' review: a template's date of today, and dates in code, links and addresses, were coming.
     @Test
     fun `today's date, and one in inline code, a link or an address, is not coming`() {
         val text = "Made 2026-12-05. `2026-12-09` [[2026-12-10]] [x](n/2026-12-11.md) " +
@@ -151,7 +148,6 @@ class FindSuggestionsUseCaseTest {
         assertEquals(listOf("Food/Guiso.md" to setOf("People/T\u00EDa Rosa.md", "Food/Cafe\u0301.md")), named)
     }
 
-    // Only the English "'s" was taken off a word: a name after a French article or before a Turkish ending was missed.
     @Test
     fun `a name is a mention whatever an apostrophe joins to it, and one inside another name is not`() {
         val texts = mapOf(
@@ -174,7 +170,6 @@ class FindSuggestionsUseCaseTest {
         )
     }
 
-    // Names were looked for up to five words long.
     @Test
     fun `a name is a mention however many words it has`() {
         val texts = mapOf(
@@ -189,8 +184,6 @@ class FindSuggestionsUseCaseTest {
         )
     }
 
-    // The seventh review of 2026-12-20: a line's opening marks were LineMarks' one mark, so a name after `**` or
-    // `- **` was taken for one written with its capital mid-sentence; digits alone are a word (`12345 Rent`).
     @Test
     fun `a name after a line's marks only has its capital from the line, after digits from itself`() {
         val texts = mapOf(

@@ -10,7 +10,6 @@ import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.Test
 
-/** Note info's dates follow the interface's language. */
 @OptIn(ExperimentalTestApi::class)
 class NoteInfoRowsTest {
     private val original = Locale.getDefault()

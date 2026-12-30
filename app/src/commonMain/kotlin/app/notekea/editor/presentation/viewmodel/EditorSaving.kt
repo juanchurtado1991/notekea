@@ -19,11 +19,6 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * The open note as it is on disk, and the one way to write it: [opened] is the note as last read or written (header
- * kept apart), [onDisk] what its file holds, so a save never replaces an outside change. [onBehind] asks for another
- * save when the file may be behind the text; [onSettled] follows every save, load and answer.
- */
 internal class EditorSaving(
     private val host: EditorHost,
     private val vaultPath: String,
@@ -43,12 +38,10 @@ internal class EditorSaving(
     private val lock = Mutex()
     private val logger = Logger.withTag(LOG_TAG)
 
-    /** Runs [action] alone: saves, loads and answers to a conflict never interleave. */
     fun runSave(action: suspend () -> Unit) = host.launch {
         alone(action)
     }
 
-    /** Runs [action] alone from a coroutine already started. */
     suspend fun alone(action: suspend () -> Unit) = lock.withLock {
         action()
         onSettled()
@@ -56,10 +49,7 @@ internal class EditorSaving(
 
     fun hasEdits(): Boolean = host.buffer.text.toString() != opened?.body
 
-    /**
-     * Writes [document] to [path] unless the file no longer holds [expectedOnDisk] (default: what it held when last
-     * read or written); null writes whatever it holds.
-     */
+    /** Fails if the file no longer holds `expectedOnDisk`; null writes whatever it holds. */
     suspend fun write(
         path: RelativePath,
         document: NoteDocument,
@@ -71,22 +61,16 @@ internal class EditorSaving(
         }
     }
 
-    /**
-     * Takes the file as [written] from [document], split again as the next read would, so frontmatter typed at the top
-     * of the body or a `---` typed in the properties moves between header and body once.
-     */
     private fun onWritten(document: NoteDocument, written: String) {
         val isCurrent = host.buffer.text.toString() == document.body
 
-        // A body with no line break left says nothing of the file's breaks, so it keeps the ones it was written
-        // with: a Windows note does not turn to `\n` on the next line typed.
+        // A body without line breaks keeps the file's old ones, so a Windows note does not turn to `\n`.
         val reread = NoteDocument.fromText(text = written).let {
             if (NEW_LINE_CHAR in it.body) it else it.copy(usesCrLf = document.usesCrLf)
         }
 
         val isSplitMoved = reread.body != document.body
-        // Text typed during the write is kept on the split it was typed against, so the next save does not write
-        // the moved lines twice; that save is current and splits the file again.
+        // Text typed during the write keeps its own split, so the next save does not write moved lines twice.
         val saved = if (isSplitMoved && !isCurrent) document else reread
         opened = saved
         onDisk = written
@@ -105,12 +89,10 @@ internal class EditorSaving(
             )
         }
 
-        // Text that changed during the write is saved again: an edit undone back to the text from before the write
-        // sends no change that differs from it, so nothing else would schedule that save.
+        // An edit undone to the pre-write text schedules no save by itself, so one is requested here.
         if (!isCurrent) onBehind()
     }
 
-    /** Takes [document] as what the file holds now under the unsaved text, which [edit] redoes on it. */
     fun carry(document: NoteDocument, edit: TextEdit) {
         val isSameText = document.body == opened?.body
         rebase(document)
@@ -121,24 +103,19 @@ internal class EditorSaving(
         }
     }
 
-    // [document] as what the file holds now, leaving the editor's text as it is.
     private fun rebase(document: NoteDocument) {
         opened = document
         onDisk = document.toText()
         host.reduce { describeFile(it, document) }
     }
 
-    /** Shows [document] as the note's saved state with a fresh undo history; a new note starts at the top. */
     fun show(document: NoteDocument, isNewNote: Boolean) {
         rebase(document)
         noteInfo.readTimes()
         ontoFile { replaceBuffer(document.body, isNewNote) }
     }
 
-    /**
-     * [change] puts the buffer onto the file's own text, with no undo across it: one would bring back the text of
-     * another split or from before the file changed, and the next save would write it with no conflict.
-     */
+    /** No undo across it: undo would bring back stale text that the next save writes with no conflict. */
     @OptIn(ExperimentalFoundationApi::class)
     private fun ontoFile(change: () -> Unit) {
         change()
@@ -150,12 +127,10 @@ internal class EditorSaving(
         onDisk = null
     }
 
-    // Clearing the undo history is still experimental; without it, Undo would bring back the previous note's text.
     @OptIn(ExperimentalFoundationApi::class)
     fun replaceBuffer(body: String, isNewNote: Boolean) {
         val buffer = host.buffer
 
-        // The cursor follows the change, so text added above it does not move it into another word.
         val cursor = if (isNewNote) {
             0
         } else {
@@ -174,7 +149,6 @@ internal class EditorSaving(
         if (isNewNote) buffer.undoState.clearHistory()
     }
 
-    /** [state] with the file facts of [document]: its properties, where its text starts, today. */
     private fun describeFile(state: EditorState, document: NoteDocument): EditorState = state.copy(
         properties = frontmatterReader.read(document.header),
         propertiesSource = PropertyEditing.sourceOf(document.header),

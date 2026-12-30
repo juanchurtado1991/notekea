@@ -20,10 +20,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Daily notes on screen: "Today" in the sidebar asks for today's note, and a daily note's header
- * arrows step to the days around it, the one without a note on its side doing nothing.
- */
 class DailyNoteScreenTest {
     @Test
     fun `today in the sidebar and the header's arrows ask for today and the day before, a missing side does nothing`() {
@@ -58,7 +54,6 @@ class DailyNoteScreenTest {
         )
     }
 
-    /** The sidebar beside the daily note of 2026-10-22, which has a note the day before and none after. */
     @Composable
     private fun DailyNoteWorkspace(onTreeIntent: (VaultTreeIntent) -> Unit, onEditorIntent: (EditorIntent) -> Unit) {
         VaultTreeContent(

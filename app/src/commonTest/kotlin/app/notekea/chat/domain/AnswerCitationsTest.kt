@@ -43,7 +43,6 @@ class AnswerCitationsTest {
         assertEquals("Edit the .gitignore [1].\nThen .env , as ... said [2]!", answer.text)
     }
 
-    // Review 2026-12-11: in a stopped answer, "args[1]" became "args [1]" with a source, and "list[0]" lost its "[0]".
     @Test
     fun `an index of a name only code writes, a zero or one in code is no citation`() {
         val code = "Use my_list[1], \$args[1] and list[0], or `read[2]`,"
@@ -52,8 +51,6 @@ class AnswerCitationsTest {
         assertEquals("$code as the steps say [1]." to listOf("Steps"), answer.text to answer.sources.map { it.text })
     }
 
-    // A citation glued to a plain word was left out of the count while the chat still drew it: "coast[1]" showed the
-    // third excerpt, renumbered 1 (code review of the replay, 2026-12-21).
     @Test
     fun `a citation glued to a plain word is counted and renumbered like any other`() {
         val answer = AnswerCitations.of("Lima [3]. It is on the coast[1].", read)
@@ -64,8 +61,6 @@ class AnswerCitationsTest {
         )
     }
 
-    // Names prose writes with a capital inside, digits, or dots are words, not code: "iOS[1]" and "the 1990s[2]" were
-    // drawn as plain text and lost their sources (code review of the replay, 2026-12-21).
     @Test
     fun `a citation glued to a name with capitals, digits or dots is counted`() {
         val answer = AnswerCitations.of("Runs on iOS[3] since the 1990s[1], e.g.[3]", read)
