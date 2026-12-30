@@ -7,5 +7,6 @@ enum class ProposalOutcome {
 
     UNDONE,
     FAILED,
-    PART_DONE
+    PART_DONE,
+    PART_UNDONE
 }

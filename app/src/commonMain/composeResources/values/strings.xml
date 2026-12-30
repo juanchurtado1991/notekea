@@ -987,6 +987,7 @@
     <string name="chat_action_unconfirmed">Proposed, not confirmed. Nothing was changed.</string>
     <string name="chat_action_not_done">It could not be done.</string>
     <string name="chat_action_part_done">It was not finished, and part of it stayed done.</string>
+    <string name="chat_action_part_undone">Not all of it could be undone.</string>
     <string name="chat_action_confirm">Do it</string>
     <string name="chat_action_confirm_some">Do %1$d of %2$d</string>
     <string name="chat_action_cancel">Cancel</string>
