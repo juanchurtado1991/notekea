@@ -19,8 +19,7 @@ val jvmPostersModule = module {
     single<FilePosters> { filePosters() }
 }
 
-/** Without videos no poster is made, so Auto-Test cases never download FFmpeg. */
-fun Scope.filePosters(withVideos: Boolean = true): FilePosters {
+private fun Scope.filePosters(): FilePosters {
     val pdfPages = get<PdfPages>()
     val frames = get<FfmpegVideoFrames>()
 
@@ -30,13 +29,7 @@ fun Scope.filePosters(withVideos: Boolean = true): FilePosters {
         pdfPage = { vaultPath, path ->
             firstPage(pdfPages = pdfPages, vaultPath = vaultPath, path = path)
         },
-        videoFrame = { file, seconds ->
-            if (withVideos) {
-                frames.frameAt(file = file, seconds = seconds)
-            } else {
-                null
-            }
-        },
+        videoFrame = frames::frameAt,
         dispatchers = get()
     )
 }
