@@ -16,18 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-
-private const val PREVIEW_ARCHIVE = "Archive"
-private const val PREVIEW_FOLDER = "Projects/Notekea"
-private const val PREVIEW_LOCATE = "Locate…"
-private const val PREVIEW_MISSING = "Folder not found"
-private const val PREVIEW_LONG_TITLE = "A very long note title that does not fit in the list and gets ellipsized"
-private const val PREVIEW_MEETING = "Meeting with Ana"
-private const val PREVIEW_WIDTH_DP = 360
 
 /**
  * A row that is not [enabled] cannot be clicked and shows its title muted; [onClickLabel] tells screen readers what a
@@ -107,32 +96,6 @@ private fun ListItemTexts(
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaListItemPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaListItem(PREVIEW_MEETING, {}, supportingText = PREVIEW_FOLDER)
-
-            NotekeaListItem(PREVIEW_LONG_TITLE, {})
-
-            NotekeaListItem(
-                PREVIEW_ARCHIVE,
-                {},
-                supportingText = PREVIEW_MISSING,
-                enabled = false,
-                trailingContent = {
-                    NotekeaButton(
-                        PREVIEW_LOCATE,
-                        {},
-                        style = NotekeaButtonStyle.SECONDARY
-                    )
-                }
             )
         }
     }

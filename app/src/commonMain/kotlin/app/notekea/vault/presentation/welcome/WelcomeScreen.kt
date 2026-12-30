@@ -5,8 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.vault.domain.Vault
@@ -40,16 +38,4 @@ fun WelcomeScreen(
         { vault, onSwitchVault -> openedVaultContent(vault, viewModel.openVaultGuard, onSwitchVault) },
         modifier
     )
-}
-
-@Preview
-@Composable
-private fun WelcomeScreenPreview() {
-    NotekeaPreviewThemes {
-        WelcomeContent(
-            WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults),
-            {},
-            { _, _ -> }
-        )
-    }
 }

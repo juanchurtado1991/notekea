@@ -9,17 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.chat.domain.tools.lookup.ReadTool
-import app.notekea.chat.domain.tools.lookup.SearchTool
 import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatEntry
-import app.notekea.chat.presentation.model.ChatGoal
-import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.model.TaskLines
 import app.notekea.core.memory.domain.MemoryLines
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_goal_steps
@@ -115,22 +109,4 @@ private fun headerOf(
     val detail = if (isGoing) now else replyString(Res.string.chat_goal_steps, count)
     val goal = entry.goal?.let { goalTextOf(it) }
     return listOfNotNull(goal, detail).joinToString(" · ")
-}
-
-@Preview
-@Composable
-private fun ChatTasksPreview() {
-    NotekeaPreviewThemes {
-        ChatTasks(
-            ChatPreviewData.writing.copy(
-                step = ChatStep.WORKING,
-                passed = listOf(ChatStep.PLANNING),
-                goal = ChatGoal.LOOK,
-                moves = listOf(
-                    AgentMoveLine(SearchTool.NAME, "sleep"),
-                    AgentMoveLine(ReadTool.NAME, "Atomic Habits")
-                )
-            )
-        )
-    }
 }

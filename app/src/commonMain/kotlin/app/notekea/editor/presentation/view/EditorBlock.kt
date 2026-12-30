@@ -7,32 +7,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.editor.domain.NoteCard
 import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.reading.ReadingView
-
-private const val PREVIEW_TEXT = "Mix the **corn flour** with warm water.\n"
 
 /**
  * A block the cursor is not in, drawn as it reads with Find's [marks]; [textStart] is its offset in the note. A deck's
@@ -155,48 +148,4 @@ internal fun PageBlock(
         isDeck,
         marks
     )
-}
-
-@Preview
-@Composable
-private fun EditorBlockPreview() {
-    NotekeaPreviewThemes {
-        EditorBlock(
-            PREVIEW_TEXT,
-            0,
-            emptyList(),
-            {},
-            { _, _, _ -> },
-            { _, _, _ -> },
-            false,
-            null
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PageBlockPreview() {
-    val listState = rememberLazyListState()
-
-    val page = remember(listState) {
-        EditorPageState(
-            TextFieldState(PREVIEW_TEXT),
-            listState,
-            FocusRequester(),
-            { false }
-        )
-    }
-
-    NotekeaPreviewThemes {
-        PageBlock(
-            page,
-            0,
-            PREVIEW_TEXT,
-            emptyList(),
-            {},
-            false,
-            null
-        )
-    }
 }

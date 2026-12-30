@@ -10,15 +10,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.markdown.LocalMarkdownTableCells
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.reading.ReadingView
-
-private const val PREVIEW_TABLE = "| Item | Qty |\n| :-- | --: |\n| Corn flour | 2 |\n| Salt | 1 |"
 
 /**
  * A table block drawn for the editor: [text] starts [textStart] into the note, every cell takes [cells], and the
@@ -62,19 +58,5 @@ internal fun Modifier.cellPress(
         val isForMenu = isMenuKept && currentEvent.buttons.isSecondaryPressed
         onPress(down.position.x - NotekeaDimensions.TableCellPadding.toPx())
         if (!isForMenu) down.consume()
-    }
-}
-
-@Preview
-@Composable
-private fun EditorTablePreview() {
-    NotekeaPreviewThemes {
-        EditorTable(
-            PREVIEW_TABLE,
-            0,
-            emptyList(),
-            {},
-            { _, _ -> Modifier }
-        )
     }
 }

@@ -5,14 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.platform.domain.DialogButtonOrder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalPlatformConventions
-
-private const val PREVIEW_CANCEL = "Cancel"
-private const val PREVIEW_CLIP = "Clip"
 
 /**
  * [buttons] are written from cancel to primary; where the platform's order is [DialogButtonOrder.PRIMARY_THEN_CANCEL]
@@ -36,24 +31,5 @@ fun NotekeaDialogButtons(
         )
     ) {
         shown.forEach { it() }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaDialogButtonsPreview() {
-    NotekeaPreviewThemes {
-        NotekeaDialogButtons(
-            listOf(
-                {
-                    NotekeaButton(
-                        PREVIEW_CANCEL,
-                        {},
-                        style = NotekeaButtonStyle.SECONDARY
-                    )
-                },
-                { NotekeaButton(PREVIEW_CLIP, {}) }
-            )
-        )
     }
 }

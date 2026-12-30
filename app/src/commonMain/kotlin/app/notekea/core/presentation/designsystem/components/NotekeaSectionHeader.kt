@@ -2,7 +2,6 @@ package app.notekea.core.presentation.designsystem.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,16 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_BOOKMARKS = "Bookmarks"
-private const val PREVIEW_COUNT = 4
-private const val PREVIEW_FILES = "Files"
-private const val PREVIEW_WIDTH_DP = 280
 
 /** With [onToggle], a click folds or opens the section. */
 @Composable
@@ -81,17 +72,6 @@ fun NotekeaSectionHeader(
                 style = MaterialTheme.typography.labelSmall,
                 color = muted
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaSectionHeaderPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaSectionHeader(PREVIEW_BOOKMARKS, onToggle = {}, count = PREVIEW_COUNT)
-            NotekeaSectionHeader(PREVIEW_FILES)
         }
     }
 }

@@ -9,14 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-
-private const val PREVIEW_ACTION = "New note"
-private const val PREVIEW_MESSAGE = "Create your first note to get started."
-private const val PREVIEW_TITLE = "This folder has no notes yet"
 
 /** Centered empty state with a title, an explanation and an optional action slot (usually a [NotekeaButton]). */
 @Composable
@@ -48,22 +42,4 @@ fun EmptyState(
             Column(Modifier.padding(top = NotekeaDimensions.SpacingS)) { it() }
         }
     }
-}
-
-@Preview
-@Composable
-private fun EmptyStatePreview() {
-    NotekeaPreviewThemes {
-        EmptyState(
-            PREVIEW_TITLE,
-            PREVIEW_MESSAGE,
-            action = { NotekeaButton(PREVIEW_ACTION, {}) }
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun EmptyStateWithoutActionPreview() {
-    NotekeaPreviewThemes { EmptyState(PREVIEW_TITLE, PREVIEW_MESSAGE) }
 }

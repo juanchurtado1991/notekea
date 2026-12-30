@@ -1,6 +1,5 @@
 package app.notekea.shell.presentation.follow
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -8,27 +7,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.ai.domain.ModelInstaller
 import app.notekea.ai.domain.modelChangesOf
 import app.notekea.ai.presentation.ModelDownloadEffect
-import app.notekea.ai.presentation.ModelDownloadState
 import app.notekea.ai.presentation.ModelDownloadStatus
 import app.notekea.ai.presentation.ModelDownloadViewModel
 import app.notekea.chat.presentation.ChatPanel
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.download.domain.InstallProgress
-import app.notekea.core.download.domain.InstallSession
-import app.notekea.core.llm.domain.ModelSize
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.BeforeWindowClose
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
-import app.notekea.search.presentation.index.SearchIndexState
 import app.notekea.search.presentation.index.SearchIndexStatus
 import app.notekea.search.presentation.index.SearchIndexViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
@@ -37,10 +28,6 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
 import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.koinInject
-
-private const val PREVIEW_DONE_BYTES = 420L
-private const val PREVIEW_TOTAL_BYTES = 1_000L
-private const val PREVIEW_READY_NOTES = 40
 
 /** The side panel's chat; its question field takes the keyboard from [inputFocus] (`Mod+L`). */
 @Composable
@@ -179,42 +166,4 @@ internal fun AiStatusOf(searchIndex: SearchIndexViewModel, modelDownload: ModelD
     ModelDownloadStatus(downloadState, modelDownload::onIntent)
 
     SearchIndexStatus(indexState, searchIndex::onIntent)
-}
-
-@Preview
-@Composable
-private fun VaultChatPanelPreview() {
-    NotekeaPreviewThemes {
-        ChatPanel(
-            ChatState(),
-            {},
-            remember { FocusRequester() }
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun AiStatusOfPreview() {
-    NotekeaPreviewThemes {
-        Row {
-            ModelDownloadStatus(
-                ModelDownloadState(
-                    InstallSession(
-                        ModelSize.STANDARD,
-                        InstallProgress.Downloading(
-                            PREVIEW_DONE_BYTES,
-                            PREVIEW_TOTAL_BYTES
-                        )
-                    )
-                ),
-                {}
-            )
-
-            SearchIndexStatus(
-                SearchIndexState(readyNotes = PREVIEW_READY_NOTES),
-                {}
-            )
-        }
-    }
 }

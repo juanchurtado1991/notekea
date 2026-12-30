@@ -7,10 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.domain.TableAction
@@ -98,18 +96,4 @@ internal fun TableMenuArea(onIntent: (EditorIntent) -> Unit, content: @Composabl
         takesFocus = false,
         content = content
     )
-}
-
-@Preview
-@Composable
-private fun TableBarPreview() {
-    NotekeaPreviewThemes { TableBar({}) }
-}
-
-@Preview
-@Composable
-private fun TableMenuAreaPreview() {
-    NotekeaPreviewThemes {
-        TableMenuArea({}) { TableBar({}) }
-    }
 }

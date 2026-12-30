@@ -1,14 +1,11 @@
 package app.notekea.core.presentation.designsystem.components.attachments
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,15 +17,8 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-
-private const val PREVIEW_LEAD_DP = 56
-private const val PREVIEW_TITLE = "menu.pdf"
-private const val PREVIEW_SUBTITLE = "Opens in a tab"
 
 /**
  * A file in a note as a card: a picture ([lead]), [title] and [subtitle]; [clickLabel] names the click for screen
@@ -80,25 +70,6 @@ fun NotekeaMediaCard(
                     maxLines = 1
                 )
             }
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaMediaCardPreview() {
-    NotekeaPreviewThemes {
-        NotekeaMediaCard(
-            PREVIEW_TITLE,
-            PREVIEW_SUBTITLE,
-            PREVIEW_SUBTITLE,
-            {}
-        ) {
-            Box(
-                Modifier
-                    .size(size = PREVIEW_LEAD_DP.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
         }
     }
 }

@@ -3,12 +3,9 @@ package app.notekea.core.presentation.designsystem.components.feedback
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -18,8 +15,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import kotlinx.coroutines.delay
@@ -27,8 +22,6 @@ import kotlinx.coroutines.delay
 private const val BLINKS = 3
 private const val BLINK_HALF_MILLIS = 400
 private const val FILL_ALPHA = 0.16f
-private const val PREVIEW_TEXT = "Access token"
-private const val PREVIEW_SERIAL = 1
 
 /**
  * Scrolls a part of a screen into view and outlines it, blinking three times (steady under reduced motion); each new
@@ -107,14 +100,4 @@ fun NotekeaSpotlight(
                 )
             }
     ) { content() }
-}
-
-@Preview
-@Composable
-private fun NotekeaSpotlightPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.padding(NotekeaDimensions.SpacingL)) {
-            NotekeaSpotlight(PREVIEW_SERIAL) { Text(PREVIEW_TEXT) }
-        }
-    }
 }

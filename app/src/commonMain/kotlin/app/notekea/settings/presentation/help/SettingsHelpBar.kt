@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -18,14 +17,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPromptField
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.llm.ModelNotice
 import app.notekea.core.settings.domain.SettingsPlace
@@ -42,9 +38,6 @@ import app.notekea.resources.settings_help_title
 import app.notekea.settings.domain.SettingsHelpError
 import app.notekea.settings.domain.SettingsHelpExchange
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 420
-private const val PREVIEW_HEIGHT_DP = 520
 
 /**
  * Ask about Settings, the bar beside the dialog: replies, or Sync's five steps while [isSync] (no model needed), over a
@@ -188,30 +181,4 @@ private fun Problem(error: SettingsHelpError) {
         stringResource(message),
         style = MaterialTheme.typography.bodyMedium
     )
-}
-
-@Preview
-@Composable
-private fun SettingsHelpBarPreview() {
-    NotekeaPreviewThemes {
-        SettingsHelpBar(
-            SettingsHelpState(
-                listOf(
-                    SettingsHelpExchange(
-                        "¿qué es un token?",
-                        "Es una llave que Notekea usa en lugar de tu contraseña.",
-                        SettingsPlace.SYNC_TOKEN
-                    )
-                )
-            ),
-            true,
-            {},
-            {},
-            {},
-            {},
-            Modifier
-                .width(width = PREVIEW_WIDTH_DP.dp)
-                .height(PREVIEW_HEIGHT_DP.dp)
-        )
-    }
 }

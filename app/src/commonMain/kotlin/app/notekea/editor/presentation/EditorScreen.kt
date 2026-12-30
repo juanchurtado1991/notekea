@@ -1,7 +1,5 @@
 package app.notekea.editor.presentation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -12,13 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DayNeighbors
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.platform.LocalWindowCloseGuard
 import app.notekea.core.presentation.platform.WindowCloseGuard
@@ -26,7 +21,6 @@ import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.core.presentation.requestFocusWhenLaidOut
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.view.EditorContent
 import app.notekea.editor.presentation.view.EditorPaneTools
@@ -34,8 +28,6 @@ import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 
 private const val FOCUS_FRAMES = 5
-private const val PREVIEW_HEIGHT_DP = 420
-private const val PREVIEW_WIDTH_DP = 720
 
 /**
  * Editor entry point for [notePath] in one pane: saves the previous note first, and commits what is half typed in the
@@ -172,22 +164,5 @@ private fun EditorShortcuts(
 
     WindowShortcut(platformConventions.toggleTaskShortcut) {
         onIntent(EditorIntent.OnTaskToggleShortcut)
-    }
-}
-
-@Preview
-@Composable
-private fun EditorScreenPreview() {
-    NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
-            EditorContent(
-                EditorPreviewData.state(),
-                EditorPreviewData.buffer(),
-                EditorPreviewData.platformConventions,
-                {}
-            )
-        }
     }
 }

@@ -7,27 +7,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.error_banner_dismiss
 import org.jetbrains.compose.resources.stringResource
 
-private const val PREVIEW_ACTION = "Load theirs"
-private const val PREVIEW_MESSAGE = "This note changed outside Notekea."
-private const val PREVIEW_NARROW_WIDTH_DP = 240
-private const val PREVIEW_WIDTH_DP = 480
 private const val STACKED_BELOW_DP = 360
 
 /**
@@ -102,50 +95,5 @@ private fun BannerButtons(onDismiss: (() -> Unit)?, action: (@Composable () -> U
             it,
             style = NotekeaButtonStyle.TEXT
         )
-    }
-}
-
-@Preview
-@Composable
-private fun ErrorBannerPreview() {
-    NotekeaPreviewThemes {
-        Column(
-            Modifier.width(PREVIEW_WIDTH_DP.dp),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
-            ErrorBanner(
-                PREVIEW_MESSAGE,
-                onDismiss = {},
-                action = {
-                    NotekeaButton(
-                        PREVIEW_ACTION,
-                        {},
-                        style = NotekeaButtonStyle.SECONDARY
-                    )
-                }
-            )
-
-            ErrorBanner(PREVIEW_MESSAGE)
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun ErrorBannerNarrowPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_NARROW_WIDTH_DP.dp)) {
-            ErrorBanner(
-                PREVIEW_MESSAGE,
-                onDismiss = {},
-                action = {
-                    NotekeaButton(
-                        PREVIEW_ACTION,
-                        {},
-                        style = NotekeaButtonStyle.SECONDARY
-                    )
-                }
-            )
-        }
     }
 }

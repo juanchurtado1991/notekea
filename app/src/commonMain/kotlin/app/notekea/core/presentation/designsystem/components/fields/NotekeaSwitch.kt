@@ -18,15 +18,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.motionTween
 
-private const val PREVIEW_LABEL = "Open the last vault at startup"
 private const val THUMB_DP = 14
 private const val THUMB_INSET_DP = 2
 private const val THUMB_SHADOW_DP = 1
@@ -73,10 +70,4 @@ fun NotekeaSwitch(
                 .background(NotekeaColors.switchThumb, CircleShape)
         )
     }
-}
-
-@Preview
-@Composable
-private fun NotekeaSwitchPreview() {
-    NotekeaPreviewThemes { NotekeaSwitch(true, {}, PREVIEW_LABEL) }
 }

@@ -7,13 +7,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
-import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -67,15 +64,4 @@ private fun rememberShownOwner(vaultPath: String, path: RelativePath): ViewModel
     }
 
     return owner
-}
-
-@Preview
-@Composable
-private fun DocumentViewerScreenPreview() {
-    NotekeaPreviewThemes {
-        DocumentViewerContent(
-            DocumentViewerState("Report.pdf", DocumentFormat.PDF),
-            {}
-        )
-    }
 }

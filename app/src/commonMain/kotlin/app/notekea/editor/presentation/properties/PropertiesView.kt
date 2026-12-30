@@ -1,13 +1,11 @@
 package app.notekea.editor.presentation.properties
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,25 +18,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
 import app.notekea.resources.properties_show_form
 import app.notekea.resources.properties_title
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 640
-private const val SOURCE_LINE = "status: draft"
 
 /**
  * The note's properties under its title as a line of chips, then "Add property". The source view swaps the chips for
@@ -159,36 +150,4 @@ private fun SourceToggle(onToggle: () -> Unit) {
         onToggle,
         takesFocus = false
     )
-}
-
-@Preview
-@Composable
-private fun PropertiesViewPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            PropertiesView(
-                EditorState(
-                    EditorPreviewData.path,
-                    properties = EditorPreviewData.typedProperties
-                ),
-                {}
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun PropertiesViewSourcePreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            PropertiesView(
-                EditorState(
-                    properties = FrontmatterContent.Invalid(1),
-                    propertiesSource = SOURCE_LINE
-                ),
-                {}
-            )
-        }
-    }
 }

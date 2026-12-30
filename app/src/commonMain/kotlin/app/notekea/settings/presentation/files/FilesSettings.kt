@@ -4,7 +4,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
@@ -12,7 +11,6 @@ import app.notekea.core.presentation.designsystem.components.menus.folderMenuOf
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
@@ -137,24 +135,4 @@ private fun FormatChoice(state: FilesSettingsState, shownAt: Int?, onChoose: (St
         ?: current
 
     NotekeaSettingsChoiceRow(label, shown, choices, spotlitAt = shownAt)
-}
-
-@Preview
-@Composable
-private fun FilesSettingsPreview() {
-    NotekeaPreviewThemes {
-        FilesSettings(
-            FilesSettingsState(
-                true,
-                "attachments",
-                "journal/daily",
-                folders = listOf("attachments", "journal", "journal/daily", "templates"),
-                formats = listOf(
-                    DateFormatChoice("YYYY-MM-DD", "2026-11-13")
-                )
-            ),
-            {},
-            null
-        )
-    }
 }

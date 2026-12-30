@@ -2,7 +2,6 @@ package app.notekea.editor.presentation.view
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
@@ -18,7 +17,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -34,12 +32,10 @@ import androidx.compose.ui.semantics.setText
 import androidx.compose.ui.semantics.textSelectionRange
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.markdown.calloutColor
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalLinkOpening
@@ -54,7 +50,6 @@ import app.notekea.editor.presentation.markdown.MarkdownStyles
 import app.notekea.editor.presentation.markdown.OnlyNewLines
 import app.notekea.editor.presentation.markdown.TypedLine
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.reading.ReadLink
 import app.notekea.editor.presentation.reading.ReadingView
 import app.notekea.editor.presentation.reading.openLink
@@ -269,41 +264,3 @@ private fun fieldInput(page: EditorPageState): InputTransformation = OnlyNewLine
             page.mode is FieldMode.InCell
         }
     ).then(TypedLine { page.typedLine = it })
-
-@Preview
-@Composable
-private fun EditorWindowPreview() {
-    val page = rememberPreviewPage()
-
-    NotekeaPreviewThemes {
-        EditorWindow(
-            page,
-            find = null,
-            attachments = emptyList(),
-            platformConventions = EditorPreviewData.platformConventions,
-            onIntent = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun WindowEmbedsPreview() {
-    val page = rememberPreviewPage()
-    NotekeaPreviewThemes { WindowEmbeds(page, emptyList(), {}) }
-}
-
-@Composable
-private fun rememberPreviewPage(): EditorPageState {
-    val buffer = remember { EditorPreviewData.buffer() }
-    val listState = rememberLazyListState()
-
-    return remember(buffer, listState) {
-        EditorPageState(
-            buffer,
-            listState,
-            FocusRequester(),
-            { false }
-        )
-    }
-}

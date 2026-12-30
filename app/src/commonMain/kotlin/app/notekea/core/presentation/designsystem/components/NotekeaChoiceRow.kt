@@ -5,10 +5,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,9 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -30,7 +26,6 @@ private const val TINT_ALPHA = 0.12f
 private const val DIMMED_ALPHA = 0.5f
 private const val BADGE_DP = 22
 private const val ICON_DP = 16
-private const val PREVIEW_WIDTH_DP = 420
 
 /**
  * Once chosen, [state] marks it right (green, check) or wrong (red, cross) and the others dim. Only an
@@ -117,30 +112,5 @@ private fun LetterBadge(letter: String, accent: Color?) {
             style = MaterialTheme.typography.labelMedium,
             color = if (accent != null) colors.surface else colors.onSurfaceVariant
         )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaChoiceRowPreview() {
-    NotekeaPreviewThemes {
-        Column(
-            Modifier.width(PREVIEW_WIDTH_DP.dp),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
-            listOf(
-                "Line 15" to ChoiceState.DIMMED,
-                "Line 28" to ChoiceState.CORRECT,
-                "Line 12" to ChoiceState.WRONG,
-                "Line 24" to ChoiceState.IDLE
-            ).forEachIndexed { index, (text, state) ->
-                NotekeaChoiceRow(
-                    "${'A' + index}",
-                    text,
-                    state,
-                    {}
-                )
-            }
-        }
     }
 }

@@ -2,17 +2,12 @@ package app.notekea.settings.presentation.preferences
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.LineWidth
-import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
-import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
@@ -102,12 +97,4 @@ private fun nameOf(width: LineWidth): StringResource = when (width) {
     LineWidth.READABLE -> Res.string.settings_line_width_readable
     LineWidth.WIDE -> Res.string.settings_line_width_wide
     LineWidth.FULL -> Res.string.settings_line_width_full
-}
-
-@Preview
-@Composable
-private fun EditorSettingsPreview() {
-    NotekeaPreviewThemes {
-        EditorSettings(AppPreferences(), {}, null)
-    }
 }

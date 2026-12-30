@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_web_save_ask
@@ -51,20 +49,5 @@ internal fun ChatWebSave(
                 style = NotekeaButtonStyle.TEXT
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun ChatWebSavePreview() {
-    NotekeaPreviewThemes {
-        ChatWebSave(
-            "técnicas para cultivar tomates en macetas",
-            listOf(
-                ReadPage("https://example.org/tomates", "Tomates en macetas")
-            ),
-            {},
-            {}
-        )
     }
 }

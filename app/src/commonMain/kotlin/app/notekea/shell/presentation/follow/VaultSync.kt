@@ -4,15 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.ai.presentation.ModelDownloadViewModel
 import app.notekea.clips.presentation.WebUpdateStatus
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.search.presentation.index.SearchIndexViewModel
-import app.notekea.sync.domain.SyncStatus
 import app.notekea.sync.presentation.ConflictBanner
 import app.notekea.sync.presentation.ConflictDialog
 import app.notekea.sync.presentation.LargeFilesDialog
@@ -97,31 +93,6 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
             review,
             { sync.onIntent(SyncStatusIntent.OnChoose(it)) },
             { sync.onIntent(SyncStatusIntent.OnReviewDismiss) }
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun SyncStatusOfPreview() {
-    NotekeaPreviewThemes { SyncStatusItem(SyncStatus.UpToDate, {}) }
-}
-
-@Preview
-@Composable
-private fun SyncConflictsOfPreview() {
-    NotekeaPreviewThemes {
-        ConflictBanner(listOf(RelativePath("Plan.md")), {})
-    }
-}
-
-@Preview
-@Composable
-private fun VaultStatusOfPreview() {
-    NotekeaPreviewThemes {
-        SyncStatusItem(
-            SyncStatus.Pending(2),
-            {}
         )
     }
 }

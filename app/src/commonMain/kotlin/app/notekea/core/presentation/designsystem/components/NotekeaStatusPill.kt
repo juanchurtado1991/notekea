@@ -14,16 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val FILL_ALPHA = 0.16f
 private const val DOT_DP = 6
 private const val PILL_VERTICAL_DP = 2
-private val PREVIEW_STATUSES = listOf("TODO", "IN PROGRESS", "DONE", "BLOCKED")
 
 @Composable
 fun NotekeaStatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
@@ -49,20 +45,5 @@ fun NotekeaStatusPill(text: String, color: Color, modifier: Modifier = Modifier)
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaStatusPillPreview() {
-    NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            PREVIEW_STATUSES.forEachIndexed { index, status ->
-                NotekeaStatusPill(
-                    status,
-                    NotekeaColors.statusAt(index)
-                )
-            }
-        }
     }
 }

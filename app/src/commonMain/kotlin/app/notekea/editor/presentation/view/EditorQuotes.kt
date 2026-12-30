@@ -5,22 +5,17 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -28,11 +23,9 @@ import app.notekea.core.presentation.designsystem.components.markdown.CALLOUT_BA
 import app.notekea.core.presentation.designsystem.components.markdown.QUOTE_BAR_DP
 import app.notekea.core.presentation.designsystem.components.markdown.calloutColor
 import app.notekea.core.presentation.designsystem.components.markdown.calloutIcon
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.presentation.markdown.ShownQuote
 import app.notekea.editor.presentation.markdown.ShownText
-import app.notekea.editor.presentation.model.EditorPreviewData
 import kotlin.math.roundToInt
 
 /** The margins of a text that is one quote: beside its bar, or all around in a callout's card. */
@@ -150,38 +143,4 @@ private fun TextLayoutResult.linesOf(shown: ShownText, quote: ShownQuote): Pair<
     return getLineTop(lineIndex = first) to getLineBottom(last)
 }
 
-@Preview
-@Composable
-private fun QuoteBackgroundsPreview() = QuotePreview(PREVIEW_QUOTE)
-
-@Preview
-@Composable
-private fun CalloutTitlesPreview() = QuotePreview(PREVIEW_CALLOUT)
-
-@Composable
-private fun QuotePreview(text: String) {
-    val listState = rememberLazyListState()
-
-    val page = remember {
-        EditorPageState(
-            TextFieldState(text),
-            listState,
-            FocusRequester(),
-            { false }
-        )
-    }
-
-    NotekeaPreviewThemes {
-        EditorWindow(
-            page,
-            find = null,
-            attachments = emptyList(),
-            platformConventions = EditorPreviewData.platformConventions,
-            onIntent = {}
-        )
-    }
-}
-
-private const val PREVIEW_CALLOUT = "> [!tip]\n> Soak the beans overnight."
-private const val PREVIEW_QUOTE = "> A plain quote,\n> of two lines."
 private val TITLE_START: Dp = NotekeaDimensions.IconSize + NotekeaDimensions.SpacingS

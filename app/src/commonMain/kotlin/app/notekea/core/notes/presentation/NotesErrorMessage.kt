@@ -1,18 +1,8 @@
 package app.notekea.core.notes.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.displayPath
 import app.notekea.resources.Res
 import app.notekea.resources.error_notes_changed_on_disk
@@ -30,11 +20,6 @@ import app.notekea.resources.error_notes_reveal_failed
 import app.notekea.resources.error_notes_unreadable
 import app.notekea.resources.error_notes_vault_missing
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_ENTRY = "Recipes/Arepas.md"
-private const val PREVIEW_NAME = "Arepas.md"
-private const val PREVIEW_TOOL = "wl-clipboard"
-private const val PREVIEW_VAULT = "/home/ana/Notes"
 
 /** Entries are named by their vault path (`Recipes/Arepas.md`); the vault folder as users read paths (`~/Notes`). */
 @Composable
@@ -127,40 +112,6 @@ internal fun notesErrorMessage(
                 Res.string.error_notes_vault_missing,
                 shownVault(error.path)
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun notesErrorMessagePreview() {
-    val errors = listOf(
-        NotesError.ChangedOnDisk(PREVIEW_ENTRY),
-        NotesError.DayUnclear(CalendarDate(2026, 12, 28), listOf(RelativePath(PREVIEW_ENTRY))),
-        NotesError.EntryMissing(PREVIEW_ENTRY),
-        NotesError.HiddenName,
-        NotesError.InvalidName,
-        NotesError.NameTaken(PREVIEW_NAME),
-        NotesError.OperationFailed(PREVIEW_ENTRY),
-        NotesError.PermissionDenied(PREVIEW_VAULT),
-        NotesError.RevealFailed(PREVIEW_ENTRY),
-        NotesError.OpenFailed(PREVIEW_ENTRY),
-        NotesError.ClipboardImageUnreadable,
-        NotesError.ClipboardToolMissing(PREVIEW_TOOL),
-        NotesError.VaultMissing(PREVIEW_VAULT)
-    )
-
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            errors.forEach {
-                Text(
-                    notesErrorMessage(
-                        it,
-                        PreviewPlatformConventions.linux
-                    ),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
         }
     }
 }

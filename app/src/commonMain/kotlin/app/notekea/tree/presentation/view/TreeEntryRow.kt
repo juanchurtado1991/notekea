@@ -3,7 +3,6 @@ package app.notekea.tree.presentation.view
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,16 +11,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.presentation.designsystem.components.NotekeaTreeItem
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaInlineTextField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -40,12 +35,9 @@ import app.notekea.tree.domain.TreeRow
 import app.notekea.tree.presentation.filepreview.fileIconOf
 import app.notekea.tree.presentation.filepreview.fileTintOf
 import app.notekea.tree.presentation.model.RenameDraft
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 260
 
 /**
  * One tree entry with its context menu, built from the latest [state] only when it opens; only what this row shows
@@ -224,33 +216,4 @@ internal fun revealLabel(operatingSystem: OperatingSystem) = when (operatingSyst
     OperatingSystem.LINUX -> Res.string.tree_reveal_files
     OperatingSystem.MACOS -> Res.string.tree_reveal_finder
     OperatingSystem.WINDOWS -> Res.string.tree_reveal_explorer
-}
-
-@Preview
-@Composable
-private fun TreeEntryRowPreview() {
-    val state = TreePreviewData.renamingState().let {
-        it.copy(renaming = it.renaming?.copy(error = NotesError.HiddenName))
-    }
-
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            state.rows.forEach { row ->
-                TreeEntryRow(
-                    row,
-                    { state },
-                    { emptyList() },
-                    state.isChosen(row.path),
-                    state.holdsSelection(row),
-                    row.path in state.bookmarks,
-                    false,
-                    false,
-                    {},
-                    {},
-                    {},
-                    state.renaming?.takeIf { it.path == row.path }
-                )
-            }
-        }
-    }
 }

@@ -23,7 +23,6 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
@@ -31,13 +30,11 @@ import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.presentation.PropertyValueEditor
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryRow
 import app.notekea.query.domain.QuerySort
 import app.notekea.query.presentation.model.QueryIntent
-import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.query_note_column
 import app.notekea.resources.query_sort_by
@@ -248,26 +245,5 @@ private fun QueryCell(column: String, onChange: (NoteProperty) -> Unit, property
             null,
             ITEM_FIELD_WIDTH_DP.dp
         )
-    }
-}
-
-@Preview
-@Composable
-private fun QueryHeaderPreview() {
-    NotekeaPreviewThemes {
-        val state = QueryPreviewData.state
-        QueryHeader(state.result.columns, state.query.sort, {})
-    }
-}
-
-@Preview
-@Composable
-private fun QueryTableRowPreview() {
-    NotekeaPreviewThemes {
-        val result = QueryPreviewData.state.result
-
-        result.rows.forEachIndexed { index, row ->
-            QueryTableRow(row, index, result.columns, {})
-        }
     }
 }

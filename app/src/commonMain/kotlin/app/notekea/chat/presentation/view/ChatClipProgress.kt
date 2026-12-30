@@ -3,23 +3,17 @@ package app.notekea.chat.presentation.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_step_clipping
 import app.notekea.resources.chat_step_clipping_label
 import app.notekea.resources.chat_step_finding
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 320
 
 /**
  * How far a clip of many pages is: pages found so far, then "Clipping page 12 of 45" with the page's address and a bar.
@@ -56,21 +50,6 @@ internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modif
             stringResource(Res.string.chat_step_clipping_label),
             fraction,
             Modifier.fillMaxWidth()
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun ChatClipProgressPreview() {
-    NotekeaPreviewThemes {
-        ChatClipProgress(
-            PageProgress(
-                11,
-                45,
-                "https://developer.android.com/develop/ui/compose/layouts"
-            ),
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

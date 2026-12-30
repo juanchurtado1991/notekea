@@ -2,7 +2,6 @@ package app.notekea.chat.presentation.view
 
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.presentation.model.ChatEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -84,11 +82,4 @@ private suspend fun toTheEnd(list: LazyListState, last: Int) {
     val isFar = !isInView && info.totalItemsCount > last
     if (isFar) list.scrollToItem(last)
     list.scrollBy(TO_THE_END)
-}
-
-// It draws nothing.
-@Preview
-@Composable
-private fun FollowNewestPreview() {
-    FollowNewest(rememberLazyListState(), emptyList())
 }

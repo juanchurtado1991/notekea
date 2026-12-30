@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,11 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -36,7 +32,6 @@ import app.notekea.resources.welcome_sample_title
 import org.jetbrains.compose.resources.stringResource
 
 private const val BULLET = "•  "
-private const val PREVIEW_WIDTH_DP = 360
 
 /**
  * A sample note and the chat answering from it, showing what the app is while there is no recent vault; screen readers
@@ -122,13 +117,5 @@ private fun SampleAnswer() {
                 color = colors.onPrimaryContainer
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun WelcomeSampleNotePreview() {
-    NotekeaPreviewThemes {
-        WelcomeSampleNote(Modifier.width(PREVIEW_WIDTH_DP.dp))
     }
 }

@@ -35,7 +35,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
@@ -45,10 +44,8 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopover
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.readableDate
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
 import app.notekea.resources.properties_empty
@@ -240,28 +237,6 @@ private fun summaryOf(property: NoteProperty): String = when (val value = proper
 
         value.items.joinToString(ITEMS_SEPARATOR) {
             if (isTags) TAG_MARK + it else it
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun PropertyChipPreview() {
-    NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            EditorPreviewData
-                .typedProperties
-                .properties
-                .take(n = 3)
-                .forEach {
-                    PropertyChip(
-                        it,
-                        emptyList(),
-                        emptyList(),
-                        {},
-                        null
-                    )
-                }
         }
     }
 }

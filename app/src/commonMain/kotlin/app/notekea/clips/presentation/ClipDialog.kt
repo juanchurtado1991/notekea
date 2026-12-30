@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.clips.domain.ClipStep
 import app.notekea.clips.domain.SectionLinks
@@ -21,7 +20,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusProgress
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.presentation.BrowserOffer
@@ -208,19 +206,4 @@ private fun messageOf(error: PageProblem): String {
     }
 
     return stringResource(resource)
-}
-
-@Preview
-@Composable
-private fun ClipDialogPreview() {
-    NotekeaPreviewThemes {
-        ClipDialog(
-            ClipDialogState(
-                true,
-                "https://example.com/sleep",
-                ClipStep.Checking
-            ),
-            {}
-        )
-    }
 }

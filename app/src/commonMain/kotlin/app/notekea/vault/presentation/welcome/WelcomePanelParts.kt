@@ -1,11 +1,9 @@
 package app.notekea.vault.presentation.welcome
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,23 +15,16 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaDialogButtons
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.displayPath
 import app.notekea.resources.Res
 import app.notekea.resources.welcome_new_vault_cancel
 import app.notekea.resources.welcome_new_vault_change_location
-import app.notekea.resources.welcome_new_vault_confirm
-import app.notekea.resources.welcome_new_vault_summary
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 520
 
 /** The folder a new or imported vault goes into, with Change; [summary] under it, in red when [isError]. */
 @Composable
@@ -112,34 +103,4 @@ internal fun Modifier.cancelOnEscape(onCancel: () -> Unit): Modifier = onPreview
     val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
     if (isEscape) onCancel()
     isEscape
-}
-
-@Preview
-@Composable
-private fun LocationRowPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            LocationRow(
-                WelcomePreviewData.newVaultForm.parentPath,
-                WelcomePreviewData.platformConventions,
-                {},
-                true,
-                stringResource(Res.string.welcome_new_vault_summary, WelcomePreviewData.newVaultForm.name),
-                false
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun PanelButtonsPreview() {
-    NotekeaPreviewThemes {
-        PanelButtons(
-            stringResource(Res.string.welcome_new_vault_confirm),
-            {},
-            {},
-            false
-        ) {}
-    }
 }

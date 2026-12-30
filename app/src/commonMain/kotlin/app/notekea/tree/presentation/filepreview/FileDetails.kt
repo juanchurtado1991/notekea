@@ -1,7 +1,6 @@
 package app.notekea.tree.presentation.filepreview
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -14,20 +13,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageBitmapConfig
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.KnownFiles
-import app.notekea.core.notes.domain.NoteFile
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaAttachmentImage
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.file_panel_image_size
@@ -38,10 +30,6 @@ import app.notekea.tree.presentation.view.revealLabel
 import org.jetbrains.compose.resources.stringResource
 
 private const val CONTENT_MAX_WIDTH_DP = 640
-private const val PREVIEW_HEIGHT = 120
-private const val PREVIEW_PANEL_HEIGHT_DP = 420
-private const val PREVIEW_PANEL_WIDTH_DP = 520
-private const val PREVIEW_WIDTH = 240
 
 /**
  * A file of the vault that is not a note, selected in the tree: its name and folder, then the
@@ -115,33 +103,3 @@ private fun detailLine(preview: FilePreview): String {
 }
 
 private const val DETAIL_SEPARATOR = " · "
-
-@Preview
-@Composable
-private fun FileDetailsPreview() {
-    NotekeaPreviewThemes {
-        Box(
-            Modifier
-                .width(
-                    width = PREVIEW_PANEL_WIDTH_DP.dp
-                ).height(PREVIEW_PANEL_HEIGHT_DP.dp)
-        ) {
-            FileDetails(
-                FilePreview(
-                    NoteFile(
-                        RelativePath("attachments/Arepas plate.png"),
-                        null,
-                        null
-                    ),
-                    ImageBitmap(
-                        PREVIEW_WIDTH,
-                        PREVIEW_HEIGHT,
-                        ImageBitmapConfig.Argb8888
-                    )
-                ),
-                PreviewPlatformConventions.linux,
-                {}
-            )
-        }
-    }
-}

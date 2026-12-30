@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.presentation.PropertyLabels
 import app.notekea.core.preferences.domain.CustomNames
@@ -33,7 +32,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegment
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegmentedControl
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.settings_properties_custom_name
@@ -180,10 +178,4 @@ private fun exampleOf(type: PropertyType): StringResource = when (type) {
     PropertyType.TEXT -> Res.string.settings_properties_type_text_hint
     PropertyType.NUMBER -> Res.string.settings_properties_type_number_hint
     PropertyType.DATE -> Res.string.settings_properties_type_date_hint
-}
-
-@Preview
-@Composable
-private fun NewPropertyCardPreview() {
-    NotekeaPreviewThemes { NewPropertyCard(PropertyPreferences(), {}) }
 }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,11 +28,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -45,8 +42,6 @@ private val BUTTON_SIZE = 22.dp
 
 /** The gap between a link and its button, which the pointer crosses without losing it. */
 private val GAP = NotekeaDimensions.SpacingS
-
-private const val PREVIEW_LINK = "the recipe"
 
 /** A text whose links show an Edit button while the pointer is over the link ([linkAt]) or over the button. */
 @Composable
@@ -184,21 +179,6 @@ private fun LinkEditButton(onClick: () -> Unit, modifier: Modifier) {
                 Modifier.size(NotekeaDimensions.BadgeIconSize),
                 MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun LinkEditAreaPreview() {
-    NotekeaPreviewThemes {
-        LinkEditArea(
-            { null },
-            { null },
-            {}
-        ) {
-            Text(PREVIEW_LINK)
-            LinkEditButton({}, Modifier)
         }
     }
 }

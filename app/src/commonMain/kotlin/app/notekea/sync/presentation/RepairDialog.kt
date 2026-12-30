@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -14,7 +13,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.sync_repair_changed
 import app.notekea.resources.sync_repair_explain
@@ -88,16 +86,4 @@ private fun ChangedHere(changedHere: List<RelativePath>) {
         stringResource(Res.string.sync_repair_changed, names),
         maxLines = 2
     )
-}
-
-@Preview
-@Composable
-private fun RepairDialogPreview() {
-    NotekeaPreviewThemes {
-        RepairDialog(
-            listOf(RelativePath("Ideas/Plan.md"), RelativePath("Lisbon trip.md")),
-            {},
-            {}
-        )
-    }
 }

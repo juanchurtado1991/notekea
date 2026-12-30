@@ -14,20 +14,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolButton
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolMenu
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryCatalog
 import app.notekea.query.domain.QuerySort
 import app.notekea.query.domain.VaultQuery
 import app.notekea.query.presentation.model.QueryIntent
-import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.query.presentation.model.QueryState
 import app.notekea.resources.Res
 import app.notekea.resources.query_add_filter
@@ -180,16 +177,4 @@ private fun ColumnsMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
             }
         )
     )
-}
-
-@Preview
-@Composable
-private fun QueryBarPreview() {
-    NotekeaPreviewThemes {
-        QueryBar(
-            QueryPreviewData.state,
-            RelativePath("Books/Reading list.md"),
-            {}
-        )
-    }
 }

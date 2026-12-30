@@ -6,8 +6,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -34,15 +32,12 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.menus.isContextMenuKey
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -56,7 +51,6 @@ import app.notekea.resources.tree_new_note_from_template
 import app.notekea.resources.tree_untitled_folder
 import app.notekea.resources.tree_untitled_note
 import app.notekea.tree.domain.TreeRow
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import org.jetbrains.compose.resources.stringResource
@@ -64,8 +58,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val EMPTY_ROWS_BELOW = 2
 private const val DROP_TINT_ALPHA = 0.18f
 private const val DRAGGED_ALPHA = 0.5f
-private const val PREVIEW_HEIGHT_DP = 320
-private const val PREVIEW_WIDTH_DP = 260
 
 // Room below the last row, so there is always empty space to click or right-click for the root.
 private val TREE_PADDING = PaddingValues(
@@ -354,35 +346,6 @@ private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeInte
         else -> {
             null
         }
-    }
-}
-
-@Preview
-@Composable
-private fun TreeListPreview() {
-    NotekeaPreviewThemes {
-        TreeList(
-            TreePreviewData.state(),
-            {},
-            Modifier
-                .width(width = PREVIEW_WIDTH_DP.dp)
-                .height(PREVIEW_HEIGHT_DP.dp)
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun TreeListRenamingPreview() {
-    NotekeaPreviewThemes {
-        TreeList(
-            TreePreviewData.renamingState(),
-            {},
-            Modifier
-                .width(
-                    width = PREVIEW_WIDTH_DP.dp
-                ).height(PREVIEW_HEIGHT_DP.dp)
-        )
     }
 }
 

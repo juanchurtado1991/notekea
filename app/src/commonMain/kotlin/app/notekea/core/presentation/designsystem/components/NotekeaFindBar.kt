@@ -28,10 +28,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.fields.SUBMIT_KEYS
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -42,8 +40,6 @@ import app.notekea.resources.find_bar_previous
 import org.jetbrains.compose.resources.stringResource
 
 private const val FIELD_WIDTH_DP = 240
-private const val PREVIEW_COUNT = "2 of 5"
-private const val PREVIEW_QUERY = "arepas"
 
 /**
  * The field takes focus when the bar appears. Enter goes to the next match, Shift+Enter to the previous one and Esc
@@ -184,19 +180,4 @@ private fun handleFindKey(
     }
 
     return true
-}
-
-@Preview
-@Composable
-private fun NotekeaFindBarPreview() {
-    NotekeaPreviewThemes {
-        NotekeaFindBar(
-            PREVIEW_QUERY,
-            {},
-            PREVIEW_COUNT,
-            {},
-            {},
-            {}
-        )
-    }
 }

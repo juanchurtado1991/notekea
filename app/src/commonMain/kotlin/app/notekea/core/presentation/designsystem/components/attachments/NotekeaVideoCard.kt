@@ -1,43 +1,27 @@
 package app.notekea.core.presentation.designsystem.components.attachments
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val THUMBNAIL_WIDTH_DP = 120
 private const val VIDEO_RATIO = 16f / 9f
 private const val PLAY_DP = 28
-private const val PREVIEW_TITLE = "Cómo hacer arepas"
-private const val PREVIEW_SUBTITLE = "YouTube · 3:10"
-private const val PREVIEW_PLAY = "Play"
 
 /** A video in a note before it plays; nothing is loaded until [onPlay]. Without a [thumbnail] it shows a play mark. */
 @Composable
@@ -94,18 +78,5 @@ private fun Thumbnail(thumbnail: ImageBitmap?) {
                 colors.onPrimary
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaVideoCardPreview() {
-    NotekeaPreviewThemes {
-        NotekeaVideoCard(
-            PREVIEW_TITLE,
-            PREVIEW_SUBTITLE,
-            PREVIEW_PLAY,
-            {}
-        )
     }
 }

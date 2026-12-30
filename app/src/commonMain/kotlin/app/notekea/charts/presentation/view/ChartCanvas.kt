@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -27,8 +26,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
@@ -37,7 +34,6 @@ import app.notekea.charts.domain.ChartGeometry
 import app.notekea.charts.domain.ChartLayout
 import app.notekea.charts.domain.ChartNode
 import app.notekea.charts.domain.ChartShape
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import kotlin.math.roundToInt
 
 private const val HANDLE_RADIUS = 7f
@@ -368,23 +364,4 @@ private suspend fun AwaitPointerEventScope.wheel(editing: ChartEditing) {
     val factor = if (change.scrollDelta.y > 0) 1 / ZOOM_STEP else ZOOM_STEP
     editing.zoom(factor, change.position)
     change.consume()
-}
-
-@Preview
-@Composable
-private fun ChartCanvasPreview() {
-    val editing = remember {
-        ChartEditing({ ChartSamples.ORDERS })
-    }
-
-    NotekeaPreviewThemes {
-        ChartCanvas(
-            ChartSamples.ORDERS,
-            editing,
-            {},
-            {},
-            "Orders",
-            Modifier.size(600.dp, 400.dp)
-        )
-    }
 }

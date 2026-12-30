@@ -32,7 +32,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.toSize
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
@@ -43,7 +42,6 @@ import app.notekea.core.platform.domain.ShortcutKey
 import app.notekea.core.platform.domain.ShortcutModifier
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.resources.Res
@@ -237,15 +235,3 @@ private fun add(
         at.y.roundToInt()
     )
 )
-
-@Preview
-@Composable
-private fun ChartEditorPreview() {
-    NotekeaPreviewThemes {
-        ChartEditor(
-            ChartSamples.ORDERS,
-            ChartEditorActions({}),
-            "Orders"
-        )
-    }
-}

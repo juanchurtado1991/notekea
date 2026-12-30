@@ -39,11 +39,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val TEXT_LINES = 2
 private const val PASSAGE_GAP_DP = 2
@@ -53,10 +50,6 @@ private const val TEXT_START_DP = 22
 
 // The folder gives way to the title: it never takes more than this.
 private const val SUBTITLE_MAX_DP = 150
-private const val PREVIEW_TITLE = "Tomato soup"
-private const val PREVIEW_FOLDER = "Recipes"
-private const val PREVIEW_TEXT = "Ripe tomatoes roasted with garlic. Summer tomatoes from the beds make it sweeter."
-private const val PREVIEW_HIGHLIGHT_START = 35
 
 /**
  * A row quoting a passage with its [highlights] marked. Its [actions] show on hover or keyboard focus, or always when
@@ -215,19 +208,4 @@ private fun marked(
                 range.last + 1
             )
         }
-}
-
-@Preview
-@Composable
-private fun NotekeaPassageRowPreview() {
-    NotekeaPreviewThemes {
-        NotekeaPassageRow(
-            PREVIEW_TITLE,
-            PREVIEW_FOLDER,
-            PREVIEW_TEXT,
-            listOf(PREVIEW_HIGHLIGHT_START..PREVIEW_TEXT.lastIndex),
-            NotekeaIcons.Note,
-            {}
-        )
-    }
 }

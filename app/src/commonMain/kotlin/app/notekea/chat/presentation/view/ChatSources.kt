@@ -16,12 +16,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.writing.ReadPage
-import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.components.NotekeaCitationChip
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.resources.Res
@@ -131,18 +128,6 @@ private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun ChatSourcesPreview() {
-    NotekeaPreviewThemes {
-        ChatSources(
-            ChatPreviewData.sources,
-            listOf(ReadPage("https://ghost.dev/docs", "Ghost Serializer")),
-            {}
         )
     }
 }

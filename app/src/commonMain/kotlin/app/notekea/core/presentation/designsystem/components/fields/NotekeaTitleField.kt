@@ -1,7 +1,5 @@
 package app.notekea.core.presentation.designsystem.components.fields
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -24,23 +22,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import kotlinx.coroutines.flow.drop
-
-private const val PREVIEW_TITLE = "Tomato plan"
-private const val PREVIEW_WIDTH_DP = 420
 
 /**
  * A title edited in place: Enter or leaving commits a change, Esc restores [value]; [onEdit] runs on typing after a
@@ -123,23 +110,4 @@ private fun Modifier.titleUnderline(color: Color): Modifier = drawBehind {
         Offset(size.width, y),
         width
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaTitleFieldPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaTitleField(PREVIEW_TITLE, {}, PREVIEW_TITLE)
-
-            Box(Modifier.height(NotekeaDimensions.SpacingM))
-
-            NotekeaTitleField(
-                PREVIEW_TITLE,
-                {},
-                PREVIEW_TITLE,
-                isError = true
-            )
-        }
-    }
 }

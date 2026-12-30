@@ -4,17 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-
-private const val PREVIEW_WIDTH_DP = 520
-private const val PREVIEW_HEIGHT_DP = 340
 
 @Composable
 fun NotekeaVideoFrame(
@@ -31,18 +23,5 @@ fun NotekeaVideoFrame(
         ) { video() }
 
         controls()
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaVideoFramePreview() {
-    NotekeaPreviewThemes {
-        NotekeaVideoFrame(
-            {},
-            Modifier
-                .width(width = PREVIEW_WIDTH_DP.dp)
-                .height(PREVIEW_HEIGHT_DP.dp)
-        ) {}
     }
 }

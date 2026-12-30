@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -28,10 +26,4 @@ fun SyncSettingsScreen(
         modifier,
         spotlight
     )
-}
-
-@Preview
-@Composable
-private fun SyncSettingsScreenPreview() {
-    NotekeaPreviewThemes { SyncSettingsContent(SyncSettingsState(), {}) }
 }

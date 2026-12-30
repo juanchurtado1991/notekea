@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -18,11 +17,8 @@ import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.TableAlignment
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import com.mikepenz.markdown.compose.elements.LocalTableRowIndex
 import com.mikepenz.markdown.compose.elements.MarkdownTable
@@ -30,10 +26,6 @@ import com.mikepenz.markdown.compose.elements.MarkdownTableBasicText
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
-
-private const val PREVIEW_TABLE =
-    "| Item | Qty | Note |\n| :-- | --: | :-: |\n| Corn flour | 2 | cups |\n| Salt | 1 | pinch |\n"
-private const val PREVIEW_WIDTH_DP = 520
 
 /**
  * A modifier for each table cell by row (header is 0) and column, so the editor can take their clicks; null draws plain
@@ -122,13 +114,3 @@ private fun alignmentsOf(content: String, table: ASTNode): List<TableAlignment> 
     ?.getTextInNode(allFileText = content)
     ?.let { TableAlignment.ofRow(it.toString()) }
     .orEmpty()
-
-@Preview
-@Composable
-private fun NotekeaMarkdownTablePreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaMarkdown(PREVIEW_TABLE)
-        }
-    }
-}

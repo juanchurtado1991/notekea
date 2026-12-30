@@ -1,21 +1,15 @@
 package app.notekea.tree.presentation.filepreview
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.KnownFiles
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val PDF_EXTENSION = "pdf"
-private val PREVIEW_FILES = listOf("plate.png", "menu.pdf", "song.mp3", "list.txt")
 
 /** The icon of a file that is not a note, by its kind: a picture, a sound or a video, or anything else (a PDF too). */
 fun fileIconOf(path: RelativePath): ImageVector = when {
@@ -35,24 +29,6 @@ fun fileTintOf(path: RelativePath): Color? = when {
     extensionOf(path = path) == PDF_EXTENSION -> NotekeaColors.filePdf
     KnownFiles.isMedia(path) -> NotekeaColors.fileMedia
     else -> null
-}
-
-@Preview
-@Composable
-private fun fileTintOfPreview() {
-    NotekeaPreviewThemes {
-        Row {
-            PREVIEW_FILES.forEach { name ->
-                val path = RelativePath(name)
-
-                Icon(
-                    fileIconOf(path),
-                    name,
-                    tint = fileTintOf(path) ?: MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
 }
 
 private fun extensionOf(path: RelativePath): String = path.extension.lowercase()

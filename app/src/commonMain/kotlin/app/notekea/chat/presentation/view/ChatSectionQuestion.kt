@@ -6,12 +6,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.writing.ClipAsked
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_section_clip
@@ -175,36 +173,4 @@ private fun Heading(text: String) {
         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface
     )
-}
-
-@Preview
-@Composable
-private fun ChatSectionQuestionPreview() {
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
-            ChatSectionQuestion(
-                SectionAsked(
-                    "https://example.com/docs/",
-                    "https://example.com/docs/",
-                    23,
-                    0,
-                    canGoDeeper = true,
-                    isIndex = true
-                ),
-                { _, _, _ -> }
-            )
-
-            ChatSectionQuestion(
-                SectionAsked(
-                    "https://example.com/docs/",
-                    "https://example.com/docs/",
-                    176,
-                    0,
-                    depth = 2,
-                    isCounted = true
-                ),
-                { _, _, _ -> }
-            )
-        }
-    }
 }

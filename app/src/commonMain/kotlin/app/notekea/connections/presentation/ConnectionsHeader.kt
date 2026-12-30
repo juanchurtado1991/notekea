@@ -2,7 +2,6 @@ package app.notekea.connections.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,9 +18,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
@@ -82,17 +79,6 @@ internal fun ConnectionsHeader(
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun ConnectionsHeaderPreview() {
-    NotekeaPreviewThemes {
-        Column {
-            ConnectionsHeader("Linked from", 1)
-            ConnectionsHeader("Already linked", 2, false, {})
         }
     }
 }

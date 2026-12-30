@@ -73,8 +73,4 @@ internal object TreePreviewData {
     )
 
     fun sidebarHiddenState(): VaultTreeState = state().withPreferences { it.copy(isSidebarCollapsed = true) }
-
-    fun renamingState(): VaultTreeState = state().copy(
-        renaming = RenameDraft(TOMATO_PLAN, "Tomato plan 2027")
-    )
 }

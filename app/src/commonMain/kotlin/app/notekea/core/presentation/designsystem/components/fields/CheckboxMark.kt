@@ -17,10 +17,8 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -72,16 +70,4 @@ internal fun Modifier.checkable(checked: Boolean, onClick: () -> Unit): Modifier
         .clickable(role = Role.Checkbox, onClick = onClick)
         .pointerHoverIcon(icon = PointerIcon.Hand)
         .semantics { stateDescription = state }
-}
-
-@Preview
-@Composable
-private fun CheckboxMarkPreview() {
-    NotekeaPreviewThemes { CheckboxMark(true) }
-}
-
-@Preview
-@Composable
-private fun checkablePreview() {
-    NotekeaPreviewThemes { CheckboxMark(false, Modifier.checkable(false) {}) }
 }

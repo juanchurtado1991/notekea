@@ -9,15 +9,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
-import app.notekea.core.notes.domain.frontmatter.PropertyType
-import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.settings.SettingsSpotlight
@@ -106,21 +102,5 @@ private fun CardGrid(cards: List<@Composable (Modifier) -> Unit>) {
                 }
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun PropertySettingsPreview() {
-    NotekeaPreviewThemes {
-        PropertySettings(
-            PropertyPreferences(
-                custom = listOf(
-                    CustomProperty("assignee", PropertyType.TEXT, "Juan")
-                )
-            ),
-            {},
-            null
-        )
     }
 }

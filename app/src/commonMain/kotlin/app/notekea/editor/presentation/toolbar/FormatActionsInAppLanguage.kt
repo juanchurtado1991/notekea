@@ -1,11 +1,8 @@
 package app.notekea.editor.presentation.toolbar
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.markdown.CalloutKind
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.LineStyle
 import app.notekea.resources.Res
@@ -101,14 +98,4 @@ private fun calloutTitle(kind: CalloutKind): StringResource = when (kind) {
     CalloutKind.BUG -> Res.string.format_callout_bug
     CalloutKind.EXAMPLE -> Res.string.format_callout_example
     CalloutKind.QUOTE -> Res.string.format_callout_quote
-}
-
-@Preview
-@Composable
-private fun formatActionsPreview() {
-    NotekeaPreviewThemes {
-        Text(
-            formatActions().calloutTitles.values.joinToString()
-        )
-    }
 }

@@ -2,7 +2,6 @@ package app.notekea.core.presentation.designsystem.components.feedback
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -11,13 +10,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
 private const val HEIGHT_DP = 2
-private const val PREVIEW_LABEL = "Working"
-private const val PREVIEW_WIDTH_DP = 240
 
 /**
  * A moving hairline in place of a divider while work of unknown length runs; [label] is announced to screen readers.
@@ -34,15 +29,4 @@ fun NotekeaLoadingLine(label: String, modifier: Modifier = Modifier) {
         StrokeCap.Butt,
         0.dp
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaLoadingLinePreview() {
-    NotekeaPreviewThemes {
-        NotekeaLoadingLine(
-            PREVIEW_LABEL,
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
-        )
-    }
 }

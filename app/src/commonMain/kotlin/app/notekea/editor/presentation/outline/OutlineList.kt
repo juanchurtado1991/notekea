@@ -1,7 +1,6 @@
 package app.notekea.editor.presentation.outline
 
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,17 +29,14 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.core.presentation.designsystem.components.NotekeaTreeItem
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.followItem
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.outline_go_to
 import app.notekea.resources.outline_label
@@ -216,20 +212,4 @@ private fun outlineKey(
     action?.invoke()
 
     return move != null || action != null
-}
-
-@Preview
-@Composable
-private fun OutlineListPreview() {
-    NotekeaPreviewThemes {
-        Column {
-            OutlineList(
-                EditorPreviewData.outline,
-                { 1 },
-                remember { FocusRequester() },
-                {},
-                {}
-            )
-        }
-    }
 }

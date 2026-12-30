@@ -22,19 +22,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.sidebarSurface
 
 private const val DIVIDER_WIDTH_DP = 20
 private const val BADGE_DP = 16
 private const val BADGE_MOST = 99
 private const val BADGE_PADDING_DP = 3
-private const val PREVIEW_HEIGHT_DP = 260
 
 /**
  * A strip of icon buttons along the window's edge that stays when its panel is hidden. [items] leave the keyboard where
@@ -150,27 +146,6 @@ private fun CountBadge(count: Int, modifier: Modifier) {
             style = MaterialTheme.typography.labelSmall,
             color = colors.onPrimary,
             maxLines = 1
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaToolRailPreview() {
-    NotekeaPreviewThemes {
-        NotekeaToolRail(
-            listOf(
-                NotekeaToolRailItem(
-                    NotekeaIcons.Files,
-                    "Files",
-                    {},
-                    isSelected = true
-                ),
-                NotekeaToolRailItem(NotekeaIcons.Find, "Search notes", {}),
-                NotekeaToolRailItem(NotekeaIcons.NewNote, "New note", {})
-            ),
-            "Sidebar tools",
-            Modifier.height(PREVIEW_HEIGHT_DP.dp)
         )
     }
 }

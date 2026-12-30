@@ -1,15 +1,12 @@
 package app.notekea.chat.presentation.view
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.llm.domain.ModelSize
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.llm.nameResource
 import org.jetbrains.compose.resources.stringResource
@@ -25,14 +22,4 @@ internal fun ChatModelLabel(tier: ModelSize, modifier: Modifier = Modifier) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
-}
-
-@Preview
-@Composable
-private fun ChatModelLabelPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.padding(NotekeaDimensions.SpacingS)) {
-            ChatModelLabel(ModelSize.STANDARD)
-        }
-    }
 }

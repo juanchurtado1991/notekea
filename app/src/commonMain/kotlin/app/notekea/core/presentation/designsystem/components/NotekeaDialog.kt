@@ -1,30 +1,21 @@
 package app.notekea.core.presentation.designsystem.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val ELEVATION_DP = 12
 private const val DEFAULT_SIDE_DP = 340
 private const val MIN_SIDE_DP = 260
-private const val PREVIEW_HEIGHT_DP = 200
-private const val PREVIEW_TEXT = "About Notekea"
-private const val PREVIEW_WIDTH_DP = 360
 
 /**
  * A modal panel: Esc or a click outside calls [onDismiss]. A [side] card beside [content], as tall, [sideWidth] wide or
@@ -94,18 +85,4 @@ private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> 
         shadowElevation = ELEVATION_DP.dp,
         content = content
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaDialogPreview() {
-    NotekeaPreviewThemes {
-        NotekeaDialogSurface(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
-            Box(Modifier.padding(NotekeaDimensions.SpacingXl)) {
-                Text(PREVIEW_TEXT)
-            }
-        }
-    }
 }

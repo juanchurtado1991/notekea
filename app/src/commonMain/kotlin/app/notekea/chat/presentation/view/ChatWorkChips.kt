@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -13,13 +12,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.context.WorkPlace
 import app.notekea.chat.presentation.model.WorkPart
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_work_charts
@@ -39,7 +35,6 @@ private const val SELECTED_CHARS = 24
 private const val ELLIPSIS = "…"
 private const val ADD_MARK = "+ "
 private const val FULL_ROUND = 50
-private const val PREVIEW_WIDTH_DP = 320
 
 private val VIEW_NAMES: Map<WorkPlace, StringResource> = mapOf(
     WorkPlace.GRAPH to Res.string.chat_work_graph,
@@ -131,24 +126,4 @@ private fun placeOf(working: WorkContext): String {
     }
 
     return listOfNotNull(name, working.section).joinToString(" · ")
-}
-
-@Preview
-@Composable
-private fun ChatWorkChipsPreview() {
-    NotekeaPreviewThemes {
-        ChatWorkChips(
-            WorkContext(
-                WorkPlace.NOTE,
-                "Recipes/Arepas",
-                "Ingredients",
-                "2 1/2 cups warm water"
-            ),
-            true,
-            false,
-            {},
-            {},
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
-        )
-    }
 }

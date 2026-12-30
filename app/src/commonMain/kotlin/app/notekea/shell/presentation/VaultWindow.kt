@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import app.notekea.ai.presentation.ModelDownloadViewModel
@@ -26,7 +25,6 @@ import app.notekea.connections.presentation.NoteMentionsViewModel
 import app.notekea.connections.presentation.RelatedNotesViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.WindowShortcut
@@ -68,13 +66,9 @@ import app.notekea.templates.presentation.TemplatePickerContent
 import app.notekea.templates.presentation.TemplatePickerIntent
 import app.notekea.templates.presentation.TemplatePickerViewModel
 import app.notekea.templates.presentation.TemplateTarget
-import app.notekea.tree.presentation.filepreview.PreviewNoteContent
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeState
 import app.notekea.tree.presentation.tags.TagPickerContent
 import app.notekea.tree.presentation.tags.TagPickerViewModel
-import app.notekea.tree.presentation.view.SidebarRailActions
-import app.notekea.tree.presentation.view.VaultTreeContent
 import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -399,18 +393,5 @@ private fun TemplateShortcut(
                 )
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun VaultWindowPreview() {
-    NotekeaPreviewThemes {
-        VaultTreeContent(
-            TreePreviewData.state(),
-            TreePreviewData.VAULT_NAME,
-            {},
-            SidebarRailActions()
-        ) { PreviewNoteContent(TreePreviewData.state().selectedPath) }
     }
 }

@@ -1,22 +1,16 @@
 package app.notekea.ai.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.download.presentation.InstallationView
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
 import app.notekea.resources.Res
@@ -28,9 +22,6 @@ import app.notekea.resources.models_in_use
 import app.notekea.resources.models_progress_label
 import app.notekea.resources.models_use
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_SEARCH_SHARE = 6
-private const val PREVIEW_WIDTH_DP = 420
 
 /** What can be done with [row] in its [status]; the [isFeatured] card's download is the primary button. */
 @Composable
@@ -169,40 +160,4 @@ private fun downloadText(
         formatBytes(downloadBytes),
         formatBytes(searchBytes)
     )
-}
-
-@Preview
-@Composable
-private fun ModelActionsPreview() {
-    NotekeaPreviewThemes {
-        Column(
-            Modifier.width(PREVIEW_WIDTH_DP.dp),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-        ) {
-            val row = ModelManagerSamples.medium
-
-            listOf(
-                ModelStatus.NotInstalled,
-                ModelStatus.Installed,
-                ModelStatus.InUse,
-                ModelStatus.Waiting
-            ).forEach {
-                ModelActions(
-                    row,
-                    it,
-                    true,
-                    {},
-                    row.downloadBytes / PREVIEW_SEARCH_SHARE
-                )
-            }
-
-            ModelActions(
-                row,
-                ModelStatus.Failed(DownloadError.Network),
-                true,
-                {},
-                null
-            )
-        }
-    }
 }

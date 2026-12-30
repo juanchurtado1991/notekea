@@ -1,9 +1,7 @@
 package app.notekea.core.presentation.designsystem.components.fields
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -24,15 +21,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-private const val PREVIEW_ERROR = "Choose a name without characters like / or :"
-private const val PREVIEW_INVALID = "a/b"
-private const val PREVIEW_PLACEHOLDER = "Search notes…"
-private const val PREVIEW_VALUE = "pricing"
 private val FIELD_PADDING = PaddingValues(
     NotekeaDimensions.SpacingM,
     NotekeaDimensions.SpacingXs
@@ -151,22 +142,4 @@ private fun FieldDecoration(
             )
         }
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaTextFieldPreview() {
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            NotekeaTextField("", {}, placeholder = PREVIEW_PLACEHOLDER)
-
-            NotekeaTextField(
-                PREVIEW_VALUE,
-                {},
-                placeholder = PREVIEW_PLACEHOLDER
-            )
-
-            NotekeaTextField(PREVIEW_INVALID, {}, errorText = PREVIEW_ERROR)
-        }
-    }
 }

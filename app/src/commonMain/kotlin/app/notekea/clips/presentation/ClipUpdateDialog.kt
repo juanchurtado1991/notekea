@@ -1,7 +1,6 @@
 package app.notekea.clips.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -9,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.clips.domain.UpdateStep
 import app.notekea.core.notes.domain.RelativePath
@@ -18,8 +16,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.clip_cancel
 import app.notekea.resources.clip_update_close
@@ -143,38 +139,4 @@ private fun Summary(done: UpdateStep.Done) {
 
 private fun namesOf(notes: List<RelativePath>): String = notes.joinToString(limit = MOST_NAMED) {
     it.nameWithoutExtension
-}
-
-@Preview
-@Composable
-private fun ClipUpdateDialogPreview() {
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
-            ClipUpdateDialog(
-                ClipUpdateState(
-                    UpdateStep.Reading(
-                        11,
-                        45,
-                        "https://developer.android.com/develop/ui/compose/layouts"
-                    ),
-                    true
-                ),
-                {}
-            )
-
-            ClipUpdateDialog(
-                ClipUpdateState(
-                    UpdateStep.Done(
-                        listOf(RelativePath("Web sources/Docs.md")),
-                        unchanged = 27,
-                        failed = 1,
-                        edited = listOf(RelativePath("Web sources/Sleep.md")),
-                        copied = listOf(RelativePath("Web sources/Docs.md"))
-                    ),
-                    true
-                ),
-                {}
-            )
-        }
-    }
 }

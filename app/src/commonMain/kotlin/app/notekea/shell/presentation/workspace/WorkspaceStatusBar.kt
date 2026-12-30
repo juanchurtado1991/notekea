@@ -6,14 +6,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusBar
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusLabel
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusProgress
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusSeparator
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -36,8 +34,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
-private const val PREVIEW_PATH = "Editor/Tasks and callouts.md"
-private const val PREVIEW_VAULT = "Playground Vault"
 
 /**
  * Left: where the user is ([path]), a click shows it in Files; right: the first scan, the search index and, for a note,
@@ -181,20 +177,4 @@ internal fun cursorOf(text: CharSequence, offset: Int): Pair<Int, Int> {
     }
 
     return lines to end - lineStart + 1
-}
-
-@Preview
-@Composable
-private fun WorkspaceStatusBarPreview() {
-    NotekeaPreviewThemes {
-        WorkspaceStatusBar(
-            PREVIEW_VAULT,
-            true,
-            {},
-            path = RelativePath(PREVIEW_PATH),
-            kind = TabKind.NOTE,
-            editor = EditorState(),
-            buffer = TextFieldState()
-        )
-    }
 }

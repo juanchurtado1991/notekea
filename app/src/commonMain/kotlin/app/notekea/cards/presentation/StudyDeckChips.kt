@@ -23,10 +23,8 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.cards.domain.FolderDeck
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -136,22 +134,6 @@ private fun DeckChip(
                 .padding(horizontal = NotekeaDimensions.SpacingXs),
             style = MaterialTheme.typography.labelSmall,
             color = count
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun StudyDeckChipsPreview() {
-    NotekeaPreviewThemes {
-        StudyDeckChips(
-            listOf(
-                FolderDeck(RelativePath("kmp"), 12),
-                FolderDeck(RelativePath("contracts"), 8)
-            ),
-            20,
-            {},
-            RelativePath("kmp")
         )
     }
 }

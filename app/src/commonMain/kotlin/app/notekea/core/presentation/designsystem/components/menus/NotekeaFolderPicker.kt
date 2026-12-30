@@ -13,24 +13,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val NAME_WIDTH_DP = 160
 private const val SEPARATOR = "/"
-private val PREVIEW_FOLDERS = listOf("Nature", "Nature/Birds", "Recipes")
-
-private val PREVIEW_LABELS = NotekeaFolderLabels(
-    "Save in",
-    "Vault root",
-    "New folder…",
-    "inside",
-    "Folder name"
-)
 
 /**
  * Where a new note goes: the folder as a pop-up of the root and [folders], then "New folder…". A folder not in
@@ -134,17 +123,4 @@ private fun Label(text: String) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaFolderPickerPreview() {
-    NotekeaPreviewThemes {
-        NotekeaFolderPicker(
-            "Nature",
-            PREVIEW_FOLDERS,
-            PREVIEW_LABELS,
-            {}
-        )
-    }
 }

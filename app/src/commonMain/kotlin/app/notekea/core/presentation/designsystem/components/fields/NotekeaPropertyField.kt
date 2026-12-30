@@ -10,36 +10,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 
 private const val FIELD_VERTICAL_PADDING_DP = 2
-private const val PREVIEW_PLACEHOLDER = "Empty"
-private const val PREVIEW_VALUE = "In progress"
-private const val PREVIEW_WIDTH_DP = 240
 
 /**
  * A value edited in place, plain text until hovered or focused: Enter or leaving commits, Esc restores [value], and
@@ -146,28 +133,4 @@ private fun FieldFrame(
                 FIELD_VERTICAL_PADDING_DP.dp
             )
     ) { content() }
-}
-
-@Preview
-@Composable
-private fun NotekeaPropertyFieldPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaPropertyField(
-                PREVIEW_VALUE,
-                {},
-                placeholder = PREVIEW_PLACEHOLDER
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaPropertyFieldEmptyPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaPropertyField("", {}, placeholder = PREVIEW_PLACEHOLDER)
-        }
-    }
 }

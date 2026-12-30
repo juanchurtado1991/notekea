@@ -8,9 +8,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
 private const val LETTER_SPACING_SP = -0.5f
 private const val WORDMARK_HEAD = "Note"
@@ -36,10 +34,4 @@ fun NotekeaWordmark(modifier: Modifier = Modifier) {
             letterSpacing = LETTER_SPACING_SP.sp
         )
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaWordmarkPreview() {
-    NotekeaPreviewThemes { NotekeaWordmark() }
 }
