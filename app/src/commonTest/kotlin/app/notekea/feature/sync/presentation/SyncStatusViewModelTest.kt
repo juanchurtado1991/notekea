@@ -114,6 +114,36 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `a folder that cannot be read is named while the vault tries again, until it can`() = runTest(testDispatcher) {
+        val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)
+        val steps = listOf(SyncStatus.FolderUnreadable(TRIPS), SyncStatus.Syncing, SyncStatus.UpToDate)
+
+        val named = steps.map {
+            sync.status.value = it
+            advanceUntilIdle()
+            viewModel.state.value.unreadable
+        }
+
+        assertEquals(listOf(TRIPS, TRIPS, null), named)
+    }
+
+    @Test
+    fun `a token the keychain did not keep is told until OK`() = runTest(testDispatcher) {
+        val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)
+        sync.isTokenUnkept.value = true
+        advanceUntilIdle()
+        val told = viewModel.state.value.isTokenUnkept
+
+        viewModel.onIntent(SyncStatusIntent.OnTokenDismiss)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<Any?>(true, false, listOf("start", "acknowledge token")),
+            listOf(told, viewModel.state.value.isTokenUnkept, sync.calls)
+        )
+    }
+
+    @Test
     fun `a longer list of files gone closes the question, which was about the shorter one`() = runTest(testDispatcher) {
         val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)
         sync.status.value = SyncStatus.NotesGone(listOf(PLAN, FILM))
@@ -130,5 +160,6 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
         const val VAULT = "/vaults/Notes"
         val PLAN = RelativePath("Plan.md")
         val FILM = RelativePath("Videos/Film.mp4")
+        val TRIPS = RelativePath("Trips")
     }
 }
