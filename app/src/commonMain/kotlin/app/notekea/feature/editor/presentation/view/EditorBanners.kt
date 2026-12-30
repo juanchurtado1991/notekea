@@ -28,6 +28,7 @@ import app.notekea.resources.editor_deleted_message
 import app.notekea.resources.editor_keep_mine
 import app.notekea.resources.editor_load_failed
 import app.notekea.resources.editor_load_theirs
+import app.notekea.resources.editor_reading_failed
 import app.notekea.resources.editor_restore
 import app.notekea.resources.editor_retry
 import app.notekea.resources.editor_save_failed
@@ -62,6 +63,8 @@ internal fun EditorBanners(
         state.saveError?.let { error ->
             ErrorBanner(stringResource(Res.string.editor_save_failed, notesErrorMessage(error, platformConventions)))
         }
+
+        if (state.hasReadingFailed) ErrorBanner(stringResource(Res.string.editor_reading_failed))
 
         state.videoCompression?.let { compression ->
             CompressionBanner(compression, { onIntent(EditorIntent.OnVideoCompressionCancel) })

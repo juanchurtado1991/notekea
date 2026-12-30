@@ -187,6 +187,7 @@
     <string name="editor_load_theirs">Cargar la otra</string>
     <string name="editor_next_day">Nota diaria siguiente</string>
     <string name="editor_previous_day">Nota diaria anterior</string>
+    <string name="editor_reading_failed">Algo de lo que muestra esta nota, como lo incrustado o su esquema, no se pudo volver a leer. Tu texto no está afectado.</string>
     <string name="editor_restore">Restaurar</string>
     <string name="editor_retry">Reintentar</string>
     <string name="editor_save_failed">Aún no se guardó: %1$s</string>

@@ -38,6 +38,25 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
         }
 
     @Test
+    fun `a reading that breaks is not told as a note not saved, and is forgotten once it is read`() =
+        runViewModelTest(::viewModel) {
+            open("![[menu.pdf]]\n")
+            val soup = RelativePath("Recipes/Soup.md")
+            fixture.putOnDisk(soup, "Hot.")
+            fixture.attachmentStore.failure = IllegalStateException("broken")
+            type("![[Soup]]\n")
+            val broken = viewModel.state.value
+            fixture.attachmentStore.failure = null
+            type("![[menu.pdf]]\n\nMore")
+            val mended = viewModel.state.value
+
+            assertEquals(
+                listOf(null, true, null, false),
+                listOf(broken.saveError, broken.hasReadingFailed, mended.saveError, mended.hasReadingFailed)
+            )
+        }
+
+    @Test
     fun `a listing that fails keeps the last one, so the files already found stay found`() =
         runViewModelTest(::viewModel) {
             open("![[menu.pdf]]\n")
