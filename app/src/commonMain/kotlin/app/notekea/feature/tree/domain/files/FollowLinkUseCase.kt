@@ -79,20 +79,23 @@ class FollowLinkUseCase(
 
             else -> {
                 createMissingFolders(noteFileOperations, vaultPath, folder)
-                    ?: createAt(vaultPath, folder, path.name)
+                    ?: openOrCreate(vaultPath, folder, path.name)
             }
         }
     }
 
-    private suspend fun createAt(
+    // The vault as known may be behind the disk: at the start, or when another program just made the note.
+    private suspend fun openOrCreate(
         vaultPath: String,
         folder: RelativePath,
         name: String
-    ): Outcome<FollowedLink, NotesError> = createNote(
-        vaultPath = vaultPath,
-        folder = folder,
-        baseName = name
-    ).map { FollowedLink(it, true) }
+    ): Outcome<FollowedLink, NotesError> {
+        val place = noteFileOperations.placeOf(vaultPath, folder.child(name + RelativePath.MARKDOWN_EXTENSION))
+        val isThere = noteFileOperations.exists(vaultPath, place)
+        if (isThere) return Outcome.Success(FollowedLink(place, false))
+
+        return createNote(vaultPath, folder, name).map { FollowedLink(it, true) }
+    }
 
     private companion object {
         const val HIDDEN_PREFIX = "."

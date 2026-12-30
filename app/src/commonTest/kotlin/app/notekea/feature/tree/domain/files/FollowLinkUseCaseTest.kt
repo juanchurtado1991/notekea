@@ -106,6 +106,18 @@ class FollowLinkUseCaseTest {
     }
 
     @Test
+    fun `a note on the disk the tree does not know yet is opened, not made twice`() = runTest {
+        val synced = listOf("New idea.md", "Ideas/2026/Café.md").map { RelativePath(it) }
+        operations.existing += synced
+
+        assertEquals(
+            synced.map { Outcome.Success(FollowedLink(it, false)) } to synced,
+            listOf("new idea", "Ideas/2026/Café").map { follow(it, LinkKind.WIKI) } to
+                operations.existing.filter { it.isMarkdown }
+        )
+    }
+
+    @Test
     fun `dots and a leading slash are read as paths, to open a note and to create one`() = runTest {
         val opened = listOf(
             follow("./Arepas", LinkKind.WIKI, "Recipes/Soup.md"),
