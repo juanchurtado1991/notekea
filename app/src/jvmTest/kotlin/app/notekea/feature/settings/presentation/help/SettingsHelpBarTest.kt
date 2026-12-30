@@ -33,8 +33,8 @@ class SettingsHelpBarTest {
             }
 
             onAllNodes(matcher = hasSetTextAction()).assertCountEquals(0)
-            onNodeWithText("Not enough memory for this model").assertExists()
-            onNodeWithText("Choose a model").performClick()
+            onNodeWithText("Not enough memory for the AI").assertExists()
+            onNodeWithText("See what it needs").performClick()
 
             assertEquals(listOf(SettingsPlace.AI_MODEL_SIZE), shown)
         }

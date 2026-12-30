@@ -8,6 +8,7 @@ data class ModelManagerState(
     val hasLoadFailed: Boolean = false,
     val hasChangeFailed: Boolean = false,
     val memoryGb: Int = 0,
+    val leastMemoryGb: Int = 0,
     val models: List<ModelRow> = emptyList(),
     val recommended: ModelSize? = null,
     val active: ModelSize? = null,
@@ -20,6 +21,12 @@ data class ModelManagerState(
     val pendingDelete: ModelSize? = null
 ) {
     val featured: ModelSize? get() = active ?: session?.item ?: recommended
+
+    val isAnyFitting: Boolean get() = models.isEmpty() || recommended != null
+
+    val missingRerankerBytes: Long get() = if (isRerankerInstalled) 0L else rerankerBytes
+
+    fun downloadBytesOf(row: ModelRow): Long = row.downloadBytes + missingRerankerBytes
 
     fun rowOf(size: ModelSize?): ModelRow? = models.firstOrNull { it.size == size }
 }

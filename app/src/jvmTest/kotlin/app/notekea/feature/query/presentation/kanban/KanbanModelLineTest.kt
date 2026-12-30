@@ -43,6 +43,6 @@ class KanbanModelLineTest {
     @Test
     fun `not enough memory says so, not that a model is missing`() = runComposeUiTest {
         showHeader(ModelReadiness.NOT_ENOUGH_MEMORY, mutableListOf())
-        onNodeWithText("Not enough memory for this model").assertExists()
+        onNodeWithText("Not enough memory for the AI").assertExists()
     }
 }

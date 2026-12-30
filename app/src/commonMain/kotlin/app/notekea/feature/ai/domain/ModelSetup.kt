@@ -23,10 +23,7 @@ data class ModelSetup(
             modelPath: String,
             rerankerPath: String
         ): ModelSetup {
-            val isSharedGpu = hardware.sharesMemoryWithGpu && hardware.memoryGb >= model.minimumMemoryWithGpuGb
-
-            val share = if (isSharedGpu) 1f else model.gpuShareOn(hardware)
-            val onGpu = share > 0f
+            val onGpu = model.runsOnGpu(hardware)
 
             val slots = when {
                 onGpu -> GPU_SLOTS
@@ -41,7 +38,7 @@ data class ModelSetup(
                 slots,
                 CONTEXT_TOKENS,
                 onGpu,
-                share
+                model.gpuShareOn(hardware)
             )
         }
     }

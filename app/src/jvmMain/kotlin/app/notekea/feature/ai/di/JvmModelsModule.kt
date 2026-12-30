@@ -52,7 +52,8 @@ val jvmModelsModule = module {
             catalogSource = get(),
             storage = get(),
             hardwareProbe = get(),
-            folder = get()
+            folder = get(),
+            recommendModel = get()
         )
     }
 

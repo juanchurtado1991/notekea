@@ -23,6 +23,7 @@ import app.notekea.resources.models_hint_large
 import app.notekea.resources.models_hint_largest
 import app.notekea.resources.models_hint_standard
 import app.notekea.resources.models_recommended
+import app.notekea.resources.models_slow
 import app.notekea.resources.models_title
 import app.notekea.resources.models_too_big
 import org.jetbrains.compose.resources.StringResource
@@ -60,12 +61,14 @@ internal fun ModelCard(
                 )
             }
 
+            if (row.fits && !row.runsOnGpu) NotekeaMutedText(stringResource(Res.string.models_slow))
+
             ModelActions(
                 row,
                 state.statusOf(row.size),
                 isFeatured,
                 onIntent,
-                state.rerankerBytes.takeUnless { state.isRerankerInstalled },
+                state.missingRerankerBytes,
                 Modifier.fillMaxWidth()
             )
         }

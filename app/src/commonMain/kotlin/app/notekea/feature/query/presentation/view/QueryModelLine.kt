@@ -16,9 +16,9 @@ import app.notekea.core.designsystem.components.layout.NotekeaToolButton
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.designsystem.theme.NotekeaIcons
 import app.notekea.core.llm.domain.ModelReadiness
+import app.notekea.core.ui.llm.modelNoticeAction
 import app.notekea.core.ui.llm.modelNoticeTitle
 import app.notekea.resources.Res
-import app.notekea.resources.model_choose
 import app.notekea.resources.query_describe_needs_model
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,7 +65,7 @@ internal fun QueryModelLine(
 
         NotekeaToolButton(
             NotekeaIcons.ChatModel,
-            stringResource(Res.string.model_choose),
+            stringResource(modelNoticeAction(readiness)),
             onChooseModel,
             colors.primary
         )

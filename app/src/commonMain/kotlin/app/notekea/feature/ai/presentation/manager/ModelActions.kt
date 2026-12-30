@@ -29,9 +29,12 @@ internal fun ModelActions(
     status: ModelStatus,
     isFeatured: Boolean,
     onIntent: (ModelManagerIntent) -> Unit,
-    searchBytes: Long?,
+    searchBytes: Long,
     modifier: Modifier = Modifier
 ) {
+    // A model this computer cannot run is never offered, only deleted when it is already here.
+    val isOffered = row.fits || row.isInstalled
+
     when (status) {
         is ModelStatus.Installing -> {
             Installation(row, status.progress, status.isPaused, onIntent, modifier)
@@ -42,14 +45,16 @@ internal fun ModelActions(
         }
 
         else -> {
-            ActionRow(
-                row,
-                status,
-                searchBytes = searchBytes,
-                isFeatured = isFeatured,
-                onIntent = onIntent,
-                modifier = modifier
-            )
+            if (isOffered) {
+                ActionRow(
+                    row,
+                    status,
+                    searchBytes = searchBytes,
+                    isFeatured = isFeatured,
+                    onIntent = onIntent,
+                    modifier = modifier
+                )
+            }
         }
     }
 }
@@ -78,7 +83,7 @@ private fun ActionRow(
     isFeatured: Boolean,
     onIntent: (ModelManagerIntent) -> Unit,
     modifier: Modifier,
-    searchBytes: Long?
+    searchBytes: Long
 ) {
     Row(
         modifier,
@@ -125,11 +130,13 @@ private fun ActionButtons(
         }
 
         ModelStatus.Installed -> {
-            NotekeaButton(
-                stringResource(Res.string.models_use),
-                { onIntent(ModelManagerIntent.OnUse(row.size)) },
-                style = NotekeaButtonStyle.SECONDARY
-            )
+            if (row.fits) {
+                NotekeaButton(
+                    stringResource(Res.string.models_use),
+                    { onIntent(ModelManagerIntent.OnUse(row.size)) },
+                    style = NotekeaButtonStyle.SECONDARY
+                )
+            }
         }
 
         else -> {}
@@ -147,12 +154,12 @@ private fun ActionButtons(
 }
 
 @Composable
-private fun downloadText(downloadBytes: Long, searchBytes: Long?): String = if (searchBytes == null) {
+private fun downloadText(downloadBytes: Long, searchBytes: Long): String = if (searchBytes == 0L) {
     stringResource(resource = Res.string.models_download_size, formatBytes(downloadBytes))
 } else {
     stringResource(
         resource = Res.string.models_download_size_with_search,
-        formatBytes(downloadBytes),
+        formatBytes(downloadBytes + searchBytes),
         formatBytes(searchBytes)
     )
 }

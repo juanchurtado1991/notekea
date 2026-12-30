@@ -34,9 +34,14 @@ import app.notekea.core.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.core.ui.llm.ChatBetaChip
 import app.notekea.resources.Res
+import app.notekea.resources.models_none_fit
+import app.notekea.resources.models_slow
+import app.notekea.resources.obsidian_not_shown
 import app.notekea.resources.onboarding_ai_choice
 import app.notekea.resources.onboarding_ai_download
+import app.notekea.resources.onboarding_ai_none_title
 import app.notekea.resources.onboarding_ai_text
 import app.notekea.resources.onboarding_ai_title
 import app.notekea.resources.onboarding_ask_text
@@ -54,6 +59,7 @@ import app.notekea.resources.onboarding_related_text
 import app.notekea.resources.onboarding_related_title
 import app.notekea.resources.onboarding_sample_vault
 import app.notekea.resources.onboarding_skip
+import app.notekea.resources.onboarding_start
 import app.notekea.resources.onboarding_step
 import app.notekea.resources.onboarding_welcome_title
 import org.jetbrains.compose.resources.stringResource
@@ -68,7 +74,7 @@ private const val PREVIEW_SIZE = "6.4 GB"
 internal fun OnboardingSheet(
     step: OnboardingStep,
     actions: OnboardingActions,
-    aiChoice: OnboardingAiChoice?,
+    ai: OnboardingAi?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -84,7 +90,7 @@ internal fun OnboardingSheet(
                 when (shown) {
                     OnboardingStep.WELCOME -> WelcomeStep()
                     OnboardingStep.NOTES -> NotesStep(actions)
-                    OnboardingStep.AI -> AiStep(aiChoice)
+                    OnboardingStep.AI -> AiStep(ai)
                 }
             }
         }
@@ -92,7 +98,7 @@ internal fun OnboardingSheet(
         Buttons(
             step,
             actions,
-            aiChoice != null
+            ai
         )
 
         Text(
@@ -163,18 +169,31 @@ private fun ColumnScope.NotesStep(actions: OnboardingActions) {
         ),
         Modifier.fillMaxWidth()
     )
+
+    NotekeaMutedText(stringResource(Res.string.obsidian_not_shown))
 }
 
 @Composable
-private fun ColumnScope.AiStep(aiChoice: OnboardingAiChoice?) {
+private fun ColumnScope.AiStep(ai: OnboardingAi?) {
     StepIcon(NotekeaIcons.ChatAnswer)
+
+    if (ai is OnboardingAi.NotEnoughMemory) {
+        Title(stringResource(Res.string.onboarding_ai_none_title))
+        Subtitle(stringResource(Res.string.models_none_fit, ai.neededGb, ai.memoryGb))
+        return
+    }
+
     Title(stringResource(Res.string.onboarding_ai_title))
+    ChatBetaChip()
     Subtitle(stringResource(Res.string.onboarding_ai_text))
 
-    aiChoice?.let {
+    if (ai is OnboardingAi.Offer) {
         NotekeaSettingsGroup(
             listOf({
-                NotekeaSettingsRow(stringResource(Res.string.onboarding_ai_choice, it.name, it.size))
+                NotekeaSettingsRow(
+                    stringResource(Res.string.onboarding_ai_choice, ai.name, ai.size),
+                    detail = if (ai.isSlow) stringResource(Res.string.models_slow) else null
+                )
             }),
             Modifier.fillMaxWidth()
         )
@@ -182,7 +201,7 @@ private fun ColumnScope.AiStep(aiChoice: OnboardingAiChoice?) {
 }
 
 @Composable
-private fun Buttons(step: OnboardingStep, actions: OnboardingActions, hasAi: Boolean) {
+private fun Buttons(step: OnboardingStep, actions: OnboardingActions, ai: OnboardingAi?) {
     Row(
         Modifier.fillMaxWidth(),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
@@ -206,13 +225,23 @@ private fun Buttons(step: OnboardingStep, actions: OnboardingActions, hasAi: Boo
             }
 
             OnboardingStep.AI -> {
-                TextButton(stringResource(Res.string.onboarding_not_now), actions.onFinish)
-
-                if (hasAi) {
-                    NotekeaButton(stringResource(Res.string.onboarding_ai_download), actions.onDownload)
-                }
+                AiButtons(actions, ai)
             }
         }
+    }
+}
+
+@Composable
+private fun AiButtons(actions: OnboardingActions, ai: OnboardingAi?) {
+    if (ai is OnboardingAi.NotEnoughMemory) {
+        NotekeaButton(stringResource(Res.string.onboarding_start), actions.onFinish)
+        return
+    }
+
+    TextButton(stringResource(Res.string.onboarding_not_now), actions.onFinish)
+
+    if (ai is OnboardingAi.Offer) {
+        NotekeaButton(stringResource(Res.string.onboarding_ai_download), actions.onDownload)
     }
 }
 
@@ -318,7 +347,7 @@ private fun OnboardingSheetPreview() {
         OnboardingSheet(
             OnboardingStep.WELCOME,
             OnboardingActions(),
-            OnboardingAiChoice(PREVIEW_MODEL, PREVIEW_SIZE)
+            OnboardingAi.Offer(PREVIEW_MODEL, PREVIEW_SIZE)
         )
     }
 }

@@ -14,13 +14,16 @@ data class ChatModel(
 ) {
     /** A Mac reports no video memory; its GPU shares the RAM. */
     fun fits(hardware: Hardware): Boolean {
-        val hasGpu = hardware.sharesMemoryWithGpu || gpuShareOn(hardware = hardware) > 0f
         val shared = if (hardware.sharesMemoryWithGpu) SHARED_SYSTEM_GB else 0
-        val fitsGpu = hasGpu && hardware.memoryGb >= minimumMemoryWithGpuGb + shared
+        val fitsGpu = runsOnGpu(hardware) && hardware.memoryGb >= minimumMemoryWithGpuGb + shared
         return hardware.memoryGb >= minimumMemoryGb || fitsGpu
     }
 
+    fun runsOnGpu(hardware: Hardware): Boolean = gpuShareOn(hardware) > 0f
+
     fun gpuShareOn(hardware: Hardware): Float {
+        if (hardware.sharesMemoryWithGpu) return if (hardware.memoryGb >= minimumMemoryWithGpuGb) 1f else 0f
+
         val free = (hardware.videoMemoryGb ?: 0) - FIXED_VIDEO_GB
         val share = free.toFloat() / (minimumVideoMemoryGb - FIXED_VIDEO_GB)
         return if (share < LEAST_GPU_SHARE) 0f else share.coerceAtMost(1f)
