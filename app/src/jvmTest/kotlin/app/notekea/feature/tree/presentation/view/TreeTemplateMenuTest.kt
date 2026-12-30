@@ -10,6 +10,7 @@ import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.tree.presentation.model.TreePreviewData
 import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
@@ -21,7 +22,7 @@ class TreeTemplateMenuTest {
         val intents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     VaultTreeContent(
                         TreePreviewData.state(),

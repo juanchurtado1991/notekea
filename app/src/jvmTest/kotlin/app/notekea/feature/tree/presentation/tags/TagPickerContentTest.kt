@@ -1,6 +1,5 @@
 package app.notekea.feature.tree.presentation.tags
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
@@ -8,6 +7,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.click
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -17,7 +17,7 @@ class TagPickerContentTest {
         val intents = mutableListOf<TagPickerIntent>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

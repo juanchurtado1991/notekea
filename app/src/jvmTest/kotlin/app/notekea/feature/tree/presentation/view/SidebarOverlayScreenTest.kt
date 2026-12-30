@@ -2,7 +2,6 @@ package app.notekea.feature.tree.presentation.view
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
@@ -10,6 +9,7 @@ import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.tree.domain.tree.TreePreferences
 import app.notekea.feature.tree.presentation.model.TreePreviewData
 import kotlin.test.Test
@@ -28,7 +28,7 @@ class SidebarOverlayScreenTest {
         var contentWidth = 0
 
         UiThread.run {
-            ImageComposeScene(width = width, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = width, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     VaultTreeContent(
                         TreePreviewData.state(),

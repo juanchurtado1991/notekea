@@ -1,12 +1,12 @@
 package app.notekea.feature.tree.presentation
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import app.notekea.feature.tree.presentation.model.VaultTreeState
 import app.notekea.feature.tree.presentation.view.SidebarRailActions
@@ -20,7 +20,7 @@ class EmptyVaultScreenTest {
         val intents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     VaultTreeContent(
                         VaultTreeState(

@@ -1,8 +1,8 @@
 package app.notekea.core.designsystem.components
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.jetbrains.skia.Bitmap
@@ -10,7 +10,7 @@ import org.jetbrains.skia.Color
 
 class NotekeaCloseButtonTest {
     private fun hasRed(isDark: Boolean): Boolean {
-        val scene = ImageComposeScene(
+        val scene = headlessScene(
             SIZE,
             SIZE,
             Density(2f)

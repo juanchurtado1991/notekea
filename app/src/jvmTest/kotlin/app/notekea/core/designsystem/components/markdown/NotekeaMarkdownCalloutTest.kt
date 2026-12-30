@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -102,7 +103,7 @@ class NotekeaMarkdownCalloutTest {
         }
     }
 
-    private fun markdownScene(content: () -> String, height: Int): ImageComposeScene = ImageComposeScene(
+    private fun markdownScene(content: () -> String, height: Int): ImageComposeScene = headlessScene(
         WIDTH,
         height,
         Density(DENSITY)

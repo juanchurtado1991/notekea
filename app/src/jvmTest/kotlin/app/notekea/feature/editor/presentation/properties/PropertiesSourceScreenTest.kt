@@ -16,6 +16,7 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.click
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.model.EditorState
 import app.notekea.feature.editor.presentation.model.PropertyIntent
@@ -59,7 +60,7 @@ class PropertiesSourceScreenTest {
     private fun scene(
         intents: MutableList<EditorIntent>,
         state: EditorState
-    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+    ) = headlessScene(WIDTH, HEIGHT, Density(1f)) {
         NotekeaTheme(false) {
             EditorContent(
                 state,

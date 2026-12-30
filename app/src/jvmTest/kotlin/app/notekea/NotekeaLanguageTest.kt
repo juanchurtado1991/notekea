@@ -17,6 +17,7 @@ import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.environment.AppEnvironment
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.language.AppLocale
 import app.notekea.resources.Res
 import app.notekea.resources.settings_language
@@ -64,7 +65,7 @@ class NotekeaLanguageTest {
 
     private fun render(kept: AppPreferences, then: (ImageComposeScene) -> Unit = {}) {
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
+            headlessScene(width = SIZE, height = SIZE) {
                 NotekeaAppLocals(
                     environment(),
                     Appearance(),

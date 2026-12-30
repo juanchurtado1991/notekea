@@ -2,7 +2,6 @@ package app.notekea.feature.tree.presentation.view
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.common.files.RelativePath
@@ -12,6 +11,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.notes.domain.templates.DayNeighbors
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickDescription
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.model.EditorState
 import app.notekea.feature.editor.presentation.view.EditorContent
@@ -27,7 +27,7 @@ class DailyNoteScreenTest {
         val editorIntents = mutableListOf<EditorIntent>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     DailyNoteWorkspace({ treeIntents += it }, { editorIntents += it })
                 }

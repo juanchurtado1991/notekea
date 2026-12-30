@@ -3,7 +3,6 @@ package app.notekea.feature.documents.presentation
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.use
 import androidx.lifecycle.viewModelScope
 import app.notekea.core.common.FakeAppDispatchers
@@ -17,6 +16,7 @@ import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.notes.domain.files.FakeFileOpener
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.documents.domain.CountingPdfPages
 import app.notekea.feature.tree.presentation.view.VaultScope
 import kotlin.test.Test
@@ -55,7 +55,7 @@ class DocumentViewerScreenTest {
         val alive = mutableListOf<Int>()
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
+            headlessScene(width = SIZE, height = SIZE) {
                 KoinIsolatedContext(koin) {
                     NotekeaTheme {
                         VaultScope(VAULT, WindowCloseGuard()) {

@@ -1,7 +1,6 @@
 package app.notekea.feature.tree.presentation.filepreview
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.unit.Density
@@ -16,6 +15,7 @@ import app.notekea.core.notes.domain.files.NoteFile
 import app.notekea.core.notes.domain.files.VaultTree
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.tree.domain.tree.FlattenTreeUseCase
 import app.notekea.feature.tree.domain.tree.TreePreferences
 import app.notekea.feature.tree.domain.tree.TreeSort
@@ -32,7 +32,7 @@ class TreeFilesScreenTest {
         val intents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

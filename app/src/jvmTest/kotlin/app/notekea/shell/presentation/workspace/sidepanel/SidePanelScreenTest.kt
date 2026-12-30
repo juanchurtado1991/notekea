@@ -1,7 +1,6 @@
 package app.notekea.shell.presentation.workspace.sidepanel
 
 import androidx.compose.material3.Text
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.designsystem.preview.PreviewPlatformConventions
@@ -9,6 +8,7 @@ import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickDescription
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.texts
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,7 +22,7 @@ class SidePanelScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     SidePanel(
                         PreviewPlatformConventions.linux,

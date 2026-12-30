@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.common.files.RelativePath
@@ -14,6 +13,7 @@ import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import app.notekea.core.ui.texts
 import app.notekea.feature.search.domain.index.IndexProgress
 import app.notekea.feature.search.domain.index.SkipReason
@@ -125,7 +125,7 @@ class SearchIndexScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+            headlessScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) { content() }
             }.use { scene ->
                 clock.settle(scene)

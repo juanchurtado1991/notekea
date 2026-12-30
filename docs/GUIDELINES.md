@@ -216,7 +216,7 @@ It left the hook on 2026-11-14, at the developer's decision: at that length ever
 - **Each step also tests the real thing,** because the bugs the 1.5 smoke test found were real-world ones (timing,
   line endings, parallel work), not logic: an integration test of the real adapters on real files in a temporary
   directory (`jvmTest`, like `EditorOnDiskTest`), and for a step with UI a headless screen test with
-  `ImageComposeScene` that drives the screen through its states.
+  `headlessScene` that drives the screen through its states.
 - **A library is tested the way we use it:** when a step adds a library, it brings a test of our use of it with real
   data and, where the library works in the background, under concurrency (the 1.5 Read mode crash came from a
   highlighter that is not safe to share between threads).

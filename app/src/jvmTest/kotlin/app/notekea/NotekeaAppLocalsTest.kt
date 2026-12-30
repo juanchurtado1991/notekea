@@ -1,7 +1,6 @@
 package app.notekea
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.use
@@ -24,6 +23,7 @@ import app.notekea.core.ui.environment.AppEnvironment
 import app.notekea.core.ui.environment.LocalAppVersion
 import app.notekea.core.ui.files.FileDropHandlers
 import app.notekea.core.ui.files.LocalFileDrop
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -74,7 +74,7 @@ class NotekeaAppLocalsTest {
 
     private fun render(content: @Composable () -> Unit) {
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
+            headlessScene(width = SIZE, height = SIZE) {
                 NotekeaAppLocals(
                     environment,
                     Appearance(),

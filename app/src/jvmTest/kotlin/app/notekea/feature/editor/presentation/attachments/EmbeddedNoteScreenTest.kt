@@ -1,6 +1,5 @@
 package app.notekea.feature.editor.presentation.attachments
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
@@ -9,6 +8,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.domain.embeds.Embed
 import app.notekea.feature.editor.domain.embeds.EmbedKind
 import app.notekea.feature.editor.presentation.model.EditorIntent
@@ -22,7 +22,7 @@ class EmbeddedNoteScreenTest {
         val intents = mutableListOf<EditorIntent>()
 
         UiThread.run {
-            ImageComposeScene(
+            headlessScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
                 density = Density(DENSITY)

@@ -17,6 +17,7 @@ import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.headlessScene
 import app.notekea.feature.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -158,7 +159,7 @@ class EditorBlocksScreenTest {
         val focus = FocusRequester()
 
         UiThread.run {
-            ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
+            headlessScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
                 NotekeaTheme(false) {
                     EditorContent(
                         EditorState(RelativePath(NOTE)),

@@ -11,6 +11,7 @@ import app.notekea.core.ui.SceneClock
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.click
 import app.notekea.core.ui.clickText
+import app.notekea.core.ui.headlessScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -102,7 +103,7 @@ class QuickSwitcherContentTest {
         assertEquals(emptyList<QuickSwitcherIntent>(), intents)
     }
 
-    private fun palette(height: Int): ImageComposeScene = ImageComposeScene(
+    private fun palette(height: Int): ImageComposeScene = headlessScene(
         WINDOW_WIDTH,
         height,
         Density(DENSITY)

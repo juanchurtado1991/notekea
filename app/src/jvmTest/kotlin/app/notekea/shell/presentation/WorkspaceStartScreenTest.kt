@@ -1,7 +1,6 @@
 package app.notekea.shell.presentation
 
 import androidx.compose.material3.Text
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.common.files.RelativePath
@@ -14,6 +13,7 @@ import app.notekea.core.notes.domain.files.VaultTree
 import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
 import app.notekea.core.ui.descriptions
+import app.notekea.core.ui.headlessScene
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceContent
 import app.notekea.shell.presentation.workspace.WorkspaceStartActions
@@ -78,7 +78,7 @@ class WorkspaceStartScreenTest {
         workspace: Workspace,
         actions: WorkspaceStartActions,
         unsaved: Set<RelativePath>
-    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+    ) = headlessScene(WIDTH, HEIGHT, Density(1f)) {
         NotekeaTheme(false) {
             WorkspaceContent(
                 WorkspaceState(workspace, tree = tree),
