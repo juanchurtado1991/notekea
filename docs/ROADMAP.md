@@ -703,7 +703,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       **Revised 2026-12-30** (`fix/review-chat-measured`), what may change what the chat reads: a new card is told of
       every change it drops from the one it replaces; a web search that names a note is looked at whatever the name;
       weekdays and months are read in the app's languages and the turn's; a change
-      not done is told to the next answer in words; and the model's JSON has one reader.
+      not done, or not all undone, is told to the next answer in words; and the model's JSON has one reader.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those
       notes that write the task's words, their properties too, under their names, and no answer waits for them.

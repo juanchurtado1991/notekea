@@ -256,8 +256,8 @@ Everything done so far, in detail.
   nothing was changed, or why it stopped and which notes stayed changed or in the trash when it could not all be taken
   back.
 - A new card of the chat that takes the place of one waiting no longer drops a move, a new name, a link, a line, a new
-  note or anything else of that card without a word: it adds it too, unless you took it back. Before, only properties,
-  tags, tasks and added text were looked at.
+  note or anything else of that card without a word: it adds it too, unless you took it back or unticked it. Before,
+  only properties, tags, tasks and added text were looked at. A new note keeps the folder you picked for it on the card.
 - Something to remember or forget that could not be written is said over the chat's field. It was lost in silence.
 - Looking for more pages of a site you saved says why it could not (no internet, the site refused, no browser) and can
   be tried again. It said no page answered your question. It can be stopped too.
@@ -265,8 +265,10 @@ Everything done so far, in detail.
 - The chat's card says when its notes are too many to check one by one that each is what you asked for, and when a
   folder has more than it can read, so some may be missing from the card, unless they are just those of a tag, a value
   or another list.
-- The web search that would look for a person's phone or address, or for a note of yours, is stopped whatever the note
-  is called: a short name, one word, or a name in Chinese or Japanese too.
+- The web search that would look for a person's phone or address, or for a note of yours, is stopped when it writes the
+  note's name as it is, whatever the name: a short one, one word, or one in Chinese or Japanese too.
+- When an Undo of the chat could not take everything back, its next answer no longer says that nothing was changed.
+- A note the chat could not move, rename or save says so. It said that the note or its folder did not exist.
 - An AI model whose search part is missing says so and downloads that part alone. It said "In use" while the chat could
   not start. Stopping that download keeps the model.
 - A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size,
@@ -297,9 +299,10 @@ Everything done so far, in detail.
 - On Windows, "Show in File Explorer" asks for the right file when its path has commas or spaces.
 - A computer with too little memory for the AI is told so, and is no longer offered a 6 GB download it could not use.
 - An AI model that no longer fits the computer asks for a smaller one, instead of saying that the AI does not fit.
-- The chat reads the weekdays and months of a date in German, French, Italian and Portuguese too, when you write to it
-  in that language, and always in English and Spanish.
-  Phrases like "in 3 weeks" are still read in English and Spanish only.
+- The chat reads a date written alone in German, French, Italian and Portuguese too ("Freitag", "5. Mai"), when you
+  write to it in that language, and always in English and Spanish. With other words beside it ("am Freitag", "ce
+  vendredi", "3 settimane dopo il 5 maggio") it does not guess a day. Phrases like "in 3 weeks" are still read in
+  English and Spanish only.
 - Bringing a repository from the welcome screen says which names clash, that the connection is not secure, that the files
   are in use or that one cannot be read or saved, and keeps what Git said in the technical details.
 - A push the repository turns down, and a file that cannot be read, say why in the technical details.
