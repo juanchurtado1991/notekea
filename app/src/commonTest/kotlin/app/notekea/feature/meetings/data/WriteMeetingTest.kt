@@ -5,6 +5,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.FakeNoteFileOperations
 import app.notekea.feature.meetings.domain.FakeSpeechReader
+import app.notekea.feature.meetings.domain.HearAgainUseCase
 import app.notekea.feature.meetings.domain.Meeting
 import app.notekea.feature.meetings.domain.MeetingError
 import app.notekea.feature.meetings.domain.MeetingVoice
@@ -36,7 +37,7 @@ class WriteMeetingTest {
     fun `what each one said is written as it was, in order and with its time`() = runTest {
         val store = store()
         val meeting = recorded(store, others = listOf(2..5, 310..312), you = listOf(8..9))
-        val reader = FakeSpeechReader(listOf(" Yes. ", "Hello, shall we start?", "Bye."))
+        val reader = FakeSpeechReader(listOf(" Yes. ", "Yes", "yes", "Hello, shall we start?", "Bye."))
 
         val steps = writer(store, reader)(meeting, WORDS).toList()
 
@@ -54,7 +55,7 @@ class WriteMeetingTest {
     fun `what one says while the other goes on talking is in its place`() = runTest {
         val store = store()
         val meeting = recorded(store, others = listOf(0..59), you = listOf(10..11))
-        val reader = FakeSpeechReader(listOf("Wait.", "One", "two", "three"))
+        val reader = FakeSpeechReader(listOf("Wait.", "Wait", "wait", "One", "two", "three"))
 
         val note = assertIs<WritingStep.Done>(writer(store, reader)(meeting, WORDS).toList().last()).note
 
@@ -68,13 +69,31 @@ class WriteMeetingTest {
     fun `a noise of the microphone does not cut what the others say`() = runTest {
         val store = store()
         val meeting = recorded(store, others = listOf(2..5, 8..9), you = listOf(6..6))
-        val reader = FakeSpeechReader(listOf("", "Shall we start with the budget?"))
+        val reader = FakeSpeechReader(listOf(" . ") + List(3) { "Shall we start with the budget?" })
 
         val steps = writer(store, reader)(meeting, WORDS).toList()
 
         assertIs<WritingStep.Done>(steps.last())
-        assertEquals(listOf(SECOND, 8 * SECOND), reader.sounds.map { it.size - HEADER })
+        assertEquals(listOf(SECOND, 8 * SECOND), reader.sounds.take(2).map { it.size - HEADER })
         assertEquals(9, steps.filterIsInstance<WritingStep.Writing>().last().done)
+    }
+
+    @Test
+    fun `what the model makes up of a noise is marked and not written, and a low voice is written`() = runTest {
+        val texts = listOf("Hello", "Ou seja, a gente tem", "Yes, I am here.")
+        val again = listOf("Agora é a hora", "Yes I am here", "yes, I'm here")
+        val store = store()
+        val meeting = recorded(store, others = emptyList(), you = listOf(2..5, 100..101, 200..201), low = 100)
+        val reader = FakeSpeechReader(texts + again)
+
+        val note = assertIs<WritingStep.Done>(writer(store, reader)(meeting, WORDS).toList().last()).note
+
+        assertEquals(
+            "## 00:00\n\n**You** (00:02): Hello [01:40, not understood] Yes, I am here.\n",
+            notes.read(VAULT, note)
+        )
+        assertEquals(List(3) { 5 * SECOND / 2 }, reader.sounds.drop(3).map { it.size - HEADER })
+        assertEquals(listOf(true, false), reader.sounds.takeLast(2).map { it.isQuietAt(HEADER) })
     }
 
     @Test
@@ -83,7 +102,7 @@ class WriteMeetingTest {
         val meeting = recorded(store, others = listOf(2..5), you = emptyList())
         files.write("/data/recordings".toPath() / meeting.id / "you.wav") { }
 
-        val steps = writer(store, FakeSpeechReader(listOf("Hello")))(meeting, WORDS).toList()
+        val steps = writer(store, FakeSpeechReader(List(3) { "Hello" }))(meeting, WORDS).toList()
 
         assertIs<WritingStep.Done>(steps.last())
     }
@@ -93,12 +112,12 @@ class WriteMeetingTest {
         val store = store()
         val meeting = recorded(store, others = listOf(2..5), you = listOf(8..9))
 
-        val failed = writer(store, FakeSpeechReader(listOf("Hello")))(meeting, WORDS).toList().last()
+        val failed = writer(store, FakeSpeechReader(List(3) { "Hello" }))(meeting, WORDS).toList().last()
         assertEquals(WritingStep.Failed(MeetingError.ModelFailed), failed)
         assertEquals(emptySet(), operations.existing)
         assertNull(store.all().single().note)
 
-        val again = writer(store, FakeSpeechReader(listOf("Hello", "Hi")))(store.all().single(), WORDS).toList().last()
+        val again = writer(store, FakeSpeechReader(List(6) { "Hi" }))(store.all().single(), WORDS).toList().last()
         assertEquals(WritingStep.Done(RelativePath("Meetings/Meeting.md")), again)
     }
 
@@ -107,11 +126,11 @@ class WriteMeetingTest {
         val store = store()
         val meeting = recorded(store, others = listOf(2..5), you = listOf(8..9))
 
-        val steps = writer(store, FakeSpeechReader(listOf("Hello", "Hi"), waitsAt = 1))(meeting, WORDS).toList()
+        val steps = writer(store, FakeSpeechReader(List(6) { "Hi" }, waitsAt = 3))(meeting, WORDS).toList()
 
         val writing = steps.filterIsInstance<WritingStep.Writing>()
-        assertEquals(listOf(false, false, true, false), writing.map { it.isPaused })
-        assertEquals(writing[1].done, writing[2].done)
+        assertEquals(listOf(4), writing.indices.filter { writing[it].isPaused })
+        assertEquals(writing[3].done, writing[4].done)
         assertEquals(WritingStep.Done(RelativePath("Meetings/Meeting.md")), steps.last())
     }
 
@@ -136,12 +155,21 @@ class WriteMeetingTest {
         assertNotNull(store().energies(found.id).valueOrNull())
     }
 
-    private suspend fun recorded(store: OkioMeetingStore, others: List<IntRange>, you: List<IntRange>): Meeting {
+    private fun ByteArray.isQuietAt(byte: Int) = this[byte] == 0.toByte()
+
+    /** From second [low] on, what sounds is quiet. */
+    private suspend fun recorded(
+        store: OkioMeetingStore,
+        others: List<IntRange>,
+        you: List<IntRange>,
+        low: Int = SECONDS
+    ): Meeting {
         val meeting = assertNotNull(store.create(VAULT, Instant.fromEpochMilliseconds(1_798_650_000_000)).valueOrNull())
 
         mapOf(MeetingVoice.OTHERS to others, MeetingVoice.YOU to you).forEach { (voice, speech) ->
             repeat(SECONDS) { second ->
-                val value = if (speech.any { second in it }) LOUD else 0
+                val loudness = if (second < low) LOUD else LOW
+                val value = if (speech.any { second in it }) loudness else 0
                 store.append(meeting.id, voice, ByteArray(SoundFrames.BYTES_PER_SECOND) { value })
             }
         }
@@ -150,7 +178,7 @@ class WriteMeetingTest {
     }
 
     private fun writer(store: OkioMeetingStore, reader: FakeSpeechReader) =
-        WriteMeetingUseCase(store, PlanTurnsUseCase(), reader, operations, notes)
+        WriteMeetingUseCase(store, PlanTurnsUseCase(), reader, HearAgainUseCase(store, reader), operations, notes)
 
     private fun TestScope.store() =
         OkioMeetingStore(files, "/data/recordings".toPath(), FakeAppDispatchers(StandardTestDispatcher(testScheduler)))
@@ -159,12 +187,14 @@ class WriteMeetingTest {
         const val VAULT = "/vault"
         const val SECONDS = 315
         const val LOUD: Byte = 20
+        const val LOW: Byte = 1
         const val SECOND = SoundFrames.BYTES_PER_SECOND
         const val HEADER = 44
         val WORDS = MeetingWords(
             "Meetings",
             "Meeting",
-            mapOf(MeetingVoice.OTHERS to "Others", MeetingVoice.YOU to "You")
+            mapOf(MeetingVoice.OTHERS to "Others", MeetingVoice.YOU to "You"),
+            "not understood"
         )
     }
 }

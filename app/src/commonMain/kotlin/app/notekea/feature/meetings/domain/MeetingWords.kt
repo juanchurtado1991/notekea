@@ -4,5 +4,6 @@ package app.notekea.feature.meetings.domain
 data class MeetingWords(
     val folder: String,
     val title: String,
-    val voices: Map<MeetingVoice, String>
+    val voices: Map<MeetingVoice, String>,
+    val notUnderstood: String
 )

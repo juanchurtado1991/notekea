@@ -4,7 +4,10 @@ import app.notekea.core.common.Outcome
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
-/** Says [texts] in order, going on where it was when it is asked again, taking its time as a model does, and fails after them with [failure] when there is one. */
+/**
+ * Says [texts] in order, going on where it was when it is asked again, taking its time as a model does, and fails after
+ * them with [failure] when there is one.
+ */
 class FakeSpeechReader(
     private val texts: List<String>,
     private val failure: MeetingError? = null,

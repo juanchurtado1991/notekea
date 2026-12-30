@@ -5,6 +5,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.FakeNoteFileOperations
 import app.notekea.feature.meetings.domain.FakeSpeechReader
+import app.notekea.feature.meetings.domain.HearAgainUseCase
 import app.notekea.feature.meetings.domain.Meeting
 import app.notekea.feature.meetings.domain.MeetingVoice
 import app.notekea.feature.meetings.domain.MeetingWords
@@ -38,7 +39,7 @@ class CoroutineMeetingWriterTest {
 
         writer.write(first, WORDS)
         writer.write(second, WORDS)
-        advanceTimeBy(1_500.milliseconds)
+        advanceTimeBy(3_500.milliseconds)
 
         assertEquals(
             mapOf(first.id to WritingStep.Done(RelativePath("Meetings/Meeting.md")), second.id to WAITING),
@@ -75,16 +76,20 @@ class CoroutineMeetingWriterTest {
         return meeting
     }
 
-    private fun TestScope.writer() = CoroutineMeetingWriter(
-        WriteMeetingUseCase(
+    private fun TestScope.writer(): CoroutineMeetingWriter {
+        val reader = FakeSpeechReader(List(6) { "Hello" })
+
+        val writeMeeting = WriteMeetingUseCase(
             store(),
             PlanTurnsUseCase(),
-            FakeSpeechReader(listOf("Hello", "Hello again")),
+            reader,
+            HearAgainUseCase(store(), reader),
             FakeNoteFileOperations(),
             FakeNoteContentStore()
-        ),
-        dispatchers()
-    )
+        )
+
+        return CoroutineMeetingWriter(writeMeeting, dispatchers())
+    }
 
     private fun TestScope.store() = OkioMeetingStore(files, "/recordings".toPath(), dispatchers())
 
@@ -92,6 +97,6 @@ class CoroutineMeetingWriterTest {
 
     private companion object {
         val WAITING = WritingStep.Writing(0, 0)
-        val WORDS = MeetingWords("Meetings", "Meeting", mapOf(MeetingVoice.OTHERS to "Others"))
+        val WORDS = MeetingWords("Meetings", "Meeting", mapOf(MeetingVoice.OTHERS to "Others"), "")
     }
 }

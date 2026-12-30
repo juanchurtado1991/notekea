@@ -73,15 +73,22 @@ class OkioMeetingStore(
         }
     }
 
-    override suspend fun soundOf(id: String, turn: SpeechTurn): Outcome<ByteArray, MeetingError> = onDisk {
+    override suspend fun soundOf(
+        id: String,
+        turn: SpeechTurn,
+        before: Int,
+        after: Int
+    ): Outcome<ByteArray, MeetingError> = onDisk {
         val size = turn.length.toLong() * SoundFrames.BYTES_PER_FRAME
-        val sound = WaveHeader.of(size)
+        val sound = WaveHeader.of(size + (before + after) * SoundFrames.BYTES_PER_FRAME)
+        sound.write(ByteArray(before * SoundFrames.BYTES_PER_FRAME))
 
         fileSystem.openReadOnly(trackOf(id, turn.voice)).use { track ->
             val start = WaveHeader.BYTES + turn.frames.first.toLong() * SoundFrames.BYTES_PER_FRAME
             track.source(start).buffer().use { it.readFully(sound, size) }
         }
 
+        sound.write(ByteArray(after * SoundFrames.BYTES_PER_FRAME))
         sound.readByteArray()
     }
 

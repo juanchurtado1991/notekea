@@ -16,8 +16,13 @@ interface MeetingStore {
     /** The mean energy of each frame of the tracks there are. */
     suspend fun energies(id: String): Outcome<Map<MeetingVoice, FloatArray>, MeetingError>
 
-    /** The sound of [turn], as a WAV file. */
-    suspend fun soundOf(id: String, turn: SpeechTurn): Outcome<ByteArray, MeetingError>
+    /** The sound of [turn], as a WAV file, with as many frames of silence [before] and [after] it. */
+    suspend fun soundOf(
+        id: String,
+        turn: SpeechTurn,
+        before: Int = 0,
+        after: Int = 0
+    ): Outcome<ByteArray, MeetingError>
 
     suspend fun saveNote(id: String, note: RelativePath): Outcome<Unit, MeetingError>
 

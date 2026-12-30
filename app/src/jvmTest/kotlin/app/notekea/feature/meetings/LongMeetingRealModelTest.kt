@@ -13,6 +13,7 @@ import app.notekea.feature.meetings.domain.MeetingVoice
 import app.notekea.feature.meetings.domain.MeetingWords
 import app.notekea.feature.meetings.domain.SoundFrames
 import app.notekea.feature.meetings.domain.SpeechTurn
+import app.notekea.feature.meetings.domain.TurnWords
 import java.nio.file.Files
 import kotlin.random.Random
 import kotlin.test.Test
@@ -65,11 +66,11 @@ class LongMeetingRealModelTest {
             }.joinToString(" ")
 
             val frames = start until start + TURN_SECONDS * SoundFrames.FRAMES_PER_SECOND
-            SpeechTurn(voice, frames) to listOfNotNull(talk, SAID[index]).joinToString(" ")
+            TurnWords(SpeechTurn(voice, frames), listOfNotNull(talk, SAID[index]).joinToString(" "))
         }
 
         val voices = mapOf(MeetingVoice.OTHERS to "Others", MeetingVoice.YOU to "You")
-        return MeetingText.of(turns, MeetingWords("", "", voices))
+        return MeetingText.of(turns, MeetingWords("", "", voices, ""))
     }
 
     private companion object {

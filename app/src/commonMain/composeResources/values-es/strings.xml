@@ -1686,6 +1686,7 @@
     <string name="meetings_error_no_speech">No se oyó hablar a nadie.</string>
     <string name="meetings_error_note">No se pudo guardar la nota en la bóveda.</string>
     <string name="meetings_folder">Reuniones</string>
+    <string name="meetings_not_understood">no se entendió</string>
     <string name="meetings_note_title">Reunión %1$s %2$s.%3$s</string>
     <string name="status_recording">Grabando %1$s</string>
     <string name="status_recording_tooltip">Ir a la grabación</string>

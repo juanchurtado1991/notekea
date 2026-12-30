@@ -1686,6 +1686,7 @@
     <string name="meetings_error_no_speech">Nobody was heard speaking.</string>
     <string name="meetings_error_note">The note could not be saved in the vault.</string>
     <string name="meetings_folder">Meetings</string>
+    <string name="meetings_not_understood">not understood</string>
     <string name="meetings_note_title">Meeting %1$s %2$s.%3$s</string>
     <string name="status_recording">Recording %1$s</string>
     <string name="status_recording_tooltip">Go to the recording</string>

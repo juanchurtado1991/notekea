@@ -109,7 +109,10 @@ class LlamaSpeechReader(
         return Outcome.Success(Unit)
     }
 
-    /** No sound is read twice, and the engine would keep each one in case it were: gigabytes in a long meeting. */
+    /**
+     * The same sound is never read twice, and the engine would keep each one in case it were: gigabytes in a long
+     * meeting.
+     */
     internal fun parameters(): ModelParameters = LlamaParameters
         .of(folder.installed(SpeechModel.words).toString(), false)
         .setMmproj(folder.installed(SpeechModel.sound).toString())

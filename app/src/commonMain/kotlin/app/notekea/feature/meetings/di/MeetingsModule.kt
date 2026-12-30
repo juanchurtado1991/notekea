@@ -3,6 +3,7 @@ package app.notekea.feature.meetings.di
 import app.notekea.feature.meetings.data.CoroutineMeetingRecorder
 import app.notekea.feature.meetings.data.CoroutineMeetingWriter
 import app.notekea.feature.meetings.data.CoroutineSpeechModelInstaller
+import app.notekea.feature.meetings.domain.HearAgainUseCase
 import app.notekea.feature.meetings.domain.MeetingRecorder
 import app.notekea.feature.meetings.domain.MeetingWriter
 import app.notekea.feature.meetings.domain.PlanTurnsUseCase
@@ -18,6 +19,7 @@ import org.koin.dsl.onClose
 
 val meetingsModule = module {
     factoryOf(::PlanTurnsUseCase)
+    factoryOf(::HearAgainUseCase)
     factoryOf(::WriteMeetingUseCase)
 
     single {
