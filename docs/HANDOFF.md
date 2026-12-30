@@ -284,39 +284,45 @@ fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To k
 note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to go on:
 
 - **Only `VaultMove` brings a commit to the vault**, a repair's too, in this order: its goal in `refs/notekea/moving`,
-  the files, the index, the branch. `JGitRepository.git` finishes a move cut short before anything else, and lets it go
-  when it cannot: what the person writes has to be committed, and the next pull brings the rest. Nothing is written
-  over: what is in the way waits in `.git/notekea-moving` until it is read again (`MoveRoom`), and a file enters a
-  place by a hard link, which the disk refuses if something is there (`FreeFile.enter`; where there are no hard links,
-  a plain move, which looks first). Opening a vault and leaving it empty the room.
+  the files, the index, the branch. `JGitRepository.git` finishes a move cut short before anything else, keeps it while
+  another Git is at work, and lets it go when it cannot be finished: what the person writes has to be committed, and the
+  next pull brings the rest. Nothing is written over: what is in the way waits in `.git/notekea-moving` until it is read
+  again (`MoveRoom`), and a file enters a place by a hard link, which the disk refuses if something is there
+  (`FreeFile.enter`; where there are no hard links, a plain move, which looks first). Opening a vault and leaving it
+  empty the room.
 - **`VaultBeside` is the one place that puts a version beside its note.** It takes the path and carries its privacy: a
   private one is written in `info/exclude` under its new name before anything has that name.
 - **"Is this private?" is asked in one place** (`NeverShared.shareableOf`), and never of Git's library: it reads a list
-  that begins with a byte order mark, or whose capitals are not the file's, as if the line were not there. `IgnoreReader`
-  reads the lists as Git itself does, and `NeverShared` adds the app's own list and the paths kept private, as the
-  vault's `.gitignore` comes before `info/exclude`.
-- **A `.gitignore` that shrinks or goes shares nothing without a question,** whoever changed it. `SeenRules` compares, at
-  each commit, with the lists of the last commit Notekea made or brought (`refs/notekea/seen`). `MovePrivacy` does it
-  before a move, with what is on the disk. What they uncover is written in `info/exclude` and asked about
-  (`KeptHereDialog`): Sync them takes the lines out, Keep here leaves them.
-- **A repair replaces nothing without a copy** in the trash, unless its bytes are the ones it writes, and it repairs only
-  what it knows whole (`UnfinishedMerge`): a merge, a rebase, one commit picked or reverted, with what Git set aside to
-  begin (`MERGE_AUTOSTASH`, the rebase's `autostash`). Anything else (a bisect, several commits picked, `git am`, notes
-  marked `assume-unchanged` or `skip-worktree`, a clash with no merge, a linked worktree) is `SyncError.LeftByGit`: nothing is touched, and
-  it is to be finished in Git. To refuse loses nothing, so a rare state gets a refusal and not more code.
+  that begins with a byte order mark, or whose capitals are not the file's, as if the line were not there.
+  `IgnoreReader` reads the lists as Git itself does, and `NeverShared` adds the app's own list and the paths kept
+  private, as the vault's `.gitignore` comes before `info/exclude`.
+- **A `.gitignore` that shrinks or goes shares nothing without a question,** whoever changed it. `SeenRules` compares,
+  at each commit, with the lists of Notekea's last one (`refs/notekea/seen`, which only a commit moves on, and a first
+  connection) and of `HEAD`. `MovePrivacy` does it before a move, with what is on the disk. What they uncover is written
+  in `info/exclude` and asked about (`KeptHereDialog`): Sync them takes the lines out, Keep here leaves them.
+- **A repair replaces nothing without a copy** in the trash, unless its bytes are the ones it writes, and it repairs
+  only what it knows whole (`UnfinishedMerge`): a merge, a rebase, one commit picked or reverted, with what Git set
+  aside to begin (`MERGE_AUTOSTASH`, the rebase's `autostash`). Anything else (a bisect, several commits picked, `git
+  am`, notes marked `assume-unchanged` or `skip-worktree`, a clash with no merge, a linked worktree) is
+  `SyncError.LeftByGit`: nothing is touched, and it is to be finished in Git. To refuse loses nothing, so a rare state
+  gets a refusal and not more code.
+- **What a repair takes out goes back to its place or to the trash,** never beside its note, as it may hold Git's marks
+  or a commit left behind: its folder in the room has another name (`replaced`). Going back to the repository is
+  remembered only once the merge is undone, so one the person ends by hand meanwhile is not discarded.
 - **What `MoveRoom` cannot put back stops nothing.** It waits in a folder of its own, is not taken for deleted, and is
   named with the files that could not be read.
-- **The person's Git settings are theirs.** A push goes to the remote's `url`, never its `pushurl`, and what a sync brings
-  and sends is told each time instead of written in the configuration. Only `core.autocrlf` is set, for this vault. The
-  commit hooks of the vault do not run.
+- **The person's Git settings are theirs.** A push goes to the remote's `url`, never its `pushurl`, and what a sync
+  brings and sends is told each time instead of written in the configuration. Only `core.autocrlf` is set, for this
+  vault. The commit hooks of the vault do not run.
 - **A version of Git's leaves `MoveRoom` only when the one that replaces it is in the vault,** so a full disk leaves one
   of the two and never none.
-- **What decides about a text reads the text:** `VaultFiles`, never Git's index, which trusts lengths and times. A commit
-  does not read again a file whose identity and change time, the system's own, are those of its last reading
+- **What decides about a text reads the text:** `VaultFiles`, never Git's index, which trusts lengths and times. A
+  commit does not read again a file whose identity and change time, the system's own, are those of its last reading
   (`SeenFiles`); a move always reads, and so does the count of pending changes.
-- **One operation at a time over a vault, among programs too:** `VaultHold`, a lock of the system on `.git/notekea-lock`.
-  Whoever holds it knows an earlier Notekea is dead, so its locks are cleared by what it wrote down (`HeldIndex`,
-  `LeftLocks`), never by their age. A disk without such locks, as some shared over a network, clears nothing.
+- **One operation at a time over a vault, among programs too:** `VaultHold`, a lock of the system on
+  `.git/notekea-lock`. Whoever holds it knows an earlier Notekea is dead, so its locks are cleared by what it wrote down
+  (`HeldIndex`, `LeftLocks`), never by their age. A disk without such locks, as some shared over a network, clears
+  nothing.
 - **A commit holds Git's index from its first look to its end** (`JGitCommit`, `Staging`), and looks there for a merge
   left half way. It stages by name: what `LargeFiles`, `MissingNotes` and what cannot be read hold back stays as it was
   committed. Whatever deletes or moves an entry of the vault goes through `NoteFileOperations` or `Trash`, whose
@@ -325,19 +331,19 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
 - **Whether a note is there is read from the names its folder lists** (`VaultNames`), not asked of the disk: macOS and
   Windows say a note renamed in its capitals is there under both names.
 - **Left open:** a file past 100 MB deleted or renamed here stays under its old name on the other devices, to be deleted
-  there. Going back from another remote that failed (`JGitStart`) copies what was written meanwhile to the trash first, a
-  large file too; if it cannot be undone, nothing syncs until it is, as a commit there could empty the repository. A
-  repository on its own branch that also has another `main` does not connect: it says which branch to rename, as
-  Notekea cannot know which one the person wants (`BranchTakenException`). What the person's own `git add` and `git
-  commit` take from the trash is shared, as that is their commit. A Git command that starts after Notekea was killed and
-  before it opens the vault again, and holds the lock of a branch at that moment, loses that lock. The marks a `git stash
-  apply` leaves in a note are committed like any text, as Git says nothing of an operation half done, and so are those
-  of a note renamed in the middle of a merge. A vault whose
-  repository gains a `.gitattributes` with line ends has its notes shared with those ends, so a note edited elsewhere at
-  that moment is kept in both versions. A vault cloned by a Git with `core.autocrlf`, as the installer for Windows sets,
-  has other line ends on the disk than in the repository, so its first sync shares every note with the new ones; to
-  tell them apart, each file would have to be read twice. The token's notice is not shown again after a restart: the sync then says its
-  sign-in failed. **Not run:** Windows (its file identity, the files OneDrive keeps online), and the smoke test by hand.
+  there. Going back from another remote that failed (`JGitStart`) copies what was written meanwhile to the trash first,
+  a large file too; if it cannot be undone, nothing syncs until it is, as a commit there could empty the repository. A
+  repository on its own branch that also has another `main` does not connect: it says which branch to rename, as Notekea
+  cannot know which one the person wants (`BranchTakenException`). What the person's own `git add` and `git commit` take
+  from the trash is shared, as that is their commit. A Git command that starts after Notekea was killed and before it
+  opens the vault again, and holds the lock of a branch at that moment, loses that lock. The marks a `git stash apply`
+  leaves in a note are committed like any text, as Git says nothing of an operation half done, and so are those of a
+  note renamed in the middle of a merge. A vault whose repository gains a `.gitattributes` with line ends has its notes
+  shared with those ends, so a note edited elsewhere at that moment is kept in both versions. A vault cloned by a Git
+  with `core.autocrlf`, as the installer for Windows sets, has other line ends on the disk than in the repository, so
+  its first sync shares every note with the new ones; to tell them apart, each file would have to be read twice. The
+  token's notice is not shown again after a restart: the sync then says its sign-in failed. **Not run:** Windows (its
+  file identity, the files OneDrive keeps online), and the smoke test by hand.
 
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
 the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is done in `fix/sync-loses-nothing`.
