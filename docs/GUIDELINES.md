@@ -135,6 +135,53 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
 - **KDoc** `[Name]` links name something the file declares, imports or shares a package with, and the project files
   it names in backticks exist (`KDocLinksTest`).
 
+## 8. Branches, tests and releases
+
+**Branches.** Nothing is committed to `main`: a branch (`feature/`, `fix/`, `chore/`, `docs/`) reaches it through one
+pull request, merged with rebase once CI is green on Windows, macOS and Linux. A feature reviewed in steps has a
+`step/<feature>/<nn>-<name>` branch per step, each with its pull request into the feature branch, which CI runs on
+Linux only. Commits are small, follow [Conventional Commits](https://www.conventionalcommits.org/), and each leaves the
+build green.
+
+**Smoke test.** Tests do not prove that the app works as a whole, so a `feature/` or `fix/` branch is not done until a
+person has used it, on every system the change is particular to and on one at least:
+
+- The script comes from the "Done when" of the feature in `ROADMAP.md`, with its empty, loading and error states, and
+  what is near the change. Its data is in `smoke-data/` (`smoke-data/README.md`): the tester invents none.
+- Before it is handed over, every case that can run without a person is a test, and passes.
+- The pull request says the system, its version and what was checked. A `chore/` that changes nothing people use, and a
+  Dependabot update of build tools, need none.
+
+**Cases.** The same branch brings its cases to `MVP_SMOKE_TEST.md` and to `:auto-test`: an `AutomatedCase` for whatever
+shows as a text, an order, a count or a file, and a `ManualCase`, in plain words, for what needs eyes, the system or an
+installed app. A case the change makes outdated is rewritten in place and keeps its ID. A test checks that the document
+and the code name the same cases.
+
+**Levels**, from the smallest to the largest:
+
+1. The smoke test of each branch.
+2. Every night (`nightly.yml`), on the three systems: the whole `check` with no build cache, the tests with the bundled
+   model, the smoke runs with their memory, and the packaged app installed, started, uninstalled and installed over the
+   oldest version published.
+3. The performance pass that closes each milestone (`docs/performance.md`).
+4. The release run: testers install **Notekea QA** from a candidate and follow the guide of their system
+   (`docs/qa/`). Each failure of their reports is an issue and a `fix/` branch, and the next candidate has them all.
+
+**Versions.** The tag is the only source of the version (`buildSrc`, `ReleaseVersion`): it gives what About, the crash
+reports and the installers say. A build with no tag says "development".
+
+| Tag | What it publishes | Shown as | Installer's number |
+|---|---|---|---|
+| `m<N>-rc<k>` | A prerelease, with Notekea and Notekea QA (`milestone-build.yml`) | the tag | `0.N.k` |
+| `v<x>.<y>.<z>`, from `v1.0.0` | A **draft** of the release (`release.yml`) | `x.y.z` | `x.y.z` |
+
+Installers take plain numbers and refuse a lower one than is installed, so a candidate's stay under 1.0.0. macOS takes no
+first number of 0: there a candidate has 1.0.0, which does not matter, as the app is replaced by dragging it.
+
+**To release:** write the version's section in `CHANGELOG.md` (what people notice, short), which becomes the release's
+notes; push the tag; read the draft and try its three installers; publish it from GitHub. "Check for updates" sees it
+only then.
+
 ## 9. Format before every commit
 
 Run `./gradlew ktlintFormat` before staging: it applies the standard rules plus Notekea's custom rules
@@ -219,6 +266,10 @@ Notekea's core promise is that notes never leave the user's computer. Every chan
     `https` and no address on the local network; pictures, sound, video and fonts are not asked for. The profile is
     new and empty, and is deleted; the sandbox is always on; nothing is downloaded, and only Notekea can give it orders.
     No wall or CAPTCHA is got round.
+
+  - "Check for updates" in Settings > About (2026-12-29): each click asks GitHub's public API once for the newest
+    finished release of this repository, and sends nothing but the app's name. It is never asked by itself, and nothing
+    is downloaded: the button that follows opens the release's page in the browser.
 
   Showing a note never goes on the network. All of them: only `http` and `https`, no address on the local network,
   with limits on size and time; a URL found in a note or a page is never followed, and a page's text is data, never

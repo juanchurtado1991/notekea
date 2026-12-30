@@ -338,7 +338,12 @@ Built in #142:
 ### 🚧 5.3 Packaging — `feature/videos` (built, in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142): `.github/workflows/release.yml` and the README's Install and First launch)
 
 GitHub Actions on tag `v*`: build `.dmg` (macOS), `.msi` (Windows) and `.deb` (Linux), attach them to a GitHub
-Release with checksums.
+Release with checksums. Since 2026-12-29 (`chore/ready-to-release`):
+
+- the tag is the only source of the version (`GUIDELINES.md` §8, "Versions"): About, crash reports and installers;
+- the release is a draft, with its section of `CHANGELOG.md` as notes, until the developer publishes it;
+- Settings > About has "Check for updates", which asks GitHub only when it is clicked;
+- the nightly also installs over the oldest version published (m1-rc1) and checks that its vault and settings are there.
 
 - **Unsigned builds:** the MVP is not code-signed, to keep it free of paid certificates (an Apple Developer account
   and a Windows code-signing certificate cost about 300 USD a year together). Linux needs no signature.
@@ -351,7 +356,8 @@ Release with checksums.
 ### 🚧 5.4 Performance and memory — `feature/videos` (measured on Linux in [notekea#142](https://github.com/juanchurtado1991/notekea/pull/142); Windows and macOS in the release run)
 
 M5's performance pass, the last one (see "Closing a milestone"). Notekea should run well on the laptop a
-non-technical person has (8 GB of RAM). With the whole app built, measure it on the reference machines (Windows,
+non-technical person has (8 GB of RAM), and its chat on one with 16 GB (the developer, 2026-12-29: the chat's smallest
+model is a 12B, so with 8 GB everything works but the chat). With the whole app built, measure it on the reference machines (Windows,
 macOS, Linux) with every automated smoke run and cut what the numbers point at, starting from the passes of 1.18,
 2.9, 3.7 and 4.3.
 
@@ -361,7 +367,7 @@ macOS, Linux) with every automated smoke run and cut what the numbers point at, 
   |---|---|
   | Editor only | < 400 MB |
   | Indexing or searching (embedding model loaded) | < 700 MB |
-  | Chatting with the Small model on an 8 GB laptop | < 2.5 GB |
+  | Chatting | it fits on a computer with 16 GB |
   | Chat closed for a few minutes | back to the editor-only level |
 
 - **Measure:** profile the editor with the Ghost Serializer vault (`smoke-data/vaults/Ghost Serializer`), the indexing and a chat session; record
@@ -391,7 +397,7 @@ Done in #142, on Linux (`docs/performance.md`, M5):
   - a cancelled FFmpeg.
 - **The long note's preview** was already done by One editing mode: the note is a lazy list of blocks.
 
-### ⬜ 5.5 Release v0.1.0
+### ⬜ 5.5 Release v1.0.0
 
 The release run comes first, on the three systems, and closes M2 to M5. Then: website `notekea.app`
 with download links, README screenshots, announcement (Hacker News, r/ObsidianMD, r/LocalLLaMA, Kotlin Slack). Measure: stars in the first month, issues from real users, retention feedback.
