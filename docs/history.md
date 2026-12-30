@@ -1361,7 +1361,8 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   that failed, "the entry is gone" was read as "in the trash", a rule written for Linux's `gio` answering late, and the
   only copy was a name nobody looks for. Now it is made in the vault's `.trash` under its own name, nothing has to be
   put back, and the rule is only `gio`'s (`JvmSystemTrash`). One entry more could be another program's, so the bytes
-  must match too.
+  must match too. The copy keeps links as links, and is deleted without following them: a link may point outside the
+  vault.
 - **Setting aside** moved the damaged file away before the new one came: stopped between the two, the next start saw no
   settings and began anew over the good copy. It is copied now, and a missing file is put back from the copy.
 - **A file held for a moment** by another program was taken for damaged. Only what is read and makes no sense is.
