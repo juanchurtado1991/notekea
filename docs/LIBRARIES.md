@@ -172,8 +172,10 @@ Videos in notes (the developer's request of 2026-11-11). Decided after a spike:
 |---|---|---|---|
 | Inter | [rsms/inter](https://github.com/rsms/inter) | SIL OFL 1.1 | UI and editor body typeface, identical on every platform |
 | JetBrains Mono | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) | SIL OFL 1.1 | Code blocks in notes and chat |
+| Noto Serif | [Noto fonts](https://notofonts.github.io) | SIL OFL 1.1 | The serif typeface of some themes |
 
-Font files are added with feature 1.2 (`feature/design-system`, see `ROADMAP.md`), together with their license texts.
+This document says why each library is used, not its licence. The licences of all that ships are in `LICENSES.txt`, which
+`writeLicenses` writes from the libraries themselves; the texts no jar carries are in `app/packaging/licenses`.
 
 ## 9. Tooling
 
