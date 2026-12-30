@@ -17,7 +17,6 @@ import app.notekea.core.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsRow
-import app.notekea.core.designsystem.platform.LocalLinkOpening
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.core.ui.environment.LocalAppVersion
@@ -26,22 +25,15 @@ import app.notekea.resources.Res
 import app.notekea.resources.about_copy_diagnostics
 import app.notekea.resources.about_diagnostics_copied
 import app.notekea.resources.about_diagnostics_failed
-import app.notekea.resources.about_github
 import app.notekea.resources.about_tagline
 import app.notekea.resources.about_version
 import app.notekea.resources.settings_about_diagnostics
 import app.notekea.resources.settings_about_diagnostics_hint
-import app.notekea.resources.settings_about_licenses
-import app.notekea.resources.settings_about_licenses_text
-import app.notekea.resources.settings_about_privacy
-import app.notekea.resources.settings_about_privacy_group
-import app.notekea.resources.settings_about_privacy_text
 import app.notekea.resources.settings_section_about
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val LOGO_SIZE_DP = 64
-private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
 @Composable
 internal fun AboutSettings(
@@ -60,7 +52,7 @@ internal fun AboutSettings(
             )
         }
 
-        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_PRIVACY)) { PrivacyAndLicenses() }
+        NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.ABOUT_PRIVACY)) { PrivacyAndLicenses(state, onIntent) }
     }
 }
 
@@ -92,35 +84,6 @@ private fun Diagnostics(state: AboutState, onIntent: (AboutIntent) -> Unit) {
             style = NotekeaButtonStyle.SECONDARY
         )
     }
-}
-
-@Composable
-private fun PrivacyAndLicenses() {
-    val openLink = LocalLinkOpening.current
-
-    NotekeaSettingsGroup(
-        header = stringResource(Res.string.settings_about_privacy_group),
-        rows = listOf(
-            {
-                NotekeaSettingsRow(
-                    stringResource(Res.string.settings_about_privacy),
-                    detail = stringResource(Res.string.settings_about_privacy_text)
-                )
-            },
-            {
-                NotekeaSettingsRow(
-                    stringResource(Res.string.settings_about_licenses),
-                    detail = stringResource(Res.string.settings_about_licenses_text)
-                ) {
-                    NotekeaButton(
-                        stringResource(Res.string.about_github),
-                        { openLink(REPOSITORY_URL) },
-                        style = NotekeaButtonStyle.SECONDARY
-                    )
-                }
-            }
-        )
-    )
 }
 
 private fun diagnosticsLabelOf(state: AboutState): StringResource = when {

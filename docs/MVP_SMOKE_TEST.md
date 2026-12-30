@@ -744,3 +744,11 @@ Run on the Playground Vault.
 | 5.2-08 | Open the Playground Vault and Settings → Chat memory; type Colombia as Country and press Enter; turn Remember between conversations off and on; right-click a line under What the chat learnt and Forget; click Forget everything… and confirm | A section of the sidebar laid out as System Settings: the switch, About you's fields, what was learnt with when; Country becomes "I live in Colombia" in Notekea/Memory.md once entered, or once the field, Settings or the window is left; Forget takes its line out; Forget everything moves the note to the trash (the system's, else the vault's .trash) after the confirmation | 5.2 | Manual (eyes) | `MemorySettingsViewModelTest`, `MemorySettingsScreenTest`, `MemoryEditTest` | | | |
 | 5.2-09 | Open the Playground Vault and Settings → Chat memory; turn on Ask before reading web pages; quit Notekea and start it again; open Settings → Chat memory | The switch is off at first, under Remember between conversations; it is still on after the restart. With it on, a chat asked to search the web lists the sources found with ticks before it reads them | 5.2 | Auto-Test | `WebSearchToolTest` | | | |
 | 5.2-10 | On a computer with no browser (the Auto-Test pretends one) open Settings → General; under Reading web pages click Download the browser, then Delete and confirm | Browser says None found on this computer, then The one Notekea downloaded, then None found again; the footnote says some sites refuse this browser | 5.2 | Auto-Test | 5.2-10, `ChromiumInstallerTest` | | | |
+
+### 5.3 Packaging
+
+Run on the Playground Vault.
+
+| ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
+|---|---|---|---|---|---|---|---|---|
+| 5.3-01 | Open the Playground Vault; press Mod+, ; click About, then Open licenses, then Read more beside Privacy | Open licenses opens `LICENSES.txt`, which comes with the app, in the system's text editor, with the licenses of the libraries, the fonts, the icons and the models; Read more opens the privacy page in the browser | 5.3 | Auto-Test | 5.3-01, `AboutViewModelTest`, `LicensesTaskTest` | | | |

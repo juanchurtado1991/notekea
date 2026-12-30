@@ -4,6 +4,9 @@
     <string name="about_diagnostics_copied">Copied to the clipboard</string>
     <string name="about_diagnostics_failed">Couldn’t copy. Try again</string>
     <string name="about_github">GitHub</string>
+    <string name="about_licenses_failed">Couldn’t open. Try again</string>
+    <string name="about_licenses_open">Open licenses</string>
+    <string name="about_privacy_open">Read more</string>
     <string name="about_group_notes">Notes</string>
     <string name="about_group_workspace">Workspace</string>
     <string name="about_group_writing">Writing</string>
@@ -428,7 +431,8 @@
     <string name="settings_about_privacy_group">Privacy and licenses</string>
     <string name="settings_about_privacy_text">Your notes stay on this computer unless you turn on sync, and the AI runs here too. Notekea has no telemetry; it only goes on the internet when you ask: to download a model or FFmpeg, to sync with your repository, to clip a page, or to play and title a YouTube video.</string>
     <string name="settings_about_licenses">Licenses</string>
-    <string name="settings_about_licenses_text">Notekea is open source under the Apache License 2.0. The libraries it uses and their licenses are listed in LIBRARIES.md on GitHub.</string>
+    <string name="settings_about_licenses_text">Notekea is open source under the Apache License 2.0. The licenses of everything it is built with come with the app.</string>
+    <string name="settings_about_source">Source code</string>
     <string name="settings_about_diagnostics">Diagnostics</string>
     <string name="settings_about_diagnostics_hint">Copies what helps fix a problem, without any note’s text, to paste in a report.</string>
     <string name="settings_section_ai">AI model</string>

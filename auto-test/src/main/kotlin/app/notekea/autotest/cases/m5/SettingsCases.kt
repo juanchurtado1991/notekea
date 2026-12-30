@@ -5,7 +5,9 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.WELCOME
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.clickLast
+import app.notekea.autotest.notekea
 import app.notekea.autotest.relaunch
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.feature.settings.presentation.files.DateFormatChoice
 import com.testbuddy.ManualReason
@@ -14,6 +16,8 @@ import com.testbuddy.SuiteBuilder
 import java.time.LocalDate
 
 private const val LANGUAGE = "Language"
+private const val LICENSES = "licenses/LICENSES.txt"
+private const val PRIVACY_PAGE = "/PRIVACY.md"
 private const val OPEN_LAST = "Open the last vault at startup"
 
 fun SuiteBuilder.settingsCases() {
@@ -24,6 +28,23 @@ fun SuiteBuilder.settingsCases() {
     macLook()
     memorySettings()
     webUpdateSettingCases()
+    licensesAndPrivacy()
+}
+
+private fun SuiteBuilder.licensesAndPrivacy() {
+    automated(
+        "5.3-01",
+        "Settings → About opens the licenses that come with the app, and the privacy page"
+    ) {
+        openPlayground()
+        press(Mod + Key.Comma)
+        expectText(LANGUAGE)
+        clickLast("About")
+        click("Open licenses")
+        ui.waitUntil(timeoutMillis = waitMillis) { RelativePath(LICENSES) in notekea().fileOpener.opened }
+        click("Read more")
+        ui.waitUntil(timeoutMillis = waitMillis) { notekea().linkOpener.opened.any { it.endsWith(PRIVACY_PAGE) } }
+    }
 }
 
 private fun SuiteBuilder.language() {
