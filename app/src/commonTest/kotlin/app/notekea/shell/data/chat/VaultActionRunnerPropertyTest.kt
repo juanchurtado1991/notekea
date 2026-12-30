@@ -70,7 +70,7 @@ class VaultActionRunnerPropertyTest {
     }
 
     @Test
-    fun `a note renamed by the plan is looked at where it still is`() = runTest {
+    fun `a note renamed by the plan is looked at, and named, as it still is`() = runTest {
         fixture.holding(mapOf(DUNE to "---\nauthors: Ana\n---\n"))
         val rename = ActionStep(ActionKind.RENAME, listOf(DUNE), title = "Arrakis")
         val renamed = rename.moves.single().second
@@ -78,12 +78,49 @@ class VaultActionRunnerPropertyTest {
         val done = fixture.run(notes, rename, authors("Marta").copy(notes = listOf(renamed)))
 
         assertEquals(
-            listOf<Any?>(Outcome.Failure(ActionProblem.PropertyChanged("Arrakis", "authors")), setOf(DUNE)),
+            listOf<Any?>(Outcome.Failure(ActionProblem.PropertyChanged("Dune", "authors")), setOf(DUNE)),
             listOf(done, store.texts.keys.toSet())
         )
     }
 
+    @Test
+    fun `a value written while the plan runs is not written over either`() = runTest {
+        val mine = "---\nauthors: Eva\n---\n"
+        store.texts[DUNE] = "---\nauthors: Ana\n---\n"
+
+        store.onRead = {
+            val isAtTheWrite = store.reads.size == READS_TO_WRITE
+            if (isAtTheWrite) store.texts[DUNE] = mine
+        }
+
+        val done = fixture.run(notes, authors("Marta", DUNE to "Ana").copy(notes = listOf(DUNE)))
+
+        assertEquals(
+            listOf<Any?>(Outcome.Failure(ActionProblem.PropertyChanged("Dune", "authors")), mine),
+            listOf(done, store.texts[DUNE])
+        )
+    }
+
+    @Test
+    fun `a tag the plan adds before is not a change of the person's`() = runTest {
+        store.texts[DUNE] = "# Dune\n"
+
+        val done = fixture.run(
+            notes,
+            ActionStep(ActionKind.ADD_TAG, listOf(DUNE), tag = "scifi"),
+            ActionStep(ActionKind.SET_PROPERTY, listOf(DUNE), property = "tags", value = "classic")
+        )
+
+        assertEquals(
+            listOf(true, false),
+            listOf(done is Outcome.Success, "scifi" in store.texts.getValue(DUNE))
+        )
+    }
+
     private companion object {
+        // The check before the plan, the writer's own and the one the new text is made from.
+        const val READS_TO_WRITE = 3
+
         val DUNE = RelativePath("Books/Dune.md")
         val MAPS = RelativePath("Books/Maps.md")
     }

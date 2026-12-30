@@ -122,7 +122,9 @@ class VaultActionRunner(
         var files = notes.map { it.file.path }
 
         try {
-            TrashLast.ordered(RewritesFirst.ordered(steps)).forEach { step ->
+            val ordered = TrashLast.ordered(RewritesFirst.ordered(steps))
+
+            ordered.forEachIndexed { index, step ->
                 currentCoroutineContext().ensureActive()
 
                 val done = withContext(NonCancellable) {
@@ -130,7 +132,8 @@ class VaultActionRunner(
                         vaultPath,
                         step,
                         writer,
-                        files
+                        files,
+                        ordered.take(index)
                     )
                 }
 
@@ -209,7 +212,8 @@ class VaultActionRunner(
         vaultPath: String,
         step: ActionStep,
         writer: NoteWriter,
-        files: List<RelativePath>
+        files: List<RelativePath>,
+        earlier: List<ActionStep>
     ): Outcome<Unit, ActionProblem> = when (step.kind) {
         ActionKind.CREATE_NOTE -> {
             writer.createNote(step)
@@ -254,7 +258,7 @@ class VaultActionRunner(
         }
 
         ActionKind.SET_PROPERTY, ActionKind.ADD_TAG -> {
-            writer.setProperty(step)
+            writer.setProperty(step) { path, text -> staleValues.isStale(text, step, path, earlier) }
         }
 
         ActionKind.LINK_NOTES -> {

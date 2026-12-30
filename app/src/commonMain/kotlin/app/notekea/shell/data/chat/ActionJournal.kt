@@ -13,6 +13,9 @@ internal class ActionJournal {
 
     val madeTexts = mutableMapOf<RelativePath, String>()
 
+    /** Each note changed, as the plan last left it. */
+    val leftTexts = mutableMapOf<RelativePath, String>()
+
     fun undoable(name: String, takeBack: suspend (vaultPath: String) -> Boolean) {
         undoSteps += UndoStep(name, takeBack)
     }

@@ -12,7 +12,7 @@ import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.actions.PlanPaths
 import app.notekea.feature.chat.domain.writing.OverwrittenValues
 
-/** A property changed since its card was made. Looked for before the plan's first step, whose own changes are not it. */
+/** A property changed since its card was made: looked for before the plan's first step, and as each value is written. */
 internal class StaleValues(private val noteContentStore: NoteContentStore) {
     private val frontmatterReader = FrontmatterReader()
 
@@ -23,21 +23,39 @@ internal class StaleValues(private val noteContentStore: NoteContentStore) {
             val earlier = steps.take(index)
 
             step.notes
-                .firstOrNull { isStale(vaultPath, step, it, earlier) }
+                .firstOrNull { isStaleOnDisk(vaultPath, step, it, earlier) }
+                ?.let { PlanPaths.originOf(it, earlier).path }
                 ?.let { ActionProblem.PropertyChanged(it.nameWithoutExtension, step.property.orEmpty()) }
         }
 
-    private suspend fun isStale(
+    // A name the plan changed before may have changed the links in the value.
+    fun isStale(
+        text: String,
+        step: ActionStep,
+        path: RelativePath,
+        earlier: List<ActionStep>
+    ): Boolean = earlier.all { it.moves.isEmpty() } && isChanged(text, step, path, earlier)
+
+    private suspend fun isStaleOnDisk(
         vaultPath: String,
         step: ActionStep,
         path: RelativePath,
         earlier: List<ActionStep>
+    ): Boolean = noteContentStore
+        .read(vaultPath, PlanPaths.originOf(path, earlier).path)
+        ?.let { isChanged(it, step, path, earlier) } == true
+
+    private fun isChanged(
+        text: String,
+        step: ActionStep,
+        path: RelativePath,
+        earlier: List<ActionStep>
     ): Boolean {
-        val origin = PlanPaths.originOf(path, earlier)
-        val isOfPlan = origin.maker != null || OverwrittenValues.setBefore(step, path, earlier) != null
+        val isOfPlan =
+            PlanPaths.originOf(path, earlier).maker != null || OverwrittenValues.setBefore(step, path, earlier) != null
+
         if (isOfPlan) return false
 
-        val text = noteContentStore.read(vaultPath, origin.path) ?: return false
         val now = valueIn(text, step.property.orEmpty())
         return now != step.overwritten[path].orEmpty() && now != step.value?.trim()
     }
