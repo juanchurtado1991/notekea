@@ -54,8 +54,16 @@ class HelpGuideFileTest {
     fun `a title of Settings says what is set there`() {
         val titles = guide.topics.map { it.title }.filter { it.startsWith("Settings") }
 
-        val untold = listOf("language", "text size", "attachments", "templates", "shortcuts", "country", "statuses")
-            .filter { set -> titles.none { set in it } }
+        val untold = listOf(
+            "language",
+            "text size",
+            "attachments",
+            "templates",
+            "shortcuts",
+            "updates",
+            "country",
+            "statuses"
+        ).filter { set -> titles.none { set in it } }
 
         assertEquals(emptyList<String>(), untold)
     }
