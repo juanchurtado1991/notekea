@@ -264,9 +264,14 @@ ones made on your other computers, looking for them as often as Look for changes
 until Sync now; the status bar says Up to date, Syncing… or how many changes are pending, and a click on it opens
 Settings → Sync. Sync now sends everything at once, and Stop syncing forgets the repository and the token. When a sync
 fails, Settings → Sync says why; with no connection, the status bar says Offline. The token is kept in your system's
-password store when it accepts it; if it does not, Notekea says so and you type it again next time. When several files
-are gone and it was not Notekea that moved or deleted them, it asks before syncing: Bring them back, or Delete them on
-every device.
+password store when it accepts it; if it does not, Notekea says so and you type it again next time.
+
+# Notes or a folder deleted outside Notekea with sync on: bring them back, or delete them on every device
+What you delete in Notekea goes to the trash, and is deleted on your other devices too. When several files are gone and
+it was not Notekea that moved or deleted them, for example a folder deleted in your system's file manager, nothing is
+deleted elsewhere: a banner over the notes says how many are gone, and Review asks before the next sync. Bring them back
+returns them to this computer, and Delete them deletes them on every device. When a folder cannot be opened, nothing is
+taken as deleted.
 
 # Set up GitHub sync, step by step: the same notes on two computers, and where the token is kept
 GitHub is a free website that keeps folders of files online. Notekea saves your vault there, in a private place only
@@ -300,7 +305,8 @@ vault that stays on this computer, or syncs elsewhere, is never warned.
 # Settle a sync conflict
 When a note changed on this computer and on another one, a banner over the notes names it. Review shows both versions
 side by side: Keep mine uses this computer's, Keep theirs the other one's, and Keep both saves yours as "Note
-(mine)" beside it. Nothing is lost while you decide: your version waits as "Note (conflict)".
+(mine)" beside it. Nothing is lost while you decide: your version waits as "Note (conflict)". A version of yours that
+the vault's .gitignore kept out of the sync stays only on this computer: Keep mine is the one that shares it.
 
 
 # Documents: PDF, Word, Excel and more
