@@ -1,5 +1,7 @@
 package app.notekea.feature.chat.domain.sources
 
+import app.notekea.core.common.Outcome
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.chat.domain.writing.PageProgress
 
 interface SourceSites {
@@ -9,7 +11,7 @@ interface SourceSites {
         vaultPath: String,
         question: String,
         onProgress: suspend (PageProgress) -> Unit
-    ): List<SourcePage>
+    ): Outcome<List<SourcePage>, PageProblem>
 
     suspend fun clip(
         vaultPath: String,

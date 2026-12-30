@@ -1,6 +1,8 @@
 package app.notekea.feature.chat.domain.sources
 
+import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.chat.domain.writing.PageProgress
 import kotlinx.coroutines.CompletableDeferred
 
@@ -9,6 +11,12 @@ class FakeSourceSites(
     private val sites: List<String> = listOf("x.org")
 ) : SourceSites {
     var held: CompletableDeferred<Unit>? = null
+
+    var searching: CompletableDeferred<Unit>? = null
+
+    var problem: PageProblem? = null
+
+    var broken: Throwable? = null
 
     var isOffline = false
 
@@ -22,9 +30,11 @@ class FakeSourceSites(
         vaultPath: String,
         question: String,
         onProgress: suspend (PageProgress) -> Unit
-    ): List<SourcePage> {
+    ): Outcome<List<SourcePage>, PageProblem> {
         asked += question
-        return pages
+        searching?.await()
+        broken?.let { throw it }
+        return problem?.let { Outcome.Failure(it) } ?: Outcome.Success(pages)
     }
 
     override suspend fun clip(

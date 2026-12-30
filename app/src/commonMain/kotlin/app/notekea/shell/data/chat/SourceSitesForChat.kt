@@ -1,11 +1,13 @@
 package app.notekea.shell.data.chat
 
 import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.common.time.LocalCalendar
 import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.web.domain.PageBrowser
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.chat.domain.sources.ClippedPage
 import app.notekea.feature.chat.domain.sources.SourcePage
 import app.notekea.feature.chat.domain.sources.SourceSites
@@ -29,13 +31,13 @@ class SourceSitesForChat(
         vaultPath: String,
         question: String,
         onProgress: suspend (PageProgress) -> Unit
-    ): List<SourcePage> = reading {
+    ): Outcome<List<SourcePage>, PageProblem> = reading {
         search
             .pages(
                 vaultPath = vaultPath,
                 question = question,
                 onFound = { onProgress(PageProgress(found = it)) }
-            ).map { SourcePage(it.url, it.about, it.section.value) }
+            ).map { pages -> pages.map { SourcePage(it.url, it.about, it.section.value) } }
     }
 
     override suspend fun clip(

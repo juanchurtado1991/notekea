@@ -1,9 +1,11 @@
 package app.notekea.feature.clips.domain.section
 
+import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.domain.files.TextFolder
 import app.notekea.core.notes.domain.files.WebSourcesFolder
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebHost
 import app.notekea.feature.clips.domain.article.PageAddress
 import app.notekea.feature.clips.domain.update.UpdatedSection
@@ -24,17 +26,23 @@ class WebSourceSearch(
         vaultPath: String,
         question: String,
         onFound: suspend (pages: Int) -> Unit = {}
-    ): List<FoundSourcePage> {
+    ): Outcome<List<FoundSourcePage>, PageProblem> {
         val candidates = mutableListOf<FoundSourcePage>()
+        val problems = mutableListOf<PageProblem>()
 
         sectionsOf(vaultPath = vaultPath).take(n = MOST_SECTIONS).forEach { section ->
-            candidates += unclipped(section)
+            when (val read = unclipped(section)) {
+                is Outcome.Success -> candidates += read.value
+                is Outcome.Failure -> problems += read.error
+            }
+
             onFound(candidates.size)
         }
 
-        if (candidates.isEmpty()) return emptyList()
+        val found = closest(question, candidates.distinctBy { PageAddress.keyOf(it.url) })
+        val problem = problems.firstOrNull().takeIf { found.isEmpty() }
 
-        return closest(question, candidates.distinctBy { PageAddress.keyOf(it.url) })
+        return problem?.let { Outcome.Failure(it) } ?: Outcome.Success(found)
     }
 
     suspend fun add(
@@ -61,33 +69,35 @@ class WebSourceSearch(
             index != null && (section.notes.size > 1 || WebSourceNote.hasPages(index.text))
         }.sortedByDescending { it.notes.size }
 
-    private suspend fun unclipped(section: SourceSection): List<FoundSourcePage> {
-        val index = section.index ?: return emptyList()
+    private suspend fun unclipped(section: SourceSection): Outcome<List<FoundSourcePage>, PageProblem> {
+        val index = section.index ?: return Outcome.Success(emptyList())
 
         val known = section.notes.map { PageAddress.keyOf(it.source) }.toSet()
 
         val levels = WebSourceNote.levelsOf(text = index.text) + 1
 
-        val links = findSection(
+        return findSection(
             index.source,
             levels.coerceAtMost(SectionLinks.MAX_DEPTH),
             MOST_WEIGHED,
             isClipped = true
-        ).valueOrNull() ?: return emptyList()
-
-        return (links.urls + links.rest)
-            .filter {
-                PageAddress.keyOf(address = it) !in known
-            }.map {
-                FoundSourcePage(
-                    it,
-                    links.aboutOf(it),
-                    index.path
-                )
-            }
+        ).map { links ->
+            (links.urls + links.rest)
+                .filter {
+                    PageAddress.keyOf(address = it) !in known
+                }.map {
+                    FoundSourcePage(
+                        it,
+                        links.aboutOf(it),
+                        index.path
+                    )
+                }
+        }
     }
 
     private suspend fun closest(question: String, candidates: List<FoundSourcePage>): List<FoundSourcePage> {
+        if (candidates.isEmpty()) return emptyList()
+
         val alike = scoresOf(textEmbedder, question, candidates.map { it.about })
         val scores = alike ?: candidates.map { shared(question, it.about) }
 
