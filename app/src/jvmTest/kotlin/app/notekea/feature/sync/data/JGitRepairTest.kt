@@ -3,6 +3,7 @@ package app.notekea.feature.sync.data
 import app.notekea.core.common.Outcome
 import app.notekea.feature.sync.domain.RepairChoice
 import java.io.File
+import java.io.FileOutputStream
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
@@ -10,10 +11,16 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.attributes.FilterCommand
+import org.eclipse.jgit.attributes.FilterCommandRegistry
 import org.eclipse.jgit.lib.RepositoryState
 
 class JGitRepairTest : TwoComputers("notekea-repair") {
-    private fun leftHalfWay(isRebase: Boolean, changeMore: () -> Unit = {}) = runBlocking {
+    private fun leftHalfWay(
+        isRebase: Boolean,
+        beforeMoving: (Git) -> Unit = {},
+        changeMore: () -> Unit = {}
+    ) = runBlocking {
         laptop.write("Plan.md", "# Plan\n\nThe first draft.\n")
 
         laptop.write("Ideas.md", "# Ideas\n")
@@ -35,6 +42,7 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
 
         Git.open(desktop).use { opened ->
             opened.fetch().call()
+            beforeMoving(opened)
             val theirs = opened.repository.resolve("refs/remotes/origin/main")
 
             if (isRebase) {
@@ -192,7 +200,7 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
         if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runBlocking
 
         laptop.write("Locked/Note.md", "# Note\n")
-        leftHalfWay(false)
+        leftHalfWay(false) { laptop.write("Locked/Theirs.md", "# To be taken back\n") }
         desktop.write("Locked/Note.md", "# Note\n\nWritten after the crash.\n")
         val locked = File(desktop, "Locked").toPath()
         Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("r-xr-xr-x"))
@@ -256,7 +264,84 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
             assertEquals(List(2) { listOf("# Written during the merge\n", HAND_MERGED, null) }, kept)
         }
 
+    @Test
+    fun `a note another program saves while a repair writes it stays`() = runBlocking {
+        val kept = listOf(false, true).flatMap { isRebase -> RepairChoice.entries.map { isRebase to it } }.map {
+            listOf(laptop, desktop, remote).forEach { folder -> folder.deleteRecursively() }
+            makeRemote()
+            laptop.write("Theirs.md", "# Before\n")
+            leftHalfWay(it.first) { laptop.write("Theirs.md", "# Changed by the laptop\n") }
+
+            onceWriting("Theirs.md") { desktop.write("Theirs.md", SAVED) }
+            git.repair(desktop.path, it.second)
+
+            desktop.walkTopDown().onEnter { folder -> folder.name != ".git" }.count { file ->
+                file.isFile && file.readText() == SAVED
+            }
+        }
+
+        assertEquals(List(4) { 1 }, kept)
+    }
+
+    @Test
+    fun `what another program is still writing in a note that clashed goes to the trash with it`() = runBlocking {
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runBlocking
+        leftHalfWay(false)
+        desktop.write("Plan.md", HAND_MERGED)
+        val program = FileOutputStream(File(desktop, "Plan.md"), true).writer()
+
+        git.repair(desktop.path, RepairChoice.KEEP_MINE)
+        program.use { it.write("And more.\n") }
+
+        assertEquals(HAND_MERGED + "And more.\n", desktop.read(".trash/Sync repair/Plan.md"))
+    }
+
+    @Test
+    fun `what Git set aside to start a rebase comes back with either repair`() = runBlocking {
+        val kept = RepairChoice.entries.map { choice ->
+            listOf(laptop, desktop, remote).forEach { it.deleteRecursively() }
+            makeRemote()
+            laptop.write("Diary.md", "# Diary\n")
+            leftHalfWay(true, { opened ->
+                opened.repository.config.setBoolean("rebase", null, "autostash", true)
+                desktop.write("Diary.md", SAVED)
+            })
+
+            git.repair(desktop.path, choice)
+            listOf(desktop.read("Diary.md"), desktop.read(".trash/Sync repair/Diary.md"), desktop.state())
+        }
+
+        assertEquals(
+            listOf(listOf(SAVED, null, RepositoryState.SAFE), listOf("# Diary\n", SAVED, RepositoryState.SAFE)),
+            kept
+        )
+    }
+
+    // Git asks the filter for the text of the note once it has read the vault, just before it writes the note.
+    private fun onceWriting(note: String, action: () -> Unit) {
+        FilterCommandRegistry.register(FILTER) { _, input, output ->
+            object : FilterCommand(input, output) {
+                override fun run(): Int {
+                    action()
+                    input.copyTo(output)
+                    output.close()
+                    input.close()
+                    return -1
+                }
+            }
+        }
+
+        desktop.write(".git/info/attributes", "$note filter=meanwhile\n")
+
+        Git.open(desktop).use {
+            it.repository.config.setString("filter", "meanwhile", "smudge", FILTER)
+            it.repository.config.save()
+        }
+    }
+
     private companion object {
+        const val SAVED = "# Saved by another program\n"
+        const val FILTER = "jgit://builtin/notekea-test/smudge"
         const val HAND_MERGED = "# Plan\n\nThe laptop's draft and the desktop's, joined by hand.\n"
     }
 }
