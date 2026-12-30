@@ -137,6 +137,35 @@ class WindowsTrashTest {
     }
 
     @Test
+    fun `a folder with a link inside leaves what the link points to alone, whatever the bin does`() {
+        val outside = Files.createTempDirectory("notekea-outside")
+        val linked = outside.resolve("Family.md").also { Files.writeString(it, NEWER) }
+        val recipes = vault.toPath().resolve("Recipes")
+
+        val answers = listOf<(File) -> Unit>(
+            {},
+            {
+                recycle(TEXT.length.toLong())
+                Files.delete(it.toPath().resolve("Link"))
+                it.deleteRecursively()
+            }
+        )
+
+        val told = answers.map { answer ->
+            Files.createDirectories(recipes)
+            Files.writeString(recipes.resolve("Ajiaco.md"), TEXT)
+            Files.createSymbolicLink(recipes.resolve("Link"), outside)
+            trash("Recipes", askWindows = answer) to Files.exists(linked)
+        }
+
+        // Not left to the end's cleaning, which follows links.
+        Files.delete(vault.toPath().resolve(".trash/Recipes/Link"))
+        outside.toFile().deleteRecursively()
+
+        assertEquals(listOf(TrashLocation.VAULT_TRASH_FOLDER to true, TrashLocation.SYSTEM_TRASH to true), told)
+    }
+
+    @Test
     fun `a drive with no bin is never asked to delete`() {
         val asked = mutableListOf<File>()
 
