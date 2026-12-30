@@ -68,7 +68,11 @@ class WindowsTrashTest {
             true
         }.moveToTrash(recipes.path)
 
-        val kept = folder.walk().filter { it.name == "Ajiaco.md" }.map { it.readText() }.toList()
+        val kept = folder
+            .walk()
+            .filter { it.name == "Ajiaco.md" }
+            .map { it.readText() }
+            .toList()
         assertEquals(false to listOf(TEXT), isMoved to kept)
     }
 

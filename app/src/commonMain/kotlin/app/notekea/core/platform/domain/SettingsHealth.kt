@@ -4,5 +4,3 @@ package app.notekea.core.platform.domain
 interface SettingsHealth {
     val damage: SettingsDamage?
 }
-
-enum class SettingsDamage { RESTORED, LOST }
