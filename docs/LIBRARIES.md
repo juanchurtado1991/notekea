@@ -200,7 +200,7 @@ commonMain → Ghost, Okio, JetBrains Markdown, SQLDelight, Koin, Settings, Kerm
                feature.sync.domain.VaultSync, feature.tree.domain.watch.FileWatcher
 
 jvmMain    → java-llama.cpp, Lucene, directory-watcher, SQLDelight SQLite driver,
-             JGit (+SSH), Java Keyring, Ktor OkHttp (from M3–M4)
+             JGit (HTTPS), Java Keyring, Ktor OkHttp (from M3–M4)
 ```
 
 Rule: no type from a `jvmMain` library (JGit, Lucene, llama.cpp) appears in `commonMain`.
@@ -210,7 +210,7 @@ Everything goes through the interfaces, so the mobile phase means adding impleme
 
 | Piece | Android | iOS | Plan |
 |---|---|---|---|
-| JGit | 🟡 Works with care: JGit 6.x/7.x uses JDK APIs Android does not always provide; may require pinning an older version. Must be tested | ❌ Not available (iOS does not run Java) | `libgit2` via cinterop behind `GitSync`. Alternative: "no Git" on mobile (iCloud / Drive / Syncthing on the folder) |
+| JGit | 🟡 Works with care: JGit 6.x/7.x uses JDK APIs Android does not always provide; may require pinning an older version. Must be tested | ❌ Not available (iOS does not run Java) | `libgit2` via cinterop behind `GitRepository`. Alternative: "no Git" on mobile (iCloud / Drive / Syncthing on the folder) |
 | Lucene | 🟡 Heavy and requires Java 21 | ❌ Not available | Alternative `VectorIndex` implementation (e.g. SQLite + sqlite-vec) |
 | java-llama.cpp | ❌ Desktop JVM only | ❌ | Llamatik or another llama.cpp integration behind `LlmEngine` |
 | directory-watcher | 🟡 | ❌ | Re-index on app open / on save from the editor |

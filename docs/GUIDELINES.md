@@ -31,12 +31,12 @@ Notekea is built for everyday users, without giving up the power it offers. Ever
 - **Single responsibility:** one reason to change per class. Split a class when its name needs "and".
 - **Open/closed:** extend behavior by adding implementations of an interface, not by editing `when` chains over types.
 - **Liskov substitution:** every implementation of a contract must be usable wherever the contract is expected, with no special cases in callers.
-- **Interface segregation:** small, focused interfaces (`GitSync`, `VectorIndex`), never a single "god" service.
+- **Interface segregation:** small, focused interfaces (`VaultSync`, `VectorIndex`), never a single "god" service.
 - **Dependency inversion:** high-level code depends on interfaces declared in `domain`; concrete libraries (JGit, Lucene, llama.cpp) only appear in `data` implementations.
 - **Interfaces are 100% abstract**: no method or property with a default body, not even a trivial one (`= false`,
   `{}`), and no extension functions or properties whose receiver is an interface of this project. An interface is
   only a contract; behavior lives in its implementations. When implementers must share default behavior, it goes in
-  an abstract class that implements the interface (the `AbstractList` pattern): implement the interface for full
+  an abstract class that implements the interface (as Java's abstract list does): implement the interface for full
   control, extend the abstract class for the convenience. Enforced by Konsist.
 
 ## 2. Clean Architecture
@@ -76,7 +76,7 @@ app.notekea.feature.<feature>
 
 - Koin is the only dependency injection mechanism. Do not create dependencies manually inside classes.
 - Constructor injection only: no `KoinComponent`, `inject()` or `get()` inside business classes.
-- One Koin module per feature (`<feature>Module`), plus platform modules that bind the platform implementations (e.g. the JGit implementation of `GitSync` in a `jvmMain` module).
+- One Koin module per feature (`<feature>Module`), plus platform modules that bind the platform implementations (e.g. the keychain implementation of `TokenStore` in a `jvmMain` module).
 
 ## 4. MVI in the presentation layer
 
@@ -134,6 +134,8 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
   only).
 - **KDoc** `[Name]` links name something the file declares, imports or shares a package with, and the project files
   it names in backticks exist (`KDocLinksTest`).
+
+<!-- There is no §7: the numbers stay, because code and documents cite them. -->
 
 ## 8. Branches, tests and releases
 
@@ -282,7 +284,7 @@ Notekea's core promise is that notes never leave the user's computer. Every chan
   to this section first.
 - **Logs never contain note content**: no note text, titles, chunks, prompts, answers or embeddings. Log identifiers,
   counts, durations and error types instead; file paths only relative to the vault.
-- **Credentials** (Git tokens, SSH passphrases) live only in the OS keychain, never in files, settings or logs.
+- **Credentials** (the Git token of a synced vault) live only in the OS keychain, never in files, settings or logs.
 - **Model downloads are verified** with a checksum before they are loaded.
 - **Everything stays in user-visible places:** the vault folder and the platform's application data directory
   (see `PLATFORM_GUIDELINES.md`). Deleting the vault and that directory removes every trace of the user's data.
