@@ -1,17 +1,15 @@
 package app.notekea.core.notes.data
 
-import app.notekea.clips.domain.Article
-import app.notekea.clips.domain.SectionStep
-import app.notekea.clips.domain.WebClip
-import app.notekea.clips.domain.WebClipWriter
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.CreateNotes
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.freePathOf
-import app.notekea.templates.domain.CreateTemplatesFolderUseCase
-import kotlinx.coroutines.test.runTest
-import okio.FileSystem
+import app.notekea.core.notes.domain.files.CreateNotes
+import app.notekea.core.notes.domain.files.freePathOf
+import app.notekea.feature.clips.domain.article.Article
+import app.notekea.feature.clips.domain.clip.WebClip
+import app.notekea.feature.clips.domain.clip.WebClipWriter
+import app.notekea.feature.clips.domain.section.SectionStep
+import app.notekea.feature.templates.domain.CreateTemplatesFolderUseCase
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.listDirectoryEntries
@@ -19,6 +17,8 @@ import kotlin.io.path.name
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
 
 class VaultFilesTest : VaultOnDiskTestBase() {
     private val locks = NoteLocks()

@@ -1,10 +1,17 @@
 package app.notekea.core.embedding.data
 
-import app.notekea.core.data.LlamaParameters
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
+import app.notekea.core.llm.data.LlamaParameters
 import co.touchlab.kermit.Logger
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.Executors
+import kotlin.coroutines.coroutineContext
+import kotlin.math.sqrt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -21,13 +28,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.ladenthin.llama.LlamaModel
-import java.nio.file.Files
-import java.nio.file.Path
-import java.util.concurrent.Executors
-import kotlin.coroutines.coroutineContext
-import kotlin.math.sqrt
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 /** One thread for the model keeps glibc from piling up freed memory per thread. */
 class LlamaTextEmbedder(

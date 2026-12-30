@@ -1,8 +1,8 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.shell.data.chat.TrashLast
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,17 +1,14 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.MarkdownLineStripper
-import app.notekea.core.notes.domain.NaturalNameComparator
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
-import app.notekea.search.domain.SearchNoteContentUseCase
-import app.notekea.tree.data.treeOnDisk
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
-import okio.FileSystem
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NaturalNameComparator
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.files.VaultTree
+import app.notekea.core.notes.domain.text.MarkdownLineStripper
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.search.domain.SearchNoteContentUseCase
+import app.notekea.feature.tree.data.treeOnDisk
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
@@ -21,6 +18,9 @@ import kotlin.io.path.writeText
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ContentSearchOnDiskTest {

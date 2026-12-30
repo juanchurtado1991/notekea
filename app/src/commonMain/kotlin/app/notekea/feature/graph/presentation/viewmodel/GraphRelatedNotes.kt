@@ -1,0 +1,59 @@
+package app.notekea.feature.graph.presentation.viewmodel
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.graph.domain.NoteGraph
+
+internal class GraphRelatedNotes(
+    private val vaultPath: String,
+    private val findRelatedNotes: FindRelatedNotesUseCase,
+    private val noteTextCache: NoteTextCache
+) {
+    private var remembered: Pair<RelativePath, List<RelativePath>>? = null
+
+    suspend fun of(note: RelativePath, notes: Map<RelativePath, NoteEntry>): List<RelativePath> {
+        remembered?.takeIf { it.first == note }?.let {
+            return it.second
+        }
+
+        val entry = notes[note] ?: return emptyList()
+
+        val text = noteTextCache.bodyOf(vaultPath, entry) ?: return emptyList()
+
+        val found = findRelatedNotes(vaultPath, note, text, notes.keys).valueOrNull()
+            ?: return emptyList()
+
+        val close = found
+            .related
+            .filter { it.score >= MIN_CLOSENESS }
+            .map { it.path }
+
+        remembered = note to close
+
+        return close
+    }
+
+    suspend fun notLinked(
+        note: RelativePath,
+        graph: NoteGraph,
+        notes: Map<RelativePath, NoteEntry>
+    ): List<RelativePath> {
+        val joined = graph.neighbors()[note].orEmpty().toSet()
+
+        val paths = graph.nodes.mapTo(HashSet()) { it.path }
+
+        return of(note = note, notes = notes).filter {
+            it in paths && it !in joined
+        }
+    }
+
+    fun forget() {
+        remembered = null
+    }
+
+    private companion object {
+        const val MIN_CLOSENESS = 0.82f
+    }
+}

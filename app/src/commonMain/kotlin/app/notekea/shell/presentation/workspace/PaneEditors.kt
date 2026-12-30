@@ -1,8 +1,8 @@
 package app.notekea.shell.presentation.workspace
 
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.presentation.view.EditorPaneTools
-import app.notekea.editor.presentation.viewmodel.EditorViewModel
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.editor.presentation.view.EditorPaneTools
+import app.notekea.feature.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.shell.presentation.tabs.DocumentFocus
 import app.notekea.shell.presentation.tabs.TabKind
 

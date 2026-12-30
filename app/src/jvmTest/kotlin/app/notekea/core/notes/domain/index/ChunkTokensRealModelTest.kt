@@ -1,0 +1,68 @@
+package app.notekea.core.notes.domain.index
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.smokeNotes
+import app.notekea.core.notes.domain.text.NoteSections
+import app.notekea.core.notes.domain.text.OutlineFinder
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import net.ladenthin.llama.LlamaModel
+import net.ladenthin.llama.parameters.ModelParameters
+
+class ChunkTokensRealModelTest {
+    private val chunkNote = ChunkNoteUseCase(NoteSections(OutlineFinder()))
+
+    @Test
+    fun `every smoke-data chunk fits the model, never more tokens than estimated`() {
+        val parameters = ModelParameters()
+            .setModel(System.getProperty(MODEL_PROPERTY))
+            .enableEmbedding()
+
+        val overs = LlamaModel(parameters.setCtxSize(CONTEXT_TOKENS)).use { model ->
+            smokeNotes().flatMap { file ->
+                chunkNote(note = NOTE, text = file.readText()).mapNotNull { chunk ->
+                    val tokens = model.encode(chunk.text).size
+
+                    "${file.path} ${chunk.index}: $tokens, estimated ${chunk.tokens}".takeIf {
+                        tokens > chunk.tokens || tokens > CONTEXT_TOKENS - SPECIAL_TOKENS
+                    }
+                }
+            }
+        }
+
+        assertEquals(emptyList(), overs)
+    }
+
+    @Test
+    fun `texts in scripts without spaces are never counted under what the model reads`() {
+        val parameters = ModelParameters()
+            .setModel(System.getProperty(MODEL_PROPERTY))
+            .enableEmbedding()
+
+        val overs = LlamaModel(parameters.setCtxSize(CONTEXT_TOKENS)).use { model ->
+            UNSPACED_TEXTS.mapNotNull { text ->
+                val tokens = model.encode(text).size
+
+                "$text: $tokens, estimated ${TokenEstimate.of(text)}".takeIf {
+                    tokens > TokenEstimate.of(text)
+                }
+            }
+        }
+
+        assertEquals(emptyList(), overs)
+    }
+
+    private companion object {
+        val NOTE = RelativePath("Note.md")
+        const val MODEL_PROPERTY = "notekea.embedding.model"
+        const val CONTEXT_TOKENS = 512
+        const val SPECIAL_TOKENS = 2
+        val UNSPACED_TEXTS = listOf(
+            "吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。",
+            "カタカナのテキストをコンピュータでプログラムする",
+            "今天天气很好，我们一起去公园散步，然后吃晚饭。",
+            "ภาษาไทยเขียนติดกันโดยไม่มีการเว้นวรรคระหว่างคำ",
+            "한국어문장은띄어쓰기없이도길게쓸수있습니다만보통은띄어씁니다"
+        )
+    }
+}

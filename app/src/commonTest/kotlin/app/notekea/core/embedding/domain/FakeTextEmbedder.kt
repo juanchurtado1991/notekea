@@ -1,9 +1,9 @@
 package app.notekea.core.embedding.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
+import kotlin.math.sqrt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.yield
-import kotlin.math.sqrt
 
 class FakeTextEmbedder(
     override val modelId: String = "fake-model",

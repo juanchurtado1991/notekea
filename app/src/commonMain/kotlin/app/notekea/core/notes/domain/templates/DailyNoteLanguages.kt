@@ -1,11 +1,11 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.CalendarLanguages
-import app.notekea.core.domain.time.CalendarNames
-import app.notekea.core.domain.time.MomentFormat
-import app.notekea.core.domain.time.PossibleDays
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.CalendarLanguages
+import app.notekea.core.common.time.CalendarNames
+import app.notekea.core.common.time.MomentFormat
+import app.notekea.core.common.time.PossibleDays
 
 /** Obsidian writes date names and digits in its own language without saying which, so they are learned from notes. */
 class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {

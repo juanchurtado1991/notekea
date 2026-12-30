@@ -1,0 +1,116 @@
+package app.notekea.feature.chat.presentation.view
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import app.notekea.core.designsystem.components.NotekeaCitationChip
+import app.notekea.core.designsystem.platform.LocalLinkOpening
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.feature.chat.domain.answer.AnswerSource
+import app.notekea.feature.chat.domain.writing.ReadPage
+import app.notekea.resources.Res
+import app.notekea.resources.chat_from_notes
+import app.notekea.resources.chat_from_web
+
+private const val HEADING_SEPARATOR = " › "
+
+@Composable
+internal fun ChatSources(
+    sources: List<AnswerSource>,
+    pages: List<ReadPage>,
+    onSourceClick: (AnswerSource) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
+        if (sources.isNotEmpty()) {
+            GroupLabel(replyString(Res.string.chat_from_notes))
+
+            sources.forEach { source ->
+                SourceLine(source, { onSourceClick(source) })
+            }
+        }
+
+        if (pages.isNotEmpty()) {
+            val openLink = LocalLinkOpening.current
+
+            GroupLabel(replyString(Res.string.chat_from_web))
+
+            pages.forEach { page ->
+                PageLine(page, { openLink(page.address) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun PageLine(page: ReadPage, onClick: () -> Unit) {
+    val title = page.title.ifBlank { page.host }
+
+    Text(
+        "$title · ${page.host}",
+        Modifier
+            .clip(shape = MaterialTheme.shapes.small)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(NotekeaDimensions.SpacingXs / 2, NotekeaDimensions.SpacingXs / 2),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.primary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
+    val shape = MaterialTheme.shapes.small
+
+    val place = (listOf(source.note.nameWithoutExtension) + source.headingPath.drop(1))
+        .joinToString(HEADING_SEPARATOR)
+
+    Row(
+        Modifier
+            .clip(shape = shape)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(
+                NotekeaDimensions.SpacingXs / 2,
+                end = NotekeaDimensions.SpacingS,
+                top = NotekeaDimensions.SpacingXs / 2,
+                bottom = NotekeaDimensions.SpacingXs / 2
+            ),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
+    ) {
+        NotekeaCitationChip(source.number, source.text, null)
+
+        Text(
+            place,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}

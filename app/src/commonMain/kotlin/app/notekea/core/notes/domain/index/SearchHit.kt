@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.index
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 data class SearchHit(
     val note: RelativePath,

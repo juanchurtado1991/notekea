@@ -1,0 +1,36 @@
+package app.notekea.feature.chat.domain.tools.change
+
+import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
+import app.notekea.core.notes.domain.frontmatter.YamlValues
+import app.notekea.feature.chat.domain.actions.ActionField
+import app.notekea.feature.chat.domain.actions.PlannedStep
+import app.notekea.feature.chat.domain.model.WordsQuestions
+import app.notekea.feature.chat.domain.tools.ToolContext
+
+internal object UnwrittenValue {
+    suspend fun refusedOf(tool: String, step: PlannedStep, context: ToolContext): Refusal? {
+        val value = step[ActionField.VALUE] ?: return null
+        val isWord = value.any { it.isLetter() } && !YamlValues.isBooleanOrMoment(value.trim())
+        if (!isWord || isWritten(value, step, context)) return null
+        if (!context.wordsFor(WordsQuestions.LEFT_TO_CHAT).isNullOrEmpty()) return null
+
+        return Refusal(
+            "$tool: not added. The task does not write the value \"$value\", nor does anything you read. Write it as " +
+                "the task does, a yes or no as true or false, and call $tool again, or ask the person for it with " +
+                "ask_user."
+        )
+    }
+
+    private suspend fun isWritten(value: String, step: PlannedStep, context: ToolContext): Boolean {
+        val property = step[ActionField.PROPERTY].orEmpty()
+
+        val isVaults = context.notes
+            .flatMap { it.metadata.properties }
+            .any { held -> PropertyKeys.isSame(held.key, property) && held.value.texts.any { it.equals(value, true) } }
+
+        return isVaults ||
+            (context.known + context.task.own).any { MemoryLines.says(it, value) } ||
+            AcceptedAnswer.isOf(context) { MemoryLines.says(it, value) }
+    }
+}

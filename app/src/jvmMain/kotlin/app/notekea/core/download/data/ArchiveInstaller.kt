@@ -1,15 +1,11 @@
 package app.notekea.core.download.data
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.DownloadFilesUseCase
 import app.notekea.core.download.domain.InstallProgress
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -18,6 +14,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipFile
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 
 /** Other versions' folders under root are deleted, so two Notekea versions delete each other's download; accepted. */
 class ArchiveInstaller(

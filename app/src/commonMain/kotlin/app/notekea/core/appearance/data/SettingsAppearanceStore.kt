@@ -4,8 +4,8 @@ import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.ThemeMode
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.preferences.data.HeldSetting
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.platform.data.HeldSetting
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 

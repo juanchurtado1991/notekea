@@ -1,7 +1,7 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.NoteLink

@@ -1,8 +1,8 @@
 package app.notekea.core.memory.domain
 
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.TextFolder
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
+import app.notekea.core.notes.domain.files.TextFolder
 
 /** No model call: which lines bear on the task is the model's to judge, as no word measure works in every language. */
 object MemoryLines {

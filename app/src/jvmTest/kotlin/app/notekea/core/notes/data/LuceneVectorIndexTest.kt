@@ -1,10 +1,14 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.index.IndexError
 import app.notekea.core.notes.domain.index.NoteChunk
+import java.nio.file.Files
+import kotlin.io.path.listDirectoryEntries
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.apache.lucene.analysis.es.SpanishAnalyzer
@@ -18,10 +22,6 @@ import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
 import org.apache.lucene.index.VectorSimilarityFunction
 import org.apache.lucene.store.FSDirectory
-import java.nio.file.Files
-import kotlin.io.path.listDirectoryEntries
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class LuceneVectorIndexTest {
     private val testDispatcher = StandardTestDispatcher()

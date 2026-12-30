@@ -1,17 +1,17 @@
 package app.notekea.core.notes.domain.index
 
-import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.markdown.MarkdownSyntax
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
-import app.notekea.core.notes.domain.CardLine
-import app.notekea.core.notes.domain.MarkdownLineStripper
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.StudyDeck
+import app.notekea.core.notes.domain.cards.CardLine
+import app.notekea.core.notes.domain.cards.StudyDeck
+import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
+import app.notekea.core.notes.domain.text.MarkdownLineStripper
+import app.notekea.core.notes.domain.text.NoteDocument
 
 class FindRelatedNotesUseCase(
     private val chunkNote: ChunkNoteUseCase,

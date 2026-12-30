@@ -1,0 +1,97 @@
+package app.notekea.core.designsystem.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import app.notekea.resources.Res
+import app.notekea.resources.inter_bold
+import app.notekea.resources.inter_medium
+import app.notekea.resources.inter_regular
+import app.notekea.resources.inter_semibold
+import app.notekea.resources.jetbrains_mono_bold
+import app.notekea.resources.jetbrains_mono_regular
+import app.notekea.resources.noto_serif_bold
+import app.notekea.resources.noto_serif_italic
+import app.notekea.resources.noto_serif_regular
+import org.jetbrains.compose.resources.Font
+
+private const val CODE_SIZE_SP = 14
+private const val NOTE_H1_SIZE_SP = 28
+private const val NOTE_H2_SIZE_SP = 20
+private const val NOTE_SIZE_SP = 16
+private const val READING_LINE_HEIGHT = 1.6f
+private const val UI_BODY_SIZE_SP = 13
+private const val UI_LARGE_TITLE_SIZE_SP = 22
+private const val UI_MINI_SIZE_SP = 10
+private const val UI_SMALL_SIZE_SP = 11
+private const val UI_TITLE_SIZE_SP = 17
+private const val UI_SUBTITLE_SIZE_SP = 15
+
+@Composable
+fun notekeaCodeTextStyle(): TextStyle = TextStyle(
+    fontFamily = FontFamily(
+        Font(Res.font.jetbrains_mono_regular, FontWeight.Normal),
+        Font(Res.font.jetbrains_mono_bold, FontWeight.Bold)
+    ),
+    fontSize = CODE_SIZE_SP.sp
+)
+
+@Composable
+fun notekeaTypography(): Typography {
+    val inter = FontFamily(
+        Font(Res.font.inter_regular, FontWeight.Normal),
+        Font(Res.font.inter_medium, FontWeight.Medium),
+        Font(Res.font.inter_semibold, FontWeight.SemiBold),
+        Font(Res.font.inter_bold, FontWeight.Bold)
+    )
+
+    val serif = FontFamily(
+        Font(Res.font.noto_serif_regular, FontWeight.Normal),
+        Font(
+            Res.font.noto_serif_italic,
+            FontWeight.Normal,
+            FontStyle.Italic
+        ),
+        Font(Res.font.noto_serif_bold, FontWeight.Bold)
+    )
+
+    val base = Typography()
+
+    return Typography(
+        base.headlineSmall.withFamily(
+            serif,
+            FontWeight.Bold,
+            UI_LARGE_TITLE_SIZE_SP
+        ),
+        base.headlineMedium.withFamily(serif, FontWeight.Bold, NOTE_H1_SIZE_SP),
+        base.titleLarge.withFamily(serif, FontWeight.Bold, NOTE_H2_SIZE_SP),
+        headlineMedium = base.headlineMedium.withFamily(
+            inter,
+            FontWeight.SemiBold,
+            UI_LARGE_TITLE_SIZE_SP
+        ),
+        headlineSmall = base.headlineSmall.withFamily(inter, FontWeight.SemiBold, UI_TITLE_SIZE_SP),
+        titleLarge = base.titleLarge.withFamily(inter, FontWeight.SemiBold, UI_TITLE_SIZE_SP),
+        titleMedium = base.titleMedium.withFamily(inter, FontWeight.SemiBold, UI_SUBTITLE_SIZE_SP),
+        titleSmall = base.titleSmall.withFamily(inter, FontWeight.SemiBold, UI_BODY_SIZE_SP),
+        bodyLarge = base
+            .bodyLarge
+            .withFamily(serif, FontWeight.Normal, NOTE_SIZE_SP)
+            .copy(lineHeight = (NOTE_SIZE_SP * READING_LINE_HEIGHT).sp),
+        bodyMedium = base.bodyMedium.withFamily(inter, FontWeight.Normal, UI_BODY_SIZE_SP),
+        bodySmall = base.bodySmall.withFamily(inter, FontWeight.Normal, UI_SMALL_SIZE_SP),
+        labelLarge = base.labelLarge.withFamily(inter, FontWeight.Medium, UI_BODY_SIZE_SP),
+        labelMedium = base.labelMedium.withFamily(inter, FontWeight.Medium, UI_SMALL_SIZE_SP),
+        labelSmall = base.labelSmall.withFamily(inter, FontWeight.Medium, UI_MINI_SIZE_SP)
+    )
+}
+
+private fun TextStyle.withFamily(
+    family: FontFamily,
+    weight: FontWeight,
+    sizeSp: Int
+): TextStyle = copy(fontFamily = family, fontWeight = weight, fontSize = sizeSp.sp)

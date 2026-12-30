@@ -1,15 +1,15 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.lifecycle.viewModelScope
-import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.viewmodel.EditorViewModelTestBase
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.viewmodel.EditorViewModelTestBase
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorHandOverTest : EditorViewModelTestBase() {

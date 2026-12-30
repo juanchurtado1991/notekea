@@ -1,15 +1,15 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.writing.NoteDraft
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteFixtures.entry
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.writing.NoteDraft
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class VaultActionRunnerRewriteTest {
     private val fixture = ChatRunnerFixture()

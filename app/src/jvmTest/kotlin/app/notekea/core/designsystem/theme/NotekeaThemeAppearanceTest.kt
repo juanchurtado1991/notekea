@@ -1,0 +1,61 @@
+package app.notekea.core.designsystem.theme
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.use
+import app.notekea.core.appearance.domain.Appearance
+import app.notekea.core.appearance.domain.ColorTheme
+import app.notekea.core.appearance.domain.ThemeMode
+import app.notekea.core.ui.UiThread
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class NotekeaThemeAppearanceTest {
+    @Test
+    fun `the theme draws the chosen color theme in the chosen mode, or the system's under System`() {
+        val cases = listOf(
+            Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK) to false,
+            Appearance(theme = ColorTheme.GRAPHITE, mode = ThemeMode.LIGHT) to true,
+            Appearance(theme = ColorTheme.SEPIA, mode = ThemeMode.SYSTEM) to true,
+            Appearance() to false
+        )
+
+        val drawn = cases.map { (appearance, isSystemDark) ->
+            schemeDrawn(appearance, isSystemDark)
+        }
+
+        assertEquals(
+            listOf(
+                ColorThemeSchemes.of(ColorTheme.FOREST, true),
+                ColorThemeSchemes.of(ColorTheme.GRAPHITE, false),
+                ColorThemeSchemes.of(ColorTheme.SEPIA, true),
+                ColorThemeSchemes.of(ColorTheme.SKY, false)
+            ),
+            drawn
+        )
+    }
+
+    private fun schemeDrawn(appearance: Appearance, isSystemDark: Boolean): ColorScheme? {
+        var scheme: ColorScheme? = null
+
+        UiThread.run {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
+                CompositionLocalProvider(
+                    LocalAppearance provides appearance,
+                    LocalSystemDarkTheme provides isSystemDark
+                ) {
+                    NotekeaTheme { scheme = MaterialTheme.colorScheme }
+                }
+            }.use { it.render() }
+        }
+
+        return scheme
+    }
+
+    private companion object {
+        const val SIZE = 10
+    }
+}

@@ -1,13 +1,13 @@
 package app.notekea.shell.presentation.follow
 
-import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspaceViewModel
-import app.notekea.tree.presentation.model.VaultTreeIntent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class ChatShownStepsTest : ViewModelTestBase() {
     @Test

@@ -1,12 +1,13 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteFile
-import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultListing
+import app.notekea.core.notes.domain.files.NoteFile
+import app.notekea.core.notes.domain.files.NoteScanner
+import app.notekea.core.notes.domain.files.VaultListing
+import kotlin.time.Instant
 import kotlinx.coroutines.withContext
 import okio.FileMetadata
 import okio.FileNotFoundException
@@ -14,7 +15,6 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
-import kotlin.time.Instant
 
 /** Symbolic links are skipped; an unlistable subfolder shows empty. */
 class OkioNoteScanner(private val fileSystem: FileSystem, private val dispatchers: AppDispatchers) : NoteScanner {

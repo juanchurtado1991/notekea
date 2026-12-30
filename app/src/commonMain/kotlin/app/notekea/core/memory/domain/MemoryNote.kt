@@ -1,7 +1,7 @@
 package app.notekea.core.memory.domain
 
-import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.markdown.LineMarks
 
 /** A memory line never grants permission to act; only Settings does. */
 object MemoryNote {

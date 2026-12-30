@@ -1,11 +1,11 @@
 package app.notekea.shell.data
 
-import app.notekea.core.domain.Outcome
-import app.notekea.sync.domain.RemoteAddress
-import app.notekea.sync.domain.SyncError
-import app.notekea.sync.domain.VaultSyncs
-import app.notekea.vault.domain.VaultError
-import app.notekea.vault.domain.VaultImporter
+import app.notekea.core.common.Outcome
+import app.notekea.feature.sync.domain.RemoteAddress
+import app.notekea.feature.sync.domain.SyncError
+import app.notekea.feature.sync.domain.VaultSyncs
+import app.notekea.feature.vault.domain.VaultError
+import app.notekea.feature.vault.domain.VaultImporter
 
 class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
     override fun isAddress(remoteUrl: String): Boolean = RemoteAddress.isAddress(remoteUrl)

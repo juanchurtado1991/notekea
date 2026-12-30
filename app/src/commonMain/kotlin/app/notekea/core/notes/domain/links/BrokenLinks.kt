@@ -1,13 +1,13 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteText
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.Templates
+import app.notekea.core.notes.domain.text.NoteText
 
 class BrokenLinks(private val linkFinder: LinkFinder) {
     private val dailyNotes = DailyNotes()

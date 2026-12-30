@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.settingsShortcut
-import app.notekea.core.presentation.platform.WindowDialog
-import app.notekea.core.presentation.platform.WindowDialogs
-import app.notekea.core.presentation.platform.WindowShortcut
-import app.notekea.core.presentation.settings.SettingsSpotlight
-import app.notekea.settings.presentation.SettingsDialog
-import app.notekea.settings.presentation.SettingsSection
+import app.notekea.core.ui.settings.SettingsSpotlight
+import app.notekea.core.ui.shortcuts.WindowShortcut
+import app.notekea.core.ui.window.WindowDialog
+import app.notekea.core.ui.window.WindowDialogs
+import app.notekea.feature.settings.presentation.SettingsDialog
+import app.notekea.feature.settings.presentation.SettingsSection
 
 @Composable
 fun WindowDialogsHost(

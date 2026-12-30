@@ -1,0 +1,21 @@
+package app.notekea.feature.search.presentation.index
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.notekea.core.designsystem.components.feedback.NotekeaNotice
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.resources.Res
+import app.notekea.resources.search_index_dismiss
+import app.notekea.resources.search_index_notice
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun SearchIndexNotice(onIntent: (SearchIndexIntent) -> Unit, modifier: Modifier = Modifier) {
+    NotekeaNotice(
+        stringResource(Res.string.search_index_notice),
+        NotekeaIcons.FeatureAi,
+        stringResource(Res.string.search_index_dismiss),
+        { onIntent(SearchIndexIntent.OnNoticeDismiss) },
+        modifier
+    )
+}

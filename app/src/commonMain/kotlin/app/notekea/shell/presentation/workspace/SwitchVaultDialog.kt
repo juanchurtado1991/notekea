@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
+import app.notekea.core.designsystem.components.NotekeaConfirmDialog
 import app.notekea.resources.Res
 import app.notekea.resources.switch_vault_confirm
 import app.notekea.resources.switch_vault_message

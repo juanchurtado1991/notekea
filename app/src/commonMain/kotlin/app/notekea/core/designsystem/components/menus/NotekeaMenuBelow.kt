@@ -1,0 +1,27 @@
+package app.notekea.core.designsystem.components.menus
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+
+@Composable
+fun NotekeaMenuBelow(
+    sections: List<List<NotekeaMenuItem>>,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    takesFocus: Boolean = true,
+    control: @Composable (open: () -> Unit) -> Unit
+) {
+    val state = remember { NotekeaContextMenuState() }
+    val below = with(LocalDensity.current) { Offset(0f, height.toPx()) }
+
+    NotekeaContextMenuArea(
+        sections,
+        modifier,
+        state,
+        takesFocus = takesFocus
+    ) { control { state.open(below) } }
+}

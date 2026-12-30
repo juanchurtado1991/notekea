@@ -1,13 +1,13 @@
 package app.notekea.core.documents.data
 
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.runBlocking
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.platform.data.JvmAppDispatchers
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
 
 /** Only proves it run alone: earlier PDFBox use in the same JVM has already scanned the fonts. */
 class PdfFontsTest {

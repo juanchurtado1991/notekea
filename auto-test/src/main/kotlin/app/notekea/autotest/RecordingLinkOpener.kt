@@ -1,6 +1,6 @@
 package app.notekea.autotest
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.platform.domain.LinkAddress
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.LinkProblem

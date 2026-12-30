@@ -1,18 +1,18 @@
 package app.notekea.core.notes.domain.mentions
 
-import app.notekea.core.domain.lineStartAt
-import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.domain.markdown.TableRow
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
+import app.notekea.core.common.lineStartAt
+import app.notekea.core.common.markdown.MarkdownSyntax
+import app.notekea.core.common.markdown.TableRow
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.notes.domain.text.NoteDocument
 
 class LinkMentionUseCase(
     private val noteContentStore: NoteContentStore,

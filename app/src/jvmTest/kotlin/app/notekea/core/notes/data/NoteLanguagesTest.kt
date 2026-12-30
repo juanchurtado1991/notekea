@@ -1,7 +1,7 @@
 package app.notekea.core.notes.data
 
 import app.notekea.core.preferences.domain.AppLanguage
-import app.notekea.core.presentation.platform.AppLocale
+import app.notekea.core.ui.language.AppLocale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

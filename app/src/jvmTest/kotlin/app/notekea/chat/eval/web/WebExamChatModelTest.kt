@@ -1,8 +1,5 @@
 package app.notekea.chat.eval.web
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.AgentEvalCase
 import app.notekea.chat.eval.AgentEvalReport
 import app.notekea.chat.eval.AgentEvalSetup
@@ -14,11 +11,19 @@ import app.notekea.chat.eval.Reliability
 import app.notekea.chat.eval.ReplyCache
 import app.notekea.chat.eval.WebEvalTools
 import app.notekea.chat.eval.WebPerson
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
-import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
 import app.notekea.search.eval.EvalVault
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -27,11 +32,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * The web exams run by the loop with the real models, graded by [WebExamGrade]: ten unsealed exams picked by

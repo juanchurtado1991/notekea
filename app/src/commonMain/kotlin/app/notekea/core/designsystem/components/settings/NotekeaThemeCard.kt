@@ -1,0 +1,154 @@
+package app.notekea.core.designsystem.components.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.focusBorder
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaIcons
+
+private const val PREVIEW_HEIGHT_DP = 64
+private const val PREVIEW_WIDTH_DP = 160
+private const val SWATCH_HEIGHT_DP = 6
+private const val TITLE_WIDTH_DP = 36
+private const val TEXT_WIDTH_DP = 48
+private const val TEXT_HEIGHT_DP = 3
+private const val TAG_WIDTH_DP = 22
+private const val BUTTON_WIDTH_DP = 26
+private const val BUTTON_HEIGHT_DP = 9
+private const val TEXT_ALPHA = 0.55f
+private const val SKETCH_PADDING_DP = 6
+
+@Composable
+fun NotekeaThemeCard(
+    name: String,
+    light: ColorScheme,
+    dark: ColorScheme,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    val dimensions = NotekeaDimensions
+
+    Column(
+        modifier
+            .width(width = PREVIEW_WIDTH_DP.dp)
+            .clip(shape = shape)
+            .border(
+                width = if (isSelected) dimensions.FocusRingWidth else dimensions.BorderWidth,
+                color = if (isSelected) colors.primary else colors.outlineVariant,
+                shape = shape
+            ).focusBorder(color = colors.primary, shape = shape)
+            .semantics { selected = isSelected }
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .pointerHoverIcon(PointerIcon.Hand)
+    ) {
+        Row(Modifier.fillMaxWidth().height(PREVIEW_HEIGHT_DP.dp)) {
+            NoteSketch(light, Modifier.weight(1f))
+
+            NoteSketch(dark, Modifier.weight(1f))
+        }
+
+        CardName(name, isSelected)
+    }
+}
+
+@Composable
+private fun CardName(name: String, isSelected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(color = colors.surface)
+            .padding(NotekeaDimensions.SpacingS, NotekeaDimensions.SpacingXs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            name,
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        if (isSelected) {
+            Icon(
+                NotekeaIcons.Checked,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                colors.primary
+            )
+        }
+    }
+}
+
+@Composable
+private fun NoteSketch(scheme: ColorScheme, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .fillMaxHeight()
+            .background(color = scheme.background)
+            .padding(SKETCH_PADDING_DP.dp),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
+    ) {
+        Bar(
+            TITLE_WIDTH_DP,
+            SWATCH_HEIGHT_DP - 1,
+            scheme.onBackground
+        )
+
+        Bar(
+            TEXT_WIDTH_DP,
+            TEXT_HEIGHT_DP,
+            scheme.onBackground.copy(TEXT_ALPHA)
+        )
+
+        Bar(TAG_WIDTH_DP, SWATCH_HEIGHT_DP, scheme.tertiary)
+
+        Spacer(Modifier.weight(1f))
+
+        Bar(BUTTON_WIDTH_DP, BUTTON_HEIGHT_DP, scheme.primary)
+    }
+}
+
+@Composable
+private fun Bar(width: Int, height: Int, color: Color) {
+    Box(
+        Modifier
+            .size(width = width.dp, height = height.dp)
+            .clip(shape = RoundedCornerShape((height / 2).dp))
+            .background(color)
+    )
+}

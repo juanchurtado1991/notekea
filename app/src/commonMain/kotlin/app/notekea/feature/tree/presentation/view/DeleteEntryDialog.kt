@@ -1,0 +1,85 @@
+package app.notekea.feature.tree.presentation.view
+
+import androidx.compose.runtime.Composable
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.components.NotekeaConfirmDialog
+import app.notekea.core.notes.domain.files.VaultTree
+import app.notekea.resources.Res
+import app.notekea.resources.tree_cancel
+import app.notekea.resources.tree_delete_file
+import app.notekea.resources.tree_delete_file_title
+import app.notekea.resources.tree_delete_folder
+import app.notekea.resources.tree_delete_folder_message
+import app.notekea.resources.tree_delete_folder_title
+import app.notekea.resources.tree_delete_many
+import app.notekea.resources.tree_delete_many_message
+import app.notekea.resources.tree_delete_many_title
+import app.notekea.resources.tree_delete_message
+import app.notekea.resources.tree_delete_note
+import app.notekea.resources.tree_delete_note_title
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun DeleteEntryDialog(
+    path: RelativePath,
+    tree: VaultTree,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val isFolder = path in tree.folders
+    val isFile = path in tree.attachments
+
+    val fileCount = if (isFolder) {
+        (tree.notes.keys + tree.attachments.keys).count { it.isWithin(path) }
+    } else {
+        0
+    }
+
+    val name = if (isFile) path.name else path.nameWithoutExtension
+
+    val confirmResource = when {
+        isFolder -> Res.string.tree_delete_folder
+        isFile -> Res.string.tree_delete_file
+        else -> Res.string.tree_delete_note
+    }
+
+    val message = if (fileCount > 0) {
+        pluralStringResource(Res.plurals.tree_delete_folder_message, fileCount, name, fileCount)
+    } else {
+        stringResource(Res.string.tree_delete_message, name)
+    }
+
+    val titleResource = when {
+        isFolder -> Res.string.tree_delete_folder_title
+        isFile -> Res.string.tree_delete_file_title
+        else -> Res.string.tree_delete_note_title
+    }
+
+    NotekeaConfirmDialog(
+        stringResource(titleResource),
+        message,
+        stringResource(confirmResource),
+        stringResource(Res.string.tree_cancel),
+        onConfirm,
+        onDismiss,
+        isDestructive = true
+    )
+}
+
+@Composable
+internal fun DeleteEntriesDialog(
+    count: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    NotekeaConfirmDialog(
+        pluralStringResource(Res.plurals.tree_delete_many_title, count, count),
+        stringResource(Res.string.tree_delete_many_message),
+        pluralStringResource(Res.plurals.tree_delete_many, count, count),
+        stringResource(Res.string.tree_cancel),
+        onConfirm,
+        onDismiss,
+        isDestructive = true
+    )
+}

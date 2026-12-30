@@ -1,7 +1,7 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
 import okio.FileSystem
 import okio.IOException
 import okio.Path

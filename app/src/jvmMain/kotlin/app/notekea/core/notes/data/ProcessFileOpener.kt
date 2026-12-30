@@ -1,15 +1,15 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.FileOpener
 import app.notekea.core.platform.data.runCommand
 import app.notekea.core.platform.domain.OperatingSystem
-import kotlinx.coroutines.withContext
 import kotlin.io.path.Path
 import kotlin.io.path.exists
+import kotlinx.coroutines.withContext
 
 class ProcessFileOpener(
     private val operatingSystem: OperatingSystem,

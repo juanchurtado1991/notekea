@@ -2,7 +2,7 @@ package app.notekea.core.appearance.data
 
 import app.notekea.core.appearance.domain.WindowBounds
 import app.notekea.core.appearance.domain.WindowBoundsStore
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 

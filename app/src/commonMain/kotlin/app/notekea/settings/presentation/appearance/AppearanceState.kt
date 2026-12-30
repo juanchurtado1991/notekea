@@ -1,5 +1,0 @@
-package app.notekea.settings.presentation.appearance
-
-import app.notekea.core.appearance.domain.Appearance
-
-data class AppearanceState(val appearance: Appearance = Appearance(), val hasSaveFailed: Boolean = false)

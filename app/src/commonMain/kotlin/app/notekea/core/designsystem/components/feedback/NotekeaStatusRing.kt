@@ -1,0 +1,35 @@
+package app.notekea.core.designsystem.components.feedback
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+private const val RING_DP = 12
+private const val STROKE_DP = 2
+
+@Composable
+fun NotekeaStatusRing(fraction: Float?, modifier: Modifier = Modifier) {
+    val ring = modifier.size(RING_DP.dp)
+    val colors = MaterialTheme.colorScheme
+
+    if (fraction == null) {
+        return CircularProgressIndicator(
+            ring,
+            colors.primary,
+            STROKE_DP.dp,
+            colors.outlineVariant
+        )
+    }
+
+    CircularProgressIndicator(
+        { fraction.coerceIn(0f, 1f) },
+        ring,
+        colors.primary,
+        STROKE_DP.dp,
+        colors.outlineVariant,
+        gapSize = 0.dp
+    )
+}

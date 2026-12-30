@@ -1,15 +1,15 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.StringPatterns
-import app.notekea.core.domain.markdown.FenceTracker
-import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.MarkdownLineStripper
-import app.notekea.core.notes.domain.OutlineFinder
+import app.notekea.core.common.StringPatterns
+import app.notekea.core.common.markdown.FenceTracker
+import app.notekea.core.common.markdown.LineMarks
+import app.notekea.core.common.markdown.MarkdownPatterns
+import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.tasks.TaskMarker
+import app.notekea.core.notes.domain.text.MarkdownLineStripper
+import app.notekea.core.notes.domain.text.OutlineFinder
 
 /** Body offsets match `NoteDocument`'s, which writes CRLF as `\n` only when every line has it. */
 class NoteTaskCollector {

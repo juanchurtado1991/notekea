@@ -1,10 +1,10 @@
 package app.notekea.shell.data
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.data.VaultKeyHash
 import app.notekea.core.notes.data.getLines
 import app.notekea.core.notes.data.putLinesOrRemove
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.domain.WorkspaceStore

@@ -1,11 +1,11 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
+import app.notekea.core.notes.domain.text.NoteDocument
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

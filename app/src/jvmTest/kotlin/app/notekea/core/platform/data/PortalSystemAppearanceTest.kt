@@ -1,12 +1,12 @@
 package app.notekea.core.platform.data
 
-import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.common.FakeAppDispatchers
 import app.notekea.core.platform.domain.OperatingSystem
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class PortalSystemAppearanceTest {
     private val parser = PortalColorSchemeParser()

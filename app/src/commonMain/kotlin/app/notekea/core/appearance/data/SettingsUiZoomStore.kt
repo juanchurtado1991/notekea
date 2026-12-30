@@ -2,7 +2,7 @@ package app.notekea.core.appearance.data
 
 import app.notekea.core.appearance.domain.UiZoomLevels
 import app.notekea.core.appearance.domain.UiZoomStore
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 

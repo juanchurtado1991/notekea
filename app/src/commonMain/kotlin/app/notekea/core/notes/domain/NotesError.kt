@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain
 
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
 
 sealed interface NotesError {
     /** Saving would overwrite an outside change made since the last read or save. */

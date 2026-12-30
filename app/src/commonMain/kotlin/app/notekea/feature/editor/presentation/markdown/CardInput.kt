@@ -1,0 +1,43 @@
+package app.notekea.feature.editor.presentation.markdown
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.delete
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.substring
+import app.notekea.core.common.StringPatterns.NEW_LINE
+import app.notekea.feature.editor.domain.blocks.CardKind
+import app.notekea.feature.editor.domain.blocks.NoteCard
+
+/** Only `***` and `___` are typed after a card, as they also open bold italic text. */
+internal class CardInput(private val card: () -> NoteCard?) : InputTransformation {
+    @OptIn(ExperimentalFoundationApi::class)
+    override fun TextFieldBuffer.transformInput() {
+        val card = card() ?: return
+        if (changes.changeCount == 0) return
+
+        val typed = (0 until changes.changeCount).joinToString("") {
+            asCharSequence().substring(changes.getRange(it))
+        }
+
+        val opensText =
+            card.kind == CardKind.DIVIDER &&
+                originalText[card.start] != DASH &&
+                NEW_LINE !in typed
+
+        revertAllChanges()
+
+        if (typed.isEmpty()) {
+            delete(card.start, card.end)
+            selection = TextRange(card.start)
+        } else if (opensText) {
+            replace(card.end, card.end, typed)
+            selection = TextRange(card.end + typed.length)
+        }
+    }
+
+    private companion object {
+        const val DASH = '-'
+    }
+}

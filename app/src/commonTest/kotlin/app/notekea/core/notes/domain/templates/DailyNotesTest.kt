@@ -1,7 +1,7 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

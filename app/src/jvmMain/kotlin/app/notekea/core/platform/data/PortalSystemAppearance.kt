@@ -1,16 +1,16 @@
 package app.notekea.core.platform.data
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.SystemAppearance
 import co.touchlab.kermit.Logger
+import java.io.IOException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 class PortalSystemAppearance(
     private val operatingSystem: OperatingSystem,

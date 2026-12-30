@@ -4,14 +4,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.feature.sync.domain.FakeVaultSync
+import app.notekea.feature.sync.domain.SyncStatus
+import app.notekea.feature.sync.domain.VaultSyncs
+import app.notekea.feature.sync.presentation.SyncStatusViewModel
 import app.notekea.shell.presentation.follow.SyncConflictsOf
-import app.notekea.sync.domain.FakeVaultSync
-import app.notekea.sync.domain.SyncStatus
-import app.notekea.sync.domain.VaultSyncs
-import app.notekea.sync.presentation.SyncStatusViewModel
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)

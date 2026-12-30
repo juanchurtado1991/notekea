@@ -1,12 +1,12 @@
 package app.notekea.autotest
 
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.data.PropertiesFileSettingsFactory
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.core.platform.data.PropertiesFileSettingsFactory
 import app.notekea.core.preferences.data.SettingsAppPreferencesStore
 import app.notekea.core.preferences.domain.AppLanguage
-import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlinx.coroutines.runBlocking
 
 object QaLanguage {
     fun startInSpanishOnce(folder: Path) {

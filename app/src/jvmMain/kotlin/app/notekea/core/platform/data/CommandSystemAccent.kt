@@ -1,6 +1,6 @@
 package app.notekea.core.platform.data
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.SystemAccent
 import kotlinx.coroutines.withContext

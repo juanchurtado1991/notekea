@@ -2,7 +2,7 @@ package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.ui.mvi.BaseViewModel
 
 @Composable
 internal fun <I, E> FollowTool(

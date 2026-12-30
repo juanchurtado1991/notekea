@@ -1,9 +1,8 @@
 package app.notekea.chat.eval
 
 import app.notekea.core.appearance.domain.FakeAppearanceStore
-import app.notekea.core.data.JvmLocalCalendar
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.ValidateFileNameUseCase
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.NoteLocks
@@ -11,32 +10,33 @@ import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.data.OkioNoteScanner
-import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RenameEntryUseCase
+import app.notekea.core.notes.domain.files.RenameEntryUseCase
 import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
 import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
-import app.notekea.query.data.GhostQueryJsonReader
-import app.notekea.query.domain.BuildQueryCatalogUseCase
-import app.notekea.query.domain.QueryYaml
-import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.TranslateQueryUseCase
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.core.platform.data.JvmLocalCalendar
+import app.notekea.feature.query.data.GhostQueryJsonReader
+import app.notekea.feature.query.domain.BuildQueryCatalogUseCase
+import app.notekea.feature.query.domain.RunQueryUseCase
+import app.notekea.feature.query.domain.describe.TranslateQueryUseCase
+import app.notekea.feature.query.domain.save.QueryYaml
+import app.notekea.feature.tasks.domain.ListTasksUseCase
+import app.notekea.feature.tasks.domain.SetTaskDoneUseCase
+import app.notekea.feature.tree.data.VaultFolderTrash
+import app.notekea.feature.tree.domain.bookmarks.FakeBookmarkStore
+import app.notekea.feature.tree.domain.files.ApplyTemplateUseCase
+import app.notekea.feature.tree.domain.files.MoveEntryUseCase
+import app.notekea.feature.tree.domain.files.OpenDailyNoteUseCase
 import app.notekea.shell.data.ChatRunnerFixture
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
 import app.notekea.shell.domain.ChatVaultChanges
-import app.notekea.tasks.domain.ListTasksUseCase
-import app.notekea.tasks.domain.SetTaskDoneUseCase
-import app.notekea.tree.data.VaultFolderTrash
-import app.notekea.tree.domain.ApplyTemplateUseCase
-import app.notekea.tree.domain.FakeBookmarkStore
-import app.notekea.tree.domain.MoveEntryUseCase
-import app.notekea.tree.domain.OpenDailyNoteUseCase
-import okio.FileSystem
 import kotlin.time.Clock
+import okio.FileSystem
 
 /** The vault actions of a probe, over the real notes on disk and the real model's query translation. */
 internal object ProbeRunner {

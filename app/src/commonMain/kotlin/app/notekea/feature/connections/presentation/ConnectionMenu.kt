@@ -1,0 +1,30 @@
+package app.notekea.feature.connections.presentation
+
+import androidx.compose.runtime.Composable
+import app.notekea.core.designsystem.components.menus.NotekeaContextMenuArea
+import app.notekea.core.designsystem.components.menus.NotekeaMenuItem
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.resources.Res
+import app.notekea.resources.connections_open
+import app.notekea.resources.related_open_beside
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun ConnectionMenu(onOpen: () -> Unit, onOpenBeside: () -> Unit, content: @Composable () -> Unit) {
+    val open = stringResource(Res.string.connections_open)
+    val beside = stringResource(Res.string.related_open_beside)
+
+    NotekeaContextMenuArea(
+        listOf(
+            listOf(
+                NotekeaMenuItem(open, onOpen, NotekeaIcons.Note),
+                NotekeaMenuItem(
+                    beside,
+                    onOpenBeside,
+                    NotekeaIcons.SidePanel
+                )
+            )
+        ),
+        content = content
+    )
+}

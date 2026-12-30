@@ -1,7 +1,7 @@
 package app.notekea.core.documents.domain
 
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 
 interface DocumentReader {
     suspend fun read(

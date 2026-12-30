@@ -1,0 +1,96 @@
+package app.notekea.feature.editor.domain
+
+import app.notekea.core.common.lineEndAt
+import app.notekea.core.common.markdown.CalloutFold
+import app.notekea.core.common.markdown.CalloutKind
+import app.notekea.core.common.markdown.CalloutParser
+import app.notekea.core.common.markdown.ReadingMarkdown
+import app.notekea.core.notes.domain.tasks.TaskFinder
+import app.notekea.core.notes.domain.text.NoteDocument
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SmokeTasksAndCalloutsTest {
+    private val note = NoteDocument.fromText(File(SMOKE_NOTE).readText()).body
+
+    @Test
+    fun `1_7-01 the note has nine tasks, four of them checked, the capital X too`() {
+        val tasks = TaskFinder().tasks(note)
+
+        val checked = tasks.filter { it.isDone }.map {
+            lineOf(index = it.stateIndex).substringAfter("] ")
+        }
+
+        assertEquals(
+            9 to listOf(
+                "Soak the beans",
+                "Pasta e fagioli on Tuesday",
+                "A numbered task done with a capital X",
+                "A finished task inside a callout"
+            ),
+            tasks.size to checked
+        )
+
+        assertEquals(
+            0,
+            ReadingMarkdown()
+                .prepare(markdown = note)
+                .split('\n')
+                .count { it.contains("[X]") }
+        )
+    }
+
+    @Test
+    fun `1_7-04 every callout of the note reads as the type, title and fold the guide states`() {
+        val parser = CalloutParser()
+
+        val headers = note
+            .split('\n')
+            .map { it.replace(QUOTE_MARKS, "") }
+            .mapNotNull { parser.header(it) }
+            .map { Triple(it.kind, it.title, it.fold) }
+
+        assertEquals(
+            listOf(
+                Triple(CalloutKind.NOTE, "Note", CalloutFold.NONE),
+                Triple(CalloutKind.ABSTRACT, "Abstract", CalloutFold.NONE),
+                Triple(CalloutKind.INFO, "Info", CalloutFold.NONE),
+                Triple(CalloutKind.TODO, "To do", CalloutFold.NONE),
+                Triple(CalloutKind.TIP, "Tip", CalloutFold.NONE),
+                Triple(CalloutKind.SUCCESS, "Success", CalloutFold.NONE),
+                Triple(CalloutKind.QUESTION, "Question", CalloutFold.NONE),
+                Triple(CalloutKind.WARNING, "Warning", CalloutFold.NONE),
+                Triple(CalloutKind.FAILURE, "Failure", CalloutFold.NONE),
+                Triple(CalloutKind.DANGER, "Danger", CalloutFold.NONE),
+                Triple(CalloutKind.BUG, "Bug", CalloutFold.NONE),
+                Triple(CalloutKind.EXAMPLE, "Example", CalloutFold.NONE),
+                Triple(CalloutKind.QUOTE, "Quote", CalloutFold.NONE),
+                Triple(CalloutKind.WARNING, "Caution is a warning", CalloutFold.NONE),
+                Triple(CalloutKind.ABSTRACT, "TL;DR is an abstract", CalloutFold.NONE),
+                Triple(CalloutKind.NOTE, "An unknown type is a note", CalloutFold.NONE),
+                Triple(
+                    CalloutKind.QUESTION,
+                    "A folded question (click to open)",
+                    CalloutFold.COLLAPSED
+                ),
+                Triple(CalloutKind.TIP, "An open tip (click to fold)", CalloutFold.EXPANDED),
+                Triple(CalloutKind.INFO, "Level one", CalloutFold.NONE),
+                Triple(CalloutKind.WARNING, "Level two", CalloutFold.NONE),
+                Triple(CalloutKind.DANGER, "Level three", CalloutFold.NONE)
+            ),
+            headers
+        )
+    }
+
+    private fun lineOf(index: Int): String {
+        val start = note.lastIndexOf(char = '\n', startIndex = index) + 1
+        val end = note.lineEndAt(index)
+        return note.substring(start, end)
+    }
+
+    companion object {
+        private const val SMOKE_NOTE = "../smoke-data/notes/Tasks and callouts.md"
+        private val QUOTE_MARKS = Regex("^(?:\\s*>\\s?)+")
+    }
+}

@@ -1,8 +1,8 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.markdown.MarkdownPatterns
+import app.notekea.core.common.markdown.MarkdownSyntax
 
 object EmbedTarget {
     // Extensions need a letter, so "Release 1.2" is a note.

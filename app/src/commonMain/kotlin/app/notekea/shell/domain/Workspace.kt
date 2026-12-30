@@ -1,6 +1,6 @@
 package app.notekea.shell.domain
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 data class Workspace(val panes: List<EditorPane> = listOf(EditorPane()), val activePane: Int = 0) {
     /** The file shown in the active pane, or null when it has no tab. */

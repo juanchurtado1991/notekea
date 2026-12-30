@@ -1,8 +1,8 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
+import app.notekea.feature.chat.domain.actions.ActionContext
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.File

@@ -40,7 +40,7 @@ Decisions:
 - The MVP editor is a `BasicTextField` with custom highlighting (no library); Read mode renders with the Markdown
   renderer through the design system's `NotekeaMarkdown`.
 - No Navigation library: with 3–4 screens it is not worth it.
-- Icons come from Lucide through `core.presentation.designsystem.theme.NotekeaIcons`, never from the library directly, so the set
+- Icons come from Lucide through `core.designsystem.theme.NotekeaIcons`, never from the library directly, so the set
   can change in one file. `material-icons-extended` is not used: JetBrains stopped publishing it after 1.7.3.
 - Compose dependencies use direct coordinates; the `compose.*` accessors of the Gradle plugin are deprecated.
 - **MVI** (see `GUIDELINES.md`) is implemented with ViewModel + `StateFlow` + `sealed interface` intents/effects.
@@ -189,13 +189,13 @@ Font files are added with feature 1.2 (`feature/design-system`, see `ROADMAP.md`
 
 ## Source set split
 
-Packages follow Clean Architecture by feature (`app.notekea.<feature>.{domain,data,presentation}`, see `GUIDELINES.md`).
+Packages follow Clean Architecture by feature (`app.notekea.feature.<feature>.{domain,data,presentation}`, see `GUIDELINES.md`).
 
 ```
 commonMain → Ghost, Okio, JetBrains Markdown, SQLDelight, Koin, Settings, Kermit,
              Compose UI, ViewModel
-             + domain interfaces: ai.domain.LlmEngine, index.domain.VectorIndex,
-               sync.domain.GitSync, tree.domain.FileWatcher
+             + domain interfaces: core.llm.domain.LlmEngine, core.notes.domain.index.VectorIndex,
+               feature.sync.domain.GitSync, feature.tree.domain.watch.FileWatcher
 
 jvmMain    → java-llama.cpp, Lucene, directory-watcher, SQLDelight SQLite driver,
              JGit (+SSH), Java Keyring, Ktor OkHttp (from M3–M4)

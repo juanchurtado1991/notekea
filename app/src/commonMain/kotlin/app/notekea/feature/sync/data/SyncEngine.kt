@@ -1,0 +1,288 @@
+package app.notekea.feature.sync.data
+
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.feature.sync.domain.ConflictChoice
+import app.notekea.feature.sync.domain.GitRepository
+import app.notekea.feature.sync.domain.RemoteAddress
+import app.notekea.feature.sync.domain.RepairChoice
+import app.notekea.feature.sync.domain.SyncError
+import app.notekea.feature.sync.domain.SyncSettings
+import app.notekea.feature.sync.domain.SyncSettingsStore
+import app.notekea.feature.sync.domain.SyncStatus
+import app.notekea.feature.sync.domain.TokenStore
+import app.notekea.feature.sync.domain.VaultEdits
+import app.notekea.feature.sync.domain.VaultSync
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+@OptIn(FlowPreview::class)
+class SyncEngine(
+    private val vaultPath: String,
+    private val repository: GitRepository,
+    private val tokens: TokenStore,
+    private val settingsStore: SyncSettingsStore,
+    private val edits: VaultEdits,
+    private val scope: CoroutineScope,
+    private val commitAfter: Duration = 10.seconds
+) : VaultSync {
+    private val mutableStatus = MutableStateFlow<SyncStatus>(SyncStatus.NotConfigured)
+    private val mutableLeftOut = MutableStateFlow<List<RelativePath>>(emptyList())
+    private val cycle = Mutex()
+    private val notice = Mutex()
+
+    private var running: Job? = null
+
+    override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
+
+    override val leftOut: StateFlow<List<RelativePath>> = mutableLeftOut.asStateFlow()
+
+    override suspend fun acknowledgeLeftOut() = notice.withLock {
+        repository.acknowledgeLeftOut(vaultPath, mutableLeftOut.value)
+        mutableLeftOut.value = repository.leftOut(vaultPath)
+    }
+
+    private suspend fun readLeftOut() = notice.withLock {
+        mutableLeftOut.value = repository.leftOut(vaultPath)
+    }
+
+    override fun start() {
+        stop()
+
+        running = scope.launch {
+            // Also for a vault that does not sync: its first connection may have been cut short.
+            val settings = cycle.withLock {
+                settingsStore.read(vaultPath).also { repository.takeBack(vaultPath, it?.remoteUrl) }
+            }
+
+            if (settings == null) return@launch
+
+            launch {
+                edits
+                    .of(vaultPath = vaultPath)
+                    .debounce(timeout = commitAfter)
+                    .collect { syncIfAuto() }
+            }
+
+            syncIfAuto()
+            tick()
+        }
+    }
+
+    override fun stop() {
+        running?.cancel()
+        running = null
+    }
+
+    private fun restartIfOpen() {
+        if (running != null) start()
+    }
+
+    override suspend fun syncNow() {
+        cycle.withLock {
+            // Read once its turn comes: the vault may have been disconnected while it waited.
+            val settings = settingsStore.read(vaultPath)
+
+            if (settings == null) {
+                mutableStatus.value = NOT_SET
+                return
+            }
+
+            val before = mutableStatus.value
+            mutableStatus.value = SyncStatus.Syncing
+
+            try {
+                if (isInterrupted()) return
+                val token = tokens.read(settings.remoteUrl)
+                val error = SyncCycle.run(repository, vaultPath, token)
+                mutableStatus.value = error?.let { statusOf(it) } ?: settled()
+            } finally {
+                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
+                readLeftOut()
+            }
+        }
+    }
+
+    override suspend fun connect(
+        remote: RemoteAddress,
+        isAuto: Boolean,
+        intervalMinutes: Int
+    ): Outcome<Unit, SyncError> = cycle
+        .withLock {
+            val before = mutableStatus.value
+            mutableStatus.value = SyncStatus.Syncing
+            val earlier = tokens.read(remote.url)
+            var isConnected = false
+
+            try {
+                // Connecting commits the vault as it is, which must never send Git's conflict marks to every device.
+                if (isInterrupted()) return@withLock Outcome.Failure(SyncError.Interrupted)
+
+                remote.secret?.let { tokens.save(remote.url, it) }
+
+                val connected = repository.connect(vaultPath, remote.url, remote.secret ?: earlier) {
+                    settingsStore.write(vaultPath, SyncSettings(remote.url, isAuto, intervalMinutes))
+                    isConnected = true
+                }
+
+                readLeftOut()
+
+                when (connected) {
+                    is Outcome.Success -> {
+                        mutableStatus.value = settled()
+                        Outcome.Success(Unit)
+                    }
+
+                    is Outcome.Failure -> {
+                        // A refused token is not kept, or it would be sent again when the field is later left empty.
+                        val isRefused = remote.secret != null && connected.error == SyncError.AuthFailed
+                        if (isRefused) tokens.delete(remote.url)
+                        mutableStatus.value = statusOf(connected.error)
+                        Outcome.Failure(connected.error)
+                    }
+                }
+            } finally {
+                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
+
+                // A typed token is proven only once it connected; until then the saved one stays.
+                val isUnproven = remote.secret != null && !isConnected
+                if (isUnproven && earlier != null) putBack(remote.url, earlier)
+
+                if (isConnected) restartIfOpen()
+            }
+        }
+
+    private suspend fun putBack(url: String, token: String) = withContext(NonCancellable) { tokens.save(url, token) }
+
+    override suspend fun disconnect() {
+        // Not `stop`: the vault is still open, and connecting it again starts its sync.
+        running?.cancel()
+
+        // Waits for a manual sync, which stopping does not end and which would write its own status.
+        cycle.withLock {
+            settingsStore.read(vaultPath)?.let { tokens.delete(it.remoteUrl) }
+            settingsStore.write(vaultPath, null)
+            mutableStatus.value = NOT_SET
+        }
+    }
+
+    override suspend fun change(settings: SyncSettings) {
+        settingsStore.write(vaultPath, settings)
+        restartIfOpen()
+    }
+
+    override suspend fun resolve(note: RelativePath, choice: ConflictChoice) {
+        val resolved = cycle.withLock {
+            // Settling a conflict commits the vault, so a cut-short merge is repaired first.
+            if (isInterrupted()) return
+
+            repository
+                .resolve(vaultPath = vaultPath, note = note, choice = choice)
+                .also { readLeftOut() }
+        }
+
+        if (resolved is Outcome.Failure) {
+            mutableStatus.value = statusOf(resolved.error)
+            return
+        }
+
+        syncIfAuto()
+    }
+
+    override suspend fun repair(choice: RepairChoice) {
+        val repaired = cycle.withLock { repository.repair(vaultPath, choice) }
+
+        if (repaired is Outcome.Failure) {
+            mutableStatus.value = statusOf(repaired.error)
+            return
+        }
+
+        syncIfAuto()
+    }
+
+    private suspend fun tick() {
+        while (scope.isActive) {
+            val settings = settingsStore.read(vaultPath) ?: return
+            delay(settings.intervalMinutes.minutes)
+            if (settings.isAuto) syncNow()
+        }
+    }
+
+    private suspend fun syncIfAuto() {
+        if (settingsStore.read(vaultPath)?.isAuto == true) syncNow() else readStatus()
+    }
+
+    private suspend fun readStatus() = cycle.withLock {
+        // Read once its turn comes: the vault may have been disconnected while it waited.
+        val isConfigured = settingsStore.read(vaultPath) != null
+        mutableStatus.value = if (isConfigured) settled() else NOT_SET
+        if (isConfigured) readLeftOut()
+    }
+
+    /** Nothing is committed mid-merge or mid-rebase, as the commit would hold Git's conflict marks. */
+    private suspend fun isInterrupted(): Boolean {
+        val unfinished = repository.unfinished(vaultPath) ?: return false
+        mutableStatus.value = SyncStatus.Interrupted(unfinished.changedHere)
+        return true
+    }
+
+    private suspend fun settled(): SyncStatus {
+        repository.unfinished(vaultPath)?.let {
+            return SyncStatus.Interrupted(it.changedHere)
+        }
+
+        val conflicts = repository.conflicts(vaultPath)
+        if (conflicts.isNotEmpty()) return SyncStatus.Conflict(conflicts)
+
+        val pending = repository.pendingChanges(vaultPath)
+
+        return if (pending > 0) SyncStatus.Pending(pending) else SyncStatus.UpToDate
+    }
+
+    private suspend fun statusOf(error: SyncError): SyncStatus = when (error) {
+        SyncError.AuthFailed -> {
+            SyncStatus.AuthFailed
+        }
+
+        SyncError.Offline -> {
+            SyncStatus.Offline
+        }
+
+        SyncError.BadAddress -> {
+            SyncStatus.Failed(BAD_ADDRESS)
+        }
+
+        SyncError.Interrupted -> {
+            val unfinished = repository.unfinished(vaultPath)
+            SyncStatus.Interrupted(unfinished?.changedHere.orEmpty())
+        }
+
+        is SyncError.Failed -> {
+            repository
+                .conflicts(vaultPath = vaultPath)
+                .takeIf { it.isNotEmpty() }
+                ?.let { SyncStatus.Conflict(it) }
+                ?: SyncStatus.Failed(error.message)
+        }
+    }
+
+    private companion object {
+        val NOT_SET = SyncStatus.NotConfigured
+        const val BAD_ADDRESS = "This is not the address of a Git repository"
+    }
+}

@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.feature.chat.domain.frame.TaskFrame
 
 /** One task's frame against what the task needs: asked back or not. */
 internal class FrameVerdict(

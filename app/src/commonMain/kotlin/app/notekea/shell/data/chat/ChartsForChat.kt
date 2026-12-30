@@ -1,16 +1,16 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.charts.domain.ChartCodec
-import app.notekea.charts.domain.ChartScript
-import app.notekea.chat.domain.actions.ChartPlace
-import app.notekea.chat.domain.writing.ChartMaker
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.ChartFile
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteFileOperations
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.ChartFile
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.freePathOf
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.files.NoteFileOperations
+import app.notekea.core.notes.domain.files.freePathOf
+import app.notekea.feature.charts.domain.ChartCodec
+import app.notekea.feature.charts.domain.ChartScript
+import app.notekea.feature.chat.domain.actions.ChartPlace
+import app.notekea.feature.chat.domain.writing.ChartMaker
 
 class ChartsForChat(
     private val codec: ChartCodec,

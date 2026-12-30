@@ -1,9 +1,9 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.core.domain.lineEndAt
-import app.notekea.core.notes.domain.NoteDocument
+import app.notekea.core.common.lineEndAt
+import app.notekea.core.notes.domain.text.NoteDocument
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

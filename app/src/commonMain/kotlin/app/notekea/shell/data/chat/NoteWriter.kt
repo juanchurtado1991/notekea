@@ -1,28 +1,28 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.actions.NoteFileName
-import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.chat.domain.writing.AppendedText
-import app.notekea.chat.domain.writing.LineEdit
-import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.ChartFile
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemorySection
-import app.notekea.core.notes.domain.ChartFile
-import app.notekea.core.notes.domain.NewNoteDefaults
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.NoteFileOperations
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.createMissingFolders
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.files.NoteFileOperations
+import app.notekea.core.notes.domain.files.createMissingFolders
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.RewriteProblem
-import app.notekea.tree.domain.ApplyTemplateUseCase
-import app.notekea.tree.domain.Trash
+import app.notekea.core.notes.domain.properties.NewNoteDefaults
+import app.notekea.core.notes.domain.text.NoteDocument
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.NoteFileName
+import app.notekea.feature.chat.domain.skill.VaultGuide
+import app.notekea.feature.chat.domain.writing.AppendedText
+import app.notekea.feature.chat.domain.writing.LineEdit
+import app.notekea.feature.tree.domain.files.ApplyTemplateUseCase
+import app.notekea.feature.tree.domain.files.Trash
 
 internal class NoteWriter(
     private val noteContentStore: NoteContentStore,

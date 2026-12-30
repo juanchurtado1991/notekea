@@ -2,13 +2,13 @@ package app.notekea.shell.presentation.onboarding
 
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
-import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.core.ui.mvi.ViewModelTestBase
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnboardingViewModelTest : ViewModelTestBase() {

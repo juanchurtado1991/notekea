@@ -2,11 +2,11 @@ package app.notekea.core.web.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaMutedText
 import app.notekea.core.download.presentation.InstallationView
-import app.notekea.core.presentation.designsystem.components.NotekeaButton
-import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.formatBytes
-import app.notekea.core.presentation.platform.textString
+import app.notekea.core.ui.language.textString
+import app.notekea.core.ui.text.formatBytes
 import app.notekea.resources.Res
 import app.notekea.resources.browser_download
 import app.notekea.resources.browser_progress_label

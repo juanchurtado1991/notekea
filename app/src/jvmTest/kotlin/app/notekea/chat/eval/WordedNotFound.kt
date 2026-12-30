@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.feature.chat.domain.prompt.AnswerPrompt
 
 /** How the exams grade a reply as not found, by its words: the app itself reads none. */
 internal object WordedNotFound {

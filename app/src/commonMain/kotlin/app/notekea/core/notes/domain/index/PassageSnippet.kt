@@ -1,7 +1,7 @@
 package app.notekea.core.notes.domain.index
 
-import app.notekea.core.domain.markdown.FenceTracker
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.common.markdown.FenceTracker
+import app.notekea.core.common.markdown.MarkdownSyntax
 
 data class PassageSnippet(
     val text: String,

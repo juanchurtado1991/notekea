@@ -1,0 +1,39 @@
+package app.notekea.feature.sync.presentation
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalTestApi::class)
+class LargeFilesDialogTest {
+    @Test
+    fun `each file left out is named, the limit is said, and OK closes it`() = runComposeUiTest {
+        var closed = 0
+
+        setContent {
+            NotekeaTheme(false) {
+                LargeFilesDialog(
+                    listOf(RelativePath("Videos/Film.mp4"), RelativePath("Backup.zip")),
+                    {
+                        closed++
+                    }
+                )
+            }
+        }
+
+        val named = listOf("Videos/Film.mp4", "Backup.zip", "over 100 MB").sumOf {
+            onAllNodesWithText(it, true).fetchSemanticsNodes().size
+        }
+
+        onNodeWithText("OK").performClick()
+        waitForIdle()
+
+        assertEquals(listOf(3, 1), listOf(named, closed))
+    }
+}

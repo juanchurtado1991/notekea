@@ -1,9 +1,9 @@
 package app.notekea.core.notes.domain.tasks
 
-import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.common.files.nameKeyOf
+import app.notekea.core.common.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.core.notes.domain.nameKeyOf
 
 object CrossedTasks {
     fun of(notes: Collection<NoteEntry>): List<CrossedTask> {

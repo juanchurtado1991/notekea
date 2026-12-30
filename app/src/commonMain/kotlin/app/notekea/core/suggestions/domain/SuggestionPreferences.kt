@@ -1,6 +1,6 @@
 package app.notekea.core.suggestions.domain
 
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.time.CalendarDate
 
 data class SuggestionPreferences(
     val kinds: Set<SuggestionKind> = SuggestionKind.entries.toSet(),

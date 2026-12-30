@@ -1,0 +1,164 @@
+package app.notekea.core.designsystem.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+
+private const val SHORTCUT_HINT_ALPHA = 0.72f
+private val BUTTON_PADDING = PaddingValues(NotekeaDimensions.SpacingM, 0.dp)
+
+@Composable
+fun NotekeaButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: NotekeaButtonStyle = NotekeaButtonStyle.PRIMARY,
+    enabled: Boolean = true,
+    shortcutHint: String? = null
+) {
+    val label: @Composable RowScope.() -> Unit = {
+        Text(text, style = MaterialTheme.typography.labelLarge)
+        shortcutHint?.let { ShortcutHint(it) }
+    }
+
+    // Read from the focus modifier, not interactions: a dialog may focus the button before it collects them.
+    var isFocused by remember { mutableStateOf(false) }
+
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        StyledButton(
+            style,
+            onClick,
+            modifier
+                .heightIn(min = NotekeaDimensions.PushButtonHeight)
+                .onFocusChanged { isFocused = it.isFocused },
+            enabled,
+            borderOf(style, enabled, isFocused),
+            label
+        )
+    }
+}
+
+@Composable
+private fun StyledButton(
+    style: NotekeaButtonStyle,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    border: BorderStroke?,
+    label: @Composable RowScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(NotekeaDimensions.PushButtonRadius)
+
+    val pointed = modifier.pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
+
+    when (style) {
+        NotekeaButtonStyle.DESTRUCTIVE, NotekeaButtonStyle.PRIMARY -> {
+            Button(
+                onClick,
+                pointed,
+                enabled,
+                shape,
+                filledColors(style),
+                border = border,
+                contentPadding = BUTTON_PADDING
+            ) { label() }
+        }
+
+        NotekeaButtonStyle.SECONDARY -> {
+            OutlinedButton(
+                onClick,
+                pointed,
+                enabled,
+                shape,
+                ButtonDefaults.outlinedButtonColors(
+                    MaterialTheme.colorScheme.surface,
+                    MaterialTheme.colorScheme.onSurface
+                ),
+                border = border,
+                contentPadding = BUTTON_PADDING
+            ) { label() }
+        }
+
+        NotekeaButtonStyle.TEXT -> {
+            TextButton(
+                onClick,
+                pointed,
+                enabled,
+                shape,
+                border = border,
+                contentPadding = BUTTON_PADDING
+            ) { label() }
+        }
+    }
+}
+
+@Composable
+private fun filledColors(style: NotekeaButtonStyle): ButtonColors = if (style == NotekeaButtonStyle.DESTRUCTIVE) {
+    ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError)
+} else {
+    ButtonDefaults.buttonColors()
+}
+
+@Composable
+private fun borderOf(
+    style: NotekeaButtonStyle,
+    enabled: Boolean,
+    isFocused: Boolean
+): BorderStroke? {
+    val isFilled = style == NotekeaButtonStyle.PRIMARY || style == NotekeaButtonStyle.DESTRUCTIVE
+
+    val focusColor = if (isFilled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
+
+    return when {
+        isFocused -> {
+            BorderStroke(NotekeaDimensions.FocusRingWidth, focusColor)
+        }
+
+        style == NotekeaButtonStyle.SECONDARY -> {
+            val outline = MaterialTheme.colorScheme.outline
+            val color = if (enabled) outline else outline.copy(StateAlphas.DISABLED)
+            BorderStroke(NotekeaDimensions.BorderWidth, color)
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+@Composable
+private fun ShortcutHint(text: String) {
+    Spacer(Modifier.width(NotekeaDimensions.SpacingS))
+
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = LocalContentColor.current.copy(SHORTCUT_HINT_ALPHA)
+    )
+}

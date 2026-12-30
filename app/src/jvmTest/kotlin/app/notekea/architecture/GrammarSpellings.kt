@@ -202,15 +202,15 @@ internal object GrammarSpellings {
         "val b = noteTitle.trim('*')",
         "val c = match.value.split('|')",
         "val c = note.content.split('|')",
-        "import app.notekea.core.domain.markdown.MarkdownSyntax.LINK_LABEL_SEPARATOR\n" +
+        "import app.notekea.core.common.markdown.MarkdownSyntax.LINK_LABEL_SEPARATOR\n" +
             "val x = target.substringBefore(LINK_LABEL_SEPARATOR)",
         "val x = target.substringBefore(MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR)",
-        "import app.notekea.core.domain.markdown.MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR\n" +
+        "import app.notekea.core.common.markdown.MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR\n" +
             "val x = l.split(LINK_LABEL_SEPARATOR_CHAR)",
         "val separator = '|'\nval c = l.split(separator)",
         "val cellDelimiter = \"|\"\nval c = row.split(cellDelimiter)",
         "val c = l.split(if (hasSeparator) \"|\" else \",\")",
-        "import app.notekea.core.domain.markdown.MarkdownSyntax.TABLE_COLUMN as CELL_SEPARATOR\n" +
+        "import app.notekea.core.common.markdown.MarkdownSyntax.TABLE_COLUMN as CELL_SEPARATOR\n" +
             "val c = l.split(CELL_SEPARATOR)",
         "object Rows {\n    const val PIPE = \"|\"\n    const val CELL_SEPARATOR = PIPE\n" +
             "    fun cells(l: String) = l.split(CELL_SEPARATOR)\n}",

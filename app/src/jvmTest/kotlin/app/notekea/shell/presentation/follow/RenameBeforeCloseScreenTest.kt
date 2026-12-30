@@ -5,22 +5,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.platform.BeforeWindowClose
-import app.notekea.core.presentation.platform.LocalWindowCloseGuard
-import app.notekea.core.presentation.platform.WindowCloseGuard
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.platform.BeforeWindowClose
+import app.notekea.core.designsystem.platform.LocalWindowCloseGuard
+import app.notekea.core.designsystem.platform.WindowCloseGuard
+import app.notekea.feature.tree.domain.tree.FakeTreePreferencesStore
+import app.notekea.feature.tree.domain.tree.TreePreferencesStore
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.domain.WorkspaceStore
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
-import app.notekea.tree.domain.FakeTreePreferencesStore
-import app.notekea.tree.domain.TreePreferencesStore
-import app.notekea.tree.presentation.model.VaultTreeIntent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
 import kotlin.io.path.createDirectories
 import kotlin.io.path.moveTo
 import kotlin.io.path.writeText
@@ -28,6 +22,12 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class RenameBeforeCloseScreenTest {

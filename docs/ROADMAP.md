@@ -288,6 +288,8 @@ Built in #142:
 - **Fewer lines (2026-12-29, approved by the developer on 2026-12-22, `chore/less-lines`):** previews of whole screens
   alone, up to two parameters on one line, comments at the minimum and models without the `Dto` suffix. The app does the
   same. Small files are not joined, as the developer decided.
+- **Folders as modules (2026-12-29, approved by the developer, `chore/folders`):** each feature in `feature/` and each
+  part of `core` on its own, with none that uses another in circles, checked by Konsist. No Gradle modules, as decided.
 - **Text kept right (2026-12-29, the developer's approval of the review's points 13 to 32, `fix/text-kept-right`):**
   what is saved from the web, written in cards and templates or found by a search no longer loses or changes text by
   a rule made for one case. A query has `at least` and `at most`; a section's index gives each page's address, by which

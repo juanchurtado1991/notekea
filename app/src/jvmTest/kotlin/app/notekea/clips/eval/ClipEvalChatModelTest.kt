@@ -1,25 +1,25 @@
 package app.notekea.clips.eval
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.EvalModels
-import app.notekea.clips.data.HtmlArticleExtractor
-import app.notekea.clips.domain.ClipStep
-import app.notekea.clips.domain.ClipWebPageUseCase
-import app.notekea.clips.domain.FetchedPage
-import app.notekea.clips.domain.SupportCheck
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
-import org.junit.Assume.assumeTrue
+import app.notekea.core.common.Outcome
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
+import app.notekea.feature.clips.data.HtmlArticleExtractor
+import app.notekea.feature.clips.domain.article.FetchedPage
+import app.notekea.feature.clips.domain.clip.ClipStep
+import app.notekea.feature.clips.domain.clip.ClipWebPageUseCase
+import app.notekea.feature.clips.domain.section.SupportCheck
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 
 /**
  * Web clips with the real model on the saved pages of `smoke-data/eval/web-pages`: the article without the site's menu,

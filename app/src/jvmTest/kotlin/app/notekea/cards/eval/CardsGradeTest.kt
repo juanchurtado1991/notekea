@@ -1,6 +1,6 @@
 package app.notekea.cards.eval
 
-import app.notekea.cards.domain.ProposedCard
+import app.notekea.feature.cards.domain.making.ProposedCard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

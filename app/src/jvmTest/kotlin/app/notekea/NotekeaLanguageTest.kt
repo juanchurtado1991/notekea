@@ -14,19 +14,19 @@ import app.notekea.core.platform.domain.SystemMotion
 import app.notekea.core.preferences.domain.AppLanguage
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
-import app.notekea.core.presentation.SceneClock
-import app.notekea.core.presentation.UiThread
-import app.notekea.core.presentation.platform.AppEnvironment
-import app.notekea.core.presentation.platform.AppLocale
+import app.notekea.core.ui.SceneClock
+import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.environment.AppEnvironment
+import app.notekea.core.ui.language.AppLocale
 import app.notekea.resources.Res
 import app.notekea.resources.settings_language
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.stringResource
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class NotekeaLanguageTest {
     private val clock = SceneClock()

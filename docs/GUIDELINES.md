@@ -44,7 +44,7 @@ Notekea is built for everyday users, without giving up the power it offers. Ever
 Code is organized **by feature first, then by layer**:
 
 ```
-app.notekea.<feature>
+app.notekea.feature.<feature>
 ├── domain        Entities, use cases and interfaces (ports). Pure Kotlin, no framework or platform imports.
 ├── data          Implementations of the domain interfaces (Lucene, JGit, llama.cpp, SQLDelight, Okio…).
 └── presentation  MVI ViewModels and Compose UI.
@@ -53,7 +53,7 @@ app.notekea.<feature>
 - **Dependency rule:** `presentation → domain ← data`. `domain` never imports from `data` or `presentation`.
 - `domain` lives in `commonMain`. `data` lives in `commonMain` when it only uses KMP libraries, and in `jvmMain` (or another platform source set) when it needs a platform library.
 - No library type crosses a layer boundary: map library objects to domain models inside `data`.
-- **Every reusable UI element comes from the design system** (`core.presentation.designsystem.components`): screens use
+- **Every reusable UI element comes from the design system** (`core.designsystem.components`): screens use
   `NotekeaButton`, `NotekeaTextField`, `NotekeaTabStrip`…, and a missing element is added there, with a gallery sample,
   instead of styling a Material component inside a feature (`ARCHITECTURE.md` §11, enforced by Konsist).
 
@@ -94,8 +94,8 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
 
 - Do not duplicate logic. Extract shared behavior into a function, extension or `domain` use case.
 - Constants instead of magic strings and numbers, also for single characters, spaces and line breaks. Text pieces
-  shared across features live in `core.domain.StringPatterns` (space, line break, empty, whitespace) and Markdown's
-  marks and shared patterns in `core.domain.markdown.MarkdownSyntax` (list markers, fences, tags, links); a constant
+  shared across features live in `core.common.StringPatterns` (space, line break, empty, whitespace) and Markdown's
+  marks and shared patterns in `core.common.markdown.MarkdownSyntax` (list markers, fences, tags, links); a constant
   used by one class stays in its `companion object`.
 - Duplication is only acceptable when it is intentional and documented with the reason (e.g. a measured performance trade-off).
 

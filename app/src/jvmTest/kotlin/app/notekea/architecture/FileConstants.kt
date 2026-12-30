@@ -4,7 +4,7 @@ internal object FileConstants {
     private const val PASSES = 3
 
     val HOMES = setOf(
-        "app.notekea.core.domain.markdown",
+        "app.notekea.core.common.markdown",
         "app.notekea.core.notes.domain.frontmatter",
         "app.notekea.core.notes.domain.links"
     )

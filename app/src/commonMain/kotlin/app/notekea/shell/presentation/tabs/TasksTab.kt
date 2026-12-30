@@ -1,12 +1,12 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
-import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.tasks.presentation.TasksEffect
+import app.notekea.feature.tasks.presentation.TasksIntent
+import app.notekea.feature.tree.presentation.model.VaultTreeState
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
-import app.notekea.tasks.presentation.TasksEffect
-import app.notekea.tasks.presentation.TasksIntent
-import app.notekea.tree.presentation.model.VaultTreeState
 
 @Composable
 internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState) {

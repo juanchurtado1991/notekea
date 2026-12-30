@@ -1018,3 +1018,11 @@ The developer asked for less code that does the same. A preview for each compone
 cost about 7,000 lines with its imports and samples, and the gallery already shows the components. The layout of one
 argument a line cost 16,000, and comments that told again what the names say 18,500. That no code changed was checked by
 comparing its symbols, without white space or comments, before and after; the tests then ran whole.
+
+### Folders as modules 2026-12-29
+
+The features stood beside `core`, `di` and `shell`, and the parts of `core` used each other in circles: `notes` with
+`preferences` and `presentation`, `platform` with `data` and `presentation`. The circles went by moving the few files that
+made them: a path and its name's key to `common`, the properties a new note starts with to `notes`, the documents' content
+store to `notes`, and a setting held in memory to `platform`. The moves, the packages and the imports were written by a
+tool that is not in the repository.

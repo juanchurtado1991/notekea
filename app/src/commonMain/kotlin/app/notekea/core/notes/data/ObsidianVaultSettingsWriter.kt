@@ -1,9 +1,9 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.VaultSettingsWriter
+import app.notekea.core.notes.domain.settings.VaultSettingsWriter
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException

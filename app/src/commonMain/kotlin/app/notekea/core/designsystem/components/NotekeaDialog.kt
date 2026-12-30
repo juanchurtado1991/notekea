@@ -1,0 +1,73 @@
+package app.notekea.core.designsystem.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+
+private const val ELEVATION_DP = 12
+private const val DEFAULT_SIDE_DP = 340
+private const val MIN_SIDE_DP = 260
+
+@Composable
+fun NotekeaDialog(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    side: (@Composable () -> Unit)? = null,
+    sideWidth: Dp = DEFAULT_SIDE_DP.dp,
+    content: @Composable () -> Unit
+) {
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Layout(
+            listOf(
+                { NotekeaDialogSurface(modifier, content) },
+                {
+                    side?.let { NotekeaDialogSurface(Modifier, it) }
+                }
+            )
+        ) { (mains, sides), constraints ->
+            val main = mains.first().measure(constraints)
+            val gap = NotekeaDimensions.SpacingM.roundToPx()
+            val room = minOf(sideWidth.roundToPx(), constraints.maxWidth - main.width - gap)
+
+            val beside = sides
+                .firstOrNull()
+                ?.takeIf {
+                    room >= MIN_SIDE_DP.dp.roundToPx()
+                }?.measure(constraints = Constraints.fixed(room, main.height))
+
+            val width = main.width + (
+                beside?.let {
+                    it.width + gap
+                } ?: 0
+            )
+
+            layout(width, main.height) {
+                main.place(0, 0)
+
+                beside?.place(main.width + gap, 0)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> Unit) {
+    Surface(
+        // A dialog is a root of its own: its clicks too must take the focus ring away.
+        modifier.followsFocusInput(LocalFocusVisibility.current),
+        MaterialTheme.shapes.large,
+        MaterialTheme.colorScheme.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outline),
+        shadowElevation = ELEVATION_DP.dp,
+        content = content
+    )
+}

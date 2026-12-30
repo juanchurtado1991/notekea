@@ -1,9 +1,9 @@
 package app.notekea.core.notes.domain.index
 
-import app.notekea.core.domain.StringPatterns
-import app.notekea.core.domain.markdown.FenceTracker
-import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.common.StringPatterns
+import app.notekea.core.common.markdown.FenceTracker
+import app.notekea.core.common.markdown.LineMarks
+import app.notekea.core.common.markdown.MarkdownSyntax
 
 object ChunkBlocks {
     fun of(body: String, range: IntRange): List<IntRange> = blocks(body = body, range = range).flatMap {

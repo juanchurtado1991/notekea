@@ -1,11 +1,11 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.actions.entries
-import app.notekea.chat.domain.actions.renamed
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.RenameEntryUseCase
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.RenameEntryUseCase
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.entries
+import app.notekea.feature.chat.domain.actions.renamed
 
 /** Trashing goes last: the system's trash cannot give entries back, so a later failure could not be undone. */
 internal object TrashLast {

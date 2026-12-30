@@ -23,7 +23,7 @@ import app.notekea.autotest.relaunch
 import app.notekea.autotest.rightClickInTree
 import app.notekea.autotest.titleField
 import app.notekea.autotest.top
-import app.notekea.core.presentation.TestTags
+import app.notekea.core.designsystem.TestTags
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod

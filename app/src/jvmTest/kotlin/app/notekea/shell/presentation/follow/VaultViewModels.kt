@@ -3,29 +3,29 @@ package app.notekea.shell.presentation.follow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import app.notekea.charts.presentation.ChartsViewModel
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.FakeAppDispatchers
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
 import app.notekea.db.NotekeaDatabase
 import app.notekea.di.desktopModules
+import app.notekea.feature.charts.presentation.ChartsViewModel
+import app.notekea.feature.tree.domain.watch.FakeFileWatcher
+import app.notekea.feature.tree.domain.watch.FileWatcher
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
-import app.notekea.tree.domain.FakeFileWatcher
-import app.notekea.tree.domain.FileWatcher
 import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
+import java.nio.file.Path
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.createTempDirectory
+import kotlin.io.path.deleteRecursively
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.cancel
 import org.koin.core.module.Module
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import java.nio.file.Path
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.createTempDirectory
-import kotlin.io.path.deleteRecursively
 
 internal class VaultViewModels(dispatcher: CoroutineDispatcher, overrides: Module.() -> Unit = {}) : AutoCloseable {
     private val folder: Path = createTempDirectory(TEMP_PREFIX)

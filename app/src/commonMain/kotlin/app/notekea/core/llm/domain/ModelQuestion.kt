@@ -1,6 +1,6 @@
 package app.notekea.core.llm.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 
 /** With a JSON schema, the temperature is 0 unless asked otherwise. */
 object ModelQuestion {

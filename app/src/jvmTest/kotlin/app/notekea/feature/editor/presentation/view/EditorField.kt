@@ -1,0 +1,49 @@
+package app.notekea.feature.editor.presentation.view
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.text.TextLayoutResult
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.model.EditorState
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.showEditor(
+    buffer: TextFieldState,
+    state: EditorState = EditorState(RelativePath("Recipes/Arepas.md")),
+    onIntent: (EditorIntent) -> Unit = {}
+) = setContent {
+    NotekeaTheme(false) {
+        EditorContent(state, buffer, PreviewPlatformConventions.linux, onIntent)
+    }
+}
+
+/** The body's field: the note's title is the first text field of the editor. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.field(): SemanticsNodeInteraction = onAllNodes(hasSetTextAction())[1]
+
+/** The field's semantics text is the note's, so this reads the text it actually lays out. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.fieldText(): String? {
+    val layouts = mutableListOf<TextLayoutResult>()
+
+    field()
+        .fetchSemanticsNode()
+        .config
+        .getOrNull(SemanticsActions.GetTextLayoutResult)
+        ?.action
+        ?.invoke(layouts)
+
+    return layouts
+        .firstOrNull()
+        ?.layoutInput
+        ?.text
+        ?.text
+}

@@ -1,0 +1,94 @@
+package app.notekea.core.designsystem.components
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.use
+import app.notekea.core.designsystem.components.fields.NotekeaTextField
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.core.ui.SceneClock
+import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.nodes
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CompactControlsScreenTest {
+    @Test
+    fun `every button style is a push button tall and a one line text field a control`() {
+        var heights = emptyMap<String, Float>()
+
+        UiThread.run {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
+                    Column {
+                        NotekeaButtonStyle.entries.forEach {
+                            NotekeaButton(
+                                it.name,
+                                {
+                                },
+                                Modifier.testTag(it.name),
+                                it
+                            )
+                        }
+
+                        NotekeaTextField(
+                            "",
+                            {},
+                            Modifier.fillMaxWidth().testTag(FIELD),
+                            FIELD
+                        )
+
+                        NotekeaTextField(
+                            "",
+                            {},
+                            Modifier.width(width = NARROW_DP.dp).testTag(NARROW),
+                            LONG_PLACEHOLDER
+                        )
+                    }
+                }
+            }.use { scene ->
+                SceneClock(3).settle(scene)
+
+                heights = scene
+                    .nodes()
+                    .mapNotNull { node ->
+                        node
+                            .config
+                            .getOrNull(SemanticsProperties.TestTag)
+                            ?.let {
+                                it to node.boundsInRoot.height
+                            }
+                    }.toMap()
+            }
+        }
+
+        val button = NotekeaDimensions.PushButtonHeight.value
+
+        assertEquals(
+            NotekeaButtonStyle
+                .entries
+                .associate { style ->
+                    style.name to button
+                }.plus(FIELD to NotekeaDimensions.ControlHeight.value)
+                .plus(NARROW to NotekeaDimensions.ControlHeight.value),
+            heights
+        )
+    }
+
+    companion object {
+        private const val FIELD = "field"
+        private const val HEIGHT = 400
+        private const val LONG_PLACEHOLDER = "Nombre de la carpeta"
+        private const val NARROW = "narrow"
+        private const val NARROW_DP = 100
+        private const val WIDTH = 400
+    }
+}

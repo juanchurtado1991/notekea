@@ -1,18 +1,18 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.replies.AnswerHelpUseCase
-import app.notekea.chat.domain.replies.HelpGuide
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.settings.domain.SettingsTopic
-import app.notekea.settings.domain.SettingsHelpError
-import app.notekea.settings.domain.SettingsHelpStep
+import app.notekea.feature.chat.domain.replies.AnswerHelpUseCase
+import app.notekea.feature.chat.domain.replies.HelpGuide
+import app.notekea.feature.settings.domain.SettingsHelpError
+import app.notekea.feature.settings.domain.SettingsHelpStep
 import app.notekea.shell.data.chat.SettingsHelpFromGuide
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 class SettingsHelpFromGuideTest {
     private val engine = FakeLlmEngine()

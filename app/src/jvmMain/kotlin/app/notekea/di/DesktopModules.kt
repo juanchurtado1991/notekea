@@ -1,17 +1,17 @@
 package app.notekea.di
 
-import app.notekea.ai.di.jvmModelsModule
-import app.notekea.chat.di.jvmChatModule
-import app.notekea.clips.di.jvmClipsModule
 import app.notekea.core.embedding.di.embeddingModule
 import app.notekea.core.logging.di.loggingModule
 import app.notekea.core.notes.di.jvmCoreNotesModule
 import app.notekea.core.platform.di.jvmPlatformModule
-import app.notekea.documents.di.jvmDocumentsModule
-import app.notekea.editor.di.jvmEditorModule
-import app.notekea.sync.di.jvmSyncModule
-import app.notekea.tree.di.jvmTreeModule
-import app.notekea.vault.di.jvmVaultModule
+import app.notekea.feature.ai.di.jvmModelsModule
+import app.notekea.feature.chat.di.jvmChatModule
+import app.notekea.feature.clips.di.jvmClipsModule
+import app.notekea.feature.documents.di.jvmDocumentsModule
+import app.notekea.feature.editor.di.jvmEditorModule
+import app.notekea.feature.sync.di.jvmSyncModule
+import app.notekea.feature.tree.di.jvmTreeModule
+import app.notekea.feature.vault.di.jvmVaultModule
 import org.koin.core.module.Module
 
 val desktopModules: List<Module> = listOf(

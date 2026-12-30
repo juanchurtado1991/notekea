@@ -1,22 +1,22 @@
 package app.notekea.search.eval
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.data.LuceneVectorIndex
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.OutlineFinder
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFile
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
-import app.notekea.search.domain.FakeIndexStateStore
-import app.notekea.search.domain.IndexVaultUseCase
-import app.notekea.search.domain.PlanIndexUseCase
-import kotlinx.coroutines.flow.last
+import app.notekea.core.notes.domain.text.NoteSections
+import app.notekea.core.notes.domain.text.OutlineFinder
+import app.notekea.feature.search.domain.index.FakeIndexStateStore
+import app.notekea.feature.search.domain.index.IndexVaultUseCase
+import app.notekea.feature.search.domain.index.PlanIndexUseCase
 import java.io.File
 import java.nio.file.Files
+import kotlinx.coroutines.flow.last
 
 /**
  * A sample vault of `smoke-data` indexed for an evaluation, as the app indexes it: its [notes], their texts in

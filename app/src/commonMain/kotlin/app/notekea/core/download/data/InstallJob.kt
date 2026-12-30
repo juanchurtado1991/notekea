@@ -1,8 +1,10 @@
 package app.notekea.core.download.data
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.download.domain.InstallProgress
 import app.notekea.core.download.domain.InstallSession
+import kotlin.concurrent.Volatile
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -16,8 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.concurrent.Volatile
-import kotlin.time.Clock
 
 class InstallJob<T : Any>(dispatchers: AppDispatchers, private val clock: Clock) {
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)

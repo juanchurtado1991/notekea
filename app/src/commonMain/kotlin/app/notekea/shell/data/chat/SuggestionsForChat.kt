@@ -1,20 +1,20 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.replies.VaultFindings
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteText
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.LocalCalendar
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
 import app.notekea.core.notes.domain.tasks.CrossedTasks
+import app.notekea.core.notes.domain.text.NoteText
 import app.notekea.core.suggestions.domain.SuggestionKind
-import app.notekea.suggestions.domain.FindSuggestionsUseCase
-import app.notekea.suggestions.domain.Suggestion
-import app.notekea.suggestions.domain.VaultLook
-import kotlinx.coroutines.withContext
+import app.notekea.feature.chat.domain.replies.VaultFindings
+import app.notekea.feature.suggestions.domain.FindSuggestionsUseCase
+import app.notekea.feature.suggestions.domain.Suggestion
+import app.notekea.feature.suggestions.domain.VaultLook
 import kotlin.time.Clock
+import kotlinx.coroutines.withContext
 
 class SuggestionsForChat(
     private val findSuggestions: FindSuggestionsUseCase,

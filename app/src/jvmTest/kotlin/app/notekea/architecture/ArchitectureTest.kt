@@ -6,17 +6,22 @@ import com.lemonappdev.konsist.api.ext.list.withNameEndingWith
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ArchitectureTest : ArchitectureTestBase() {
     @Test
     fun `domain does not depend on other layers or on frameworks`() {
         filesInLayer(layer = DOMAIN_LAYER)
             .assertFalse(additionalMessage = "ARCHITECTURE.md §1") { file ->
+                // An `actual` is the platform's half of a common function, so it may use the platform.
+                val isPlatformHalf = file.functions().any { it.hasActualModifier }
+
                 file.imports.any { import ->
                     val isOtherLayer = importsLayer(import.name, listOf(DATA_LAYER, PRESENTATION_LAYER, DI_LAYER))
 
                     isOtherLayer ||
-                        forbiddenDomainImportPrefixes.any { import.name.startsWith(it) }
+                        (!isPlatformHalf && forbiddenDomainImportPrefixes.any { import.name.startsWith(it) })
                 }
             }
     }
@@ -27,7 +32,7 @@ class ArchitectureTest : ArchitectureTestBase() {
             .interfaces()
             .withNameEndingWith("Error")
             .assertTrue(additionalMessage = "ARCHITECTURE.md §3") {
-                it.hasSealedModifier && it.resideInPackage("..$DOMAIN_LAYER..")
+                it.hasSealedModifier && isInLayer(it.containingFile, DOMAIN_LAYER)
             }
     }
 
@@ -68,6 +73,36 @@ class ArchitectureTest : ArchitectureTestBase() {
                     featureOf(packageName = it.name) != null
                 }
             }
+    }
+
+    @Test
+    fun `the parts of core never use each other in circles`() {
+        val uses = productionScope
+            .files
+            .filterNot { isInLayer(it, DI_LAYER) }
+            .groupBy { corePartOf(it.packagee?.name) }
+            .mapValues { (part, files) ->
+                files.flatMap { it.imports }.mapNotNull { corePartOf(it.name) }.toSet() - setOfNotNull(part)
+            }
+
+        val inCircles = uses.keys.filterNotNull().filter { part ->
+            val reached = generateSequence(uses.getValue(part)) { parts ->
+                (parts + parts.flatMap { uses[it].orEmpty() }).takeIf { it.size > parts.size }
+            }.last()
+
+            part in reached
+        }
+
+        assertEquals(emptyList(), inCircles, "ARCHITECTURE.md §1")
+    }
+
+    @Test
+    fun `every package belongs to core, a feature, the shell or the app's own wiring`() {
+        productionScope
+            .files
+            .mapNotNull { it.packagee?.name }
+            .filter { it.startsWith(APP_PACKAGE_PREFIX) }
+            .forEach { assertTrue(it.removePrefix(APP_PACKAGE_PREFIX).substringBefore('.') in APP_PARTS, it) }
     }
 
     @Test
@@ -241,7 +276,7 @@ class ArchitectureTest : ArchitectureTestBase() {
 
                 val hasSingleOperatorInvoke = invokeFunctions.size == 1 && invokeFunctions.first().hasOperatorModifier
 
-                hasSingleOperatorInvoke && useCase.resideInPackage("..$DOMAIN_LAYER..")
+                hasSingleOperatorInvoke && isInLayer(useCase.containingFile, DOMAIN_LAYER)
             }
     }
 
@@ -257,7 +292,7 @@ class ArchitectureTest : ArchitectureTestBase() {
                 }
 
                 val extendsBase = BASE_VIEW_MODEL in parentNames
-                extendsBase && viewModel.resideInPackage("..$PRESENTATION_LAYER..")
+                extendsBase && isInLayer(viewModel.containingFile, PRESENTATION_LAYER)
             }
     }
 }

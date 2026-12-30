@@ -1,6 +1,6 @@
 package app.notekea
 
-import app.notekea.clips.data.ChromiumPageFetcher
+import app.notekea.feature.clips.data.ChromiumPageFetcher
 import co.touchlab.kermit.Logger
 import org.koin.core.Koin
 

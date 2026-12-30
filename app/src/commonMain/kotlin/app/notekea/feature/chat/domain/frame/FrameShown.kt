@@ -1,0 +1,66 @@
+package app.notekea.feature.chat.domain.frame
+
+internal class FrameShown(private val notes: List<FrameCandidates.Candidate>, private val extra: List<String>) {
+    val text: String = notesText()
+
+    private val ids = (1..notes.size).map { "\"$NOTE_ID$it\"" }
+
+    fun schema(): String {
+        val all = (ids + extra.map { "\"$it\"" }).joinToString(",")
+
+        return "{\"type\":\"object\",\"properties\":{\"$PICK\":{\"enum\":[$all]}},\"required\":[\"$PICK\"]}"
+    }
+
+    fun listSchema(): String {
+        val all = ids.joinToString(",")
+
+        return "{\"type\":\"object\",\"properties\":{\"$PICKS\":{\"type\":\"array\",\"items\":{\"enum\":[$all]}}}," +
+            "\"required\":[\"$PICKS\"]}"
+    }
+
+    fun noteOf(fields: Map<String, String>): FrameCandidates.Candidate? = noteAt(fields[PICK].orEmpty())
+
+    fun notesOf(fields: Map<String, String>): List<FrameCandidates.Candidate> = fields[PICKS]
+        .orEmpty()
+        .lines()
+        .mapNotNull { noteAt(it.trim()) }
+        .distinct()
+
+    private fun notesText(): String = "Notes:\n" + notes
+        .mapIndexed { at, note ->
+            val talked = if (note.isTalkedAbout) " $TALKED_ABOUT" else ""
+
+            val gist = note
+                .gist
+                .takeIf { it.isNotEmpty() }
+                ?.let { " — $it" }
+                .orEmpty()
+
+            val lines = note.lines.joinToString("") { "\n    | $it" }
+
+            "$NOTE_ID${at + 1} ${note.path.value}$talked$gist$lines"
+        }.joinToString("\n") + talkedText()
+
+    private fun talkedText(): String = if (notes.any { it.isTalkedAbout }) {
+        "\n$TALKED_ABOUT_MEANS"
+    } else {
+        ""
+    }
+
+    private fun noteAt(id: String): FrameCandidates.Candidate? = id
+        .takeIf { it.startsWith(NOTE_ID) }
+        ?.removePrefix(prefix = NOTE_ID)
+        ?.toIntOrNull()
+        ?.let { notes.getOrNull(it - 1) }
+
+    private companion object {
+        const val PICK = "pick"
+        const val PICKS = "picks"
+        const val NOTE_ID = "N"
+        const val TALKED_ABOUT = "(talked about)"
+
+        const val TALKED_ABOUT_MEANS =
+            "A note marked $TALKED_ABOUT is open, or the chat's last answer wrote, changed or cited it: a request " +
+                "that says this note or that note, with no name, means it."
+    }
+}

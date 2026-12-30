@@ -1,7 +1,7 @@
 package app.notekea.cards.eval
 
-import app.notekea.cards.domain.CardVerdict
-import app.notekea.cards.domain.JudgedCard
+import app.notekea.feature.cards.domain.making.CardVerdict
+import app.notekea.feature.cards.domain.making.JudgedCard
 import kotlin.math.roundToInt
 
 /** The cards made from one note for the set: every card judged, or why none came, and the note's text. */
