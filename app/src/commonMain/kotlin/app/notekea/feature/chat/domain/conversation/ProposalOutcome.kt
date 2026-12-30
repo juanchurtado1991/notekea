@@ -6,5 +6,6 @@ enum class ProposalOutcome {
     CANCELLED,
 
     UNDONE,
-    FAILED
+    FAILED,
+    PART_DONE
 }

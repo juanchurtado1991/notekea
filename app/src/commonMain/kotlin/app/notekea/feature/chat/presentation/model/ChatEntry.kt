@@ -9,9 +9,11 @@ import app.notekea.feature.chat.domain.ChatScope
 import app.notekea.feature.chat.domain.ChatTurn
 import app.notekea.feature.chat.domain.TurnOutcome
 import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionProblem
 import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.actions.PlanPaths
 import app.notekea.feature.chat.domain.answer.AnswerSource
+import app.notekea.feature.chat.domain.conversation.ProblemRecord
 import app.notekea.feature.chat.domain.conversation.ProposalOutcome
 import app.notekea.feature.chat.domain.conversation.ProposedChange
 import app.notekea.feature.chat.domain.conversation.TurnAsked
@@ -161,7 +163,7 @@ data class ChatEntry(
                 ActionStatus.PROPOSED, ActionStatus.RUNNING -> ProposalOutcome.PROPOSED
                 ActionStatus.UNDONE -> ProposalOutcome.UNDONE
                 ActionStatus.CANCELLED, ActionStatus.REPLACED -> ProposalOutcome.CANCELLED
-                ActionStatus.FAILED -> ProposalOutcome.FAILED
+                ActionStatus.FAILED -> failedOf(action.problem)
             }
 
             return TurnItem.Proposal(
@@ -170,9 +172,12 @@ data class ChatEntry(
                     changeOf(step, done)
                 },
                 outcome,
-                action.problem?.toString()
+                action.problem?.let { ProblemRecord.of(it) }
             )
         }
+
+        private fun failedOf(problem: ActionProblem?): ProposalOutcome =
+            if (problem is ActionProblem.PartStayed) ProposalOutcome.PART_DONE else ProposalOutcome.FAILED
 
         // A chart is kept by the text the chat wrote, since its file is JSON.
         private fun changeOf(step: ActionStep, done: List<ActionStep>): ProposedChange {

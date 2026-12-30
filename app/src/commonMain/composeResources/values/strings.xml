@@ -979,6 +979,7 @@
     <string name="chat_action_replaced">Replaced by the card below. Nothing was changed.</string>
     <string name="chat_action_unconfirmed">Proposed, not confirmed. Nothing was changed.</string>
     <string name="chat_action_not_done">It could not be done.</string>
+    <string name="chat_action_part_done">It was not finished, and part of it stayed done.</string>
     <string name="chat_action_confirm">Do it</string>
     <string name="chat_action_confirm_some">Do %1$d of %2$d</string>
     <string name="chat_action_cancel">Cancel</string>
@@ -1369,7 +1370,8 @@
     <string name="chat_site_none">No page of %1$s that you have not clipped looks like it answers this.</string>
     <string name="chat_site_clip">Clip and answer (%1$d)</string>
     <string name="chat_problem_cannot_undo">Not all of this could be undone: Notekea was closed since, a note or a folder changed, or it went to the trash. What was not taken back is as the action left it.</string>
-    <string name="chat_problem_broken">Something in Notekea broke while doing this, so it was not finished. Look at the notes above before you ask again.</string>
+    <string name="chat_problem_broken">Something in Notekea broke while doing this, so nothing was changed. Ask me again.</string>
+    <string name="chat_problem_part_stayed">I could not finish this, nor take back all that was already done. Look at what stayed changed: %1$s</string>
     <string name="rail_suggestions">Suggestions</string>
     <string name="tab_suggestions">Suggestions</string>
     <string name="suggestions_for_notes">For your notes</string>

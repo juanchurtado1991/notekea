@@ -43,6 +43,7 @@ import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_page_refused
 import app.notekea.resources.chat_page_slow
 import app.notekea.resources.chat_problem_agent_stopped
+import app.notekea.resources.chat_problem_broken
 import app.notekea.resources.chat_problem_cannot_undo
 import app.notekea.resources.chat_problem_day_unasked
 import app.notekea.resources.chat_problem_day_unclear
@@ -65,12 +66,12 @@ import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_not_written
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
-import app.notekea.resources.chat_problem_broken
 import app.notekea.resources.chat_problem_notes_unasked
-import app.notekea.resources.chat_problem_notes_unreviewed
 import app.notekea.resources.chat_problem_notes_unread
+import app.notekea.resources.chat_problem_notes_unreviewed
 import app.notekea.resources.chat_problem_nothing_to_read
 import app.notekea.resources.chat_problem_page
+import app.notekea.resources.chat_problem_part_stayed
 import app.notekea.resources.chat_problem_property_changed
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_failed
@@ -350,6 +351,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
         replyString(Res.string.chat_problem_broken)
     }
 
+    is ActionProblem.PartStayed -> {
+        replyString(Res.string.chat_problem_part_stayed, problem.names.joinToString())
+    }
+
     is ActionProblem.NotesUnasked -> {
         replyString(Res.string.chat_problem_notes_unasked, problem.names.joinToString())
     }
@@ -403,6 +408,7 @@ private fun isApart(problem: ActionProblem): Boolean = when (problem) {
     ActionProblem.NotesUnreviewed,
     ActionProblem.MembersUnread,
     ActionProblem.Broken,
+    is ActionProblem.PartStayed,
     is ActionProblem.DayUnclear -> true
 
     else -> false
