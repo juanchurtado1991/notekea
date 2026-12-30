@@ -296,6 +296,7 @@ class ChatViewModel(
 
     private fun clear() {
         work.endAll()
+        siteSearch.endSearches()
         keeping.clear()
         reduce { it.copy(emptyList(), contextUsage = 0f) }
     }

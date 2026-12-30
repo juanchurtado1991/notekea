@@ -2,7 +2,6 @@ package app.notekea.feature.chat.presentation.viewmodel
 
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.toggled
-import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.chat.domain.ChatError
 import app.notekea.feature.chat.domain.TurnOutcome
 import app.notekea.feature.chat.domain.answer.AnswerStep
@@ -24,9 +23,11 @@ internal class ChatSiteSearch(
 ) {
     private val searches = mutableMapOf<Long, Job>()
 
+    /** The clip begun, if any: it is of its turn, while a search ends by its own Stop. */
     fun on(intent: ChatIntent.SiteIntent): Job? = when (intent) {
         is ChatIntent.OnSiteSearch -> {
             search(intent.id)
+            null
         }
 
         is ChatIntent.OnSiteSearchStop -> {
@@ -54,27 +55,28 @@ internal class ChatSiteSearch(
         host.update(id) { it.copy(sites = found) }
     }
 
-    private fun search(id: Long): Job? {
+    fun endSearches() = searches.values.toList().forEach { it.cancel() }
+
+    private fun search(id: Long) {
         val entry = host.state.value
             .entryOf(id)
-            ?.takeIf { !it.isLookingInSites } ?: return null
+            ?.takeIf { !it.isLookingInSites } ?: return
 
-        host.update(id) { it.copy(isLookingInSites = true, siteProblem = null) }
+        host.update(id) { it.copy(isLookingInSites = true, siteProblem = null, isSiteSearchBroken = false) }
 
-        return host.launch({ broken(id, it) }) { search(entry) }.also { job ->
-            searches[id] = job
+        val job = host.launch({ broken(id, it) }) { search(entry) }
+        searches[id] = job
 
-            // Also when it is stopped before it starts.
-            job.invokeOnCompletion {
-                searches -= id
-                host.update(id) { it.copy(isLookingInSites = false, progress = null) }
-            }
+        // Also when it is stopped before it starts.
+        job.invokeOnCompletion {
+            searches -= id
+            host.update(id) { it.copy(isLookingInSites = false, progress = null) }
         }
     }
 
     private fun broken(id: Long, throwable: Throwable) {
         host.logger.e(throwable) { SEARCH_BROKEN }
-        host.update(id) { it.copy(siteProblem = PageProblem.BROWSER_FAILED) }
+        host.update(id) { it.copy(isSiteSearchBroken = true) }
     }
 
     private suspend fun search(entry: ChatEntry) {

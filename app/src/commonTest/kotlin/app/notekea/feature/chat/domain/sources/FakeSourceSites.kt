@@ -10,6 +10,7 @@ class FakeSourceSites(
     private val pages: List<SourcePage> = emptyList(),
     private val sites: List<String> = listOf("x.org")
 ) : SourceSites {
+    var finished = 0
     var held: CompletableDeferred<Unit>? = null
 
     var searching: CompletableDeferred<Unit>? = null
@@ -33,6 +34,7 @@ class FakeSourceSites(
     ): Outcome<List<SourcePage>, PageProblem> {
         asked += question
         searching?.await()
+        finished++
         broken?.let { throw it }
         return problem?.let { Outcome.Failure(it) } ?: Outcome.Success(pages)
     }
