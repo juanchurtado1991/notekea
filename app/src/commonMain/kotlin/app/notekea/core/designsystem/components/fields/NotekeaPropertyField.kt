@@ -45,8 +45,14 @@ fun NotekeaPropertyField(
     val currentValue by rememberUpdatedState(value)
     val text by remember { derivedStateOf { typed ?: currentValue } }
 
+    var known by remember { mutableStateOf(value) }
+
     // A change from outside does not take what is being typed.
-    LaunchedEffect(value) { if (!isFocused) typed = null }
+    LaunchedEffect(value) {
+        val isTyped = isFocused && typed != known
+        known = value
+        if (!isTyped) typed = null
+    }
 
     val interactions = remember { MutableInteractionSource() }
 
