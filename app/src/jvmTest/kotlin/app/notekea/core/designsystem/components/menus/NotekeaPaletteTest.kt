@@ -1,7 +1,12 @@
 package app.notekea.core.designsystem.components.menus
 
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -65,6 +70,31 @@ class NotekeaPaletteTest {
         }
 
         assertEquals(listOf(GIVEN + TYPED), queries)
+    }
+
+    @OptIn(InternalComposeUiApi::class)
+    @Test
+    fun `an open palette keeps the keyboard when what is under it asks for it`() {
+        var confirms = 0
+        val note = FocusRequester()
+
+        UiThread.run {
+            ImageComposeScene(WINDOW_WIDTH, WINDOW_HEIGHT, Density(DENSITY)) {
+                NotekeaTheme(false) {
+                    BasicTextField(rememberTextFieldState(), Modifier.focusRequester(note))
+
+                    NotekeaPalette("", {}, PLACEHOLDER, {}, { confirms++ }, {}) {}
+                }
+            }.use { scene ->
+                clock.settle(scene)
+                note.requestFocus()
+                clock.render(scene)
+                scene.sendKeyEvent(KeyEvent(Key.Enter, KeyEventType.KeyDown))
+                clock.render(scene)
+            }
+        }
+
+        assertEquals(1, confirms)
     }
 
     companion object {
