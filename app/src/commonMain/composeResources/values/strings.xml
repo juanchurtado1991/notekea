@@ -1140,7 +1140,10 @@
     <string name="video_compress_progress">Making %1$s smaller for GitHub (100 MB a file)…</string>
     <string name="video_compress_downloading">Downloading the video tool, FFmpeg (up to 30 MB), the first time…</string>
     <string name="video_tool_title">Download the video tool?</string>
-    <string name="video_tool_message">This video is over 100 MB, GitHub’s limit for one file. To make it smaller, Notekea needs FFmpeg, a free video tool: a download of %1$s from Maven Central, only this once. Without it, the video is not added to the note.</string>
+    <plurals name="video_tool_message">
+        <item quantity="one">This video is over 100 MB, GitHub’s limit for one file. To make it smaller, Notekea needs FFmpeg, a free video tool: a download of %1$s from Maven Central, only this once. Without it, the video is not added to the note.</item>
+        <item quantity="other">%2$d videos are over 100 MB, GitHub’s limit for one file. To make them smaller, Notekea needs FFmpeg, a free video tool: a download of %1$s from Maven Central, only this once. Without it, those videos are not added to the note.</item>
+    </plurals>
     <string name="video_tool_download">Download</string>
     <string name="video_tool_not_now">Not now</string>
     <string name="video_compress_cancel">Cancel</string>

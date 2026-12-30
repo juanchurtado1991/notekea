@@ -6,6 +6,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.model.VideoToolRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -17,10 +18,15 @@ class VideoToolQuestionTest {
             val answers = mutableListOf<EditorIntent>()
 
             setContent {
-                NotekeaTheme(false) { VideoToolQuestion(26_915_834L, { answers += it }) }
+                NotekeaTheme(false) { VideoToolQuestion(VideoToolRequest(26_915_834L, 1), { answers += it }) }
             }
 
-            listOf("FFmpeg", "27 MB", "Maven Central").forEach { onNodeWithText(it, true).assertExists() }
+            listOf(
+                "This video is",
+                "FFmpeg",
+                "27 MB",
+                "Maven Central"
+            ).forEach { onNodeWithText(it, true).assertExists() }
             onNodeWithText("Not now").performClick()
             onNodeWithText("Download").performClick()
 
@@ -29,4 +35,13 @@ class VideoToolQuestionTest {
                 answers
             )
         }
+
+    @Test
+    fun `several videos dropped together are told by their number`() = runComposeUiTest {
+        setContent {
+            NotekeaTheme(false) { VideoToolQuestion(VideoToolRequest(26_915_834L, 3), {}) }
+        }
+
+        onNodeWithText("3 videos are over 100 MB", true).assertExists()
+    }
 }

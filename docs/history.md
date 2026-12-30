@@ -1063,6 +1063,9 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   is tried once more, and what the repository said (`PushResult.getMessages`) is kept.
 - A missing picture was remembered for as long as the note was open, also when only FFmpeg was missing
   (`EditorAttachments.forgetMissingPictures`).
+- The question of FFmpeg was kept in two places, the note's state and a deferred answer. A note opened while it asked took
+  the state away and nobody gave the answer, so the lock was held for good and each later big video of that pane waited
+  without a word. The state is now the only place: the wait ends when the request is accepted or is gone from it.
 - The errors of a sync kept JGit's message as the text of the interface, because only four causes had a type. A push the
   remote refuses was an `error(…)` like any other, so one refused by a protected branch was tried and told as one that
   only came late.

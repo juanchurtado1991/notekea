@@ -181,10 +181,30 @@ internal class EditorFiles(
     }
 
     private suspend fun attachAndEmbed(note: RelativePath, sources: List<AttachmentSource>, place: KeptPlace) {
+        val tooBig = videos.tooBig(sources)
+
+        val embeds = if (tooBig.isEmpty()) {
+            attach(note, sources, tooBig)
+        } else {
+            videos.withTool(note, tooBig.size) { isToolAllowed ->
+                attach(note, if (isToolAllowed) sources else sources - tooBig, tooBig)
+            }
+        }
+
+        val isEmbedded = embeds.isNotEmpty() && host.state.value.isOpen(note)
+        if (isEmbedded) textEdits.embed(embeds.joinToString(NEW_LINE), place)
+    }
+
+    private suspend fun attach(
+        note: RelativePath,
+        sources: List<AttachmentSource>,
+        tooBig: List<AttachmentSource.File>
+    ): List<String> {
         val embeds = mutableListOf<String>()
 
         for (source in sources) {
-            val small = videos.smallEnough(source) ?: continue
+            val isTooBig = source is AttachmentSource.File && source in tooBig
+            val small = if (isTooBig) videos.compressed(source) ?: continue else source
             if (small != source) attachments.forgetMissingPictures()
 
             try {
@@ -203,8 +223,7 @@ internal class EditorFiles(
             }
         }
 
-        val isEmbedded = embeds.isNotEmpty() && host.state.value.isOpen(note)
-        if (isEmbedded) textEdits.embed(embeds.joinToString(NEW_LINE), place)
+        return embeds
     }
 
     private fun open(path: RelativePath) {

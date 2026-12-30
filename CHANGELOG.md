@@ -180,7 +180,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are in use or that one cannot be read or saved, and keeps what Git said in the technical details.
 - A push the repository turns down, and a file that cannot be read, say why in the technical details.
 - Showing a note with a video no longer downloads FFmpeg. The video's card has a picture once FFmpeg is there. The first
-  time a video over 100 MB has to be made smaller, Notekea asks before it downloads it, saying its size and from whom.
+  time a video over 100 MB has to be made smaller, Notekea asks before it downloads it, saying its size and from whom:
+  once for all the videos dropped together. Opening another note answers no.
 - A new note or folder keeps its name field in the sidebar while another note is saved. The field could close by itself,
   taking what was typed so far as the name.
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search,
