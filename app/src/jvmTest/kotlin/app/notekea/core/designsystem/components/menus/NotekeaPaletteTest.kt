@@ -121,9 +121,37 @@ class NotekeaPaletteTest {
         assertEquals(Triple(listOf("row"), 1, 1), Triple(typed, confirms, dismissals))
     }
 
+    @Test
+    fun `with no rows, neither Tab nor Shift and Tab take the keyboard out of an open palette`() {
+        var confirms = 0
+        var dismissals = 0
+
+        UiThread.run {
+            headlessScene(WINDOW_WIDTH, WINDOW_HEIGHT, Density(DENSITY)) {
+                NotekeaTheme(false) {
+                    BasicTextField(rememberTextFieldState())
+
+                    NotekeaPalette("", {}, PLACEHOLDER, {}, { confirms++ }, { dismissals++ }) {}
+                }
+            }.use { scene ->
+                clock.settle(scene)
+                press(scene, Key.Tab)
+                press(scene, Key.Enter)
+                press(scene, Key.Tab, isShiftPressed = true)
+                press(scene, Key.Enter)
+                press(scene, Key.Escape)
+            }
+        }
+
+        assertEquals(2 to 1, confirms to dismissals)
+    }
+
     @OptIn(InternalComposeUiApi::class)
-    private fun press(scene: ImageComposeScene, key: Key) {
-        listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { scene.sendKeyEvent(KeyEvent(key, it)) }
+    private fun press(scene: ImageComposeScene, key: Key, isShiftPressed: Boolean = false) {
+        listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach {
+            scene.sendKeyEvent(KeyEvent(key, it, isShiftPressed = isShiftPressed))
+        }
+
         clock.render(scene)
     }
 
