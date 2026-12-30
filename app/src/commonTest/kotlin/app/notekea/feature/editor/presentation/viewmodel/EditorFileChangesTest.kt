@@ -39,6 +39,36 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         }
 
     @Test
+    fun `a file that could not be read for a moment and is as it was leaves no error behind`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            store.unreadable += AREPAS
+            changeOutside(AREPAS_TEXT)
+            val during = viewModel.state.value.saveError
+
+            store.unreadable -= AREPAS
+            scanner.addNote(file(AREPAS.value, 2L))
+            advanceTimeBy(TWO_SECONDS_MILLIS)
+            runCurrent()
+
+            assertEquals(
+                NotesError.Unreadable(AREPAS.value) to null,
+                during to viewModel.state.value.saveError
+            )
+        }
+
+    @Test
+    fun `a save that failed is still told after the file is read as it was`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+        store.refused += AREPAS
+        type("mine\n")
+        autosave()
+        changeOutside(AREPAS_TEXT)
+
+        assertEquals(NotesError.OperationFailed(AREPAS.value), viewModel.state.value.saveError)
+    }
+
+    @Test
     fun `keep mine never replaces a file that cannot be read`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("mine\n")

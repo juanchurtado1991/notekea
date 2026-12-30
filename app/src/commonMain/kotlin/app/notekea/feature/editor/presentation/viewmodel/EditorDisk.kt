@@ -160,17 +160,27 @@ internal class EditorDisk(
         watch(path)
     }
 
+    private var readError: NotesError? = null
+
     private fun isUnreadable(outcome: Outcome<NoteDocument, NotesError>): Boolean {
         val error = outcome.errorOrNull()
         if (error == null || error is NotesError.EntryMissing) return false
         host.reduce { it.copy(saveError = error) }
+        readError = error
         return true
+    }
+
+    // Only the error a read gave: one a save gave stays until a save works.
+    private fun forgetReadError() {
+        host.reduce { if (it.saveError === readError) it.copy(saveError = null) else it }
+        readError = null
     }
 
     suspend fun onTouched() {
         val path = host.state.value.notePath ?: return
         val current = read(path)
         if (isUnreadable(current)) return
+        forgetReadError()
         val document = current.valueOrNull()
 
         if (document == null) {

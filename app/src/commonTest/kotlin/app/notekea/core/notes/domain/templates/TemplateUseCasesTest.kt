@@ -114,6 +114,21 @@ class TemplateUseCasesTest {
     }
 
     @Test
+    fun `a template or a note that is there but cannot be read is said so, not told as gone`() = runTest {
+        val note = RelativePath("Untitled.md")
+        store.texts += mapOf(note to "", meeting to "# {{title}}\n")
+        val apply = ApplyTemplateUseCase(fillTemplate, store)
+
+        val refused = listOf(meeting, note).map { path ->
+            store.unreadable.clear()
+            store.unreadable += path
+            apply(VAULT, note, meeting)
+        }
+
+        assertEquals(listOf(meeting, note).map { Outcome.Failure(NotesError.Unreadable(it.value)) }, refused)
+    }
+
+    @Test
     fun `a template that cannot be read fails, and applying it leaves the note alone`() = runTest {
         val note = RelativePath("Untitled.md")
         store.texts[note] = ""
