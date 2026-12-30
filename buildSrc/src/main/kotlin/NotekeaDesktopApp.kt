@@ -4,10 +4,13 @@ import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.compose.desktop.application.dsl.JvmApplication
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import org.jetbrains.compose.desktop.application.tasks.AbstractSuggestModulesTask
 
+private const val DEB = "deb"
 private const val ICONS_FOLDER = "app/packaging"
 private const val WINDOWS_ICON = "icon.ico"
 private const val MAC_ICON = "icon.icns"
@@ -53,6 +56,20 @@ fun JvmApplication.notekeaDesktopApp(project: Project) {
             it.name == "prepareAppResources"
         }.configureEach { dependsOn(modelResources, videoNatives) }
     registerRuntimeCheck(project)
+    namePackagesOfEverySystem(project)
+}
+
+private fun namePackagesOfEverySystem(project: Project) {
+    project.tasks.withType<AbstractJPackageTask>().matching { it.targetFormat == TargetFormat.Deb }.configureEach {
+        doLast {
+            destinationDir
+                .get()
+                .asFile
+                .listFiles { file -> file.extension == DEB }
+                .orEmpty()
+                .forEach(DebDependencies::rewrite)
+        }
+    }
 }
 
 private fun memoryJvmArgs(): List<String> {
