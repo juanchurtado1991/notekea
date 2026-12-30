@@ -32,7 +32,7 @@ private fun SuiteBuilder.toolRail() {
                 "fina entre ellas y su ✕ solo al pasar el puntero. Ajustes se abre en General, " +
                 "con cada sección en una barra lateral de iconos de contorno como los de la " +
                 "barra estrecha (Archivos con el mismo icono), y Pregunta sobre los Ajustes a " +
-                "su lado; Acerca de muestra el logo, Notekea, \"Versión 0.1.0-alpha\", Copiar " +
+                "su lado; Acerca de muestra el logo, Notekea, la versión que instalaste, Copiar " +
                 "diagnóstico, privacidad, licencias y GitHub. Panel lateral oculta y muestra el " +
                 "panel de la derecha. Abrir otra bóveda muestra la pantalla de bienvenida: el " +
                 "logo, Notekea y las acciones a la izquierda, las bóvedas recientes a la " +
