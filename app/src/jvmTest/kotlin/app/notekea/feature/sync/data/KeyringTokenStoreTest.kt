@@ -13,10 +13,14 @@ class KeyringTokenStoreTest {
         store.save(URL, TOKEN)
 
         val read = listOf(store.read(URL), store.read(OTHER_URL))
+        val unkept = listOf(store.isUnkept(URL), store.isUnkept(OTHER_URL))
 
         store.delete(URL)
 
-        assertEquals(listOf(TOKEN, null, null), read + store.read(URL))
+        assertEquals(
+            listOf(TOKEN, null, null) to listOf(true, false, false),
+            read + store.read(URL) to unkept + store.isUnkept(URL)
+        )
     }
 
     private companion object {
