@@ -56,11 +56,19 @@ class DeviceSoundTest {
         val you = MeetingVoice.YOU
 
         assertEquals(
-            listOf(MeetingError.NotAllowed(you), MeetingError.NoDevice(you), MeetingError.NotSupported(you)),
+            listOf(
+                MeetingError.NotAllowed(you),
+                MeetingError.NotOpen(you),
+                MeetingError.NoDevice(you),
+                MeetingError.NotSupported(you),
+                MeetingError.NotSupported(you)
+            ),
             listOf(
                 sound { FakeSoundSystem("microphone", AccessDeniedException("microphone")) },
                 sound { FakeSoundSystem("microphone", IOException()) },
-                sound { throw UnsatisfiedLinkError() }
+                sound { throw IOException() },
+                sound { throw UnsatisfiedLinkError() },
+                sound { throw NoClassDefFoundError() }
             ).map { it.listen(you) {} }
         )
     }

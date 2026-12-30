@@ -1653,7 +1653,7 @@
     <string name="meetings_not_recorded">No se está grabando</string>
     <string name="meetings_nothing_heard">Aún no se oye nada. Si ya hay sonido, revisa que el sistema deje a Notekea grabarlo</string>
     <string name="meetings_consent">Avisa a los demás antes de grabar: en muchos lugares hace falta su permiso.</string>
-    <string name="meetings_model_needed">Para escribir la nota, Notekea necesita un modelo de voz que funciona en este computador. Se descarga una sola vez, y puedes grabar sin él: el audio espera. Escribir una hora de conversación toma de 7 a 20 minutos.</string>
+    <string name="meetings_model_needed">Para escribir la nota, Notekea necesita un modelo de voz que funciona en este computador. Se descarga una sola vez, y puedes grabar sin él: el audio espera. Escribir una hora de reunión toma de 10 a 30 minutos.</string>
     <string name="meetings_model_download">Descargar (%1$s)</string>
     <string name="meetings_model_progress">Descarga del modelo de voz</string>
     <string name="meetings_model_here">Modelo de voz: %1$s en este computador</string>
@@ -1677,6 +1677,7 @@
     <string name="meetings_error_kept">%1$s El audio está guardado.</string>
     <string name="meetings_error_no_device">No hay ninguna salida de sonido que escuchar.</string>
     <string name="meetings_error_no_microphone">No se encontró ningún micrófono.</string>
+    <string name="meetings_error_not_open">El sonido aún no se abre. Si el sistema pide permiso, acéptalo.</string>
     <string name="meetings_error_not_allowed">El sistema no deja escuchar a Notekea. Permítelo en los ajustes del sistema.</string>
     <string name="meetings_error_not_supported">Este sistema no deja que los programas oigan lo que suena en el computador. En un Mac hace falta macOS 14.4 o posterior.</string>
     <string name="meetings_error_storage">No se pudo guardar la grabación. Revisa el espacio libre del disco.</string>

@@ -24,11 +24,11 @@ internal class MacSoundSystem : SoundSystem {
     }
 
     override fun open(voice: MeetingVoice, device: String): SoundTrack = when (voice) {
-        MeetingVoice.YOU -> MacTrack(null)
+        MeetingVoice.YOU -> MacTrack(MacTrack.lineOf(null))
 
         MeetingVoice.OTHERS -> MacTap().let { tap ->
             try {
-                MacTrack(tap.name, tap::close)
+                MacTrack(MacTrack.lineOf(tap.name), tap::close)
             } catch (exception: IOException) {
                 tap.close()
                 throw exception

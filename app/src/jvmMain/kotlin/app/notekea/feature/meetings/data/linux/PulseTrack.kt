@@ -36,15 +36,20 @@ internal class PulseTrack(private val connection: PulseConnection, name: String,
         }
     }
 
-    override fun next(): List<ByteArray> {
+    override fun next(): ByteArray {
         connection.turn()
-        return generateSequence(::part).toList()
+        var heard = parts()
+        // After a stall the server sends the parts that wait one after another, much sooner than new ones come.
+        while (connection.turn(PART_MICROS / 2)) heard += parts()
+        return heard
     }
 
     override fun close() {
         PulseLibrary.int(STREAM_DISCONNECT, stream)
         PulseLibrary.call(STREAM_UNREF, stream)
     }
+
+    private fun parts(): ByteArray = generateSequence(::part).fold(ByteArray(0), ByteArray::plus)
 
     private fun part(): ByteArray? {
         val part = PointerByReference()
@@ -87,6 +92,7 @@ internal class PulseTrack(private val connection: PulseConnection, name: String,
         const val STAYS = 0x0200
         const val SMALL_PARTS = 0x2000
         const val PARTS_PER_SECOND = 10
+        const val PART_MICROS = 1_000_000 / PARTS_PER_SECOND
 
         // pa_sample_spec
         const val FORMAT_BYTES = 12L

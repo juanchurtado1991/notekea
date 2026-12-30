@@ -27,14 +27,14 @@ internal class WindowsTrack(device: ComObject, voice: MeetingVoice) : SoundTrack
     override var isOpen = true
         private set
 
-    override fun next(): List<ByteArray> {
+    override fun next(): ByteArray {
         Thread.sleep(PAUSE_MILLIS)
 
         return try {
-            generateSequence(::part).toList()
+            generateSequence(::part).fold(ByteArray(0), ByteArray::plus)
         } catch (_: SoundFailure) {
             isOpen = false
-            emptyList()
+            ByteArray(0)
         }
     }
 

@@ -48,12 +48,14 @@ internal class PulseConnection(private val name: String) : SoundSystem {
 
     override fun open(voice: MeetingVoice, device: String): SoundTrack = PulseTrack(this, name, device)
 
-    /** Lets the server say what it has, for at most [TURN_MICROS]. */
-    fun turn() {
-        check(PulseLibrary.int(MAINLOOP_PREPARE, loop, TURN_MICROS) >= 0)
+    /** Lets the server say what it has, waiting [micros] at most for it. False when it had nothing. */
+    fun turn(micros: Int = TURN_MICROS): Boolean {
+        check(PulseLibrary.int(MAINLOOP_PREPARE, loop, micros) >= 0)
         check(PulseLibrary.int(MAINLOOP_POLL, loop) >= 0)
-        check(PulseLibrary.int(MAINLOOP_DISPATCH, loop) >= 0)
+        val done = PulseLibrary.int(MAINLOOP_DISPATCH, loop)
+        check(done >= 0)
         check(stateOf(CONTEXT_GET_STATE) <= CONTEXT_READY)
+        return done > 0
     }
 
     fun waitFor(isDone: () -> Boolean) {
