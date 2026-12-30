@@ -3,7 +3,9 @@ package app.notekea.core.platform.data
 import app.notekea.core.notes.data.RecordingFileHandle
 import app.notekea.core.notes.data.refusingMoves
 import app.notekea.core.platform.domain.SettingsDamage
+import java.nio.file.FileSystems
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
 import kotlin.io.path.createTempDirectory
@@ -17,7 +19,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import okio.FileSystem
 import okio.ForwardingFileSystem
+import okio.IOException
 import okio.Path
+import okio.Source
+import org.junit.Assume.assumeTrue
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class PropertiesFileSettingsFactoryTest {
@@ -227,22 +232,118 @@ class PropertiesFileSettingsFactoryTest {
     }
 
     @Test
-    fun `with no settings file the app starts anew, whatever the copy says`() {
+    fun `a settings file that is gone is put back from its copy, and with neither the app starts anew`() {
         PropertiesFileSettingsFactory(appData.toString()).create().putString("theme", "forest")
         Files.delete(appData.resolve(SETTINGS_FILE))
 
         val factory = PropertiesFileSettingsFactory(appData.toString())
         val settings = factory.create()
         settings.putString("language", "es")
+        val after = PropertiesFileSettingsFactory(appData.toString())
+        val keys = after.create().keys
+
+        appData.deleteRecursively()
+        val anew = PropertiesFileSettingsFactory(appData.toString())
 
         assertEquals(
-            Triple(null, null, setOf("language")),
-            Triple(
+            listOf<Any?>("forest", SettingsDamage.MISSING_RESTORED, setOf("theme", "language"), null, 0, null),
+            listOf(
                 settings.getStringOrNull("theme"),
                 factory.damage,
-                PropertiesFileSettingsFactory(appData.toString()).create().keys
+                keys,
+                after.damage,
+                anew.create().size,
+                anew.damage
             )
         )
+    }
+
+    @Test
+    fun `setting a damaged file aside never leaves the place empty, stopped at any point`() {
+        PropertiesFileSettingsFactory(appData.toString()).create().putString("theme", "forest")
+        appData.resolve(SETTINGS_FILE).writeText(MALFORMED)
+        val isThere = mutableListOf<Boolean>()
+
+        val watched = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+            override fun atomicMove(source: Path, target: Path) {
+                isThere += appData.resolve(SETTINGS_FILE).exists()
+                super.atomicMove(source, target)
+                isThere += appData.resolve(SETTINGS_FILE).exists()
+            }
+        }
+
+        PropertiesFileSettingsFactory(appData.toString(), watched).create().putString("language", "es")
+
+        assertEquals(setOf(true), isThere.toSet())
+    }
+
+    @Test
+    fun `a damaged file whose place cannot be taken is set aside once, however often it is tried`() {
+        Files.createDirectories(appData)
+        appData.resolve(SETTINGS_FILE).writeText(MALFORMED)
+        val settings = PropertiesFileSettingsFactory(appData.toString(), FileSystem.SYSTEM.refusingMoves()).create()
+
+        repeat(2) { runCatching { settings.putString("theme", "forest") } }
+
+        assertEquals(listOf(SETTINGS_FILE, "settings.unread-1.properties"), filesThere())
+    }
+
+    @Test
+    fun `a file another program holds is not told as damaged, nor written over`() {
+        PropertiesFileSettingsFactory(appData.toString()).create().putString("theme", "forest")
+        var isHeld = true
+
+        val held = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+            override fun source(file: Path): Source =
+                if (isHeld && file.name == SETTINGS_FILE) throw IOException("File in use") else super.source(file)
+        }
+
+        val factory = PropertiesFileSettingsFactory(appData.toString(), held)
+        val settings = factory.create()
+        val refused = runCatching { settings.putString("language", "es") }.isFailure
+        isHeld = false
+        settings.putString("size", "large")
+
+        assertEquals(
+            listOf<Any?>("forest", null, true, setOf("theme", "language", "size"), listOf(COPY_FILE, SETTINGS_FILE)),
+            listOf(
+                settings.getStringOrNull("theme"),
+                factory.damage,
+                refused,
+                PropertiesFileSettingsFactory(appData.toString()).create().keys,
+                filesThere()
+            )
+        )
+    }
+
+    @Test
+    fun `a key put as it was writes nothing`() {
+        var moves = 0
+
+        val watched = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+            override fun atomicMove(source: Path, target: Path) {
+                moves++
+                super.atomicMove(source, target)
+            }
+        }
+
+        val settings = PropertiesFileSettingsFactory(appData.toString(), watched).create()
+        repeat(3) { settings.putString(KEY, VALUE) }
+
+        assertEquals(2, moves)
+    }
+
+    @Test
+    fun `the settings and their copies are for their owner only`() {
+        assumeTrue("posix" in FileSystems.getDefault().supportedFileAttributeViews())
+        PropertiesFileSettingsFactory(appData.toString()).create().putString("theme", "forest")
+        appData.resolve(SETTINGS_FILE).writeText(MALFORMED)
+        PropertiesFileSettingsFactory(appData.toString()).create().putString("theme", "ocean")
+
+        val rights =
+            filesThere().map { PosixFilePermissions.toString(Files.getPosixFilePermissions(appData.resolve(it))) }
+
+        assertEquals(List(3) { "rw-------" }, rights)
     }
 
     @Test

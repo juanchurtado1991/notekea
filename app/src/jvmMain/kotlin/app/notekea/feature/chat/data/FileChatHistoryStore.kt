@@ -2,6 +2,7 @@ package app.notekea.feature.chat.data
 
 import app.notekea.core.common.AppDispatchers
 import app.notekea.core.platform.data.Sha256
+import app.notekea.core.platform.data.retrying
 import app.notekea.core.platform.data.setAside
 import app.notekea.core.platform.data.writeWhole
 import app.notekea.feature.chat.domain.ChatHistoryStore
@@ -32,7 +33,7 @@ class FileChatHistoryStore(
         if (!isFile) return@withContext Conversation()
 
         try {
-            val json = fileSystem.read(file) { readUtf8() }
+            val json = retrying { fileSystem.read(file) { readUtf8() } }
             val stored = Ghost.deserialize<StoredChatHistory>(json)
             ChatHistoryMappers.toDomain(stored)
         } catch (exception: IOException) {

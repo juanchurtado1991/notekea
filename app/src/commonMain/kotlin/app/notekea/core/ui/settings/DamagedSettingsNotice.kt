@@ -11,6 +11,7 @@ import app.notekea.core.ui.window.WindowBanner
 import app.notekea.resources.Res
 import app.notekea.resources.settings_damaged_lost
 import app.notekea.resources.settings_damaged_restored
+import app.notekea.resources.settings_missing_restored
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -21,6 +22,7 @@ fun DamagedSettingsNotice(health: SettingsHealth = koinInject()) {
 
     val message = when (shown) {
         SettingsDamage.RESTORED -> Res.string.settings_damaged_restored
+        SettingsDamage.MISSING_RESTORED -> Res.string.settings_missing_restored
         SettingsDamage.LOST -> Res.string.settings_damaged_lost
         null -> return
     }

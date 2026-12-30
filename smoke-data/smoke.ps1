@@ -25,6 +25,7 @@ $SmokeRoot = $PSScriptRoot
 $Scratch = Join-Path $SmokeRoot $ScratchName
 $Locked = Join-Path $Scratch "Locked Vault"
 $Settings = Join-Path (Join-Path $env:APPDATA "Notekea") "settings.properties"
+$SettingsCopy = Join-Path (Join-Path $env:APPDATA "Notekea") "settings.copy.properties"
 $Backup = "$Settings.smoke-backup"
 $Database = Join-Path (Join-Path $env:APPDATA "Notekea") "notekea.db"
 $Playground = Join-Path $Scratch "Playground Vault"
@@ -194,6 +195,8 @@ switch ($Command) {
         elseif (Test-Path $Settings) {
             Move-Item -Force $Settings $Backup
         }
+        # Notekea puts a missing file back from it.
+        Remove-Item -Force -ErrorAction SilentlyContinue $SettingsCopy
         Write-Output "Notekea will start as on a first launch (backup: $Backup)"
     }
     "restore-settings" {

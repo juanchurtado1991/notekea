@@ -203,6 +203,7 @@
     <string name="error_link_failed">No se pudo abrir este enlace: su dirección no es válida, o ninguna aplicación de este equipo lo abre.</string>
     <string name="settings_damaged_restored">El archivo con tus ajustes estaba dañado y Notekea recuperó su última copia: tus bóvedas, marcadores y preferencias siguen aquí. Tus notas no se tocaron. El archivo dañado se conserva en la carpeta de datos de Notekea.</string>
     <string name="settings_damaged_lost">El archivo con tus ajustes estaba dañado y no había una copia buena, así que Notekea empieza con ajustes nuevos: vuelve a abrir tu bóveda. Tus notas no se tocaron. El archivo dañado se conserva en la carpeta de datos de Notekea.</string>
+    <string name="settings_missing_restored">Faltaba el archivo con tus ajustes y Notekea recuperó su última copia: tus bóvedas, marcadores y preferencias siguen aquí. Tus notas no se tocaron.</string>
     <string name="error_link_local">Notekea no abre enlaces a archivos o programas de este equipo. Ábrelo tú si confías en él.</string>
     <string name="link_question_title">¿Abrir este enlace en otra aplicación?</string>
     <string name="link_question_message">Esta dirección no es una página web. Ábrela solo si confías en su origen:\n\n%1$s</string>
@@ -703,6 +704,7 @@
     <string name="calendar_today">Hoy</string>
     <string name="search_index_dismiss">Descartar</string>
     <string name="search_index_error_busy">Otro Notekea está usando el índice de esta bóveda. Se vuelve a intentar en un momento.</string>
+    <string name="search_index_error_damaged">El índice de esta bóveda estaba dañado. Notekea lo vuelve a hacer con tus notas, que no se tocaron.</string>
     <string name="search_index_error_model">No se pudo cargar el modelo de búsqueda. Puedes escribir como siempre; la búsqueda y las notas relacionadas esperan.</string>
     <string name="search_index_indexing">Indexando · %1$d %</string>
     <string name="search_index_last_run">Última vez</string>
