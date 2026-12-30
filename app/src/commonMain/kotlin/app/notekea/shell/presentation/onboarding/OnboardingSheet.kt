@@ -32,9 +32,13 @@ import app.notekea.core.designsystem.components.NotekeaMutedText
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.designsystem.theme.NotekeaIcons
 import app.notekea.core.ui.llm.ChatBetaChip
+import app.notekea.feature.vault.presentation.welcome.WelcomeBusyHint
+import app.notekea.feature.vault.presentation.welcome.WelcomeErrorBanner
+import app.notekea.feature.vault.presentation.welcome.WelcomeState
 import app.notekea.resources.Res
 import app.notekea.resources.chat_beta_explain
 import app.notekea.resources.models_none_fit
@@ -75,6 +79,7 @@ private const val PREVIEW_SIZE = "6.4 GB"
 internal fun OnboardingSheet(
     step: OnboardingStep,
     actions: OnboardingActions,
+    welcome: WelcomeState,
     ai: OnboardingAi?,
     modifier: Modifier = Modifier
 ) {
@@ -90,7 +95,7 @@ internal fun OnboardingSheet(
             ) {
                 when (shown) {
                     OnboardingStep.WELCOME -> WelcomeStep()
-                    OnboardingStep.NOTES -> NotesStep(actions)
+                    OnboardingStep.NOTES -> NotesStep(actions, welcome)
                     OnboardingStep.AI -> AiStep(ai)
                 }
             }
@@ -139,7 +144,9 @@ private fun ColumnScope.WelcomeStep() {
 }
 
 @Composable
-private fun ColumnScope.NotesStep(actions: OnboardingActions) {
+private fun ColumnScope.NotesStep(actions: OnboardingActions, welcome: WelcomeState) {
+    val isEnabled = !welcome.isBusy
+
     StepIcon(NotekeaIcons.Folder)
     Title(stringResource(Res.string.onboarding_notes_title))
     Subtitle(stringResource(Res.string.onboarding_notes_text))
@@ -150,28 +157,48 @@ private fun ColumnScope.NotesStep(actions: OnboardingActions) {
                 Choice(
                     NotekeaIcons.FolderOpen,
                     stringResource(Res.string.onboarding_open_folder),
-                    actions.onOpenFolder
+                    actions.onOpenFolder,
+                    isEnabled
                 )
             },
             {
                 Choice(
                     NotekeaIcons.NewVault,
                     stringResource(Res.string.onboarding_create_vault),
-                    actions.onCreateVault
+                    actions.onCreateVault,
+                    isEnabled
                 )
             },
             {
                 Choice(
                     NotekeaIcons.SampleVault,
                     stringResource(Res.string.onboarding_sample_vault),
-                    actions.onSampleVault
+                    actions.onSampleVault,
+                    isEnabled
                 )
             }
         ),
         Modifier.fillMaxWidth()
     )
 
-    NotekeaMutedText(stringResource(Res.string.obsidian_not_shown))
+    when {
+        welcome.error != null || welcome.hasUnexpectedError -> {
+            WelcomeErrorBanner(
+                welcome.platformConventions,
+                actions.onErrorDismiss,
+                actions.onLocate,
+                welcome.error.takeUnless { welcome.hasUnexpectedError }
+            )
+        }
+
+        welcome.isBusy -> {
+            WelcomeBusyHint()
+        }
+
+        else -> {
+            NotekeaMutedText(stringResource(Res.string.obsidian_not_shown))
+        }
+    }
 }
 
 @Composable
@@ -309,11 +336,16 @@ private fun Feature(icon: ImageVector, title: String, text: String) {
 }
 
 @Composable
-private fun Choice(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun Choice(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    isEnabled: Boolean
+) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(isEnabled, role = Role.Button, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
@@ -349,6 +381,7 @@ private fun OnboardingSheetPreview() {
         OnboardingSheet(
             OnboardingStep.WELCOME,
             OnboardingActions(),
+            WelcomeState(PreviewPlatformConventions.linux),
             OnboardingAi.Offer(PREVIEW_MODEL, PREVIEW_SIZE)
         )
     }

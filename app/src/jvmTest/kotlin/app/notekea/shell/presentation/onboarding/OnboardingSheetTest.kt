@@ -6,10 +6,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.feature.ai.presentation.manager.ModelManagerState
 import app.notekea.feature.ai.presentation.manager.ModelRow
+import app.notekea.feature.vault.domain.VaultError
+import app.notekea.feature.vault.presentation.welcome.WelcomeState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,10 +21,11 @@ class OnboardingSheetTest {
     private fun ComposeUiTest.show(
         models: ModelManagerState,
         step: OnboardingStep = OnboardingStep.AI,
-        actions: OnboardingActions = OnboardingActions()
+        actions: OnboardingActions = OnboardingActions(),
+        welcome: WelcomeState = WelcomeState(PreviewPlatformConventions.linux)
     ) = setContent {
         NotekeaTheme(false) {
-            OnboardingSheet(step, actions, OnboardingAi.of(models))
+            OnboardingSheet(step, actions, welcome, OnboardingAi.of(models))
         }
     }
 
@@ -67,6 +71,28 @@ class OnboardingSheetTest {
         assertEquals(1, countOf("Dataview"))
     }
 
+    @Test
+    fun `a folder that cannot be opened is said beside the choices, and can be closed`() = runComposeUiTest {
+        var closed = 0
+        val welcome = WelcomeState(PreviewPlatformConventions.linux, error = VaultError.FolderMissing("/notes"))
+        show(models(), OnboardingStep.NOTES, OnboardingActions(onErrorDismiss = { closed++ }), welcome)
+
+        val shown = listOf("Locate", "Dataview").map { countOf(it) }
+        onNodeWithText("Dismiss").performClick()
+
+        assertEquals(listOf(1, 0) to 1, shown to closed)
+    }
+
+    @Test
+    fun `while a folder is opened the choices wait, and it is said`() = runComposeUiTest {
+        var opened = 0
+        val welcome = WelcomeState(PreviewPlatformConventions.linux, isBusy = true)
+        show(models(), OnboardingStep.NOTES, OnboardingActions(onOpenFolder = { opened++ }), welcome)
+        onNodeWithText("Open a folder", true).performClick()
+
+        assertEquals(1 to 0, countOf(BUSY) to opened)
+    }
+
     private fun models(fits: Boolean = true, runsOnGpu: Boolean = true) = ModelManagerState(
         memoryGb = if (fits) 16 else 8,
         leastMemoryGb = 16,
@@ -86,6 +112,7 @@ class OnboardingSheetTest {
     )
 
     private companion object {
+        const val BUSY = "Opening vault"
         const val DOWNLOAD = "Download and start"
         const val SLOW = "answers will be slow"
     }
