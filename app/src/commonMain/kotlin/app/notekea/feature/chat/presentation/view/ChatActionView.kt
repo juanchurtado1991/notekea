@@ -43,6 +43,7 @@ import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_page_refused
 import app.notekea.resources.chat_page_slow
 import app.notekea.resources.chat_problem_agent_stopped
+import app.notekea.resources.chat_problem_broke
 import app.notekea.resources.chat_problem_broken
 import app.notekea.resources.chat_problem_cannot_undo
 import app.notekea.resources.chat_problem_day_unasked
@@ -76,6 +77,8 @@ import app.notekea.resources.chat_problem_property_changed
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_failed
 import app.notekea.resources.chat_problem_shared
+import app.notekea.resources.chat_problem_stayed_changed
+import app.notekea.resources.chat_problem_stayed_trashed
 import app.notekea.resources.chat_problem_tags_unreadable
 import app.notekea.resources.chat_problem_task
 import app.notekea.resources.chat_section_found
@@ -352,7 +355,7 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     }
 
     is ActionProblem.PartStayed -> {
-        replyString(Res.string.chat_problem_part_stayed, problem.names.joinToString())
+        partStayedText(problem)
     }
 
     is ActionProblem.NotesUnasked -> {
@@ -399,6 +402,22 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     is ActionProblem.SectionAsked -> {
         replyString(Res.string.chat_section_found, problem.section.count)
     }
+}
+
+@Composable
+private fun partStayedText(problem: ActionProblem.PartStayed): String {
+    val isBroken = problem.reason == ActionProblem.Broken
+
+    return listOfNotNull(
+        if (isBroken) replyString(Res.string.chat_problem_broke) else problemText(problem.reason),
+        replyString(Res.string.chat_problem_part_stayed),
+        problem.changed.takeIf { it.isNotEmpty() }?.let {
+            replyString(Res.string.chat_problem_stayed_changed, it.joinToString())
+        },
+        problem.trashed.takeIf { it.isNotEmpty() }?.let {
+            replyString(Res.string.chat_problem_stayed_trashed, it.joinToString())
+        }
+    ).joinToString(" ")
 }
 
 private fun isApart(problem: ActionProblem): Boolean = when (problem) {

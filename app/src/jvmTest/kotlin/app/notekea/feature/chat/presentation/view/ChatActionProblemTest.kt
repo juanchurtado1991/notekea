@@ -187,7 +187,11 @@ class ChatActionProblemTest {
     @Test
     fun `a card that broke says what is on disk, and one of a large folder what may be missing`() = runComposeUiTest {
         val step = ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Trip.md")), tag = "x")
-        val problems = listOf(ActionProblem.Broken, ActionProblem.PartStayed(listOf("Trip", "Home")))
+        val problems = listOf(
+            ActionProblem.Broken,
+            ActionProblem.PartStayed(listOf("Trip", "Home"), emptyList(), ActionProblem.Broken),
+            ActionProblem.PartStayed(emptyList(), listOf("Trip"), ActionProblem.UnknownNote("Home"))
+        )
 
         setContent {
             NotekeaTheme(false) {
@@ -216,7 +220,12 @@ class ChatActionProblemTest {
         const val NOTHING_CHANGED = "Something in Notekea broke while doing this, so nothing was changed. Ask me again."
 
         const val STAYED =
-            "I could not finish this, nor take back all that was already done. Look at what stayed changed: Trip, Home"
+            "Something in Notekea broke while doing this. And I could not take back all that was already done. Look " +
+                "at what stayed changed: Trip, Home."
+
+        const val TRASHED =
+            "There is no note called “Home” in this vault. And I could not take back all that was already done. In " +
+                "the trash: Trip."
 
         const val MISSING =
             "There are more notes in that folder than I can read one by one, so some that should be on this card " +
