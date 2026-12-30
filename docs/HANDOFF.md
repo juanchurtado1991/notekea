@@ -287,6 +287,7 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   index, the branch. `JGitRepository.git` finishes a move cut short before anything else. A file that is not as Git knew
   it is moved to its conflict copy, or to "(mine)" when that name is taken. Nothing is written over: what is in the way
   waits in `.git/notekea-moving` until it is read again (`MoveRoom`), and what a cut move left there goes back.
+  Notes being brought back are marked by `refs/notekea/returning`, so a cut there goes on in the next operation.
 - **What decides about a text reads the text:** `VaultFiles`, never Git's index, which trusts lengths and times. Only
   the count of pending changes shown to the person trusts it.
 - **`JGitCommit.all` stages by name**, never everything: what `LargeFiles` and `MissingNotes` hold back stays as it was
