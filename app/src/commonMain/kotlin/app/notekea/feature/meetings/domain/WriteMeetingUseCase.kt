@@ -6,7 +6,6 @@ import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.notes.domain.files.NoteFileOperations
 import app.notekea.core.notes.domain.files.createUnderFreeName
 import app.notekea.core.notes.domain.text.createFilled
-import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 
@@ -23,15 +22,16 @@ class WriteMeetingUseCase(
         send(WritingStep.Writing(0, 0))
 
         send(
-            when (val said = saidIn(meeting.id)) {
+            when (val said = saidIn(meeting.id, ::send)) {
                 is Outcome.Failure -> WritingStep.Failed(said.error)
                 is Outcome.Success -> noteOf(meeting, words, said.value)
             }
         )
     }
 
-    private suspend fun ProducerScope<WritingStep>.saidIn(
-        id: String
+    private suspend fun saidIn(
+        id: String,
+        send: suspend (WritingStep) -> Unit
     ): Outcome<List<TurnWords>, MeetingError> {
         val energies = when (val found = store.energies(id)) {
             is Outcome.Failure -> return found
@@ -39,18 +39,16 @@ class WriteMeetingUseCase(
         }
 
         val read = mutableListOf<TurnWords>()
-        val voices = READING_ORDER.filter { it in energies }
+        val progress = WritingProgress(energies, send)
 
-        voices.forEachIndexed { index, voice ->
+        for (voice in READING_ORDER.filter { it in energies }) {
             val turns = planTurns(energies, voice, read.filter { it.text.isEmpty() }.map { it.turn })
-            val after = voices.drop(index + 1).flatMap { planTurns(energies, it) }
-            val total = lengthOf(read.map { it.turn } + turns + after)
-            val outcome = read(id, turns, total, read)
+            val outcome = read(id, turns, progress, read)
             if (outcome is Outcome.Failure) return outcome
 
             val ofVoice = read.filter { it.turn.voice == voice }
 
-            when (val heard = hearAgain(id, energies.getValue(voice), ofVoice) { send(stepOf(read, total, it)) }) {
+            when (val heard = hearAgain(id, energies.getValue(voice), ofVoice, progress)) {
                 is Outcome.Failure -> {
                     return heard
                 }
@@ -67,10 +65,10 @@ class WriteMeetingUseCase(
     }
 
     /** Adds to [read] what is said in each of [turns]. */
-    private suspend fun ProducerScope<WritingStep>.read(
+    private suspend fun read(
         id: String,
         turns: List<SpeechTurn>,
-        total: Int,
+        progress: WritingProgress,
         read: MutableList<TurnWords>
     ): Outcome<Unit, MeetingError> {
         if (turns.isEmpty()) return Outcome.Success(Unit)
@@ -78,20 +76,12 @@ class WriteMeetingUseCase(
         return speechReader.read(
             turns.size,
             { store.soundOf(id, turns[it]) },
-            { send(stepOf(read, total, true)) }
+            progress::waiting
         ) { index, text ->
             read += TurnWords(turns[index], if (SaidAgain.lettersOf(text).isEmpty()) "" else text.trim())
-            send(stepOf(read, total, false))
+            progress.heard(turns[index])
         }
     }
-
-    private fun stepOf(read: List<TurnWords>, total: Int, isPaused: Boolean) = WritingStep.Writing(
-        lengthOf(read.map { it.turn }) / SoundFrames.FRAMES_PER_SECOND,
-        total / SoundFrames.FRAMES_PER_SECOND,
-        isPaused
-    )
-
-    private fun lengthOf(turns: List<SpeechTurn>): Int = turns.sumOf { it.length }
 
     private suspend fun noteOf(
         meeting: Meeting,

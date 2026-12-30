@@ -7,30 +7,34 @@ import app.notekea.core.common.Outcome
  * somebody said, and something else where nobody spoke.
  */
 class HearAgainUseCase(private val store: MeetingStore, private val speechReader: SpeechReader) {
-    /**
-     * [read] of one voice, whose frames have the energies of [track]. What is not heard again is left as doubtful.
-     * [onStep] says whether the reading waits for the memory.
-     */
+    /** [read] of one voice, whose frames have the energies of [track]. What is not heard again is left as doubtful. */
     suspend operator fun invoke(
         id: String,
         track: FloatArray,
         read: List<TurnWords>,
-        onStep: suspend (isPaused: Boolean) -> Unit
+        progress: WritingProgress
     ): Outcome<List<TurnWords>, MeetingError> {
         val kept = read.toMutableList()
+        val doubtful = doubtfulIn(track, read).filter { read[it].text.isNotEmpty() }
+        progress.settled((read.indices - doubtful.toSet()).map { read[it].turn })
 
         for ((before, after) in SHIFTS) {
-            val doubtful = doubtfulIn(track, read).filter { kept[it].text.isNotEmpty() }
-            if (doubtful.isEmpty()) break
+            val left = doubtful.filterNot { kept[it].isDoubtful }
+            if (left.isEmpty()) break
 
             val again = speechReader.read(
-                doubtful.size,
-                { store.soundOf(id, read[doubtful[it]].turn, before, after) },
-                { onStep(true) }
+                left.size,
+                { store.soundOf(id, read[left[it]].turn, before, after) },
+                progress::waiting
             ) { index, text ->
-                val first = read[doubtful[index]]
-                if (!SaidAgain.isSame(first.text, text)) kept[doubtful[index]] = TurnWords(first.turn, "", true)
-                onStep(false)
+                val (turn, first) = read[left[index]]
+
+                if (SaidAgain.isSame(first, text)) {
+                    progress.heard(turn)
+                } else {
+                    kept[left[index]] = TurnWords(turn, "", true)
+                    progress.settled(listOf(turn))
+                }
             }
 
             if (again is Outcome.Failure) return again
@@ -49,10 +53,13 @@ class HearAgainUseCase(private val store: MeetingStore, private val speechReader
         return read.indices.filter { index -> read[index].turn.let { it.frames.count(loud::contains) * 2 < it.length } }
     }
 
-    private companion object {
+    companion object {
+        /** The most a turn is heard again. */
+        const val TIMES = 2
+
         private const val SHIFT = SoundFrames.FRAMES_PER_SECOND / 2
 
         // Frames of silence put before the sound and after it.
-        val SHIFTS = listOf(SHIFT to 0, 0 to SHIFT)
+        private val SHIFTS = listOf(SHIFT to 0, 0 to SHIFT)
     }
 }
