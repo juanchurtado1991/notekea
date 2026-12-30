@@ -7,5 +7,7 @@ data class OnboardingActions(
     val onOpenFolder: () -> Unit = {},
     val onCreateVault: () -> Unit = {},
     val onSampleVault: () -> Unit = {},
+    val onErrorDismiss: () -> Unit = {},
+    val onLocate: (missingPath: String) -> Unit = {},
     val onDownload: () -> Unit = {}
 )
