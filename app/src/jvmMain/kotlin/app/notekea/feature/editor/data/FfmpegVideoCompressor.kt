@@ -52,6 +52,8 @@ class FfmpegVideoCompressor internal constructor(
         Unit
     }
 
+    override suspend fun toolDownloadBytes(): Long? = withContext(dispatchers.io) { installer.missingBytes() }
+
     override fun compress(source: String, maxBytes: Long): Flow<CompressStep> = channelFlow {
         val program = when (val installed = installer.program { send(CompressStep.Downloading(it)) }) {
             is Outcome.Failure -> return@channelFlow send(CompressStep.Failed(installed.error))

@@ -1133,6 +1133,10 @@
     <string name="video_youtube_untitled">YouTube video</string>
     <string name="video_compress_progress">Making %1$s smaller for GitHub (100 MB a file)…</string>
     <string name="video_compress_downloading">Downloading the video tool, FFmpeg (up to 30 MB), the first time…</string>
+    <string name="video_tool_title">Download the video tool?</string>
+    <string name="video_tool_message">This video is over 100 MB, GitHub’s limit for one file. To make it smaller, Notekea needs FFmpeg, a free video tool: a download of %1$s from Maven Central, only this once. Without it, the video is not added to the note.</string>
+    <string name="video_tool_download">Download</string>
+    <string name="video_tool_not_now">Not now</string>
     <string name="video_compress_cancel">Cancel</string>
     <string name="video_compress_failed">The video couldn’t be made smaller than 100 MB, so it wasn’t attached.</string>
     <string name="video_compress_tool_unavailable">The video tool couldn’t be downloaded, so the video wasn’t attached.</string>

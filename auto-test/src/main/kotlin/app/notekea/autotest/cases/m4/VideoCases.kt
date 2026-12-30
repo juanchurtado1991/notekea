@@ -126,14 +126,17 @@ private fun SuiteBuilder.compressed() {
 
         steps(
             "1. Abre una nota de la Playground Vault con internet.\n2. Suelta en ella un " +
-                "video de más de 100 MB (un video del teléfono de unos minutos) y mira el aviso " +
-                "sobre la nota.\n3. Suéltalo de nuevo y haz clic en Cancelar en el aviso."
+                "video de más de 100 MB (un video del teléfono de unos minutos). Si pregunta por la " +
+                "herramienta de video, haz clic en Ahora no.\n3. Suéltalo de nuevo, haz clic en " +
+                "Descargar y mira el aviso sobre la nota.\n4. Suéltalo otra vez y haz clic en " +
+                "Cancelar en el aviso."
         )
 
         expected(
-            "Paso 2: la primera vez descarga la herramienta de video (unos 27 MB), luego " +
+            "Paso 2: la primera vez pregunta antes de descargar FFmpeg y dice cuánto ocupa y de " +
+                "dónde viene; Ahora no no descarga ni adjunta nada. Paso 3: descarga la herramienta, " +
                 "reduce el video y luego inserta un .mp4 de menos de 100 MB que se reproduce. El " +
-                "paso 3 se detiene y no adjunta nada. El video original no cambia."
+                "paso 4 se detiene y no adjunta nada. El video original no cambia."
         )
     }
 }

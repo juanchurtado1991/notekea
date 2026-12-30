@@ -11,10 +11,15 @@ class FakeVideoCompressor(
     var failure: Throwable? = null
 ) : VideoCompressor {
     val discarded = mutableListOf<String>()
+    val compressed = mutableListOf<String>()
+    var toolBytes: Long? = null
+
+    override suspend fun toolDownloadBytes(): Long? = toolBytes
 
     override suspend fun isOverLimit(source: String, maxBytes: Long): Boolean = (sizes[source] ?: 0L) > maxBytes
 
     override fun compress(source: String, maxBytes: Long): Flow<CompressStep> = flow {
+        compressed += source
         steps.forEach { emit(it) }
         failure?.let { throw it }
         if (isStuck) awaitCancellation()

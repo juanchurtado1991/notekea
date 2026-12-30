@@ -214,6 +214,11 @@ class EditorAttachments(
         images.clear()
     }
 
+    /** A video shown before the tool that makes pictures was here gets another try. */
+    fun forgetMissingPictures() {
+        images.values.removeAll { it.image == null }
+    }
+
     private suspend fun vaultFiles(refresh: Boolean = false): ListedFiles {
         if (refresh || listed == null) {
             val attachmentFolder = AttachmentFolder(vaultSettingsReader.attachmentFolderPath(vaultPath))
