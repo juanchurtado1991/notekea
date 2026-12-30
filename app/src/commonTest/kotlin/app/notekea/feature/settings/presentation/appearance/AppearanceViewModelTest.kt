@@ -1,13 +1,18 @@
 package app.notekea.feature.settings.presentation.appearance
 
 import app.notekea.core.appearance.domain.Appearance
+import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.FakeAppearanceStore
 import app.notekea.core.appearance.domain.ThemeMode
 import app.notekea.core.ui.mvi.ViewModelTestBase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
@@ -38,6 +43,30 @@ class AppearanceViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(Appearance(ColorTheme.FOREST, ThemeMode.DARK), store.kept)
+    }
+
+    @Test
+    fun `closing waits until the last theme is kept`() = runTest(testDispatcher) {
+        val kept = mutableListOf<ColorTheme>()
+
+        val slow = object : AppearanceStore {
+            override fun observe(): Flow<Appearance> = flowOf(Appearance())
+
+            override suspend fun update(change: (Appearance) -> Appearance) {
+                delay(200)
+                kept += change(Appearance()).theme
+            }
+        }
+
+        val viewModel = AppearanceViewModel(slow)
+        advanceUntilIdle()
+
+        val done = CompletableDeferred<Unit>()
+        viewModel.onIntent(AppearanceIntent.OnThemeChoose(ColorTheme.FOREST))
+        viewModel.onIntent(AppearanceIntent.OnFlushRequest(done))
+        done.await()
+
+        assertEquals(listOf(ColorTheme.FOREST), kept)
     }
 
     @Test

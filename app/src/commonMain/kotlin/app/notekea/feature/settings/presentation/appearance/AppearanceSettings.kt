@@ -18,6 +18,7 @@ import app.notekea.core.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.designsystem.components.settings.NotekeaSettingsSwitchRow
 import app.notekea.core.designsystem.components.settings.NotekeaThemeCard
+import app.notekea.core.designsystem.platform.BeforeWindowClose
 import app.notekea.core.designsystem.theme.ColorThemeSchemes
 import app.notekea.core.designsystem.theme.NotekeaDimensions
 import app.notekea.core.designsystem.theme.NotekeaIcons
@@ -44,6 +45,7 @@ import app.notekea.resources.theme_harbor
 import app.notekea.resources.theme_paper
 import app.notekea.resources.theme_sepia
 import app.notekea.resources.theme_sky
+import kotlinx.coroutines.CompletableDeferred
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,6 +58,12 @@ fun AppearanceSettings(
     modifier: Modifier = Modifier,
     spotlight: SettingsSpotlight? = null
 ) {
+    BeforeWindowClose {
+        val done = CompletableDeferred<Unit>()
+        onIntent(AppearanceIntent.OnFlushRequest(done))
+        done.await()
+    }
+
     NotekeaSettingsPage(stringResource(Res.string.settings_section_appearance), modifier) {
         if (state.hasSaveFailed) {
             Text(

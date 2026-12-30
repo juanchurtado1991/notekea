@@ -7,7 +7,9 @@ import app.notekea.core.ui.mvi.ViewModelTestBase
 import com.russhwolf.settings.MapSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
@@ -56,6 +58,30 @@ class UiZoomViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(UiZoomIntent.OnLarger)
         advanceUntilIdle()
         assertEquals(1.1f, viewModel.state.value)
+    }
+
+    @Test
+    fun `closing waits until the last zoom is kept`() = runTest(testDispatcher) {
+        val kept = mutableListOf<Float>()
+
+        val slow = object : UiZoomStore {
+            override suspend fun scale(): Float = 1f
+
+            override suspend fun setScale(scale: Float) {
+                delay(if (kept.isEmpty()) 200 else 100)
+                kept += scale
+            }
+        }
+
+        val viewModel = viewModel(slow)
+        advanceUntilIdle()
+
+        val done = CompletableDeferred<Unit>()
+        repeat(2) { viewModel.onIntent(UiZoomIntent.OnLarger) }
+        viewModel.onIntent(UiZoomIntent.OnFlushRequest(done))
+        done.await()
+
+        assertEquals(listOf(1.1f, 1.2f), kept)
     }
 
     private class FailingStore : UiZoomStore {
