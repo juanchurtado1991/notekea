@@ -57,6 +57,18 @@ class LuceneVectorIndexTest {
     }
 
     @Test
+    fun `an index that cannot take a note's vectors is told as unavailable, to be made again`() = runTest(
+        testDispatcher
+    ) {
+        val index = index()
+        index.put(VAULT, AREPAS, listOf(chunk(AREPAS, "Masa")), listOf(EAST))
+
+        val refused = index.put(VAULT, SONG, listOf(chunk(SONG, "Una canción")), listOf(floatArrayOf(1f, 0f)))
+
+        assertEquals(Outcome.Failure(IndexError.Unavailable), refused)
+    }
+
+    @Test
     fun `a word is found in another of its forms in the language of its note, whatever the question's`() = runTest(
         testDispatcher
     ) {
