@@ -360,8 +360,8 @@ Release with checksums. Since 2026-12-29 (`chore/ready-to-release`):
 - the tag is the only source of the version (`GUIDELINES.md` §8, "Versions"): About, crash reports and installers;
 - the release is a draft, with its section of `CHANGELOG.md` as notes, until the developer publishes it;
 - Settings > About has "Check for updates", which asks GitHub only when it is clicked;
-- the nightly also installs over the oldest version published (m1-rc1) and checks that its vault and settings are there,
-  and that the licenses are in the installed app.
+- the nightly also installs over the oldest version published (m1-rc1), checks that the new one is what
+  is installed, that its vault and settings are there, and that the licenses are in the installed app.
 
 - **Unsigned builds:** the MVP is not code-signed, to keep it free of paid certificates (an Apple Developer account
   and a Windows code-signing certificate cost about 300 USD a year together). Linux needs no signature.
