@@ -12,9 +12,9 @@ answers a request on the internet always sees your IP address, as with any websi
 |---|---|---|---|
 | **Sync** | Only if you connect a repository in Settings → Sync, or import a vault from a repository when you open Notekea, which connects it too. Then, by itself, 10 seconds after a change, when the vault opens, and as often as you choose; or only when you click Sync now, if you turn automatic sync off | The files of your vault: your notes with their history, attachments, and what the chat remembers about you (`notekea/Memory.md`) | The Git repository you chose, such as one of yours on GitHub, with the access token you gave |
 | **The AI model** | When you click Download. The first one also brings the model that sorts search results | Only the request for the file | Hugging Face |
-| **FFmpeg**, the tool that prepares videos | The first time you add a video over 100 MB, or open a note that has a video in it | Only the request for the file | Maven Central |
+| **FFmpeg**, the tool that makes videos smaller | The first time you add a video over 100 MB, if you accept when Notekea asks | Only the request for the file | Maven Central |
 | **A browser to read web pages** | When you say so, if your computer has no Chrome, Edge or Chromium | Only the request for the file | Google |
-| **Web search** | When you ask the chat to search the web, or accept its offer to | The words searched, which the chat shows you. They come from what you asked and from what the chat remembers about you (`notekea/Memory.md`); your country goes with them when it helps. If the search needs words that are only in your notes or earlier in the chat, you see it first, and it is not sent until you accept it | DuckDuckGo |
+| **Web search** | When you ask the chat to search the web, accept its offer to, or give it a page's address, which lets it search too | The words searched, which the chat shows you. They come from what you asked and from what the chat remembers about you (`notekea/Memory.md`); your country goes with them when it helps. If the search needs words that are only in your notes or earlier in the chat, you see it first, and it is not sent until you accept it | DuckDuckGo |
 | **Reading web pages** | When you ask the chat to search the web, or give it a page's address | The request for the page, as when you visit it. The page may contact other sites to finish loading | The site of the page, and the ones it uses |
 | **Clipping a web page** | When you clip a page. If you accept, the pages under it too | The same as reading it, and the site's list of its pages | The same |
 | **Updating clipped pages** | When you ask. Also by themselves every day, week or month, while a vault is open, if you turn that on in Settings → General (it is off at first) | The same as reading them | The same |
@@ -29,7 +29,8 @@ starts it with no window and with an empty profile of its own, deleted afterward
 has none of your history, cookies, passwords or signed-in sites. Notekea never opens addresses of your home or office
 network this way.
 
-**Showing a note never uses the internet.** An image that a note links from a website is not fetched.
+**Showing a note never uses the internet.** An image that a note links from a website is not fetched, and a video on
+your computer has a picture only once FFmpeg is here.
 
 ## What never leaves on its own
 
@@ -37,6 +38,8 @@ network this way.
   your browser and paste it there. It is sent only if you send it.
 - **Copy diagnostics** (Settings → About) puts the version, your system and the last log lines on the clipboard, with no
   note's text. Where you paste them is up to you.
+- **Report a problem** (Settings → About) puts the version and your system on the clipboard, and opens GitHub's form in
+  your browser. It is sent only if you send it.
 - **Your chats** stay in Notekea's folder. They are not in the vault, so sync does not send them.
 
 ## Where everything is kept
