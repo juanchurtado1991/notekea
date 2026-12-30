@@ -152,7 +152,11 @@ class RepairAfterOwnGitTest : TwoComputers("notekea-own-git") {
 
         runBlocking { git.takeBack(desktop.path, null) }
 
-        val trashed = desktop.texts().filterKeys { it.startsWith(".trash/") }.values.toList()
+        val trashed = desktop
+            .texts()
+            .filterKeys { it.startsWith(".trash/") }
+            .values
+            .toList()
         assertEquals("# Before" to listOf("# Mine, not sent"), desktop.read("Alps.md") to trashed)
     }
 

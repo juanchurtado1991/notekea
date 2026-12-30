@@ -527,6 +527,7 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
         connect(desktop)
         desktop.write("Draft.md", SECRET)
         laptop.write(".gitignore", "\n")
+        sync(laptop)
         laptop.write("Draft.md", "# Theirs")
         sync(laptop)
         val left = File(root, "Killed")
