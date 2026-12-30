@@ -9,5 +9,6 @@ data class ModelRow(
     val isInstalled: Boolean,
     val fits: Boolean,
     val minimumMemoryGb: Int,
-    val isTested: Boolean = true
+    val isTested: Boolean = true,
+    val runsOnGpu: Boolean = true
 )

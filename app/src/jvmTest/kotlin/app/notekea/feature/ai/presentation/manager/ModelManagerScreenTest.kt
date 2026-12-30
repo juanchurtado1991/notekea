@@ -17,7 +17,9 @@ import app.notekea.core.ui.UiThread
 import app.notekea.core.ui.clickText
 import app.notekea.core.ui.texts
 import app.notekea.feature.ai.domain.FakeActiveModelStore
+import app.notekea.feature.ai.domain.FakeHardwareProbe
 import app.notekea.feature.ai.domain.FakeModelInstaller
+import app.notekea.feature.ai.domain.Hardware
 import app.notekea.feature.ai.domain.ModelCatalogs
 import app.notekea.feature.settings.presentation.SettingsDialog
 import app.notekea.feature.settings.presentation.testSettingsViewModels
@@ -32,7 +34,9 @@ class ModelManagerScreenTest {
     private val activeModelStore = FakeActiveModelStore()
     private val installer = FakeModelInstaller()
 
-    private fun viewModel() = modelManagerViewModel(storage, activeModelStore, installer)
+    private val hardware = FakeHardwareProbe()
+
+    private fun viewModel() = modelManagerViewModel(storage, activeModelStore, installer, hardware)
 
     private fun render(check: (ImageComposeScene) -> Unit) {
         val viewModel = viewModel()
@@ -124,6 +128,33 @@ class ModelManagerScreenTest {
 
         assertTrue("Large · Model 26b" in texts && "Compact · Model compact" in texts)
         assertTrue("Needs 32 GB of memory; this computer has 16 GB." in texts)
+    }
+
+    @Test
+    fun `a computer no size fits is told so, and is offered no download`() {
+        hardware.hardware = Hardware(4, null)
+        var texts = emptyList<String>()
+
+        render { scene ->
+            scene.clickText(OTHER_SIZES) { clock.settle(scene) }
+            texts = scene.texts()
+        }
+
+        assertTrue(texts.any { "The chat needs 8 GB of memory and this computer has 4 GB" in it })
+        assertTrue("Compact · Model compact" in texts)
+        assertTrue(DOWNLOAD !in texts)
+    }
+
+    @Test
+    fun `a computer with no graphics card is told the answers will be slow, one with it is not`() {
+        val told = listOf(Hardware(16, null), Hardware(16, 8)).map { computer ->
+            hardware.hardware = computer
+            var texts = emptyList<String>()
+            render { texts = it.texts() }
+            texts.any { "answers will be slow" in it }
+        }
+
+        assertEquals(listOf(true, false), told)
     }
 
     @Test
