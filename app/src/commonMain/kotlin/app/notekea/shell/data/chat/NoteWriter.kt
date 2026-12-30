@@ -113,8 +113,7 @@ internal class NoteWriter(
 
         val written = noteContentStore.write(vaultPath, path, text)
 
-        val unwritable = ActionProblem.UnknownFolder(path.value)
-        if (written is Outcome.Failure) return Outcome.Failure(unwritable)
+        if (written is Outcome.Failure) return Outcome.Failure(ActionProblem.NotWritten(path.bare()))
 
         recordMade(path, text)
 

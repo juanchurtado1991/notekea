@@ -112,11 +112,13 @@ internal class EntryMoves(
     ): ActionProblem = when (error) {
         is NotesError.NameTaken -> ActionProblem.Exists(folder.child(from.name))
         NotesError.InvalidName -> ActionProblem.UnknownFolder(folder.value)
+        is NotesError.OperationFailed, is NotesError.PermissionDenied -> ActionProblem.NotWritten(from.bare())
         else -> ActionProblem.UnknownNote(from.value)
     }
 
     private fun renameProblemOf(from: RelativePath, error: NotesError): ActionProblem = when (error) {
         is NotesError.NameTaken -> ActionProblem.Exists(from.folder.child(error.name))
+        is NotesError.OperationFailed, is NotesError.PermissionDenied -> ActionProblem.NotWritten(from.bare())
         else -> ActionProblem.UnknownNote(from.value)
     }
 

@@ -2,6 +2,7 @@ package app.notekea.shell.data.chat
 
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionProblem
@@ -86,6 +87,24 @@ class VaultActionRunnerBrokenTest {
         assertEquals(
             Outcome.Failure(ActionProblem.PartStayed(emptyList(), listOf("Work/Home"), refused)),
             failed
+        )
+    }
+
+    @Test
+    fun `a note that cannot be moved, renamed or written says so, not that it or its folder is missing`() = runTest {
+        fixture.holding(mapOf(LAST to "# Last\n"))
+        fixture.operations.failure = NotesError.OperationFailed(LAST.value)
+        store.refused += RelativePath("Plan.md")
+        val archive = RelativePath("Archive")
+        fixture.operations.existing += archive
+
+        assertEquals(
+            listOf("Last", "Last", "Plan").map { Outcome.Failure(ActionProblem.NotWritten(it)) },
+            listOf(
+                ActionStep(ActionKind.MOVE, listOf(LAST), target = archive),
+                ActionStep(ActionKind.RENAME, listOf(LAST), title = "First"),
+                ActionStep(ActionKind.CREATE_NOTE, title = "Plan")
+            ).map { fixture.run(listOf(entry(LAST.value)), it) }
         )
     }
 
