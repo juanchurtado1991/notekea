@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.text.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.text.NoteDocument
 import app.notekea.core.ui.mvi.BaseViewModel
 import app.notekea.core.ui.mvi.ViewModelHost
+import app.notekea.core.ui.mvi.collectGuarded
 import app.notekea.feature.editor.domain.blocks.HandCards
 import app.notekea.feature.editor.domain.note.ObserveNoteOnDiskUseCase
 import app.notekea.feature.editor.domain.note.SaveNoteUseCase
@@ -32,6 +33,7 @@ import app.notekea.feature.editor.presentation.noteinfo.NoteInfoTools
 import app.notekea.feature.editor.presentation.properties.EditorProperties
 import app.notekea.feature.editor.presentation.properties.PropertyTools
 import app.notekea.feature.editor.presentation.reading.ReadLink
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -80,7 +82,8 @@ class EditorViewModel(
     private val readings: EditorReadings = EditorReadings(
         host,
         noteInfo,
-        files
+        files,
+        ::showUnexpectedError
     )
     private val saving = EditorSaving(
         host,
@@ -106,7 +109,7 @@ class EditorViewModel(
         observeNoteOnDisk,
         saving,
         properties::hasPending
-    ) { autosaveJob?.cancel() }
+    ) { stopAutosave() }
     private val renaming = EditorRenaming(host, vaultPath, renameEntry, disk, unsaved, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, properties, textEdits)
     private val focus = EditorFocus(host, textEdits)
@@ -114,6 +117,7 @@ class EditorViewModel(
     private val cards = EditorCards(host, textEdits, handCards)
 
     private var autosaveJob: Job? = null
+    private var longestWaitJob: Job? = null
 
     init {
         launchGuarded(::showUnexpectedError) { properties.watchPreferences() }
@@ -121,7 +125,7 @@ class EditorViewModel(
 
         launchGuarded(::showUnexpectedError) {
             snapshotFlow { buffer.text.toString() }
-                .collect { onBufferChanged(it) }
+                .collectGuarded(::showUnexpectedError) { onBufferChanged(it) }
         }
     }
 
@@ -365,7 +369,6 @@ class EditorViewModel(
         }
 
         val document = saving.opened ?: return
-        autosaveJob?.cancel()
 
         reduce {
             when {
@@ -385,13 +388,30 @@ class EditorViewModel(
 
     private fun scheduleAutosave() {
         autosaveJob?.cancel()
+        autosaveJob = autosaveAfter(AUTOSAVE_DELAY) { longestWaitJob?.cancel() }
 
-        autosaveJob = launchGuarded(::showUnexpectedError) {
-            delay(AUTOSAVE_DELAY)
-            // From here the save completes: cancelling it would stop it at the disk with nothing written.
-            autosaveJob = null
-            saving.alone { saveNow() }
+        if (longestWaitJob == null) {
+            longestWaitJob = autosaveAfter(LONGEST_WAIT) { autosaveJob?.cancel() }
         }
+    }
+
+    private fun autosaveAfter(wait: Duration, cancelOther: () -> Unit): Job = launchGuarded(::showUnexpectedError) {
+        delay(wait)
+        cancelOther()
+        // From here the save completes: cancelling it would stop it at the disk with nothing written.
+        forgetAutosave()
+        saving.alone { saveNow() }
+    }
+
+    private fun stopAutosave() {
+        autosaveJob?.cancel()
+        longestWaitJob?.cancel()
+        forgetAutosave()
+    }
+
+    private fun forgetAutosave() {
+        autosaveJob = null
+        longestWaitJob = null
     }
 
     private suspend fun open(path: RelativePath?) {
@@ -513,6 +533,10 @@ class EditorViewModel(
 
     companion object {
         val AUTOSAVE_DELAY = 1.seconds
+
+        // Typing without a pause is saved this often: half of the quiet time the sync waits for (10 s), so a note
+        // still being written never looks finished to it.
+        private val LONGEST_WAIT = 5.seconds
         private const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error in the note editor"
     }
 }

@@ -16,6 +16,28 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorAttachmentsTest : EditorAttachmentsTestBase() {
     @Test
+    fun `an embedded note the disk refuses is not called missing, and one failed reading does not stop the next`() =
+        runViewModelTest(::viewModel) {
+            val soup = RelativePath("Recipes/Soup.md")
+            fixture.putOnDisk(soup, "Hot.")
+            fixture.attachmentStore.unreadable += soup
+            open("![[Soup]]\n")
+            val refused = viewModel.state.value.attachments
+                .filterIsInstance<AttachmentView.Notice>()
+
+            fixture.attachmentStore.failure = IllegalStateException("broken")
+            type("![[Soup]]\n\nOne")
+            fixture.attachmentStore.failure = null
+            fixture.attachmentStore.unreadable -= soup
+            fixture.attachmentStore.contents[soup] = "Hot.".encodeToByteArray()
+            type("![[Soup]]\n\nTwo")
+            val read = viewModel.state.value.attachments
+                .filterIsInstance<AttachmentView.Note>()
+
+            assertEquals(listOf(EmbedProblem.READ_FAILED) to 1, refused.map { it.problem } to read.size)
+        }
+
+    @Test
     fun `a listing that fails keeps the last one, so the files already found stay found`() =
         runViewModelTest(::viewModel) {
             open("![[menu.pdf]]\n")

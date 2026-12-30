@@ -1,6 +1,7 @@
 package app.notekea.feature.editor.presentation.viewmodel
 
 import androidx.compose.runtime.snapshotFlow
+import app.notekea.core.ui.mvi.guarded
 import app.notekea.feature.editor.presentation.noteinfo.EditorNoteInfo
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 internal class EditorReadings(
     private val host: EditorHost,
     private val noteInfo: EditorNoteInfo,
-    private val files: EditorFiles
+    private val files: EditorFiles,
+    private val onError: (Throwable) -> Unit
 ) {
     private val rereads = MutableStateFlow(0)
 
@@ -39,7 +41,7 @@ internal class EditorReadings(
             rereads
         ) { body, _, _ -> body }
             .debounce(timeout = PAUSE)
-            .collectLatest { read(it) }
+            .collectLatest { body -> guarded(onError) { read(body) } }
     }
 
     private suspend fun read(body: String) = coroutineScope {
