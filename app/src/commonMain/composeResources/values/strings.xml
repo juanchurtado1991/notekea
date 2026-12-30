@@ -955,6 +955,7 @@
     <string name="download_progress">%1$s of %2$s</string>
     <string name="download_progress_speed">%1$s of %2$s · %3$s</string>
     <string name="models_progress_label">Downloading the AI model</string>
+    <string name="models_search_missing">The part that searches your notes is missing: %1$s download</string>
     <string name="models_recommended">Recommended</string>
     <string name="download_resume">Resume</string>
     <string name="download_retry">Try again</string>

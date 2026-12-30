@@ -7,6 +7,7 @@ internal fun ModelManagerState.statusOf(size: ModelSize): ModelStatus {
     val session = session
 
     val row = rowOf(size)
+    val isWhole = row?.isInstalled == true && isRerankerInstalled
 
     return when {
         session?.item == size -> {
@@ -16,16 +17,20 @@ internal fun ModelManagerState.statusOf(size: ModelSize): ModelStatus {
             }
         }
 
-        row?.isInstalled == true && active == size -> {
+        isWhole && active == size -> {
             ModelStatus.InUse
         }
 
-        row?.isInstalled == true -> {
+        isWhole -> {
             ModelStatus.Installed
         }
 
         session != null && session.progress !is InstallProgress.Failed -> {
             ModelStatus.Waiting
+        }
+
+        row?.isInstalled == true -> {
+            ModelStatus.Incomplete
         }
 
         else -> {

@@ -212,4 +212,16 @@ class CoroutineModelInstallerTest {
 
             assertEquals(setOf("reranker.gguf"), storage.installed)
         }
+
+    @Test
+    fun `cancelling the search part alone leaves the model that was here`() = runTest(testDispatcher) {
+        storage.installed += ModelCatalogs.small.file.fileName
+        downloader.held += ModelCatalogs.reranker.fileName
+        installer.start(ModelCatalogs.small)
+        advanceUntilIdle()
+        installer.cancel()
+        advanceUntilIdle()
+
+        assertEquals(setOf(ModelCatalogs.small.file.fileName), storage.installed)
+    }
 }
