@@ -306,7 +306,9 @@ vault that stays on this computer, or syncs elsewhere, is never warned.
 When a note changed on this computer and on another one, a banner over the notes names it. Review shows both versions
 side by side: Keep mine uses this computer's, Keep theirs the other one's, and Keep both saves yours as "Note
 (mine)" beside it. Nothing is lost while you decide: your version waits as "Note (conflict)". A version of yours that
-the vault's .gitignore kept out of the sync stays only on this computer: Keep mine is the one that shares it.
+the vault's .gitignore kept out of the sync stays only on this computer: Keep mine is the one that shares it. When
+.gitignore stops covering files, on any device, a dialog names them: Keep here leaves them on this computer only, and
+Sync them shares them.
 
 
 # Documents: PDF, Word, Excel and more

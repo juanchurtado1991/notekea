@@ -339,8 +339,9 @@ Built in #142:
   `GoneDialog`). The version of a conflict not kept goes to the vault's trash. A token the keychain refuses is told.
   Bookmarks are waited for on closing. What another program saves during a sync is kept (`MoveRoom`), and a commit trusts
   no length nor time a program can set (`VaultFiles`, `SeenFiles`). What `.gitignore` keeps out stays out when another
-  device changes it (`NeverShared`, `MovePrivacy`, `KeptHereDialog`), and two Notekeas and the person's own Git take
-  turns (`VaultHold`). Causes: `docs/history.md`, "Sync loses nothing
+  device, the person or their Git changes it, until they say otherwise in a dialog (`IgnoreReader`, `SeenRules`,
+  `KeptHereDialog`), and two Notekeas and the person's own Git take turns (`VaultHold`). A repair undoes only what it
+  knows whole, and leaves the rest to Git (`SyncError.LeftByGit`). Causes: `docs/history.md`, "Sync loses nothing
   2026-12-29".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
