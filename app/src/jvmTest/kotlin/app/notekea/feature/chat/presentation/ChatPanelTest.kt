@@ -58,6 +58,12 @@ class ChatPanelTest {
     }
 
     @Test
+    fun `the chat is shown as a beta`() = runComposeUiTest {
+        show(ChatState(model = ModelReadiness.READY), mutableListOf())
+        onNodeWithText("Beta").assertExists()
+    }
+
+    @Test
     fun `a source of an answer opens its passage`() = runComposeUiTest {
         val intents = mutableListOf<ChatIntent>()
 
