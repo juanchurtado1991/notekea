@@ -23,14 +23,15 @@ internal class JGitMerge(
     private val repository: Repository = git.repository
 
     fun bring(theirs: ObjectId) {
+        val before = repository.resolve(HEAD)
+        if (before != null && JGitPending.baseOf(git, before, theirs) == theirs) return
+
         // Commit what was saved while the remote answered, or it would be kept beside as if it clashed.
         commit(SAVED_MESSAGE)
 
         val ours = repository.resolve(HEAD)
         if (!isCaseTold) CaseTwins.refuse(git, theirs, ours)
         val shared = ours?.let { JGitPending.baseOf(git, it, theirs) }
-        if (shared == theirs) return
-
         val target = if (ours == null || shared == ours) theirs else merged(ours, theirs)
         VaultMove(git).to(target)
     }

@@ -23,10 +23,11 @@ internal object JGitCommit {
         message: String,
         agreed: Set<String> = emptySet()
     ) {
+        JGitBranches.refuseDetached(git)
         reviewLeftOut(git)
 
         val made = removals.of(git.repository.workTree.path)
-        val status = git.status().call()
+        val status = VaultFiles.statusOf(git)
         if (!status.isClean) commit(git, message, status, MissingNotes(git, made).goneOf(status, agreed))
         removals.forget(made)
     }
@@ -54,13 +55,14 @@ internal object JGitCommit {
         )
     }
 
-    // One that no longer fits is not synced, and neither is its going: the others keep the version that did.
+    // One that no longer fits is not synced, and neither is its going: the others keep the version that did. One they
+    // never had goes like any other, or its old name would stay taken for good.
     private fun reviewLeftOut(git: Git) {
-        val index = git.repository.readDirCache()
+        val shared by lazy { JGitBranches.sharedFiles(git) }
 
         JGitExclude.review(git) { path ->
             val file = File(git.repository.workTree, path)
-            val isGone = !file.exists() && index.getEntry(path) != null
+            val isGone = !file.exists() && path in shared
             isGone || LargeFiles.isOver(file) || NestedRepositories.isNested(file)
         }
     }

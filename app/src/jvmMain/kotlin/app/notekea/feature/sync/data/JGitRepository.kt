@@ -43,6 +43,7 @@ class JGitRepository(
         keep: suspend () -> Unit
     ): Outcome<Unit, SyncError> = git(vaultPath, isCreated = true) { git ->
         refuseUnfinished(git)
+        JGitBranches.refuseDetached(git)
 
         val known = JGitBranches.remoteRefs(git)
         val start = JGitStart(git)
@@ -59,7 +60,7 @@ class JGitRepository(
                 JGitCommit.all(git, removals, JGitMerge.SAVED_MESSAGE)
                 start.bringing()
                 JGitBranches.followRemote(git)
-                bringIn(git)
+                bringIn(git, start::saved)
                 start.brought()
             }
 
@@ -188,7 +189,7 @@ class JGitRepository(
     // Every one lost by now, not only those the question named: alone in the next commit, it would be a deletion.
     private fun bringBack(git: Git) {
         val made = removals.of(git.repository.workTree.path)
-        val lost = MissingNotes(git, made).lostOf(git.status().call())
+        val lost = MissingNotes(git, made).lostOf(VaultFiles.statusOf(git))
         VaultMove(git).bringBack(lost)
     }
 
@@ -257,7 +258,7 @@ class JGitRepository(
         isCreated: Boolean = false,
         block: suspend (Git) -> T
     ): Outcome<T, SyncError> = opened(vaultPath, isCreated) {
-        StaleIndexLock.clear(File(vaultPath), clock.now())
+        StaleLocks.clear(File(vaultPath), clock.now())
 
         JGitExclude.ensure(it, EXCLUDED)
         removals.follow(vaultPath)
@@ -321,10 +322,15 @@ class JGitRepository(
             .call()
     }
 
-    private fun bringIn(git: Git) {
+    private fun bringIn(git: Git, onSaved: () -> Unit = {}) {
         val theirs = git.repository.resolve(JGitBranches.REMOTE_REFS + git.repository.branch) ?: return
 
-        JGitMerge(git) { JGitCommit.all(git, removals, it) }.bring(theirs)
+        val merge = JGitMerge(git) {
+            JGitCommit.all(git, removals, it)
+            onSaved()
+        }
+
+        merge.bring(theirs)
     }
 
     private fun pushIn(git: Git, token: String?) {

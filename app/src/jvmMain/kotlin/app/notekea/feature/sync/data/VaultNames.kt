@@ -25,8 +25,12 @@ internal class VaultNames(private val vault: File) {
             place = child
         }
 
-        return NotePresence.THERE
+        return if (isEmptyFolder(place)) NotePresence.GONE else NotePresence.THERE
     }
+
+    // Left where a note was, or by what was in it, it holds nothing Git would see.
+    private fun isEmptyFolder(place: File): Boolean =
+        Files.isDirectory(place.toPath(), LinkOption.NOFOLLOW_LINKS) && place.walkTopDown().none { it.isFile }
 
     private fun unreadable(folder: File) =
         FolderUnreadable(folder.relativeTo(vault).invariantSeparatorsPath.ifEmpty { vault.name })
