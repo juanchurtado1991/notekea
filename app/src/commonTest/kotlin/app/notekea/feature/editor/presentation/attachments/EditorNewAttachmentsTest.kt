@@ -176,6 +176,63 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
         }
 
     @Test
+    fun `the video tool is downloaded only after a yes, and Not now attaches nothing`() =
+        runViewModelTest(::viewModel) {
+            open("")
+            fixture.attachmentStore.outside[SMALL_COPY] = PDF
+            fixture.videos.sizes[BIG_VIDEO] = 300_000_000L
+            fixture.videos.toolBytes = 26_915_834L
+            fixture.videos.steps = listOf(CompressStep.Done(SMALL_COPY))
+
+            send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
+            val asked = viewModel.state.value.videoToolBytes
+            val startedUnasked = fixture.videos.compressed.toList()
+            send(EditorIntent.OnVideoToolAnswer(false))
+
+            val refused = listOf(
+                viewModel.state.value.videoToolBytes,
+                viewModel.state.value.compressError,
+                fixture.videos.compressed.toList(),
+                viewModel.buffer.text.toString()
+            )
+
+            send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
+            send(EditorIntent.OnVideoToolAnswer(true))
+
+            assertEquals(26_915_834L to emptyList(), asked to startedUnasked)
+            assertEquals(listOf<Any?>(null, null, emptyList<String>(), ""), refused)
+
+            assertEquals(
+                listOf<Any?>(listOf(BIG_VIDEO), "![[trip.mp4]]\n\n", null),
+                listOf(
+                    fixture.videos.compressed.toList(),
+                    viewModel.buffer.text.toString(),
+                    viewModel.state.value.videoToolBytes
+                )
+            )
+        }
+
+    @Test
+    fun `a video shown before the video tool was here gets its picture once a video was made smaller`() =
+        runViewModelTest(::viewModel) {
+            open("![[Arepas.mp4]]\n")
+            val before = hasPicture("Arepas.mp4")
+
+            fixture.poster = png
+            fixture.attachmentStore.outside[SMALL_COPY] = PDF
+            fixture.videos.sizes[BIG_VIDEO] = 300_000_000L
+            fixture.videos.steps = listOf(CompressStep.Done(SMALL_COPY))
+            send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
+
+            assertEquals(false to true, before to hasPicture("Arepas.mp4"))
+        }
+
+    private fun hasPicture(name: String): Boolean = viewModel.state.value.attachments
+        .filterIsInstance<AttachmentView.File>()
+        .first { it.path.name == name }
+        .image != null
+
+    @Test
     fun `a compression that breaks takes its progress away with it`() = runViewModelTest(::viewModel) {
         open("")
         fixture.videos.sizes[BIG_VIDEO] = 300_000_000L

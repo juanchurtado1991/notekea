@@ -13,6 +13,8 @@ internal class FfmpegInstaller(private val archives: ArchiveInstaller, private v
 
     fun installed(): String? = tool?.archived?.let { archives.installed(it) }?.toString()
 
+    fun missingBytes(): Long? = tool?.takeIf { installed() == null }?.size
+
     suspend fun program(onDownload: suspend (Float) -> Unit): Outcome<String, CompressError> {
         val ffmpeg = tool?.archived ?: return Outcome.Failure(CompressError.ToolUnavailable(null))
         archives.installed(ffmpeg)?.let { return Outcome.Success(it.toString()) }

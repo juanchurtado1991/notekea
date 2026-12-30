@@ -12,6 +12,7 @@ import app.notekea.feature.editor.domain.editing.FormatAction
 import app.notekea.feature.editor.presentation.attachments.AttachmentTools
 import app.notekea.feature.editor.presentation.model.VideoCompression
 import kotlin.math.abs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -28,6 +29,11 @@ internal class EditorVideos(
 ) {
     private var compression: Job? = null
     private val compressing = Mutex()
+    private var downloadAnswer: CompletableDeferred<Boolean>? = null
+
+    fun answerDownload(isWanted: Boolean) {
+        downloadAnswer?.complete(isWanted)
+    }
 
     fun cancelCompression() {
         compression?.cancel()
@@ -112,12 +118,26 @@ internal class EditorVideos(
         if (!isOver) return source
 
         // One video at a time: Cancel only stops the newest FFmpeg.
-        return compressing.withLock { compressed(source, name) }
+        return compressing.withLock { if (mayUseTool()) compressed(source, name) else null }
     }
 
     suspend fun discardCopy(small: AttachmentSource, source: AttachmentSource) {
         val copy = (small as? AttachmentSource.File)?.takeIf { small != source } ?: return
         withContext(NonCancellable) { tools.videoCompressor.discard(copy.absolutePath) }
+    }
+
+    /** Nothing is downloaded before the person says so. */
+    private suspend fun mayUseTool(): Boolean {
+        val bytes = tools.videoCompressor.toolDownloadBytes() ?: return true
+        val answer = CompletableDeferred<Boolean>().also { downloadAnswer = it }
+        host.reduce { it.copy(videoToolBytes = bytes, compressError = null) }
+
+        return try {
+            answer.await()
+        } finally {
+            downloadAnswer = null
+            host.reduce { it.copy(videoToolBytes = null) }
+        }
     }
 
     private suspend fun compressed(source: AttachmentSource.File, name: String): AttachmentSource? {

@@ -156,6 +156,7 @@ private fun EditorTop(
     onIntent: (EditorIntent) -> Unit
 ) {
     EditorBanners(state, platformConventions, onIntent)
+    state.videoToolBytes?.let { VideoToolQuestion(it, onIntent) }
     state.find?.let { find -> EditorFindBar(find, onIntent) }
 }
 
