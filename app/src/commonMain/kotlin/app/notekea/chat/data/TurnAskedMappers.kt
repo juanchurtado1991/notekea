@@ -9,15 +9,15 @@ import app.notekea.core.notes.domain.RelativePath
 
 /** A [TurnAsked] to and from what the history file holds. */
 internal object TurnAskedMappers {
-    fun toDto(asked: TurnAsked): TurnAskedDto = TurnAskedDto(
+    fun toStored(asked: TurnAsked): StoredTurnAsked = StoredTurnAsked(
         asked.task.said,
         asked.task.kept,
         asked.task.pages,
         asked.task.after.map { part ->
             when (part) {
-                is TaskPart.GoesOn -> TaskPartDto(part.message, pages = part.pages)
+                is TaskPart.GoesOn -> StoredTaskPart(part.message, pages = part.pages)
 
-                is TaskPart.Answered -> TaskPartDto(
+                is TaskPart.Answered -> StoredTaskPart(
                     null,
                     part.question,
                     part.answer,
@@ -32,12 +32,12 @@ internal object TurnAskedMappers {
         asked.remembered
     )
 
-    fun toDomain(dto: TurnAskedDto): TurnAsked = TurnAsked(
+    fun toDomain(stored: StoredTurnAsked): TurnAsked = TurnAsked(
         TurnTask(
-            dto.said,
-            kept = dto.kept,
-            pages = dto.pages,
-            after = dto.after.map { part ->
+            stored.said,
+            kept = stored.kept,
+            pages = stored.pages,
+            after = stored.after.map { part ->
                 part.message?.let { TaskPart.GoesOn(it, part.pages) } ?: TaskPart.Answered(
                     part.question,
                     part.answer,
@@ -47,12 +47,12 @@ internal object TurnAskedMappers {
                 )
             }
         ),
-        dto.options,
-        dto.choices.associate { it.option to chosenOf(it) },
-        dto.remembered
+        stored.options,
+        stored.choices.associate { it.option to chosenOf(it) },
+        stored.remembered
     )
 
-    private fun chosenOf(option: String, chosen: Chosen): ChosenDto = ChosenDto(
+    private fun chosenOf(option: String, chosen: Chosen): StoredChosen = StoredChosen(
         option,
         chosen.note.value,
         chosen.entry?.line,
@@ -60,6 +60,6 @@ internal object TurnAskedMappers {
         chosen.item
     )
 
-    private fun chosenOf(dto: ChosenDto): Chosen =
-        Chosen(RelativePath(dto.note), dto.line?.let { FrameEntry(it, dto.section) }, dto.item)
+    private fun chosenOf(stored: StoredChosen): Chosen =
+        Chosen(RelativePath(stored.note), stored.line?.let { FrameEntry(it, stored.section) }, stored.item)
 }

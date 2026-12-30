@@ -8,7 +8,7 @@ import com.ghost.serialization.annotations.GhostSerialization
  * [outcome], [problem]).
  */
 @GhostSerialization
-data class TurnItemDto(
+data class StoredTurnItem(
     val type: String,
     val name: String = "",
     val target: String = "",
@@ -16,9 +16,9 @@ data class TurnItemDto(
     val text: String = "",
     val outcome: String? = null,
     val problem: String? = null,
-    val sources: List<AnswerSourceDto> = emptyList(),
-    val pages: List<ReadPageDto> = emptyList(),
-    val changes: List<ProposedChangeDto> = emptyList(),
+    val sources: List<StoredAnswerSource> = emptyList(),
+    val pages: List<StoredReadPage> = emptyList(),
+    val changes: List<StoredProposedChange> = emptyList(),
     val unbacked: List<String> = emptyList(),
     val webProblem: String? = null,
     val isBeside: Boolean = false,

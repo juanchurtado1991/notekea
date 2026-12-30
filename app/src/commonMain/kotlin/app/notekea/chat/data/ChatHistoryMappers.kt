@@ -10,27 +10,27 @@ import app.notekea.chat.domain.conversation.TurnItem
 
 /** A [Conversation] to and from what the history file holds. */
 internal object ChatHistoryMappers {
-    fun toDto(conversation: Conversation): ChatHistoryDto = ChatHistoryDto(
+    fun toStored(conversation: Conversation): StoredChatHistory = StoredChatHistory(
         turns = conversation.turns.map { turn ->
-            ChatTurnDto(
+            StoredChatTurn(
                 turn.question,
                 turn.scope.name,
                 turn.scopeName,
                 turn.outcome.name,
-                items = turn.items.map { TurnItemMappers.toDto(it) },
+                items = turn.items.map { TurnItemMappers.toStored(it) },
                 feedback = turn.feedback?.let {
                     if (it.isGood) GOOD else BAD
                 },
                 expected = turn.feedback?.expected?.name,
-                asked = turn.asked?.let { TurnAskedMappers.toDto(it) }
+                asked = turn.asked?.let { TurnAskedMappers.toStored(it) }
             )
         },
         summary = conversation.summary,
         compacted = conversation.compacted
     )
 
-    fun toDomain(dto: ChatHistoryDto): Conversation = Conversation(
-        dto.turns.map { turn ->
+    fun toDomain(stored: StoredChatHistory): Conversation = Conversation(
+        stored.turns.map { turn ->
             // A history written before the items (version 1) holds only what was said.
             val said = ChatTurn.saidOf(
                 TurnItem.Text(
@@ -51,19 +51,19 @@ internal object ChatHistoryMappers {
                 turn.asked?.let { TurnAskedMappers.toDomain(it) }
             )
         },
-        dto.summary,
-        dto.compacted.coerceIn(0, dto.turns.size)
+        stored.summary,
+        stored.compacted.coerceIn(0, stored.turns.size)
     )
 
     // The thumbs as written; an unknown expectation is read as none.
-    private fun feedbackOf(dto: ChatTurnDto): AnswerFeedback? {
-        val isGood = when (dto.feedback) {
+    private fun feedbackOf(stored: StoredChatTurn): AnswerFeedback? {
+        val isGood = when (stored.feedback) {
             GOOD -> true
             BAD -> false
             else -> return null
         }
 
-        val expected = FeedbackExpected.entries.firstOrNull { it.name == dto.expected }
+        val expected = FeedbackExpected.entries.firstOrNull { it.name == stored.expected }
         return AnswerFeedback(isGood, expected)
     }
 

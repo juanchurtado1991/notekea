@@ -7,9 +7,9 @@ import com.ghost.serialization.annotations.GhostSerialization
  * [summary] of the first [compacted] turns.
  */
 @GhostSerialization
-data class ChatHistoryDto(
+data class StoredChatHistory(
     val version: Int = 2,
-    val turns: List<ChatTurnDto> = emptyList(),
+    val turns: List<StoredChatTurn> = emptyList(),
     val summary: String? = null,
     val compacted: Int = 0
 )

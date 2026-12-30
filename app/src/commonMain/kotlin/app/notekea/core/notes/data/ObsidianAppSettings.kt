@@ -4,4 +4,4 @@ import com.ghost.serialization.annotations.GhostSerialization
 
 /** Only the field Notekea reads. */
 @GhostSerialization
-data class ObsidianAppSettingsDto(val attachmentFolderPath: String? = null)
+data class ObsidianAppSettings(val attachmentFolderPath: String? = null)

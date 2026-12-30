@@ -11,10 +11,10 @@ import com.ghost.serialization.Ghost
 /** A filter with a condition the query tab does not have fails the whole query. */
 class GhostQueryJsonReader : QueryJsonReader {
     override fun read(json: String): VaultQuery? {
-        val dto = jsonOrNull { Ghost.deserialize<QueryJsonDto>(json) } ?: return null
+        val query = jsonOrNull { Ghost.deserialize<QueryJson>(json) } ?: return null
 
         // Leaving the filter out would widen the result: the notes it should have kept out would match.
-        val filters = dto.filters.map { filter ->
+        val filters = query.filters.map { filter ->
             QueryFilter(
                 QueryCondition.of(filter.condition) ?: return null,
                 filter.property.trim(),
@@ -24,11 +24,11 @@ class GhostQueryJsonReader : QueryJsonReader {
 
         return VaultQuery(
             filters,
-            dto
+            query
                 .sort
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
-                ?.let { QuerySort(it, dto.descending) }
+                ?.let { QuerySort(it, query.descending) }
         )
     }
 }

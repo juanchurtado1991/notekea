@@ -15,7 +15,7 @@ class GhostCardsReader : CardsReader {
     override fun read(json: String): List<WrittenCard>? = cardsOf(json) ?: cardsOf(closed(json))
 
     override fun chosen(json: String): ChosenLines? = jsonOrNull {
-        val worth = Ghost.deserialize<WorthDto>(json)
+        val worth = Ghost.deserialize<WorthJson>(json)
 
         ChosenLines(
             worth.language.trim(),
@@ -24,12 +24,12 @@ class GhostCardsReader : CardsReader {
     }
 
     override fun kind(json: String): CardKind? = jsonOrNull {
-        CardKind.ofId(Ghost.deserialize<KindDto>(json).kind.trim())
+        CardKind.ofId(Ghost.deserialize<KindJson>(json).kind.trim())
     }
 
     private fun cardsOf(json: String): List<WrittenCard>? = jsonOrNull {
         Ghost
-            .deserialize<CardsDto>(json)
+            .deserialize<CardsJson>(json)
             .cards
             .map {
                 WrittenCard(
