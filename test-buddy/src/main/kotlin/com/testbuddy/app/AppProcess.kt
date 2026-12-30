@@ -2,6 +2,7 @@ package com.testbuddy.app
 
 import com.testbuddy.HostSystem
 import java.io.File
+import java.lang.ProcessBuilder.Redirect
 import java.lang.management.ManagementFactory
 import java.nio.file.Files
 import java.nio.file.Path
@@ -19,12 +20,11 @@ internal object AppProcess {
     fun start(
         arguments: List<String>,
         environment: Map<String, String> = emptyMap(),
-        output: Path? = null
+        log: Path? = null
     ): Process = ProcessBuilder(command() + arguments)
         .apply {
             environment().putAll(environment)
-            redirectErrorStream(true)
-            if (output != null) redirectOutput(output.toFile())
+            if (log == null) redirectErrorStream(true) else redirectError(Redirect.appendTo(log.toFile()))
         }.start()
 
     private fun command(): List<String> {
