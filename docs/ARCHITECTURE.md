@@ -244,6 +244,8 @@ abstract class BaseViewModel<S, I, E>(
 
 - Kermit, with one tag per class. Info and above also go to `logs/notekea.log` in the app data folder
   (`FileLogWriter`, rotated at 1 MB, three files kept), which About's Copy diagnostics and the Auto-Test's report read.
+- An error is logged by its types, a file system's reason and the line of the app where it was met, never its message:
+  a file's error names the note.
 - Never log note content, titles, chunks, prompts, answers or embeddings (`GUIDELINES.md` §13). Log ids,
   counts, durations, error types and paths relative to the vault.
 
