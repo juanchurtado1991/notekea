@@ -1,6 +1,8 @@
 package app.notekea.feature.editor.presentation.properties
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +19,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import app.notekea.core.designsystem.components.NotekeaStatusPill
 import app.notekea.core.designsystem.components.fields.NotekeaPropertyField
+import app.notekea.core.designsystem.components.focusBorder
 import app.notekea.core.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.designsystem.theme.NotekeaColors
@@ -35,7 +38,8 @@ internal fun StatusValue(
     key: String,
     status: String,
     statuses: List<String>,
-    onIntent: (PropertyIntent) -> Unit
+    onIntent: (PropertyIntent) -> Unit,
+    takesFocus: Boolean = true
 ) {
     var isAdding by remember(key) { mutableStateOf(false) }
 
@@ -71,13 +75,14 @@ internal fun StatusValue(
     NotekeaMenuBelow(
         listOf(choices, listOf(add)),
         NotekeaDimensions.MenuItemHeight,
-        takesFocus = false
+        takesFocus = takesFocus
     ) { open ->
         NotekeaStatusPill(
             status.ifEmpty { stringResource(Res.string.properties_empty) },
             NotekeaColors.statusAt(statuses.indexOf(status)),
             Modifier
-                .focusProperties { canFocus = false }
+                .focusProperties { canFocus = takesFocus }
+                .focusBorder(MaterialTheme.colorScheme.primary, CircleShape)
                 .clickable(role = Role.DropdownList, onClick = open)
                 .pointerHoverIcon(PointerIcon.Hand)
         )

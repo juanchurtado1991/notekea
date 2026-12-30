@@ -97,8 +97,7 @@ internal fun PropertyRow(
         NotekeaIconButton(
             NotekeaIcons.RemoveRow,
             stringResource(Res.string.properties_remove),
-            { onIntent(PropertyIntent.OnRemove(property.key)) },
-            takesFocus = false
+            { onIntent(PropertyIntent.OnRemove(property.key)) }
         )
     }
 }
