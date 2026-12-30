@@ -47,6 +47,19 @@ internal class EditorTextEdits(private val host: EditorHost) {
         }
     }
 
+    fun hold(range: IntRange): KeptPlace = placeOf(TextRange(range.first, range.last + 1)).also { workPlaces += it }
+
+    fun release(place: KeptPlace?) {
+        workPlaces -= place ?: return
+    }
+
+    /** Where what was held is now, or null when it changed or is no longer in the note. */
+    fun rangeOf(place: KeptPlace?): IntRange? = place
+        ?.let(::kept)
+        ?.selection
+        ?.takeUnless { it.collapsed }
+        ?.let { it.min until it.max }
+
     fun current(place: KeptPlace): KeptPlace = kept(place) ?: placeOf(TextRange(host.buffer.selection.max))
 
     fun kept(place: KeptPlace): KeptPlace? {

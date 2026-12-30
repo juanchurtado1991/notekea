@@ -13,6 +13,8 @@ internal class EditorCards(
     private val textEdits: EditorTextEdits,
     private val handCards: HandCards
 ) {
+    private var place: KeptPlace? = null
+
     fun on(intent: EditorIntent.Card) {
         when (intent) {
             EditorIntent.OnCardOpen -> {
@@ -24,7 +26,7 @@ internal class EditorCards(
             }
 
             EditorIntent.OnCardClose -> {
-                host.reduce { it.copy(cardDraft = null) }
+                close()
             }
 
             is EditorIntent.OnCardAdd -> {
@@ -46,11 +48,20 @@ internal class EditorCards(
         val written = textEdits.textAt(range) ?: return
         val card = CardLine.of(written) ?: return
         val draft = CardDraft(card.answer, card.question, range, written)
+        textEdits.release(place)
+        place = textEdits.hold(range)
         host.reduce { it.copy(cardDraft = draft) }
     }
 
+    private fun close() {
+        textEdits.release(place)
+        place = null
+        host.reduce { it.copy(cardDraft = null) }
+    }
+
     private fun rewrite(draft: CardDraft, question: String, answer: String) {
-        val range = draft.range ?: return
+        val range = textEdits.rangeOf(place)
+            ?: return host.reduce { it.copy(cardDraft = draft.copy(isGone = true)) }
 
         textEdits.replaceIfStill(
             range,
@@ -61,26 +72,25 @@ internal class EditorCards(
                 answer
             )
         )
+
+        close()
+        host.emit(EditorEffect.FocusText)
     }
 
     private fun add(question: String, answer: String) {
         val state = host.state.value
-        if (!state.isEditable) return host.reduce { it.copy(cardDraft = null) }
+        if (!state.isEditable) return close()
         val isWritten = question.isNotBlank() && answer.isNotBlank()
         if (!isWritten) return
         val edited = state.cardDraft?.takeUnless { it.isNew }
 
-        if (edited != null) {
-            rewrite(edited, question, answer)
-            host.reduce { it.copy(cardDraft = null) }
-            return host.emit(EditorEffect.FocusText)
-        }
+        if (edited != null) return rewrite(edited, question, answer)
 
         val text = FrontmatterBlocks.headerOf(properties = state.propertiesSource) + host.buffer.text
 
         val added = handCards.added(text, question, answer)
         host.buffer.edit { replace(length, length, added) }
-        host.reduce { it.copy(cardDraft = null) }
+        close()
         host.emit(EditorEffect.FocusText)
     }
 }

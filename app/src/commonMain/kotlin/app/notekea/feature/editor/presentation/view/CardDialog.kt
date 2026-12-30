@@ -19,6 +19,7 @@ import app.notekea.core.designsystem.components.NotekeaButton
 import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.NotekeaDialogButtons
 import app.notekea.core.designsystem.components.NotekeaFormDialog
+import app.notekea.core.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.designsystem.components.fields.NotekeaLabeledTextField
 import app.notekea.feature.editor.presentation.model.CardDraft
 import app.notekea.resources.Res
@@ -30,6 +31,7 @@ import app.notekea.resources.card_dialog_missing
 import app.notekea.resources.card_dialog_question
 import app.notekea.resources.card_dialog_title
 import app.notekea.resources.deck_card_edit_title
+import app.notekea.resources.piece_gone
 import app.notekea.resources.piece_save
 import org.jetbrains.compose.resources.stringResource
 
@@ -83,6 +85,8 @@ internal fun CardDialog(
             errorText = missing.takeIf { isMissing }.takeIf { answer.isBlank() },
             onSubmit = submit
         )
+
+        if (draft.isGone) ErrorBanner(stringResource(Res.string.piece_gone))
 
         NotekeaDialogButtons(
             listOf(

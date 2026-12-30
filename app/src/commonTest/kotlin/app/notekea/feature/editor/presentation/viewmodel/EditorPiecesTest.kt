@@ -59,11 +59,33 @@ class EditorPiecesTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a piece changed under its open dialog is not overwritten`() = runPieceTest {
+    fun `text that arrives above or beside a piece with its dialog open does not lose what is saved`() = runPieceTest {
         send(EditorIntent.OnPieceEdit(rangeOf(LINK)))
         viewModel.buffer.edit { replace(0, 0, "New ") }
-        send(EditorIntent.OnPieceSave(PieceContent.Link("b", "c", false)))
-        assertEquals("New $BODY", text)
+        val start = viewModel.buffer.text.indexOf(LINK)
+        send(EditorIntent.OnPieceSave(PieceContent.Link("b", "https://c.d", false)))
+        val saved = text
+
+        send(EditorIntent.OnPieceEdit(rangeOf("[b](https://c.d)")))
+        viewModel.buffer.edit { replace(start, start, "beside ") }
+        send(EditorIntent.OnLinkRemove)
+
+        assertEquals(
+            listOf("New " + BODY.replace(LINK, "[b](https://c.d)"), "New " + BODY.replace(LINK, "beside b"), null),
+            listOf(saved, text, viewModel.state.value.pieceDraft)
+        )
+    }
+
+    @Test
+    fun `a piece changed under its open dialog stays, and the dialog keeps what was written`() = runPieceTest {
+        send(EditorIntent.OnPieceEdit(rangeOf(LINK)))
+        val changed = BODY.replace("a site", "another")
+        viewModel.buffer.edit { replace(0, length, changed) }
+        val written = PieceContent.Link("b", "https://c.d", false)
+        send(EditorIntent.OnPieceSave(written))
+        val draft = viewModel.state.value.pieceDraft
+
+        assertEquals(listOf(changed, written, true), listOf(text, draft?.content, draft?.isGone))
     }
 
     @Test
