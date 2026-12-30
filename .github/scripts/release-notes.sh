@@ -27,7 +27,7 @@ $section
 |---|---|
 | Windows | \`Notekea-$version.msi\` |
 | macOS, with Apple silicon | \`Notekea-$version.dmg\` |
-| Linux (Debian, Ubuntu, Pop!_OS) | \`notekea_$version…deb\` |
+| Linux (Debian, Ubuntu, Pop!_OS) | \`notekea_${version}_amd64.deb\` |
 
 The installers are not signed, so the first time your system asks you to confirm that you want to open Notekea:
 [First launch]($repository/blob/$tag/README.md#first-launch) shows what to click. \`SHA256SUMS.txt\` holds each

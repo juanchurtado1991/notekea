@@ -59,6 +59,8 @@ jobs:
     timeout-minutes: 45
     env:
       OLDEST_RELEASE: m1-rc1
+      # The lowest number that installs over m1-rc1's 1.1.1.
+      NEW_RELEASE: v1.1.2
     strategy:
       fail-fast: false
       matrix:
@@ -87,11 +89,10 @@ jobs:
       - name: Set up JDK, the embedding model and Gradle
         uses: ./.github/actions/setup
 
-      # The lowest number that installs over m1-rc1's 1.1.1.
       - name: Package
         shell: bash
         run: |
-          ./gradlew :app:packageDistributionForCurrentOS -PreleaseTag=v1.1.2 --console=plain
+          ./gradlew :app:packageDistributionForCurrentOS "-PreleaseTag=$NEW_RELEASE" --console=plain
           mkdir -p installers/new
           find app/build/compose/binaries/main -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) \
             -exec cp {} installers/new/ \;
@@ -159,6 +160,11 @@ jobs:
         uses: ./.github/actions/install
         with:
           folder: installers/new
+
+      # Else the old one, still there, would pass the check below with its own data.
+      - name: The new version is the one installed
+        shell: bash
+        run: grep -F "notekea.version=${NEW_RELEASE#v}" "${{ matrix.resources }}/../Notekea.cfg"
 
       - name: Start the new version with the old one's data
         shell: bash
