@@ -177,8 +177,11 @@ data class ChatEntry(
             )
         }
 
-        private fun failedOf(problem: ActionProblem?): ProposalOutcome =
-            if (problem is ActionProblem.PartStayed) ProposalOutcome.PART_DONE else ProposalOutcome.FAILED
+        private fun failedOf(problem: ActionProblem?): ProposalOutcome = when (problem) {
+            is ActionProblem.PartStayed -> ProposalOutcome.PART_DONE
+            ActionProblem.CannotUndo -> ProposalOutcome.PART_UNDONE
+            else -> ProposalOutcome.FAILED
+        }
 
         // A chart is kept by the text the chat wrote, since its file is JSON.
         private fun changeOf(step: ActionStep, done: List<ActionStep>): ProposedChange {

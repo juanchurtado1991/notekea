@@ -6,6 +6,7 @@ import app.notekea.feature.chat.domain.actions.ActionKind
 object TurnRecord {
     const val MARK = "(A record of what I, the assistant, did for this request; not an answer from the notes.)"
 
+    private val PARTIAL = setOf(ProposalOutcome.PART_DONE, ProposalOutcome.PART_UNDONE)
     private val WRITTEN = setOf(ProposalOutcome.DONE, ProposalOutcome.PROPOSED)
 
     fun of(turn: ChatTurn): String? {
@@ -30,6 +31,7 @@ object TurnRecord {
             ProposalOutcome.PART_DONE -> "It was not finished, and part of it stayed done, in: ${proposal.problem}."
             ProposalOutcome.CANCELLED -> "The person cancelled it."
             ProposalOutcome.UNDONE -> "It was done, then the person undid it."
+            ProposalOutcome.PART_UNDONE -> "It was done, then the person undid it, but ${proposal.problem}."
         }
 
         // A change never proposed or done is left out, or its notes would read as existing.
@@ -39,7 +41,7 @@ object TurnRecord {
 
         val changes = when {
             isWritten -> written.joinToString("") { "\n- ${changeOf(it)}" }
-            proposal?.outcome == ProposalOutcome.PART_DONE -> ""
+            proposal?.outcome in PARTIAL -> ""
             else -> " No note was written or changed."
         }
 
