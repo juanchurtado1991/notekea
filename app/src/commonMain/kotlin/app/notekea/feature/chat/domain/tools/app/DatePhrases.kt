@@ -10,14 +10,13 @@ import app.notekea.core.preferences.domain.AppLanguage
 import app.notekea.feature.chat.domain.language.ReplyLanguage
 
 /** Weekdays and months are read in the app's languages and the turn's; what places a day, in the app's. */
-internal class DatePhrases private constructor(private val turnTag: String) {
-    private val translated = namesOf(PLACED)
-    private val own = (translated + namesOf(listOf(turnTag))).distinct()
+internal class DatePhrases private constructor(turnTag: String) {
+    private val own = namesOf((PLACED + turnTag).distinct())
     private val all = own + CalendarNames.ENGLISH
 
     private val months = List(CalendarDate.MONTHS) { index -> all.map { it.months[index].lowercase() }.distinct() }
 
-    private val placed = weekdaysOf(translated + CalendarNames.ENGLISH)
+    private val ofApp = if (turnTag in PLACED) null else spokenIn(null)
     private val weekdays = weekdaysOf(all)
 
     // "5. Mai" is a day; "in version 5. May I" is not.
@@ -39,16 +38,11 @@ internal class DatePhrases private constructor(private val turnTag: String) {
             "$span ${if (sign == "+") AFTER else BEFORE} $day"
         }
 
-        return of(said, today)
-            .takeUnless { COUNTING.containsMatchIn(countedIn(said, today)) || isPlacedUnread(said, today) }
-    }
+        val day = of(said, today).takeUnless { COUNTING.containsMatchIn(countedIn(said, today)) }
+        if (ofApp == null) return day
 
-    // "Letzten Freitag" is not the coming one, and what places a day is read in the app's languages only.
-    private fun isPlacedUnread(said: String, today: CalendarDate?): Boolean {
-        val isWeekdayAlone =
-            isoIn(said) == null && today != null && told(said, today) == null
-        val isReadWhole = placed.any { it.containsMatchIn(said) } || turnTag in PLACED
-        return isWeekdayAlone && !isReadWhole && LETTER.containsMatchIn(unreadOf(said, today))
+        // "3 Wochen nach dem 5. Mai" is not the 5th: no word that places a day is known in the turn's language.
+        return day.takeUnless { LETTER.containsMatchIn(unreadOf(said, today)) } ?: ofApp.whole(phrase, today)
     }
 
     private fun countedIn(phrase: String, today: CalendarDate?): String = WEEK_OF.replace(unreadOf(phrase, today), READ)
@@ -334,8 +328,9 @@ internal class DatePhrases private constructor(private val turnTag: String) {
         private val ISO = Regex("(\\d{4})-(\\d{1,2})-(\\d{1,2})")
 
         // At most five digits: anything further is no calendar day.
-        private val AHEAD = Regex("\\b(?:in|en|dentro de) (\\d{1,5}) ([a-z]+)")
-        private val BACK = Regex("\\b(\\d{1,5}) ([a-z]+) ago|hace (\\d{1,5}) ([a-z]+)")
+        private const val COUNTED = "(\\d{1,5}) ((?:day|dia|week|semana|month|mes|year|ano)[a-z]*)"
+        private val AHEAD = Regex("\\b(?:in|en|dentro de) $COUNTED")
+        private val BACK = Regex("\\b$COUNTED ago|hace $COUNTED")
 
         private val MONTH_DAY = Regex("\\b([a-z]+) (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (\\d{4}))?")
         private val LETTER = Regex("\\p{L}")

@@ -46,7 +46,7 @@ internal class UnaskedDue(
         return due in noteTold.notes && isDayIn(noteTold.answer, due, text) && !isDayIn(noteTold.rest, due, text)
     }
 
-    // Days match by number too, since a name is read in the language of the turn and in English only, but never inside another date.
+    // By number too, as a day in another language is not read; never by a number inside another date.
     private fun isDayIn(line: String, due: String, text: String): Boolean {
         val day = dayOf(due) ?: return false
         val isCounted = day.day in numbersOf(text)

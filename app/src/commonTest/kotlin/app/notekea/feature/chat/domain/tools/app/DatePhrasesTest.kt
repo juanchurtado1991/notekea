@@ -59,7 +59,7 @@ class DatePhrasesTest {
         assertEquals(
             listOf("2027-01-05", "2026-02-05", "2026-03-05", "2026-01-05", "2026-12-25", "2026-09-05", "2026-12-25"),
             listOf(
-                "German" to "am 5. Januar 2027",
+                "German" to "5. Januar 2027",
                 "French" to "5 fevrier",
                 "Portuguese" to "5 de março",
                 "Italian" to "5 gennaio",
@@ -132,13 +132,38 @@ class DatePhrasesTest {
     }
 
     @Test
-    fun `a weekday placed by words that are not read is no day for the tools`() {
+    fun `a day beside words that are not read is no day for the tools`() {
+        val today = CalendarDate(2026, 12, 22)
+
+        val said = listOf(
+            "German" to "letzten Freitag",
+            "German" to "Freitag in drei Wochen",
+            "German" to "Freitag in 3 Wochen",
+            "German" to "3 Wochen nach dem 5. Mai",
+            "German" to "zwei Tage vor dem 5. Mai",
+            "French" to "3 semaines après le 5 mai",
+            "French" to "la veille du 5 mai",
+            "Italian" to "venerdì in 3 settimane",
+            "Italian" to "3 settimane dopo il 5 maggio",
+            "Italian" to "due giorni prima del 5 maggio",
+            "German" to "Freitag",
+            "German" to "Freitag, 5. Mai",
+            "German" to "what I do on Friday"
+        )
+
+        assertEquals(
+            List(10) { null } + listOf("2026-12-25", "2026-05-05", "2026-12-25"),
+            said.map { (language, phrase) -> DatePhrases.spokenIn(language).whole(phrase, today)?.iso }
+        )
+    }
+
+    @Test
+    fun `a count of what is no time is left unread`() {
         val today = CalendarDate(2026, 12, 22)
 
         assertEquals(
-            listOf(null, null, "2026-12-25"),
-            listOf("letzten Freitag", "Freitag in drei Wochen", "Freitag")
-                .map { DatePhrases.spokenIn("German").whole(it, today)?.iso }
+            listOf("§ in 3 notes", "§ §"),
+            listOf("Friday in 3 notes", "Friday in 3 weeks").map { DatePhrases.spokenIn(null).unreadOf(it, today) }
         )
     }
 
