@@ -70,7 +70,8 @@ internal class MoveRoom(git: Git, isReplacing: Boolean = false) {
 
     /**
      * What a move stopped half way had taken out and not let go goes back. What cannot go back waits here, and stops
-     * nothing. Only what is empty by then is deleted. */
+     * nothing. Only what is empty by then is deleted.
+     */
     fun close() {
         takenFolders().forEach { from -> pathsIn(from).forEach { putBackIfItCan(from, it) } }
         fresh.delete()
@@ -119,20 +120,29 @@ internal class MoveRoom(git: Git, isReplacing: Boolean = false) {
                 FreeFile.enter(file, place)
             }
 
-            // Stopped between its two names, it is in both places; stopped later, it was replaced already.
-            Files.isSameFile(file.toPath(), place.toPath()) || isCommitted(path, file) -> {
-                if (!FreeFile.isDeleted(file)) throw AccessDeniedException(path)
+            // Stopped between its two names, it is in both places.
+            Files.isSameFile(file.toPath(), place.toPath()) -> {
+                delete(file)
             }
 
-            // It may hold Git's marks.
+            // It may hold Git's marks, or a commit the repair leaves behind.
             from.name.startsWith(REPLACED) -> {
                 aside.moveBeside(file, File(repaired, path))
+            }
+
+            // Replaced already.
+            isCommitted(path, file) -> {
+                delete(file)
             }
 
             else -> {
                 beside.move(file, path)
             }
         }
+    }
+
+    private fun delete(file: File) {
+        if (!FreeFile.isDeleted(file)) throw AccessDeniedException(file.path)
     }
 
     private fun isCommitted(path: String, file: File): Boolean {
