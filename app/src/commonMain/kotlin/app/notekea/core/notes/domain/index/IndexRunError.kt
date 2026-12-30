@@ -4,4 +4,6 @@ sealed interface IndexRunError {
     data object Model : IndexRunError
 
     data object Index : IndexRunError
+
+    data object Damaged : IndexRunError
 }

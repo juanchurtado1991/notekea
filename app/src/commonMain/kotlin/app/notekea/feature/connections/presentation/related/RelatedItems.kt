@@ -67,7 +67,7 @@ fun LazyListScope.relatedItems(
 @Composable
 private fun errorText(error: IndexRunError?): String? = when (error) {
     IndexRunError.Model -> stringResource(Res.string.related_error_model)
-    IndexRunError.Index -> stringResource(Res.string.related_error_index)
+    IndexRunError.Index, IndexRunError.Damaged -> stringResource(Res.string.related_error_index)
     null -> null
 }
 

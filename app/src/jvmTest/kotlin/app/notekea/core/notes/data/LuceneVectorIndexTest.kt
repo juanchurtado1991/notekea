@@ -6,6 +6,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.index.IndexError
 import app.notekea.core.notes.domain.index.NoteChunk
 import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,7 +58,7 @@ class LuceneVectorIndexTest {
     }
 
     @Test
-    fun `an index that cannot take a note's vectors is told as unavailable, to be made again`() = runTest(
+    fun `an index that cannot take a note's vectors is told as damaged, to be made again`() = runTest(
         testDispatcher
     ) {
         val index = index()
@@ -65,7 +66,7 @@ class LuceneVectorIndexTest {
 
         val refused = index.put(VAULT, SONG, listOf(chunk(SONG, "Una canción")), listOf(floatArrayOf(1f, 0f)))
 
-        assertEquals(Outcome.Failure(IndexError.Unavailable), refused)
+        assertEquals(Outcome.Failure(IndexError.Damaged), refused)
     }
 
     @Test
@@ -407,7 +408,7 @@ class LuceneVectorIndexTest {
 
         assertEquals(
             listOf<Any?>(
-                Outcome.Failure(IndexError.Unavailable),
+                Outcome.Failure(IndexError.Damaged),
                 Outcome.Success(Unit),
                 emptyList<RelativePath>(),
                 listOf(SONG),
@@ -421,6 +422,25 @@ class LuceneVectorIndexTest {
                 notesFound(index, "", NORTH, OTHER_VAULT)
             )
         )
+    }
+
+    @Test
+    fun `an index with a piece missing or cut short is told as damaged when read`() = runTest(testDispatcher) {
+        val breaks = listOf<(Path) -> Unit>(
+            { Files.delete(it) },
+            { Files.write(it, ByteArray(0)) }
+        )
+
+        val told = breaks.map { breakPiece ->
+            val index = index()
+            index.clear(VAULT)
+            index.put(VAULT, AREPAS, listOf(chunk(AREPAS, "masa")), listOf(EAST))
+            val pieces = root.listDirectoryEntries().single().listDirectoryEntries("_*")
+            pieces.forEach(breakPiece)
+            index.vectorsOf(VAULT, AREPAS)
+        }
+
+        assertEquals(List(2) { Outcome.Failure(IndexError.Damaged) }, told)
     }
 
     @Test

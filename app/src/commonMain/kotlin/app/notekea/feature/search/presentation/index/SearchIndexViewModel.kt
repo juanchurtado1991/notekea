@@ -31,6 +31,9 @@ class SearchIndexViewModel(
     private var lastRunAt: Instant? = null
     private var isRebuildAsked = false
 
+    // An index damaged again as soon as it is made waits like a busy one, or it would be made without end.
+    private var isNewlyMade = false
+
     override fun handleIntent(intent: SearchIndexIntent) {
         when (intent) {
             is SearchIndexIntent.OnNotesChange -> {
@@ -126,7 +129,20 @@ class SearchIndexViewModel(
             )
         }
 
-        if (progress?.error == IndexRunError.Index) start(RETRY_DELAY)
+        when (progress?.error) {
+            IndexRunError.Damaged -> {
+                isRebuildAsked = !isNewlyMade
+                start(if (isNewlyMade) RETRY_DELAY else Duration.ZERO)
+            }
+
+            IndexRunError.Index -> {
+                start(RETRY_DELAY)
+            }
+
+            IndexRunError.Model, null -> {
+                isNewlyMade = false
+            }
+        }
     }
 
     private fun remaining(progress: IndexProgress, doneBefore: Int, since: Instant): Duration? {
@@ -143,10 +159,14 @@ class SearchIndexViewModel(
     }
 
     private suspend fun rebuildNow() {
+        val isForDamage = state.value.error == IndexRunError.Damaged
+
         if (forgetIndex()) {
+            isNewlyMade = true
             notes?.let { runOnce(it) }
         } else {
             reduce { it.copy(false, error = IndexRunError.Index) }
+            if (isForDamage) start(RETRY_DELAY)
         }
     }
 

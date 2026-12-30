@@ -7,6 +7,7 @@ import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.notes.domain.files.NoteFile
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
+import app.notekea.core.notes.domain.index.IndexError
 import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.notes.domain.index.NoteChunk
 import app.notekea.core.notes.domain.index.VectorIndex
@@ -33,9 +34,15 @@ class IndexVaultUseCase(
 
         val plan = planIndex(notes, held, version)
 
+        if (isDamaged(vaultPath, held)) {
+            return@flow emit(IndexProgress(notes.size, error = IndexRunError.Damaged))
+        }
+
         plan.remove.forEach { path ->
-            if (vectorIndex.remove(vaultPath = vaultPath, note = path) is Outcome.Failure) {
-                return@flow emit(IndexProgress(notes.size, error = IndexRunError.Index))
+            val removed = vectorIndex.remove(vaultPath = vaultPath, note = path)
+
+            if (removed is Outcome.Failure) {
+                return@flow emit(IndexProgress(notes.size, error = runErrorOf(removed.error)))
             }
 
             indexStateStore.delete(vaultPath, path)
@@ -116,9 +123,8 @@ class IndexVaultUseCase(
         hash: String,
         reason: SkipReason
     ): NoteStep {
-        if (vectorIndex.remove(vaultPath = vaultPath, note = file.path) is Outcome.Failure) {
-            return NoteStep.Failed(IndexRunError.Index)
-        }
+        val removed = vectorIndex.remove(vaultPath = vaultPath, note = file.path)
+        if (removed is Outcome.Failure) return NoteStep.Failed(runErrorOf(removed.error))
 
         indexStateStore.save(
             vaultPath,
@@ -165,10 +171,20 @@ class IndexVaultUseCase(
         file: NoteFile,
         chunks: List<NoteChunk>,
         vectors: List<FloatArray>
-    ): NoteStep = when (vectorIndex.put(vaultPath, file.path, chunks, vectors)) {
+    ): NoteStep = when (val written = vectorIndex.put(vaultPath, file.path, chunks, vectors)) {
         is Outcome.Success -> NoteStep.Indexed
-        is Outcome.Failure -> NoteStep.Failed(IndexRunError.Index)
+        is Outcome.Failure -> NoteStep.Failed(runErrorOf(written.error))
     }
+
+    // With no note to write nothing else would open the index, and every search would fail without a cause.
+    private suspend fun isDamaged(vaultPath: String, held: List<IndexedNote>): Boolean {
+        val indexed = held.firstOrNull { it.skipReason == null } ?: return false
+        val opened = vectorIndex.vectorsOf(vaultPath, indexed.file.path)
+        return opened is Outcome.Failure && opened.error == IndexError.Damaged
+    }
+
+    private fun runErrorOf(error: IndexError): IndexRunError =
+        if (error == IndexError.Damaged) IndexRunError.Damaged else IndexRunError.Index
 
     private fun failedEmbedding(error: EmbeddingError): NoteStep = when (error) {
         is EmbeddingError.TextTooLong -> NoteStep.Skipped(SkipReason.TOO_LONG)
