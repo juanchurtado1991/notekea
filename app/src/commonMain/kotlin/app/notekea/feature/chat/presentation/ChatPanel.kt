@@ -43,6 +43,7 @@ import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.ui.files.FileDropHandlers
 import app.notekea.core.ui.files.LocalFileDrop
+import app.notekea.core.ui.llm.ChatBetaChip
 import app.notekea.feature.chat.domain.ChatScope
 import app.notekea.feature.chat.domain.context.WorkContext
 import app.notekea.feature.chat.presentation.model.ChatIntent
@@ -186,6 +187,8 @@ private fun ChatHeader(
             folderName,
             Modifier.weight(1f)
         )
+
+        ChatBetaChip()
 
         NotekeaMenuButton(
             NotekeaIcons.More,
