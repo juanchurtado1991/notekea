@@ -301,11 +301,11 @@ note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to
   connection) and of `HEAD`. `MovePrivacy` does it before a move, with what is on the disk. What they uncover is written
   in `info/exclude` and asked about (`KeptHereDialog`): Sync them takes the lines out, Keep here leaves them.
 - **A repair replaces nothing without a copy** in the trash, unless its bytes are the ones it writes, and it repairs
-  only what it knows whole (`UnfinishedMerge`): a merge, a rebase, one commit picked or reverted, with what Git set
-  aside to begin (`MERGE_AUTOSTASH`, the rebase's `autostash`). Anything else (a bisect, several commits picked, `git
-  am`, notes marked `assume-unchanged` or `skip-worktree`, a clash with no merge, a linked worktree) is
-  `SyncError.LeftByGit`: nothing is touched, and it is to be finished in Git. To refuse loses nothing, so a rare state
-  gets a refusal and not more code.
+  only what it knows whole (`UnfinishedMerge`): a merge or a rebase, with what Git set aside to begin
+  (`MERGE_AUTOSTASH`, the rebase's `autostash`). Anything else (a bisect, a commit picked or reverted, `git am`, notes
+  marked `assume-unchanged` or `skip-worktree`, a clash with no merge, a linked worktree) is `SyncError.LeftByGit`:
+  nothing is touched, and it is to be finished in Git. To refuse loses nothing, so a rare state gets a refusal and not
+  more code.
 - **What a repair takes out goes back to its place or to the trash,** never beside its note, as it may hold Git's marks
   or a commit left behind: its folder in the room has another name (`replaced`). Going back to the repository is
   remembered only once the merge is undone, so one the person ends by hand meanwhile is not discarded.
