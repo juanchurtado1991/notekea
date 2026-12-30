@@ -760,3 +760,18 @@ Run on the Playground Vault.
 | ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
 |---|---|---|---|---|---|---|---|---|
 | 5.3-01 | Open the Playground Vault; press Mod+, ; click About, then Open licenses, then Read the privacy page | Open licenses opens `LICENSES.txt`, which comes with the app, in the system's text editor, with the licenses of the libraries, the fonts, the icons and the models; Read the privacy page opens it in the browser | 5.3 | Auto-Test | 5.3-01, `AboutViewModelTest`, `LicensesTaskTest` | | | |
+
+### 5.6 Meetings
+
+Run on the Playground Vault. The automated cases hear a sound made by the suite and write a sentence of it, so they never
+record the computer they run on nor need the speech model.
+
+| ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
+|---|---|---|---|---|---|---|---|---|
+| 5.6-01 | Open the Playground Vault; click Meetings in the rail; Record; wait two seconds; Stop and write the note; Open note | The screen asks to tell the others first; the clock runs; the note, in the folder Meetings, says what was heard, who said it and at what minute | 5.6 | Auto-Test | 5.6-01, `WriteMeetingTest`, `MeetingsContentTest` | | | |
+| 5.6-02 | Click Meetings, Record; wait two seconds; click Tasks in the rail; click the recording in the status bar; Stop and write the note | The recording goes on in the other tab; the status bar shows its time, goes back to it, and stops showing it once it ends | 5.6 | Auto-Test | 5.6-02, `CoroutineMeetingRecorderTest` | | | |
+| 5.6-03 | Record a meeting whose writing fails; Try again | It says that the speech model could not write it and that the sound is kept; asked again, it is written | 5.6 | Auto-Test | 5.6-03, `WriteMeetingTest` | | | |
+| 5.6-04 | Record and write a meeting; click Delete beside it, then Delete | It asks first and says that the note stays; the recording leaves the list and the note is still in the vault | 5.6 | Auto-Test | 5.6-04, `MeetingsViewModelTest` | | | |
+| 5.6-05 | Record; quit Notekea without stopping; start it again; click Meetings, then Write the note | The meeting is listed up to where it got, and is written | 5.6 | Auto-Test | 5.6-05, `WriteMeetingTest` | | | |
+| 5.6-06 | Download the speech model; with headphones on, record a call with someone who knows it; on a Mac accept both permissions; unplug the headphones halfway; stop and open the note | Each voice moves its own bar, also after the headphones change; the note has what each one said, in their words, in order and with the minute | 5.6 | Manual (system) | `DeviceSoundTest` | | | |
+| 5.6-07 | Record a video in Spanish, a minute of silence and one in English; open the note; ask the chat about something said | Each language is written in that language, and nothing in the silence; the chat answers from the note and links it | 5.6 | Manual (costly) | `PlanTurnsUseCaseTest` | | | |
