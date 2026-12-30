@@ -2,8 +2,8 @@ name: Nightly
 
 # Every night, main on the three systems: the whole check, then the automated smoke runs with their memory samples
 # (`smokeRun`, the workload of the performance passes), so a slow or flaky case shows up without waiting for a pull
-# request; and the packaged app, installed, started and uninstalled (ROADMAP.md 2.13). It can also be started by hand
-# from the Actions tab.
+# request; and the packaged app, installed, started and uninstalled (ROADMAP.md 2.13), then installed over the oldest
+# version published, whose notes and settings it must open. It can also be started by hand from the Actions tab.
 on:
   schedule:
     - cron: "0 7 * * *"
@@ -55,19 +55,27 @@ jobs:
   packaged:
     name: Packaged app (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The longest run seen took 15 minutes (macOS, December 2026).
+    # The longest run seen took 15 minutes (macOS, December 2026), before it upgraded an older version too.
     timeout-minutes: 45
+    env:
+      OLDEST_RELEASE: m1-rc1
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
             app: /opt/notekea/bin/Notekea
+            data: $HOME/.local/share/notekea
             display: xvfb-run -a
+            installer: notekea_*.deb
           - os: macos-latest
             app: /Applications/Notekea.app/Contents/MacOS/Notekea
+            data: $HOME/Library/Application Support/Notekea
+            installer: Notekea-*.dmg
           - os: windows-latest
             app: C:/Program Files/Notekea/Notekea.exe
+            data: $APPDATA/Notekea
+            installer: Notekea-*.msi
 
     steps:
       - name: Checkout
@@ -76,32 +84,27 @@ jobs:
       - name: Set up JDK, the embedding model and Gradle
         uses: ./.github/actions/setup
 
+      # The lowest number that installs over m1-rc1's 1.1.1.
       - name: Package
         shell: bash
-        run: ./gradlew :app:packageDistributionForCurrentOS --console=plain
+        run: |
+          ./gradlew :app:packageDistributionForCurrentOS -PreleaseTag=v1.1.2 --console=plain
+          mkdir -p installers/new
+          find app/build/compose/binaries/main -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) \
+            -exec cp {} installers/new/ \;
 
-      - name: Install on Linux
+      # The package's menu entry needs the folder, which a machine with no desktop lacks.
+      - name: Prepare Linux
         if: runner.os == 'Linux'
         run: |
-          # The package's menu entry needs this folder, which a machine with no desktop lacks.
           sudo mkdir -p /usr/share/desktop-directories
           sudo apt-get update
-          sudo apt-get install -y xvfb ./app/build/compose/binaries/main/deb/*.deb
+          sudo apt-get install -y xvfb
 
-      - name: Install on macOS
-        if: runner.os == 'macOS'
-        run: |
-          hdiutil attach app/build/compose/binaries/main/dmg/*.dmg -nobrowse -mountpoint /Volumes/Notekea
-          cp -R /Volumes/Notekea/Notekea.app /Applications/
-          hdiutil detach /Volumes/Notekea
-
-      - name: Install on Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $installer = (Get-Item app/build/compose/binaries/main/msi/*.msi).FullName
-          $install = Start-Process msiexec -ArgumentList "/i `"$installer`" /qn" -Wait -PassThru
-          if ($install.ExitCode -ne 0) { throw "The installer ended with $($install.ExitCode)" }
+      - name: Install
+        uses: ./.github/actions/install
+        with:
+          folder: installers/new
 
       - name: Start the installed app
         shell: bash
@@ -119,6 +122,38 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $installer = (Get-Item app/build/compose/binaries/main/msi/*.msi).FullName
+          $installer = (Get-Item installers/new/*.msi).FullName
           $remove = Start-Process msiexec -ArgumentList "/x `"$installer`" /qn" -Wait -PassThru
           if ($remove.ExitCode -ne 0) { throw "The uninstaller ended with $($remove.ExitCode)" }
+
+      # The upgrade: the oldest version published opens a vault, and the new one, installed over it, must open the same
+      # vault with every note and setting as they were.
+      - name: Download the oldest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$OLDEST_RELEASE" --pattern "${{ matrix.installer }}" --dir installers/old
+
+      - name: Install the oldest release
+        uses: ./.github/actions/install
+        with:
+          folder: installers/old
+
+      - name: Use the oldest release
+        shell: bash
+        run: |
+          rm -rf "${{ matrix.data }}"
+          bash .github/scripts/upgrade-data.sh write "${{ matrix.data }}"
+          ${{ matrix.display }} bash .github/scripts/check-start.sh "${{ matrix.app }}" "Vault tree loaded: 2 notes"
+          rm -r "${{ matrix.data }}/logs"
+
+      - name: Install the new version over it
+        uses: ./.github/actions/install
+        with:
+          folder: installers/new
+
+      - name: Start the new version with the old one's data
+        shell: bash
+        run: |
+          ${{ matrix.display }} bash .github/scripts/check-start.sh "${{ matrix.app }}" "Vault tree loaded: 2 notes"
+          bash .github/scripts/upgrade-data.sh check "${{ matrix.data }}"
