@@ -33,6 +33,7 @@ import app.notekea.core.designsystem.theme.motionTween
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.actions.NewNotePlace
+import app.notekea.feature.chat.domain.writing.OverwrittenValues
 import app.notekea.feature.chat.presentation.model.ActionStatus
 import app.notekea.feature.chat.presentation.model.ChatAction
 import app.notekea.feature.chat.presentation.model.ChatIntent
@@ -100,8 +101,10 @@ internal fun ChatActionCard(
         action.current.forEachIndexed { index, step ->
             val isChecked = index !in action.left
 
+            val earlier = action.current.filterIndexed { at, _ -> at < index && at !in action.left }
+
             StepLine(
-                step,
+                step.copy(overwritten = OverwrittenValues.shown(step, earlier)),
                 { folder: RelativePath -> onIntent(ChatIntent.OnActionPlace(entryId, index, folder)) }.takeIf {
                     isProposed &&
                         isChecked &&

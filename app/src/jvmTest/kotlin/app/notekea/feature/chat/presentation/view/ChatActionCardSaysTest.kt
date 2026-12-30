@@ -1,5 +1,8 @@
 package app.notekea.feature.chat.presentation.view
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
@@ -58,6 +61,28 @@ class ChatActionCardSaysTest {
 
         assertSaid("authors: Ana, Luis → Marta\nKlanten/Plan, Reis/Plan")
         assertSaid("authors: Marta\nNeu")
+    }
+
+    @Test
+    fun `a value a step before writes is the one said, unless that step is left out`() = runComposeUiTest {
+        val note = RelativePath("Neu.md")
+
+        val steps = listOf("Eva", "Marta").map {
+            ActionStep(
+                ActionKind.SET_PROPERTY,
+                listOf(note),
+                property = "authors",
+                value = it,
+                overwritten = mapOf(note to "Ana")
+            )
+        }
+
+        var action by mutableStateOf(ChatAction(ActionStatus.PROPOSED, steps = steps))
+        setContent { NotekeaTheme(false) { ChatActionCard(1, action, {}) } }
+        assertSaid("authors: Eva → Marta")
+
+        action = action.copy(left = setOf(0))
+        assertSaid("authors: Ana → Marta")
     }
 
     private fun ComposeUiTest.show(vararg steps: ActionStep) = setContent {

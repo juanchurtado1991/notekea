@@ -3,52 +3,49 @@ package app.notekea.feature.chat.domain.writing
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.actions.PlanPaths
 
-/** What each note of a property's step holds there now, once the steps before it are done. */
+/** What a property's step writes over in each of its notes. */
 internal object OverwrittenValues {
-    fun of(step: ActionStep, notes: Collection<NoteEntry>, earlier: List<ActionStep>): Map<RelativePath, String> {
-        val key = step.property.orEmpty()
+    /** What each note has in its file; a note with none is not there. */
+    fun of(step: ActionStep, notes: Collection<NoteEntry>, earlier: List<ActionStep>): Map<RelativePath, String> =
+        step.notes
+            .associateWith { path ->
+                textOf(PlanPaths.noteAt(path, earlier, notes)?.metadata?.propertyNamed(step.property.orEmpty()))
+            }.filterValues { it.isNotEmpty() }
 
-        return step.notes
-            .associateWith { path -> earlierIn(path, key, earlier) ?: heldIn(path, key, notes, earlier) }
-            .filterValues { it.isNotBlank() && it != step.value?.trim() }
-    }
+    /** What each note will have once the [earlier] steps are done, where the step changes it. */
+    fun shown(step: ActionStep, earlier: List<ActionStep>): Map<RelativePath, String> = step.notes
+        .associateWith { setBefore(step, it, earlier) ?: step.overwritten[it].orEmpty() }
+        .filterValues { it.isNotEmpty() && it != step.value?.trim() }
 
-    private fun earlierIn(path: RelativePath, key: String, earlier: List<ActionStep>): String? = PlanPaths
+    fun setBefore(step: ActionStep, path: RelativePath, earlier: List<ActionStep>): String? = PlanPaths
         .changesOf(path, earlier)
-        .lastOrNull { it.kind == ActionKind.SET_PROPERTY && PropertyKeys.isSame(it.property.orEmpty(), key) }
-        ?.value
+        .lastOrNull {
+            it.kind == ActionKind.SET_PROPERTY && PropertyKeys.isSame(it.property.orEmpty(), step.property.orEmpty())
+        }?.value
         ?.trim()
 
-    private fun heldIn(
-        path: RelativePath,
-        key: String,
-        notes: Collection<NoteEntry>,
-        earlier: List<ActionStep>
-    ): String {
-        val value = PlanPaths
-            .noteAt(path, earlier, notes)
-            ?.metadata
-            ?.propertyNamed(key)
-            ?.value
+    fun textOf(property: NoteProperty?): String = when (val value = property?.value) {
+        // An unread value's source starts with its key.
+        is PropertyValue.Other -> {
+            value.source
+                .substringAfter(FrontmatterBlocks.KEY_SEPARATOR)
+                .trimIndent()
+                .trim()
+        }
 
-        return when (value) {
-            // An unread value's source starts with its key.
-            is PropertyValue.Other -> {
-                value.source
-                    .substringAfter(FrontmatterBlocks.KEY_SEPARATOR)
-                    .trimIndent()
-                    .trim()
-            }
-
-            else -> {
-                value?.texts.orEmpty().joinToString()
-            }
+        else -> {
+            value
+                ?.texts
+                .orEmpty()
+                .joinToString()
+                .trim()
         }
     }
 }

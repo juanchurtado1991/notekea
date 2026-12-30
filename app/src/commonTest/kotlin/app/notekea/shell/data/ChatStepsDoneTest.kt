@@ -36,8 +36,8 @@ class ChatStepsDoneTest {
     fun `a property on a note changed while it was set fails the step and leaves the change`() = runTest {
         val edited = "# Home\nMine\n"
         store.texts[HOME] = edited
-        // The step's first two reads began before the person's edit; the check before writing sees it.
-        store.staleReads += listOf("# Home\n", "# Home\n")
+        // The plan's look and the step's first two reads began before the person's edit; the check before writing sees it.
+        store.staleReads += List(size = 3) { "# Home\n" }
 
         val changed = Outcome.Failure(ActionProblem.NoteChanged("Home"))
 

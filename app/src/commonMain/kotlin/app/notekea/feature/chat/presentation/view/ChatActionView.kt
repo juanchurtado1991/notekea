@@ -70,6 +70,7 @@ import app.notekea.resources.chat_problem_notes_unreviewed
 import app.notekea.resources.chat_problem_notes_unread
 import app.notekea.resources.chat_problem_nothing_to_read
 import app.notekea.resources.chat_problem_page
+import app.notekea.resources.chat_problem_property_changed
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_failed
 import app.notekea.resources.chat_problem_shared
@@ -358,6 +359,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.NoteChanged -> {
         replyString(Res.string.chat_problem_note_changed, problem.name)
+    }
+
+    is ActionProblem.PropertyChanged -> {
+        replyString(Res.string.chat_problem_property_changed, problem.property, problem.name)
     }
 
     is ActionProblem.NotWritten -> {

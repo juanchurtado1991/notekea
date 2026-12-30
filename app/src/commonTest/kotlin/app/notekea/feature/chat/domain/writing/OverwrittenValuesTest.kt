@@ -46,8 +46,16 @@ class OverwrittenValuesTest {
         composer(step, TurnTask("the author is Marta"), VAULT, notes, earlier.toList()).valueOrNull()?.overwritten
 
     @Test
-    fun `the step holds each value it writes over, a list and an unread one too`() = runTest {
-        assertEquals(mapOf(DUNE to "Ana, Luis", MAPS to "first: Eva\nlast: Ruiz"), overwritten(step))
+    fun `the step holds what each note has, a list and an unread one too, and shows what it changes`() = runTest {
+        val held = overwritten(step).orEmpty()
+
+        assertEquals(
+            listOf(
+                mapOf(DUNE to "Ana, Luis", SAPIENS to "Marta", MAPS to "first: Eva\nlast: Ruiz"),
+                mapOf(DUNE to "Ana, Luis", MAPS to "first: Eva\nlast: Ruiz")
+            ),
+            listOf(held, OverwrittenValues.shown(step.copy(overwritten = held), emptyList()))
+        )
     }
 
     @Test
@@ -56,10 +64,11 @@ class OverwrittenValuesTest {
         val before = ActionStep(ActionKind.SET_PROPERTY, listOf(DUNE), property = "authors", value = "Eva")
         val rename = ActionStep(ActionKind.RENAME, listOf(DUNE), title = "Arrakis")
         val on = step.copy(notes = listOf(renamed))
+        val held = on.copy(overwritten = overwritten(on, before, rename).orEmpty())
 
         assertEquals(
-            listOf<Map<RelativePath, String>?>(mapOf(renamed to "Ana, Luis"), mapOf(renamed to "Eva")),
-            listOf(overwritten(on, rename), overwritten(on, before, rename))
+            listOf(mapOf(renamed to "Ana, Luis"), mapOf(renamed to "Eva")),
+            listOf(listOf(rename), listOf(before, rename)).map { OverwrittenValues.shown(held, it) }
         )
     }
 

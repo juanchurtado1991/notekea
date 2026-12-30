@@ -65,6 +65,8 @@ sealed interface ActionProblem {
 
     data class NoteChanged(val name: String) : ActionProblem
 
+    data class PropertyChanged(val name: String, val property: String) : ActionProblem
+
     data class NotWritten(val name: String) : ActionProblem
 
     data class TagsUnreadable(val name: String) : ActionProblem
