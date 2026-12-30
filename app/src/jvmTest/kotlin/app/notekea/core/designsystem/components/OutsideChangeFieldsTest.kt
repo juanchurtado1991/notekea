@@ -2,6 +2,8 @@ package app.notekea.core.designsystem.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +21,8 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.designsystem.components.fields.NotekeaTitleField
+import app.notekea.core.designsystem.platform.LocalWindowCloseGuard
+import app.notekea.core.designsystem.platform.WindowCloseGuard
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,6 +60,16 @@ class OutsideChangeFieldsTest {
     @Test
     fun `a character typed in the title and taken back does not write over a change from outside`() = takenBack {
         NotekeaTitleField(value, ::save, "Title")
+    }
+
+    @Test
+    fun `a title asked to save as the note is renamed from outside does not take the new name back`() = askedToSave {
+        NotekeaTitleField(value, ::save, "Title")
+    }
+
+    @Test
+    fun `a property asked to save as its value changes from outside does not write over it`() = askedToSave {
+        NotekeaPropertyField(value, ::save)
     }
 
     @Test
@@ -108,6 +122,25 @@ class OutsideChangeFieldsTest {
         runOnIdle { value = "From outside" }
         waitForIdle()
         field().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        field().assertTextEquals("From outside")
+        assertEquals(emptyList(), saved)
+    }
+
+    // As the editor does: the change and the question to the fields come in the same frame.
+    private fun askedToSave(content: @Composable () -> Unit) = runComposeUiTest {
+        val guard = WindowCloseGuard()
+
+        show {
+            LaunchedEffect(value) { guard.beforeClose() }
+            CompositionLocalProvider(LocalWindowCloseGuard provides guard, content)
+        }
+
+        field().requestFocus()
+        field().performTextReplacement("Arepas!")
+        field().performTextReplacement("Arepas")
+        runOnIdle { value = "From outside" }
         waitForIdle()
 
         field().assertTextEquals("From outside")

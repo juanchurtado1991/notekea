@@ -59,8 +59,9 @@ fun NotekeaPropertyField(
     val focusManager = LocalFocusManager.current
     val isError = !isValid(text)
 
+    // The new value is here before the field follows it: a text equal to the last one known is then the old value.
     val commit = {
-        if (text != value && isValid(text)) onCommit(text)
+        if (text != known && text != value && isValid(text)) onCommit(text)
     }
 
     // Closing the window does not take the focus from the field.
