@@ -90,6 +90,13 @@ class JvmHardwareProbeTest {
         assertEquals(OperatingSystem.entries.map { it == OperatingSystem.MACOS }, shares)
     }
 
+    @Test
+    fun `two memory modules of any sizes are told, and none is told as more than they make`() {
+        val sizes = listOf(38.9, 19.4, 13.9, 46.7, 11.6).map { JvmHardwareProbe.installedGb((it * GIBIBYTE).toLong()) }
+
+        assertEquals(listOf(40, 20, 16, 48, 12), sizes)
+    }
+
     private companion object {
         const val GIBIBYTE = 1073741824.0
         const val TEMP_PREFIX = "notekea-drm"
