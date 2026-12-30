@@ -4,6 +4,7 @@ import app.notekea.core.common.AppDispatchers
 import app.notekea.core.common.Outcome
 import app.notekea.core.common.files.RelativePath
 import app.notekea.core.platform.data.jsonOrNull
+import app.notekea.core.platform.data.writeWhole
 import app.notekea.feature.meetings.domain.Meeting
 import app.notekea.feature.meetings.domain.MeetingError
 import app.notekea.feature.meetings.domain.MeetingStore
@@ -114,11 +115,8 @@ class OkioMeetingStore(
         null
     }
 
-    private fun save(id: String, meeting: StoredMeeting) {
-        val written = root / id / (MEETING_FILE + UNFINISHED)
-        fileSystem.write(written) { writeUtf8(Ghost.serialize(meeting)) }
-        fileSystem.atomicMove(written, root / id / MEETING_FILE)
-    }
+    private suspend fun save(id: String, meeting: StoredMeeting) =
+        fileSystem.writeWhole(root / id / MEETING_FILE, Ghost.serialize(meeting))
 
     private fun soundBytesOf(id: String, voice: MeetingVoice): Long =
         ((fileSystem.metadataOrNull(trackOf(id, voice))?.size ?: 0) - WaveHeader.BYTES).coerceAtLeast(0)
@@ -155,7 +153,6 @@ class OkioMeetingStore(
         const val MEETING_FILE = "meeting.json"
         const val OTHERS_FILE = "others.wav"
         const val YOUR_FILE = "you.wav"
-        const val UNFINISHED = ".part"
         const val MILLIS_PER_SECOND = 1_000L
     }
 }
