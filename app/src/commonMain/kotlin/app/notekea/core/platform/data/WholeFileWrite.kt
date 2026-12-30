@@ -18,8 +18,8 @@ private const val HIDDEN_PREFIX = "."
 private const val ID_LENGTH = 8
 private const val ID_PADDING = '0'
 private const val TEMPORARY_SUFFIX = ".notekea-tmp"
-private const val MOVE_ATTEMPTS = 5
-private const val MOVE_PAUSE_MILLIS = 50L
+private const val ATTEMPTS = 5
+private const val PAUSE_MILLIS = 50L
 
 internal suspend fun FileSystem.writeWhole(
     file: Path,
@@ -33,17 +33,19 @@ internal suspend fun FileSystem.writeWhole(
     beforeMove: (temporary: Path) -> Unit = {}
 ) = writeWhole(file, beforeMove) { it.writeAll(bytes) }
 
-/** Moves a file that cannot be read beside itself under a name of its own, so nothing is written over it. */
-internal fun FileSystem.setAside(file: Path) {
-    if (!exists(file)) return
+/** Copies a file that cannot be read beside itself, before another takes its place: moved, it could leave none. */
+internal fun FileSystem.setAside(file: Path): Path? {
+    if (!exists(file)) return null
+    val unread = read(file) { readByteString() }
     val stem = file.name.substringBeforeLast(EXTENSION_MARK)
     val extension = file.name.removePrefix(stem)
 
     val aside = generateSequence(1) { it + 1 }
         .map { file.resolveSibling("$stem$ASIDE$it$extension") }
-        .first { !exists(it) }
+        .first { !exists(it) || read(it) { readByteString() } == unread }
 
-    atomicMove(file, aside)
+    if (!exists(aside)) writeDurably(aside) { it.write(unread) }
+    return aside
 }
 
 private fun Path.resolveSibling(name: String): Path = parent?.div(name) ?: name.toPath()
@@ -59,7 +61,7 @@ internal suspend fun FileSystem.writeWhole(
     try {
         writeDurably(temporary, write)
         beforeMove(temporary)
-        moveRetrying(temporary, file)
+        retrying { atomicMove(temporary, file) }
     } finally {
         removeLeftover(temporary)
     }
@@ -90,15 +92,15 @@ private fun FileSystem.writeDurably(file: Path, write: (BufferedSink) -> Unit) {
     }
 }
 
-private suspend fun FileSystem.moveRetrying(source: Path, target: Path) {
-    repeat(MOVE_ATTEMPTS - 1) {
+/** Tries again what the system refuses while another program holds the file for a moment. */
+internal suspend fun <T> retrying(action: () -> T): T {
+    repeat(ATTEMPTS - 1) {
         try {
-            atomicMove(source, target)
-            return
+            return action()
         } catch (_: IOException) {
-            delay(MOVE_PAUSE_MILLIS)
+            delay(PAUSE_MILLIS)
         }
     }
 
-    atomicMove(source, target)
+    return action()
 }

@@ -21,6 +21,9 @@ class DamagedSettingsNoticeTest {
     fun `settings lost are said so until the person closes it`() = says(SettingsDamage.LOST, "starts with new settings")
 
     @Test
+    fun `settings that were missing are not told as damaged`() = says(SettingsDamage.MISSING_RESTORED, "was missing")
+
+    @Test
     fun `whole settings say nothing`() = runComposeUiTest {
         setContent { Notice(null) }
 
