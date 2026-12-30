@@ -24,8 +24,10 @@ class FillTemplateUseCase(
         title: String,
         on: CalendarDate? = null
     ): Outcome<NoteDocument, NotesError> {
-        val text = noteContentStore.read(vaultPath, template)
-            ?: return Outcome.Failure(NotesError.EntryMissing(template.value))
+        val text = when (val read = noteContentStore.readText(vaultPath, template)) {
+            is Outcome.Failure -> return read
+            is Outcome.Success -> read.value
+        }
 
         val settings = vaultSettingsReader.templatesOrDefault(vaultPath)
 
