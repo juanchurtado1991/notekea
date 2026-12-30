@@ -21,6 +21,7 @@ import app.notekea.feature.editor.presentation.model.SaveStatus
 import app.notekea.feature.editor.presentation.view.NoteFooter
 import app.notekea.feature.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.feature.graph.presentation.GraphContent
+import app.notekea.feature.meetings.presentation.MeetingsContent
 import app.notekea.feature.query.presentation.QueryContent
 import app.notekea.feature.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.feature.search.presentation.switcher.QuickSwitcherMode
@@ -97,7 +98,8 @@ private fun ActiveStatusBar(
         kind = kind,
         editor = editorState.takeIf { kind == TabKind.NOTE },
         buffer = activeEditor.buffer,
-        searchIndex = searchIndex
+        searchIndex = searchIndex,
+        recording = { RecordingFact(viewModels) }
     )
 }
 
@@ -265,6 +267,15 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
 
         TabKind.CHART -> {
             ChartTab(path, state.vaultPath)
+        }
+
+        TabKind.MEETINGS -> {
+            MeetingsContent(
+                context.viewModels.meetings.state
+                    .collectAsState()
+                    .value,
+                context.viewModels.meetings::onIntent
+            )
         }
 
         TabKind.SUGGESTIONS -> {

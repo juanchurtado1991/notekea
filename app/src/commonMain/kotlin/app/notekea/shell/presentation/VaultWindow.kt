@@ -32,6 +32,7 @@ import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.editor.presentation.view.NoteFooter
 import app.notekea.feature.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.feature.graph.presentation.viewmodel.GraphViewModel
+import app.notekea.feature.meetings.presentation.MeetingsViewModel
 import app.notekea.feature.query.presentation.viewmodel.QueryViewModel
 import app.notekea.feature.search.presentation.index.SearchIndexIntent
 import app.notekea.feature.search.presentation.index.SearchIndexNotice
@@ -161,6 +162,7 @@ private fun workspaceViewModels(
     val study: StudyViewModel = vaultViewModel(vaultPath)
     val suggestions: SuggestionsViewModel = vaultViewModel(vaultPath)
     val charts: ChartsViewModel = vaultViewModel(vaultPath)
+    val meetings: MeetingsViewModel = vaultViewModel(vaultPath)
     val workspace: WorkspaceViewModel = vaultViewModel(vaultPath)
     val editors: List<EditorViewModel> = List(Workspace.MAX_PANES) { vaultViewModel(vaultPath, it) }
 
@@ -172,6 +174,7 @@ private fun workspaceViewModels(
             study,
             suggestions,
             charts,
+            meetings,
             tree,
             PaneEditors(workspace, editors),
             palettes::onSwitcher,

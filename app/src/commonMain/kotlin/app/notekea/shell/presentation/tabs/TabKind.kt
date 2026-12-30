@@ -10,6 +10,7 @@ enum class TabKind {
     STUDY,
     CHARTS,
     CHART,
+    MEETINGS,
     SUGGESTIONS,
     MISSING
 }

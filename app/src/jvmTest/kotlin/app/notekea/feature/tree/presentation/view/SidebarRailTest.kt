@@ -25,6 +25,7 @@ class SidebarRailTest {
             SIDE_PANEL,
             VaultTreeIntent.OnTodayClick,
             TASKS,
+            MEETINGS,
             STUDY,
             CHARTS,
             QUERY,
@@ -59,6 +60,7 @@ class SidebarRailTest {
                             { intents += SEARCH },
                             { intents += QUERY },
                             { intents += TASKS },
+                            { intents += MEETINGS },
                             { intents += STUDY },
                             { intents += CHARTS },
                             { intents += SUGGESTIONS },
@@ -86,7 +88,7 @@ class SidebarRailTest {
 
     companion object {
         private const val FRAME_NANOS = 16_000_000L
-        private const val HEIGHT = 452
+        private const val HEIGHT = 485
         private const val WIDTH = 1000
         private val HEADER = listOf(
             Offset(307f, 26f),
@@ -100,9 +102,10 @@ class SidebarRailTest {
         private const val SIDE_PANEL = "side panel"
         private const val SWITCH_VAULT = "switch vault"
         private const val TASKS = "tasks"
+        private const val MEETINGS = "meetings"
         private const val STUDY = "study"
         private const val SUGGESTIONS = "suggestions"
-        private val RAIL_ROWS = listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 330f, 398f, 430f)
+        private val RAIL_ROWS = listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 330f, 362f, 431f, 463f)
         private val RAIL = RAIL_ROWS.map { Offset(20f, it) }
     }
 }

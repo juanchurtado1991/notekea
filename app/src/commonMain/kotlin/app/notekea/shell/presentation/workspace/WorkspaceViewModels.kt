@@ -10,6 +10,8 @@ import app.notekea.feature.charts.presentation.ChartsViewModel
 import app.notekea.feature.editor.presentation.model.EditorIntent
 import app.notekea.feature.graph.presentation.model.GraphIntent
 import app.notekea.feature.graph.presentation.viewmodel.GraphViewModel
+import app.notekea.feature.meetings.presentation.MeetingsIntent
+import app.notekea.feature.meetings.presentation.MeetingsViewModel
 import app.notekea.feature.query.presentation.viewmodel.QueryViewModel
 import app.notekea.feature.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.feature.suggestions.presentation.SuggestionsViewModel
@@ -25,6 +27,7 @@ internal class WorkspaceViewModels(
     val study: StudyViewModel,
     val suggestions: SuggestionsViewModel,
     val charts: ChartsViewModel,
+    val meetings: MeetingsViewModel,
     val tree: VaultTreeViewModel,
     val editors: PaneEditors,
     val onSwitcher: (QuickSwitcherIntent) -> Unit,
@@ -44,6 +47,7 @@ internal class WorkspaceViewModels(
         charts.onIntent(ChartsIntent.OnMoved(from, to))
         workspace.onIntent(WorkspaceIntent.OnRenamed(from, to))
         graph.onIntent(GraphIntent.OnRenamed(from, to))
+        meetings.onIntent(MeetingsIntent.OnRenamed(from, to))
     }
 
     fun noteRewritten(path: RelativePath) {

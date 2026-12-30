@@ -9,6 +9,7 @@ import app.notekea.feature.chat.di.jvmChatModule
 import app.notekea.feature.clips.di.jvmClipsModule
 import app.notekea.feature.documents.di.jvmDocumentsModule
 import app.notekea.feature.editor.di.jvmEditorModule
+import app.notekea.feature.meetings.di.jvmMeetingsModule
 import app.notekea.feature.settings.di.jvmSettingsModule
 import app.notekea.feature.sync.di.jvmSyncModule
 import app.notekea.feature.tree.di.jvmTreeModule
@@ -29,6 +30,7 @@ val desktopModules: List<Module> = listOf(
     jvmSyncModule,
     jvmDocumentsModule,
     jvmClipsModule,
+    jvmMeetingsModule,
     jvmVaultModule,
     jvmPostersModule
 )

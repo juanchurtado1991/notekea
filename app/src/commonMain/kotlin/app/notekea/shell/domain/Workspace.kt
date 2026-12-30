@@ -221,9 +221,11 @@ data class Workspace(val panes: List<EditorPane> = listOf(EditorPane()), val act
 
         val CHARTS = RelativePath(".notekea-charts")
 
+        val MEETINGS = RelativePath(".notekea-meetings")
+
         val SUGGESTIONS = RelativePath(".notekea-suggestions")
 
-        val TOOL_TABS = setOf(GRAPH, QUERY, TASKS, STUDY, CHARTS, SUGGESTIONS)
+        val TOOL_TABS = setOf(GRAPH, QUERY, TASKS, STUDY, CHARTS, MEETINGS, SUGGESTIONS)
         const val MAX_PANES = 2
         private const val LAST_TAB_NUMBER = 9
         val EMPTY = Workspace()

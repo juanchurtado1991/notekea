@@ -33,6 +33,7 @@ internal fun FollowTools(
     FollowTasks(viewModels, state)
     FollowStudy(viewModels, state)
     FollowCharts(viewModels, state)
+    FollowMeetings(viewModels, state)
     FollowGraph(viewModels, state, searchIndex)
 }
 

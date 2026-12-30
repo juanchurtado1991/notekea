@@ -7,6 +7,7 @@ data class SidebarRailActions(
     val onSearch: () -> Unit = {},
     val onQuery: () -> Unit = {},
     val onTasks: () -> Unit = {},
+    val onMeetings: () -> Unit = {},
     val onStudy: () -> Unit = {},
     val onCharts: () -> Unit = {},
     val onSuggestions: () -> Unit = {},
