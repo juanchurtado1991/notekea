@@ -15,6 +15,7 @@ import app.notekea.resources.Res
 import app.notekea.resources.rail_charts
 import app.notekea.resources.rail_kanban
 import app.notekea.resources.rail_label
+import app.notekea.resources.rail_meetings
 import app.notekea.resources.rail_settings
 import app.notekea.resources.rail_side_panel
 import app.notekea.resources.rail_study
@@ -112,6 +113,11 @@ private fun toolItems(
             NotekeaIcons.Tasks,
             stringResource(Res.string.rail_tasks),
             actions.onTasks
+        ),
+        NotekeaToolRailItem(
+            NotekeaIcons.Microphone,
+            stringResource(Res.string.rail_meetings),
+            actions.onMeetings
         ),
         NotekeaToolRailItem(
             NotekeaIcons.Study,

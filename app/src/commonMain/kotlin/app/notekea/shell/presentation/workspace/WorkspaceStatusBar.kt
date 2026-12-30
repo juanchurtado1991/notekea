@@ -45,7 +45,8 @@ internal fun WorkspaceStatusBar(
     kind: TabKind? = null,
     editor: EditorState? = null,
     buffer: TextFieldState? = null,
-    searchIndex: @Composable () -> Unit = {}
+    searchIndex: @Composable () -> Unit = {},
+    recording: @Composable () -> Unit = {}
 ) {
     NotekeaStatusBar(
         {
@@ -53,6 +54,8 @@ internal fun WorkspaceStatusBar(
             path?.let { Breadcrumbs(it, kind, onReveal) }
         },
         {
+            recording()
+
             if (isLoading) {
                 NotekeaStatusProgress(stringResource(Res.string.status_loading))
             }

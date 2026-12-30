@@ -66,6 +66,7 @@ internal class VaultViewModels(dispatcher: CoroutineDispatcher, overrides: Modul
         viewModel(),
         charts,
         viewModel(),
+        viewModel(),
         PaneEditors(viewModel(), listOf(viewModel())),
         {},
         {},

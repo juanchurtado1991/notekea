@@ -22,6 +22,9 @@ internal fun railActionsOf(
         viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.TASKS))
     },
     {
+        viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.MEETINGS))
+    },
+    {
         viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.STUDY))
     },
     {

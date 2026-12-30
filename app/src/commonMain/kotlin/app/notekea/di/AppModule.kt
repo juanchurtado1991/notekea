@@ -12,6 +12,7 @@ import app.notekea.feature.connections.di.connectionsModule
 import app.notekea.feature.documents.di.documentsModule
 import app.notekea.feature.editor.di.editorModule
 import app.notekea.feature.graph.di.graphModule
+import app.notekea.feature.meetings.di.meetingsModule
 import app.notekea.feature.query.di.queryModule
 import app.notekea.feature.search.di.searchModule
 import app.notekea.feature.settings.di.settingsModule
@@ -46,6 +47,7 @@ val appModule = module {
         clipsModule,
         cardsModule,
         chartsModule,
+        meetingsModule,
         suggestionsModule,
         vaultModule
     )

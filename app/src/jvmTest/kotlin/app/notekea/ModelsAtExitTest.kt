@@ -28,6 +28,7 @@ class ModelsAtExitTest {
         ModelsAtExit.release(
             engine,
             null,
+            null,
             1.seconds,
             {
                 halts++
