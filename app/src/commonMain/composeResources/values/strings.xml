@@ -1653,7 +1653,7 @@
     <string name="meetings_not_recorded">Not being recorded</string>
     <string name="meetings_nothing_heard">Nothing heard yet. If there is sound, check that the system lets Notekea record it</string>
     <string name="meetings_consent">Tell the others before you record: in many places you need their permission.</string>
-    <string name="meetings_model_needed">To write the note, Notekea needs a speech model that runs on this computer. It is downloaded once, and you can record without it: the sound waits. An hour of talk takes from 7 to 20 minutes to write.</string>
+    <string name="meetings_model_needed">To write the note, Notekea needs a speech model that runs on this computer. It is downloaded once, and you can record without it: the sound waits. An hour of meeting takes from 10 to 30 minutes to write.</string>
     <string name="meetings_model_download">Download (%1$s)</string>
     <string name="meetings_model_progress">Download of the speech model</string>
     <string name="meetings_model_here">Speech model: %1$s on this computer</string>
@@ -1677,6 +1677,7 @@
     <string name="meetings_error_kept">%1$s The sound is kept.</string>
     <string name="meetings_error_no_device">There is nothing that plays sound to listen to.</string>
     <string name="meetings_error_no_microphone">No microphone was found.</string>
+    <string name="meetings_error_not_open">The sound does not open yet. If the system asks for permission, allow it.</string>
     <string name="meetings_error_not_allowed">The system does not let Notekea listen. Allow it in the system settings.</string>
     <string name="meetings_error_not_supported">This system does not let programs hear what the computer plays. On a Mac it takes macOS 14.4 or later.</string>
     <string name="meetings_error_storage">The recording could not be saved. Check the space left on the disk.</string>

@@ -104,7 +104,7 @@ class CoroutineMeetingRecorder(
         }
     }
 
-    /** A device that is not there may come, as one waiting for a permission does. Only when none did it gives up. */
+    /** A device may come, or open once the person allows it. It gives up only when no voice has one to wait for. */
     private suspend fun follow(
         id: String,
         voice: MeetingVoice,
@@ -117,8 +117,10 @@ class CoroutineMeetingRecorder(
         while (true) {
             val problem = track.listen()
             val session = current.updateAndGet { it?.copy(problems = it.problems + (voice to problem)) }
-            val isNothingHeard = session?.problems?.keys == voices && written.load() == 0L
-            if (problem !is MeetingError.NoDevice || isNothingHeard) return problem
+            val problems = session?.problems.orEmpty()
+            val isWaiting = problem is MeetingError.NotOpen || problem is MeetingError.NoDevice
+            val isHopeless = problems.keys == voices && problems.values.none { it is MeetingError.NotOpen }
+            if (!isWaiting || (isHopeless && written.load() == 0L)) return problem
             delay(TRY_AGAIN)
         }
     }

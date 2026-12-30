@@ -113,6 +113,25 @@ class CoroutineMeetingRecorderTest {
     }
 
     @Test
+    fun `while the system asks the person for permission it goes on trying, though nothing else is heard`() = runTest {
+        sound.refusals[MeetingVoice.OTHERS] = 3
+        sound.pieces[MeetingVoice.OTHERS] = listOf(1.seconds to SECOND)
+        val recorder = recorder()
+
+        recorder.start(VAULT, setOf(MeetingVoice.OTHERS))
+        advanceTimeBy(5.seconds)
+        assertEquals(
+            mapOf<MeetingVoice, MeetingError>(MeetingVoice.OTHERS to MeetingError.NotOpen(MeetingVoice.OTHERS)),
+            recorder.session.value?.problems
+        )
+        advanceTimeBy(3.seconds)
+        recorder.stop()
+
+        val ended = recorder.ended.first()
+        assertEquals(listOf(7.seconds, null), listOf(ended.meeting?.length, ended.error))
+    }
+
+    @Test
     fun `with nothing to listen to it ends, says why and leaves nothing behind`() = runTest {
         MeetingVoice.entries.forEach { sound.problems[it] = MeetingError.NoDevice(it) }
         val recorder = recorder()

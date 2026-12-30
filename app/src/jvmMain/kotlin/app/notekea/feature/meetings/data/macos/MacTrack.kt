@@ -8,16 +8,15 @@ import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.TargetDataLine
 
-/** The sound of the device named [name], or of the one in use, as Java gives it. */
-internal class MacTrack(name: String?, private val onClose: () -> Unit = {}) : SoundTrack {
-    private val line: TargetDataLine = open(name)
-    private val part = ByteArray(PART_BYTES)
-
+/** The sound of a device, as Java gives it. */
+internal class MacTrack(private val line: TargetDataLine, private val onClose: () -> Unit = {}) : SoundTrack {
     override val isOpen: Boolean get() = line.isOpen
 
-    override fun next(): List<ByteArray> {
-        val read = line.read(part, 0, part.size)
-        return if (read > 0) listOf(part.copyOf(read)) else emptyList()
+    // Only what is there: a device that stops giving sound would keep a longer read waiting forever.
+    override fun next(): ByteArray {
+        Thread.sleep(PAUSE_MILLIS)
+        val heard = ByteArray(line.available())
+        return heard.copyOf(line.read(heard, 0, heard.size))
     }
 
     override fun close() {
@@ -25,24 +24,25 @@ internal class MacTrack(name: String?, private val onClose: () -> Unit = {}) : S
         onClose()
     }
 
-    private fun open(name: String?): TargetDataLine = try {
-        val device = name?.let { wanted ->
-            AudioSystem.getMixerInfo().firstOrNull { it.name == wanted } ?: throw IOException(NOT_OPEN)
-        }
+    companion object {
+        private const val NOT_OPEN = "The device does not open"
+        private const val PAUSE_MILLIS = 100L
+        private val FORMAT = AudioFormat(SoundFrames.SAMPLES_PER_SECOND.toFloat(), Short.SIZE_BITS, 1, true, false)
 
-        AudioSystem.getTargetDataLine(FORMAT, device).apply {
-            open(FORMAT)
-            start()
-        }
-    } catch (exception: LineUnavailableException) {
-        throw IOException(NOT_OPEN, exception)
-    } catch (exception: IllegalArgumentException) {
-        throw IOException(NOT_OPEN, exception)
-    }
+        /** The device named [name], or the one in use. */
+        fun lineOf(name: String?): TargetDataLine = try {
+            val device = name?.let { wanted ->
+                AudioSystem.getMixerInfo().firstOrNull { it.name == wanted } ?: throw IOException(NOT_OPEN)
+            }
 
-    private companion object {
-        const val NOT_OPEN = "The device does not open"
-        const val PART_BYTES = SoundFrames.BYTES_PER_SECOND / 10
-        val FORMAT = AudioFormat(SoundFrames.SAMPLES_PER_SECOND.toFloat(), Short.SIZE_BITS, 1, true, false)
+            AudioSystem.getTargetDataLine(FORMAT, device).apply {
+                open(FORMAT)
+                start()
+            }
+        } catch (exception: LineUnavailableException) {
+            throw IOException(NOT_OPEN, exception)
+        } catch (exception: IllegalArgumentException) {
+            throw IOException(NOT_OPEN, exception)
+        }
     }
 }
