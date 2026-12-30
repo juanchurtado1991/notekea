@@ -19,14 +19,24 @@ internal class KeptPlace(private val asked: String, selection: TextRange, val vi
 
     fun follow(now: String) {
         if (now == text) return
-        val start = CarriedEdit.offsetAfter(selection.min, text, now)
-        val end = CarriedEdit.offsetAfter(selection.max, text, now)
-        // Text written right before what is held moves it, though it leaves its first offset where it was.
-        val moved = selection.min + now.length - text.length
-        val heldAt = listOf(start, moved).firstOrNull { it >= 0 && now.startsWith(held, it) }
+        val grown = now.length - text.length
+
+        selection = when {
+            now.startsWith(text.substring(0, selection.max)) -> selection
+
+            now.endsWith(text.substring(selection.min)) -> TextRange(selection.min + grown, selection.max + grown)
+
+            // It changed, or the text on both sides of it did: only one written once can be told from another.
+            else -> onceIn(now)
+                ?.takeIf { onceIn(text) != null }
+                ?.let { TextRange(it, it + held.length) }
+                ?: TextRange(CarriedEdit.offsetAfter(selection.max, text, now))
+        }
+
         text = now
-        selection = heldAt?.let { TextRange(it, it + held.length) } ?: TextRange(end)
     }
+
+    private fun onceIn(text: String): Int? = text.indexOf(held).takeIf { it >= 0 && it == text.lastIndexOf(held) }
 
     private fun linesOf(text: String, range: TextRange): String =
         text.substring(text.lineStartAt(range.min), text.lineEndAt(range.max))
