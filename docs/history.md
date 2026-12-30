@@ -1251,6 +1251,8 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   leave the new name over an empty file. One that could not be read was taken as empty, and the next save wrote over
   it: the vaults, the bookmarks and the preferences went without a word. The notes had a durable write and the chats'
   history a way to set a damaged file aside. Both serve every small file now.
+- **Bookmarks on closing.** The window waited for the tree's sort and the tabs to be saved, and not for the bookmarks. A
+  save that reaches the disk takes longer, and 1.13-04 of the Auto-Test then lost a move once.
 - **The Recycle Bin.** `Desktop.moveToTrash` answers yes on Windows for a drive that has no bin, and the note is
   erased. A list of drive types would only guess. Windows is asked how many entries that drive's bin has, before and
   after, and a copy is kept until the answer.

@@ -162,6 +162,7 @@ class VaultTreeViewModel(
                 launchGuarded(::showUnexpectedError) {
                     renaming.awaitLinks()
                     saving.join()
+                    bookmarks.awaitSaved()
                 }.invokeOnCompletion { intent.done.complete(Unit) }
             }
 
