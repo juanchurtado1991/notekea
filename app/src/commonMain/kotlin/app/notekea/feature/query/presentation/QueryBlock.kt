@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -138,7 +139,7 @@ private fun FoundRows(query: VaultQuery, result: QueryResult, onIntent: (QueryIn
         .rows
         .take(n = MAX_ROWS)
         .forEachIndexed { index, row ->
-            QueryTableRow(row, index, result.columns, onIntent)
+            key(row.path) { QueryTableRow(row, index, result.columns, onIntent) }
         }
 
     if (result.rows.size > MAX_ROWS) {

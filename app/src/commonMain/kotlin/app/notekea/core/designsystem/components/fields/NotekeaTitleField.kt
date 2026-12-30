@@ -38,13 +38,23 @@ fun NotekeaTitleField(
     isError: Boolean = false,
     onEdit: () -> Unit = {}
 ) {
-    val state = remember(value) { TextFieldState(value) }
+    val state = remember { TextFieldState(value) }
+
+    var known by remember { mutableStateOf(value) }
 
     val focusManager = LocalFocusManager.current
 
     var isFocused by remember { mutableStateOf(false) }
 
     val currentOnEdit by rememberUpdatedState(onEdit)
+
+    // A change from outside does not take what is being typed.
+    LaunchedEffect(value) {
+        val text = state.text.toString()
+        val isTyped = isFocused && text != known
+        known = value
+        if (!isTyped && text != value) state.setTextAndPlaceCursorAtEnd(value)
+    }
 
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.drop(count = 1).collect { currentOnEdit() }

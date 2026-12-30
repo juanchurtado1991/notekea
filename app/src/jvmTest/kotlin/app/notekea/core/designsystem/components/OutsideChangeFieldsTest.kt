@@ -1,0 +1,86 @@
+package app.notekea.core.designsystem.components
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.core.designsystem.components.fields.NotekeaPropertyField
+import app.notekea.core.designsystem.components.fields.NotekeaTitleField
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalTestApi::class)
+class OutsideChangeFieldsTest {
+    private var value by mutableStateOf("Arepas")
+    private val saved = mutableListOf<String>()
+
+    @Test
+    fun `what is being typed in a property stays when its value changes from outside`() = typedStays {
+        NotekeaPropertyField(value, ::save)
+    }
+
+    @Test
+    fun `what is being typed in the title stays when the note is renamed from outside`() = typedStays {
+        NotekeaTitleField(value, ::save, "Title")
+    }
+
+    @Test
+    fun `a property nobody is typing in follows its value, also after a change of one's own`() = follows {
+        NotekeaPropertyField(value, ::save)
+    }
+
+    @Test
+    fun `a title nobody is typing in follows the note's name, also after a change of one's own`() = follows {
+        NotekeaTitleField(value, ::save, "Title")
+    }
+
+    private fun typedStays(content: @Composable () -> Unit) = runComposeUiTest {
+        show(content)
+        field().requestFocus()
+        field().performTextReplacement("Pancakes")
+        runOnIdle { value = "From outside" }
+        waitForIdle()
+        field().assertTextEquals("Pancakes")
+        field().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        assertEquals(listOf("Pancakes"), saved)
+    }
+
+    private fun follows(content: @Composable () -> Unit) = runComposeUiTest {
+        show(content)
+        field().requestFocus()
+        runOnIdle { value = "Focused only" }
+        waitForIdle()
+        field().assertTextEquals("Focused only")
+        field().performTextReplacement("Pancakes")
+        field().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        runOnIdle { value = "From outside" }
+        waitForIdle()
+        field().assertTextEquals("From outside")
+    }
+
+    private fun ComposeUiTest.show(content: @Composable () -> Unit) = setContent {
+        NotekeaTheme(false) { Column { content() } }
+    }
+
+    private fun ComposeUiTest.field() = onNode(hasSetTextAction())
+
+    private fun save(text: String) {
+        saved += text
+        value = text
+    }
+}
