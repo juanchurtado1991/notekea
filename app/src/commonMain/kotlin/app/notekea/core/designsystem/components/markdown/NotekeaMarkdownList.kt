@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import app.notekea.core.common.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.common.markdown.LineMarks
 import app.notekea.core.common.markdown.ListGlyphs
 import app.notekea.core.common.markdown.MarkdownSyntax
 import com.mikepenz.markdown.compose.LocalMarkdownComponents
@@ -23,8 +24,6 @@ import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
-
-private const val DONE_STATE = 'x'
 
 private val ITEM_MARKS = setOf(
     GFMTokenTypes.CHECK_BOX,
@@ -76,7 +75,8 @@ private fun ListItem(
     }
 
     val text = blocks.firstOrNull()?.takeIf { it.type == MarkdownElementTypes.PARAGRAPH }
-    val marks = marksOf(content, item)
+    val line = lineOf(content, item)
+    val marks = ListGlyphs.of(line.replaceFirst(MarkdownSyntax.QUOTE_MARKS, ""))
     val boxStart = ListGlyphs.boxIn(marks)
 
     fun toggle() {
@@ -97,7 +97,7 @@ private fun ListItem(
             TaskBoxOver(
                 layout,
                 boxStart,
-                marks[boxStart + 1] == DONE_STATE,
+                LineMarks.of(line).isDone,
                 { toggle() }
             )
         }
@@ -120,12 +120,10 @@ private fun ListItem(
         }
 }
 
-private fun marksOf(content: String, item: ASTNode): String {
+private fun lineOf(content: String, item: ASTNode): String {
     val before = content.substring(0, item.startOffset)
     val start = before.lastIndexOf(char = NEW_LINE_CHAR) + 1
-    val line = content.substring(startIndex = start).substringBefore(NEW_LINE_CHAR)
-
-    return ListGlyphs.of(line.replaceFirst(MarkdownSyntax.QUOTE_MARKS, ""))
+    return content.substring(startIndex = start).substringBefore(NEW_LINE_CHAR)
 }
 
 private fun prefixOf(marks: String, boxStart: Int?): AnnotatedString = buildAnnotatedString {

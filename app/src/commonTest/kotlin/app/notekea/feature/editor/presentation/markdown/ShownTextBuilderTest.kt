@@ -95,10 +95,10 @@ class ShownTextBuilderTest {
     }
 
     @Test
-    fun `a task keeps its brackets, for the box drawn over them, without its mark, in from its list`() {
+    fun `a task keeps its brackets, for the box drawn over them, as wide checked or not, in from its list`() {
         val note = "- [ ] buy\n  - [x] done\n* plain"
 
-        assertEquals("[ ] buy\n\u2002\u2002[x] done\n• plain", shown(note).text)
+        assertEquals("[ ] buy\n\u2002\u2002[ ] done\n• plain", shown(note).text)
     }
 
     @Test

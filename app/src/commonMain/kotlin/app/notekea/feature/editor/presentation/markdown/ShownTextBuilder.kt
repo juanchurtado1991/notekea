@@ -2,6 +2,7 @@ package app.notekea.feature.editor.presentation.markdown
 
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.common.markdown.ListGlyphs
+import app.notekea.core.common.markdown.MarkdownSyntax
 
 /** The last one built is kept while its text is the same, so moving the cursor causes no new layout. */
 class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHighlighter()) {
@@ -100,10 +101,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
             glyphs += IndexedValue(list, ListGlyphs.BULLET)
         } else {
             hidden += list until box
-
-            if (source[box + 1] == 'X') {
-                glyphs += IndexedValue(box + 1, 'x')
-            }
+            glyphs += IndexedValue(box + 1, MarkdownSyntax.TASK_OPEN_STATE)
         }
     }
 
