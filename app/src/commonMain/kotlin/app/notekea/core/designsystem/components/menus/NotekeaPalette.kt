@@ -104,7 +104,8 @@ fun NotekeaPalette(
 /** What is under an open palette may ask for the keyboard late, as the editor of a note just opened does. */
 private fun Modifier.holdKeyboard(field: FocusRequester): Modifier = focusProperties {
     onExit = {
-        if (requestedFocusDirection in TAB_DIRECTIONS) field.requestFocus() else cancelFocusChange()
+        if (requestedFocusDirection in TAB_DIRECTIONS) field.requestFocus()
+        cancelFocusChange()
     }
 }.focusGroup()
 
