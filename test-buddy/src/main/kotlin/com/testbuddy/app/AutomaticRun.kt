@@ -2,19 +2,22 @@ package com.testbuddy.app
 
 import java.nio.file.Path
 import kotlin.concurrent.thread
+import kotlin.io.path.appendText
+import kotlin.io.path.writeText
 
 internal class AutomaticRun(
     private val log: Path,
     private val onEvent: (RunnerEvent) -> Unit,
     private val onEnd: (exitCode: Int) -> Unit,
-    private val startProcess: () -> Process = {
-        AppProcess.start(AppProcess.runnerArguments())
+    private val startProcess: (log: Path) -> Process = {
+        AppProcess.start(AppProcess.runnerArguments(), log = it)
     }
 ) {
     private var process: Process? = null
 
     fun start() {
-        val started = startProcess()
+        log.writeText("")
+        val started = startProcess(log)
         process = started
 
         thread(isDaemon = true, name = "test-buddy-run") {
@@ -31,10 +34,12 @@ internal class AutomaticRun(
     }
 
     private fun read(started: Process) {
-        log.toFile().bufferedWriter().use { writer ->
-            started.inputStream.bufferedReader().forEachLine { line ->
-                val event = RunnerEvent.parse(line)
-                if (event == null) writer.appendLine(line) else onEvent(event)
+        started.inputStream.bufferedReader().forEachLine { line ->
+            val event = RunnerEvent.parse(line)
+
+            when {
+                event != null -> onEvent(event)
+                line.isNotEmpty() -> log.appendText("$line\n")
             }
         }
     }
