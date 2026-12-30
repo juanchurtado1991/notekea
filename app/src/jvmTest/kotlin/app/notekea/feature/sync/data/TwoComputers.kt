@@ -23,6 +23,10 @@ abstract class TwoComputers(name: String) {
     protected val git = JGitRepository(JvmAppDispatchers(), Clock.System, locks, removals)
 
     init {
+        makeRemote()
+    }
+
+    protected fun makeRemote() {
         Git
             .init()
             .setBare(true)
