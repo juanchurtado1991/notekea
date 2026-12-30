@@ -2,14 +2,17 @@ package app.notekea.feature.chat.domain.replies
 
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.feature.chat.domain.model.ModelJson
+import app.notekea.feature.chat.domain.model.fieldsOf
 import app.notekea.feature.chat.domain.prompt.HelpTopicPrompt
 
-internal class HelpTopicReader(private val llmEngine: LlmEngine) {
+internal class HelpTopicReader(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     suspend fun topicsOf(question: String, guide: HelpGuide): List<HelpTopic>? {
         if (guide.topics.isEmpty()) return emptyList()
 
-        val reply = ModelQuestion.jsonOf(
+        val reply = ModelQuestion.fieldsOf(
             llmEngine,
+            modelJson,
             HelpTopicPrompt.messagesOf(question, guide.topics),
             MAX_TOKENS,
             HelpTopicPrompt.schemaOf(guide.topics.size)

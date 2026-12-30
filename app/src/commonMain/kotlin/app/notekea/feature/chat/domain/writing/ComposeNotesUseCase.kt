@@ -29,6 +29,7 @@ import app.notekea.feature.chat.domain.actions.NoteFileName
 import app.notekea.feature.chat.domain.actions.PlanPaths
 import app.notekea.feature.chat.domain.actions.UrlsNamed
 import app.notekea.feature.chat.domain.language.SpokenLanguage
+import app.notekea.feature.chat.domain.model.ModelJson
 import app.notekea.feature.chat.domain.prompt.WritePrompt
 import app.notekea.feature.chat.domain.turn.TurnTask
 
@@ -36,14 +37,15 @@ class ComposeNotesUseCase(
     private val llmEngine: LlmEngine,
     private val noteTextCache: NoteTextCache,
     private val notesReader: TextNotesReader,
+    modelJson: ModelJson,
     private val clipper: WebPageClipper? = null,
     private val cardMaker: CardMaker? = null,
     private val chartMaker: ChartMaker? = null,
     private val fillTemplate: FillTemplateUseCase? = null
 ) {
-    private val notesWriter = NotesWriter(llmEngine, noteTextCache)
+    private val notesWriter = NotesWriter(llmEngine, noteTextCache, modelJson)
     private val attachedTexts = AttachedTexts(noteTextCache)
-    private val clipReader = ClipReader(llmEngine)
+    private val clipReader = ClipReader(llmEngine, modelJson)
     private val rewriter = NoteRewriter(llmEngine, noteTextCache)
     private val textNotes = TextNotesComposer(llmEngine, notesReader)
 

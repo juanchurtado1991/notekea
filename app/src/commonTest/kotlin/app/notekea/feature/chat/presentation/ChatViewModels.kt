@@ -102,7 +102,7 @@ internal fun chatViewModel(
     return ChatViewModel(
         VAULT,
         ConverseUseCase(engine, cache),
-        AnswerHelpUseCase(engine, { guide }),
+        AnswerHelpUseCase(engine, { guide }, GhostModelJson()),
         DescribeVaultUseCase(
             engine,
             cache,
@@ -112,7 +112,8 @@ internal fun chatViewModel(
                 FakeLocalCalendar(),
                 clock,
                 FakeAppDispatchers(Dispatchers.Unconfined)
-            )
+            ),
+            GhostModelJson()
         ),
         PreviewPlatformConventions.linux,
         CompactChatUseCase(engine),

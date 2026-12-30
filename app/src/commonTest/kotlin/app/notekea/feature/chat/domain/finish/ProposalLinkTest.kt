@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
@@ -24,7 +25,8 @@ class ProposalLinkTest {
         ComposeNotesUseCase(
             FakeLlmEngine(),
             NoteTextCache(FakeNoteContentStore()),
-            GhostTextNotesReader()
+            GhostTextNotesReader(),
+            GhostModelJson()
         )
     )
 

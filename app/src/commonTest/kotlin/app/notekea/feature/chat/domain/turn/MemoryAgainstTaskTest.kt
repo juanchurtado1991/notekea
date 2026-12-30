@@ -4,6 +4,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.finish.AgentFinalAnswer
 import app.notekea.feature.chat.domain.frame.FrameCount
 import app.notekea.feature.chat.domain.frame.FrameReason
@@ -73,7 +74,7 @@ class MemoryAgainstTaskTest {
     fun `the answer is written knowing what the memory says`() = runTest {
         engine.reply = { "Her phone is **8855-2310**." }
 
-        AgentFinalAnswer(llmEngine = engine).written(
+        AgentFinalAnswer(llmEngine = engine, GhostModelJson()).written(
             TurnTask("what is my sister's phone?"),
             foundOf("read \"Rosa Quesada\":\nphone: 8855-2310"),
             "",

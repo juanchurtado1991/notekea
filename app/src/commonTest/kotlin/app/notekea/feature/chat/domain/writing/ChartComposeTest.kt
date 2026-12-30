@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.files.FakeNoteFileOperations
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.text.NoteTextCache
 import app.notekea.feature.charts.data.GhostChartCodec
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
@@ -28,6 +29,7 @@ class ChartComposeTest {
         FakeLlmEngine(),
         NoteTextCache(store),
         GhostTextNotesReader(),
+        GhostModelJson(),
         chartMaker = ChartsForChat(codec, store, files)
     )
 

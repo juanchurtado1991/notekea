@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
@@ -25,7 +26,8 @@ class WrittenPropertiesTest {
     private val composer = ComposeNotesUseCase(
         engine,
         NoteTextCache(store),
-        GhostTextNotesReader()
+        GhostTextNotesReader(),
+        GhostModelJson()
     )
 
     @Test

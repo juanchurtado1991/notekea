@@ -5,6 +5,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
@@ -67,7 +68,8 @@ class PageSourcesTest {
         val compose = ComposeNotesUseCase(
             engine,
             NoteTextCache(FakeNoteContentStore()),
-            GhostTextNotesReader()
+            GhostTextNotesReader(),
+            GhostModelJson()
         )
 
         val page = ReadPage("https://example.org/arepas", "Arepas\nCorn flour and salt.")

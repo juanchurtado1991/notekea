@@ -1,6 +1,7 @@
 package app.notekea.feature.chat.domain.answer
 
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.domain.finish.AgentFinalAnswer
 import app.notekea.feature.chat.domain.turn.TurnTask
 import app.notekea.feature.chat.domain.turn.foundOf
@@ -55,7 +56,7 @@ class SumsCheckedTest {
                 if (isQuestion) "{\"holds\": \"all\"}" else "It is $sum."
             }
 
-            val answer = AgentFinalAnswer(llmEngine = engine).written(
+            val answer = AgentFinalAnswer(llmEngine = engine, GhostModelJson()).written(
                 TurnTask("what is the budget?"),
                 foundOf("read Budget:\nRent 4500, insurance 300."),
                 "",

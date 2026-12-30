@@ -6,13 +6,18 @@ import app.notekea.feature.chat.domain.ChatExchange
 import app.notekea.feature.chat.domain.answer.AnswerStep
 import app.notekea.feature.chat.domain.answer.streamedReply
 import app.notekea.feature.chat.domain.language.inLanguage
+import app.notekea.feature.chat.domain.model.ModelJson
 import app.notekea.feature.chat.domain.prompt.HelpPrompt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-class AnswerHelpUseCase(private val llmEngine: LlmEngine, private val guideSource: HelpGuideSource) {
-    private val topicReader = HelpTopicReader(llmEngine)
+class AnswerHelpUseCase(
+    private val llmEngine: LlmEngine,
+    private val guideSource: HelpGuideSource,
+    modelJson: ModelJson
+) {
+    private val topicReader = HelpTopicReader(llmEngine, modelJson)
 
     operator fun invoke(
         question: String,

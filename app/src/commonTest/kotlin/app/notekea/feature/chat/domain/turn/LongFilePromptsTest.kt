@@ -33,7 +33,7 @@ class LongFilePromptsTest {
     private val cache = NoteTextCache(store)
     private val lease = RelativePath("Lease.md")
     private val notes = listOf(entry(lease.value))
-    private val composer = ComposeNotesUseCase(engine, cache, GhostTextNotesReader())
+    private val composer = ComposeNotesUseCase(engine, cache, GhostTextNotesReader(), GhostModelJson())
 
     private fun contextOf(tokens: Int) {
         engine.readiness = Outcome.Success(LlmModelInfo(contextTokens = tokens))

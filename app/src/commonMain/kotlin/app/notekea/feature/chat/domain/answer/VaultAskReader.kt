@@ -5,9 +5,11 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.core.notes.domain.files.TextFolder
+import app.notekea.feature.chat.domain.model.ModelJson
+import app.notekea.feature.chat.domain.model.fieldsOf
 import app.notekea.feature.chat.domain.prompt.OverviewKind
 
-internal class VaultAskReader(private val llmEngine: LlmEngine) {
+internal class VaultAskReader(private val llmEngine: LlmEngine, private val modelJson: ModelJson) {
     suspend fun askOf(question: String, notes: Collection<NoteEntry>): VaultAsk {
         val reply = replyOf(OverviewKind.messagesOf(question), OverviewKind.SCHEMA)
 
@@ -33,12 +35,11 @@ internal class VaultAskReader(private val llmEngine: LlmEngine) {
 
         val reply = replyOf(OverviewKind.folderMessagesOf(question, named), OverviewKind.folderSchemaOf(named))
 
-        return OverviewKind.folderOf(reply, named)
+        return OverviewKind.folderOf(named, reply)
     }
 
-    private suspend fun replyOf(messages: List<ChatMessage>, schema: String): String = ModelQuestion
-        .jsonOf(llmEngine, messages, MAX_TOKENS, schema)
-        .orEmpty()
+    private suspend fun replyOf(messages: List<ChatMessage>, schema: String): Map<String, String>? =
+        ModelQuestion.fieldsOf(llmEngine, modelJson, messages, MAX_TOKENS, schema)
 
     private fun wordsOf(text: String): String = TextFolder
         .words(text = text)

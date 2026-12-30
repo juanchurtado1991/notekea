@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.data.GhostModelJson
 import app.notekea.feature.chat.data.GhostTextNotesReader
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
@@ -18,7 +19,7 @@ import kotlinx.coroutines.test.runTest
 class SourceLinksTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val compose = ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader())
+    private val compose = ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader(), GhostModelJson())
 
     private val contract = RelativePath("Docs/Contract.pdf")
     private val plan = RelativePath("Garden/Plan.md")

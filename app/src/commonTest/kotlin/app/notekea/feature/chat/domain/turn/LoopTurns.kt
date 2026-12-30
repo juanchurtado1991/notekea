@@ -42,6 +42,7 @@ fun loopTurn(
             engine,
             cache,
             GhostTextNotesReader(),
+            GhostModelJson(),
             clipper
         )
     ),

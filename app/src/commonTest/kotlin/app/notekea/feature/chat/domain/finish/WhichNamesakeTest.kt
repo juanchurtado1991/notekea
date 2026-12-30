@@ -30,7 +30,7 @@ class WhichNamesakeTest {
 
     private val proposal = ProposalCheck(
         CheckPlanUseCase(),
-        ComposeNotesUseCase(engine, NoteTextCache(FakeNoteContentStore()), GhostTextNotesReader())
+        ComposeNotesUseCase(engine, NoteTextCache(FakeNoteContentStore()), GhostTextNotesReader(), GhostModelJson())
     )
 
     private val texts = mapOf(
@@ -39,7 +39,7 @@ class WhichNamesakeTest {
     )
 
     private val end =
-        TurnEnd(AgentFinalAnswer(engine), proposal, ProposalReview(engine, json), replyLines = FakeReplyLines())
+        TurnEnd(AgentFinalAnswer(engine, json), proposal, ProposalReview(engine, json), replyLines = FakeReplyLines())
 
     private val which = WhichNamesake(end) { _, _ -> texts }
 

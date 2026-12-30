@@ -10,6 +10,7 @@ import app.notekea.feature.chat.domain.answer.VaultAskReader
 import app.notekea.feature.chat.domain.answer.streamedReply
 import app.notekea.feature.chat.domain.context.ModelProfile
 import app.notekea.feature.chat.domain.language.inLanguage
+import app.notekea.feature.chat.domain.model.ModelJson
 import app.notekea.feature.chat.domain.prompt.OverviewKind
 import app.notekea.feature.chat.domain.prompt.OverviewPrompt
 import kotlinx.coroutines.flow.Flow
@@ -19,7 +20,8 @@ import kotlinx.coroutines.flow.flow
 class DescribeVaultUseCase(
     private val llmEngine: LlmEngine,
     private val noteTextCache: NoteTextCache,
-    private val vaultFindings: VaultFindings
+    private val vaultFindings: VaultFindings,
+    private val modelJson: ModelJson
 ) {
     operator fun invoke(
         question: String,
@@ -27,7 +29,7 @@ class DescribeVaultUseCase(
         notes: Collection<NoteEntry>,
         language: String? = null
     ): Flow<AnswerStep> = flow {
-        val ask = VaultAskReader(llmEngine = llmEngine).askOf(question, notes)
+        val ask = VaultAskReader(llmEngine, modelJson).askOf(question, notes)
 
         val told = notes.filter { note ->
             ask.folder == null || ask.folder in note.folders

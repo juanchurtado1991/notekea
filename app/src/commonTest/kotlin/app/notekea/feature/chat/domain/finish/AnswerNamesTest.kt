@@ -1,13 +1,14 @@
 package app.notekea.feature.chat.domain.finish
 
 import app.notekea.core.llm.domain.FakeLlmEngine
-import kotlinx.coroutines.test.runTest
+import app.notekea.feature.chat.data.GhostModelJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class AnswerNamesTest {
     private val engine = FakeLlmEngine().apply { cutsReplies = true }
-    private val answerNames = AnswerNames(engine)
+    private val answerNames = AnswerNames(engine, GhostModelJson())
 
     private val guests = listOf("Ana", "Luis", "Marta", "Pablo", "Eva", "Jonas", "Olga", "Samuel", "Rosa", "Hugo") +
         listOf("Inés", "Bruno", "Clara", "Iker", "Nadia", "Tomás", "Vera", "Marco", "Lucía", "Emil") +
@@ -24,6 +25,18 @@ class AnswerNamesTest {
             listOf(guests, guests.dropLast(1)).map { found -> answerNames.isBacked("who comes?", answer, found) }
         )
         assertEquals(false, engine.options.any { "maxItems" in it.jsonSchema.orEmpty() })
+    }
+
+    @Test
+    fun `a name that holds a bracket or quotes is read whole, and so are those after it`() = runTest {
+        val answer = "Read: Dune [1965], The \"Red\" Book, Emma."
+        engine.reply = { """{"names":["Dune [1965]","The \"Red\" Book","Emma"],"aside":[]}""" }
+
+        assertEquals(
+            listOf(true, false),
+            listOf("Dune [1965], The \"Red\" Book, Emma", "Dune [1965], The \"Red\" Book")
+                .map { found -> answerNames.isBacked("what did I read?", answer, listOf(found)) }
+        )
     }
 
     @Test

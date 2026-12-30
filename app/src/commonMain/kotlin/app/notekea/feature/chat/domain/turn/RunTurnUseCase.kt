@@ -67,7 +67,7 @@ class RunTurnUseCase(
     private val oneOrMore = OneOrMore(llmEngine, modelJson)
 
     private val turnEnd = TurnEnd(
-        AgentFinalAnswer(llmEngine),
+        AgentFinalAnswer(llmEngine, modelJson),
         proposal,
         ProposalReview(llmEngine, modelJson),
         { understanding.isAboutPerson(it) },
@@ -88,7 +88,7 @@ class RunTurnUseCase(
 
     private val router = TurnRouter(llmEngine, modelJson)
 
-    private val understanding = TurnUnderstanding(router, HelpTopicReader(llmEngine), helpGuide)
+    private val understanding = TurnUnderstanding(router, HelpTopicReader(llmEngine, modelJson), helpGuide)
 
     private val start = TurnStart(
         llmEngine,

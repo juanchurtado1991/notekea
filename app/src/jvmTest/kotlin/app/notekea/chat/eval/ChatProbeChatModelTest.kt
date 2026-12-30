@@ -355,12 +355,14 @@ class ChatProbeChatModelTest {
             ConverseUseCase(engine, cache),
             AnswerHelpUseCase(
                 engine,
-                { guide }
+                { guide },
+                GhostModelJson()
             ),
             DescribeVaultUseCase(
                 engine,
                 cache,
-                ProbeFindings.of()
+                ProbeFindings.of(),
+                GhostModelJson()
             ),
             PreviewPlatformConventions.linux,
             CompactChatUseCase(engine),
@@ -421,6 +423,7 @@ class ChatProbeChatModelTest {
                     engine,
                     cache,
                     GhostTextNotesReader(),
+                    GhostModelJson(),
                     cardMaker = cards,
                     chartMaker = probeCharts(fileSystem, dispatchers)
                 )

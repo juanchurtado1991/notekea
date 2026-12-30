@@ -49,10 +49,10 @@ class CardLinksTest {
         state.turn.work.change(step)
 
         val end = TurnEnd(
-            AgentFinalAnswer(engine),
+            AgentFinalAnswer(engine, GhostModelJson()),
             ProposalCheck(
                 CheckPlanUseCase(),
-                ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader())
+                ComposeNotesUseCase(engine, NoteTextCache(store), GhostTextNotesReader(), GhostModelJson())
             ),
             ProposalReview(engine, GhostModelJson()),
             replyLines = FakeReplyLines()
