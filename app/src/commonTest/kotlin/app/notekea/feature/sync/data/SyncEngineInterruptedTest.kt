@@ -83,7 +83,7 @@ class SyncEngineInterruptedTest {
         engine.resolve(PLAN, ConflictChoice.MINE)
 
         assertEquals(
-            SyncStatus.Failed(message = LOCKED) to listOf("resolve Plan.md MINE"),
+            SyncStatus.Failed(SyncError.Failed(LOCKED)) to listOf("resolve Plan.md MINE"),
             engine.status.value to repository.calls.toList()
         )
     }

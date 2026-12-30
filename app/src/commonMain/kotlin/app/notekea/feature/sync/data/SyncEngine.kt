@@ -263,26 +263,21 @@ class SyncEngine(
             SyncStatus.Offline
         }
 
-        SyncError.BadAddress -> {
-            SyncStatus.Failed(BAD_ADDRESS)
-        }
-
         SyncError.Interrupted -> {
             val unfinished = repository.unfinished(vaultPath)
             SyncStatus.Interrupted(unfinished?.changedHere.orEmpty())
         }
 
-        is SyncError.Failed -> {
+        else -> {
             repository
                 .conflicts(vaultPath = vaultPath)
                 .takeIf { it.isNotEmpty() }
                 ?.let { SyncStatus.Conflict(it) }
-                ?: SyncStatus.Failed(error.message)
+                ?: SyncStatus.Failed(error)
         }
     }
 
     private companion object {
         val NOT_SET = SyncStatus.NotConfigured
-        const val BAD_ADDRESS = "This is not the address of a Git repository"
     }
 }

@@ -302,7 +302,7 @@ class JGitRepository(
             it.status != RemoteRefUpdate.Status.OK && it.status != RemoteRefUpdate.Status.UP_TO_DATE
         }
 
-        if (refused != null) error("$PUSH_REFUSED ${refused.status}: ${refused.message.orEmpty()}")
+        if (refused != null) throw PushRefusedException(refused.status, refused.message)
 
         track(git, branch)
     }
@@ -350,7 +350,6 @@ class JGitRepository(
         const val TOKEN_USER = "x-access-token"
         const val FIRST_MESSAGE = "Notekea: the vault before its first sync"
         const val RESOLVED_MESSAGE = "Notekea: settled the conflict of"
-        const val PUSH_REFUSED = "The remote refused the push"
         const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
 

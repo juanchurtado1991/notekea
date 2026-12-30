@@ -14,7 +14,8 @@ internal enum class ImportProblemPlace {
 
             VaultError.RepositoryBadAddress,
             VaultError.RepositoryOffline,
-            is VaultError.RepositoryFailed -> ADDRESS
+            VaultError.RepositoryNotFound,
+            VaultError.RepositoryFailed -> ADDRESS
 
             VaultError.RepositoryRefused -> TOKEN
 

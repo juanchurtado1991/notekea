@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.designsystem.components.NotekeaButton
 import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.NotekeaMutedText
-import app.notekea.core.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.designsystem.components.markdown.NotekeaCallout
@@ -30,7 +29,6 @@ import app.notekea.core.designsystem.theme.NotekeaIcons
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.core.ui.settings.SettingsSpotlight
 import app.notekea.core.ui.text.formatBytes
-import app.notekea.feature.sync.domain.SyncError
 import app.notekea.feature.sync.domain.SyncSettings
 import app.notekea.feature.sync.domain.SyncStatus
 import app.notekea.resources.Res
@@ -40,11 +38,6 @@ import app.notekea.resources.sync_auto_explain
 import app.notekea.resources.sync_auto_group
 import app.notekea.resources.sync_connect
 import app.notekea.resources.sync_disconnect
-import app.notekea.resources.sync_error_address
-import app.notekea.resources.sync_error_auth
-import app.notekea.resources.sync_error_failed
-import app.notekea.resources.sync_error_interrupted
-import app.notekea.resources.sync_error_offline
 import app.notekea.resources.sync_interval
 import app.notekea.resources.sync_intro
 import app.notekea.resources.sync_minutes
@@ -86,7 +79,7 @@ private fun Form(
     onIntent: (SyncSettingsIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    state.error?.let { ErrorBanner(messageOf(it)) }
+    state.problem?.let { SyncProblem(it) }
 
     if (state.isTooLargeForGitHub) TooLarge(state.vaultBytes ?: 0L)
 
@@ -224,15 +217,6 @@ private fun Actions(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> 
             SyncStatusItem(state.status, { onIntent(SyncSettingsIntent.OnSyncNow) })
         }
     }
-}
-
-@Composable
-private fun messageOf(error: SyncError): String = when (error) {
-    SyncError.AuthFailed -> stringResource(Res.string.sync_error_auth)
-    SyncError.Offline -> stringResource(Res.string.sync_error_offline)
-    SyncError.BadAddress -> stringResource(Res.string.sync_error_address)
-    SyncError.Interrupted -> stringResource(Res.string.sync_error_interrupted)
-    is SyncError.Failed -> stringResource(resource = Res.string.sync_error_failed, error.message)
 }
 
 @Preview
