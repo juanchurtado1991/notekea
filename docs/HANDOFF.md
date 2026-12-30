@@ -45,7 +45,7 @@ pasted in its middle.
 changed is in `CHANGELOG.md` and why in `docs/history.md`. To know: `settings.copy.properties` is written after each
 save, and a missing `settings.properties` still means a new start, copy or not. On Windows a folder is copied before
 it is sent to the Recycle Bin, since a drive without one erases it, so a large folder takes longer. The chat's model
-reads the same of a refused trash as before (`ActionProblem.record`); a move refused because the vault cannot be read
+reads the same of a refused trash as before (`ProblemRecord`); a move refused because the vault cannot be read
 is new to it, and not measured. **Not tried on a Windows computer:** the Recycle Bin and "Show in File Explorer";
 `WindowsTrashTest` has two tests that run only there. **Left:** a bare link to a note just made by another program in
 another folder still makes one at the root; a template refilled while its note is typed in, and two renames at once; a
