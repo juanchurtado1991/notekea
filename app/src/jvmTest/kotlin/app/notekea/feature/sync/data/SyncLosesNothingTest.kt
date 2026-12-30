@@ -155,7 +155,7 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
         val listener = Repository.getGlobalListenerList().addRefsChangedListener {
             val refs = File(desktop, ".git/refs")
             val isMoving = File(refs, "heads/main").exists() || File(refs, "notekea/moving").exists()
-            if (isMoving && !killed.exists()) desktop.copyRecursively(killed)
+            if (isMoving && !killed.exists()) desktop.leaveAt(killed)
         }
 
         connect(desktop)

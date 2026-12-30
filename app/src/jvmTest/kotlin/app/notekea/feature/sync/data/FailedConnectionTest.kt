@@ -5,6 +5,7 @@ import app.notekea.feature.sync.domain.SyncError
 import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineStart
@@ -20,6 +21,7 @@ import org.eclipse.jgit.transport.ReceiveCommand
 import org.eclipse.jgit.transport.ReceivePack
 
 class FailedConnectionTest : TwoComputers("notekea-not-connected") {
+    private val isWindows = System.getProperty("os.name").startsWith("Windows")
     private val other = File(root, "other.git")
 
     @Test
@@ -85,7 +87,7 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
         val cut = File(root, "Cut")
 
         tryOther {
-            laptop.copyRecursively(cut)
+            laptop.leaveAt(cut)
             cut.write("New.md", "# New")
         }
 
@@ -243,6 +245,39 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
     }
 
     @Test
+    fun `a link put among what was set aside leaves alone the folder it points to, and shares nothing of it`() {
+        if (isWindows) return
+        laptop.write("Home.md", "# Home")
+        connect(laptop, url)
+        fillOther("Home.md" to "# Their home")
+        val before = headOf(laptop)
+        val real = File(root, "Real")
+        real.write("Diary.md", "# Diary")
+
+        lateinit var stop: ListenerHandle
+
+        tryOther {
+            laptop.write("New.md", "# New")
+
+            stop = Repository.getGlobalListenerList().addRefsChangedListener {
+                val isLaptop = it.repository.directory.canonicalFile == File(laptop, ".git").canonicalFile
+                val isBack = isLaptop && headOf(laptop) == before
+                check(!isBack) { "Stopped" }
+            }
+        }
+
+        stop.remove()
+        val aside = File(laptop, ".trash/Sync not connected")
+        Files.createSymbolicLink(File(aside, "Linked").toPath(), real.toPath())
+        val synced = sync()
+
+        assertEquals(
+            listOf<Any?>(Outcome.Success(Unit), "# Diary", mapOf("Home.md" to "# Home", "New.md" to "# New"), false),
+            listOf(synced, real.read("Diary.md"), notesOf(url), aside.exists())
+        )
+    }
+
+    @Test
     fun `what the person committed with their own Git meanwhile is kept`() {
         laptop.write("Home.md", "# Home")
         laptop.write("Old.md", "# Old")
@@ -305,7 +340,7 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
         val cut = File(root, "Cut")
 
         runBlocking {
-            git.connect(laptop.path, address, null) { laptop.copyRecursively(cut) }
+            git.connect(laptop.path, address, null) { laptop.leaveAt(cut) }
             val kept = File(root, "Kept").also { cut.copyRecursively(it) }
             git.takeBack(cut.path, null)
             git.takeBack(kept.path, address)

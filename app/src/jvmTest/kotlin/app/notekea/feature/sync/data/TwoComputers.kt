@@ -5,6 +5,7 @@ import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.platform.data.JvmAppDispatchers
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlin.test.AfterTest
 import okio.FileSystem
 import org.eclipse.jgit.api.Git
@@ -86,7 +87,18 @@ abstract class TwoComputers(name: String) {
 
     protected fun File.state(): RepositoryState = Git.open(this).use { it.repository.repositoryState }
 
+    /**
+     * The folder as a kill at this instant would leave it, at [place]. The lock of the vault is empty and made again by
+     * whoever opens it; while a sync holds it, Windows lets nobody read it, and a copy would stop there.
+     */
+    protected fun File.leaveAt(place: File) = walkTopDown().filter { it.name != VAULT_LOCK }.forEach {
+        val copy = File(place, it.relativeTo(this).path)
+        copy.parentFile.mkdirs()
+        Files.copy(it.toPath(), copy.toPath(), StandardCopyOption.COPY_ATTRIBUTES)
+    }
+
     private companion object {
+        const val VAULT_LOCK = "notekea-lock"
         const val FILTER = "jgit://builtin/notekea-test/smudge"
     }
 }

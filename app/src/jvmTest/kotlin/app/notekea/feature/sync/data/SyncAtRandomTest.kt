@@ -243,8 +243,8 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
         fun pass(repository: Repository) {
             if (repository.directory.parentFile != vault || ++count != instant) return
             isConnected = vault in connected
-            vault.copyTo(File(left, "vault"))
-            remote.copyTo(File(left, "remote"))
+            vault.leaveAt(File(left, "vault"))
+            remote.leaveAt(File(left, "remote"))
         }
 
         val events = Repository.getGlobalListenerList()
@@ -271,12 +271,6 @@ class SyncAtRandomTest : TwoComputers("notekea-random") {
         val mark = File(gitDir, "notekea-index").takeIf { it.exists() } ?: return
         val lock = File(gitDir, "index.lock").takeIf { it.exists() } ?: File(gitDir, "index")
         FileIdentity.of(lock)?.let { mark.writeText("${it.disk} ${it.file}") }
-    }
-
-    private fun File.copyTo(place: File) = walkTopDown().forEach {
-        val copy = File(place, it.relativeTo(this).path)
-        copy.parentFile.mkdirs()
-        Files.copy(it.toPath(), copy.toPath(), StandardCopyOption.COPY_ATTRIBUTES)
     }
 
     private fun File.texts(): Map<String, String> = walkTopDown()

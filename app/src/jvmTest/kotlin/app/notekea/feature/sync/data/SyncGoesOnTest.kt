@@ -432,7 +432,7 @@ class SyncGoesOnTest : TwoComputers("notekea-goes-on") {
         var count = 0
 
         fun pass(repository: Repository) {
-            if (repository.directory.parentFile == desktop && ++count == instant) desktop.copyRecursively(left)
+            if (repository.directory.parentFile == desktop && ++count == instant) desktop.leaveAt(left)
         }
 
         val events = Repository.getGlobalListenerList()
