@@ -1183,3 +1183,21 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 - **Ctrl+V, the format buttons, tags, web links and templates** do not go through the field, so none of its rules
   reached them: pasting over part of a link left the rest of its address as text. `MarkedText` gives them the same
   rules.
+
+### The chat's review 2026-12-30
+
+`fix/review-chat`: what the review of the chat before the release found that needs no measuring. The causes:
+
+- **A property written over in silence.** The step carried only the new value, so the card could not show the old one.
+  Setting one author on a note with three lost two, and only Undo told.
+- **Texts not whole.** A new note's card showed its first lines alone, a decision of before the chat wrote long notes. A
+  rewrite was shown whole but clean, with no marks, and a link sent elsewhere reads the same as before.
+- **States with no end.** The card's running state, the suggestions' look and the search in a site were left by the
+  code after the work, which an unexpected error skipped. The end is now set by whatever the work does.
+- **Reasons lost.** The search in a site gave an empty list for "nothing found" and for "not reached", so the person was
+  told no page answered. The memory's failure was only logged.
+- **A model half here.** The state "in use" asked for the model's file and the chat for that and the search part's.
+  Stopping the download of the missing part deleted the model, as if the download had brought it.
+- **Memory by a list.** The sizes were the usual ones of one module, so 38.9 GB was told as 48.
+- **Decided before, and changed:** `ChatActionCardRewriteTest` held that a new note's card showed its first lines alone.
+  `ModelManagerViewModelTest` had a model in use without its search part, which cannot answer.
