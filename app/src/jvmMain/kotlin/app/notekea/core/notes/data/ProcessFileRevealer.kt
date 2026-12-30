@@ -39,7 +39,8 @@ class ProcessFileRevealer(
 
             OperatingSystem.WINDOWS -> {
                 // explorer exits with 1 even when it worked, so starting it counts as success.
-                runCommand(listOf(EXPLORER, EXPLORER_SELECT + entry.toString())) != null
+                // The path is quoted apart: Java would quote the option with it, which explorer does not read.
+                runCommand(listOf(EXPLORER, EXPLORER_SELECT, "$QUOTE$entry$QUOTE")) != null
             }
         }
 
@@ -91,6 +92,7 @@ class ProcessFileRevealer(
         private const val EXPLORER_SELECT = "/select,"
         private const val OPEN = "open"
         private const val OPEN_REVEAL = "-R"
+        private const val QUOTE = '"'
         private const val SUCCESS = 0
         private const val XDG_OPEN = "xdg-open"
     }
