@@ -6,6 +6,7 @@ import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.sync.domain.ConflictChoice
 import app.notekea.feature.sync.domain.SyncError
 import java.io.File
+import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import java.nio.file.FileSystems
 import java.nio.file.Files
@@ -218,6 +219,30 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
             mapOf("A.md" to "theirs, edited just now", "B (conflict).md" to "a note of my own"),
             File(laptop, ".trash").notes()
         )
+    }
+
+    @Test
+    fun `what another program is still writing in the version not kept reaches the trash`() {
+        if (!hasPermissions) return
+        laptop.write("A.md", "theirs")
+        laptop.write("A (conflict).md", "mine")
+        connect(laptop)
+        val program = FileOutputStream(File(laptop, "A.md"), true).writer()
+
+        runBlocking { git.resolve(laptop.path, RelativePath("A.md"), ConflictChoice.MINE) }
+        program.use { it.write(", and more") }
+
+        assertEquals("mine" to "theirs, and more", laptop.read("A.md") to laptop.read(".trash/A.md"))
+    }
+
+    @Test
+    fun `a file no longer kept out leaves the lines the person wrote around it`() {
+        connect(laptop)
+        File(laptop, ".git/info/exclude").writeText("Secret.md\n/Draft.md\nPrivate.md\n")
+
+        Git.open(laptop).use { JGitExclude.takeBack(it, "Draft.md") }
+
+        assertEquals(listOf("Secret.md", "Private.md"), File(laptop, ".git/info/exclude").readLines())
     }
 
     @Test
