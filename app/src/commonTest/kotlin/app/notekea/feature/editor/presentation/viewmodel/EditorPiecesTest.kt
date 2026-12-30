@@ -77,6 +77,16 @@ class EditorPiecesTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a piece between two changes of one reload is saved where it is`() = runPieceTest {
+        send(EditorIntent.OnPieceEdit(rangeOf(LINK)))
+        val changed = "Above\n\n" + BODY.replace("End", "The end\n\nBelow")
+        viewModel.buffer.edit { replace(0, length, changed) }
+        send(EditorIntent.OnPieceSave(PieceContent.Link("b", "https://c.d", false)))
+
+        assertEquals(changed.replace(LINK, "[b](https://c.d)"), text)
+    }
+
+    @Test
     fun `a piece changed under its open dialog stays, and the dialog keeps what was written`() = runPieceTest {
         send(EditorIntent.OnPieceEdit(rangeOf(LINK)))
         val changed = BODY.replace("a site", "another")
