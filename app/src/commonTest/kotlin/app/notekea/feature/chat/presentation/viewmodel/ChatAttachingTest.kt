@@ -52,6 +52,18 @@ class ChatAttachingTest : ViewModelTestBase() {
     }
 
     @Test
+    fun whatWasPastedIsNotTakenAsTypedAndOnlyInItsOwnMessage() = runTest {
+        val viewModel = ready(chatViewModel(FakeLlmEngine()), emptyList())
+        viewModel.onIntent(ChatIntent.OnPaste("Una lista"))
+        ask(viewModel, "Hola\n\nUna lista\n\nguárdala")
+        ask(viewModel, "Hola\n\nUna lista")
+
+        val words = viewModel.state.value.entries
+            .map { it.task.newest.words }
+        assertEquals(listOf("Hola\n\nguárdala", "Hola\n\nUna lista"), words)
+    }
+
+    @Test
     fun anActionOfTheCardAsksWithTheText() = runTest {
         val viewModel = dropped("/home/ana/Clase.pdf")
         viewModel.onIntent(ChatIntent.OnAttachedAsk("Resume este archivo"))

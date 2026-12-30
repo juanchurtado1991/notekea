@@ -271,6 +271,8 @@ Everything done so far, in detail.
   not start. Stopping that download keeps the model.
 - A computer with two memory modules of different sizes (40 GB, 20 GB) is told its real memory, not the next usual size,
   where Linux or Windows tells what is installed.
+- The chat reads all that you type, also after an empty line: "Hello", an empty line and "delete the note X" was read as
+  "Hello". What you paste under an empty line is still only the text you give it.
 - Suggestions no longer stay "looking" when the model breaks: they say it failed, and you can try again.
 
 - A settings file damaged by a power cut no longer loses your vaults, bookmarks and preferences without a word: Notekea
