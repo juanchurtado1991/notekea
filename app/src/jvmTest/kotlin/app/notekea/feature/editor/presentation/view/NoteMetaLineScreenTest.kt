@@ -6,10 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.feature.editor.domain.note.NoteStats
 import app.notekea.feature.editor.presentation.model.EditorHeaderData
@@ -35,7 +37,8 @@ class NoteMetaLineScreenTest {
                 moveTo(center)
             }
 
-            mainClock.advanceTimeBy(HOVER_MILLIS)
+            // Shown for a while of real time only, so it is waited for and not a time.
+            waitUntilAtLeastOneExists(hasText("Reading time"), WAIT_MILLIS)
             val after = onAllNodesWithText("Reading time").fetchSemanticsNodes().size
 
             assertEquals(0 to 1, before to after)
@@ -83,6 +86,6 @@ class NoteMetaLineScreenTest {
     }
 
     private companion object {
-        const val HOVER_MILLIS = 1_500L
+        const val WAIT_MILLIS = 5_000L
     }
 }

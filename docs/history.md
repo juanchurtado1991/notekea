@@ -1380,3 +1380,6 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 - **Attachments.** They were written under their final name, so a copy cut short passed for whole.
   The name is taken only once all is written, so a stop leaves no empty file either.
 - **SQLite's damage** was told by words in the error's message. Its result code says it.
+- **Tooltips that did not show in the tests, on a slow Windows.** Material's tooltip frees a lock, one for the whole
+  process, after a second and a half of real time. `headlessScene` kept what a timer resumed for the next frame, and a
+  scene closed before one never ran it: no later test could show a tooltip. Closing now runs what waited.
