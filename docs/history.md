@@ -1006,6 +1006,20 @@ vaults and a remote that failed.
   notes were deleted everywhere after "Bring them back"; what the app moved and put back stayed recorded, and explained
   a later loss; a note lost between the question and its answer went alone in the next commit, as a deletion. Bringing
   back now takes all that is lost by then.
+- **Found by a second review, which ran two and three computers at random**, killing the sync and filling the disk at
+  every step (`SyncAtRandomTest` keeps a small part of it):
+  - Git takes one length and one time for "not changed". "Keep mine" moves the copy with its time, so a version of the
+    same length written in the same tick was never committed. A commit now reads every file (`VaultFiles`), as the
+    writer cannot be known: a rename, a restored backup and a note from a template all give a path another text. It
+    costs one reading of the vault for each sync; a pull that brings nothing no longer makes a second one.
+  - `VaultMove` read the files once and then trusted that. What is in the way is now taken out first, inside `.git`,
+    and read there (`MoveRoom`): only the text it had read is let go.
+  - The name an ignored file was kept out by was worked out twice, with deletions between. It is now moved at once.
+  - A first connection that failed went back with a hard reset, which writes over what is saved meanwhile. It goes back
+    with `VaultMove`, and remembers which ignored notes it moved or found the same as the remote's. What was committed
+    after the start of the attempt was taken for the remote's, and was lost with it (`JGitStart.saved`).
+  - A repair set aside only what Git called modified, so what the person had staged went with the reset.
+  - A file left out for its size kept its old name in the repository for good, also when no other device had it.
 - **Settling a conflict** moved or deleted before it committed, so edits of the last seconds were gone.
 - **Sync now ran in the Settings screen's scope**, so closing Settings cancelled it and the earlier status came back.
   The Auto-Test's case 4.2-10 found it, failing on a busy Mac. It and Stop syncing now run in the engine's scope.

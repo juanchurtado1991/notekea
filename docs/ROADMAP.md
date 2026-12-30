@@ -337,7 +337,9 @@ Built in #142:
   by the next sync. A file grown past 100 MB stays in the repository as it last fitted. A folder that cannot be read
   stops the sync, and several files gone without the app are asked about, in a banner and a dialog (`MissingNotes`,
   `GoneDialog`). The version of a conflict not kept goes to the vault's trash. A token the keychain refuses is told.
-  Bookmarks are waited for on closing. Causes: `docs/history.md`, "Sync loses nothing 2026-12-29".
+  Bookmarks are waited for on closing. What another program saves during a sync is kept (`MoveRoom`), and a commit reads
+  every file instead of trusting lengths and times (`VaultFiles`). Causes: `docs/history.md`, "Sync loses nothing
+  2026-12-29".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
