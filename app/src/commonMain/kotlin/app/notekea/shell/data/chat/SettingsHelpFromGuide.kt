@@ -56,7 +56,7 @@ class SettingsHelpFromGuide(
             "AI model: the computer the chat needs, why it is slow, choose, download and delete it"
         private const val SYNC_TITLE =
             "Set up GitHub sync, step by step: the same notes on two computers, and where the token is kept"
-        private const val ABOUT_TITLE = "Settings: keyboard shortcuts, version, report a problem, licenses"
+        private const val ABOUT_TITLE = "Settings: keyboard shortcuts, version and updates, report a problem, licenses"
 
         fun titleOf(topic: SettingsTopic): String? = when (topic) {
             SettingsTopic.GENERAL -> "Settings, General: the app's language and what shows at startup"

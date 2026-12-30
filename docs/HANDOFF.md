@@ -168,11 +168,8 @@ m1-rc1, the testers' guides are back (`docs/qa/`) and so is `GUIDELINES.md` §8.
   chat against main, as it changes what the chat reads.
 - **Never run yet:** the publishing half of `release.yml`, and the nightly's upgrade, whose Windows and macOS halves can
   only run on GitHub. Start the nightly by hand once this is merged.
-- **The nightly looks for `licenses/LICENSES.txt`** in the installed app: it is red until the pull request that writes it
-  (`feat/notices-and-readme-2`) is merged too.
-- **The chat does not know "Check for updates" yet.** Its place in Settings (`SettingsPlace`, the spotlight) is left out,
-  because the chat's model reads the list of places. The sentence in the app's guide goes with
-  `feat/says-what-it-needs-2`.
+- **"Check for updates" has no place in Settings to point at** (`SettingsPlace`, the spotlight), because the chat's model
+  reads the list of places. The guide does tell it, in the topics of About and of privacy; that was not measured.
 - **When m5-rc1 is published,** the nightly's `OLDEST_RELEASE` can stay m1-rc1, the oldest data there is.
 
 **2026-12-29, `chore/less-lines` (one pull request into `main`, for the developer to review):** the same app in fewer

@@ -19,6 +19,7 @@ answers a request on the internet always sees your IP address, as with any websi
 | **Clipping a web page** | When you clip a page. If you accept, the pages under it too | The same as reading it, and the site's list of its pages | The same |
 | **Updating clipped pages** | When you ask. Also by themselves every day, week or month, while a vault is open, if you turn that on in Settings → General (it is off at first) | The same as reading them | The same |
 | **YouTube videos** | Once, when you paste a video's link in a note, to get its title and picture | The video's address | YouTube (Google) |
+| **Check for updates** | When you click it, in Settings → About. Never by itself | The request for the number of the newest version, with the app's name. GitHub sees your IP address, and nothing else is sent | GitHub |
 | **Opening a link** | When you click a link or a YouTube video | It opens in your own browser, which has its own rules | The site you open |
 
 **Web pages are read without asking you page by page.** When you ask the chat to search the web, it searches, and reads

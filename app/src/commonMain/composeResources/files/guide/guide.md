@@ -212,19 +212,21 @@ Settings → Files, with a vault open: where new attachments go, the daily notes
 YYYY-MM-DD), and the templates' folder. Blank is the vault's top folder. They are saved in the vault's .obsidian
 folder, the same settings Obsidian uses, so both apps agree.
 
-# Settings: keyboard shortcuts, version, report a problem, licenses
+# Settings: keyboard shortcuts, version and updates, report a problem, licenses
 Settings → Shortcuts lists every keyboard shortcut of your system. Settings → About shows Notekea's version, Copy
 diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), the privacy promise, which
 lists all that Notekea uses the internet for, and the licenses, with the project on GitHub. The licenses and the whole
 privacy page open from there. To report a problem, open Settings → About → Report a problem: it copies your version and
-system and opens a form on GitHub to paste them in; it needs a free GitHub account.
+system and opens a form on GitHub to paste them in; it needs a free GitHub account. Check for updates asks GitHub for
+the newest version only when you click it, and a button then opens its download page.
 
 # Privacy: when Notekea uses the internet, and what it sends
 Your notes stay on this computer unless you turn on sync, and the AI runs here too; nothing is measured or reported.
 Notekea goes on the internet only for this: sync, with the repository you choose; downloads you accept (the AI model,
 the browser that reads web pages, the video tool FFmpeg); the chat's web searches, which send the words searched and,
 when it helps, your country to DuckDuckGo; the web pages you clip or give the chat, those its search finds, and your
-Web sources; and the title and picture of a YouTube video whose link you add. Settings → About has the whole list.
+Web sources; the title and picture of a YouTube video whose link you add; and Check for updates in Settings → About,
+which asks GitHub for the newest version only when you click it. Settings → About has the whole list.
 
 # Ask about Settings: the chat beside Settings
 Beside Settings, Ask about Settings answers what an option does or how to do something, about the section open, in
