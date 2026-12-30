@@ -341,8 +341,7 @@ private fun ChatInput(
         canSend,
         { onIntent(ChatIntent.OnSend) },
         { onIntent(ChatIntent.OnStop) },
-        Modifier.focusRequester(inputFocus),
-        onPaste = { onIntent(ChatIntent.OnPaste(it)) }
+        Modifier.focusRequester(inputFocus)
     )
 }
 

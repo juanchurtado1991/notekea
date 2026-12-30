@@ -26,8 +26,7 @@ data class ChatState(
     val isDropping: Boolean = false,
     val isReading: Boolean = false,
     val attachProblem: AttachProblem? = null,
-    val isMemoryUnwritten: Boolean = false,
-    val pasted: List<String> = emptyList()
+    val isMemoryUnwritten: Boolean = false
 ) {
     val isAnswering: Boolean get() = entries.lastOrNull()?.isAnswering == true
 

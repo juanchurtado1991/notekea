@@ -12,8 +12,6 @@ import kotlinx.coroutines.CompletableDeferred
 sealed interface ChatIntent {
     data class OnQuestionChange(val text: String) : ChatIntent
 
-    data class OnPaste(val text: String) : ChatIntent
-
     data object OnSend : ChatIntent
 
     data object OnStop : ChatIntent

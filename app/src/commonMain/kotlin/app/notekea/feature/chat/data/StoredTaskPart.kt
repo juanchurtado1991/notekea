@@ -10,6 +10,5 @@ data class StoredTaskPart(
     val options: List<String> = emptyList(),
     val chosen: StoredChosen? = null,
     val pages: List<String> = emptyList(),
-    val offered: List<StoredChosen> = emptyList(),
-    val pasted: List<String>? = null
+    val offered: List<StoredChosen> = emptyList()
 )

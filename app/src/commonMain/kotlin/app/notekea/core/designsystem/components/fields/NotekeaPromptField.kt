@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,7 +42,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -69,8 +67,7 @@ fun NotekeaPromptField(
     onSend: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
-    isCompact: Boolean = false,
-    onPaste: (String) -> Unit = {}
+    isCompact: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
@@ -104,7 +101,6 @@ fun NotekeaPromptField(
                     onStop
                 )
             },
-            onPaste,
             it
         )
     }
@@ -140,12 +136,9 @@ private fun PromptText(
     placeholder: String,
     interaction: MutableInteractionSource,
     onKey: (KeyEvent) -> Boolean,
-    onPaste: (String) -> Unit,
     modifier: Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    val system = LocalClipboard.current
-    val clipboard = remember(system) { ReadClipboard(system) }
 
     Box(modifier) {
         if (value.isEmpty()) {
@@ -156,30 +149,19 @@ private fun PromptText(
             )
         }
 
-        CompositionLocalProvider(LocalClipboard provides clipboard) {
-            BasicTextField(
-                value,
-                { changed ->
-                    if (clipboard.takeRead()) onPaste(insertedIn(value, changed))
-                    onValueChange(changed)
-                },
-                Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = placeholder }
-                    .onPreviewKeyEvent(onKey),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(colors.onSurface),
-                cursorBrush = SolidColor(colors.primary),
-                maxLines = MAX_LINES,
-                interactionSource = interaction
-            )
-        }
+        BasicTextField(
+            value,
+            onValueChange,
+            Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = placeholder }
+                .onPreviewKeyEvent(onKey),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(colors.onSurface),
+            cursorBrush = SolidColor(colors.primary),
+            maxLines = MAX_LINES,
+            interactionSource = interaction
+        )
     }
-}
-
-private fun insertedIn(before: String, after: String): String {
-    val start = before.commonPrefixWith(after).length
-    val end = before.drop(start).commonSuffixWith(after.drop(start)).length
-    return after.substring(start, after.length - end)
 }
 
 private fun isPromptKey(

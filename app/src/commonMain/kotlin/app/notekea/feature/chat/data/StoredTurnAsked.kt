@@ -10,6 +10,5 @@ data class StoredTurnAsked(
     val after: List<StoredTaskPart> = emptyList(),
     val options: List<String> = emptyList(),
     val choices: List<StoredChosen> = emptyList(),
-    val remembered: String? = null,
-    val pasted: List<String>? = null
+    val remembered: String? = null
 )

@@ -701,8 +701,8 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
       that breaks (with what stayed), a memory not written, a site not reached and notes too many to check or to read
       are said. Case 3.9-10.
       **Revised 2026-12-30** (`fix/review-chat-measured`), what may change what the chat reads: a new card is told of
-      every change it drops from the one it replaces; a web search that names a note is looked at whatever the name; what
-      was pasted is marked as it goes in; weekdays and months are read in the app's languages and the turn's; a change
+      every change it drops from the one it replaces; a web search that names a note is looked at whatever the name;
+      weekdays and months are read in the app's languages and the turn's; a change
       not done is told to the next answer in words; and the model's JSON has one reader.
    3. **A topic read whole.** The notes that a note read links or tags, and that write the task's words, are read
       before answering. **Revised 2026-12-27** (`refactor/chat-rules-14`): a note read gives the lines of those

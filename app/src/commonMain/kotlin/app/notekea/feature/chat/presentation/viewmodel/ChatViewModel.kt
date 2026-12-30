@@ -144,10 +144,6 @@ class ChatViewModel(
                 reduce { it.copy(question = intent.text) }
             }
 
-            is ChatIntent.OnPaste -> {
-                reduce { it.copy(pasted = it.pasted + intent.text) }
-            }
-
             ChatIntent.OnSend -> {
                 asking.send()
             }

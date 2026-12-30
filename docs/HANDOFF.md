@@ -254,6 +254,9 @@ seen, as before. **In a prompt:** only the next turn's record of a change that e
 - Review items left out of the release, with no failing case or too large for it: 12, 17 and 19 of the review of the
   chat, and reading in batches the notes over the limit (18), of which only the notice is made (`NotesUnreviewed`).
 - Its measured part (`fix/review-chat-measured`) goes apart: it changes what the model reads.
+- **What was pasted is not told apart:** only the first paragraph of a message is read as the person's
+  (`TurnTask.words`), so what they type under an empty line is read but is no order of theirs. A mark made as text is
+  pasted was taken out (`docs/history.md`): the field tells what changed, not what came from the clipboard.
 
 **2026-12-30, `chore/ready-to-release` (one pull request into `main`):** the version comes from the tag, a release is a
 draft with its section of `CHANGELOG.md`, Settings > About checks for updates when asked, the nightly installs over
@@ -670,9 +673,6 @@ To know to go on:
   answer (`AnswerBeside.on`), and the history keeps it with the figures nothing backs and why the web gave nothing.
 - A task is its messages apart, the sources ticked under one with it (`TaskPart.GoesOn.pages`): `TurnTask.given`, the
   text of a new note, is never another message.
-- What was pasted in the field is marked as it goes in (`NotekeaPromptField.onPaste`, `TurnTask.pasted`), so the
-  person's words (`TurnTask.words`) are every paragraph they typed, not only the first. A turn stored before, or asked
-  with no mark, is read as it was: its first paragraph alone. **Limit:** text brought in by dragging it is not marked.
 
 Left open:
 
