@@ -58,7 +58,7 @@ internal class MeantEntries(
     }
 
     private fun linesBy(thing: String, chosen: Set<FrameEntry> = emptySet()): CandidateLines =
-        CandidateLines.of(Wording(thing, newest.own), note, candidates, today, chosen)
+        CandidateLines.of(Wording(thing, newest.own, task.spoken), note, candidates, today, chosen)
 
     private fun answered(): FrameEntry? = newest.after
         .filterIsInstance<TaskPart.Answered>()

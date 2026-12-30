@@ -2,6 +2,8 @@ package app.notekea.feature.chat.domain.tools.app
 
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.preferences.domain.AppLanguage
+import app.notekea.feature.chat.domain.language.ReplyLanguage
 import app.notekea.feature.chat.domain.tools.ToolContext
 import app.notekea.feature.chat.domain.tools.replyOf
 import app.notekea.feature.chat.domain.turn.TurnTask
@@ -26,7 +28,7 @@ class DatePhrasesTest {
                 "99999999999 years ago",
                 "in 274 years",
                 "1 month ago"
-            ).map { DatePhrases.of(it, today) }
+            ).map { DatePhrases.spokenIn(null).of(it, today) }
         )
     }
 
@@ -46,7 +48,97 @@ class DatePhrasesTest {
                 emptyList()
             ),
             listOf("next week", "el mes que viene", "next year", "friday next week", "the friday visit", "the visit")
-                .map { DatePhrases.spansOf(it, today) }
+                .map { DatePhrases.spokenIn(null).spansOf(it, today) }
+        )
+    }
+
+    @Test
+    fun `days are read in the language of the turn, with its accents or without, and in English beside it`() {
+        val today = CalendarDate(2026, 12, 22)
+
+        assertEquals(
+            listOf("2027-01-05", "2026-02-05", "2026-03-05", "2026-01-05", "2026-12-25", "2026-09-05", "2026-12-25"),
+            listOf(
+                "German" to "am 5. Januar 2027",
+                "French" to "5 fevrier",
+                "Portuguese" to "5 de março",
+                "Italian" to "5 gennaio",
+                "Italian" to "venerdì",
+                "Spanish" to "5 de setiembre",
+                "French" to "next Friday"
+            ).map { (language, said) -> DatePhrases.spokenIn(language).whole(said, today)?.iso }
+        )
+    }
+
+    @Test
+    fun `a weekday is read with its ending, by day or by many`() {
+        val today = CalendarDate(2026, 12, 22)
+
+        assertEquals(
+            listOf("2026-12-25", "2026-12-26", "2026-12-28", "2026-12-29"),
+            listOf(
+                "English" to "what I do on Fridays",
+                "Spanish" to "las notas de los sábados",
+                "German" to "die Notiz vom Montagabend",
+                "French" to "les notes des mardis"
+            ).map { (language, said) -> DatePhrases.spokenIn(language).of(said, today)?.iso }
+        )
+    }
+
+    @Test
+    fun `a name that is another word, in the turn's language or in another, is no day`() {
+        val today = CalendarDate(2026, 12, 22)
+
+        assertEquals(
+            listOf(emptySet<Int>(), emptySet(), emptySet(), setOf(3), setOf(3)),
+            listOf(
+                "Portuguese" to "a nota do Marco",
+                "English" to "the photos of Mars and of Mai",
+                "German" to "das Foto vom Mars",
+                "French" to "les notes de mars",
+                "Portuguese" to "o plano de março"
+            ).map { (language, said) -> DatePhrases.spokenIn(language).monthsOf(said) }
+        )
+
+        assertEquals(
+            listOf(null, null),
+            listOf(
+                "Portuguese" to "a segunda nota",
+                "English" to "in version 5. Mai is new"
+            ).map { (language, said) -> DatePhrases.spokenIn(language).of(said, today) }
+        )
+    }
+
+    @Test
+    fun `days are read in every language of the app, whatever the turn's, with the phrases that place them`() {
+        val today = CalendarDate(2026, 12, 22)
+
+        val said = AppLanguage.entries.flatMap { language ->
+            when (language) {
+                AppLanguage.SYSTEM -> emptyList()
+                AppLanguage.ENGLISH -> listOf("5 January", "Friday", "tomorrow")
+                AppLanguage.SPANISH -> listOf("5 de enero", "viernes", "mañana")
+            }
+        }
+
+        assertEquals(
+            ReplyLanguage.entries.associateWith {
+                AppLanguage.TRANSLATED.flatMap { listOf("2026-01-05", "2026-12-25", "2026-12-23") }
+            },
+            ReplyLanguage.entries.associateWith { turn ->
+                said.map { DatePhrases.spokenIn(turn.name).whole(it, today)?.iso }
+            }
+        )
+    }
+
+    @Test
+    fun `a weekday placed by words that are not read is no day for the tools`() {
+        val today = CalendarDate(2026, 12, 22)
+
+        assertEquals(
+            listOf(null, null, "2026-12-25"),
+            listOf("letzten Freitag", "Freitag in drei Wochen", "Freitag")
+                .map { DatePhrases.spokenIn("German").whole(it, today)?.iso }
         )
     }
 

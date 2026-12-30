@@ -21,7 +21,8 @@ data class FrameInputs(
             inputs.found,
             inputs.first,
             inputs.today,
-            inputs.task.request
+            inputs.task.request,
+            inputs.task.spoken
         )
 
         suspend fun frameOf(

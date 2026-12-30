@@ -25,7 +25,7 @@ class DateTool : ChatTool {
 
         val today = context.today ?: return ToolResult("date: today's date is not known here.")
 
-        val date = DatePhrases.whole(phrase, today)
+        val date = context.phrases.whole(phrase, today)
 
         val now = DatePhrases.written(today)
 
@@ -34,12 +34,21 @@ class DateTool : ChatTool {
         return if (date == null) {
             ToolResult("date \"$phrase\": I cannot tell which day that is. $FORMS Today is $now.")
         } else {
-            ToolResult("date \"$phrase\": ${DatePhrases.written(date)}.${otherOf(date, phrase, today)} Today is $now.")
+            ToolResult(
+                "date \"$phrase\": ${DatePhrases.written(
+                    date
+                )}.${otherOf(date, phrase, context.phrases, today)} Today is $now."
+            )
         }
     }
 
-    private fun otherOf(date: CalendarDate, phrase: String, today: CalendarDate): String {
-        val other = YearlessDay.otherOf(date, phrase, today) ?: return ""
+    private fun otherOf(
+        date: CalendarDate,
+        phrase: String,
+        phrases: DatePhrases,
+        today: CalendarDate
+    ): String {
+        val other = YearlessDay(phrases).otherOf(date, phrase, today) ?: return ""
         val which = if (other > today) NEXT_ONE else LAST_ONE
         return " $which ${DatePhrases.written(other)}."
     }

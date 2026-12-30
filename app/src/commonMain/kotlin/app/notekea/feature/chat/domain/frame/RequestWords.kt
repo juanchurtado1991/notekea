@@ -1,6 +1,7 @@
 package app.notekea.feature.chat.domain.frame
 
 import app.notekea.core.common.markdown.LineMarks
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 
 internal class RequestWords(
     private val inAnyCase: Set<String> = emptySet(),
@@ -80,7 +81,7 @@ internal class RequestWords(
                 telling(names),
                 telling(longInThing + (names intersect inThing)),
                 sameWords,
-                AskedDays(wording.thing, today),
+                AskedDays(wording.thing, DatePhrases.spokenIn(wording.language), today),
                 FrameWords.everyOf(both)
             )
         }

@@ -20,6 +20,7 @@ import app.notekea.feature.chat.domain.model.WordsQuestion
 import app.notekea.feature.chat.domain.model.WordsQuestions
 import app.notekea.feature.chat.domain.model.WordsReader
 import app.notekea.feature.chat.domain.tools.ToolContext
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 import app.notekea.feature.chat.domain.turn.Chosen
 import app.notekea.feature.chat.domain.turn.TurnTask
 import app.notekea.feature.chat.domain.understand.Asked
@@ -42,7 +43,7 @@ class UnaskedDueTest {
         dayOf(time, read).of(task)[ActionField.DUE]
 
     private fun dayOf(time: String, read: List<String>) =
-        UnaskedDue(time, read, emptyList(), UnaskedDue.NoteTold("", "", ""), TODAY)
+        UnaskedDue(time, read, emptyList(), UnaskedDue.NoteTold("", "", ""), DatePhrases.spokenIn(null), TODAY)
 
     private fun taskOf(text: String, due: String) = PlannedStep(
         ActionKind.ADD_TASK,

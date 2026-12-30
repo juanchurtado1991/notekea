@@ -81,7 +81,7 @@ internal object TemplateNote {
             .work
             .days
             .filterKeys { ChangeMisuse.isWritten(it, context.task.words) }
-            .map { (phrase, day) -> YearlessDay.ahead(day, phrase, today) }
+            .map { (phrase, day) -> YearlessDay(context.phrases).ahead(day, phrase, today) }
             .distinct()
             .singleOrNull()
             ?.takeIf {

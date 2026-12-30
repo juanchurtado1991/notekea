@@ -102,7 +102,7 @@ data class TaskFrame(
     }
 
     internal fun wordingOf(task: TurnTask): Wording = lines?.wording
-        ?: Wording((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own)
+        ?: Wording((listOf(condition) + task.newest.typedReplies).joinToString(" "), task.newest.own, task.spoken)
 
     internal fun on(
         note: FrameCandidates.Candidate,

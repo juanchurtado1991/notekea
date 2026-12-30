@@ -1,10 +1,14 @@
 package app.notekea.feature.chat.domain.frame
 
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AskedDaysTest {
-    private fun isTold(said: String, note: String): Boolean = AskedDays(said, "2026-12-22").isWrittenIn(note)
+    private fun isTold(
+        said: String,
+        note: String
+    ): Boolean = AskedDays(said, DatePhrases.spokenIn(null), "2026-12-22").isWrittenIn(note)
 
     @Test
     fun `a day counted from another by a span that is not read is not that other day`() {

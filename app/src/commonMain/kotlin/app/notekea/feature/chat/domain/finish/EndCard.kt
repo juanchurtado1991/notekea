@@ -109,7 +109,7 @@ internal class EndCard(
             .takeIf { it.isNotEmpty() }
             ?.let { ActionProblem.DayUnasked(it) }
 
-        val hour = UnkeptHour.toldOf(state.reading?.timed.orEmpty(), step.steps, state.turn.today)
+        val hour = UnkeptHour.toldOf(state.reading?.timed.orEmpty(), step.steps, state.turn.phrases, state.turn.today)
         val isReminder = AskedChange.REMINDER in state.reading?.changes.orEmpty()
         val isTask = step.steps.any { it.kind == ActionKind.ADD_TASK }
 

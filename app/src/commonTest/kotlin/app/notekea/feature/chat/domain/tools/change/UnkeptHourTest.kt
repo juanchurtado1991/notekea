@@ -3,13 +3,14 @@ package app.notekea.feature.chat.domain.tools.change
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class UnkeptHourTest {
     private fun isTold(time: String, text: String): Boolean {
         val task = ActionStep(ActionKind.ADD_TASK, text = text, due = "2026-12-09")
-        return UnkeptHour.toldOf(time, listOf(task), CalendarDate(2026, 12, 8)) != null
+        return UnkeptHour.toldOf(time, listOf(task), DatePhrases.spokenIn(null), CalendarDate(2026, 12, 8)) != null
     }
 
     private fun areTold(vararg asked: Pair<String, String>): List<Boolean> =

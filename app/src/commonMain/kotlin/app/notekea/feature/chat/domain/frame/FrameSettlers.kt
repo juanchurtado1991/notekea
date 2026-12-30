@@ -2,6 +2,7 @@ package app.notekea.feature.chat.domain.frame
 
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 import app.notekea.feature.chat.domain.turn.TurnTask
 
 internal object FrameSettlers {
@@ -12,7 +13,7 @@ internal object FrameSettlers {
         reply: FrameCountReply,
         today: String?
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
-        val days = daysOf(reply, today)
+        val days = daysOf(task, reply, today)
         if (isOfNone(days, group)) return FrameGroups.rivalsOf(group) to FrameReason.NONE
 
         val dated = group.filter { days.isWrittenIn(it.path.nameWithoutExtension) }.ifEmpty { group }
@@ -53,7 +54,7 @@ internal object FrameSettlers {
         memory: List<MemoryLine>,
         today: String?
     ): List<Pair<String, FrameCandidates.Candidate>> {
-        val isToldApart = reply.which.isNotBlank() || isOfNone(AskedDays(reply.words, today), group)
+        val isToldApart = reply.which.isNotBlank() || isOfNone(daysOf(task, reply.words, today), group)
         if (isToldApart) return emptyList()
 
         return FrameMemory.namedOf(group, memory).filter { (name, _) ->
@@ -67,11 +68,15 @@ internal object FrameSettlers {
         group: List<FrameCandidates.Candidate>,
         today: String?
     ): FrameCandidates.Candidate? {
-        if (isOfNone(daysOf(reply, today), group)) return null
+        if (isOfNone(daysOf(task, reply, today), group)) return null
         return FrameGroups.oneNamedBy(if (isToldApart(task, reply)) task.newest.own else task.own, group, reply.same)
     }
 
-    private fun daysOf(reply: FrameCountReply, today: String?) = AskedDays("${reply.words} ${reply.which}", today)
+    private fun daysOf(task: TurnTask, reply: FrameCountReply, today: String?): AskedDays =
+        daysOf(task, "${reply.words} ${reply.which}", today)
+
+    private fun daysOf(task: TurnTask, said: String, today: String?): AskedDays =
+        AskedDays(said, DatePhrases.spokenIn(task.spoken), today)
 
     private fun isOfNone(days: AskedDays, group: List<FrameCandidates.Candidate>): Boolean =
         days.isOfNone(group.map { it.path.nameWithoutExtension })

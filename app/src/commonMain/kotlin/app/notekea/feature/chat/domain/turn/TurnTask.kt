@@ -3,6 +3,7 @@ package app.notekea.feature.chat.domain.turn
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.frame.FrameEntry
+import app.notekea.feature.chat.domain.language.SpokenLanguage
 
 /** [pasted] is what of [said] was not typed, null when nobody knows: then only its first paragraph is the person's. */
 data class TurnTask(
@@ -13,7 +14,8 @@ data class TurnTask(
     val after: List<TaskPart> = emptyList(),
     val choice: TaskChoice? = null,
     val how: String = "",
-    val pasted: List<String>? = null
+    val pasted: List<String>? = null,
+    val language: String? = null
 ) {
     val text: String get() = openedWith(KEPT) + after.joinToString("") { it.text }
 
@@ -25,6 +27,8 @@ data class TurnTask(
             .trim()
             .ifEmpty { TaskPart.listed(newest.pages).trim() }
             .ifEmpty { null }
+
+    val spoken: String? get() = language ?: SpokenLanguage.of(words)
 
     val words: String
         get() {
@@ -90,7 +94,7 @@ data class TurnTask(
         with(TaskPart.GoesOn(message, pasted = pasted))
 
     fun goingOn(next: TurnTask): TurnTask =
-        goingOn(next.text, next.pasted?.plus(listOfNotNull(next.file, next.kept)))
+        goingOn(next.text, next.pasted?.plus(listOfNotNull(next.file, next.kept))).copy(language = next.language)
 
     fun answered(
         question: String,

@@ -4,13 +4,17 @@ import app.notekea.core.common.StringPatterns
 import app.notekea.core.common.time.CalendarDate
 import app.notekea.feature.chat.domain.tools.app.DatePhrases
 
-internal class AskedDays(private val said: String, private val today: String?) {
+internal class AskedDays(
+    private val said: String,
+    private val phrases: DatePhrases,
+    private val today: String?
+) {
     private val day = today?.let { CalendarDate.ofIso(it) }
 
-    private val isCounted = DatePhrases.isCountedOn(said, day)
-    private val spans = if (isCounted) emptyList() else DatePhrases.spansOf(said, day)
+    private val isCounted = phrases.isCountedOn(said, day)
+    private val spans = if (isCounted) emptyList() else phrases.spansOf(said, day)
 
-    private val months = if (isCounted || spans.isNotEmpty()) emptySet() else DatePhrases.monthsOf(said)
+    private val months = if (isCounted || spans.isNotEmpty()) emptySet() else phrases.monthsOf(said)
 
     private val isTold = spans.isNotEmpty() || months.isNotEmpty()
 
@@ -21,7 +25,7 @@ internal class AskedDays(private val said: String, private val today: String?) {
             return all
                 .filterIndexed { index, _ ->
                     val rest = all.take(index) + all.drop(index + 1)
-                    !isSame(AskedDays(rest.joinToString(" "), today))
+                    !isSame(AskedDays(rest.joinToString(" "), phrases, today))
                 }.joinToString(" ")
         }
 

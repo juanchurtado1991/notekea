@@ -5,6 +5,7 @@ import app.notekea.core.common.markdown.LineMarks
 import app.notekea.core.common.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.files.NoteEntry
 import app.notekea.core.notes.domain.text.NoteDocument
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
 
 internal object FrameCandidates {
     data class Candidate(
@@ -78,7 +79,8 @@ internal object FrameCandidates {
         found: List<RelativePath>,
         first: List<RelativePath>,
         today: String? = null,
-        request: String = task
+        request: String = task,
+        language: String? = null
     ): List<RelativePath> {
         val markdown = notes
             .map { it.file.path }
@@ -86,7 +88,7 @@ internal object FrameCandidates {
             .toSet()
 
         val named = byNameFirst(request, notes)
-        val days = AskedDays(request, today)
+        val days = AskedDays(request, DatePhrases.spokenIn(language), today)
         val byDay = named.filter { days.isWrittenIn(it.nameWithoutExtension) }
 
         val picked = (first + byDay + named + byNameFirst(task, notes) + found)

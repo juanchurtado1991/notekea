@@ -1,5 +1,7 @@
 package app.notekea.feature.chat.domain.frame
 
+import app.notekea.feature.chat.domain.tools.app.DatePhrases
+
 /** Names writing a word only alike put their note in the set but never settle it. */
 internal object FrameGroups {
     fun of(
@@ -147,11 +149,12 @@ internal object FrameGroups {
         said: String,
         one: FrameCandidates.Candidate,
         all: List<FrameCandidates.Candidate>,
-        today: String?
+        today: String?,
+        language: String?
     ): List<FrameCandidates.Candidate> {
         val own = wordsOf(one)
         val words = FrameWords.everyOf(said).filterNot { FrameWords.holds(own, it) }
-        val days = AskedDays(said, today)
+        val days = AskedDays(said, DatePhrases.spokenIn(language), today)
         val isOfDay = { note: FrameCandidates.Candidate -> days.isWrittenIn("${note.path.bare()}\n${note.title}") }
 
         return all.filter { it != one }.filter { other ->

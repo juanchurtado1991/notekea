@@ -17,6 +17,7 @@ internal class UnaskedDue(
     known: List<String>,
     private val tasks: List<String>,
     private val noteTold: NoteTold,
+    private val phrases: DatePhrases,
     private val today: CalendarDate?
 ) {
     private val lines = known.flatMap { it.lines() }
@@ -45,7 +46,7 @@ internal class UnaskedDue(
         return due in noteTold.notes && isDayIn(noteTold.answer, due, text) && !isDayIn(noteTold.rest, due, text)
     }
 
-    // Days match by number too, since month names are read in English and Spanish only, but never inside another date.
+    // Days match by number too, since a name is read in the language of the turn and in English only, but never inside another date.
     private fun isDayIn(line: String, due: String, text: String): Boolean {
         val day = dayOf(due) ?: return false
         val isCounted = day.day in numbersOf(text)
@@ -60,7 +61,7 @@ internal class UnaskedDue(
 
     private fun isDaySaid(words: String, day: CalendarDate): Boolean {
         val said = dayOf(words)
-        val coming = if (said != null && today != null) YearlessDay.ahead(said, words, today) else said
+        val coming = if (said != null && today != null) YearlessDay(phrases).ahead(said, words, today) else said
 
         return coming == day || CalendarDate.ISO_DAY.findAll(words).any { it.value == day.iso }
     }
@@ -74,12 +75,12 @@ internal class UnaskedDue(
         if (today == null) return step
 
         val due = step[ActionField.DUE]?.let { dayOf(it) } ?: return step
-        val coming = YearlessDay.ahead(due, time, today)
+        val coming = YearlessDay(phrases).ahead(due, time, today)
 
         return if (coming == due) step else step.copy(fields = step.fields + (ActionField.DUE to coming.iso))
     }
 
-    private fun dayOf(due: String): CalendarDate? = DatePhrases.of(due, today)
+    private fun dayOf(due: String): CalendarDate? = phrases.of(due, today)
 
     class NoteTold(val notes: String, val answer: String, val rest: String)
 
@@ -112,7 +113,14 @@ internal class UnaskedDue(
                 .map { "${it.text.orEmpty()} ${it.due.orEmpty()}" }
 
             val known = context.known + context.task.own + rows
-            return UnaskedDue(timeOf(context), known, tasks + waiting, noteToldIn(context), context.today)
+            return UnaskedDue(
+                timeOf(context),
+                known,
+                tasks + waiting,
+                noteToldIn(context),
+                context.phrases,
+                context.today
+            )
         }
 
         private fun noteToldIn(context: ToolContext): NoteTold {

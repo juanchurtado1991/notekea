@@ -2,12 +2,8 @@ package app.notekea.feature.chat.domain.tools.app
 
 import app.notekea.core.common.time.CalendarDate
 
-internal object YearlessDay {
-    private const val HALF_YEAR = 183
-    private const val YEAR_MONTHS = CalendarDate.MONTHS.toLong()
-    private val YEAR = Regex("\\b(19|20)\\d{2}\\b")
-
-    fun aheadOf(phrase: String, today: CalendarDate): CalendarDate? = DatePhrases
+internal class YearlessDay(private val phrases: DatePhrases) {
+    fun aheadOf(phrase: String, today: CalendarDate): CalendarDate? = phrases
         .whole(phrase, today)
         ?.let { ahead(it, phrase, today) }
 
@@ -17,7 +13,7 @@ internal object YearlessDay {
     }
 
     fun startOf(phrase: String, end: CalendarDate, today: CalendarDate): CalendarDate? {
-        val day = DatePhrases.whole(phrase, today) ?: return null
+        val day = phrases.whole(phrase, today) ?: return null
         if (!isYearless(day, phrase)) return day
 
         val next = day.plusMonths(YEAR_MONTHS)
@@ -37,5 +33,11 @@ internal object YearlessDay {
     }
 
     fun isYearless(day: CalendarDate, said: String): Boolean =
-        day.month in DatePhrases.monthsOf(said) && !YEAR.containsMatchIn(said)
+        day.month in phrases.monthsOf(said) && !YEAR.containsMatchIn(said)
+
+    private companion object {
+        const val HALF_YEAR = 183
+        const val YEAR_MONTHS = CalendarDate.MONTHS.toLong()
+        val YEAR = Regex("\\b(19|20)\\d{2}\\b")
+    }
 }

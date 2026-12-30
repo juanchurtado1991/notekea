@@ -35,8 +35,9 @@ class DaysTool : ChatTool {
         val from = call.text(FROM)
         val to = call.text(TO)
 
-        val end = YearlessDay.aheadOf(to, today)
-        val start = YearlessDay.startOf(from, end ?: today, today)
+        val yearless = YearlessDay(context.phrases)
+        val end = yearless.aheadOf(to, today)
+        val start = yearless.startOf(from, end ?: today, today)
 
         if (start == null || end == null) {
             val unread = listOfNotNull(from.takeIf { start == null }, to.takeIf { end == null }).joinToString()
@@ -48,7 +49,7 @@ class DaysTool : ChatTool {
         val shown = "${DatePhrases.written(start)} to ${DatePhrases.written(end)}"
 
         val others = listOf(start to from, end to to).joinToString("") { (day, phrase) ->
-            otherOf(day, phrase, today)
+            otherOf(day, phrase, yearless, today)
         }
 
         val said = "Today is ${DatePhrases.written(today)}.$others"
@@ -56,10 +57,15 @@ class DaysTool : ChatTool {
         return ToolResult("days: $days days from $shown. $said")
     }
 
-    private fun otherOf(day: CalendarDate, phrase: String, today: CalendarDate): String {
-        val isYearless = YearlessDay.isYearless(day, phrase)
+    private fun otherOf(
+        day: CalendarDate,
+        phrase: String,
+        yearless: YearlessDay,
+        today: CalendarDate
+    ): String {
+        val isYearless = yearless.isYearless(day, phrase)
         val isRound = day.year < today.year || (isYearless && day < today)
-        val isLast = isYearless && (day.year > today.year || YearlessDay.otherOf(day, phrase, today) != null)
+        val isLast = isYearless && (day.year > today.year || yearless.otherOf(day, phrase, today) != null)
 
         return when {
             isRound -> roundOf(day, today)
