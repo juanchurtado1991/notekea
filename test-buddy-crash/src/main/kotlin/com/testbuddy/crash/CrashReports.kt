@@ -8,10 +8,8 @@ import java.nio.file.StandardOpenOption
 import java.time.Clock
 import java.time.temporal.ChronoUnit
 
-/** An error message could carry the person's text, so lines and report length are cut. */
 public object CrashReports {
     public const val KEPT: Int = 10
-    public const val MAX_LINE_LENGTH: Int = 300
     public const val MAX_LINES: Int = 400
 
     public fun record(
@@ -52,17 +50,11 @@ public object CrashReports {
 
         val lastSteps = listOf("", "Last steps:") + steps.ifEmpty { listOf("(none recorded)") }
 
-        val trace = listOf("") + error.stackTraceToString().lines().filter { it.isNotBlank() }
+        val trace = listOf("") + ErrorTrace.of(error)
 
         return (header + lastSteps + trace)
             .take(n = MAX_LINES)
-            .joinToString("\n", postfix = "\n") {
-                if (it.length > MAX_LINE_LENGTH) {
-                    it.take(MAX_LINE_LENGTH) + "…"
-                } else {
-                    it
-                }
-            }
+            .joinToString("\n", postfix = "\n")
     }
 
     // Two errors in one second share a name, so a report only goes to a new file, never replacing the first.
@@ -74,15 +66,27 @@ public object CrashReports {
         }.map { folder.resolve(if (it == 1) "$stem.txt" else "$stem-$it.txt") }
             .first { isCreated(it, text) }
 
-        Files.list(folder).use { files ->
+        deleteOld(folder)
+
+        return file.toString()
+    }
+
+    private fun deleteOld(folder: Path) {
+        val old = Files.list(folder).use { files ->
             files
                 .filter { it.fileName.toString().startsWith("crash-") }
                 .sorted(Comparator.reverseOrder())
                 .skip(KEPT.toLong())
-                .forEach { Files.deleteIfExists(it) }
+                .toList()
         }
 
-        return file.toString()
+        old.forEach {
+            try {
+                Files.deleteIfExists(it)
+            } catch (_: IOException) {
+                // Another program holds it: the next report tries again.
+            }
+        }
     }
 
     private fun isCreated(file: Path, text: String): Boolean = try {

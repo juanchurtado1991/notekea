@@ -2,13 +2,13 @@ name: Crash report
 description: Notekea closed with "Notekea needs to close"
 labels:
   - bug
-  - crash
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for reporting! Clicking **Report on GitHub** in Notekea already copied the crash details: paste them
-        below. They hold versions and the error, never note content, but read them before submitting.
+        below. They hold versions, the names of your last steps and where the error was, never note content, but read
+        them before submitting.
   - type: textarea
     id: crash-report
     attributes:

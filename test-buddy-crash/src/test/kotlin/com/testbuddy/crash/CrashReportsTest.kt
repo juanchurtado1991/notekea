@@ -1,6 +1,7 @@
 package com.testbuddy.crash
 
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -48,7 +49,7 @@ class CrashReportsTest {
                 "Last steps:",
                 "10:15:01 Editor: save shortcut",
                 "",
-                "java.lang.IllegalStateException: Layout failed"
+                "java.lang.IllegalStateException"
             ),
             lines.take(13)
         )
@@ -57,16 +58,43 @@ class CrashReportsTest {
     }
 
     @Test
-    fun `long lines are cut and no steps say so`() {
-        val report = record(IllegalStateException("x".repeat(1_000)), emptyList())
+    fun `no steps say so`() {
+        val report = record(IllegalStateException(), emptyList())
 
         assertTrue("(none recorded)" in report.text.lines())
+    }
 
-        assertTrue(
-            report.text.lines().all {
-                it.length <= CrashReports.MAX_LINE_LENGTH + 1
-            }
+    @Test
+    fun `an error's words stay out, and its causes and places are told`() {
+        val lost = NoSuchFileException("/home/ana/Notes/My diagnosis.md")
+        val error = IllegalStateException("Ana's note", IllegalArgumentException(lost))
+        error.addSuppressed(UnsupportedOperationException("My diagnosis"))
+
+        val report = record(error, emptyList()).text
+
+        assertEquals(emptyList(), listOf("ana", "Ana", "diagnosis").filter { it in report })
+
+        assertEquals(
+            listOf(
+                "java.lang.IllegalStateException",
+                "Suppressed: java.lang.UnsupportedOperationException",
+                "Caused by: java.lang.IllegalArgumentException",
+                "Caused by: java.nio.file.NoSuchFileException"
+            ),
+            report.lines().filter { "Exception" in it && "\tat " !in it }.map { it.trim() }
         )
+
+        assertTrue(report.lines().any { it.startsWith("\tat ${CrashReportsTest::class.java.name}.") })
+    }
+
+    @Test
+    fun `errors that cause each other are told once`() {
+        val first = IllegalStateException()
+        first.initCause(IllegalArgumentException(first))
+
+        val report = record(first, emptyList()).text
+
+        assertEquals(1, report.lines().count { "IllegalArgumentException" in it })
     }
 
     @Test
@@ -89,17 +117,17 @@ class CrashReportsTest {
 
     @Test
     fun `two errors in the same second leave two reports`() {
-        record(IllegalStateException("The root cause"), emptyList())
+        record(IllegalStateException(), emptyList())
 
-        record(IllegalStateException("What followed"), emptyList())
+        record(IllegalArgumentException(), emptyList())
 
         val crashes = folder.resolve("crashes")
 
         assertEquals(
             listOf(true, true),
             listOf(
-                "The root cause" in Files.readString(crashes.resolve("crash-2026-10-26T10-15-30Z.txt")),
-                "What followed" in Files.readString(crashes.resolve("crash-2026-10-26T10-15-30Z-2.txt"))
+                "IllegalStateException" in Files.readString(crashes.resolve("crash-2026-10-26T10-15-30Z.txt")),
+                "IllegalArgumentException" in Files.readString(crashes.resolve("crash-2026-10-26T10-15-30Z-2.txt"))
             )
         )
     }
@@ -109,7 +137,23 @@ class CrashReportsTest {
         Files.writeString(folder.resolve("crashes"), "a file where the folder should be")
         val report = record(IllegalStateException("Layout failed"), emptyList())
         assertEquals(null, report.path)
-        assertTrue(report.text.contains("Layout failed"))
+        assertTrue(report.text.contains("IllegalStateException"))
+    }
+
+    @Test
+    fun `an old report that cannot be deleted leaves the new one saved, and the others go`() {
+        val crashes = folder.resolve("crashes")
+        // A folder with something in it cannot be deleted, as a file another program holds on Windows.
+        val held = Files.createDirectories(crashes.resolve("crash-2026-01-02.txt")).resolve("held")
+        Files.writeString(held, "")
+        val older = Files.writeString(crashes.resolve("crash-2026-01-01.txt"), "")
+
+        val reports = List(CrashReports.KEPT) {
+            record(IllegalStateException(), emptyList(), "2026-10-26T10:15:${10 + it}Z")
+        }
+
+        assertEquals(emptyList(), reports.filter { it.path == null })
+        assertEquals(listOf(true, false), listOf(held, older).map(Files::exists))
     }
 
     private fun record(
