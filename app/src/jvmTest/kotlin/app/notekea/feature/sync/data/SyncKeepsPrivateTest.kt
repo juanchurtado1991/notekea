@@ -75,6 +75,21 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
     }
 
     @Test
+    fun `what a list just brought kept out stays here when it is lost before the next commit`() {
+        connect(laptop)
+        connect(desktop)
+        laptop.write(".gitignore", "Private/\n")
+        sync(laptop)
+        sync(desktop)
+        desktop.write("Private/Diary.md", SECRET)
+        File(desktop, ".gitignore").delete()
+
+        repeat(2) { sync(desktop) }
+
+        assertEquals(emptyList(), secrets())
+    }
+
+    @Test
     fun `what a list kept out stays here when the person's own Git brings a shorter one`() {
         laptop.write(".gitignore", "Private/\n")
         connect(laptop)

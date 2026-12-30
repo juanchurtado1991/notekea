@@ -10,8 +10,6 @@ import java.io.File
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
@@ -343,26 +341,18 @@ class SyncGoesOnTest : TwoComputers("notekea-goes-on") {
     // The last instant before their version takes the place of LICENSE, whose copy sorts after it.
     @Test
     fun `the copy of a note is written before the note itself`() {
-        val notes = listOf("LICENSE", "Plan.md")
-        notes.forEach { laptop.write(it, "# Before") }
+        laptop.write("LICENSE", "# Before")
         connect(laptop)
         connect(desktop)
-        notes.forEach { laptop.write(it, "# Theirs") }
+        laptop.write("LICENSE", "# Theirs")
         sync(laptop)
-        notes.forEach { desktop.write(it, "# Mine of $it") }
-        val isOver = AtomicBoolean(false)
-        var seen: List<String>? = null
-        val watching = thread {
-            while (!isOver.get() && seen == null) {
-                if (notes.any { desktop.read(it) == "# Theirs" }) seen = desktop.list().orEmpty().toList()
-            }
-        }
+        desktop.write("LICENSE", "# Mine")
+        var copy: String? = null
+        desktop.onceWriting("LICENSE") { copy = desktop.read("LICENSE (conflict)") }
 
         sync(desktop)
-        isOver.set(true)
-        watching.join()
 
-        assertEquals(true, seen?.containsAll(listOf("LICENSE (conflict)", "Plan (conflict).md")) ?: true, "$seen")
+        assertEquals("# Mine", copy)
     }
 
     @Test

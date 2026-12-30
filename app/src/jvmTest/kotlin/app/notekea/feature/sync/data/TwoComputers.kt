@@ -8,6 +8,8 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import okio.FileSystem
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.attributes.FilterCommand
+import org.eclipse.jgit.attributes.FilterCommandRegistry
 import org.eclipse.jgit.lib.RepositoryState
 
 abstract class TwoComputers(name: String) {
@@ -59,5 +61,31 @@ abstract class TwoComputers(name: String) {
             .run { inputStream.bufferedReader().readText().also { waitFor() } }
             .trim()
 
+    // Git asks the filter for the text of the note once it has read the vault, just before it writes the note.
+    protected fun File.onceWriting(note: String, action: () -> Unit) {
+        FilterCommandRegistry.register(FILTER) { _, input, output ->
+            object : FilterCommand(input, output) {
+                override fun run(): Int {
+                    action()
+                    input.copyTo(output)
+                    output.close()
+                    input.close()
+                    return -1
+                }
+            }
+        }
+
+        write(".git/info/attributes", "$note filter=meanwhile\n")
+
+        Git.open(this).use {
+            it.repository.config.setString("filter", "meanwhile", "smudge", FILTER)
+            it.repository.config.save()
+        }
+    }
+
     protected fun File.state(): RepositoryState = Git.open(this).use { it.repository.repositoryState }
+
+    private companion object {
+        const val FILTER = "jgit://builtin/notekea-test/smudge"
+    }
 }
