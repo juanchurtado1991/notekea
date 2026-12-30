@@ -929,7 +929,7 @@ not said, and those of the rules that stay keep their words. Which tools are off
 
 | Rule | Decision | Acts, seeds 10 + 11 | Right when off, seeds 10, 11 | Why, and what prevents its error now |
 |---|---|---|---|---|
-| A person's details searched | Stays |  |  | Privacy. A search whose question of privacy cannot be read is not sent |
+| A person's details searched | Stays |  |  | Privacy. A search whose question of privacy cannot be read is not sent. Since 2026-12-30 it looks at a note of any name (`WebChecks.isNamedIn`): one of one word, or under 8 letters, was not looked at |
 | An own note searched | Stays |  |  | Privacy, the same |
 | A waiting change lost | Stays |  |  | Protects the person's changes: a new card would drop those of the one that waits. Since 2026-12-30 every kind that needs Do it is held, note by note and by the whole step, its heading too (`WaitingChange`); before, only properties, tags, tasks and added text |
 | Another note changed | Stays | 5 + 7 |  | Protects notes: the change would go to a note the task does not mean. A new note written from others is not held |
