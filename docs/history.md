@@ -1071,3 +1071,41 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
   only came late.
 - The privacy text was written before the web search, and `GUIDELINES.md` §13 and `agent-web.md` kept the design of
   2026-11-15 (a first search asked, only approved pages read, Brave Search) after the decision of 2026-12-07 changed it.
+
+### Ready to release 2026-12-30
+
+`chore/ready-to-release`: what stood between the code and a tag, and why the nightly was red for eight nights.
+
+- **Version.** It was in three places that disagreed: a v1.0.0 build would have said "0.1.0-alpha (v1.0.0)". The tag is
+  the only source now. Candidates were numbered 1.N.k, so m5-rc1 would have been 1.5.1 and 1.0.0 an older version than
+  it, which Windows and Debian refuse to install. They are 0.N.k now. m1-rc1, the only one published, was 1.1.1: it has
+  to be uninstalled first.
+- **The nights with no Mac.** On five of the eight, GitHub ended the macOS jobs with "The job was not acquired by Runner
+  of type hosted". They never started, so nothing in the workflow could run to tell it apart: the summary of the run
+  shows those jobs as cancelled, and a failed one as failed. It is left so.
+- **ConcurrentModificationException** (1.5-17, 1.8-15 and, on 13 December, 1.4-08) was the Auto-Test's, not the app's:
+  the app added to the list of what it had opened while the case compared it on its own thread. The lists can be read
+  while they grow now. It took so long to see because Test Buddy kept the exception's name and lost where it was thrown:
+  a failure keeps its cause now.
+- **1.12-03** was the app's. The template list took the keyboard once, when it opened, and the editor of a note just
+  opened asks for it for some frames. When the editor asked last, Enter went into the note under the list. The quick
+  switcher and the tag list share the component. While one is open the keyboard does not leave it.
+- **The browser's tests on Windows** (`PageBehaviourTest`, `ChromiumPageFetcherTest`) failed when they ended: Windows
+  holds a program's files for a moment after it ends, and the test deleted the profile in one try. The app already
+  expects it, and leaves such a profile to its next start.
+- **4.2-01 on Windows** (eight times from 27 November to 15 December, none since): the sync of a vault just connected
+  opened its own watcher of the folder, and an edit written while Windows was registering it was not heard. Since 22
+  December one watcher, open since the vault is, serves everything. That this was the cause is read from the code and
+  the dates, not reproduced.
+- **1.8-03** (five times on Windows to 5 December, once on Ubuntu on the 9th, none since): not explained. The PDF's card
+  was clicked and its tab did not open; the logs of the first five keep no message. Its neighbour 1.8-04 failed until its
+  click was moved from under the toolbar, on 18 December, and the cards were made anew that day.
+- **None of today's code:** 1.10-07 was a branch that took a rule out to see its tests fail, and 1.9-06 was fixed on 26
+  December.
+- **`RetrievalEvalRealModelTest`, 25 of 30 on Windows, is open.** It was 27 of 30 on every system until 27 December and
+  26 since the search's languages changed, on the 28th, over a baseline of 25.8. The night it failed, that machine's
+  processor rounded otherwise and one more question fell. The baseline is right to complain: the search lost a question.
+  Mending it changes what the chat reads, so it is measured apart (`docs/HANDOFF.md`).
+- **Issue #103**, tabs hard to drag on macOS with several open: each tab was measured by the part of it in view, so with
+  more tabs than fit, those out of view counted as passed and the tab landed far from where it was let go. Fixed on
+  22 December for another report (659d2c584, `TabStripScrolledDragTest`), and nobody had tied it to the issue.

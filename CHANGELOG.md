@@ -5,7 +5,31 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0]
+
+The first version of Notekea: your notes, in a folder of your computer, with an AI that runs there too.
+
+### What it does
+
+- **Opens the folder you already have.** Plain Markdown files, a folder of Obsidian included, with nothing imported.
+  Links, tags, properties, templates, daily notes, bookmarks, a graph, and tables, tasks and charts edited in place.
+- **Finds by meaning.** Search in all your notes, notes related to the one you read, and links nobody had made.
+- **A chat about your notes (beta).** It answers with the note and paragraph each thing comes from, and changes your
+  notes only through cards you accept and can undo. It can also read the web. It makes mistakes: check what matters.
+- **Study cards, a Kanban board and queries** over your notes, web pages and PDFs kept beside them.
+- **Sync with your own Git repository**, if you turn it on, with both versions kept when a note changed in two places.
+- **Private.** No account and no telemetry. Notekea goes on the internet only for what you ask of it.
+- In English and Spanish.
+
+### Before you install it
+
+- The app works on a computer with 8 GB of memory. The chat needs 16 GB, and downloads its model once.
+- On a Mac, only with Apple silicon (M1 or later).
+- With the test version m1-rc1 installed, uninstall it first. Your notes are not touched.
+
 ## [Unreleased]
+
+Everything done so far, in detail.
 
 ### Added
 
@@ -22,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and what of Obsidian works: the guide has topics for them.
 - With no graphics card the AI can use, Notekea says that answers will be slow before you download the model.
 - Settings → Sync explains a sync that failed by itself, with the technical details folded under it.
+- "Check for updates" in Settings > About asks GitHub for the newest version when you click it, never by itself, and
+  opens its page.
+- A test build says its tag (`m5-rc1`) in About and in its installers' names, and a build with no tag says it is a
+  development one. Until now every build said 0.1.0-alpha.
+- The testers' guides for Windows, macOS and Linux, for somebody who is not a developer (`docs/qa/`).
 - When your words fit several notes, or several lines of a note, the chat shows them and you click the one you mean.
   It shows twelve at most, and says when there are more. A line written under two headings is shown with each. The
   choice is kept: the messages that go on with it do not ask
@@ -184,6 +213,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Showing a note with a video no longer downloads FFmpeg. The video's card has a picture once FFmpeg is there. The first
   time a video over 100 MB has to be made smaller, Notekea asks before it downloads it, saying its size and from whom:
   once for all the videos dropped together. Opening another note answers no.
+- What you type in the quick switcher, the tag list or the template list always goes there. When a note was still
+  opening, it took the keyboard back, and Enter or your words went into the note under the list.
 - A new note or folder keeps its name field in the sidebar while another note is saved. The field could close by itself,
   taking what was typed so far as the name.
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search,
