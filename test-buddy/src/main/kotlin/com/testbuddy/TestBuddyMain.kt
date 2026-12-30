@@ -13,7 +13,7 @@ import kotlin.system.exitProcess
 public fun testBuddyMain(
     args: Array<String>,
     suite: Suite,
-    folders: AutoTestFolders = AutoTestFolders.default(suite.appName),
+    folders: AutoTestFolders = AutoTestFolders.default(suite.appName, suite.version),
     runApp: (manager: @Composable ApplicationScope.() -> Unit) -> Unit
 ) {
     if (AppProcess.RUNNER_FLAG in args) {

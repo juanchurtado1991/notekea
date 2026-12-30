@@ -141,7 +141,7 @@ minimizes it.
    printed) and a copy of the report.
 
 Everything is kept in `<Documents>/<app> QA` (`AutoTestFolders`): `Test data`, `Report` and Test Buddy's own
-`.auto-test`, so the app can close or restart and the manager goes on where it was.
+`.auto-test`, the last two with a folder for each version of the app, which starts clean, so the app can close or restart and the manager goes on where it was.
 
 ## The report
 

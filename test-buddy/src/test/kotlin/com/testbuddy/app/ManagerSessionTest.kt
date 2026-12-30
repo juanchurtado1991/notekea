@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class ManagerSessionTest {
     private val root = Files.createTempDirectory("manager-session")
-    private val folders = AutoTestFolders(root.resolve("Sample QA"))
+    private val folders = AutoTestFolders(root.resolve("Sample QA"), "rc1")
     private val suite = sampleSuite {
         automated("1.1-01", "Shows the button") {}
 
@@ -265,11 +265,26 @@ class ManagerSessionTest {
     }
 
     @Test
+    fun `a new version starts clean, and going back to the old one finds its answers`() {
+        val old = session()
+        old.startAutomatic()
+        send(old, RunnerEvent.Started("1.1-01"), RunnerEvent.Ended(CaseResult.Passed("1.1-01", 1.seconds)))
+        old.select(ManagerTab.MANUAL)
+        old.fail("rc1's fault", root.resolve("shot.png").also { it.writeText("rc1") })
+
+        val new = session(AutoTestFolders(folders.root, "rc2")).state.value
+
+        assertEquals(ManagerState(), new)
+        assertEquals(old.state.value.answers, session().state.value.answers)
+        assertEquals(old.state.value.results, session().state.value.results)
+    }
+
+    @Test
     fun `the default folder is named after the app's QA build`() {
         assertEquals(
             "Sample QA",
             AutoTestFolders
-                .default("Sample")
+                .default("Sample", "rc1")
                 .root.fileName
                 .toString()
         )
@@ -277,7 +292,7 @@ class ManagerSessionTest {
 
     private var onEnd: (Int) -> Unit = {}
 
-    private fun session() = ManagerSession(
+    private fun session(folders: AutoTestFolders = this.folders) = ManagerSession(
         suite,
         folders,
         {
