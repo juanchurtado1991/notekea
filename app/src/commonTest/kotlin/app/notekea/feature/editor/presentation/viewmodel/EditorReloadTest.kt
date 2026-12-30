@@ -17,6 +17,40 @@ import kotlinx.coroutines.test.runCurrent
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalFoundationApi::class)
 class EditorReloadTest : EditorViewModelTestBase() {
     @Test
+    fun `an outside change undone outside stops asking, and what was typed is saved`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+        type("# Arepas\nMine\n")
+        changeOutside(TAGGED_OUTSIDE.replace("# Arepas", "# Outside"))
+        val asked = viewModel.state.value.hasConflict
+
+        changeOutside(AREPAS_TEXT, 2L)
+        autosave()
+
+        assertEquals(
+            listOf(true, false, "---\ntags: [recipe]\n---\n# Arepas\nMine\n"),
+            listOf(asked, viewModel.state.value.hasConflict, store.texts[AREPAS])
+        )
+    }
+
+    @Test
+    fun `typing without a pause is saved while it goes on, and once at its end`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+
+        val lengths = (1..HALF_SECONDS).map { count ->
+            type("# Arepas\n" + "a".repeat(count))
+            advanceTimeBy(HALF_SECOND_MILLIS)
+            store.texts.getValue(AREPAS).length
+        }
+
+        autosave()
+
+        assertEquals(
+            listOf(true, 2, AREPAS_TEXT + "a".repeat(HALF_SECONDS)),
+            listOf(lengths.first() == AREPAS_TEXT.length, lengths.distinct().size, store.texts[AREPAS])
+        )
+    }
+
+    @Test
     fun `an undo after a reload never brings back the text from before it, to save it over the change`() =
         runViewModelTest(::viewModel) {
             open(AREPAS)
@@ -132,6 +166,7 @@ class EditorReloadTest : EditorViewModelTestBase() {
     }
 
     companion object {
+        private const val HALF_SECONDS = 14
         private const val SYNCED = "---\ntags: [recipe]\n---\n# Arepas\nTyped\nSynced\n"
         private const val TAGGED_OUTSIDE = "---\ntags: [recipe, synced]\n---\n# Arepas\n"
         private val MOVED = RelativePath("Recipes/Moved.md")

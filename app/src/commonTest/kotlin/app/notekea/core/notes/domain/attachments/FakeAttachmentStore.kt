@@ -15,11 +15,16 @@ class FakeAttachmentStore(
     val gate = Gate()
     var copied: CompletableDeferred<Unit>? = null
 
+    val unreadable = mutableSetOf<RelativePath>()
+    var failure: Throwable? = null
+
     val reads = mutableListOf<RelativePath>()
 
     override suspend fun read(vaultPath: String, path: RelativePath): Outcome<ByteArray, NotesError> {
         gate.pass()
         reads += path
+        failure?.let { throw it }
+        if (path in unreadable) return Outcome.Failure(NotesError.OperationFailed(path.value))
 
         return contents[path]?.let { Outcome.Success(it) }
             ?: Outcome.Failure(NotesError.EntryMissing(path.value))

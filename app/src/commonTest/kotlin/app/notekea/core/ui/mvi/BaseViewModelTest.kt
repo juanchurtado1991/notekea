@@ -1,12 +1,13 @@
 package app.notekea.core.ui.mvi
 
 import app.cash.turbine.test
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BaseViewModelTest : ViewModelTestBase() {
@@ -52,6 +53,19 @@ class BaseViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(CounterIntent.Fail)
         advanceUntilIdle()
         assertEquals(FAILURE_MESSAGE, viewModel.state.value.error)
+    }
+
+    @Test
+    fun `an item that fails is told and the ones after it are still handled`() = runTest {
+        val handled = mutableListOf<Int>()
+        val told = mutableListOf<String?>()
+
+        flowOf(1, 2, 3).collectGuarded({ told += it.message }) {
+            if (it == 2) error(FAILURE_MESSAGE)
+            handled += it
+        }
+
+        assertEquals(listOf(1, 3) to listOf<String?>(FAILURE_MESSAGE), handled to told)
     }
 
     private data class CounterState(val count: Int = INITIAL_COUNT, val error: String? = null)

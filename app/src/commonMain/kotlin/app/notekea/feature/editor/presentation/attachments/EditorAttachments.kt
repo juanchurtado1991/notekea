@@ -136,8 +136,10 @@ class EditorAttachments(
         path: RelativePath,
         chain: List<RelativePath>
     ): AttachmentView {
-        val bytes = attachmentStore.read(vaultPath, path).valueOrNull()
-            ?: return AttachmentView.Notice(embed, EmbedProblem.MISSING_NOTE)
+        val bytes = when (val read = attachmentStore.read(vaultPath, path)) {
+            is Outcome.Success -> read.value
+            is Outcome.Failure -> return unreadNotice(embed, path, read.error)
+        }
 
         val text = textOf(bytes)
             ?: return AttachmentView.Notice(embed, EmbedProblem.UNREADABLE_NOTE, path)
@@ -156,6 +158,13 @@ class EditorAttachments(
             )
         )
     }
+
+    private fun unreadNotice(embed: Embed, path: RelativePath, error: NotesError): AttachmentView.Notice =
+        if (error is NotesError.EntryMissing) {
+            AttachmentView.Notice(embed, EmbedProblem.MISSING_NOTE)
+        } else {
+            AttachmentView.Notice(embed, EmbedProblem.READ_FAILED, path)
+        }
 
     private fun textOf(bytes: ByteArray): String? = try {
         bytes.decodeToString(throwOnInvalidSequence = true)
