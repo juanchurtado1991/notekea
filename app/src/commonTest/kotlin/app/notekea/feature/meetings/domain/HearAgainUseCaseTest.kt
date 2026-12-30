@@ -60,7 +60,10 @@ class HearAgainUseCaseTest {
         store.append(meeting.id, MeetingVoice.YOU, ByteArray(2 * texts.size * SoundFrames.BYTES_PER_SECOND))
 
         val track = FloatArray(2 * texts.size * SECOND) { if (it / SECOND % 2 == 0) 1_000f else 1f }
-        return HearAgainUseCase(store, reader)(meeting.id, track, turns(*texts)) { waits += it }
+        val progress = WritingProgress(mapOf(MeetingVoice.YOU to track)) {
+            waits += (it as WritingStep.Writing).isPaused
+        }
+        return HearAgainUseCase(store, reader)(meeting.id, track, turns(*texts), progress)
     }
 
     private fun turns(vararg texts: String) = texts.mapIndexed { index, text ->

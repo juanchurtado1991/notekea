@@ -75,7 +75,6 @@ class WriteMeetingTest {
 
         assertIs<WritingStep.Done>(steps.last())
         assertEquals(listOf(SECOND, 8 * SECOND), reader.sounds.take(2).map { it.size - HEADER })
-        assertEquals(9, steps.filterIsInstance<WritingStep.Writing>().last().done)
     }
 
     @Test
@@ -94,6 +93,22 @@ class WriteMeetingTest {
         )
         assertEquals(List(3) { 5 * SECOND / 2 }, reader.sounds.drop(3).map { it.size - HEADER })
         assertEquals(listOf(true, false), reader.sounds.takeLast(2).map { it.isQuietAt(HEADER) })
+    }
+
+    @Test
+    fun `the progress never goes back and is full only when nothing is left to hear`() = runTest {
+        val store = store()
+        val others = listOf(2..5, 8..9, 150..151)
+        val meeting = recorded(store, others, you = listOf(6..6, 100..101, 200..201), low = 100)
+        val reader = FakeSpeechReader(listOf("Yes.", "", "Hmm", "yes", "no, never", "yes") + List(5) { "Hello" })
+
+        val steps = writer(store, reader)(meeting, WORDS).toList()
+
+        val shown = steps.filterIsInstance<WritingStep.Writing>().map { it.fraction }
+        assertIs<WritingStep.Done>(steps.last())
+        assertEquals(11, reader.sounds.size)
+        assertEquals(shown.sorted(), shown)
+        assertEquals(listOf(shown.lastIndex), shown.indices.filter { shown[it] == 1f })
     }
 
     @Test
