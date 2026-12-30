@@ -24,9 +24,9 @@ internal class EditorTemplates(
     suspend fun insert(template: RelativePath) {
         val state = host.state.value
         val path = state.notePath ?: return
-        val document = saving.opened ?: return
+        val document = saving.opened
 
-        if (!state.isEditable) return
+        if (document == null || !state.isEditable) return textEdits.releasePickerSelection(false)
 
         val filled = when (
             val outcome = fillTemplate(
@@ -36,6 +36,7 @@ internal class EditorTemplates(
             )
         ) {
             is Outcome.Failure -> {
+                textEdits.releasePickerSelection(false)
                 host.reduce { it.copy(actionError = outcome.error) }
                 return
             }
