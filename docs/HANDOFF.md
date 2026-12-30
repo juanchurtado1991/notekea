@@ -9,8 +9,9 @@ told by JGit's words, since JGit gives it no type. FFmpeg's question is only `Ed
 takes it out of the state answers no. The chat finds a topic of the guide by its title alone, so a new fact needs a
 title that names it: the guide has two new topics (Privacy, Obsidian) and four longer titles. Asked 52 questions on the
 app, the model answers 14 it did not know before or got wrong, and none worse. Still not found: what a deleted folder
-does to sync, the licenses and which size of the model to choose. **Left:** the graphics card is detected on Windows only when it is NVIDIA, and the notice says "found no graphics card the AI can use"; 5.4's
-memory budgets still name the Small model, which is no longer in the catalog.
+does to sync, the licenses and which size of the model to choose. **Left:** the graphics card is detected on Windows
+only when it is NVIDIA, and the notice says "found no graphics card the AI can use"; 5.4's memory budgets still name
+the Small model, which is no longer in the catalog.
 
 **2026-12-10, the models change (the developer's decision):** the E2B and E4B leave the app. The catalog is the 12B
 at 3 bits (Compact, Unsloth's UD-Q3_K_XL of the normal weights: no 3-bit QAT exists), the 12B QAT at 4 bits
