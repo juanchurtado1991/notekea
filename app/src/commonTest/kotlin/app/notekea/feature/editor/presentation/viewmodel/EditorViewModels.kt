@@ -47,6 +47,7 @@ class EditorViewModels(dispatcher: CoroutineDispatcher, io: CoroutineDispatcher 
     val clipboard = FakeClipboardReader()
     val youTube = FakeYouTubeDetails()
     val videos = FakeVideoCompressor()
+    var poster: ByteArray? = null
     val opener = FakeFileOpener()
     val times = FakeNoteTimesReader()
     val drafts = FakeUnsavedDraftStore()
@@ -75,7 +76,8 @@ class EditorViewModels(dispatcher: CoroutineDispatcher, io: CoroutineDispatcher 
             clipboard,
             youTube,
             videos,
-            dispatchers
+            dispatchers,
+            { _, _ -> poster }
         ),
         fillTemplate(),
         propertyTools(),

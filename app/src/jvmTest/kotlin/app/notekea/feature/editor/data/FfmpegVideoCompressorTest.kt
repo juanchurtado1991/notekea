@@ -68,6 +68,15 @@ class FfmpegVideoCompressorTest {
     }
 
     @Test
+    fun `the tool to download is told with its size until it is here`() {
+        val missing = compressorOf(FfmpegTool("stand-in", "", TOOL_BYTES, PROGRAM))
+        val before = runBlocking { missing.toolDownloadBytes() }
+        val installed = compressorWith(TOO_BIG)
+
+        assertEquals(TOOL_BYTES to null, before to runBlocking { installed.toolDownloadBytes() })
+    }
+
+    @Test
     fun `an FFmpeg with no room on the disk says so`() {
         val steps = runBlocking {
             compressorOf(FfmpegTool("stand-in", "", Long.MAX_VALUE / 4, PROGRAM))
@@ -153,6 +162,7 @@ class FfmpegVideoCompressorTest {
     private companion object {
         const val LATER_MILLIS = 2_500L
         const val MAX_BYTES = 1_000L
+        const val TOOL_BYTES = 26_915_834L
         const val PROGRAM = "ffmpeg"
 
         const val INSTALLED_MARK = "installed"

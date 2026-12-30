@@ -55,6 +55,7 @@ internal class EditorFiles(
             is EditorIntent.OnAttachmentOpen -> open(intent.path)
             is EditorIntent.OnAttachmentLocate -> locate(intent.embed)
             EditorIntent.OnActionErrorDismiss -> host.reduce { it.copy(actionError = null) }
+            is EditorIntent.OnVideoToolAnswer -> videos.answerDownload(intent.isWanted)
             EditorIntent.OnVideoCompressionCancel -> videos.cancelCompression()
             EditorIntent.OnCompressErrorDismiss -> videos.dismissCompressError()
         }
@@ -184,6 +185,7 @@ internal class EditorFiles(
 
         for (source in sources) {
             val small = videos.smallEnough(source) ?: continue
+            if (small != source) attachments.forgetMissingPictures()
 
             try {
                 when (

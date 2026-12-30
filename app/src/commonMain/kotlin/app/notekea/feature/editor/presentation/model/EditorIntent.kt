@@ -117,6 +117,8 @@ sealed interface EditorIntent {
 
     data object OnActionErrorDismiss : Attachment
 
+    data class OnVideoToolAnswer(val isWanted: Boolean) : Attachment
+
     data object OnVideoCompressionCancel : Attachment
 
     data object OnCompressErrorDismiss : Attachment
