@@ -25,6 +25,6 @@ internal data class NotePlace(val name: String, val folder: String?) {
             return if (RelativePath.SEPARATOR in written) place else place.copy(folder = null)
         }
 
-        private fun nameOf(title: String): String = nameKeyOf(NoteFileName.renamed(title))
+        fun nameOf(title: String): String = nameKeyOf(NoteFileName.renamed(title))
     }
 }

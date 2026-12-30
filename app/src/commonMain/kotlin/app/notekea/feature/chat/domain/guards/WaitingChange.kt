@@ -1,5 +1,6 @@
 package app.notekea.feature.chat.domain.guards
 
+import app.notekea.core.common.WholeWord
 import app.notekea.core.common.files.RelativePath
 import app.notekea.feature.chat.domain.actions.ActionField
 import app.notekea.feature.chat.domain.actions.ActionKind
@@ -19,9 +20,30 @@ internal data class WaitingChange(
             at?.value.orEmpty()
         )
 
-    fun likenessTo(other: WaitingChange): Int = fields.count { (field, value) -> other.fields[field] == value }
+    val isOneOfItsPlace: Boolean get() = kind in ONE_OF_ITS_PLACE
+
+    fun likenessTo(other: WaitingChange): Int = fields.entries.sumOf { (field, value) ->
+        val said = other.fields[field]
+
+        when {
+            said == null -> 0
+
+            said == value -> SAME
+
+            // "Milk" made "whole milk" is the same one, said better.
+            WholeWord.isIn(said, value) || WholeWord.isIn(value, said) -> LONGER
+
+            else -> 0
+        }
+    }
 
     companion object {
+        private const val SAME = 2
+        private const val LONGER = 1
+
+        // A note has one name and one folder.
+        private val ONE_OF_ITS_PLACE = setOf(ActionKind.RENAME, ActionKind.MOVE)
+
         // Said when there is one, beside what each kind needs.
         private val OPTIONAL = setOf(
             ActionField.TEMPLATE,

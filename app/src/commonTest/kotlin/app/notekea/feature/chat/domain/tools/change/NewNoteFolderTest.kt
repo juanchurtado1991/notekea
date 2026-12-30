@@ -1,9 +1,12 @@
 package app.notekea.feature.chat.domain.tools.change
 
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.files.NoteFixtures.tags
 import app.notekea.feature.chat.domain.actions.ActionField
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.model.SaidWords
 import app.notekea.feature.chat.domain.model.WordsQuestions
 import app.notekea.feature.chat.domain.tools.ToolCall
@@ -63,6 +66,30 @@ class NewNoteFolderTest {
                 )
             )
         }
+
+    @Test
+    fun `a note written again with no folder keeps the one it had on the card that waits`() = runTest {
+        suspend fun folderOf(title: String): String? {
+            val waiting = ActionStep(ActionKind.CREATE_NOTE, title = "Pupusas", folder = RelativePath("Cooking"))
+
+            val context = ToolContext(
+                VAULT,
+                notes,
+                TurnTask("make the note $title longer"),
+                null,
+                newNotes = "Inbox",
+                waiting = listOf(waiting)
+            )
+
+            ChangeTools.createNote.run(ToolCall(ChangeTools.createNote.name, mapOf("title" to title)), context)
+
+            return context.work.changes
+                .singleOrNull()
+                ?.get(ActionField.FOLDER)
+        }
+
+        assertEquals(listOf("Cooking", "Inbox"), listOf(folderOf("Pupusas"), folderOf("Tamales")))
+    }
 
     private suspend fun writtenFolderOf(sources: List<String>): String? {
         val context = ToolContext(
