@@ -29,7 +29,6 @@ import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.NotekeaLogo
 import app.notekea.core.designsystem.components.NotekeaMutedText
 import app.notekea.core.designsystem.components.NotekeaWordmark
-import app.notekea.core.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.designsystem.components.layout.NotekeaTitleBarBand
 import app.notekea.core.designsystem.preview.NotekeaPreviewThemes
@@ -39,7 +38,6 @@ import app.notekea.feature.vault.domain.Vault
 import app.notekea.feature.vault.domain.VaultError
 import app.notekea.resources.Res
 import app.notekea.resources.obsidian_not_shown
-import app.notekea.resources.welcome_busy
 import app.notekea.resources.welcome_create_vault
 import app.notekea.resources.welcome_import_vault
 import app.notekea.resources.welcome_new_vault_default_name
@@ -275,15 +273,9 @@ private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
 private fun StartHint(isBusy: Boolean) {
     Row(
         Modifier.heightIn(HINT_HEIGHT_DP.dp),
-        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
-        Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        val busyText = stringResource(Res.string.welcome_busy)
-        if (isBusy) NotekeaProgressIndicator(busyText)
-
-        val hint = if (isBusy) busyText else stringResource(Res.string.welcome_open_hint)
-
-        NotekeaMutedText(hint)
+        if (isBusy) WelcomeBusyHint() else NotekeaMutedText(stringResource(Res.string.welcome_open_hint))
     }
 }
 
