@@ -46,6 +46,8 @@ import app.notekea.feature.clips.data.ChromiumPageFetcher
 import app.notekea.feature.clips.data.browser.ChromiumInstaller
 import app.notekea.feature.clips.domain.article.PageFetcher
 import app.notekea.feature.editor.domain.attachments.AttachmentPicker
+import app.notekea.feature.meetings.domain.MeetingSound
+import app.notekea.feature.meetings.domain.SpeechReader
 import app.notekea.feature.settings.domain.update.PublishedVersion
 import app.notekea.feature.settings.domain.update.ReleaseSource
 import app.notekea.feature.sync.domain.VaultSync
@@ -120,6 +122,9 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
 
     /** Call before what looks at the computer shows. */
     fun useSmallComputer() = koin.get<StandInHardware>().shrink()
+
+    /** The next meeting will not be written. */
+    fun breakSpeechOnce() = koin.get<StandInSpeechReader>().breakOnce()
 
     private fun startPastWelcomeInEnglish() {
         runBlocking {
@@ -209,6 +214,9 @@ class CaseApp(private val appData: Path, val vaults: Path) : AutoCloseable {
         single {
             StandInHardware(real = get<JvmHardwareProbe>())
         } bind HardwareProbe::class
+
+        single<MeetingSound> { StandInMeetingSound() }
+        single { StandInSpeechReader() } bind SpeechReader::class
 
         single<PageFetcher> { StandInDocsSite(real = get<ChromiumPageFetcher>(), browser = get()) }
 
