@@ -180,8 +180,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A note restored and deleted again at once by another app is said to be deleted.
 - A daily note whose template cannot be read or written is not left empty: Notekea says so, and the next time it is made
   with its template. Only a template that is not there gives an empty one.
-- A clipped page keeps all it says: a heading, a word or a code block that is repeated in it or in the other pages of
-  its site, and each value of a table under its heading when some of its cells are drawn over several rows or columns.
+- A clipped page keeps what the other pages of its site also say: a heading, a word or a code block.
   "Install .NET 8" is no longer "Install.NET 8". The next Update from the web of a clip already made marks how its page
   reads now and keeps its text, unless a part of the page reads otherwise in the same place: then the new text is
   written, never over a clip you edited.

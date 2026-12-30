@@ -961,8 +961,11 @@ The rules taken out, and why they were there:
   article was then taken by Readability, which read the menu of some documentation (Traceloop's) as text. The extractor
   now drops what a page marks as around it. The rule took headings and commands several pages have ("Parameters"). What
   may come back is a menu the site marks in no way.
-- A page's blocks were kept once each (`distinct`), as a selector then gave a list's item and the paragraph inside it as
-  two. Each node is now walked once, so nothing comes twice but what the page says twice.
+- Tried and left out: a block a page says twice kept each time (`distinct` came from a selector that gave a list's item
+  and the paragraph inside it as two), and a table's cell drawn over several rows or columns written in each. Of 54
+  questions to the web the blocks changed 18 answers and the tables 11, and both judges counted more errors than main's
+  with either: the cause a person asked for left out, a height said to be of a page that gives another. The space
+  before a point changed 9 and no error.
 - A space before a point was deleted to tidy the pages that leave one there. Such a page keeps it now.
 - An empty list of DuckDuckGo was "nothing found" unless its page held the words of a challenge. Now only its own "no
   results" is.
