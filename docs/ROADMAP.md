@@ -332,6 +332,12 @@ Built in #142:
 - **Ghost 1.3.6 (2026-12-29, `chore/ghost-1.3.6`, asked for by the developer):** it reads a text with accents and an
   escape right by itself, so the three places that went round that fault (charts, the model's replies, the browser's
   messages) ask Ghost for it.
+- **Sync loses nothing (2026-12-29, `fix/sync-loses-nothing`), revises 4.2:** a pull merges in memory (`JGitMerge`) and
+  writes only the files that change, never over one that is not as Git knew it (`VaultMove`); cut short, it is finished
+  by the next sync. A file grown past 100 MB stays in the repository as it last fitted. A folder that cannot be read
+  stops the sync, and several files gone without the app are asked about, in a banner and a dialog (`MissingNotes`,
+  `GoneDialog`). The version of a conflict not kept goes to the vault's trash. A token the keychain refuses is told.
+  Bookmarks are waited for on closing. Causes: `docs/history.md`, "Sync loses nothing 2026-12-29".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in

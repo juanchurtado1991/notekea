@@ -280,8 +280,23 @@ fragile code. The causes: `docs/history.md`, "Tests that check 2026-12-29". To k
 - **The commit hook only checks,** and it checks the working folder: format and stage before committing.
 - **Left open:** 4.7-01 and 4.2-05 were not run with a model since their mend; what they check was tried without one.
 
+**2026-12-29, `fix/sync-loses-nothing` (one pull request into `main`, the first of the release goal):** sync loses no
+note. The causes: `docs/history.md`, "Sync loses nothing 2026-12-29". To know to go on:
+
+- **Only `VaultMove` brings a commit to the vault**, in this order: its goal in `refs/notekea/moving`, the files, the
+  index, the branch. `JGitRepository.git` finishes a move cut short before anything else. A file that is not as Git knew
+  it is moved to its conflict copy, or to "(mine)" when that name is taken.
+- **`JGitCommit.all` stages by name**, never everything: what `LargeFiles` and `MissingNotes` hold back stays as it was
+  committed. Whatever deletes or moves an entry of the vault goes through `NoteFileOperations` or `Trash`, whose
+  recorded versions tell the sync it was the app (`AppRemovals`).
+- **Left open:** a file past 100 MB deleted or renamed here stays under its old name on the other devices, to be deleted
+  there. Two Notekeas on the same vault at the same moment are not told apart from one. Going back from another remote
+  that failed (`JGitStart`) still resets the vault with JGit, after copying what was written to the trash, a large file
+  too. The token's notice is not shown again after a restart: the sync then says its sign-in failed. The app's guide says
+  nothing of the question about missing files, as the chat reads it. The smoke test by hand is not run.
+
 **2026-12-29, `fix/no-lost-text` (#445, one pull request into `main`):** what could lose text or files, from a review of
-the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is left out (below).
+the whole app: eleven points, each with its test; the twelfth, a synced file grown past 100 MB, is done in `fix/sync-loses-nothing`.
 The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
 
 - **A draft is kept at each autosave the note could not take** (`EditorUnsaved.keepAsDraft`), over the text it was typed
@@ -299,11 +314,6 @@ The causes: `docs/history.md`, "Lost text 2026-12-29". To know to go on:
   loaded. A repository that already holds two names that differ only in case does not sync on Windows and macOS until one is renamed; the check
   takes accents written in two forms for one name too, as macOS does, where Windows tells them apart. The smoke test by
   hand is not run.
-- **Left out, a synced file grown past 100 MB:** it still leaves the repository, and so the other devices. To keep there
-  the last version that fitted, the large file had to be moved out of Git's way at each pull, and a second Notekea on
-  the vault, or one killed midway, could lose it here. A sound way: merge in memory and write only the paths that are
-  not large. Open too: when another device puts such a file back, JGit's checkout may write over the ignored one here
-  (read in the code, not tried).
 
 **2026-12-29, `fix/text-kept-right` (one pull request into `main`, the second of four that take out fragile code):**
 points 13 to 32 of the review of the whole app, and one resolver for embeds. What each was, and why the old rules were
@@ -2006,8 +2016,7 @@ one with a test that fails without its fix.
   and inside indented code over dashes (the fix: a block-aware `UnderHeadings` on `BlockReader`, accepted by the
   differential fuzz); search does not fold ß nor decomposed accents (`TextFolder`).
 - **Design:** the text cache keeps a note's old text when it is rewritten at the same size within the file
-  system's time resolution; a folder and a note of one name: count takes the folder; with no keychain the sync token lives for the run only and nothing
-  tells the person (a new `SyncError`); a PDF open in a tab stays locked on
+  system's time resolution; a folder and a note of one name: count takes the folder; a PDF open in a tab stays locked on
   Windows; a canvas loses the fields Notekea does not know when saved; a chart renamed from the tree within 600 ms of
   an edit is not heard by the charts view; the editor on a 3,000-line list with no blank line costs about 10^8 steps
   a key (cap the live preview's window in `NoteBlocks`).

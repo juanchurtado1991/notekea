@@ -271,6 +271,20 @@ Everything done so far, in detail.
   opening, it took the keyboard back, and Enter or your words went into the note under the list.
 - Opening the quick switcher, the tag list or the template list closes the one that was open. It stayed under the new
   one with the keyboard, and Enter opened a note you could not see. Escape also closes them from a row reached with Tab.
+- **Sync loses nothing:**
+  - A synced file that grows past 100 MB stays as it is on its computer, and your other devices keep the last version
+    that fitted. Before, it was deleted from them, and could be from its own computer too.
+  - A file you told Git to ignore is no longer written over when the repository brings one of the same name: yours is
+    kept beside it, as a conflict to settle, and is still not shared.
+  - A connection or a sync cut short (a full disk, the app closed) is finished by the next one. Before, the notes not
+    yet written were taken for deleted, and connecting again could empty the repository.
+  - Sync stops when a folder cannot be read, and names it, instead of deleting its notes from your other devices.
+  - When several files are gone and it was not Notekea that moved or deleted them, sync asks whether to bring them back
+    or delete them on every device. Files iCloud took off the computer are never taken for deleted.
+  - Settling a conflict puts the version you do not keep in the vault's trash, with its last edits.
+- A bookmark changed just before closing is saved.
+- When the system's keychain does not save the sync token, Notekea says so, and that it has to be typed again the next
+  time.
 - A new note or folder keeps its name field in the sidebar while another note is saved. The field could close by itself,
   taking what was typed so far as the name.
 - A web link the chat writes, in an answer or in your notes, leads to an address it has seen: in a page, in a search,
