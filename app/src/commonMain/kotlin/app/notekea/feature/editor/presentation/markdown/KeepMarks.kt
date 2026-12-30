@@ -3,7 +3,6 @@ package app.notekea.feature.editor.presentation.markdown
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.foundation.text.input.delete
 import androidx.compose.ui.text.TextRange
 
 /** The field treats hidden marks as part of the adjacent text, so a key there could break a pair. */
@@ -38,31 +37,13 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
                     text = text,
                     isSelection = !originalSelection.collapsed
                 ).takeIf {
-                    it.deleted != listOf(start until end) || it.insertAt != start
+                    it != MarkEdit(start, listOf(start until end), text)
                 }
         } ?: return
 
         revertAllChanges()
-        apply(edit)
-    }
-
-    private fun TextFieldBuffer.apply(edit: MarkEdit) {
-        val (before, after) = edit.deleted.partition { it.last < edit.insertAt }
-
-        after.asReversed().forEach {
-            delete(it.first, it.last + 1)
-        }
-
-        replace(edit.insertAt, edit.insertAt, edit.inserted)
-
-        before.asReversed().forEach {
-            delete(it.first, it.last + 1)
-        }
-
-        val removed = edit.deleted.sumOf { range ->
-            range.count { it < edit.cursorAfter }
-        }
-
-        selection = TextRange(edit.cursorAfter - removed + edit.inserted.length)
+        val change = edit.on(asCharSequence())
+        replace(change.start, change.end, change.replacement)
+        selection = TextRange(change.selectionEnd)
     }
 }
