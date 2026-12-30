@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.resources.chat_stop
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.NotekeaMutedText
 import app.notekea.core.designsystem.components.NotekeaOptionRow
 import app.notekea.core.designsystem.components.feedback.NotekeaStatusRing
@@ -37,23 +39,27 @@ import app.notekea.resources.chat_stopped
 @Composable
 internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val pages = entry.sitePages
+    val isSiteOffered = pages == null && entry.sites.isNotEmpty()
+    val isBrowserOffered = isSiteOffered && !LocalWebBrowser.current.state.isReady
 
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaMutedText(replyString(Res.string.chat_not_found))
 
         ChatWebLines(entry)
 
+        entry.siteProblem?.takeUnless { isBrowserOffered }?.let { NotekeaMutedText(pageProblemText(it)) }
+
         when {
             entry.isLookingInSites -> {
-                Looking(entry.progress?.found ?: 0)
+                Looking(entry.progress?.found ?: 0, { onIntent(ChatIntent.OnSiteSearchStop(entry.id)) })
             }
 
-            pages == null && entry.sites.isNotEmpty() && !LocalWebBrowser.current.state.isReady -> {
+            isBrowserOffered -> {
                 NotekeaMutedText(replyString(Res.string.chat_page_no_browser))
                 ChatBrowserOffer({ onIntent(ChatIntent.OnSiteSearch(entry.id)) })
             }
 
-            pages == null && entry.sites.isNotEmpty() -> {
+            isSiteOffered -> {
                 NotekeaOptionRow(
                     replyString(Res.string.chat_site_search, siteOf(entry.sites)),
                     { onIntent(ChatIntent.OnSiteSearch(entry.id)) },
@@ -128,13 +134,15 @@ private fun Pages(entry: ChatEntry, pages: List<SourcePage>, onIntent: (ChatInte
 }
 
 @Composable
-private fun Looking(found: Int) {
+private fun Looking(found: Int, onStop: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NotekeaStatusRing(null)
-        NotekeaMutedText(replyString(Res.string.chat_site_looking, found))
+        NotekeaMutedText(replyString(Res.string.chat_site_looking, found), Modifier.weight(1f))
+
+        NotekeaButton(replyString(Res.string.chat_stop), onStop, style = NotekeaButtonStyle.TEXT)
     }
 }
 

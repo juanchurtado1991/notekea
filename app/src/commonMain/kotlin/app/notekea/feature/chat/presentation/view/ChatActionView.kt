@@ -367,7 +367,7 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     }
 
     is ActionProblem.PageFailed -> {
-        val reason = replyString(PAGE_PROBLEMS.getValue(problem.reason))
+        val reason = pageProblemText(problem.reason)
         problem.url?.let { replyString(Res.string.chat_page_failed_at, it, reason) } ?: reason
     }
 
@@ -384,6 +384,9 @@ private fun isApart(problem: ActionProblem): Boolean = when (problem) {
 
     else -> false
 }
+
+@Composable
+internal fun pageProblemText(problem: PageProblem): String = replyString(PAGE_PROBLEMS.getValue(problem))
 
 private val PAGE_PROBLEMS = mapOf(
     PageProblem.BAD_ADDRESS to Res.string.chat_page_address,

@@ -1,6 +1,7 @@
 package app.notekea.feature.chat.presentation.model
 
 import app.notekea.core.common.files.RelativePath
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.feature.chat.domain.AnswerFeedback
 import app.notekea.feature.chat.domain.ChatError
@@ -46,6 +47,7 @@ data class ChatEntry(
     val sitePages: List<SourcePage>? = null,
     val pickedPages: Set<String> = emptySet(),
     val isLookingInSites: Boolean = false,
+    val siteProblem: PageProblem? = null,
     val options: List<String> = emptyList(),
     val choices: Map<String, Chosen> = emptyMap(),
     val remembering: Remembering? = null,

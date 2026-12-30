@@ -1,6 +1,8 @@
 package app.notekea.feature.chat.presentation.viewmodel
 
+import app.notekea.core.common.Outcome
 import app.notekea.core.common.toggled
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.chat.domain.ChatError
 import app.notekea.feature.chat.domain.TurnOutcome
 import app.notekea.feature.chat.domain.answer.AnswerStep
@@ -20,9 +22,15 @@ internal class ChatSiteSearch(
     private val onAnswered: () -> Unit,
     private val sourceSites: SourceSites
 ) {
+    private val searches = mutableMapOf<Long, Job>()
+
     fun on(intent: ChatIntent.SiteIntent): Job? = when (intent) {
         is ChatIntent.OnSiteSearch -> {
-            host.launch { search(intent.id) }
+            search(intent.id)
+        }
+
+        is ChatIntent.OnSiteSearchStop -> {
+            searches[intent.id]?.cancel()
             null
         }
 
@@ -46,27 +54,47 @@ internal class ChatSiteSearch(
         host.update(id) { it.copy(sites = found) }
     }
 
-    private suspend fun search(id: Long) {
+    private fun search(id: Long): Job? {
         val entry = host.state.value
             .entryOf(id)
-            ?.takeIf { !it.isLookingInSites } ?: return
+            ?.takeIf { !it.isLookingInSites } ?: return null
 
-        host.update(id) { it.copy(isLookingInSites = true) }
+        host.update(id) { it.copy(isLookingInSites = true, siteProblem = null) }
 
-        val pages = try {
-            sourceSites.pagesFor(
-                vaultPath,
-                entry.task.request,
-                { progress ->
-                    host.update(id) { it.copy(progress = progress) }
-                }
-            )
-        } finally {
-            host.update(id) { it.copy(isLookingInSites = false, progress = null) }
+        return host.launch({ broken(id, it) }) { search(entry) }.also { job ->
+            searches[id] = job
+
+            // Also when it is stopped before it starts.
+            job.invokeOnCompletion {
+                searches -= id
+                host.update(id) { it.copy(isLookingInSites = false, progress = null) }
+            }
         }
+    }
 
-        host.update(id) { shown ->
-            shown.copy(sitePages = pages, pickedPages = pages.map { it.url }.toSet())
+    private fun broken(id: Long, throwable: Throwable) {
+        host.logger.e(throwable) { SEARCH_BROKEN }
+        host.update(id) { it.copy(siteProblem = PageProblem.BROWSER_FAILED) }
+    }
+
+    private suspend fun search(entry: ChatEntry) {
+        val looked = sourceSites.pagesFor(
+            vaultPath,
+            entry.task.request,
+            { progress ->
+                host.update(entry.id) { it.copy(progress = progress) }
+            }
+        )
+
+        host.update(entry.id) { shown ->
+            when (looked) {
+                is Outcome.Success -> shown.copy(
+                    sitePages = looked.value,
+                    pickedPages = looked.value.map { it.url }.toSet()
+                )
+
+                is Outcome.Failure -> shown.copy(siteProblem = looked.error)
+            }
         }
     }
 
@@ -165,5 +193,9 @@ internal class ChatSiteSearch(
         return ended(if (isNotFound) TurnOutcome.NOT_FOUND else TurnOutcome.ANSWERED).copy(
             answer = if (isNotFound) "" else answer
         )
+    }
+
+    private companion object {
+        const val SEARCH_BROKEN = "The site's pages could not be looked for"
     }
 }

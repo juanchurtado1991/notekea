@@ -5,6 +5,7 @@ import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
 import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.feature.chat.domain.ChatScope
 import app.notekea.feature.chat.domain.ChatTurn
 import app.notekea.feature.chat.domain.FakeChatHistoryStore
@@ -250,6 +251,51 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     }
 
     private fun TestScope.withSites(): ChatViewModel = ready(chatViewModel(engine, sourceSites = sites))
+
+    @Test
+    fun `a site that could not be looked in says why, and is looked in again`() = runTest(testDispatcher) {
+        val viewModel = withSites()
+        val id = ask(viewModel, "how do I open a store?").id
+
+        sites.problem = PageProblem.OFFLINE
+        send(viewModel, ChatIntent.OnSiteSearch(id))
+        val offline = last(viewModel)
+
+        sites.broken = IllegalStateException("no window")
+        send(viewModel, ChatIntent.OnSiteSearch(id))
+        val broken = last(viewModel)
+
+        sites.problem = null
+        sites.broken = null
+        send(viewModel, ChatIntent.OnSiteSearch(id))
+        val found = last(viewModel)
+
+        assertEquals(
+            listOf<Any?>(PageProblem.OFFLINE to null, PageProblem.BROWSER_FAILED to null, null to pages),
+            listOf(offline, broken, found).map { it.siteProblem to it.sitePages }
+        )
+
+        assertEquals(listOf(false, false, false), listOf(offline, broken, found).map { it.isLookingInSites })
+    }
+
+    @Test
+    fun `a search of the site that is stopped ends, and lists nothing`() = runTest(testDispatcher) {
+        val viewModel = withSites()
+        val id = ask(viewModel, "how do I open a store?").id
+        sites.searching = CompletableDeferred()
+        viewModel.onIntent(ChatIntent.OnSiteSearch(id))
+        runCurrent()
+        val looking = last(viewModel).isLookingInSites
+
+        send(viewModel, ChatIntent.OnSiteSearchStop(id))
+        sites.searching?.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<Any?>(true, false, null, null),
+            listOf(looking, last(viewModel).isLookingInSites, last(viewModel).sitePages, last(viewModel).siteProblem)
+        )
+    }
 
     @Test
     fun `a private person not found offers no site`() = runTest(testDispatcher) {

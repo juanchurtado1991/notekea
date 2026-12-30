@@ -97,6 +97,8 @@ sealed interface ChatIntent {
 
     data class OnSiteSearch(val id: Long) : SiteIntent
 
+    data class OnSiteSearchStop(val id: Long) : SiteIntent
+
     data class OnSitePageToggle(val id: Long, val url: String) : SiteIntent
 
     data class OnSiteClip(val id: Long) : SiteIntent, AnswerButton
