@@ -60,7 +60,7 @@ class OkioAttachmentStoreTest {
     }
 
     @Test
-    fun `a copy stopped half way is never found under the file's name`() = runTest {
+    fun `a copy stopped half way leaves nothing under the file's name`() = runTest {
         val fake = FakeFileSystem()
         val target = VAULT.toPath() / PICTURE
         fake.createDirectories(VAULT.toPath())
@@ -82,7 +82,7 @@ class OkioAttachmentStoreTest {
         val copied = store.copy(VAULT, "/film.mp4", RelativePath(PICTURE))
 
         assertEquals(
-            Triple(Outcome.Success(Unit), setOf<Long?>(0L), film),
+            Triple(Outcome.Success(Unit), setOf<Long?>(null), film),
             Triple(copied, seen.toSet(), fake.read(target) { readUtf8() })
         )
     }

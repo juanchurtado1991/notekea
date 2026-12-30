@@ -41,7 +41,11 @@ internal object JsonFields {
             if (isOwn && token.value == NAME_END) nameEnd = index
 
             if (isOwn && token.value in FIELD_ENDS && nameEnd > 0) {
-                fields[tokens[nameEnd - 1].value] = tokens[nameEnd + 1].range.first..tokens[index - 1].range.last
+                val name = tokens[nameEnd - 1].value
+                val isField = name.startsWith(QUOTE) && nameEnd < index - 1
+                if (!isField) return null
+
+                fields[name] = tokens[nameEnd + 1].range.first..tokens[index - 1].range.last
                 nameEnd = 0
             }
 
