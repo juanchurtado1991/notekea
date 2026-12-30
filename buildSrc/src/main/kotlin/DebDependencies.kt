@@ -1,4 +1,7 @@
 import java.io.File
+import java.nio.file.Files
+import java.util.zip.ZipFile
+import kotlin.io.path.createTempDirectory
 
 /**
  * What a `.deb` asks for: the packages of the libraries its own files name. jpackage asks for those of every library
@@ -11,22 +14,24 @@ object DebDependencies {
         run("dpkg-deb", "--raw-extract", deb.path, content.path)
 
         val control = content.resolve("DEBIAN/control")
-        control.writeText(withDepends(control.readText(), packagesOf(librariesOf(content))))
+        control.writeText(withPackagesOf(librariesOf(content), control.readText()))
 
         run("dpkg-deb", "--root-owner-group", "--build", content.path, deb.path)
         content.deleteRecursively()
     }
 
-    fun withDepends(control: String, packages: List<String>): String {
+    fun withPackagesOf(libraries: Set<String>, control: String): String {
         val lines = control.lines()
         check(lines.any { it.startsWith(DEPENDS) }) { "jpackage's control file has no $DEPENDS line:\n$control" }
 
-        return lines.joinToString("\n") {
-            if (it.startsWith(DEPENDS)) "$DEPENDS ${packages.joinToString()}" else it
-        }
+        val optional = libraries.mapNotNull(OPTIONAL_PACKAGES::get)
+        val recommended = if (optional.isEmpty()) emptyList() else listOf("$RECOMMENDS ${optional.joinToString()}")
+        val packages = listOf("$DEPENDS ${packagesOf(libraries - OPTIONAL_PACKAGES.keys).joinToString()}") + recommended
+
+        return lines.flatMap { if (it.startsWith(DEPENDS)) packages else listOf(it) }.joinToString("\n")
     }
 
-    fun packagesOf(libraries: Set<String>): List<String> {
+    private fun packagesOf(libraries: Set<String>): List<String> {
         val unknown = libraries - PACKAGES.keys
 
         check(unknown.isEmpty()) {
@@ -37,17 +42,49 @@ object DebDependencies {
         return (libraries.map(PACKAGES::getValue) + MENU_TOOLS).distinct().sorted()
     }
 
-    /** The libraries that the files of [folder] name and none of them is. */
+    /** The libraries that the files of [folder], and those inside its jars, name and none of them is. */
     private fun librariesOf(folder: File): Set<String> {
-        val binaries = folder.walkTopDown().filter { it.isFile && it.isElf() }.toList()
-        check(binaries.isNotEmpty()) { "$folder has no program" }
+        val installed = folder.walkTopDown().filter { it.isFile && it.header().isElf() }.toList()
+        check(installed.isNotEmpty()) { "$folder has no program" }
 
-        val named = NEEDED.findAll(run("readelf", "--dynamic", *binaries.map { it.path }.toTypedArray()))
+        val unpacked = createTempDirectory().toFile()
+        val inJars = nativesInJars(folder, unpacked, machine = installed.first().header().machine())
+        val named = namedBy(installed) + namedBy(inJars).filter { GLIBC in it }
 
-        return named.map { it.groupValues[1] }.toSet() - binaries.map { it.name }.toSet()
+        unpacked.deleteRecursively()
+        return named.flatten().toSet() - (installed + inJars).map { it.name }.toSet()
     }
 
-    private fun File.isElf(): Boolean = inputStream().use { it.readNBytes(ELF.size).contentEquals(ELF) }
+    /** Those for this processor. A jar also has some for other systems, told apart by their C library. */
+    private fun nativesInJars(folder: File, target: File, machine: List<Byte>): List<File> = folder
+        .walkTopDown()
+        .filter { it.extension == JAR }
+        .flatMap { jar -> ZipFile(jar).use { nativesIn(it, target.resolve(jar.name), machine) } }
+        .toList()
+
+    private fun nativesIn(jar: ZipFile, target: File, machine: List<Byte>): List<File> {
+        val natives = jar.entries().toList().filter { entry ->
+            val header = jar.getInputStream(entry).use { it.readNBytes(HEADER_SIZE) }
+            header.isElf() && header.machine() == machine
+        }
+
+        return natives.map { entry ->
+            target.resolve(entry.name).also { file ->
+                file.parentFile.mkdirs()
+                jar.getInputStream(entry).use { Files.copy(it, file.toPath()) }
+            }
+        }
+    }
+
+    private fun namedBy(binaries: List<File>): List<Set<String>> = binaries.map { binary ->
+        NEEDED.findAll(run("readelf", "--dynamic", binary.path)).map { it.groupValues[1] }.toSet()
+    }
+
+    private fun File.header(): ByteArray = inputStream().use { it.readNBytes(HEADER_SIZE) }
+
+    private fun ByteArray.isElf(): Boolean = size == HEADER_SIZE && take(ELF.size) == ELF
+
+    private fun ByteArray.machine(): List<Byte> = slice(MACHINE)
 
     private fun run(vararg command: String): String {
         val process = ProcessBuilder(*command)
@@ -61,15 +98,21 @@ object DebDependencies {
     }
 
     private const val DEPENDS = "Depends:"
+    private const val RECOMMENDS = "Recommends:"
+    private const val JAR = "jar"
+    private const val GLIBC = "libc.so.6"
     private const val LIBC = "libc6"
 
     /** Its `xdg-desktop-menu` puts the app in the menu. */
     private const val MENU_TOOLS = "xdg-utils"
 
-    private val ELF = byteArrayOf(0x7F, 'E'.code.toByte(), 'L'.code.toByte(), 'F'.code.toByte())
+    private const val HEADER_SIZE = 20
+    private val ELF = listOf(0x7F, 'E'.code.toByte(), 'L'.code.toByte(), 'F'.code.toByte())
+    private val MACHINE = 18..19
     private val NEEDED = Regex("""\(NEEDED\).*\[(.+)]""")
 
-    // Where Ubuntu 24.04 and Debian 13 renamed a package, the new name goes first: other packages give the old one there.
+    // Where Ubuntu 24.04 and Debian 13 renamed a package, the new name goes first: there, other packages give the old
+    // one too.
     private val PACKAGES = mapOf(
         "ld-linux-aarch64.so.1" to LIBC,
         "ld-linux-x86-64.so.2" to LIBC,
@@ -80,7 +123,7 @@ object DebDependencies {
         "libXrender.so.1" to "libxrender1",
         "libXtst.so.6" to "libxtst6",
         "libasound.so.2" to "libasound2t64 | libasound2",
-        "libc.so.6" to LIBC,
+        GLIBC to LIBC,
         "libdl.so.2" to LIBC,
         "libfontconfig.so.1" to "libfontconfig1",
         "libfreetype.so.6" to "libfreetype6",
@@ -97,4 +140,7 @@ object DebDependencies {
         "libwayland-cursor.so.0" to "libwayland-cursor0",
         "libz.so.1" to "zlib1g"
     )
+
+    /** Without Vulkan the chat runs on the processor. */
+    private val OPTIONAL_PACKAGES = mapOf("libvulkan.so.1" to "libvulkan1")
 }
