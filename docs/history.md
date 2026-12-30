@@ -1358,6 +1358,18 @@ the screen reads from another thread.
 - **Decided before, and changed:** `ChatActionCardRewriteTest` held that a new note's card showed its first lines alone.
   `ModelManagerViewModelTest` had a model in use without its search part, which cannot answer.
 
+`fix/review-chat-measured`: the second part, one commit for each point, so that one that measures worse is left out:
+
+- **Changes lost between cards.** Only some kinds of change were compared with the card that waited, each by one field.
+  Every kind that asks for a yes is now compared, by note and by all it says.
+- **Names of notes in a web search.** Short names of one word were skipped by their length.
+- **What is the person's.** Only the first paragraph was read as typed, as what is pasted was told by its shape. The
+  field now marks a paste as it goes in. Text dragged in is not marked.
+- **Weekdays and months.** They were two lists by hand, in English and Spanish. Java's calendar gives them in the app's
+  languages and the turn's. English and the turn's alone were tried first: a day in Spanish in an English turn was lost.
+- **Reasons of a change not done.** The next answer was given the name of a class.
+- **The model's JSON.** Some readers cut it by its marks, so a name with a bracket or a quote was broken.
+
 ### What keeps the person's data 2026-12-30
 
 `fix/review-data`, from a review of every path that saves, moves or deletes. The causes:
