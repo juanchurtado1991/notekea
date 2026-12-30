@@ -158,10 +158,12 @@ class VaultTreeViewModel(
             is VaultTreeIntent.OnFlushRequest -> {
                 // Side by side: a slow or failing settings disk never takes the links' time.
                 val saving = launchGuarded(::showUnexpectedError) { writePreferences() }
+                val bookmarking = launchGuarded(::showUnexpectedError) { bookmarks.awaitWrites() }
 
                 launchGuarded(::showUnexpectedError) {
                     renaming.awaitLinks()
                     saving.join()
+                    bookmarking.join()
                 }.invokeOnCompletion { intent.done.complete(Unit) }
             }
 
