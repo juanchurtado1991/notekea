@@ -1,10 +1,10 @@
 package app.notekea.shell.presentation.follow
 
-import app.notekea.chat.domain.context.WorkContext
-import app.notekea.chat.domain.context.WorkPlace
-import app.notekea.core.notes.domain.OutlineHeading
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.platform.WindowDialog
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.text.OutlineHeading
+import app.notekea.core.ui.window.WindowDialog
+import app.notekea.feature.chat.domain.context.WorkContext
+import app.notekea.feature.chat.domain.context.WorkPlace
 import app.notekea.shell.presentation.tabs.TabKind
 import kotlin.test.Test
 import kotlin.test.assertEquals

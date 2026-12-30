@@ -1,0 +1,34 @@
+package app.notekea.core.designsystem.theme
+
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+
+@Composable
+fun <T> motionTween(durationMillis: Int): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) {
+    snap()
+} else {
+    tween(durationMillis)
+}
+
+@Composable
+fun <T> motionSpring(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) {
+    snap()
+} else {
+    spring(Spring.DampingRatioNoBouncy, SPRING_STIFFNESS)
+}
+
+private const val SPRING_STIFFNESS = 500f
+
+suspend fun LazyListState.followItem(index: Int, reduceMotion: Boolean) {
+    val isVisible = layoutInfo.visibleItemsInfo.any {
+        it.index == index && it.offset >= 0
+    }
+
+    if (index < 0 || isVisible) return
+    if (reduceMotion) scrollToItem(index) else animateScrollToItem(index)
+}

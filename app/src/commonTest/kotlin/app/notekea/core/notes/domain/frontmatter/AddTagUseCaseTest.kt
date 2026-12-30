@@ -1,14 +1,14 @@
 package app.notekea.core.notes.domain.frontmatter
 
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.RewriteProblem
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.notes.domain.text.NoteDocument
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class AddTagUseCaseTest {
     private val store = FakeNoteContentStore()

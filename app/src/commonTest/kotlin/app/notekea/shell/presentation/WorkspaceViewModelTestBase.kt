@@ -1,12 +1,12 @@
 package app.notekea.shell.presentation
 
 import androidx.compose.ui.unit.IntSize
-import app.notekea.core.notes.domain.FakeAttachmentStore
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.NoteFixtures.file
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.editor.domain.FakeEditorPreferencesStore
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.attachments.FakeAttachmentStore
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.file
+import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.feature.editor.domain.note.FakeEditorPreferencesStore
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel

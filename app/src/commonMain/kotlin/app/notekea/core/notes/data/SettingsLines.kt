@@ -1,6 +1,6 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.StringPatterns
+import app.notekea.core.common.StringPatterns
 import com.russhwolf.settings.Settings
 
 fun Settings.getLines(key: String): List<String> = getStringOrNull(key = key)

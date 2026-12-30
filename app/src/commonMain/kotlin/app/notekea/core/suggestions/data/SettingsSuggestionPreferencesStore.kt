@@ -1,10 +1,10 @@
 package app.notekea.core.suggestions.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.notes.data.getLines
 import app.notekea.core.notes.data.putLines
-import app.notekea.core.preferences.data.HeldSetting
+import app.notekea.core.platform.data.HeldSetting
 import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore

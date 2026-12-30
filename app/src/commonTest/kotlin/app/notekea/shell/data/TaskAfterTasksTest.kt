@@ -1,12 +1,12 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.core.notes.domain.NoteFixtures.entry
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class TaskAfterTasksTest {
     private val fixture = ChatRunnerFixture()

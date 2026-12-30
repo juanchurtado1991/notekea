@@ -1,0 +1,15 @@
+package app.notekea.feature.vault.domain
+
+data class Vault(val path: String, val name: String) {
+    companion object {
+        private val PATH_SEPARATORS = charArrayOf('/', '\\')
+
+        fun fromPath(path: String): Vault {
+            val trimmedPath = path.trimEnd(*PATH_SEPARATORS)
+
+            val lastSegment = trimmedPath.substring(trimmedPath.lastIndexOfAny(chars = PATH_SEPARATORS) + 1)
+
+            return Vault(path, lastSegment.ifBlank { path })
+        }
+    }
+}

@@ -1,0 +1,60 @@
+package app.notekea.core.designsystem.components.markdown
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.IntOffset
+import app.notekea.core.designsystem.components.fields.NotekeaCheckbox
+import app.notekea.resources.Res
+import app.notekea.resources.editor_task
+import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
+
+private const val BOX_DP = 16
+private const val BOX_RATIO = 0.8f
+
+@Composable
+internal fun TaskBoxOver(
+    layout: TextLayoutResult,
+    boxStart: Int,
+    isDone: Boolean,
+    onClick: () -> Unit,
+    background: Color = Color.Transparent
+) {
+    val open = layout.getBoundingBox(boxStart)
+    val close = layout.getBoundingBox(boxStart + 2)
+    val density = LocalDensity.current
+    val width = with(density) { (close.right - open.left).toDp() }
+    val height = with(density) { (open.bottom - open.top).toDp() }
+
+    Box(
+        Modifier
+            .offset {
+                IntOffset(open.left.roundToInt(), open.top.roundToInt())
+            }.size(width = width, height = height)
+            .background(color = background)
+            // The focus stays in the text, where the person was writing.
+            .focusProperties { canFocus = false },
+        Alignment.Center
+    ) {
+        NotekeaCheckbox(
+            isDone,
+            onClick,
+            stringResource(Res.string.editor_task),
+            Modifier.pointerHoverIcon(PointerIcon.Hand),
+            minOf(BOX_DP, (height.value * BOX_RATIO).roundToInt())
+        )
+    }
+}

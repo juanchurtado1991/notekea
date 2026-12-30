@@ -4,17 +4,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.platform.domain.graphShortcut
-import app.notekea.core.presentation.platform.WindowShortcut
-import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.graph.presentation.model.GraphEffect
-import app.notekea.graph.presentation.model.GraphIntent
-import app.notekea.search.presentation.index.SearchIndexViewModel
+import app.notekea.core.ui.shortcuts.WindowShortcut
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.graph.presentation.model.GraphEffect
+import app.notekea.feature.graph.presentation.model.GraphIntent
+import app.notekea.feature.search.presentation.index.SearchIndexViewModel
+import app.notekea.feature.tree.presentation.model.VaultTreeState
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
-import app.notekea.tree.presentation.model.VaultTreeState
 
 @Composable
 internal fun FollowGraph(

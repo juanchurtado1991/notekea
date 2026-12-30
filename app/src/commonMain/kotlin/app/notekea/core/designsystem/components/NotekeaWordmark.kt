@@ -1,0 +1,35 @@
+package app.notekea.core.designsystem.components
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
+
+private const val LETTER_SPACING_SP = -0.5f
+private const val WORDMARK_HEAD = "Note"
+private const val WORDMARK_SIZE_SP = 40
+private const val WORDMARK_TAIL = "kea"
+
+/** The tangerine half is a brand mark, exempt from WCAG text contrast; never use it for text. */
+@Composable
+fun NotekeaWordmark(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(colors.primary)) { append(WORDMARK_HEAD) }
+            withStyle(SpanStyle(colors.tertiary)) { append(WORDMARK_TAIL) }
+        },
+        modifier,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontSize = WORDMARK_SIZE_SP.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = LETTER_SPACING_SP.sp
+        )
+    )
+}

@@ -1,16 +1,16 @@
 package app.notekea.shell.presentation
 
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.FakeAttachmentStore
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVaultSettingsReader
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
-import app.notekea.editor.domain.FakeEditorPreferencesStore
+import app.notekea.core.notes.domain.attachments.FakeAttachmentStore
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.file
+import app.notekea.core.notes.domain.files.VaultTree
+import app.notekea.core.notes.domain.settings.FakeVaultSettingsReader
+import app.notekea.feature.editor.domain.note.FakeEditorPreferencesStore
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.domain.GetNoteCoverUseCase
 import app.notekea.shell.presentation.workspace.WorkspaceTools

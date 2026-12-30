@@ -82,19 +82,14 @@ abstract class ArchitectureTestBase {
         file.interfaces(false).size +
         file.objects(false).size
 
-    protected fun featureOf(packageName: String?): String? {
-        val segments = packageName
-            ?.removePrefix(APP_PACKAGE_PREFIX)
-            ?.takeIf { it != packageName }
-            ?.split(".")
+    protected fun featureOf(packageName: String?): String? = partOf(FEATURE_PACKAGE_PREFIX, packageName)
 
-        return segments
-            ?.takeIf { it.size > 1 }
-            ?.first()
-            ?.takeUnless {
-                it in NON_FEATURE_PACKAGES
-            }
-    }
+    protected fun corePartOf(packageName: String?): String? = partOf(CORE_PACKAGE_PREFIX, packageName)
+
+    private fun partOf(prefix: String, packageName: String?): String? = packageName
+        ?.takeIf { it.startsWith(prefix) }
+        ?.removePrefix(prefix)
+        ?.substringBefore('.')
 
     protected fun filesInLayer(layer: String): List<KoFileDeclaration> =
         productionScope.files.filter { isInLayer(it, layer) }
@@ -102,13 +97,13 @@ abstract class ArchitectureTestBase {
     protected fun importsLayer(
         importName: String,
         layers: List<String>
-    ): Boolean = layers.any { importName.split(".").contains(it) }
+    ): Boolean = layers.any { isInLayer(importName, it) }
 
-    protected fun isInLayer(file: KoFileDeclaration, layer: String): Boolean = file
-        .packagee
-        ?.name
-        ?.split(".")
-        ?.contains(element = layer) == true
+    protected fun isInLayer(file: KoFileDeclaration, layer: String): Boolean =
+        file.packagee?.name?.let { isInLayer(it, layer) } == true
+
+    private fun isInLayer(name: String, layer: String): Boolean =
+        name.split(".").contains(layer) || corePartOf(name) in CORE_PARTS_OF_LAYER[layer].orEmpty()
 
     companion object {
         const val APP_PACKAGE_PREFIX = "app.notekea."
@@ -116,7 +111,8 @@ abstract class ArchitectureTestBase {
         const val BUILD_SRC_MODULE_NAME = "buildSrc"
         const val COLOR_LITERAL = "Color(0x"
         const val COMMON_MAIN = "commonMain"
-        const val CORE_PACKAGE_PREFIX = "app.notekea.core"
+        const val CORE_PACKAGE_PREFIX = "app.notekea.core."
+        const val FEATURE_PACKAGE_PREFIX = "app.notekea.feature."
         const val SHELL_PACKAGE_PREFIX = "app.notekea.shell"
         const val DATA_LAYER = "data"
         const val DI_LAYER = "di"
@@ -144,8 +140,12 @@ abstract class ArchitectureTestBase {
         const val ROOT_FILE = "NotekeaRoot"
         const val CONTENT_SUFFIX = "Content"
         const val STATE_SUFFIX = "State"
-        const val THEME_PACKAGE = "app.notekea.core.presentation.designsystem.theme"
-        val NON_FEATURE_PACKAGES = setOf("architecture", "core", "db", "di", "resources", "shell")
-        val DESIGN_SYSTEM_PACKAGES = listOf("app.notekea.core.presentation.designsystem.components", THEME_PACKAGE)
+        const val THEME_PACKAGE = "app.notekea.core.designsystem.theme"
+        val APP_PARTS = setOf("core", "di", "feature", "shell")
+        val CORE_PARTS_OF_LAYER = mapOf(
+            DOMAIN_LAYER to setOf("common"),
+            PRESENTATION_LAYER to setOf("designsystem", "ui")
+        )
+        val DESIGN_SYSTEM_PACKAGES = listOf("app.notekea.core.designsystem.components", THEME_PACKAGE)
     }
 }

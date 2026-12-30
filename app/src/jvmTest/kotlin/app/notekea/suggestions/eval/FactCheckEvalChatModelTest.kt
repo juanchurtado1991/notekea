@@ -1,29 +1,29 @@
 package app.notekea.suggestions.eval
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.EvalModels
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.core.notes.domain.NoteText
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFile
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.text.NoteText
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
+import app.notekea.feature.suggestions.domain.VaultLook
+import app.notekea.feature.suggestions.domain.facts.FactCheck
+import app.notekea.feature.suggestions.domain.facts.FactLines
 import app.notekea.search.eval.EvalVault
-import app.notekea.suggestions.domain.FactCheck
-import app.notekea.suggestions.domain.FactLines
-import app.notekea.suggestions.domain.VaultLook
-import kotlinx.coroutines.runBlocking
-import org.junit.Assume.assumeTrue
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 
 /**
  * Facts that contradict each other: each line of the nine dev vaults that tells a number of a note it links is asked as
@@ -101,7 +101,7 @@ class FactCheckEvalChatModelTest {
     }
 
     private fun lookOf(
-        texts: Map<app.notekea.core.notes.domain.RelativePath, String>
+        texts: Map<app.notekea.core.common.files.RelativePath, String>
     ): VaultLook = VaultLook(
         texts.keys.map {
             NoteEntry(

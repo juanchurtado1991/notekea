@@ -1,10 +1,10 @@
 package app.notekea.core.llm.domain
 
-import app.notekea.core.domain.Outcome
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.common.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.test.runTest
 
 class ModelQuestionTest {
     private val engine = FakeLlmEngine().apply {

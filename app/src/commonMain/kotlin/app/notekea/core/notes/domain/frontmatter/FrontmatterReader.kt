@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.frontmatter
 
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.time.CalendarDate
 import app.notekea.core.notes.domain.NoteMetadata
 
 class FrontmatterReader {

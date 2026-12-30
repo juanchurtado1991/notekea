@@ -1,0 +1,72 @@
+package app.notekea.feature.search.presentation.index
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import app.notekea.core.designsystem.components.feedback.NotekeaStatusRing
+import app.notekea.core.designsystem.components.layout.NotekeaStatusLabel
+import app.notekea.core.designsystem.components.menus.NotekeaPopover
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.core.notes.domain.index.IndexRunError
+import app.notekea.resources.Res
+import app.notekea.resources.search_index_indexing
+import app.notekea.resources.search_index_ready
+import app.notekea.resources.search_index_tooltip
+import app.notekea.resources.search_index_unavailable
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+
+private const val PERCENT = 100
+
+@Composable
+fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> Unit) {
+    val tooltip = stringResource(Res.string.search_index_tooltip)
+
+    val toggle = { onIntent(SearchIndexIntent.OnDetailsToggle) }
+
+    val ready = state.readyNotes
+
+    Box {
+        when {
+            state.isRunning && state.progress != null -> {
+                NotekeaStatusLabel(
+                    stringResource(Res.string.search_index_indexing, (state.fraction * PERCENT).toInt()),
+                    tooltip = tooltip,
+                    onClick = toggle,
+                    leading = { NotekeaStatusRing(state.fraction) }
+                )
+            }
+
+            state.error == IndexRunError.Model -> {
+                NotekeaStatusLabel(
+                    stringResource(Res.string.search_index_unavailable),
+                    icon = NotekeaIcons.FeatureAi,
+                    tooltip = tooltip,
+                    onClick = toggle
+                )
+            }
+
+            ready != null -> {
+                NotekeaStatusLabel(
+                    pluralStringResource(
+                        Res.plurals.search_index_ready,
+                        ready,
+                        grouped(ready)
+                    ),
+                    icon = NotekeaIcons.FeatureAi,
+                    tooltip = tooltip,
+                    onClick = toggle
+                )
+            }
+
+            else -> {
+                return@Box
+            }
+        }
+
+        if (state.isDetailsOpen) {
+            NotekeaPopover({ onIntent(SearchIndexIntent.OnDetailsDismiss) }) {
+                SearchIndexDetails(state, onIntent)
+            }
+        }
+    }
+}

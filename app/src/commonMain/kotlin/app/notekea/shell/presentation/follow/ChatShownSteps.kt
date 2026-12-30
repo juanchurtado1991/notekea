@@ -1,16 +1,16 @@
 package app.notekea.shell.presentation.follow
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.search.presentation.switcher.QuickSwitcherIntent
-import app.notekea.search.presentation.switcher.QuickSwitcherMode
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.search.presentation.switcher.QuickSwitcherIntent
+import app.notekea.feature.search.presentation.switcher.QuickSwitcherMode
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.tabs.openGraph
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
-import app.notekea.tree.presentation.model.VaultTreeIntent
 import co.touchlab.kermit.Logger
 
 private const val LOG_TAG = "ChatShownSteps"

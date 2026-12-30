@@ -1,14 +1,19 @@
 package app.notekea.chat.eval
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
-import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
-import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
+import app.notekea.feature.chat.domain.skill.VaultGuide
 import app.notekea.search.eval.EvalVault
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -17,11 +22,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * The web's evaluation: the 50 tasks of [WebEvalCases] worked by the one loop on the real web, searched with DuckDuckGo

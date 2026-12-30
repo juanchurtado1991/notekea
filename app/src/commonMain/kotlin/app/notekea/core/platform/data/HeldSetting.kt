@@ -1,0 +1,36 @@
+package app.notekea.core.platform.data
+
+import app.notekea.core.common.AppDispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+class HeldSetting<T : Any>(
+    private val dispatchers: AppDispatchers,
+    private val read: () -> T,
+    private val write: (T) -> Unit
+) {
+    private val current = MutableStateFlow<T?>(null)
+    private val saving = Mutex()
+
+    fun observe(): Flow<T> = flow {
+        if (current.value == null) {
+            current.compareAndSet(null, withContext(dispatchers.io) { read() })
+        }
+
+        emitAll(current.filterNotNull())
+    }
+
+    /** [change] applies to the value held then, serialized with other updates so two windows' changes both stay. */
+    suspend fun update(change: (T) -> T) = saving.withLock {
+        current.value = withContext(dispatchers.io) {
+            val held = current.value ?: read()
+            change(held).also { if (it != held) write(it) }
+        }
+    }
+}

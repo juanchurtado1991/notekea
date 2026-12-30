@@ -1,0 +1,46 @@
+package app.notekea.feature.editor.presentation.view
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextRange
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class EditorBlockClickTest {
+    @Test
+    fun `a click on a line of a drawn list puts the cursor on that line`() = runComposeUiTest {
+        val buffer = TextFieldState(BODY, TextRange(0))
+
+        showEditor(buffer)
+
+        onNode(
+            matcher = hasText(text = CLICKED, substring = true) and !hasSetTextAction()
+        ).performMouseInput { click() }
+
+        waitForIdle()
+
+        val line = BODY.indexOf(string = CLICKED).let {
+            it..it + CLICKED.length
+        }
+
+        assertTrue(
+            buffer.selection.collapsed && buffer.selection.start in line,
+            "The cursor is at ${buffer.selection}, the line clicked is $line"
+        )
+    }
+
+    private companion object {
+        const val CLICKED = "Serve them warm"
+
+        const val BODY =
+            "# Arepas\n\n- Mix the corn flour\n- Add the warm water\n- Knead the dough\n- Rest it\n- Shape the " +
+                "arepas\n" +
+                "- Grill both sides\n- $CLICKED\n- Fill with cheese\n"
+    }
+}

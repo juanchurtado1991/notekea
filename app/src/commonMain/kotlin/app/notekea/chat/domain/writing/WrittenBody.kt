@@ -1,3 +1,0 @@
-package app.notekea.chat.domain.writing
-
-internal data class WrittenBody(val text: String, val unbacked: List<String> = emptyList())

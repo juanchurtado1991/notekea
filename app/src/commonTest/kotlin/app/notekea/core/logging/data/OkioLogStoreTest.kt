@@ -1,12 +1,12 @@
 package app.notekea.core.logging.data
 
-import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.common.FakeAppDispatchers
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class OkioLogStoreTest {
     private val testDispatcher = StandardTestDispatcher()

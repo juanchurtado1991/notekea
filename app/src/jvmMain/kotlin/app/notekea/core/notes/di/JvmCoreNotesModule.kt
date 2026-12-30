@@ -1,8 +1,8 @@
 package app.notekea.core.notes.di
 
-import app.notekea.core.documents.data.DocumentAwareContentStore
 import app.notekea.core.documents.data.TikaDocumentReader
 import app.notekea.core.documents.domain.DocumentReader
+import app.notekea.core.notes.data.DocumentAwareContentStore
 import app.notekea.core.notes.data.LanguageAwareSettingsReader
 import app.notekea.core.notes.data.LuceneVectorIndex
 import app.notekea.core.notes.data.NioNoteFileAttributes
@@ -15,22 +15,22 @@ import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.data.ProcessFileOpener
 import app.notekea.core.notes.data.ProcessFileRevealer
-import app.notekea.core.notes.domain.AttachmentStore
-import app.notekea.core.notes.domain.FileOpener
-import app.notekea.core.notes.domain.FileRevealer
-import app.notekea.core.notes.domain.KnownFileOpener
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteFileOperations
-import app.notekea.core.notes.domain.NoteScanner
-import app.notekea.core.notes.domain.VaultSettingsReader
-import app.notekea.core.notes.domain.VaultSettingsWriter
+import app.notekea.core.notes.domain.attachments.AttachmentStore
+import app.notekea.core.notes.domain.files.FileOpener
+import app.notekea.core.notes.domain.files.FileRevealer
+import app.notekea.core.notes.domain.files.KnownFileOpener
+import app.notekea.core.notes.domain.files.NoteContentStore
+import app.notekea.core.notes.domain.files.NoteFileOperations
+import app.notekea.core.notes.domain.files.NoteScanner
 import app.notekea.core.notes.domain.index.VectorIndex
+import app.notekea.core.notes.domain.settings.VaultSettingsReader
+import app.notekea.core.notes.domain.settings.VaultSettingsWriter
 import app.notekea.core.notes.domain.templates.DailyNoteLanguages
 import app.notekea.core.platform.data.launchCommand
 import app.notekea.core.platform.domain.PlatformConventions
+import java.nio.file.Path
 import okio.FileSystem
 import org.koin.dsl.module
-import java.nio.file.Path
 
 private const val INDEX_FOLDER = "index"
 

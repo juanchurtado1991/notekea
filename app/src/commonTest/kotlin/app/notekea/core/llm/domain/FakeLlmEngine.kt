@@ -1,6 +1,6 @@
 package app.notekea.core.llm.domain
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 

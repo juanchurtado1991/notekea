@@ -1,14 +1,14 @@
 package app.notekea.chat.eval
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmModelInfo
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import java.util.concurrent.ConcurrentHashMap
 
 /** The model's replies to one frame's questions, kept as they are written, by [FrameSnapshots.keyOf]. */
 internal class RecordedReplies(private val engine: LlmEngine) : LlmEngine by engine {

@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The code is about 42,000 lines shorter and does the same.
+- The code of each feature is in `feature/`, and `core` is divided into parts that never use each other in circles.
 - A query can ask for "at least" and "at most", so "4 or more" is no longer "more than 3", which took a 3.5 too.
 - A query described with a tag no note has says so and names the closest.
 - In a section of a site clipped with its pages, the list under Pages gives each page's web address beside its note.

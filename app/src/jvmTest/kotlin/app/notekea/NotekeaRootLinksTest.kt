@@ -13,19 +13,26 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
+import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.LinkProblem
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
-import app.notekea.core.presentation.platform.LinkOpeningIntent
-import app.notekea.core.presentation.platform.LinkOpeningViewModel
-import app.notekea.core.presentation.platform.WindowHost
+import app.notekea.core.ui.links.LinkOpeningIntent
+import app.notekea.core.ui.links.LinkOpeningViewModel
+import app.notekea.core.ui.window.WindowHost
 import app.notekea.db.NotekeaDatabase
 import app.notekea.di.desktopModules
 import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.createTempDirectory
+import kotlin.io.path.deleteRecursively
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.resetMain
@@ -34,13 +41,6 @@ import org.koin.compose.KoinIsolatedContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.createTempDirectory
-import kotlin.io.path.deleteRecursively
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class, ExperimentalPathApi::class)
 class NotekeaRootLinksTest {

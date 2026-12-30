@@ -11,30 +11,38 @@ Decided on 2026-10-23. Changing a decision requires updating this file in the sa
 ```
 app.notekea
 ├── core
-│   ├── domain          Outcome, AppDispatchers, shared domain types
-│   ├── presentation    BaseViewModel, ViewModelHost (what a ViewModel shares with its parts), the window's platform
-│   │                   locals, and designsystem/ (theme, tokens, the gallery, and components/ in folders by kind:
-│   │                   tabs, menus, fields, markdown, attachments, feedback, layout, settings)
+│   ├── common          What everything may use and that uses nothing of ours: Outcome, AppDispatchers, and by concept
+│   │                   figures/, files/ (RelativePath), markdown/, text/, time/
+│   ├── designsystem    Theme, tokens, the gallery, and components/ in folders by kind: tabs, menus, fields, markdown,
+│   │                   attachments, feedback, layout, settings
+│   ├── ui              What screens share: mvi/ (BaseViewModel, ViewModelHost), environment/, files/, language/,
+│   │                   links/, llm/, menu/, notes/, settings/, shortcuts/, text/, video/, window/, zoom/
 │   ├── appearance      App-wide look the user sets: color theme, window bounds and the UI zoom (UiZoomLevels, its store)
 │   ├── documents       Reading documents (PDF, Office) as text, for the index and the chat
-│   ├── logging         The log file and what Copy diagnostics reads
-│   ├── preferences     The app's own preferences (language, opening the last vault, the editor's text)
-│   ├── settings        What Settings and the chat share about Settings (topics, the spotlight)
+│   ├── download        Downloading and installing what the app does not ship with
 │   ├── embedding       The embedding model's port, used by the index and search
 │   ├── llm             The chat model's port (LlmEngine), used by the chat, the queries and the actions
-│   ├── notes           What features share about notes: paths, entries, files, text; in domain/ by concept: links/,
-│   │                   frontmatter/, index/ (chunks, vectors, related notes), templates/, tasks/, sidepanel/
-│   └── platform        Platform abstraction (PLATFORM_GUIDELINES.md)
-├── di                  App-level Koin module that includes every feature module
+│   ├── logging         The log file and what Copy diagnostics reads
+│   ├── memory          The lines of what the chat remembers
+│   ├── notes           What features share about notes; in domain/ by concept: attachments/, cards/, charts/, files/,
+│   │                   frontmatter/, index/ (chunks, vectors, related notes), links/, match/, mentions/, settings/,
+│   │                   sidepanel/, tasks/, templates/, text/
+│   ├── platform        Platform abstraction (PLATFORM_GUIDELINES.md)
+│   ├── preferences     The app's own preferences (language, opening the last vault, the editor's text)
+│   ├── settings        What Settings and the chat share about Settings (topics, the spotlight)
+│   ├── suggestions     What features share about suggestions
+│   └── web             Searching the web and the browser that reads its pages
+├── feature
+│   └── <feature>       ai, cards, charts, chat, clips, connections, documents, editor, graph, query, search, settings,
+│       │               suggestions, sync, tasks, templates, tree, vault
+│       ├── domain          Entities, <Feature>Error, repository interfaces, use cases
+│       ├── data            Implementations of the domain interfaces, JSON models and mappers
+│       ├── presentation    <Screen>State, <Screen>Intent, <Screen>Effect, <Screen>ViewModel, <Screen>Screen
+│       └── di              <Feature>Module (Koin)
 ├── shell               Assembles the window (VaultWindow): workspace/ (panes, tabs, side panel, dialogs), tabs/ (the
 │                       views opened as tabs), follow/ (what follows what between features), data/chat (what carries
 │                       out the chat's actions)
-└── <feature>           editor, tree, search, connections, graph, query, tasks, templates, vault, settings, ai,
-                        chat
-    ├── domain          Entities, <Feature>Error, repository interfaces, use cases
-    ├── data            Implementations of the domain interfaces, JSON models and mappers
-    ├── presentation    <Screen>State, <Screen>Intent, <Screen>Effect, <Screen>ViewModel, <Screen>Screen
-    └── di              <Feature>Module (Koin)
+└── di                  App-level Koin module that includes every feature module
 ```
 
 **A large screen is split into folders** (decided with the developer on 2026-11-09, as in a modular Android app):
@@ -46,7 +54,7 @@ type's subtypes stay in its package (Kotlin requires it), so `PropertyIntent` li
 
 - `app` also has an Android target, with two files in `androidMain`, only so Android Studio renders the common
   `@Preview`s; there is no Android app (`LIBRARIES.md`, Android Gradle Plugin).
-- `domain` depends on nothing but `core.domain` and the Kotlin standard library / coroutines.
+- `domain` depends on nothing but `core.common`, the `domain` of another part of `core`, and the Kotlin standard library / coroutines.
 - `data` depends on `domain`; platform implementations live in `jvmMain` under the same package.
 - `presentation` depends on `domain` (use cases), never on `data`.
 - **Features never depend on each other.** What two features share lives in `core`; when one feature's screen shows
@@ -112,7 +120,7 @@ suspend fun openVault(
 
 ## 4. MVI
 
-All ViewModels extend one base class, `core.presentation.BaseViewModel`:
+All ViewModels extend one base class, `core.ui.mvi.BaseViewModel`:
 
 ```kotlin
 abstract class BaseViewModel<S, I, E>(
@@ -167,7 +175,7 @@ abstract class BaseViewModel<S, I, E>(
 
 ## 5. Coroutines and time
 
-- Dispatchers are injected through `core.domain.AppDispatchers` (`main`, `default`, `io`); no code references
+- Dispatchers are injected through `core.common.AppDispatchers` (`main`, `default`, `io`); no code references
   `Dispatchers.IO` / `Dispatchers.Default` directly. Tests inject a `StandardTestDispatcher`.
 - Long-running work (indexing, downloads, generation) is exposed as `Flow` and is cancellable.
 - Current time comes from an injected `kotlin.time.Clock` (daily notes, sync timestamps), never from
@@ -193,7 +201,7 @@ abstract class BaseViewModel<S, I, E>(
 - Composables use `stringResource(Res.string.<key>)`; keys are `snake_case`, grouped by screen prefix
   (`welcome_open_folder`).
 - Brand names and file-format literals are constants, not resources.
-- Exception: the developer-only design system gallery (`core.presentation.designsystem.gallery`), never reachable from a
+- Exception: the developer-only design system gallery (`core.designsystem.gallery`), never reachable from a
   packaged build, uses constants for its sample texts.
 - Icons and fonts live in `composeResources` as well (fonts: see `LIBRARIES.md` §8).
 
@@ -248,10 +256,10 @@ New code copies the structure of these features instead of inventing its own. Re
 | Koin wiring | `core.platform.di`, `di` | `platformModule`, `jvmPlatformModule`, `appModule`, `desktopModules`, `main.kt` |
 | Unit tests with fakes | `commonTest` `core.platform.domain` | `FakeSystemEnvironment`, `ResolvePlatformConventionsUseCaseTest` |
 | Dependency graph test | `jvmTest` `di` | `DesktopModulesTest` |
-| Theme tokens and shared UI components (§11) | `core.presentation.designsystem.theme`, `core.presentation.designsystem.components` | `NotekeaTheme`, `NotekeaColorSchemes`, `NotekeaDimensions`, `NotekeaButton`, `NotekeaTabStrip`, `EmptyState`, `ErrorBanner`… |
-| MVI screen (State, Intent, ViewModel, Screen, Content) | `vault.presentation.welcome` | `WelcomeState`, `WelcomeIntent`, `WelcomeViewModel`, `WelcomeReducers`, `WelcomeScreen`, `WelcomeContent` (one preview per state) |
-| Data adapters on KMP libraries, tested with in-memory fakes | `vault.data` | `OkioVaultFileSystem` (Okio `FakeFileSystem`), `SettingsRecentVaultsStore` (`MapSettings`) |
-| ViewModel tests over real use cases and fake ports | `commonTest` `vault` | `VaultFixture`, `WelcomeViewModelTest` |
+| Theme tokens and shared UI components (§11) | `core.designsystem.theme`, `core.designsystem.components` | `NotekeaTheme`, `NotekeaColorSchemes`, `NotekeaDimensions`, `NotekeaButton`, `NotekeaTabStrip`, `EmptyState`, `ErrorBanner`… |
+| MVI screen (State, Intent, ViewModel, Screen, Content) | `feature.vault.presentation.welcome` | `WelcomeState`, `WelcomeIntent`, `WelcomeViewModel`, `WelcomeReducers`, `WelcomeScreen`, `WelcomeContent` (one preview per state) |
+| Data adapters on KMP libraries, tested with in-memory fakes | `feature.vault.data` | `OkioVaultFileSystem` (Okio `FakeFileSystem`), `SettingsRecentVaultsStore` (`MapSettings`) |
+| ViewModel tests over real use cases and fake ports | `commonTest` `feature.vault` | `VaultFixture`, `WelcomeViewModelTest` |
 
 The pattern in short: a **port** (interface) in `domain` for anything the platform provides, its **adapter** in `data`
 of the platform source set, **all decisions in a use case** in `commonMain` tested with a hand-written **fake**, and
@@ -265,8 +273,8 @@ a test that check nothing. Review this when a use case's body becomes one line.
 
 ## 11. Design system
 
-Every reusable UI element comes from the design system in `core.presentation.designsystem.components`, styled only with the
-theme tokens of `core.presentation.designsystem.theme`. Screens compose these components; they never style Material components
+Every reusable UI element comes from the design system in `core.designsystem.components`, styled only with the
+theme tokens of `core.designsystem.theme`. Screens compose these components; they never style Material components
 themselves.
 
 - **Use before you write.** Buttons and compact icon buttons, text fields and inline text fields, list items, tree
@@ -288,22 +296,22 @@ themselves.
   - Motion uses `NotekeaDimensions.MOTION_SHORT_MILLIS` (folds, fades), `MOTION_PANEL_MILLIS` (panels) and
     `MOTION_LONGEST_MILLIS`; folding content goes through `NotekeaFold`.
   - Colors with a meaning of their own (the bookmark star, file kinds: pictures, PDFs, sounds and videos) live in
-    `NotekeaColors`; a file's icon and color come from `tree.presentation.filepreview` (`fileIconOf`, `fileTintOf`) so
+    `NotekeaColors`; a file's icon and color come from `feature.tree.presentation.filepreview` (`fileIconOf`, `fileTintOf`) so
     the tree, the bookmarks and the tabs agree.
   - A list's selection is filled while it has the keyboard and a quiet grey otherwise; the focus ring is only for a
     keyboard position that is not the selection.
   - A toolbar never wraps: what does not fit moves into its More menu (`ToolbarFit`).
 - **Keyboard focus looks the same everywhere:** a 2 dp primary border on the component's own shape, with no gap
-  (`Modifier.focusBorder` in `core.presentation.designsystem.components`; `NotekeaButton` draws it as its border, in the text
+  (`Modifier.focusBorder` in `core.designsystem.components`; `NotekeaButton` draws it as its border, in the text
   color on filled buttons). A new clickable component applies it before its `clickable`.
-- **Icons come from `NotekeaIcons`** (`core.presentation.designsystem.theme`), named by meaning (`NewNote`, `Delete`); only that
+- **Icons come from `NotekeaIcons`** (`core.designsystem.theme`), named by meaning (`NewNote`, `Delete`); only that
   file imports the icon library (Lucide, `LIBRARIES.md` §2). Enforced by Konsist.
-- **Missing piece? Add it to the design system**, not to the feature: a new file in `core.presentation.designsystem.components`
+- **Missing piece? Add it to the design system**, not to the feature: a new file in `core.designsystem.components`
   named `Notekea<Element>` (or a descriptive name such as `EmptyState`), colors and sizes from the theme, optional
   parts as nullable slots, and a sample in the gallery in the same pull request, in the components/ folder of its
   kind. Example still to come: snackbars.
-- **Enforced by Konsist:** outside `core.presentation.designsystem.components` and
-  `core.presentation.designsystem.theme`, importing a Material 3 component (`Button`, `OutlinedTextField`, `Tab`,
+- **Enforced by Konsist:** outside `core.designsystem.components` and
+  `core.designsystem.theme`, importing a Material 3 component (`Button`, `OutlinedTextField`, `Tab`,
   `TabRow`, `Badge`, `AlertDialog`, `Card`, chips, `Checkbox`, `Switch`, `DropdownMenu`, `Snackbar`… or
   `androidx.compose.material3.*`) fails the build.
 - Layout primitives and plain content stay allowed everywhere: `Text`, `Surface`, `Icon`, `MaterialTheme`, and the

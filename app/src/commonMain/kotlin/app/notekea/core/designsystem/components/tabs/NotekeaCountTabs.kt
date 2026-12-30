@@ -1,0 +1,105 @@
+package app.notekea.core.designsystem.components.tabs
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.fields.segmentInk
+import app.notekea.core.designsystem.components.fields.segmentThumb
+import app.notekea.core.designsystem.components.fields.segmentTrack
+
+private const val HEIGHT_DP = 26
+private const val COUNT_GAP_DP = 5
+private const val EMPTY_ALPHA = 0.5f
+
+@Composable
+fun NotekeaCountTabs(
+    labels: List<String>,
+    counts: List<Int?>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(height = HEIGHT_DP.dp)
+            .segmentTrack(MaterialTheme.colorScheme)
+            .selectableGroup()
+    ) {
+        labels.forEachIndexed { index, label ->
+            CountTab(
+                label,
+                count = counts.getOrNull(index),
+                isSelected = index == selectedIndex,
+                onClick = { onSelect(index) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.CountTab(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    count: Int?
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        Modifier
+            .weight(weight = 1f)
+            .fillMaxHeight()
+            .segmentThumb(isSelected = isSelected, colors = colors)
+            .selectable(isSelected, role = Role.Tab, onClick = onClick),
+        Arrangement.Center,
+        Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            style = MaterialTheme
+                .typography
+                .labelMedium
+                .copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
+            color = segmentInk(isSelected, colors),
+            maxLines = 1
+        )
+
+        if (count != null) {
+            Spacer(Modifier.width(COUNT_GAP_DP.dp))
+            TabCount(count, isSelected)
+        }
+    }
+}
+
+@Composable
+private fun TabCount(count: Int, isSelected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+
+    val color = when {
+        count == 0 -> colors.onSurfaceVariant.copy(EMPTY_ALPHA)
+        isSelected -> colors.onSurface
+        else -> colors.onSurfaceVariant
+    }
+
+    Text(
+        count.toString(),
+        style = MaterialTheme.typography.labelSmall,
+        color = color
+    )
+}

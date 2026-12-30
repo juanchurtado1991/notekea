@@ -1,6 +1,6 @@
 package app.notekea.autotest
 
-import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.common.AppDispatchers
 import app.notekea.core.web.domain.BrowserInstaller
 import app.notekea.core.web.domain.BrowserState
 import kotlinx.coroutines.CoroutineScope

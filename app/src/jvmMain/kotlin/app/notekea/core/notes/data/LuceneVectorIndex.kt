@@ -1,8 +1,8 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.index.IndexError
 import app.notekea.core.notes.domain.index.NoteChunk
 import app.notekea.core.notes.domain.index.RankFusion
@@ -10,6 +10,9 @@ import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 import app.notekea.core.platform.data.Sha256
 import co.touchlab.kermit.Logger
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -42,9 +45,6 @@ import org.apache.lucene.store.Directory
 import org.apache.lucene.store.FSDirectory
 import org.apache.lucene.store.LockObtainFailedException
 import org.apache.lucene.util.BytesRef
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Path
 
 /** Every change commits and closes the index, so another Notekea only waits. */
 class LuceneVectorIndex(private val indexRoot: String, private val dispatchers: AppDispatchers) : VectorIndex {

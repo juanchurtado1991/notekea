@@ -1,0 +1,418 @@
+package app.notekea.feature.query.presentation.viewmodel
+
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.LocalCalendar
+import app.notekea.core.llm.domain.ModelReadinessSource
+import app.notekea.core.notes.domain.files.CreateNoteUseCase
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
+import app.notekea.core.notes.domain.links.NoteRewrite
+import app.notekea.core.notes.domain.properties.PropertyPreferencesStore
+import app.notekea.core.ui.mvi.BaseViewModel
+import app.notekea.feature.query.domain.BuildQueryCatalogUseCase
+import app.notekea.feature.query.domain.QueryResult
+import app.notekea.feature.query.domain.RunQueryUseCase
+import app.notekea.feature.query.domain.VaultQuery
+import app.notekea.feature.query.domain.board.BuildBoardUseCase
+import app.notekea.feature.query.domain.describe.QueryTranslation
+import app.notekea.feature.query.domain.describe.TranslateQueryUseCase
+import app.notekea.feature.query.domain.save.QueryPreferencesStore
+import app.notekea.feature.query.domain.save.QuerySave
+import app.notekea.feature.query.domain.save.SaveQueryUseCase
+import app.notekea.feature.query.presentation.model.QueryEffect
+import app.notekea.feature.query.presentation.model.QueryIntent
+import app.notekea.feature.query.presentation.model.QueryNotice
+import app.notekea.feature.query.presentation.model.QueryState
+import app.notekea.feature.query.presentation.model.QueryView
+import kotlin.time.Clock
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+class QueryViewModel(
+    private val vaultPath: String,
+    private val runQuery: RunQueryUseCase,
+    private val buildCatalog: BuildQueryCatalogUseCase,
+    private val setProperty: SetPropertyUseCase,
+    private val saveQuery: SaveQueryUseCase,
+    private val preferencesStore: QueryPreferencesStore,
+    private val translateQuery: TranslateQueryUseCase,
+    private val localCalendar: LocalCalendar,
+    private val clock: Clock,
+    private val dispatchers: AppDispatchers,
+    private val propertyPreferences: PropertyPreferencesStore,
+    private val createNote: CreateNoteUseCase,
+    modelReadiness: ModelReadinessSource,
+    private val buildBoard: BuildBoardUseCase = BuildBoardUseCase()
+) : BaseViewModel<QueryState, QueryIntent, QueryEffect>(QueryState()) {
+    private var notes: Collection<NoteEntry> = emptyList()
+    private var isShown = false
+    private var isQueryRead = false
+    private var refreshJob: Job? = null
+    private var describeJob: Job? = null
+    private val queryWrites = Mutex()
+    private val noteWrites = Mutex()
+
+    init {
+        launchLogged(UNEXPECTED_ERROR) {
+            val query = preferencesStore.read(vaultPath)
+            isQueryRead = true
+            reduce { it.copy(query) }
+            refresh()
+        }
+
+        launchLogged(UNEXPECTED_ERROR) {
+            propertyPreferences.observe().collect { chosen ->
+                reduce { it.copy(statuses = chosen.statuses) }
+                refresh()
+            }
+        }
+
+        launchLogged(UNEXPECTED_ERROR) {
+            modelReadiness.observe().collect { model ->
+                reduce { it.copy(model = model) }
+            }
+        }
+    }
+
+    override fun handleIntent(intent: QueryIntent) {
+        when (intent) {
+            is QueryIntent.OnNotesChange -> {
+                setNotes(intent.notes)
+            }
+
+            is QueryIntent.OnShownChange -> {
+                isShown = intent.isShown
+                refresh()
+            }
+
+            is QueryIntent.OnNoteOpen -> {
+                emit(QueryEffect.OpenNote(intent.path))
+            }
+
+            is QueryIntent.OnCellChange -> {
+                write(intent.path, intent.property)
+            }
+
+            is QueryIntent.OnSave -> {
+                save(intent.path)
+            }
+
+            QueryIntent.OnNoticeDismiss -> {
+                reduce { it.copy(notice = null) }
+            }
+
+            is QueryIntent.OnDescribe -> {
+                describe(intent.request)
+            }
+
+            QueryIntent.OnDescribeStop -> {
+                describeJob?.cancel()
+                reduce { it.copy(isDescribing = false) }
+            }
+
+            QueryIntent.OnModelSettingsOpen -> {
+                emit(QueryEffect.OpenModelSettings)
+            }
+
+            is QueryIntent.OnViewChange -> {
+                reduce { it.copy(view = intent.view) }
+            }
+
+            is QueryIntent.OnGroupChange -> {
+                reduce { it.copy(groupBy = intent.property) }
+                refresh()
+            }
+
+            is QueryIntent.OnCardMove -> {
+                move(intent.path, intent.value)
+            }
+
+            is QueryIntent.OnCardAdd -> {
+                addCard(intent.value, intent.name)
+            }
+
+            is QueryIntent.OnFlushRequest -> {
+                launchLogged(UNEXPECTED_ERROR) {
+                    queryWrites.withLock {}
+                    noteWrites.withLock {}
+                    intent.done.complete(Unit)
+                }
+            }
+
+            else -> {
+                onQueryChange(intent)
+            }
+        }
+    }
+
+    private fun onQueryChange(intent: QueryIntent) {
+        when (intent) {
+            is QueryIntent.OnFilterAdd -> {
+                change(true) { it.copy(it.filters + intent.filter) }
+            }
+
+            is QueryIntent.OnFilterChange -> {
+                change(true) { query ->
+                    query.copy(
+                        query.filters.mapIndexed { i, old ->
+                            if (i == intent.index) {
+                                intent.filter
+                            } else {
+                                old
+                            }
+                        }
+                    )
+                }
+            }
+
+            is QueryIntent.OnFilterRemove -> {
+                change(true) { query ->
+                    query.copy(query.filters.filterIndexed { i, _ -> i != intent.index })
+                }
+            }
+
+            is QueryIntent.OnSortChange -> {
+                change { it.copy(sort = intent.sort) }
+            }
+
+            is QueryIntent.OnColumnToggle -> {
+                change { toggled(it, intent.column) }
+            }
+
+            else -> {}
+        }
+    }
+
+    private fun describe(request: String) {
+        val isIgnored =
+            request.isBlank() ||
+                state.value.isDescribing ||
+                !state.value.model.canAsk
+
+        if (isIgnored) return
+
+        reduce { it.copy(isDescribing = true, notice = null) }
+
+        // Any failure ends the filling with a notice, or "Filling the rules…" would stay for good.
+        describeJob = launchGuarded(::describeFailed) {
+            val iso = CalendarDate.today(localCalendar, clock).iso
+            val catalog = withContext(dispatchers.default) { buildCatalog(notes) }
+            val translated = translateQuery(request, catalog, iso)
+
+            if (translated is QueryTranslation.Query) {
+                change(true) { translated.query.copy(columns = it.columns) }
+            }
+
+            val failure = translated as? QueryTranslation.Failure
+            reduce { it.copy(isDescribing = false, notice = failure?.let(QueryNotice::NotTranslated)) }
+        }
+    }
+
+    private fun describeFailed(throwable: Throwable) {
+        logger.e(throwable) { UNEXPECTED_ERROR }
+        reduce { it.copy(isDescribing = false, notice = QueryNotice.NotTranslated(QueryTranslation.Failed)) }
+    }
+
+    private fun toggled(query: VaultQuery, column: String): VaultQuery {
+        val shown = query.columns ?: state.value.result.columns
+        return query.copy(columns = if (column in shown) shown - column else shown + column)
+    }
+
+    suspend fun resultOf(query: VaultQuery): QueryResult {
+        val shown = notes
+        return withContext(dispatchers.default) { runQuery(query, shown) }
+    }
+
+    private fun setNotes(changed: Collection<NoteEntry>) {
+        notes = changed
+        reduce { it.copy(notesVersion = it.notesVersion + 1) }
+        refresh()
+    }
+
+    private fun change(isFiltering: Boolean = false, update: (VaultQuery) -> VaultQuery) {
+        reduce {
+            val view = if (isFiltering) QueryView.TABLE else it.view
+            it.copy(update(it.query), notice = null, view = view)
+        }
+
+        launchLogged(UNEXPECTED_ERROR) {
+            // Writes go in turn, so of two quick changes the first is not the one that stays.
+            queryWrites.withLock {
+                preferencesStore.write(vaultPath, state.value.query)
+            }
+        }
+
+        refresh()
+    }
+
+    private fun refresh() {
+        if (!isShown || !isQueryRead) return
+        val query = state.value.query
+        val shown = notes
+        refreshJob?.cancel()
+
+        val (groupBy, statuses) = state.value.let {
+            it.groupBy to it.statuses
+        }
+
+        refreshJob = launchLogged(UNEXPECTED_ERROR) {
+            val (result, catalog) = withContext(dispatchers.default) {
+                withEveryProperty(
+                    result = runQuery(query, shown),
+                    query = query,
+                    notes = shown
+                ) to buildCatalog(shown)
+            }
+
+            val board = withContext(dispatchers.default) {
+                buildBoard(
+                    result.rows,
+                    shown,
+                    groupBy,
+                    statuses
+                )
+            }
+
+            reduce { it.copy(result = result, catalog = catalog, board = board, isLoading = false) }
+        }
+    }
+
+    private fun withEveryProperty(
+        result: QueryResult,
+        query: VaultQuery,
+        notes: Collection<NoteEntry>
+    ): QueryResult {
+        if (query.columns != null) return result
+        val found = result.rows.map { it.path }.toSet()
+
+        val keys = buildCatalog(
+            notes.filter {
+                it.file.path in found
+            }
+        ).keys.map { it.name }
+
+        return runQuery.withColumns(result, (query.properties + keys).distinct(), notes)
+    }
+
+    // A list is on its first item's column: only that item is replaced.
+    private fun move(path: RelativePath, value: String) {
+        val groupBy = state.value.groupBy
+        val entry = notes.firstOrNull { it.file.path == path }
+        val old = entry?.metadata?.propertyNamed(groupBy)?.value
+
+        val moved = if (old is PropertyValue.Items) {
+            PropertyValue.Items((listOf(value) + old.items.drop(1)).distinct())
+        } else {
+            PropertyValue.Text(value)
+        }
+
+        write(path, NoteProperty(groupBy, moved))
+    }
+
+    private fun write(path: RelativePath, property: NoteProperty) {
+        launchGuarded(::showFailure) {
+            val rewrite = noteWrites.withLock { setProperty(vaultPath, path, property) }
+
+            if (finishWrite(rewrite)) {
+                setNotes(
+                    notes.map {
+                        if (it.file.path == path) withProperty(it, property) else it
+                    }
+                )
+            }
+        }
+    }
+
+    private fun addCard(value: String, name: String) {
+        val groupBy = state.value.groupBy
+
+        launchGuarded(::showFailure) {
+            val created = createNote(
+                vaultPath,
+                RelativePath.ROOT,
+                name
+            )
+
+            val path = (created as? Outcome.Success)?.value
+
+            if (path == null) {
+                reduce { it.copy(notice = QueryNotice.WriteFailed) }
+                return@launchGuarded
+            }
+
+            val property = NoteProperty(groupBy, PropertyValue.Text(value))
+
+            finishWrite(noteWrites.withLock { setProperty(vaultPath, path, property) })
+
+            emit(QueryEffect.OpenNote(path))
+        }
+    }
+
+    private fun save(path: RelativePath) {
+        val query = state.value.query
+
+        launchGuarded(::showFailure) {
+            // In turn: the second of two quick clicks must find the first one's block.
+            val saved = noteWrites.withLock {
+                saveQuery(vaultPath, path, query)
+            }
+
+            when (saved) {
+                is QuerySave.Written -> {
+                    finishWrite(saved.rewrite)
+                    reduce { it.copy(notice = QueryNotice.Saved(path)) }
+                }
+
+                QuerySave.AlreadyThere -> {
+                    reduce { it.copy(notice = QueryNotice.AlreadySaved(path)) }
+                }
+
+                QuerySave.Failed -> {
+                    finishWrite(null)
+                }
+            }
+        }
+    }
+
+    private fun finishWrite(rewrite: NoteRewrite?): Boolean {
+        if (rewrite == null) {
+            reduce { it.copy(notice = QueryNotice.WriteFailed) }
+            return false
+        }
+
+        emit(QueryEffect.NoteRewritten(rewrite.path))
+
+        return true
+    }
+
+    private fun withProperty(entry: NoteEntry, property: NoteProperty): NoteEntry {
+        val properties = entry.metadata.properties
+        val written = entry.metadata.propertyNamed(property.key)
+
+        val changed = if (written != null) {
+            properties.map {
+                if (it === written) property.copy(written.key) else it
+            }
+        } else {
+            properties + property
+        }
+
+        return entry.copy(metadata = entry.metadata.copy(properties = changed))
+    }
+
+    private fun showFailure(throwable: Throwable) {
+        logger.e(throwable) { UNEXPECTED_ERROR }
+        reduce { it.copy(notice = QueryNotice.WriteFailed) }
+    }
+
+    private companion object {
+        const val UNEXPECTED_ERROR = "Unexpected query failure"
+    }
+}

@@ -1,0 +1,62 @@
+package app.notekea.feature.editor.presentation.attachments
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.resources.Res
+import app.notekea.resources.attachment_tab_hint
+import org.jetbrains.compose.resources.stringResource
+
+private const val PICTURE_DP = 280
+
+@Composable
+internal fun ChartEmbed(
+    path: RelativePath,
+    picture: @Composable (RelativePath, Modifier) -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+
+    val card = modifier
+        .fillMaxWidth()
+        .clip(shape = shape)
+        .border(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant, shape = shape)
+        .clickable(role = Role.Button, onClick = onOpen)
+        .pointerHoverIcon(PointerIcon.Hand, true)
+
+    Column(card) {
+        picture(path, Modifier.fillMaxWidth().height(PICTURE_DP.dp))
+
+        Text(
+            path.name,
+            Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
+            style = MaterialTheme.typography.labelLarge
+        )
+
+        NotekeaMutedText(
+            stringResource(Res.string.attachment_tab_hint),
+            Modifier.padding(
+                NotekeaDimensions.SpacingM,
+                end = NotekeaDimensions.SpacingM,
+                bottom = NotekeaDimensions.SpacingS
+            )
+        )
+    }
+}

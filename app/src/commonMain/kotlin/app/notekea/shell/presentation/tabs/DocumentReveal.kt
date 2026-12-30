@@ -1,6 +1,6 @@
 package app.notekea.shell.presentation.tabs
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 internal data class DocumentReveal(
     val path: RelativePath,

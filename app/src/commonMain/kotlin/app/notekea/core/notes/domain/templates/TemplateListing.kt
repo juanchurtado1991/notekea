@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 sealed interface TemplateListing {
     data object NoFolder : TemplateListing

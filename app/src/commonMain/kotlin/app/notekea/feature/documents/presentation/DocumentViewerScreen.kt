@@ -1,0 +1,58 @@
+package app.notekea.feature.documents.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.NoteFile
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+@Composable
+fun DocumentViewerScreen(
+    vaultPath: String,
+    path: RelativePath,
+    file: NoteFile?,
+    modifier: Modifier = Modifier,
+    passage: IntRange? = null,
+    count: Int = 0,
+    viewModel: DocumentViewerViewModel = koinViewModel(
+        viewModelStoreOwner = rememberShownOwner(vaultPath, path)
+    ) { parametersOf(vaultPath, path) }
+) {
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(viewModel, passage, count) {
+        passage?.let {
+            viewModel.onIntent(DocumentViewerIntent.OnReveal(it, count))
+        }
+    }
+
+    LaunchedEffect(viewModel, file) {
+        file?.let { viewModel.onIntent(DocumentViewerIntent.OnFileSeen(it)) }
+    }
+
+    DocumentViewerContent(state, viewModel::onIntent, modifier)
+}
+
+/** The ViewModel lives only while its tab is on screen, so its large text and pages are freed. */
+@Composable
+private fun rememberShownOwner(vaultPath: String, path: RelativePath): ViewModelStoreOwner {
+    val owner = remember(vaultPath, path) {
+        object : ViewModelStoreOwner {
+            override val viewModelStore = ViewModelStore()
+        }
+    }
+
+    DisposableEffect(owner) {
+        onDispose { owner.viewModelStore.clear() }
+    }
+
+    return owner
+}

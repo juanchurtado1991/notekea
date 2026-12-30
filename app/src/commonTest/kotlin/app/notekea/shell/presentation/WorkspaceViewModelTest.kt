@@ -1,24 +1,24 @@
 package app.notekea.shell.presentation
 
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NoteMetadata
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.file
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
-import app.notekea.core.presentation.effectsOf
+import app.notekea.core.ui.mvi.effectsOf
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceEffect
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {

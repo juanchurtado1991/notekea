@@ -1,0 +1,143 @@
+package app.notekea.feature.clips.domain.section
+
+import app.notekea.core.common.Outcome
+import app.notekea.core.web.domain.PageProblem
+import app.notekea.feature.clips.domain.article.FetchedPage
+import app.notekea.feature.clips.domain.article.PageFetcher
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+
+class SectionDepthTest {
+    private val site = mapOf(
+        "https://x.com/develop" to "<a href=/develop/ui>UI</a> <a href=/develop/xr>XR</a> <a href=/studio>Studio</a>",
+        "https://x.com/develop/ui" to
+            "<a href=/develop/ui/compose>Compose</a> <a href=/develop>Up</a> <a href=/blog/x>B</a>",
+        "https://x.com/develop/xr" to "<a href=/develop/ui/compose>Compose</a> <a href=/develop/xr/glasses>Glasses</a>",
+        "https://x.com/develop/ui/compose" to "<a href=/develop/ui/compose/layouts>Layouts</a>",
+        "https://x.com/develop/xr/glasses" to "",
+        "https://x.com/develop/ui/compose/layouts" to "<a href=/develop/ui/compose/layouts/flow>Flow</a>"
+    )
+
+    private val fetched = mutableListOf<String>()
+
+    private val fetcher = PageFetcher { url ->
+        fetched += url
+
+        site[url]?.let {
+            Outcome.Success(FetchedPage(url, it))
+        } ?: Outcome.Failure(PageProblem.REFUSED)
+    }
+
+    private suspend fun found(depth: Int): SectionLinks {
+        val found = findSectionWith(fetcher)("https://x.com/develop", depth)
+
+        return (found as Outcome.Success).value
+    }
+
+    @Test
+    fun `one level is the page's own links, each level more the pages those link, each once and under the page`() =
+        runTest {
+            val one = found(1)
+            val two = found(2)
+            val three = found(3)
+
+            assertEquals(
+                listOf(
+                    listOf("ui", "xr"),
+                    listOf("ui", "xr", "ui/compose", "xr/glasses"),
+                    listOf("ui", "xr", "ui/compose", "xr/glasses", "ui/compose/layouts")
+                ),
+                listOf(one, two, three).map { links ->
+                    links.urls.map { it.removePrefix("https://x.com/develop/") }
+                }
+            )
+        }
+
+    @Test
+    fun `a deep clip takes as many pages as it is asked, and reads no level more once it has them`() = runTest {
+        val found = findSectionWith(fetcher)(
+            "https://x.com/develop",
+            3,
+            3
+        )
+
+        val links = (found as Outcome.Success).value
+
+        assertEquals(listOf(3, 1), listOf(links.urls.size, links.more))
+    }
+
+    @Test
+    fun `how many pages there are so far is told as each level is read, and one level reads no page twice`() = runTest {
+        val counts = mutableListOf<Int>()
+
+        findSectionWith(fetcher)(
+            "https://x.com/develop",
+            2,
+            onFound = { counts += it }
+        )
+
+        assertEquals(
+            listOf<Any>(listOf(4), true, true),
+            listOf(
+                counts,
+                one(1).canGoDeeper,
+                fetched.count { it == "https://x.com/develop/ui" } == 1
+            )
+        )
+    }
+
+    private suspend fun one(depth: Int): SectionLinks {
+        val copy = fetched.toList()
+        val links = found(depth)
+        fetched.clear()
+        fetched += copy
+        return links
+    }
+
+    @Test
+    fun `a site's index that lists nothing under the page gives way to the page's own links, and levels are offered`() =
+        runTest {
+            val pages = mapOf(
+                "https://w.org/documentation/" to
+                    "<a href=\"https://w.org/about/\">About</a> <a href=\"https://w.org/plugins/\">Plugins</a> " +
+                    "<a href=\"https://w.org/documentation/category/faqs/\">FAQs</a> " +
+                    "<a href=\"https://w.org/documentation/overview/\">Overview</a> " +
+                    "<a href=\"https://w.org/documentation/feed/\">Feed</a> " +
+                    "<a href=\"https://w.org/documentation/wp-json/\">API</a> " +
+                    "<a href=\"https://w.org/documentation/xmlrpc.php?rsd\">RSD</a> " +
+                    "<a href=\"https://w.org/documentation/?output_format=md\">Markdown</a>",
+                "https://w.org/llms.txt" to
+                    "# W\n\n- [About](https://w.org/about/): The project\n- [Plugins](https://w.org/plugins/): " +
+                    "Plugins\n" +
+                    "- [Documentation](https://w.org/documentation/): Guides",
+                "https://w.org/documentation/category/faqs/" to
+                    "<a href=\"https://w.org/documentation/article/faq-install/\">Installing</a>",
+                "https://w.org/documentation/overview/" to ""
+            )
+
+            val fetcher = PageFetcher { url ->
+                pages[url]?.let {
+                    Outcome.Success(FetchedPage(url, it))
+                } ?: Outcome.Failure(PageProblem.REFUSED)
+            }
+
+            val find = findSectionWith(fetcher)
+            val one = find(url = "https://w.org/documentation/") as Outcome.Success
+
+            val two = find(url = "https://w.org/documentation/", depth = 2) as Outcome.Success
+
+            assertEquals(
+                listOf<Any>(
+                    listOf("category/faqs/", "overview/"),
+                    true,
+                    listOf("category/faqs/", "overview/", "article/faq-install/")
+                ),
+                listOf(
+                    one.value.urls.map { it.removePrefix("https://w.org/documentation/") },
+                    one.value.canGoDeeper,
+                    two.value.urls.map { it.removePrefix("https://w.org/documentation/") }
+                )
+            )
+        }
+}

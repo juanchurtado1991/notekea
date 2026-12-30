@@ -1,0 +1,45 @@
+package app.notekea.feature.editor.presentation.view
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.core.ui.environment.LocalGraphOpener
+import app.notekea.feature.editor.presentation.model.EditorHeaderData
+import app.notekea.feature.editor.presentation.model.EditorState
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalTestApi::class)
+class EditorHeaderGraphTest {
+    @Test
+    fun `the graph button beside the star opens the graph around the note`() = runComposeUiTest {
+        val opened = mutableListOf<RelativePath>()
+
+        setContent {
+            NotekeaTheme(false) {
+                CompositionLocalProvider(LocalGraphOpener provides { opened += it }) {
+                    EditorHeader(
+                        EditorState(NOTE),
+                        EditorHeaderData(null),
+                        PreviewPlatformConventions.linux,
+                        {}
+                    )
+                }
+            }
+        }
+
+        onNodeWithContentDescription("Open graph").performClick()
+        waitForIdle()
+
+        assertEquals(listOf(NOTE), opened)
+    }
+
+    private companion object {
+        val NOTE = RelativePath("Journal/Riesgos.md")
+    }
+}

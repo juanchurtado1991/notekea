@@ -1,0 +1,31 @@
+package app.notekea.core.ui.text
+
+import androidx.compose.runtime.Composable
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.LocalMoment
+import app.notekea.core.common.time.twoDigits
+import app.notekea.resources.Res
+import app.notekea.resources.date_long
+import app.notekea.resources.date_short
+import app.notekea.resources.date_with_time
+import app.notekea.resources.months_short
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun readableDate(date: CalendarDate, withYear: Boolean = true): String {
+    val month = stringArrayResource(resource = Res.array.months_short)[date.month - 1]
+
+    return if (withYear) {
+        stringResource(Res.string.date_long, date.day, month, date.year)
+    } else {
+        stringResource(Res.string.date_short, date.day, month)
+    }
+}
+
+@Composable
+fun readableMoment(moment: LocalMoment): String = stringResource(
+    Res.string.date_with_time,
+    readableDate(moment.date),
+    "${moment.hour.twoDigits()}:${moment.minute.twoDigits()}"
+)

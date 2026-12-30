@@ -1,0 +1,97 @@
+package app.notekea.feature.chat.presentation.view
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import app.notekea.core.designsystem.components.focusBorder
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.feature.chat.presentation.model.ChatEntry
+import app.notekea.feature.chat.presentation.model.FollowUps
+import app.notekea.resources.Res
+import app.notekea.resources.chat_follow_up_about
+import app.notekea.resources.chat_follow_up_title
+
+private const val HOVER_ALPHA = 0.06f
+private const val ARROW = "→"
+
+@Composable
+internal fun ChatFollowUps(
+    entry: ChatEntry,
+    onAsk: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val topics = remember(entry.sources, entry.answer, entry.outcome) {
+        FollowUps.of(entry)
+    }
+
+    if (topics.isEmpty()) return
+
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
+        Text(
+            replyString(Res.string.chat_follow_up_title),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        topics.forEach { topic ->
+            val isQuestion = topic.endsWith("?")
+            val about = replyString(Res.string.chat_follow_up_about, topic)
+            val question = if (isQuestion) topic else about
+
+            FollowUpLine(question, { onAsk(question) })
+        }
+    }
+}
+
+@Composable
+private fun FollowUpLine(text: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.extraSmall
+    val interaction = remember { MutableInteractionSource() }
+    val isHovered by interaction.collectIsHoveredAsState()
+    val fill = if (isHovered) colors.primary.copy(HOVER_ALPHA) else Color.Transparent
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape = shape)
+            .background(color = fill)
+            .focusBorder(color = colors.primary, shape = shape)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            ).pointerHoverIcon(icon = PointerIcon.Hand)
+            .padding(NotekeaDimensions.SpacingXs, NotekeaDimensions.SpacingXs),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
+    ) {
+        Text(ARROW, style = MaterialTheme.typography.bodySmall, color = colors.primary)
+
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}

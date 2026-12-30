@@ -1,6 +1,6 @@
 package app.notekea.core.documents.domain
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 enum class DocumentFormat(val extensions: Set<String>, val isPaged: Boolean = false) {
     PDF(setOf("pdf"), true),

@@ -1,6 +1,6 @@
 package app.notekea.shell.domain
 
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
 
 sealed interface ChatVaultChange {
     val vaultPath: String

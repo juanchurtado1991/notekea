@@ -1,8 +1,8 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.feature.chat.domain.frame.FrameCount
+import app.notekea.feature.chat.domain.frame.TaskFrame
+import app.notekea.feature.chat.domain.turn.AgentStep
 
 /**
  * A task's [TracedCall]s written for a report: the route, each call as the model wrote it after what it was given

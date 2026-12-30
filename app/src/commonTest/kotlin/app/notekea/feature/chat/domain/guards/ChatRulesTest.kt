@@ -1,0 +1,94 @@
+package app.notekea.feature.chat.domain.guards
+
+import app.notekea.core.common.Outcome
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.guards.TurnRule.Correction
+import app.notekea.feature.chat.domain.loop.OfferedTools
+import app.notekea.feature.chat.domain.model.SaidWords
+import app.notekea.feature.chat.domain.model.WordsQuestions
+import app.notekea.feature.chat.domain.tools.ChatTool
+import app.notekea.feature.chat.domain.tools.ToolCall
+import app.notekea.feature.chat.domain.tools.change.ChangeTools
+import app.notekea.feature.chat.domain.tools.lookup.FetchTool
+import app.notekea.feature.chat.domain.tools.lookup.ReadTool
+import app.notekea.feature.chat.domain.tools.web.WebSearchTool
+import app.notekea.feature.chat.domain.tools.web.pagePassagesOf
+import app.notekea.feature.chat.domain.tools.work.AnswerTool
+import app.notekea.feature.chat.domain.tools.work.AskUserTool
+import app.notekea.feature.chat.domain.turn.TurnState
+import app.notekea.feature.chat.domain.understand.Asked
+import app.notekea.feature.chat.domain.understand.AskedChange
+import app.notekea.feature.chat.domain.understand.WorkKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlinx.coroutines.test.runTest
+
+class ChatRulesTest {
+    private val read = ReadTool(NoteTextCache(FakeNoteContentStore()))
+    private val fetch = FetchTool({ Outcome.Success("") }, pagePassagesOf())
+    private val search = WebSearchTool({ _, _ -> Outcome.Success(emptyList()) })
+    private val tools = listOf(read, search, AnswerTool(), AskUserTool())
+
+    private val answer = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "Done."))
+
+    private suspend fun told(call: ToolCall, state: TurnState): String? {
+        val tool: ChatTool? = state.tools[call.name]
+        return RulesOfApp.rules.heldOf(call, state, tool)?.told
+    }
+
+    @Test
+    fun `two rules of one name are refused before any turn`() {
+        val reading = Correction("read first", setOf(Move.ANSWER)) { _, _ -> null }
+        assertFailsWith<IllegalArgumentException> { TurnRules(listOf(reading, reading)) }
+    }
+
+    @Test
+    fun `a turn asked for the web is offered its end once a search was made or refused`() = runTest {
+        val state = RulesOfApp.stateOf(
+            "search the web for Laura Castro's phone number",
+            tools,
+            listOf(entry("People/Laura Castro.md")),
+            isWeb = true,
+            words = SaidWords(WordsQuestions.CONTACT to listOf("phone number"))
+        )
+
+        val searched = ToolCall(WebSearchTool.NAME, mapOf(WebSearchTool.QUERY to "Laura Castro phone number"))
+
+        fun isEndOffered(): Boolean = OfferedTools.of(state, false)[AnswerTool.NAME] != null
+        val before = isEndOffered()
+
+        assertNotNull(told(searched, state))
+        assertNull(told(answer, state))
+        assertEquals(listOf(false, true), listOf(before, isEndOffered()))
+    }
+
+    @Test
+    fun `a note asked before is owed until it is made or on the card that waits`() {
+        val reading = Asked("", setOf(AskedChange.NEW_NOTE), newest = emptySet())
+        val made = listOf(ActionStep(ActionKind.CREATE_NOTE))
+
+        val owed = listOf(reading, reading.after(made), reading.after(emptyList(), made)).map {
+            val state = RulesOfApp.stateOf(
+                "write a note about figs",
+                listOf(AnswerTool(), fetch, ChangeTools.writeNote),
+                kind = WorkKind.WEB,
+                reading = it
+            )
+
+            NeedlessEnd.isUnmade(state)
+        }
+
+        assertEquals(listOf(true, false, false), owed)
+    }
+
+    private companion object {
+        const val TASK = "what did Ana say?"
+    }
+}

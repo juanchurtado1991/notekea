@@ -1,8 +1,8 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.actions.PlanPaths
+import app.notekea.feature.chat.domain.actions.ActionKind
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.chat.domain.actions.PlanPaths
 
 /** Rewrites go first: each was made from the note as it was, and other steps must land on top. */
 internal object RewritesFirst {

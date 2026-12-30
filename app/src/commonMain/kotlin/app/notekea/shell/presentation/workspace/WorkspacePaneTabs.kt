@@ -5,17 +5,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import app.notekea.core.notes.domain.ChartFile
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.ChartFile
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.TestTags
+import app.notekea.core.designsystem.components.NotekeaIconButton
+import app.notekea.core.designsystem.components.menus.NotekeaMenuItem
+import app.notekea.core.designsystem.components.tabs.NotekeaTabStrip
+import app.notekea.core.designsystem.components.tabs.NotekeaTabStripItem
+import app.notekea.core.designsystem.theme.NotekeaIcons
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.presentation.TestTags
-import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStrip
-import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStripItem
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.core.presentation.platform.LocalGraphOpener
-import app.notekea.core.presentation.platform.label
+import app.notekea.core.ui.environment.LocalGraphOpener
+import app.notekea.core.ui.shortcuts.label
+import app.notekea.feature.tree.presentation.filepreview.fileIconOf
+import app.notekea.feature.tree.presentation.filepreview.fileTintOf
 import app.notekea.resources.Res
 import app.notekea.resources.charts_title
 import app.notekea.resources.graph_open_note
@@ -33,8 +35,6 @@ import app.notekea.resources.tab_tasks
 import app.notekea.resources.tab_unsaved
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.presentation.tabs.TabKind
-import app.notekea.tree.presentation.filepreview.fileIconOf
-import app.notekea.tree.presentation.filepreview.fileTintOf
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

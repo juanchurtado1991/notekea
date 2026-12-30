@@ -1,18 +1,18 @@
 package app.notekea
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 class ModelsAtExitTest {
     private val engine = LlamaLlmEngine(

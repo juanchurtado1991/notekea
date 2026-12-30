@@ -1,7 +1,7 @@
 package app.notekea.shell.presentation.onboarding
 
 import app.notekea.core.preferences.domain.AppPreferencesStore
-import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.ui.mvi.BaseViewModel
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.flow.first
 

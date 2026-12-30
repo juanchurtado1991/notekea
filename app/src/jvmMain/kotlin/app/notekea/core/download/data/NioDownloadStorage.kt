@@ -1,18 +1,18 @@
 package app.notekea.core.download.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.download.domain.DownloadStorage
 import app.notekea.core.platform.data.Sha256
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 class NioDownloadStorage(
     private val folderOnDisk: DownloadFolder,

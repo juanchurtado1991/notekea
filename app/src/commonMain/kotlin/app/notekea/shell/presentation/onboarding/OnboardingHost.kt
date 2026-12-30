@@ -10,17 +10,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.NotekeaDialog
 import app.notekea.core.llm.domain.ModelSize
-import app.notekea.ai.presentation.ModelManagerIntent
-import app.notekea.ai.presentation.ModelManagerViewModel
-import app.notekea.core.presentation.designsystem.components.NotekeaDialog
-import app.notekea.core.presentation.formatBytes
+import app.notekea.core.ui.text.formatBytes
+import app.notekea.feature.ai.presentation.manager.ModelManagerIntent
+import app.notekea.feature.ai.presentation.manager.ModelManagerViewModel
+import app.notekea.feature.vault.presentation.welcome.NewVaultForm
+import app.notekea.feature.vault.presentation.welcome.WelcomeIntent
+import app.notekea.feature.vault.presentation.welcome.WelcomeViewModel
 import app.notekea.resources.Res
 import app.notekea.resources.welcome_new_vault_default_name
 import app.notekea.shell.presentation.follow.LocalWindowLoading
-import app.notekea.vault.presentation.welcome.NewVaultForm
-import app.notekea.vault.presentation.welcome.WelcomeIntent
-import app.notekea.vault.presentation.welcome.WelcomeViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 

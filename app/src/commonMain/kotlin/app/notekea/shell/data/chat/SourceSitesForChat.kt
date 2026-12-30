@@ -1,19 +1,19 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.sources.ClippedPage
-import app.notekea.chat.domain.sources.SourcePage
-import app.notekea.chat.domain.sources.SourceSites
-import app.notekea.chat.domain.writing.PageProgress
-import app.notekea.clips.domain.FoundSourcePage
-import app.notekea.clips.domain.WebSourceSearch
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.LocalCalendar
+import app.notekea.core.notes.domain.files.NoteContentStore
 import app.notekea.core.web.domain.PageBrowser
-import kotlinx.coroutines.withContext
+import app.notekea.feature.chat.domain.sources.ClippedPage
+import app.notekea.feature.chat.domain.sources.SourcePage
+import app.notekea.feature.chat.domain.sources.SourceSites
+import app.notekea.feature.chat.domain.writing.PageProgress
+import app.notekea.feature.clips.domain.section.FoundSourcePage
+import app.notekea.feature.clips.domain.section.WebSourceSearch
 import kotlin.time.Clock
+import kotlinx.coroutines.withContext
 
 class SourceSitesForChat(
     private val search: WebSourceSearch,

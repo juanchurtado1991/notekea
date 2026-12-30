@@ -1,0 +1,123 @@
+package app.notekea.feature.chat.presentation.view
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import app.notekea.core.designsystem.components.NotekeaChip
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.feature.chat.domain.context.WorkContext
+import app.notekea.feature.chat.domain.context.WorkPlace
+import app.notekea.feature.chat.presentation.model.WorkPart
+import app.notekea.resources.Res
+import app.notekea.resources.chat_work_charts
+import app.notekea.resources.chat_work_graph
+import app.notekea.resources.chat_work_query
+import app.notekea.resources.chat_work_remove
+import app.notekea.resources.chat_work_selected
+import app.notekea.resources.chat_work_settings
+import app.notekea.resources.chat_work_share
+import app.notekea.resources.chat_work_study
+import app.notekea.resources.chat_work_suggestions
+import app.notekea.resources.chat_work_tasks
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+private const val SELECTED_CHARS = 24
+private const val ELLIPSIS = "…"
+private const val ADD_MARK = "+ "
+private const val FULL_ROUND = 50
+
+private val VIEW_NAMES: Map<WorkPlace, StringResource> = mapOf(
+    WorkPlace.GRAPH to Res.string.chat_work_graph,
+    WorkPlace.QUERY to Res.string.chat_work_query,
+    WorkPlace.TASKS to Res.string.chat_work_tasks,
+    WorkPlace.STUDY to Res.string.chat_work_study,
+    WorkPlace.CHARTS to Res.string.chat_work_charts,
+    WorkPlace.SUGGESTIONS to Res.string.chat_work_suggestions,
+    WorkPlace.SETTINGS to Res.string.chat_work_settings
+)
+
+@Composable
+internal fun ChatWorkChips(
+    working: WorkContext,
+    isPlaceShared: Boolean,
+    isSelectedHidden: Boolean,
+    onShare: () -> Unit,
+    onRemove: (WorkPart) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val removeLabel = stringResource(Res.string.chat_work_remove)
+    val selected = working.selected?.takeUnless { isSelectedHidden }
+
+    FlowRow(
+        modifier.padding(bottom = NotekeaDimensions.SpacingXs),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
+    ) {
+        if (isPlaceShared) {
+            NotekeaChip(
+                placeOf(working),
+                onRemove = { onRemove(WorkPart.PLACE) },
+                removeLabel = removeLabel
+            )
+        } else {
+            PlaceToShare(placeOf(working), onShare)
+        }
+
+        if (selected != null) {
+            val line = selected.lineSequence().first()
+
+            val start = if (line.length > SELECTED_CHARS) {
+                line.take(n = SELECTED_CHARS).trimEnd() + ELLIPSIS
+            } else {
+                line
+            }
+
+            NotekeaChip(
+                stringResource(Res.string.chat_work_selected, start),
+                onRemove = { onRemove(WorkPart.SELECTED) },
+                removeLabel = removeLabel
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaceToShare(label: String, onShare: () -> Unit) {
+    val shape = RoundedCornerShape(FULL_ROUND)
+
+    NotekeaChip(
+        ADD_MARK + label,
+        Modifier
+            .clip(shape = shape)
+            .clickable(
+                onClickLabel = stringResource(Res.string.chat_work_share),
+                role = Role.Button,
+                onClick = onShare
+            ).pointerHoverIcon(PointerIcon.Hand),
+        containerColor = MaterialTheme.colorScheme.surface,
+        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun placeOf(working: WorkContext): String {
+    val view = VIEW_NAMES[working.place]
+
+    val name = if (view != null) {
+        stringResource(view)
+    } else {
+        working.name.substringAfterLast('/')
+    }
+
+    return listOfNotNull(name, working.section).joinToString(" · ")
+}

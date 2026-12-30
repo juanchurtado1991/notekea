@@ -1,28 +1,28 @@
 package app.notekea.chat.eval.web
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
-import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.eval.EvalModels
 import app.notekea.chat.eval.LivePages
 import app.notekea.chat.eval.RecordedPageFetcher
 import app.notekea.chat.eval.ReplyCache
-import app.notekea.clips.data.HtmlArticleExtractor
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
-import org.junit.Assume.assumeTrue
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
+import app.notekea.feature.chat.domain.prompt.AnswerLinks
+import app.notekea.feature.clips.data.HtmlArticleExtractor
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 
 /**
  * The where-to-buy answers of a web run that named no shop of their exam's list ([WebShopAnswers], the run's

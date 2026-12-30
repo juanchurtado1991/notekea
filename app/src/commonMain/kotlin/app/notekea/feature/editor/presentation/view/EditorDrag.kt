@@ -1,0 +1,102 @@
+package app.notekea.feature.editor.presentation.view
+
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextRange
+import app.notekea.feature.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
+
+internal fun Modifier.selectAcrossBlocks(page: EditorPageState): Modifier = pointerInput(page) {
+    awaitEachGesture {
+        val down = awaitFirstDown(false, PointerEventPass.Initial)
+
+        val isOnField = page.fieldY(position = down.position)?.let {
+            page.isInField(it)
+        } == true
+
+        val isOnToolbar = page.isOnToolbar(down.position.y)
+
+        if (!isOnField || isOnToolbar) return@awaitEachGesture
+
+        var anchor: Int? = null
+
+        while (true) {
+            val change = awaitPointerEvent(pass = PointerEventPass.Initial)
+                .changes
+                .firstOrNull { it.id == down.id }
+                ?.takeIf { it.pressed } ?: break
+
+            val isInside = page.fieldY(position = change.position)?.let {
+                page.isInField(it)
+            } == true
+
+            if (anchor == null && isInside) continue
+
+            val start = anchor ?: page.buffer.selection.start
+                .also { anchor = it }
+
+            page.dragTarget(change.position)?.let { target ->
+                page.buffer.edit { selection = TextRange(start, target) }
+            }
+
+            change.consume()
+        }
+    }
+}
+
+private fun EditorPageState.fieldPosition(position: Offset): Offset? {
+    val field = fieldPlace?.takeIf { it.isAttached } ?: return null
+    val list = listPlace?.takeIf { it.isAttached } ?: return null
+    return field.localPositionOf(list, position)
+}
+
+private fun EditorPageState.fieldY(position: Offset): Float? = fieldPosition(position)?.y
+
+private fun EditorPageState.isInField(y: Float): Boolean = y >= 0f && y < (fieldPlace?.size?.height ?: 0)
+
+private fun EditorPageState.isOnToolbar(y: Float): Boolean {
+    val info = listState.layoutInfo
+    val inContent = y + info.viewportStartOffset
+    val toolbar = info.visibleItemsInfo.firstOrNull { it.key == TOOLBAR_KEY } ?: return false
+    return inContent >= toolbar.offset && inContent < toolbar.offset + toolbar.size
+}
+
+private fun EditorPageState.dragTarget(position: Offset): Int? {
+    val window = items.window
+    val range = items.shown
+    val inField = fieldPosition(position) ?: return null
+
+    if (isInField(inField.y)) {
+        return currentLayout()?.let {
+            shown.toNote(it.getOffsetForPosition(inField - textInset))
+        }
+    }
+
+    val info = listState.layoutInfo
+    val y = position.y + info.viewportStartOffset
+
+    val drawn = info.visibleItemsInfo.filter {
+        it.key != WINDOW_KEY && it.key is Int
+    }
+
+    return if (inField.y < 0f) {
+        drawn
+            .map {
+                it to it.key as Int
+            }.firstOrNull { (item, block) ->
+                block < window.first && y < item.offset + item.size
+            }?.let { (_, block) -> items.blocks.start(block) }
+            ?: range.min
+    } else {
+        drawn
+            .map {
+                it to it.key as Int
+            }.lastOrNull { (item, block) ->
+                block > window.last && y >= item.offset
+            }?.let { (_, block) -> items.blocks.textEnd(block..block) }
+            ?: range.max
+    }
+}

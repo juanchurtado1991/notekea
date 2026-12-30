@@ -1,0 +1,92 @@
+package app.notekea.feature.tree.data
+
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.notes.data.NoteLocks
+import app.notekea.core.notes.data.refusingMoves
+import app.notekea.core.notes.data.vaultPath
+import app.notekea.core.notes.data.writeNote
+import app.notekea.core.notes.domain.NotesError
+import app.notekea.core.notes.domain.files.NoteFixtures.path
+import app.notekea.feature.tree.domain.files.TrashLocation
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
+import okio.fakefilesystem.FakeFileSystem
+
+class VaultFolderTrashTest {
+    private val testDispatcher = StandardTestDispatcher()
+    private val fakeFileSystem = FakeFileSystem()
+
+    @Test
+    fun `notes and folders move into the vault trash folder with their content`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("Recipes/Arepas.md")
+        fakeFileSystem.writeNote("Travel/Lisbon trip.md")
+
+        val outcomes = listOf("Recipes/Arepas.md", "Travel").map { trash().moveToTrash(VAULT, path(it)) }
+
+        assertEquals(List(2) { Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER) }, outcomes)
+
+        assertEquals(
+            listOf(false, false, CONTENT, CONTENT),
+            listOf(
+                fakeFileSystem.exists(vaultPath("Recipes/Arepas.md")),
+                fakeFileSystem.exists(vaultPath("Travel")),
+                fakeFileSystem.read(vaultPath(".trash/Arepas.md")) { readUtf8() },
+                fakeFileSystem
+                    .read(vaultPath(".trash/Travel/Lisbon trip.md")) { readUtf8() }
+            )
+        )
+    }
+
+    @Test
+    fun `a name already in the trash gets the next free number`() = runTest(testDispatcher) {
+        listOf(
+            ".trash/Arepas.md",
+            ".trash/Arepas 2.md",
+            "Arepas.md",
+            "Recipes/Arepas.md"
+        ).forEach { fakeFileSystem.writeNote(it) }
+
+        listOf("Arepas.md", "Recipes/Arepas.md").forEach {
+            trash().moveToTrash(VAULT, path(it))
+        }
+
+        assertEquals(
+            listOf("Arepas 2.md", "Arepas 3.md", "Arepas 4.md", "Arepas.md"),
+            fakeFileSystem
+                .list(dir = vaultPath(".trash"))
+                .map { it.name }
+                .sorted()
+        )
+    }
+
+    @Test
+    fun `a missing entry or a refusing disk fails`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("Arepas.md")
+
+        assertEquals(
+            listOf(
+                Outcome.Failure(NotesError.EntryMissing("Gone.md")),
+                Outcome.Failure(NotesError.OperationFailed("Arepas.md"))
+            ),
+            listOf(
+                trash().moveToTrash(VAULT, path("Gone.md")),
+                trash(fakeFileSystem.refusingMoves()).moveToTrash(VAULT, path("Arepas.md"))
+            )
+        )
+    }
+
+    private fun trash(fileSystem: FileSystem = fakeFileSystem): VaultFolderTrash = VaultFolderTrash(
+        fileSystem,
+        FakeAppDispatchers(testDispatcher),
+        NoteLocks()
+    )
+
+    companion object {
+        private const val CONTENT = "# Note\n"
+        private const val VAULT = "/home/ana/Notes"
+    }
+}

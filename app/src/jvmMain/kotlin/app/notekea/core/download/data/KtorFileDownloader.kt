@@ -1,7 +1,7 @@
 package app.notekea.core.download.data
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.AppDispatchers
+import app.notekea.core.common.Outcome
 import app.notekea.core.download.domain.DownloadError
 import app.notekea.core.download.domain.DownloadFile
 import app.notekea.core.download.domain.DownloadStep
@@ -17,13 +17,13 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.utils.io.readAvailable
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardOpenOption
 
 class KtorFileDownloader(
     private val client: HttpClient,

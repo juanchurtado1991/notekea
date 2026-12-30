@@ -1,9 +1,9 @@
 package app.notekea.chat.eval
 
-import app.notekea.clips.domain.FetchedPage
-import app.notekea.clips.domain.PageFetcher
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.web.domain.PageProblem
+import app.notekea.feature.clips.domain.article.FetchedPage
+import app.notekea.feature.clips.domain.article.PageFetcher
 import java.io.File
 import java.security.MessageDigest
 

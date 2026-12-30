@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import app.notekea.core.presentation.designsystem.components.NotekeaButton
-import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.platform.textString
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.ui.language.textString
 import app.notekea.resources.Res
 import app.notekea.resources.browser_explain
 import app.notekea.resources.browser_go_on

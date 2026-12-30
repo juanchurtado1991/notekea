@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.frontmatter
 
-import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.common.time.CalendarDate
 
 sealed interface PropertyValue {
     val texts: List<String>

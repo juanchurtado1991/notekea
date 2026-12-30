@@ -4,12 +4,12 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
-import app.notekea.core.presentation.SceneClock
-import app.notekea.core.presentation.UiThread
-import app.notekea.core.presentation.clickDescription
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
-import app.notekea.core.presentation.texts
+import app.notekea.core.designsystem.preview.PreviewPlatformConventions
+import app.notekea.core.designsystem.theme.NotekeaTheme
+import app.notekea.core.ui.SceneClock
+import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.clickDescription
+import app.notekea.core.ui.texts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

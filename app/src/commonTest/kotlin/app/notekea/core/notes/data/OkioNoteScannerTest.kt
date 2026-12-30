@@ -1,11 +1,14 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteFile
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultListing
+import app.notekea.core.notes.domain.files.NoteFile
+import app.notekea.core.notes.domain.files.VaultListing
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Instant
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
@@ -14,9 +17,6 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Instant
 
 class OkioNoteScannerTest {
     private val testDispatcher = StandardTestDispatcher()

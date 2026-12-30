@@ -1,9 +1,9 @@
 package app.notekea.core.notes.domain.tasks
 
 import app.notekea.core.notes.data.NoteTaskCollector
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.files.NoteEntry
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test

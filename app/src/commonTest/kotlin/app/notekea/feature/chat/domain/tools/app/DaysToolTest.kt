@@ -1,0 +1,111 @@
+package app.notekea.feature.chat.domain.tools.app
+
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.feature.chat.domain.tools.ToolContext
+import app.notekea.feature.chat.domain.tools.replyOf
+import app.notekea.feature.chat.domain.turn.TurnTask
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+
+class DaysToolTest {
+    private fun contextOn(today: CalendarDate) = ToolContext(
+        VAULT,
+        emptyList(),
+        TurnTask("how many days until Andrés's birthday?"),
+        null,
+        today
+    )
+
+    private suspend fun said(
+        from: String,
+        to: String,
+        today: CalendarDate = CalendarDate(2026, 11, 11)
+    ): String = replyOf(
+        DaysTool(),
+        contextOn(today),
+        "from" to from,
+        "to" to to
+    )
+
+    @Test
+    fun `the days are said with today`() = runTest {
+        assertEquals(
+            "days: 76 days from 2026-11-11 (Wednesday) to 2027-01-26 (Tuesday). Today is 2026-11-11 " +
+                "(Wednesday).",
+            said("today", "2027-01-26")
+        )
+    }
+
+    @Test
+    fun `a day that says more than what is read is not counted from`() = runTest {
+        assertEquals(
+            "days: I cannot tell which day five weeks from today is. Write it as 2026-12-06.",
+            said("today", "five weeks from today")
+        )
+    }
+
+    @Test
+    fun `a day of an earlier year says when it next comes round, this year or the next`() = runTest {
+        assertEquals(
+            listOf(
+                "1983-11-25 comes round again on 2026-11-25 (Wednesday), in 14 days.",
+                "1990-03-02 comes round again on 2027-03-02 (Tuesday), in 111 days."
+            ),
+            listOf("1983-11-25", "1990-03-02").map {
+                said(from = "today", to = it).substringAfter("(Wednesday). ")
+            }
+        )
+    }
+
+    @Test
+    fun `days until a day with no year count to the next one, and say the last one`() = runTest {
+        assertEquals(
+            "days: 24 days from 2026-12-22 (Tuesday) to 2027-01-15 (Friday). Today is 2026-12-22 (Tuesday). " +
+                "The last one, 2026-01-15, was 341 days ago.",
+            said("today", "January 15", WINTER)
+        )
+    }
+
+    @Test
+    fun `days since a day with no year count from the last one`() = runTest {
+        assertEquals(
+            listOf(
+                "days: 294 days from 2026-03-03 (Tuesday) to 2026-12-22 (Tuesday)",
+                "days: 8 days from 2026-12-28 (Monday) to 2027-01-05 (Tuesday)",
+                "days: 5 days from 2027-01-15 (Friday) to 2027-01-20 (Wednesday)"
+            ),
+            listOf(
+                said("March 3", "today", WINTER),
+                said("28 de diciembre", "hoy", CalendarDate(2027, 1, 5)),
+                said("January 15", "January 20", WINTER)
+            ).map { it.substringBefore(". Today") }
+        )
+    }
+
+    @Test
+    fun `days since a day with no year still to come this year count from last year's`() = runTest {
+        assertEquals(
+            listOf(
+                "days: 193 days from 2026-07-01 (Wednesday) to 2027-01-10 (Sunday)",
+                "days: 313 days from 2026-03-03 (Tuesday) to 2027-01-10 (Sunday)"
+            ),
+            listOf("July 1", "March 3").map {
+                said(it, "today", CalendarDate(2027, 1, 10)).substringBefore(". Today")
+            }
+        )
+    }
+
+    @Test
+    fun `days until a day with no year not long past say when it comes round again`() = runTest {
+        assertEquals(
+            " 2026-06-25 comes round again on 2027-06-25 (Friday), in 185 days.",
+            said("today", "June 25", WINTER).substringAfter("Today is 2026-12-22 (Tuesday).")
+        )
+    }
+
+    private companion object {
+        val WINTER = CalendarDate(2026, 12, 22)
+    }
+}

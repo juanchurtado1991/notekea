@@ -12,12 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.notekea.core.designsystem.components.NotekeaIconButton
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.core.designsystem.theme.sidebarSurface
 import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.core.presentation.designsystem.theme.sidebarSurface
-import app.notekea.core.presentation.platform.label
+import app.notekea.core.ui.shortcuts.label
 import app.notekea.resources.Res
 import app.notekea.resources.side_panel_chat
 import app.notekea.resources.side_panel_minimize

@@ -14,7 +14,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.left
-import app.notekea.core.presentation.TestTags
+import app.notekea.core.designsystem.TestTags
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.HostSystem

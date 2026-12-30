@@ -1,0 +1,163 @@
+package app.notekea.core.designsystem.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import app.notekea.core.designsystem.platform.LocalPlatformConventions
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.platform.domain.stacksAlertButtons
+import kotlinx.coroutines.delay
+
+private const val ALERT_ICON_DP = 48
+private const val ALERT_WIDTH_DP = 232
+
+private const val DOUBLE_CLICK_MILLIS = 500L
+
+/**
+ * Destructive or [isCancelDefault] confirms focus Cancel; Esc and outside clicks cancel, but not the opening double
+ * click's second click.
+ */
+@Composable
+fun NotekeaConfirmDialog(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    cancelLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    isDestructive: Boolean = false,
+    isCancelDefault: Boolean = isDestructive
+) {
+    val colors = MaterialTheme.colorScheme
+    val isStacked = LocalPlatformConventions.current.stacksAlertButtons
+    val align = if (isStacked) TextAlign.Center else TextAlign.Start
+
+    val alertIcon: (@Composable () -> Unit)? = if (isStacked) {
+        { NotekeaLogo(size = ALERT_ICON_DP.dp) }
+    } else {
+        null
+    }
+
+    var hasSettled by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(DOUBLE_CLICK_MILLIS)
+        hasSettled = true
+    }
+
+    AlertDialog(
+        onDismiss,
+        {
+            DialogButtons(
+                confirmLabel,
+                cancelLabel,
+                onConfirm,
+                onDismiss,
+                isDestructive,
+                isCancelDefault,
+                isStacked
+            )
+        },
+        icon = alertIcon,
+        modifier = modifier.border(
+            BorderStroke(NotekeaDimensions.BorderWidth, colors.outline),
+            MaterialTheme.shapes.medium
+        ),
+        title = {
+            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = align)
+        },
+        text = {
+            Text(
+                message,
+                Modifier.verticalScroll(rememberScrollState()),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = align
+            )
+        },
+        shape = MaterialTheme.shapes.medium,
+        containerColor = colors.surface,
+        titleContentColor = colors.onSurface,
+        textContentColor = colors.onSurfaceVariant,
+        properties = DialogProperties(dismissOnClickOutside = hasSettled)
+    )
+}
+
+@Composable
+private fun DialogButtons(
+    confirmLabel: String,
+    cancelLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    isDestructive: Boolean,
+    isCancelDefault: Boolean,
+    isStacked: Boolean
+) {
+    val initialFocus = remember { FocusRequester() }
+    val width = if (isStacked) Modifier.fillMaxWidth() else Modifier
+
+    LaunchedEffect(initialFocus) { initialFocus.requestFocus() }
+
+    val confirm: @Composable () -> Unit = {
+        val confirmModifier = if (isCancelDefault) {
+            Modifier
+        } else {
+            Modifier.focusRequester(initialFocus)
+        }
+
+        val style = if (isDestructive) NotekeaButtonStyle.DESTRUCTIVE else NotekeaButtonStyle.PRIMARY
+
+        NotekeaButton(
+            confirmLabel,
+            onConfirm,
+            confirmModifier.then(width),
+            style
+        )
+    }
+
+    val cancel: @Composable () -> Unit = {
+        val cancelModifier = if (isCancelDefault) {
+            Modifier.focusRequester(initialFocus)
+        } else {
+            Modifier
+        }
+
+        NotekeaButton(
+            cancelLabel,
+            onDismiss,
+            cancelModifier.then(width),
+            NotekeaButtonStyle.SECONDARY
+        )
+    }
+
+    if (isStacked) {
+        Column(Modifier.width(ALERT_WIDTH_DP.dp), Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+            confirm()
+            cancel()
+        }
+
+        return
+    }
+
+    NotekeaDialogButtons(listOf(cancel, confirm))
+}

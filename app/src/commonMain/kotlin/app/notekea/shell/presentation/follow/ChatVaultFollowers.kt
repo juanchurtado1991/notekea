@@ -2,12 +2,12 @@ package app.notekea.shell.presentation.follow
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import app.notekea.feature.tree.presentation.model.BookmarkIntent
+import app.notekea.feature.tree.presentation.model.VaultTreeEffect
+import app.notekea.feature.tree.presentation.model.VaultTreeIntent
 import app.notekea.shell.domain.ChatVaultChange
 import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
-import app.notekea.tree.presentation.model.BookmarkIntent
-import app.notekea.tree.presentation.model.VaultTreeEffect
-import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.flow.filter
 import org.koin.compose.koinInject
 

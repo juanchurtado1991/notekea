@@ -1,12 +1,12 @@
 package app.notekea.shell.data
 
-import app.notekea.core.domain.Outcome
-import app.notekea.sync.domain.FakeVaultSync
-import app.notekea.sync.domain.SyncError
-import app.notekea.vault.domain.VaultError
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.common.Outcome
+import app.notekea.feature.sync.domain.FakeVaultSync
+import app.notekea.feature.sync.domain.SyncError
+import app.notekea.feature.vault.domain.VaultError
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class SyncVaultImporterTest {
     private val sync = FakeVaultSync()

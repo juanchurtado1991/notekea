@@ -6,28 +6,28 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.clips.domain.UpdateStep
-import app.notekea.clips.presentation.ClipDialog
-import app.notekea.clips.presentation.ClipEffect
-import app.notekea.clips.presentation.ClipIntent
-import app.notekea.clips.presentation.ClipUpdateDialog
-import app.notekea.clips.presentation.ClipViewModel
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.WebSourcesFolder
-import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
-import app.notekea.core.presentation.designsystem.theme.NoteLooks
-import app.notekea.core.presentation.platform.LocalChatAsker
-import app.notekea.core.presentation.platform.LocalGraphOpener
-import app.notekea.core.presentation.platform.LocalWebSourceUpdater
-import app.notekea.core.presentation.platform.LocalWindowWebSources
-import app.notekea.search.presentation.index.SearchIndexViewModel
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.designsystem.theme.LocalNoteLooks
+import app.notekea.core.designsystem.theme.NoteLooks
+import app.notekea.core.notes.domain.files.WebSourcesFolder
+import app.notekea.core.ui.environment.LocalChatAsker
+import app.notekea.core.ui.environment.LocalGraphOpener
+import app.notekea.core.ui.environment.LocalWebSourceUpdater
+import app.notekea.core.ui.environment.LocalWindowWebSources
+import app.notekea.feature.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.feature.clips.domain.update.UpdateStep
+import app.notekea.feature.clips.presentation.ClipDialog
+import app.notekea.feature.clips.presentation.ClipEffect
+import app.notekea.feature.clips.presentation.ClipIntent
+import app.notekea.feature.clips.presentation.ClipUpdateDialog
+import app.notekea.feature.clips.presentation.ClipViewModel
+import app.notekea.feature.search.presentation.index.SearchIndexViewModel
+import app.notekea.feature.tree.presentation.model.VaultTreeState
 import app.notekea.shell.presentation.tabs.FollowSuggestions
 import app.notekea.shell.presentation.tabs.openGraphAround
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
-import app.notekea.tree.presentation.model.VaultTreeState
 
 @Composable
 internal fun FollowAssistants(

@@ -1,24 +1,24 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.ui.unit.IntSize
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.AttachmentStore
-import app.notekea.core.notes.domain.FakeAttachmentStore
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.common.FakeAppDispatchers
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
+import app.notekea.core.notes.domain.attachments.AttachmentStore
+import app.notekea.core.notes.domain.attachments.FakeAttachmentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.file
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 
 class VaultPicturesTest {
     private val dispatcher = StandardTestDispatcher()

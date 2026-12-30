@@ -53,7 +53,7 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
     }
 
     private fun copiesOf(code: String): List<GrammarCopy> = GrammarCopies(
-        "import app.notekea.core.domain.markdown.MarkdownSyntax.HEADING_MARK\n" +
+        "import app.notekea.core.common.markdown.MarkdownSyntax.HEADING_MARK\n" +
             "fun f(l: String, t: String) {\n$code\n}",
         core
     ).copies()

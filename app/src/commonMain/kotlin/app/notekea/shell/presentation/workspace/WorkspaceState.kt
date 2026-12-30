@@ -1,12 +1,12 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.ui.graphics.ImageBitmap
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.files.VaultTree
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
+import app.notekea.feature.tree.presentation.filepreview.FilePreview
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.tabs.TabKind
-import app.notekea.tree.presentation.filepreview.FilePreview
 
 data class WorkspaceState(
     val workspace: Workspace = Workspace.EMPTY,

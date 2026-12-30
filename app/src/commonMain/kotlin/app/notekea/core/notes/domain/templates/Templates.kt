@@ -1,9 +1,9 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.notes.domain.NaturalNameComparator
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
+import app.notekea.core.notes.domain.files.NaturalNameComparator
+import app.notekea.core.notes.domain.files.VaultTree
 
 class Templates {
     private val comparator = NaturalNameComparator()

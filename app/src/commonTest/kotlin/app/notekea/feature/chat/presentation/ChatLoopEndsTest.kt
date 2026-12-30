@@ -1,0 +1,154 @@
+package app.notekea.feature.chat.presentation
+
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.feature.chat.domain.ChatScope
+import app.notekea.feature.chat.domain.FakeActionRunner
+import app.notekea.feature.chat.domain.actions.FoundNotes
+import app.notekea.feature.chat.domain.actions.FoundRow
+import app.notekea.feature.chat.domain.loop.Toolsets
+import app.notekea.feature.chat.domain.tools.lookup.FindTool
+import app.notekea.feature.chat.domain.tools.lookup.ReadTool
+import app.notekea.feature.chat.domain.tools.work.AnswerTool
+import app.notekea.feature.chat.domain.turn.RouteReply
+import app.notekea.feature.chat.domain.understand.WorkKind
+import app.notekea.feature.chat.presentation.model.ChatEffect
+import app.notekea.feature.chat.presentation.model.ChatIntent
+import app.notekea.feature.chat.presentation.viewmodel.ChatViewModel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ChatLoopEndsTest : ViewModelTestBase() {
+    private val store = FakeNoteContentStore()
+    private val engine = FakeLlmEngine()
+    private val runner = FakeActionRunner()
+    private val arepas = RelativePath("Recipes/Arepas.md")
+
+    private val table = FoundNotes(listOf("Note"), listOf(FoundRow(arepas)))
+
+    private val archived = RelativePath("Archive/Old menu.md")
+
+    private fun TestScope.asked(
+        tool: String,
+        question: String,
+        work: String = "ask",
+        isOfNote: Boolean = false
+    ): ChatViewModelAsked {
+        var calls = 0
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of(work)
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> tool
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Arepas."}"""
+                asked.startsWith("Write the answer") -> ANSWER
+                else -> ""
+            }
+        }
+
+        val cache = NoteTextCache(store)
+
+        val viewModel = chatViewModel(
+            engine,
+            store,
+            runner = runner,
+            toolsets = Toolsets(
+                mapOf(
+                    WorkKind.ASK to listOf(
+                        FindTool(runner),
+                        ReadTool(cache),
+                        AnswerTool()
+                    )
+                )
+            )
+        )
+
+        val notes = listOf(entry(arepas.value), entry(archived.value))
+
+        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
+
+        if (isOfNote) {
+            viewModel.onIntent(ChatIntent.OnActiveNoteChange(arepas))
+            viewModel.onIntent(ChatIntent.OnScopeSelect(ChatScope.NOTE))
+        }
+
+        advanceUntilIdle()
+
+        ask(viewModel, question)
+
+        return ChatViewModelAsked(viewModel)
+    }
+
+    @Test
+    fun `the notes a turn found show as a table under its answer`() = runTest(testDispatcher) {
+        runner.found = table
+
+        val entry = asked("""{"tool":"find","query":"recipes with corn"}""", "which recipes use corn?").entry
+
+        assertEquals(listOf<Any?>(ANSWER, listOf(table)), listOf(entry.answer, entry.action?.found))
+    }
+
+    @Test
+    fun `a note the answer read whole is a source that opens the note`() = runTest(testDispatcher) {
+        store.texts[arepas] = "Mix 2½ cups of warm water with the flour."
+
+        val asked = asked("""{"tool":"read","note":"Arepas"}""", "how much water do the arepas take?")
+
+        asked.viewModel.onIntent(ChatIntent.OnSourceClick(asked.entry.sources.single()))
+
+        assertEquals(ChatEffect.Open(arepas), asked.viewModel.effects.first())
+    }
+
+    @Test
+    fun `a question of one note still tells the model the vault's folders`() = runTest(testDispatcher) {
+        asked(
+            """{"tool":"read","note":"Arepas"}""",
+            "move it to the archive",
+            isOfNote = true
+        )
+
+        val told = engine.generated.flatten().filter {
+            "Archive" in it.text
+        }
+
+        assertEquals(true, told.isNotEmpty())
+    }
+
+    @Test
+    fun `talk asked of one note reads it`() = runTest(testDispatcher) {
+        store.texts[arepas] = "Corn flour, warm water and salt."
+
+        asked("", "what do you think of it?", "talk", true)
+
+        assertEquals(
+            true,
+            engine.generated.last().any {
+                "Corn flour" in it.text
+            }
+        )
+    }
+
+    private companion object {
+        const val ANSWER = "The Arepas note is the one."
+    }
+}
+
+private class ChatViewModelAsked(val viewModel: ChatViewModel) {
+    val entry get() = viewModel.state.value.entries
+        .single()
+}

@@ -8,27 +8,27 @@ import androidx.compose.ui.use
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.FakeAppearanceStore
+import app.notekea.core.designsystem.gestures.LocalResizePointerIcon
+import app.notekea.core.designsystem.theme.LocalAppearance
+import app.notekea.core.designsystem.theme.LocalSystemDarkTheme
+import app.notekea.core.designsystem.theme.LocalSystemReduceMotion
 import app.notekea.core.platform.domain.FakeSystemEnvironment
 import app.notekea.core.platform.domain.SystemAccent
 import app.notekea.core.platform.domain.SystemAppearance
 import app.notekea.core.platform.domain.SystemMotion
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
-import app.notekea.core.presentation.SceneClock
-import app.notekea.core.presentation.UiThread
-import app.notekea.core.presentation.designsystem.theme.LocalAppearance
-import app.notekea.core.presentation.designsystem.theme.LocalSystemDarkTheme
-import app.notekea.core.presentation.designsystem.theme.LocalSystemReduceMotion
-import app.notekea.core.presentation.platform.AppEnvironment
-import app.notekea.core.presentation.platform.FileDropHandlers
-import app.notekea.core.presentation.platform.LocalAppVersion
-import app.notekea.core.presentation.platform.LocalFileDrop
-import app.notekea.core.presentation.platform.LocalResizePointerIcon
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import app.notekea.core.ui.SceneClock
+import app.notekea.core.ui.UiThread
+import app.notekea.core.ui.environment.AppEnvironment
+import app.notekea.core.ui.environment.LocalAppVersion
+import app.notekea.core.ui.files.FileDropHandlers
+import app.notekea.core.ui.files.LocalFileDrop
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 class NotekeaAppLocalsTest {
     private val appearance = Appearance(ColorTheme.FOREST)

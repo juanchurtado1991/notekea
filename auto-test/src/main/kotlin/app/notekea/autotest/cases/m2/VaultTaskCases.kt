@@ -6,7 +6,7 @@ import app.notekea.autotest.cases.m1.openSample
 import app.notekea.autotest.clickLast
 import app.notekea.autotest.expectLineSelected
 import app.notekea.autotest.expectOrderOnScreen
-import app.notekea.core.presentation.TestTags
+import app.notekea.core.designsystem.TestTags
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder

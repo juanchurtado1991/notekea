@@ -1,8 +1,8 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.common.Outcome
 import app.notekea.core.notes.domain.NotesError
+import app.notekea.core.notes.domain.files.NoteContentStore
 
 /** Writes only if the note is unchanged since planning; otherwise it is skipped, never overwritten. */
 class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {

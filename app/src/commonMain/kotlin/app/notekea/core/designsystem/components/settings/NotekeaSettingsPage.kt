@@ -1,0 +1,62 @@
+package app.notekea.core.designsystem.components.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.components.layout.NotekeaScrollArea
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaDimensions.CompactControlSize
+import app.notekea.core.designsystem.theme.NotekeaDimensions.IconSize
+import app.notekea.core.designsystem.theme.NotekeaDimensions.SpacingXl
+
+private const val TITLE_ROW_DP = 32
+
+val NotekeaSettingsPageCorner = PaddingValues(
+    top = SpacingXl + (TITLE_ROW_DP.dp - CompactControlSize) / 2,
+    end = SpacingXl - (CompactControlSize - IconSize) / 2
+)
+
+@Composable
+fun NotekeaSettingsPage(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val scrollState = rememberScrollState()
+
+    NotekeaScrollArea(scrollState, modifier) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(state = scrollState)
+                .padding(NotekeaDimensions.SpacingXl),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingL)
+        ) {
+            Text(
+                title,
+                Modifier
+                    .fillMaxWidth()
+                    .padding(end = CompactControlSize)
+                    .height(height = TITLE_ROW_DP.dp)
+                    .wrapContentHeight(Alignment.CenterVertically),
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            content()
+        }
+    }
+}

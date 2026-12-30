@@ -1,14 +1,14 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
 import app.notekea.core.notes.domain.links.LinkUpdateResult
+import app.notekea.feature.chat.domain.actions.ActionProblem
+import app.notekea.feature.chat.domain.actions.ActionStep
+import app.notekea.feature.tree.domain.bookmarks.BookmarkStore
+import app.notekea.feature.tree.domain.bookmarks.Bookmarks
 import app.notekea.shell.domain.ChatVaultChange
 import app.notekea.shell.domain.ChatVaultChanges
-import app.notekea.tree.domain.BookmarkStore
-import app.notekea.tree.domain.Bookmarks
 
 internal class ChatChangeReporter(private val bookmarkStore: BookmarkStore, private val changes: ChatVaultChanges) {
     suspend fun moved(

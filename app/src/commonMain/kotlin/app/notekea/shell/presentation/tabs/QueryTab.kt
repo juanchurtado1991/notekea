@@ -5,22 +5,22 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import app.notekea.core.presentation.platform.KeepBeforeWindowClose
-import app.notekea.core.presentation.platform.LocalWindowDialogs
-import app.notekea.core.presentation.platform.WindowDialog
-import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.view.LocalQueryBlock
-import app.notekea.query.domain.QueryResult
-import app.notekea.query.domain.VaultQuery
-import app.notekea.query.presentation.QueryBlock
-import app.notekea.query.presentation.model.QueryEffect
-import app.notekea.query.presentation.model.QueryIntent
-import app.notekea.query.presentation.model.QueryNotice
-import app.notekea.query.presentation.viewmodel.QueryViewModel
-import app.notekea.search.presentation.index.SearchIndexViewModel
+import app.notekea.core.designsystem.platform.KeepBeforeWindowClose
+import app.notekea.core.ui.window.LocalWindowDialogs
+import app.notekea.core.ui.window.WindowDialog
+import app.notekea.feature.editor.presentation.model.EditorIntent
+import app.notekea.feature.editor.presentation.view.LocalQueryBlock
+import app.notekea.feature.query.domain.QueryResult
+import app.notekea.feature.query.domain.VaultQuery
+import app.notekea.feature.query.presentation.QueryBlock
+import app.notekea.feature.query.presentation.model.QueryEffect
+import app.notekea.feature.query.presentation.model.QueryIntent
+import app.notekea.feature.query.presentation.model.QueryNotice
+import app.notekea.feature.query.presentation.viewmodel.QueryViewModel
+import app.notekea.feature.search.presentation.index.SearchIndexViewModel
+import app.notekea.feature.tree.presentation.model.VaultTreeState
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
-import app.notekea.tree.presentation.model.VaultTreeState
 import kotlinx.coroutines.CompletableDeferred
 
 @Composable

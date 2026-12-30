@@ -1,24 +1,30 @@
 package app.notekea.cards.eval
 
-import app.notekea.ai.data.LlamaLlmEngine
-import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
-import app.notekea.cards.data.GhostCardsReader
-import app.notekea.cards.data.GhostChoicesReader
-import app.notekea.cards.domain.CardVerdict
-import app.notekea.cards.domain.MakeCardsUseCase
-import app.notekea.cards.domain.MakeChoicesUseCase
-import app.notekea.cards.domain.StudyCard
 import app.notekea.chat.eval.EvalModels
 import app.notekea.chat.eval.ReplyCache
 import app.notekea.chat.eval.blind.BlindExams
-import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.OutlineFinder
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.text.NoteSections
+import app.notekea.core.notes.domain.text.OutlineFinder
+import app.notekea.core.platform.data.JvmAppDispatchers
+import app.notekea.feature.ai.data.LlamaLlmEngine
+import app.notekea.feature.ai.domain.ModelSetup
+import app.notekea.feature.cards.data.GhostCardsReader
+import app.notekea.feature.cards.data.GhostChoicesReader
+import app.notekea.feature.cards.domain.making.CardVerdict
+import app.notekea.feature.cards.domain.making.MakeCardsUseCase
+import app.notekea.feature.cards.domain.making.MakeChoicesUseCase
+import app.notekea.feature.cards.domain.study.StudyCard
 import app.notekea.search.eval.EvalVault
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -26,12 +32,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.random.Random
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * Study cards made from every dev-vault note long enough to study and from the other vaults' long notes, read by counts

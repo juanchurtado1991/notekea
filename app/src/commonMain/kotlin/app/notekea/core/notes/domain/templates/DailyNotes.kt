@@ -1,11 +1,11 @@
 package app.notekea.core.notes.domain.templates
 
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.CalendarNames
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.common.files.nameKeyOf
+import app.notekea.core.common.time.CalendarDate
+import app.notekea.core.common.time.CalendarNames
+import app.notekea.core.common.time.LocalMoment
+import app.notekea.core.common.time.MomentFormat
 
 class DailyNotes {
     private val formats = mutableMapOf<CalendarNames, MomentFormat>()

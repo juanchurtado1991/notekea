@@ -1,0 +1,54 @@
+package app.notekea.feature.query.presentation.kanban
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntSize
+import app.notekea.feature.query.domain.board.BoardCard
+
+internal class KanbanDrag {
+    val places = mutableStateMapOf<Int, Rect>()
+
+    var card by mutableStateOf<BoardCard?>(null)
+        private set
+
+    var from by mutableStateOf(-1)
+        private set
+
+    var grab by mutableStateOf(Offset.Zero)
+        private set
+
+    var size by mutableStateOf(IntSize.Zero)
+        private set
+
+    var at by mutableStateOf(Offset.Zero)
+        private set
+
+    val over: Int?
+        get() = if (card == null) {
+            null
+        } else {
+            places.entries.firstOrNull { it.value.contains(at) }?.key
+        }
+
+    fun start(card: BoardCard, from: Int, grab: Offset, size: IntSize, at: Offset) {
+        this.card = card
+        this.from = from
+        this.grab = grab
+        this.size = size
+        this.at = at
+    }
+
+    fun move(by: Offset) {
+        at += by
+    }
+
+    fun end(): Int? {
+        val target = over?.takeIf { it != from }
+        card = null
+        return target
+    }
+}

@@ -1,0 +1,34 @@
+package app.notekea.feature.sync.domain
+
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import kotlinx.coroutines.flow.StateFlow
+
+interface VaultSync {
+    val status: StateFlow<SyncStatus>
+
+    /** Files over 100 MB, which no Git host takes, are left out of commits and stay in the vault unsynced. */
+    val leftOut: StateFlow<List<RelativePath>>
+
+    suspend fun acknowledgeLeftOut()
+
+    fun start()
+
+    fun stop()
+
+    suspend fun syncNow()
+
+    suspend fun connect(
+        remote: RemoteAddress,
+        isAuto: Boolean = true,
+        intervalMinutes: Int = SyncSettings.DEFAULT_INTERVAL_MINUTES
+    ): Outcome<Unit, SyncError>
+
+    suspend fun disconnect()
+
+    suspend fun change(settings: SyncSettings)
+
+    suspend fun resolve(note: RelativePath, choice: ConflictChoice)
+
+    suspend fun repair(choice: RepairChoice)
+}

@@ -1,0 +1,28 @@
+package app.notekea.feature.sync.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import app.notekea.core.ui.settings.SettingsSpotlight
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+@Composable
+fun SyncSettingsScreen(
+    vaultPath: String?,
+    modifier: Modifier = Modifier,
+    spotlight: SettingsSpotlight? = null,
+    viewModel: SyncSettingsViewModel = koinViewModel(key = "SyncSettings:$vaultPath") {
+        parametersOf(vaultPath)
+    }
+) {
+    val state by viewModel.state.collectAsState()
+
+    SyncSettingsContent(
+        state,
+        viewModel::onIntent,
+        modifier,
+        spotlight
+    )
+}

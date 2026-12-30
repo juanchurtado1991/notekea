@@ -1,10 +1,10 @@
 package app.notekea.autotest
 
-import app.notekea.core.domain.Outcome
+import app.notekea.core.common.Outcome
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
-import kotlinx.coroutines.yield
 import kotlin.math.sqrt
+import kotlinx.coroutines.yield
 
 class StandInTextEmbedder : TextEmbedder {
     override val modelId: String = MODEL_ID

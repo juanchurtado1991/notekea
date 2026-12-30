@@ -1,0 +1,188 @@
+package app.notekea.feature.editor.presentation.outline
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.ui.window.requestFocusWhenLaidOut
+import app.notekea.resources.Res
+import app.notekea.resources.outline_title
+import org.jetbrains.compose.resources.stringResource
+
+private const val CARD_MAX_HEIGHT_DP = 420
+private const val CARD_WIDTH_DP = 220
+private const val TICK_ALPHA = 0.45f
+private const val TICK_GAP_DP = 6
+private const val TICK_HEIGHT_DP = 2
+private const val TICK_MAX_WIDTH_DP = 18
+private const val TICK_MIN_WIDTH_DP = 6
+private const val TICK_STEP_DP = 5
+
+@Composable
+internal fun OutlineRail(
+    content: OutlineContent,
+    focus: OutlineFocus?,
+    modifier: Modifier = Modifier
+) {
+    val hover = remember { MutableInteractionSource() }
+    val isHovered by hover.collectIsHoveredAsState()
+    var isHeld by remember { mutableStateOf(false) }
+    val ownRequester = remember { FocusRequester() }
+    val requester = focus?.requester ?: ownRequester
+
+    HoldOnRequest(focus, { isHeld = true })
+
+    Box(modifier.hoverable(hover), Alignment.CenterEnd) {
+        if (isHovered || isHeld) {
+            OutlineCard(
+                content,
+                requester,
+                isHeld,
+                { isHeld = false }
+            )
+        } else {
+            OutlineTicks(content, { isHeld = true })
+        }
+    }
+}
+
+@Composable
+private fun HoldOnRequest(focus: OutlineFocus?, onHold: () -> Unit) {
+    val opens = focus?.opens ?: 0
+    var seen by remember(focus) { mutableIntStateOf(opens) }
+
+    LaunchedEffect(opens) {
+        if (opens != seen) {
+            seen = opens
+            onHold()
+        }
+    }
+}
+
+@Composable
+private fun OutlineTicks(content: OutlineContent, onHold: () -> Unit) {
+    val label = stringResource(Res.string.outline_title)
+
+    Column(
+        Modifier
+            .semantics { contentDescription = label }
+            .clickable(role = Role.Button, onClick = onHold)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
+            .padding(all = NotekeaDimensions.SpacingS)
+            .heightIn(max = CARD_MAX_HEIGHT_DP.dp)
+            .clipToBounds(),
+        Arrangement.spacedBy(TICK_GAP_DP.dp),
+        Alignment.End
+    ) {
+        content.headings.forEachIndexed { index, heading ->
+            val isCurrent = remember(index, content) {
+                {
+                    index == content.current()
+                }
+            }
+
+            OutlineTick(heading.depth, isCurrent)
+        }
+    }
+}
+
+@Composable
+private fun OutlineTick(depth: Int, isCurrent: () -> Boolean) {
+    val isShownCurrent by remember(isCurrent) { derivedStateOf(isCurrent) }
+    val colors = MaterialTheme.colorScheme
+
+    val width = (TICK_MAX_WIDTH_DP - depth * TICK_STEP_DP).coerceAtLeast(TICK_MIN_WIDTH_DP)
+
+    val color = if (isShownCurrent) {
+        colors.primary
+    } else {
+        colors.onSurfaceVariant.copy(TICK_ALPHA)
+    }
+
+    Box(
+        Modifier
+            .width(width = width.dp)
+            .height(height = TICK_HEIGHT_DP.dp)
+            .clip(shape = MaterialTheme.shapes.small)
+            .background(color)
+    )
+}
+
+@Composable
+private fun OutlineCard(
+    content: OutlineContent,
+    requester: FocusRequester,
+    isHeld: Boolean,
+    onRelease: () -> Unit
+) {
+    var hadFocus by remember { mutableStateOf(false) }
+
+    fun go(index: Int) {
+        onRelease()
+        content.onHeadingClick(index)
+    }
+
+    fun leave() {
+        onRelease()
+        content.onLeave()
+    }
+
+    Surface(
+        Modifier
+            .padding(end = NotekeaDimensions.SpacingS)
+            .width(width = CARD_WIDTH_DP.dp)
+            .onFocusChanged {
+                if (hadFocus && !it.hasFocus) onRelease()
+                hadFocus = it.hasFocus
+            },
+        MaterialTheme.shapes.medium,
+        MaterialTheme.colorScheme.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = NotekeaDimensions.SpacingS
+    ) {
+        OutlineList(
+            content.headings,
+            content.current,
+            requester,
+            { go(it) },
+            { leave() },
+            Modifier.heightIn(max = CARD_MAX_HEIGHT_DP.dp)
+        )
+    }
+
+    LaunchedEffect(isHeld) {
+        if (isHeld) requester.requestFocusWhenLaidOut(1)
+    }
+}

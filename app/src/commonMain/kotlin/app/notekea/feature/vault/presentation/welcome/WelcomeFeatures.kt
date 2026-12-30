@@ -1,0 +1,53 @@
+package app.notekea.feature.vault.presentation.welcome
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.designsystem.theme.NotekeaDimensions
+import app.notekea.core.designsystem.theme.NotekeaIcons
+import app.notekea.resources.Res
+import app.notekea.resources.welcome_feature_ai_title
+import app.notekea.resources.welcome_feature_markdown_title
+import app.notekea.resources.welcome_feature_obsidian_title
+import app.notekea.resources.welcome_feature_private_title
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+private val FEATURES = listOf(
+    NotekeaIcons.FeatureMarkdown to Res.string.welcome_feature_markdown_title,
+    NotekeaIcons.FeatureObsidian to Res.string.welcome_feature_obsidian_title,
+    NotekeaIcons.FeatureAi to Res.string.welcome_feature_ai_title,
+    NotekeaIcons.FeaturePrivate to Res.string.welcome_feature_private_title
+)
+
+@Composable
+internal fun WelcomeFeatures(modifier: Modifier = Modifier) {
+    Column(modifier, Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+        FEATURES.forEach { (icon, title) -> Feature(icon, title) }
+    }
+}
+
+@Composable
+private fun Feature(icon: ImageVector, title: StringResource) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        NotekeaMutedText(stringResource(title), style = MaterialTheme.typography.bodyMedium)
+    }
+}

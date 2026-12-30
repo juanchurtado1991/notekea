@@ -1,0 +1,22 @@
+package app.notekea.feature.chat.domain
+
+import app.notekea.feature.chat.domain.language.SpokenLanguage
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ChatProbeLanguageTest {
+    @Test
+    fun `a message too short to tell is in the chat's language, and a greeting tells alone`() {
+        val spanish = listOf(ChatExchange("¿cuánta agua llevan las arepas?", "Dos tazas."))
+
+        assertEquals(
+            listOf("Spanish", "Spanish", "French", null),
+            listOf(
+                SpokenLanguage.inChat("ok!", spanish),
+                SpokenLanguage.inChat("gracias!", emptyList()),
+                SpokenLanguage.inChat("merci", spanish),
+                SpokenLanguage.inChat("ok!", emptyList())
+            )
+        )
+    }
+}

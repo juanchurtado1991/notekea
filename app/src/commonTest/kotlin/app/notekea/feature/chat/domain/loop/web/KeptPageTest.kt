@@ -1,0 +1,204 @@
+package app.notekea.feature.chat.domain.loop.web
+
+import app.notekea.core.common.Outcome
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
+import app.notekea.core.notes.domain.files.FakeNoteContentStore
+import app.notekea.core.notes.domain.files.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.files.NoteFixtures.entry
+import app.notekea.core.notes.domain.text.NoteTextCache
+import app.notekea.feature.chat.domain.actions.ActionContext
+import app.notekea.feature.chat.domain.frame.FrameCount
+import app.notekea.feature.chat.domain.frame.FrameReason
+import app.notekea.feature.chat.domain.frame.FrameSource
+import app.notekea.feature.chat.domain.frame.FrameTarget
+import app.notekea.feature.chat.domain.frame.TaskFrame
+import app.notekea.feature.chat.domain.guards.MustRead
+import app.notekea.feature.chat.domain.guards.RulesOfApp
+import app.notekea.feature.chat.domain.loop.Toolsets
+import app.notekea.feature.chat.domain.tools.ToolCall
+import app.notekea.feature.chat.domain.tools.ToolResult
+import app.notekea.feature.chat.domain.tools.change.ChangeTools
+import app.notekea.feature.chat.domain.tools.change.ProposeTool
+import app.notekea.feature.chat.domain.tools.lookup.FetchTool
+import app.notekea.feature.chat.domain.tools.lookup.ReadTool
+import app.notekea.feature.chat.domain.tools.web.WebSearchTool
+import app.notekea.feature.chat.domain.tools.web.pagePassagesOf
+import app.notekea.feature.chat.domain.tools.work.AnswerTool
+import app.notekea.feature.chat.domain.turn.AgentStep
+import app.notekea.feature.chat.domain.turn.Found
+import app.notekea.feature.chat.domain.turn.FoundOrigin
+import app.notekea.feature.chat.domain.turn.ReadingReply
+import app.notekea.feature.chat.domain.turn.RouteReply
+import app.notekea.feature.chat.domain.turn.TurnTask
+import app.notekea.feature.chat.domain.turn.loopTurn
+import app.notekea.feature.chat.domain.understand.Asked
+import app.notekea.feature.chat.domain.understand.AskedChange
+import app.notekea.feature.chat.domain.understand.WorkKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+
+class KeptPageTest {
+    private val engine = FakeLlmEngine()
+    private val store = FakeNoteContentStore()
+    private val cache = NoteTextCache(store)
+    private val fetched = mutableListOf<String>()
+    private val bins = RelativePath("Farm/Grain/Bins.md")
+
+    private val toolsets = Toolsets(
+        mapOf(
+            WorkKind.WEB to listOf(
+                WebSearchTool { _, _ -> Outcome.Success(emptyList()) },
+                FetchTool(
+                    { url ->
+                        fetched += url
+                        Outcome.Success("A bushel is a unit of volume.")
+                    },
+                    pagePassagesOf(engine)
+                ),
+                ReadTool(cache),
+                ChangeTools.clip,
+                ChangeTools.append,
+                ProposeTool(),
+                AnswerTool()
+            )
+        )
+    )
+
+    private val picked = TaskFrame(
+        listOf(FrameTarget(bins)),
+        FrameCount.ONE,
+        listOf(bins),
+        reason = FrameReason.PICK
+    )
+
+    private suspend fun run(task: String, frame: TaskFrame? = null): Pair<String, List<String>> {
+        store.texts[bins] = "# Bins\n\nBin 2 holds 18,000 bushels."
+        val before = engine.generated.size
+
+        val turn = loopTurn(
+            engine,
+            cache,
+            toolsets,
+            frame?.let { framed ->
+                FrameSource { _, _, _, _, _, _, _, _ -> framed }
+            } ?: FrameSource.NONE
+        )
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            val isClipped = messages.any {
+                "clip: added" in it.text
+            }
+
+            when {
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("web")
+                }
+
+                ReadingReply.ASKED in asked -> {
+                    val isInto = "Add what" in messages.last().text
+
+                    ReadingReply.webOf(messages, if (isInto) AskedChange.ADD_TEXT else AskedChange.NEW_NOTE)
+                }
+
+                asked.startsWith(RouteReply.PERSON_ASKED) -> {
+                    RouteReply.NO_PERSON
+                }
+
+                !asked.startsWith(LOOP_PROMPT) -> {
+                    "Kept."
+                }
+
+                isClipped -> {
+                    """{"tool":"propose","summary":"Kept."}"""
+                }
+
+                else -> {
+                    """{"tool":"clip","url":"$PAGE"}"""
+                }
+            }
+        }
+
+        val notes = listOfNotNull(frame).map { entry(bins.value) }
+        val named = notes.map { bins.bare() }
+
+        val steps = turn(
+            TurnTask(task),
+            VAULT,
+            notes,
+            ActionContext("2026-12-02", notes = named),
+            null
+        ).toList()
+
+        // The engine keeps every call of the test, so this finds this run's first call.
+        val first = engine
+            .generated
+            .drop(n = before)
+            .indexOfFirst { it.isLoopCall() }
+
+        val moves = steps.filterIsInstance<AgentStep.Moving>().map { it.move }
+        return engine.options[before + first].jsonSchema.orEmpty() to moves
+    }
+
+    @Test
+    fun `a page asked to be kept as a note is not read ahead, and the first call is offered the clip alone`() =
+        runTest {
+            val (offered, moves) = run("Save $PAGE as a note in my Grain folder.")
+
+            assertEquals(
+                listOf(true, false, listOf("clip"), emptyList<String>()),
+                listOf("clip" in offered, "append" in offered, moves, fetched)
+            )
+        }
+
+    @Test
+    fun `a page the person ticked under a request for a note is read ahead, with every tool offered`() = runTest {
+        val (offered, moves) = run("research the bushel and write me a note\n\n$PAGE")
+
+        assertEquals(listOf(true, listOf("fetch", "clip"), listOf(PAGE)), listOf("append" in offered, moves, fetched))
+    }
+
+    @Test
+    fun `a note the frame only picked is no note of the request, and one its words name is`() = runTest {
+        val (kept, keptMoves) = run("Guarda en una nota la página $PAGE", picked)
+
+        val (added, addedMoves) = run("Add what $PAGE says to my bins note.", picked)
+
+        assertEquals(
+            listOf(false, listOf("clip"), true, listOf("fetch", "read", "clip")),
+            listOf("append" in kept, keptMoves, "append" in added, addedMoves)
+        )
+    }
+
+    @Test
+    fun `a page whose clip is not made is read by the loop`() {
+        val task = "Save $PAGE as a note in my Grain folder."
+        val tools = toolsets.of(WorkKind.WEB, TurnTask(task), true).tools
+
+        val state = RulesOfApp.stateOf(
+            task,
+            tools,
+            kind = WorkKind.WEB,
+            reading = Asked("", setOf(AskedChange.NEW_NOTE))
+        )
+
+        val first = MustRead.ahead(state)
+        state.found += Found(ToolResult("clip: not added."), FoundOrigin.RESULT)
+
+        assertEquals(
+            listOf(emptyList(), listOf(ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to PAGE)))),
+            listOf(first, MustRead.ahead(state))
+        )
+    }
+
+    private companion object {
+        const val PAGE = "https://en.wikipedia.org/wiki/Bushel"
+    }
+}

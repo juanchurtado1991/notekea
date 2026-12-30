@@ -1,11 +1,11 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.ui.unit.IntSize
-import app.notekea.core.notes.domain.AttachmentKind
-import app.notekea.core.notes.domain.NoteFile
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.common.files.RelativePath
+import app.notekea.core.notes.domain.attachments.AttachmentKind
+import app.notekea.core.notes.domain.files.NoteFile
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
-import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.ui.mvi.BaseViewModel
 import app.notekea.shell.domain.Workspace
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.CompletableDeferred
