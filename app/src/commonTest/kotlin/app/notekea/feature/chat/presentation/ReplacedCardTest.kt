@@ -41,7 +41,10 @@ class ReplacedCardTest : ViewModelTestBase() {
         return ready(chatViewModel(engine), emptyList())
     }
 
+    private var scripted: List<String>? = null
+
     private fun loopReply(): String {
+        scripted?.let { return it[minOf(calls++, it.lastIndex)] }
         val call = calls++
         val isSecond = call >= 2
         if (isSecond && failsSecond) error("The turn failed")
@@ -107,7 +110,35 @@ class ReplacedCardTest : ViewModelTestBase() {
         )
     }
 
+    @Test
+    fun `a step the person unticked is not asked back by the card that replaces it`() = runTest(testDispatcher) {
+        scripted = listOf(CREATE, CHORES, PROPOSE, CREATE, PROPOSE)
+        val viewModel = started("yes")
+
+        ask(viewModel, "create notes Groceries and Chores")
+        val waiting = viewModel.state.value.entries
+            .single()
+        send(viewModel, ChatIntent.OnActionStepToggle(waiting.id, 1))
+        ask(viewModel, "do it")
+
+        assertEquals(
+            listOf<Any?>(2, ActionStatus.PROPOSED, emptyList<String>()),
+            listOf(
+                waiting.action?.steps?.size,
+                viewModel.state.value.entries
+                    .last()
+                    .action
+                    ?.status,
+                engine.generated
+                    .flatten()
+                    .map { it.text }
+                    .filter { "also holds" in it }
+            )
+        )
+    }
+
     private companion object {
+        const val CHORES = """{"tool":"create_note","title":"Chores"}"""
         const val ANSWER = """{"tool":"answer","text":"Nothing to add."}"""
         const val FOLLOW_ASKED = "You say whether a person's message"
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""

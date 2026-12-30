@@ -90,7 +90,7 @@ internal class ChatAnswering(
         ?.let { host.state.value.entryOf(it) }
         ?.action
         ?.takeIf { it.status == status }
-        ?.steps
+        ?.chosen
         .orEmpty()
 
     private suspend fun searchedOf(message: String, earlier: ChatEntry?): TurnTask? {
