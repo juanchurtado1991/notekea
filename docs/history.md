@@ -1097,6 +1097,10 @@ them right, and their tests, with accents and escapes, pass with Ghost's own fun
 - **The browser's tests on Windows** (`PageBehaviourTest`, `ChromiumPageFetcherTest`) failed when they ended: Windows
   holds a program's files for a moment after it ends, and the test deleted the profile in one try. The app already
   expects it, and leaves such a profile to its next start.
+- **`EditorCursorMoveTest` on Windows** (30 December, once): not explained. Drawing the page after a turn of the wheel
+  threw an `IllegalArgumentException`, and the log kept neither its message nor its place. 600 runs with Windows's
+  scroll step and uneven frames did not repeat it. A failed test now prints its whole trace in every module, so the next
+  one will say where. It may be the app's: a person turns the wheel too.
 - **4.2-01 on Windows** (eight times from 27 November to 15 December, none since): the sync of a vault just connected
   opened its own watcher of the folder, and an edit written while Windows was registering it was not heard. Since 22
   December one watcher, open since the vault is, serves everything. That this was the cause is read from the code and
