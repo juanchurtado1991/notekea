@@ -74,7 +74,7 @@ class ProcessFileRevealerTest {
 
         assertEquals(listOf(Outcome.Success(Unit), Outcome.Failure(NotesError.RevealFailed(NOTE.value))), outcomes)
 
-        assertEquals(listOf("explorer.exe", "/select,${entry()}"), commands.first())
+        assertEquals(listOf("explorer.exe", "/select,", "\"${entry()}\""), commands.first())
     }
 
     @Test
