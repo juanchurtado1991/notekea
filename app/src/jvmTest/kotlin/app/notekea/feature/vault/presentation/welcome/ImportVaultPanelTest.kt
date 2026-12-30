@@ -19,6 +19,7 @@ class ImportVaultPanelTest {
                 ImportProblemPlace.ADDRESS,
                 ImportProblemPlace.ADDRESS,
                 ImportProblemPlace.ADDRESS,
+                ImportProblemPlace.ADDRESS,
                 ImportProblemPlace.TOKEN,
                 ImportProblemPlace.NAME,
                 ImportProblemPlace.NAME,
@@ -30,7 +31,8 @@ class ImportVaultPanelTest {
             listOf(
                 VaultError.RepositoryBadAddress,
                 VaultError.RepositoryOffline,
-                VaultError.RepositoryFailed("x"),
+                VaultError.RepositoryNotFound,
+                VaultError.RepositoryFailed,
                 VaultError.RepositoryRefused,
                 VaultError.InvalidName,
                 VaultError.FolderAlreadyExists(PATH),

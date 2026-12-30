@@ -47,6 +47,7 @@ class SyncVaultImporterTest {
             SyncError.AuthFailed,
             SyncError.Offline,
             SyncError.BadAddress,
+            SyncError.NotFound,
             SyncError.Failed("not a repository")
         ).map { error ->
             sync.connectFailure = error
@@ -58,7 +59,8 @@ class SyncVaultImporterTest {
                 VaultError.RepositoryRefused,
                 VaultError.RepositoryOffline,
                 VaultError.RepositoryBadAddress,
-                VaultError.RepositoryFailed("not a repository")
+                VaultError.RepositoryNotFound,
+                VaultError.RepositoryFailed
             ),
             problems
         )

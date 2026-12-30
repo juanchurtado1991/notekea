@@ -89,7 +89,8 @@ class WelcomeImportTest : ViewModelTestBase() {
                 VaultError.RepositoryRefused,
                 VaultError.RepositoryOffline,
                 VaultError.RepositoryBadAddress,
-                VaultError.RepositoryFailed("not a repository")
+                VaultError.RepositoryNotFound,
+                VaultError.RepositoryFailed
             )
 
             val seen = problems.map { problem ->
@@ -103,7 +104,7 @@ class WelcomeImportTest : ViewModelTestBase() {
             assertEquals(
                 problems.map {
                     listOf(it, true, false, null)
-                } to List(4) { IMPORTED },
+                } to List(problems.size) { IMPORTED },
                 seen to fixture.fileSystem.discarded
             )
         }

@@ -20,5 +20,5 @@ sealed interface SyncStatus {
 
     data class Interrupted(val changedHere: List<RelativePath>) : SyncStatus
 
-    data class Failed(val message: String) : SyncStatus
+    data class Failed(val error: SyncError) : SyncStatus
 }

@@ -19,7 +19,8 @@ class VaultErrorMessageTest {
             VaultError.RepositoryBadAddress,
             VaultError.RepositoryRefused,
             VaultError.RepositoryOffline,
-            VaultError.RepositoryFailed("not a repository")
+            VaultError.RepositoryNotFound,
+            VaultError.RepositoryFailed
         )
 
         setContent {
@@ -33,8 +34,14 @@ class VaultErrorMessageTest {
         }
 
         assertEquals(
-            listOf(1, 1, 1, 1),
-            listOf("HTTPS address", "refused the token", "could not be reached", "not a repository").map {
+            listOf(1, 1, 1, 1, 1),
+            listOf(
+                "HTTPS address",
+                "refused the token",
+                "could not be reached",
+                "no repository at that address",
+                "could not be brought"
+            ).map {
                 onAllNodesWithText(it, true).fetchSemanticsNodes().size
             }
         )

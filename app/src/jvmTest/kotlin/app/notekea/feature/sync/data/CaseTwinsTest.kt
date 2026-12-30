@@ -21,14 +21,14 @@ class CaseTwinsTest : TwoComputers("notekea-case-twins") {
         val isCaseTold = Git.open(desktop).use { CaseTwins.isCaseTold(it) }
 
         val pulled = git.pull(desktop.path, null)
-        val message = (pulled.errorOrNull() as? SyncError.Failed)?.message.orEmpty()
+        val names = (pulled.errorOrNull() as? SyncError.SameNames)?.names
 
         val expected = if (isCaseTold) listOf(true, UPPER, LOWER) else listOf(false, null, null)
 
         assertEquals(
             expected to !isCaseTold,
             listOf(pulled is Outcome.Success, desktop.read("Ideas.md"), desktop.read("ideas.md")) to
-                message.endsWith("Ideas.md, ideas.md")
+                (names == listOf("Ideas.md", "ideas.md"))
         )
     }
 
