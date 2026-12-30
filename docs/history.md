@@ -1010,8 +1010,8 @@ vaults and a remote that failed.
   every step (`SyncAtRandomTest` keeps a small part of it):
   - Git takes one length and one time for "not changed". "Keep mine" moves the copy with its time, so a version of the
     same length written in the same tick was never committed. A commit now reads every file (`VaultFiles`), as the
-    writer cannot be known: a rename, a restored backup and a note from a template all give a path another text. It
-    costs one reading of the vault for each sync; a pull that brings nothing no longer makes a second one.
+    writer cannot be known: a rename, a restored backup and a note from a template all give a path another text. What
+    that cost, and how it is not paid each time, is below.
   - `VaultMove` read the files once and then trusted that. What is in the way is now taken out first, inside `.git`,
     and read there (`MoveRoom`): only the text it had read is let go.
   - The name an ignored file was kept out by was worked out twice, with deletions between. It is now moved at once.
@@ -1024,6 +1024,26 @@ vaults and a remote that failed.
     person's, and the next sync took it from every device. `refs/notekea/returning` now remembers the answer.
   - "Keep mine" copied the other version to the trash and then wrote over it, losing what was saved between the two. The
     note itself now goes to the trash.
+- **Found by a third review (2026-12-30), which used ordinary `.gitignore` files and the person's own Git:**
+  - Four places named a conflict copy and only one knew of private notes, so an ignored note was shared under its new
+    name. There is one place now (`VaultBeside`).
+  - `.gitignore` was settled like a note: theirs won, ours went to a copy Git does not read, and all it kept out was
+    pushed. It is joined, and before a move the notes that would stop being ignored are written down as private.
+  - `info/exclude` loses to the vault's own `.gitignore`: with one that lists what to sync, the trash was pushed.
+  - Locks older than five minutes were taken for forgotten. A long `git checkout` is not, and a vault half switched was
+    committed, which deleted a note on every device. Age says nothing; that the one who made it is dead does.
+  - Two Notekeas on a vault took each other's room for one left by a kill, and a text was lost.
+  - The repair wrote with a hard reset, which lost a note written again after the merge deleted it.
+  - Recovery ran before every operation and any failure in it blocked all of them, commits of new notes included.
+  - A merge the person's Git stopped during a fetch was committed with its marks: that is now looked at with the index
+    held.
+- **What a commit costs** (mini PC, one edit): with 1 GB of images and videos, 157 s before this work and 50 s when each
+  commit read everything; 0.02 s now. With 5,000 notes, 1.9 s, 0.8 s and 0.07 s. The first look after a commit reads
+  once more what was committed: 4.3 s for 1 GB. To trust the time a file shows was refused, as a copy, a restored backup
+  or a program can set it. The system's own change time (`ctime`, `ChangeTime`) with the file's identity cannot be set
+  and moves with any write or rename; one read in the same tick as its change is not trusted (`SeenFiles`).
+- **Tried and taken out:** an order of writing in `VaultMove` for a move that is let go. A move cut anywhere merges again
+  from the same base, so the order changes nothing.
 - **Settling a conflict** moved or deleted before it committed, so edits of the last seconds were gone.
 - **Sync now ran in the Settings screen's scope**, so closing Settings cancelled it and the earlier status came back.
   The Auto-Test's case 4.2-10 found it, failing on a busy Mac. It and Stop syncing now run in the engine's scope.

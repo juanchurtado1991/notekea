@@ -337,8 +337,10 @@ Built in #142:
   by the next sync. A file grown past 100 MB stays in the repository as it last fitted. A folder that cannot be read
   stops the sync, and several files gone without the app are asked about, in a banner and a dialog (`MissingNotes`,
   `GoneDialog`). The version of a conflict not kept goes to the vault's trash. A token the keychain refuses is told.
-  Bookmarks are waited for on closing. What another program saves during a sync is kept (`MoveRoom`), and a commit reads
-  every file instead of trusting lengths and times (`VaultFiles`). Causes: `docs/history.md`, "Sync loses nothing
+  Bookmarks are waited for on closing. What another program saves during a sync is kept (`MoveRoom`), and a commit trusts
+  no length nor time a program can set (`VaultFiles`, `SeenFiles`). What `.gitignore` keeps out stays out when another
+  device changes it (`NeverShared`, `MovePrivacy`, `KeptHereDialog`), and two Notekeas and the person's own Git take
+  turns (`VaultHold`). Causes: `docs/history.md`, "Sync loses nothing
   2026-12-29".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
