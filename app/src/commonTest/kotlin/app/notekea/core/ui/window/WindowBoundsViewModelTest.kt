@@ -8,7 +8,9 @@ import app.notekea.core.ui.mvi.ViewModelTestBase
 import com.russhwolf.settings.MapSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
@@ -46,6 +48,30 @@ class WindowBoundsViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(WindowBoundsIntent.OnFloating(BOUNDS))
         advanceUntilIdle()
         assertEquals(BOUNDS, viewModel.state.value.bounds)
+    }
+
+    @Test
+    fun `closing waits until the last size is kept`() = runTest(testDispatcher) {
+        val kept = mutableListOf<WindowBounds>()
+
+        val slow = object : WindowBoundsStore {
+            override suspend fun bounds(): WindowBounds? = null
+
+            override suspend fun save(bounds: WindowBounds) {
+                delay(200)
+                kept += bounds
+            }
+        }
+
+        val viewModel = WindowBoundsViewModel(slow)
+        advanceUntilIdle()
+
+        val done = CompletableDeferred<Unit>()
+        viewModel.onIntent(WindowBoundsIntent.OnFloating(BOUNDS))
+        viewModel.onIntent(WindowBoundsIntent.OnFlushRequest(done))
+        done.await()
+
+        assertEquals(listOf(BOUNDS), kept)
     }
 
     private class FailingStore : WindowBoundsStore {

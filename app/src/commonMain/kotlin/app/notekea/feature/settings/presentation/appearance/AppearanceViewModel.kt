@@ -3,10 +3,14 @@ package app.notekea.feature.settings.presentation.appearance
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.ui.mvi.BaseViewModel
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class AppearanceViewModel(
     private val appearanceStore: AppearanceStore
 ) : BaseViewModel<AppearanceState, AppearanceIntent, Nothing>(AppearanceState()) {
+
+    private val saves = Mutex()
 
     init {
         launchGuarded(::logUnexpectedError) {
@@ -33,6 +37,12 @@ class AppearanceViewModel(
             AppearanceIntent.OnSystemAccentToggle -> {
                 save { it.copy(usesSystemAccent = !it.usesSystemAccent) }
             }
+
+            is AppearanceIntent.OnFlushRequest -> {
+                launchLogged(UNEXPECTED_ERROR_MESSAGE) {
+                    saves.withLock { intent.done.complete(Unit) }
+                }
+            }
         }
     }
 
@@ -40,7 +50,7 @@ class AppearanceViewModel(
         reduce { it.copy(hasSaveFailed = false) }
 
         launchGuarded(::logUnexpectedError) {
-            appearanceStore.update(change)
+            saves.withLock { appearanceStore.update(change) }
         }
     }
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.window.rememberWindowState
 import app.notekea.core.appearance.domain.WindowBoundsStore
 import app.notekea.core.designsystem.gallery.DesignSystemGallery
 import app.notekea.core.designsystem.platform.LocalTitleBarSpace
+import app.notekea.core.designsystem.platform.LocalWindowCloseGuard
 import app.notekea.core.designsystem.theme.NotekeaBrand
 import app.notekea.core.designsystem.theme.NotekeaTheme
 import app.notekea.core.logging.data.FileLogWriter
@@ -167,7 +168,10 @@ private fun ApplicationScope.NotekeaWindow(
             Logger.withTag(tag = WINDOW_LOG_TAG).i { WINDOW_OPENED }
         }
 
-        FollowWindowBounds(windowState)
+        CompositionLocalProvider(LocalWindowCloseGuard provides host.closeGuard) {
+            FollowWindowBounds(windowState)
+        }
+
         if (isCrashTest) CrashTest()
 
         val isMac = conventions.operatingSystem == OperatingSystem.MACOS
