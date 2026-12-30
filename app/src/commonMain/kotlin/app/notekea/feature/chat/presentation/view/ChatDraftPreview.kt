@@ -10,26 +10,39 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import app.notekea.core.common.markdown.InlineMarks
-import app.notekea.core.common.markdown.LineMarks
-import app.notekea.core.common.markdown.MarkdownPatterns
-import app.notekea.core.designsystem.components.NotekeaMutedText
+import app.notekea.core.common.StringPatterns
+import app.notekea.core.designsystem.components.NotekeaButton
+import app.notekea.core.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.designsystem.theme.NotekeaDimensions
-import app.notekea.core.notes.domain.cards.CardLine
 import app.notekea.feature.chat.domain.actions.ActionKind
 import app.notekea.feature.chat.domain.actions.ActionStep
 import app.notekea.feature.chat.domain.writing.NoteDraft
+import app.notekea.resources.Res
+import app.notekea.resources.chat_draft_less
+import app.notekea.resources.chat_draft_whole
 
 private const val PREVIEW_LINES = 4
 private const val WHOLE_MAX_HEIGHT_DP = 320
-private val SHOWN_WHOLE = setOf(ActionKind.REWRITE_NOTE, ActionKind.MAKE_CARDS)
-private val EMPHASIS = InlineMarks.BOLD_MARK
+
+private const val REMOVED = "− "
+private const val ADDED = "+ "
 
 @Composable
-internal fun DraftPreview(draft: NoteDraft, shown: String, isWhole: Boolean = false) {
+internal fun DraftPreview(draft: NoteDraft, lines: List<DraftLine>, isOpen: Boolean) {
+    var isWhole by rememberSaveable(draft.path.value) { mutableStateOf(isOpen) }
+
     Column(
         Modifier
             .fillMaxWidth()
@@ -48,55 +61,64 @@ internal fun DraftPreview(draft: NoteDraft, shown: String, isWhole: Boolean = fa
             val scroll = rememberScrollState()
 
             NotekeaScrollArea(scroll, Modifier.heightIn(max = WHOLE_MAX_HEIGHT_DP.dp)) {
-                NotekeaMutedText(shown, Modifier.fillMaxWidth().verticalScroll(scroll))
+                DraftText(lines, Modifier.fillMaxWidth().verticalScroll(scroll))
             }
         } else {
-            NotekeaMutedText(shown, maxLines = PREVIEW_LINES)
+            DraftText(lines.take(PREVIEW_LINES), maxLines = PREVIEW_LINES)
+        }
+
+        if (!isOpen) {
+            NotekeaButton(
+                replyString(if (isWhole) Res.string.chat_draft_less else Res.string.chat_draft_whole),
+                { isWhole = !isWhole },
+                style = NotekeaButtonStyle.TEXT
+            )
         }
     }
 }
 
-internal fun draftsOf(step: ActionStep): List<NoteDraft> = if (step.kind == ActionKind.MAKE_CARDS) {
-    step.notes.map { NoteDraft(it, step.text.orEmpty()) }
-} else {
-    step.content
-}
+@Composable
+private fun DraftText(lines: List<DraftLine>, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
+    val colors = MaterialTheme.colorScheme
 
-internal fun isShownWhole(step: ActionStep): Boolean = step.kind in SHOWN_WHOLE || step.template != null
+    val text = remember(lines, colors) {
+        buildAnnotatedString {
+            lines.forEachIndexed { index, line ->
+                if (index > 0) append(StringPatterns.NEW_LINE)
 
-internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
-    if (step.kind == ActionKind.CREATE_CHART) {
-        return step
-            .text
-            .orEmpty()
-            .lines()
-            .take(n = PREVIEW_LINES)
-            .joinToString("\n")
+                when (line.change) {
+                    DraftLine.Change.NONE -> append(line.text)
+                    DraftLine.Change.REMOVED -> withStyle(SpanStyle(colors.error)) { append(REMOVED + line.text) }
+                    DraftLine.Change.ADDED -> withStyle(SpanStyle(colors.primary)) { append(ADDED + line.text) }
+                }
+            }
+        }
     }
 
-    val isWhole = isShownWhole(step)
-
-    return draft
-        .text
-        .lines()
-        .filter { it.isNotBlank() }
-        .drop(n = if (isWhole) 0 else 1)
-        .take(n = if (isWhole) Int.MAX_VALUE else PREVIEW_LINES)
-        .joinToString("\n") { readable(it) }
+    Text(
+        text,
+        modifier,
+        colors.onSurfaceVariant,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = maxLines,
+        style = MaterialTheme.typography.bodySmall
+    )
 }
 
-private fun readable(line: String): String {
-    val marks = LineMarks.of(line)
+internal fun draftsOf(step: ActionStep): List<NoteDraft> = when (step.kind) {
+    ActionKind.MAKE_CARDS -> step.notes.map { NoteDraft(it, step.text.orEmpty()) }
 
-    val words = if (marks.isHeading) {
-        marks.headingTitle
-    } else {
-        line.substring(marks.blockStart)
-    }
+    // Its file is JSON, which says nothing to who reads it.
+    ActionKind.CREATE_CHART -> step.content.map { it.copy(text = step.text.orEmpty()) }
 
-    return MarkdownPatterns
-        .withLinksShown(text = words)
-        .replace(EMPHASIS, "")
-        .replace(CardLine.SOURCE, "")
-        .trimEnd()
+    else -> step.content
+}
+
+/** A web page is long and its address is told; several drafts open would push Do it far away. */
+internal fun isOpenAtFirst(step: ActionStep): Boolean = step.kind != ActionKind.CLIP_URL && draftsOf(step).size == 1
+
+internal fun shownOf(step: ActionStep, draft: NoteDraft): List<DraftLine> = when (step.kind) {
+    ActionKind.CREATE_CHART -> draft.text.lines().map { DraftLine(it) }
+    ActionKind.REWRITE_NOTE -> DraftLines.of(draft.text, step.line)
+    else -> DraftLines.of(draft.text)
 }
