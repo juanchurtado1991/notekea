@@ -1002,6 +1002,10 @@ vaults and a remote that failed.
   the repository) and whose content is in no new file of the vault. A share of the vault or a number of notes would be
   a guess; who made the deletion is known. One is let through, as a person who deletes a note in the file manager means
   it. The app's own trash is the system's, so looking there was not possible.
+- **Found by the review of the pull request:** hidden files were not asked about, so the vault's settings lost with its
+  notes were deleted everywhere after "Bring them back"; what the app moved and put back stayed recorded, and explained
+  a later loss; a note lost between the question and its answer went alone in the next commit, as a deletion. Bringing
+  back now takes all that is lost by then.
 - **Settling a conflict** moved or deleted before it committed, so edits of the last seconds were gone.
 - **Closing** waited for the preferences and the links, not for the bookmarks. **A token the keychain refused** lived in
   memory, and Settings said it was saved.
