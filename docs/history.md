@@ -1007,6 +1007,8 @@ vaults and a remote that failed.
   a later loss; a note lost between the question and its answer went alone in the next commit, as a deletion. Bringing
   back now takes all that is lost by then.
 - **Settling a conflict** moved or deleted before it committed, so edits of the last seconds were gone.
+- **Sync now ran in the Settings screen's scope**, so closing Settings cancelled it and the earlier status came back.
+  The Auto-Test's case 4.2-10 found it, failing on a busy Mac. It and Stop syncing now run in the engine's scope.
 - **Closing** waited for the preferences and the links, not for the bookmarks. **A token the keychain refused** lived in
   memory, and Settings said it was saved.
 

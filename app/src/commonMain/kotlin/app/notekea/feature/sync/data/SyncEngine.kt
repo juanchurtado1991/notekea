@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -102,7 +103,12 @@ class SyncEngine(
         if (running != null) start()
     }
 
-    override suspend fun syncNow() {
+    override suspend fun syncNow() = toTheEnd { sync() }
+
+    // Asked for in a screen, and closing it must not leave it half done with nothing said.
+    private suspend fun toTheEnd(action: suspend () -> Unit) = scope.async { action() }.await()
+
+    private suspend fun sync() {
         cycle.withLock {
             // Read once its turn comes: the vault may have been disconnected while it waited.
             val settings = settingsStore.read(vaultPath)
@@ -179,7 +185,9 @@ class SyncEngine(
 
     private suspend fun putBack(url: String, token: String) = withContext(NonCancellable) { tokens.save(url, token) }
 
-    override suspend fun disconnect() {
+    override suspend fun disconnect() = toTheEnd { leave() }
+
+    private suspend fun leave() {
         // Not `stop`: the vault is still open, and connecting it again starts its sync.
         running?.cancel()
 
@@ -228,7 +236,7 @@ class SyncEngine(
         }
 
         // Answered by hand, so it goes on also in a vault that syncs only by hand.
-        syncNow()
+        sync()
     }
 
     override suspend fun repair(choice: RepairChoice) {
@@ -246,12 +254,12 @@ class SyncEngine(
         while (scope.isActive) {
             val settings = settingsStore.read(vaultPath) ?: return
             delay(settings.intervalMinutes.minutes)
-            if (settings.isAuto) syncNow()
+            if (settings.isAuto) sync()
         }
     }
 
     private suspend fun syncIfAuto() {
-        if (settingsStore.read(vaultPath)?.isAuto == true) syncNow() else readStatus()
+        if (settingsStore.read(vaultPath)?.isAuto == true) sync() else readStatus()
     }
 
     private suspend fun readStatus() = cycle.withLock {
