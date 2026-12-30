@@ -84,7 +84,7 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
     }
 
     if (state.keptHere.isNotEmpty()) {
-        KeptHereDialog(state.keptHere, { sync.onIntent(SyncStatusIntent.OnKeptHereDismiss) })
+        KeptHereDialog(state.keptHere, { sync.onIntent(SyncStatusIntent.OnKeptHereSettle(it)) })
     }
 
     state.review?.let { review ->

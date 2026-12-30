@@ -88,6 +88,10 @@ internal object JGitErrors {
                 SyncError.Interrupted
             }
 
+            throwable is LeftByGitException -> {
+                SyncError.LeftByGit
+            }
+
             throwable is AnotherNotekeaException -> {
                 SyncError.AnotherNotekea
             }

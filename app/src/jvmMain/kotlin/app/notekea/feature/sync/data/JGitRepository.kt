@@ -38,7 +38,7 @@ class JGitRepository(
         token: String?,
         keep: suspend () -> Unit
     ): Outcome<Unit, SyncError> = git(vaultPath, isCreated = true) { git ->
-        UnfinishedMerge.refuse(git.repository)
+        UnfinishedMerge(git.repository).refuse()
         JGitBranches.refuseDetached(git)
 
         val known = JGitBranches.remoteRefs(git)
@@ -58,6 +58,7 @@ class JGitRepository(
                 start.bringing()
                 JGitBranches.followRemote(git)
                 bringIn(git, start::saved)
+                SeenRules(git).follow()
                 start.brought()
             }
 
@@ -172,9 +173,12 @@ class JGitRepository(
 
     override suspend fun acknowledgeKeptHere(
         vaultPath: String,
-        files: List<RelativePath>
+        files: List<RelativePath>,
+        isShared: Boolean
     ) = withContext(dispatchers.io) {
-        PathNotice.KEPT_HERE.told(File(vaultPath, Constants.DOT_GIT), files.map { it.value })
+        val paths = files.map { it.value }
+        if (isShared) opened(vaultPath) { JGitExclude.release(it, paths) }
+        PathNotice.KEPT_HERE.told(File(vaultPath, Constants.DOT_GIT), paths)
     }
 
     override suspend fun pendingChanges(vaultPath: String): Int =
@@ -193,7 +197,7 @@ class JGitRepository(
         notes: List<RelativePath>,
         choice: GoneChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
-        UnfinishedMerge.refuse(git.repository)
+        UnfinishedMerge(git.repository).refuse()
 
         when (choice) {
             GoneChoice.BRING_BACK -> {
@@ -243,7 +247,7 @@ class JGitRepository(
         note: RelativePath,
         choice: ConflictChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
-        UnfinishedMerge.refuse(git.repository)
+        UnfinishedMerge(git.repository).refuse()
 
         locks.moving {
             // What the note holds now is in the history before it is replaced.
@@ -263,7 +267,7 @@ class JGitRepository(
         hold.holding(File(vaultPath)) {
             JGitExclude.ensure(it, NeverShared.ALWAYS)
             removals.follow(vaultPath)
-            keepSyncable(it)
+            keepLineEnds(it)
             settleAttempt(it, kept)
             finishMove(it)
             block(it)
@@ -279,10 +283,12 @@ class JGitRepository(
             val folder = File(vaultPath)
             JGitSettings.use()
 
-            val isRepository = File(folder, Constants.DOT_GIT).isDirectory
+            val gitDir = File(folder, Constants.DOT_GIT)
+            // A linked copy: what it is linked to is not in the vault.
+            if (gitDir.isFile) throw LeftByGitException()
 
             val git = when {
-                isRepository -> {
+                gitDir.isDirectory -> {
                     Git.open(folder)
                 }
 
@@ -318,15 +324,11 @@ class JGitRepository(
         merge.bring(theirs)
     }
 
-    // Notes stay byte for byte, and commit signing is off as nothing here can sign.
-    private fun keepSyncable(git: Git) {
+    // Notes stay byte for byte.
+    private fun keepLineEnds(git: Git) {
         val config = git.repository.config
-        val areLineEndsKept = config.getString(CORE, null, AUTO_CRLF) == FALSE
-        val isSigned = (config.getString(COMMIT, null, GPG_SIGN) ?: FALSE) != FALSE
-        if (areLineEndsKept && !isSigned) return
-
+        if (config.getString(CORE, null, AUTO_CRLF) == FALSE) return
         config.setString(CORE, null, AUTO_CRLF, FALSE)
-        if (isSigned) config.setString(COMMIT, null, GPG_SIGN, FALSE)
         config.save()
     }
 
@@ -334,8 +336,6 @@ class JGitRepository(
         const val MAIN = "main"
         const val CORE = "core"
         const val AUTO_CRLF = "autocrlf"
-        const val COMMIT = "commit"
-        const val GPG_SIGN = "gpgsign"
         const val FALSE = "false"
         const val HIDDEN_PREFIX = "."
         const val FIRST_MESSAGE = "Notekea: the vault before its first sync"

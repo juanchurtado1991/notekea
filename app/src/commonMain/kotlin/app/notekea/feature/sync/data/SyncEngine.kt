@@ -70,8 +70,8 @@ class SyncEngine(
         mutableLeftOut.value = repository.leftOut(vaultPath)
     }
 
-    override suspend fun acknowledgeKeptHere() = notice.withLock {
-        repository.acknowledgeKeptHere(vaultPath, mutableKeptHere.value)
+    override suspend fun acknowledgeKeptHere(isShared: Boolean) = notice.withLock {
+        repository.acknowledgeKeptHere(vaultPath, mutableKeptHere.value, isShared)
         mutableKeptHere.value = repository.keptHere(vaultPath)
     }
 

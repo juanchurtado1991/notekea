@@ -25,10 +25,15 @@ interface GitRepository {
 
     suspend fun acknowledgeLeftOut(vaultPath: String, files: List<RelativePath>)
 
-    /** What the vault's rules left out until a change from another device; it stays on this computer. */
+    /** What the vault's rules left out until they changed; it stays on this computer. */
     suspend fun keptHere(vaultPath: String): List<RelativePath>
 
-    suspend fun acknowledgeKeptHere(vaultPath: String, files: List<RelativePath>)
+    /** [isShared] when the person wants them synced from now on. */
+    suspend fun acknowledgeKeptHere(
+        vaultPath: String,
+        files: List<RelativePath>,
+        isShared: Boolean
+    )
 
     /** Files the last commit could not read: it holds them as they last were. */
     suspend fun unread(vaultPath: String): List<RelativePath>

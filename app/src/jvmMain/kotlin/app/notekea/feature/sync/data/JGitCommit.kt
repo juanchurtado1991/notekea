@@ -31,14 +31,16 @@ internal object JGitCommit {
         val made = removals.of(repository.workTree.path)
 
         HeldIndex.of(repository) { index ->
-            UnfinishedMerge.refuse(repository, index)
+            UnfinishedMerge(repository).refuse(index)
             reviewLeftOut(git)
             val status = VaultFiles.statusOf(git)
+            SeenRules(git).keepUncovered(status)
             val gone = MissingNotes(git, made).goneOf(status, agreed, VaultMove(git).isBringingBack)
             val unread = if (status.isClean) emptySet() else commit(git, index, message, status, gone)
             PathNotice.UNREAD.replace(repository.directory, unread)
         }
 
+        SeenRules(git).follow()
         removals.forget(made)
     }
 
@@ -53,11 +55,12 @@ internal object JGitCommit {
         val new = never.shareableOf(status)
         val large = LargeFiles.leaveOut(git, new + status.modified + status.changed + status.added)
         val nested = NestedRepositories.leaveOut(git, new)
-        val left = (large + nested + status.added.filter(never::has)).toSet()
+        val stuck = MoveRoom(git).stuck
+        val left = (large + nested + status.added.filter(never::has) + stuck).toSet()
 
         val unread = Staging(git, index).stage(new + status.modified - gone - left, gone, left)
         write(git.repository, index, message)
-        return unread
+        return unread + stuck
     }
 
     private fun write(repository: Repository, index: DirCache, message: String) {

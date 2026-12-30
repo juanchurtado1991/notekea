@@ -31,11 +31,14 @@ internal enum class PathNotice(private val file: String) {
         if (paths.isEmpty()) {
             notice.delete()
         } else {
-            notice.writeText(paths.distinct().joinToString(NEW_LINE, postfix = NEW_LINE))
+            notice.writeText(paths.map(::lineOf).distinct().joinToString(NEW_LINE, postfix = NEW_LINE))
         }
     }
 
+    private fun lineOf(path: String): String = path.replace(NEW_LINE, SPACE)
+
     private companion object {
+        const val SPACE = " "
         const val NEW_LINE = "\n"
     }
 }

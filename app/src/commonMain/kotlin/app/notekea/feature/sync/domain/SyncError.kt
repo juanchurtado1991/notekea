@@ -20,6 +20,9 @@ sealed interface SyncError {
 
     data object Interrupted : SyncError
 
+    /** Git has it half way through something, or linked elsewhere, in a way Notekea does not know whole. */
+    data object LeftByGit : SyncError
+
     /** Another Notekea has this vault open, and works in it now. */
     data object AnotherNotekea : SyncError
 

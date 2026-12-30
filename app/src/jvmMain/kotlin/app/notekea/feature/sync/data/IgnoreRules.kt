@@ -12,6 +12,7 @@ internal class IgnoreRules(
     private val repository: Repository,
     private val gitignoreOf: (path: String) -> InputStream?
 ) {
+    private val reader = IgnoreReader(repository)
     private val folders = mutableMapOf<String, Boolean>()
     private val nodes = mutableMapOf<String, IgnoreNode>()
     private val everywhere: List<IgnoreNode> by lazy {
@@ -26,10 +27,10 @@ internal class IgnoreRules(
 
         // The nearest file has the last word.
         val near = generateSequence(folder) { if (it.isEmpty()) null else folderOf(it) }.map {
-            nodeIn(it).checkIgnored(path.removePrefix(it).removePrefix(SEPARATOR), isFolder)
+            reader.isIgnored(nodeIn(it), path.removePrefix(it).removePrefix(SEPARATOR), isFolder)
         }
 
-        val far = everywhere.asSequence().map { it.checkIgnored(path, isFolder) }
+        val far = everywhere.asSequence().map { reader.isIgnored(it, path, isFolder) }
         return (near + far).firstNotNullOfOrNull { it } ?: false
     }
 
@@ -41,7 +42,7 @@ internal class IgnoreRules(
         gitignoreOf(path)?.let(::nodeOf) ?: IgnoreNode()
     }
 
-    private fun nodeOf(rules: InputStream): IgnoreNode = IgnoreNode().apply { rules.use(::parse) }
+    private fun nodeOf(rules: InputStream): IgnoreNode = reader.nodeOf(rules.use(InputStream::readBytes))
 
     private fun folderOf(path: String): String = path.substringBeforeLast(SEPARATOR, "")
 

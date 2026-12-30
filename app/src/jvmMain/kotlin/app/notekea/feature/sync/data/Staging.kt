@@ -24,7 +24,7 @@ internal class Staging(private val git: Git, private val index: DirCache) {
         val unread = mutableSetOf<String>()
         val written = if (changed.isEmpty()) emptyList() else read(changed, unread)
         val editor = index.editor()
-        written.forEach { editor.add(Written(it)) }
+        written.forEach { editor.add(WrittenEntry(it)) }
         gone.forEach { editor.add(DirCacheEditor.DeletePath(it)) }
         putBack(left + unread, editor)
         editor.finish()
@@ -95,10 +95,6 @@ internal class Staging(private val git: Git, private val index: DirCache) {
         }
 
         return entry
-    }
-
-    private class Written(private val written: DirCacheEntry) : DirCacheEditor.PathEdit(written) {
-        override fun apply(entry: DirCacheEntry) = entry.copyMetaData(written)
     }
 
     private class Committed(path: String, private val file: GitFile) : DirCacheEditor.PathEdit(path) {

@@ -12,10 +12,10 @@ interface VaultSync {
 
     suspend fun acknowledgeLeftOut()
 
-    /** Files ignored until a change from another device to the vault's rules. They stay on this computer. */
+    /** Files ignored until the vault's rules changed. They stay on this computer unless the person shares them. */
     val keptHere: StateFlow<List<RelativePath>>
 
-    suspend fun acknowledgeKeptHere()
+    suspend fun acknowledgeKeptHere(isShared: Boolean)
 
     /** Whether our version of a note in conflict was never shared. */
     suspend fun isKeptHere(note: RelativePath): Boolean

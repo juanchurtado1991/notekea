@@ -83,7 +83,7 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `the files kept here show until OK, those not read are named, and a private version says it is`() =
+    fun `the files kept here show until answered, those not read are named, and a private version says it is`() =
         runTest(testDispatcher) {
             sync.privateNotes = setOf(PLAN)
             val viewModel = SyncStatusViewModel(VAULT, VaultSyncs { sync }, store)
@@ -94,7 +94,7 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
             advanceUntilIdle()
             val shown = viewModel.state.value
 
-            viewModel.onIntent(SyncStatusIntent.OnKeptHereDismiss)
+            viewModel.onIntent(SyncStatusIntent.OnKeptHereSettle(isShared = false))
             sync.status.value = SyncStatus.UpToDate
             advanceUntilIdle()
             val after = viewModel.state.value

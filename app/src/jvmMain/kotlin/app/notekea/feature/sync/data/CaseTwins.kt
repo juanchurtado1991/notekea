@@ -5,10 +5,11 @@ import java.io.File
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ObjectId
+import org.eclipse.jgit.lib.Repository
 
 /** Names differing only in case would overwrite each other on macOS and Windows, losing one on commit. */
 internal object CaseTwins {
-    fun isCaseTold(git: Git): Boolean = !File(git.repository.directory, Constants.HEAD.lowercase()).exists()
+    fun isCaseTold(repository: Repository): Boolean = !File(repository.directory, Constants.HEAD.lowercase()).exists()
 
     fun refuse(git: Git, theirs: ObjectId, ours: ObjectId?) {
         val here = GitTree.filesOf(git.repository, ours)

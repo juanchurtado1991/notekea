@@ -1120,7 +1120,9 @@
     <string name="sync_gone_connecting">Faltan varios archivos en la carpeta de esta bóveda. Responde a la pregunta que aparece encima de tus notas y vuelve a conectar.</string>
     <string name="sync_token_unkept">El llavero de esta computadora no guardó el token de sincronización. La sincronización funciona hasta que cierres Notekea; la próxima vez, escribe el token otra vez en Ajustes → Sincronización.</string>
     <string name="sync_kept_here_title">Archivos que se quedan en esta computadora</string>
-    <string name="sync_kept_here">El archivo .gitignore de esta bóveda los dejaba fuera de la sincronización, y con un cambio hecho en otro dispositivo ya no. Notekea los sigue guardando solo en esta computadora. Para sincronizar uno, ponle otro nombre o muévelo a otra carpeta.</string>
+    <string name="sync_kept_here">El archivo .gitignore de esta bóveda los dejaba fuera de la sincronización, y ya no. Notekea los sigue guardando solo en esta computadora. ¿Quieres sincronizarlos?</string>
+    <string name="sync_kept_here_keep">Dejarlos aquí</string>
+    <string name="sync_kept_here_share">Sincronizarlos</string>
     <string name="sync_unread_banner">No se pudieron leer estos archivos, así que tus otros dispositivos conservan la última versión sincronizada: %1$s. Puede que otro programa los tenga abiertos o que estén solo en OneDrive o iCloud. Todo lo demás está sincronizado.</string>
     <plurals name="sync_status_unread">
         <item quantity="one">No se pudo leer %1$d archivo</item>
@@ -1173,6 +1175,7 @@
     <string name="error_details">Detalles técnicos</string>
     <string name="sync_error_failed">La sincronización no pudo terminar. Tus notas siguen en esta computadora. Inténtalo de nuevo en un rato; si sigue fallando, usa Informar de un problema en Ajustes → Acerca de.</string>
     <string name="sync_error_interrupted">Una sincronización interrumpida dejó esta bóveda a medio combinar. Repárala antes de conectar.</string>
+    <string name="sync_error_left_by_git">Git tiene esta bóveda a medias de algo, o enlazada a otro repositorio, de un modo que Notekea no sabe manejar. No cambió nada: termínalo o deshazlo con el programa que lo empezó y vuelve a sincronizar.</string>
     <string name="video_play">Reproducir</string>
     <string name="video_pause">Pausar</string>
     <string name="video_position">Posición en el video</string>

@@ -30,5 +30,5 @@ sealed interface SyncStatusIntent {
 
     data object OnLeftOutDismiss : SyncStatusIntent
 
-    data object OnKeptHereDismiss : SyncStatusIntent
+    data class OnKeptHereSettle(val isShared: Boolean) : SyncStatusIntent
 }

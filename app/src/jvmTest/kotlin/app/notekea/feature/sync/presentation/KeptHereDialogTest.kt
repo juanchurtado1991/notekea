@@ -13,21 +13,21 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class KeptHereDialogTest {
     @Test
-    fun `each file that stays here is named, with why, and OK closes it`() = runComposeUiTest {
-        var closed = 0
+    fun `each file that stays here is named, with why, and may be kept here or synced`() = runComposeUiTest {
+        val answers = mutableListOf<Boolean>()
 
         setContent {
-            NotekeaTheme(false) { KeptHereDialog(listOf(RelativePath("Private/Diary.md")), { closed++ }) }
+            NotekeaTheme(false) { KeptHereDialog(listOf(RelativePath("Private/Diary.md"))) { answers += it } }
         }
 
         val named = listOf("Private/Diary.md", "stay on this computer", ".gitignore").map {
             onAllNodesWithText(it, true).fetchSemanticsNodes().size
         }
 
-        onNodeWithText("OK").performClick()
+        listOf("Keep here", "Sync them").forEach { onNodeWithText(it).performClick() }
         waitForIdle()
 
-        assertEquals(listOf(1, 1, 1) to 1, named to closed)
+        assertEquals(listOf(1, 1, 1) to listOf(false, true), named to answers)
     }
 
     @Test
