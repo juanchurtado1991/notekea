@@ -240,9 +240,14 @@ class SyncLosesNothingTest : TwoComputers("notekea-nothing-lost") {
         connect(laptop)
         File(laptop, ".git/info/exclude").writeText("Secret.md\n/Draft.md\nPrivate.md\n")
 
-        Git.open(laptop).use { JGitExclude.takeBack(it, "Draft.md") }
+        Git.open(laptop).use {
+            JGitExclude.takeBack(it, "Draft.md")
+            JGitExclude.add(it, listOf("Film.mp4"))
+            JGitExclude.takeBack(it, "Film.mp4")
+        }
 
-        assertEquals(listOf("Secret.md", "Private.md"), File(laptop, ".git/info/exclude").readLines())
+        val kept = File(laptop, ".git/info/exclude").readLines().filter { it.isNotEmpty() }
+        assertEquals(listOf("Secret.md", "Private.md"), kept)
     }
 
     @Test
