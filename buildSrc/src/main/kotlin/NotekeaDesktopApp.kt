@@ -24,7 +24,7 @@ fun JvmApplication.notekeaDesktopApp(project: Project) {
     // Skiko and java-llama.cpp load native libraries; without this the JVM warns on every launch.
     jvmArgs += "--enable-native-access=ALL-UNNAMED"
     jvmArgs += memoryJvmArgs()
-    jvmArgs += "-Dnotekea.version=${NotekeaVersions.displayVersion(project)}"
+    NotekeaVersions.displayVersion(project)?.let { jvmArgs += "-Dnotekea.version=$it" }
     jvmArgs += VideoPlayerNatives.LIBRARY_PATH
     nativeDistributions {
         appResourcesRootDir.set(project.layout.buildDirectory.dir("app-resources"))

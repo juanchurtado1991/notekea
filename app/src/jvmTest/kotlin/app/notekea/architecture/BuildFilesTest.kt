@@ -65,7 +65,6 @@ class BuildFilesTest {
             "ignoreFailures",
             "--enable-native-access",
             "checkRuntimeModules",
-            "0.1.0-alpha",
             "project(\":"
         )
     }

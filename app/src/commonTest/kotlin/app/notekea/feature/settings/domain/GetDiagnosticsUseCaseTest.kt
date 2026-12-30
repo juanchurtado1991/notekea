@@ -12,7 +12,7 @@ class GetDiagnosticsUseCaseTest {
         "C:\\Users\\ana",
         operatingSystemVersion = "10.0",
         javaVersion = "21.0.11",
-        appVersion = "0.1.0-alpha (m1-rc1)"
+        appVersion = "m5-rc1"
     )
 
     @Test
@@ -26,7 +26,7 @@ class GetDiagnosticsUseCaseTest {
         assertEquals(
             listOf(
                 "Notekea diagnostics",
-                "Version: 0.1.0-alpha (m1-rc1)",
+                "Version: m5-rc1",
                 "OS: Windows 11 10.0",
                 "Java: 21.0.11",
                 "Recent log:",
