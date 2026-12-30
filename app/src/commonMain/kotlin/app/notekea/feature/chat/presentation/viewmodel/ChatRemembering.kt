@@ -56,7 +56,7 @@ internal class ChatRemembering(
             host.changing {
                 val done = runner.run(listOf(step), host.notes)
                 host.reduce { it.copy(isMemoryUnwritten = done is Outcome.Failure) }
-                if (done is Outcome.Failure) host.logger.w { "$NOT_KEPT_MESSAGE: ${done.error}" }
+                if (done is Outcome.Failure) host.logger.w { "$NOT_KEPT_MESSAGE: ${done.error::class.simpleName}" }
             }
         }
     }
