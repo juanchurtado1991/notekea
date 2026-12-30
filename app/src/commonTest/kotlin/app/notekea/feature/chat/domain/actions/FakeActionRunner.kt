@@ -17,6 +17,8 @@ class FakeActionRunner : ActionRunner {
 
     var refusal: ActionProblem? = null
 
+    var broken: Throwable? = null
+
     val gate = Gate()
 
     override suspend fun find(
@@ -36,6 +38,7 @@ class FakeActionRunner : ActionRunner {
     ): Outcome<DonePlan, ActionProblem> {
         gate.pass()
         ran += steps
+        broken?.let { throw it }
         return refusal?.let { Outcome.Failure(it) } ?: Outcome.Success(done)
     }
 
@@ -46,6 +49,7 @@ class FakeActionRunner : ActionRunner {
 
     override suspend fun undo(vaultPath: String, done: DonePlan): Outcome<Unit, ActionProblem> {
         undone += done
+        broken?.let { throw it }
         return Outcome.Success(Unit)
     }
 }

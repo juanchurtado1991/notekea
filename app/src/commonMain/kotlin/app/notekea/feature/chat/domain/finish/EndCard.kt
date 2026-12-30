@@ -48,6 +48,7 @@ internal class EndCard(
             said,
             listOfNotNull(
                 unasked.takeIf { it.isNotEmpty() }?.let { ActionProblem.NotesUnasked(it) },
+                ActionProblem.NotesUnreviewed.takeIf { review.isLeftUndone(state) },
                 ActionProblem.EndedEarly.takeIf { isCut }
             ),
             report

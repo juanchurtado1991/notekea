@@ -13,10 +13,11 @@ import app.notekea.feature.chat.presentation.model.ChatEntry
 import app.notekea.feature.chat.presentation.model.ChatIntent
 
 internal class ChatActions(
-    private val vaultPath: String,
-    private val actionRunner: ActionRunner,
+    vaultPath: String,
+    actionRunner: ActionRunner,
     private val host: ChatHost
 ) {
+    private val runner = CaughtRunner(vaultPath, actionRunner, host.logger)
     private val undoing = mutableSetOf<Long>()
 
     suspend fun confirm(entry: ChatEntry) {
@@ -37,7 +38,7 @@ internal class ChatActions(
         host.update(entry.id) { it.copy(action = action.copy(ActionStatus.RUNNING)) }
 
         when (
-            val done = actionRunner.run(vaultPath, action.steps, host.notes)
+            val done = runner.run(action.steps, host.notes)
         ) {
             is Outcome.Success -> {
                 host.update(entry.id) {
@@ -97,7 +98,7 @@ internal class ChatActions(
         if (!undoing.add(entry.id)) return
 
         val undone = try {
-            actionRunner.undo(vaultPath, done)
+            runner.undo(done)
         } finally {
             undoing -= entry.id
         }

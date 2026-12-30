@@ -55,6 +55,7 @@ import app.notekea.feature.chat.presentation.view.ChatMemoryRing
 import app.notekea.feature.chat.presentation.view.ChatMessages
 import app.notekea.feature.chat.presentation.view.ChatModelLabel
 import app.notekea.feature.chat.presentation.view.ChatNotice
+import app.notekea.feature.chat.presentation.view.ChatWarningLine
 import app.notekea.feature.chat.presentation.view.ChatWorkChips
 import app.notekea.feature.chat.presentation.view.LocalVaultFolders
 import app.notekea.resources.Res
@@ -62,6 +63,7 @@ import app.notekea.resources.chat_clear
 import app.notekea.resources.chat_compact
 import app.notekea.resources.chat_copy
 import app.notekea.resources.chat_index_wait
+import app.notekea.resources.chat_memory_unwritten
 import app.notekea.resources.chat_more
 import app.notekea.resources.chat_placeholder
 import app.notekea.resources.chat_scope_folder
@@ -132,6 +134,8 @@ private fun ChatColumn(
 
         if (isReady) {
             Column(Modifier.padding(NotekeaDimensions.SpacingS)) {
+                if (state.isMemoryUnwritten) ChatWarningLine(stringResource(Res.string.chat_memory_unwritten))
+
                 ChatAttachedFile(
                     { onIntent(ChatIntent.OnAttachedRemove) },
                     { onIntent(ChatIntent.OnAttachedAsk(it)) },

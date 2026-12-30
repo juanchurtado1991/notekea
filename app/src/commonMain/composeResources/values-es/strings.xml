@@ -755,6 +755,7 @@
     <string name="model_none_title">Todavía no hay modelo de IA</string>
     <string name="chat_remembered">Lo recordaré: %1$s.</string>
     <string name="chat_memory_full">Mi memoria ya es más larga de lo que puedo leer de una vez, así que algunas líneas quedan fuera: Ajustes → Memoria del chat muestra cuáles, y allí puedes olvidar lo que ya no necesites.</string>
+    <string name="chat_memory_unwritten">No pude escribir eso en mi memoria, así que sigue como estaba. Revisa que se pueda escribir en el archivo notekea/Memory.md e inténtalo de nuevo.</string>
     <string name="chat_not_found">No encontré esto en tus notas.</string>
     <string name="chat_person_withheld">No busco a personas particulares en internet.</string>
     <string name="chat_web_offline">No pude llegar a internet. Revisa la conexión y pídemelo otra vez.</string>
@@ -1290,6 +1291,7 @@
     <string name="chat_problem_hour_unkept">la hora de «%1$s»: una tarea guarda solo el día, y Notekea no puede avisarte.</string>
     <string name="chat_problem_no_reminders">el aviso: Notekea no puede avisarte de nada, así que esto es una tarea en tu nota.</string>
     <string name="chat_problem_notes_unasked">%1$s, que tu petición no parece pedir. Si sí la pide, dímelo y lo añado.</string>
+    <string name="chat_problem_notes_unreviewed">Son demasiadas notas para comprobar una por una que cada una es lo que pediste. Revísalas antes de seguir.</string>
     <string name="chat_problem_ended_early">Me detuve antes de terminar, así que puede faltar algo de lo que pediste. Dime que siga para el resto.</string>
     <string name="chat_problem_link_to_itself">Dejé fuera un enlace de una nota a sí misma.</string>
     <string name="chat_problem_shared">Hay más de una nota o carpeta llamada “%1$s” (%2$s), así que no cambié nada: dime cuál, con su carpeta.</string>
@@ -1365,6 +1367,7 @@
     <string name="chat_site_none">Ninguna página de %1$s que no hayas recortado parece responder esto.</string>
     <string name="chat_site_clip">Recortar y responder (%1$d)</string>
     <string name="chat_problem_cannot_undo">No se pudo deshacer todo: Notekea se cerró desde entonces, una nota o carpeta cambió, o algo fue a la papelera. Lo que no se deshizo queda como lo dejó la acción.</string>
+    <string name="chat_problem_broken">Algo falló en Notekea mientras hacía esto, así que no terminó. Mira las notas de arriba antes de pedirlo otra vez.</string>
     <string name="rail_suggestions">Sugerencias</string>
     <string name="tab_suggestions">Sugerencias</string>
     <string name="suggestions_for_notes">Para tus notas</string>

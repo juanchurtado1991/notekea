@@ -4,6 +4,7 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.ui.mvi.ViewModelTestBase
+import app.notekea.feature.chat.domain.actions.ActionProblem
 import app.notekea.feature.chat.domain.actions.FakeActionRunner
 import app.notekea.feature.chat.domain.turn.RouteReply
 import app.notekea.feature.chat.presentation.model.ActionStatus
@@ -71,6 +72,43 @@ class ChatUndoTwiceTest : ViewModelTestBase() {
                     .action
                     ?.status
             )
+        )
+    }
+
+    @Test
+    fun `a change that breaks ends the card as failed, and so does its Undo`() = runTest(testDispatcher) {
+        val viewModel = ready(chatViewModel(engine, runner = runner), emptyList())
+
+        fun action() = viewModel.state.value.entries
+            .last()
+            .action
+            ?.let { it.status to it.problem }
+
+        ask(viewModel, "create a note Groceries")
+        val id = viewModel.state.value.entries
+            .last()
+            .id
+
+        runner.broken = IllegalStateException("the disk is gone")
+        send(viewModel, ChatIntent.OnActionConfirm(id))
+        val broken = action()
+
+        calls = 0
+        runner.broken = null
+        ask(viewModel, "create a note Groceries")
+        val next = viewModel.state.value.entries
+            .last()
+            .id
+        send(viewModel, ChatIntent.OnActionConfirm(next))
+        runner.broken = IllegalStateException("the disk is gone")
+        send(viewModel, ChatIntent.OnActionUndo(next))
+
+        assertEquals(
+            listOf<Any?>(
+                ActionStatus.FAILED to ActionProblem.Broken,
+                ActionStatus.FAILED to ActionProblem.CannotUndo
+            ),
+            listOf(broken, action())
         )
     }
 

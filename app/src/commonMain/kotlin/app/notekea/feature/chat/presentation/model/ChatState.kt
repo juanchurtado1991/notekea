@@ -25,7 +25,8 @@ data class ChatState(
     val attached: AttachedFile? = null,
     val isDropping: Boolean = false,
     val isReading: Boolean = false,
-    val attachProblem: AttachProblem? = null
+    val attachProblem: AttachProblem? = null,
+    val isMemoryUnwritten: Boolean = false
 ) {
     val isAnswering: Boolean get() = entries.lastOrNull()?.isAnswering == true
 

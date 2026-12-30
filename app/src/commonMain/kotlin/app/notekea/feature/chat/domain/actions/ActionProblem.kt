@@ -55,6 +55,8 @@ sealed interface ActionProblem {
 
     data class NotesUnasked(val names: List<String>) : ActionProblem
 
+    data object NotesUnreviewed : ActionProblem
+
     data object EndedEarly : ActionProblem
 
     data object NotBacked : ActionProblem
@@ -68,6 +70,8 @@ sealed interface ActionProblem {
     data class TagsUnreadable(val name: String) : ActionProblem
 
     data object CannotUndo : ActionProblem
+
+    data object Broken : ActionProblem
 
     data class PageFailed(val reason: PageProblem, val url: String? = null) : ActionProblem
 
