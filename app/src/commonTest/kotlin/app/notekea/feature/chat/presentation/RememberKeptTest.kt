@@ -192,6 +192,21 @@ class RememberKeptTest : ViewModelTestBase() {
         assertEquals(listOf(true, false, true), said)
     }
 
+    @Test
+    fun `that a line was not kept goes with any later request, and with the chat`() = runTest(testDispatcher) {
+        runner.refusal = ActionProblem.NotWritten("Memory")
+
+        val after = listOf(ChatIntent.OnRequest("summarize my week"), ChatIntent.OnClearHistory).map { next ->
+            val viewModel = ready(chatViewModel(FakeLlmEngine(), runner = runner), emptyList())
+            send(viewModel, ChatIntent.OnRemember("Laura is Laura Castro"))
+            val isSaid = viewModel.state.value.isMemoryUnwritten
+            send(viewModel, next)
+            isSaid to viewModel.state.value.isMemoryUnwritten
+        }
+
+        assertEquals(List(size = 2) { true to false }, after)
+    }
+
     private companion object {
         const val REMEMBER = """{"tool":"remember","line":"my dentist is Dr. Ruiz","section":"people"}"""
         const val LINE = "the line"
