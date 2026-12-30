@@ -188,6 +188,20 @@ class SyncKeepsPrivateTest : TwoComputers("notekea-private") {
     }
 
     @Test
+    fun `nothing is asked about a folder a lost list kept out whose notes are all shared already`() {
+        laptop.write("Private/Plan.md", "# Shared before the list")
+        connect(laptop)
+        laptop.write(".gitignore", "Private/\nDraft.md\n")
+        laptop.write("Draft.md", SECRET)
+        sync(laptop)
+        File(laptop, ".gitignore").delete()
+
+        sync(laptop)
+
+        assertEquals(listOf("Draft.md"), runBlocking { git.keptHere(laptop.path) }.map { it.value })
+    }
+
+    @Test
     fun `nothing is asked about what is no longer in the vault`() {
         laptop.write(".gitignore", "Private/\n")
         laptop.write("Private/Diary.md", SECRET)
