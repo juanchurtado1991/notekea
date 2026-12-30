@@ -133,7 +133,7 @@ private fun SuiteBuilder.nativeTitleBar() {
 
         steps(
             "$OPEN_PLAYGROUND\n2. Abre algunas notas y mira la parte de arriba de la ventana.\n3. " +
-                "Oculta la barra lateral (Ctrl+\\, Cmd+\\ en macOS) y vuelve a mirar.\n4. En macOS, " +
+                "Oculta la barra lateral (Ctrl+Shift+E, Cmd+Shift+E en macOS) y vuelve a mirar.\n4. En macOS, " +
                 "arrastra la ventana desde la fila de las pestañas y haz doble clic en un espacio vacío " +
                 "de esa fila."
         )
