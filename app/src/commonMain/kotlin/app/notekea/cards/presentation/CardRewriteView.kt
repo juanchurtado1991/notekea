@@ -10,12 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.cards.domain.ProposedCard
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.study_keep_old
@@ -103,36 +101,6 @@ private fun Proposal(rewrite: ProposedCard, onUse: () -> Unit, onKeep: () -> Uni
                 stringResource(Res.string.study_keep_old),
                 onKeep,
                 style = NotekeaButtonStyle.TEXT
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun CardRewritePreview() {
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
-            CardRewrite(
-                false,
-                false,
-                {},
-                {},
-                {},
-                null
-            )
-
-            CardRewrite(
-                false,
-                false,
-                {},
-                {},
-                {},
-                ProposedCard(
-                    "Which tram goes up to Alfama?",
-                    "The 28",
-                    "The 28 tram climbs from Baixa up to Alfama."
-                )
             )
         }
     }

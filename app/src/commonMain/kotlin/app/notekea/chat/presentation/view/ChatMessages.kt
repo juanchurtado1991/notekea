@@ -32,15 +32,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.EntryFeedback
 import app.notekea.chat.presentation.viewmodel.SavedAnswer
@@ -48,7 +45,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -462,20 +458,4 @@ private fun TurnDivider() {
             .height(height = NotekeaDimensions.BorderWidth)
             .background(MaterialTheme.colorScheme.outlineVariant)
     )
-}
-
-@Preview
-@Composable
-private fun ChatMessagesPreview() {
-    NotekeaPreviewThemes {
-        Box(
-            Modifier.size(320.dp, 420.dp)
-        ) { ChatMessages(ChatPreviewData.state.entries, {}) }
-    }
-}
-
-@Preview
-@Composable
-private fun ChatFailedPreview() {
-    NotekeaPreviewThemes { ChatFailed(ChatError.Clip) {} }
 }

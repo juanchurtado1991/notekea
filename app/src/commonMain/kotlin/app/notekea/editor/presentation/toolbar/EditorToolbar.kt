@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,26 +15,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.label
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.resources.Res
 import app.notekea.resources.editor_find
 import app.notekea.resources.editor_source
-import app.notekea.resources.format_bold
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val LEADING_MAX_WIDTH_DP = 220
-private const val PREVIEW_WIDTH_DP = 760
 
 /**
  * The toolbar after [leading]: the formatting groups, marked while the cursor is in their format ([active]), then
@@ -132,43 +126,3 @@ internal fun ToolbarButton(
         isColoredOnHover = true
     )
 }
-
-@Preview
-@Composable
-private fun EditorToolbarPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            EditorToolbar(
-                true,
-                setOf(ToolbarFormat.BOLD, ToolbarFormat.CHECKLIST),
-                PropertyChoices(),
-                EditorPreviewData.platformConventions,
-                {}
-            )
-
-            EditorToolbar(
-                false,
-                emptySet(),
-                PropertyChoices(),
-                EditorPreviewData.platformConventions,
-                {}
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun ToolbarButtonPreview() {
-    NotekeaPreviewThemes {
-        ToolbarButton(
-            NotekeaIcons.Bold,
-            Res.string.format_bold,
-            {
-            },
-            PREVIEW_HINT
-        )
-    }
-}
-
-private const val PREVIEW_HINT = "Ctrl+B"

@@ -45,19 +45,15 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.StateAlphas
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.motionTween
 
 private const val MAX_LINES = 6
 private const val BUTTON_DP = 26
-private const val PREVIEW_WIDTH_DP = 300
-private const val PREVIEW_PLACEHOLDER = "Ask about your notes…"
 
 /**
  * A prompt field: Enter sends, Shift+Enter breaks the line, Esc stops a running reply; [isCompact] puts the button
@@ -244,38 +240,6 @@ private fun PromptButton(isRunning: Boolean, canSend: Boolean, label: String, on
                     colors.onPrimary
                 )
             }
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaPromptFieldPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaPromptField(
-                "",
-                {},
-                PREVIEW_PLACEHOLDER,
-                "Send",
-                "Stop",
-                false,
-                false,
-                {},
-                {}
-            )
-
-            NotekeaPromptField(
-                "How much water goes into the dough?",
-                {},
-                PREVIEW_PLACEHOLDER,
-                "Send",
-                "Stop",
-                true,
-                false,
-                {},
-                {}
-            )
         }
     }
 }

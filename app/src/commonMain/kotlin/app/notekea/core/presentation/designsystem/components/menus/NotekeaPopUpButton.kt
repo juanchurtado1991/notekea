@@ -22,18 +22,14 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val ARROW_BOX_DP = 16
 private const val ARROW_INSET_DP = 3
 private const val ARROW_RADIUS_DP = 4
-private const val PREVIEW_CHOICE = "Español"
-private const val PREVIEW_LABEL = "Language"
 
 /** A macOS-style pop-up button; its menu opens under it, so the button stays in sight. */
 @Composable
@@ -102,20 +98,6 @@ private fun PopUpArrows() {
             null,
             Modifier.size(NotekeaDimensions.BadgeIconSize),
             MaterialTheme.colorScheme.onPrimary
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaPopUpButtonPreview() {
-    NotekeaPreviewThemes {
-        NotekeaPopUpButton(
-            PREVIEW_CHOICE,
-            listOf(
-                NotekeaMenuItem(PREVIEW_CHOICE, {}, isChecked = true)
-            ),
-            PREVIEW_LABEL
         )
     }
 }

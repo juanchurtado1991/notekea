@@ -9,15 +9,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.turn.Chosen
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_remember_choice
@@ -73,22 +70,5 @@ internal fun ChatAskedOptions(
 
             NotekeaMutedText(replyString(Res.string.chat_remember_where, remembering.said))
         }
-    }
-}
-
-@Preview
-@Composable
-private fun ChatAskedOptionsPreview() {
-    NotekeaPreviewThemes {
-        ChatAskedOptions(
-            listOf("Laura Castro", "Laura Méndez"),
-            remembering = Remembering(
-                "Laura",
-                listOf(RelativePath("People/Laura Castro.md"))
-            ),
-            choices = emptyMap(),
-            onChoose = {},
-            onRemember = {}
-        )
     }
 }

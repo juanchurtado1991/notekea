@@ -1,12 +1,8 @@
 package app.notekea.connections.presentation
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -16,16 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.IndexRunError
-import app.notekea.core.notes.domain.index.PassageSnippet
 import app.notekea.core.notes.domain.index.RelatedNote
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaPassageRow
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -176,46 +168,9 @@ private fun LinkedRow(path: RelativePath, actions: ConnectionActions) {
     }
 }
 
-@Preview
-@Composable
-private fun RelatedItemsPreview() {
-    val snippet = PassageSnippet(
-        PREVIEW_TEXT,
-        0..PREVIEW_TEXT.lastIndex
-    )
-
-    val state = RelatedNotesState(
-        related = listOf(
-            RelatedNote(RelativePath(PREVIEW_NOTE), 1f, snippet)
-        ),
-        linked = listOf(RelativePath(PREVIEW_LINKED)),
-        isIndexReady = true
-    )
-
-    NotekeaPreviewThemes {
-        LazyColumn(Modifier.height(PREVIEW_HEIGHT_DP.dp)) {
-            relatedItems(
-                state,
-                {},
-                ConnectionActions(
-                    {},
-                    { _, _ -> },
-                    {},
-                    {}
-                ),
-                { it() }
-            )
-        }
-    }
-}
-
 private const val HEADER_ITEM = "related-header"
 private const val LINKED_HEADER_ITEM = "linked-header"
 private const val LINKED_ITEM = "linked"
 private const val LINKED_KEY_PREFIX = "linked:"
-private const val PREVIEW_HEIGHT_DP = 200
 private const val RELATED_ITEM = "related"
 private const val RELATED_PREFIX = "related:"
-private const val PREVIEW_NOTE = "Recipes/Tomato soup.md"
-private const val PREVIEW_LINKED = "Recipes/Weekly menu.md"
-private const val PREVIEW_TEXT = "Summer tomatoes from the beds make it sweeter."

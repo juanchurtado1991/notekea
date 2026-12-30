@@ -10,12 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.cards.presentation.StudyContent
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalChartPicture
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.editor.presentation.EditorScreen
@@ -43,12 +41,9 @@ import app.notekea.suggestions.presentation.view.SuggestionsContent
 import app.notekea.tasks.presentation.TasksContent
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.TreeSort
-import app.notekea.tree.presentation.filepreview.PreviewNoteContent
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import app.notekea.tree.presentation.view.EntryMenuArea
-import app.notekea.tree.presentation.view.SidebarRailActions
 import app.notekea.tree.presentation.view.VaultTreeContent
 import org.jetbrains.compose.resources.stringResource
 
@@ -366,19 +361,6 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
         isBookmarked = path in state.bookmarks,
         footer = context.footer
     )
-}
-
-@Preview
-@Composable
-private fun VaultWorkspacePreview() {
-    NotekeaPreviewThemes {
-        VaultTreeContent(
-            TreePreviewData.state(),
-            TreePreviewData.VAULT_NAME,
-            {},
-            SidebarRailActions()
-        ) { PreviewNoteContent(TreePreviewData.state().selectedPath) }
-    }
 }
 
 // How many suggestions the vault has: read where the rail's badge is drawn.

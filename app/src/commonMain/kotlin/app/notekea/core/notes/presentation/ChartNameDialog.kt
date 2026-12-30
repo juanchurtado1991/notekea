@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NotesError
@@ -30,8 +29,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaDialogButton
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
 import app.notekea.core.presentation.designsystem.components.NotekeaListItem
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chart_name_cancel
@@ -150,22 +147,4 @@ private fun Subtitle(text: String) {
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-}
-
-@Preview
-@Composable
-private fun ChartNameDialogPreview() {
-    NotekeaPreviewThemes {
-        ChartNameDialog(
-            listOf(
-                RelativePath("Shop/Orders.canvas"),
-                RelativePath("Plan.canvas")
-            ),
-            error = null,
-            platformConventions = PreviewPlatformConventions.linux,
-            onName = {},
-            onPick = {},
-            onDismiss = {}
-        )
-    }
 }

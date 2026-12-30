@@ -1,24 +1,18 @@
 package app.notekea.core.presentation.platform
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import app.notekea.core.appearance.domain.UiZoomLevels
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.zoomInShortcut
 import app.notekea.core.platform.domain.zoomOutShortcut
 import app.notekea.core.platform.domain.zoomResetShortcut
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import org.koin.compose.viewmodel.koinViewModel
-
-private const val PREVIEW_TEXT = "Zoomed text"
 
 /**
  * [content], the whole window, drawn at the app's zoom, changed by the platform's zoom shortcuts one [UiZoomLevels]
@@ -81,15 +75,3 @@ private fun ZoomedContent(
 
 /** The window's zoom; 100 % outside [UiZoom]. */
 val LocalUiZoom = staticCompositionLocalOf { UiZoomState() }
-
-@Preview
-@Composable
-private fun UiZoomPreview() {
-    NotekeaPreviewThemes {
-        ZoomedContent(
-            UiZoomLevels.MAX,
-            PreviewPlatformConventions.linux,
-            {}
-        ) { Text(PREVIEW_TEXT) }
-    }
-}

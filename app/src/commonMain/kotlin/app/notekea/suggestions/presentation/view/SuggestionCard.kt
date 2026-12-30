@@ -3,7 +3,6 @@ package app.notekea.suggestions.presentation.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,15 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.readableDate
@@ -52,8 +48,6 @@ import app.notekea.resources.suggestions_tasks_title
 import app.notekea.resources.suggestions_where
 import app.notekea.suggestions.domain.Suggestion
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_DATE = "2026-12-01"
 
 @Composable
 internal fun SuggestionCard(
@@ -225,41 +219,4 @@ private fun tasksOf(suggestion: Suggestion.TasksLeft): String {
     val more = suggestion.tasks.size - 1
     if (more == 0) return first
     return stringResource(resource = Res.string.suggestions_tasks_more, first, more)
-}
-
-@Preview
-@Composable
-private fun SuggestionCardPreview() {
-    val path = RelativePath("Recipes/Arepas.md")
-
-    NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            SuggestionCard(
-                Suggestion.BrokenLink(
-                    path,
-                    12,
-                    "Hogao",
-                    0..5
-                ),
-                {},
-                {},
-                {}
-            )
-
-            SuggestionCard(
-                Suggestion.DateComing(
-                    path,
-                    3,
-                    "The contract ends 2026-12-01",
-                    CalendarDate.ofIso(PREVIEW_DATE) ?: return@Column,
-                    0..10
-                ),
-                {},
-                {},
-                {}
-            )
-
-            Spacer(Modifier.size(NotekeaDimensions.SpacingS))
-        }
-    }
 }

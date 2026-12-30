@@ -40,18 +40,15 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaStatusPill
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaHorizontalScrollbar
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.query.domain.BoardCard
 import app.notekea.query.domain.BoardColumn
 import app.notekea.query.presentation.model.QueryIntent
 import app.notekea.resources.Res
@@ -257,25 +254,6 @@ private fun NewNote(onClick: () -> Unit) {
             stringResource(Res.string.kanban_new_note),
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurfaceVariant
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun KanbanBoardPreview() {
-    NotekeaPreviewThemes {
-        KanbanBoard(
-            listOf(
-                BoardColumn(
-                    "TODO",
-                    listOf(BoardCard(RelativePath("Ideas.md")))
-                ),
-                BoardColumn("DONE", emptyList())
-            ),
-            listOf("TODO", "IN PROGRESS", "DONE"),
-            true,
-            {}
         )
     }
 }

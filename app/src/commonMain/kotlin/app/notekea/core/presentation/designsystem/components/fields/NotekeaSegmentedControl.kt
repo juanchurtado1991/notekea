@@ -18,15 +18,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-private const val PREVIEW_CHAT = "Chat"
 private const val SEGMENT_GAP_DP = 2
-private const val PREVIEW_INSPECTOR = "Inspector"
 private const val SEGMENT_ICON_DP = 14
 private const val SEGMENT_VERTICAL_PADDING_DP = 4
 
@@ -85,21 +80,6 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
                 .labelMedium
                 .copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
             color = segmentInk(isSelected, colors)
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaSegmentedControlPreview() {
-    NotekeaPreviewThemes {
-        NotekeaSegmentedControl(
-            listOf(
-                NotekeaSegment(icon = NotekeaIcons.Inspector, label = PREVIEW_INSPECTOR),
-                NotekeaSegment(icon = NotekeaIcons.Chat, label = PREVIEW_CHAT)
-            ),
-            0,
-            {}
         )
     }
 }

@@ -15,17 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_LOCATE = "Locate…"
-private const val PREVIEW_PATH = "attachments/plate.png"
-private const val PREVIEW_TITLE = "This file is missing"
 
 /**
  * Placeholder for an embedded file that cannot be found, with a button to choose it, which then takes the embed's
@@ -84,18 +78,5 @@ fun NotekeaMissingFile(
                 )
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaMissingFilePreview() {
-    NotekeaPreviewThemes {
-        NotekeaMissingFile(
-            PREVIEW_TITLE,
-            PREVIEW_PATH,
-            PREVIEW_LOCATE,
-            {}
-        )
     }
 }

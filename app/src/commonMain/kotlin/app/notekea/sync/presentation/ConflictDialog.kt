@@ -15,15 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaDialogButtons
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.sync_conflict_explain
@@ -128,20 +125,4 @@ private fun Choices(onChoose: (ConflictChoice) -> Unit) {
         ),
         Modifier.fillMaxWidth()
     )
-}
-
-@Preview
-@Composable
-private fun ConflictDialogPreview() {
-    NotekeaPreviewThemes {
-        ConflictDialog(
-            ConflictReview(
-                RelativePath("Plan.md"),
-                "# Plan\n\nBuy seeds on Monday.\n",
-                "# Plan\n\nBuy seeds on Friday.\n"
-            ),
-            {},
-            {}
-        )
-    }
 }

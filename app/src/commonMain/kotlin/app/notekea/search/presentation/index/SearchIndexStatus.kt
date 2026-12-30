@@ -1,27 +1,21 @@
 package app.notekea.search.presentation.index
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaStatusRing
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusLabel
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopover
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
 import app.notekea.resources.search_index_indexing
 import app.notekea.resources.search_index_ready
 import app.notekea.resources.search_index_tooltip
 import app.notekea.resources.search_index_unavailable
-import app.notekea.search.domain.IndexProgress
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val PERCENT = 100
-private const val PREVIEW_READY = 1204
-private const val PREVIEW_TOTAL = 4
 
 /**
  * The search index in the status bar: "Indexing · 28 %" with a ring while running, "1,204 notes ready to search" after,
@@ -80,22 +74,6 @@ fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> 
             NotekeaPopover({ onIntent(SearchIndexIntent.OnDetailsDismiss) }) {
                 SearchIndexDetails(state, onIntent)
             }
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun SearchIndexStatusPreview() {
-    val running = SearchIndexState(
-        true,
-        IndexProgress(PREVIEW_TOTAL, 1)
-    )
-
-    NotekeaPreviewThemes {
-        Column {
-            SearchIndexStatus(running, {})
-            SearchIndexStatus(SearchIndexState(readyNotes = PREVIEW_READY), {})
         }
     }
 }

@@ -9,19 +9,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val BAR_WIDTH_DP = 3
-private const val PREVIEW_TEXT = "An embedded note's frame"
 
 /**
  * The frame of an embedded note or of its notice: a bordered card with a [bar] down its start. The bar is drawn, not
@@ -58,13 +54,5 @@ internal fun NotekeaEmbedFrame(
                 content = content
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaEmbedFramePreview() {
-    NotekeaPreviewThemes {
-        NotekeaEmbedFrame(MaterialTheme.colorScheme.primary) { Text(PREVIEW_TEXT) }
     }
 }

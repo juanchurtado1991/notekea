@@ -22,11 +22,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.readableDate
@@ -206,32 +203,5 @@ internal fun TaskGroupRow(
         }
 
         place?.let { NotekeaMutedText(it, maxLines = 1) }
-    }
-}
-
-@Preview
-@Composable
-private fun TaskGroupHeadPreview() {
-    NotekeaPreviewThemes {
-        Column {
-            TasksPreviewData.state.list.groups
-                .forEach { TaskGroupHead(it, true) }
-
-            TaskGroupHead(
-                TaskGroup.OfDate(
-                    TaskWhen.OVERDUE,
-                    listOf(TasksPreviewData.row)
-                ),
-                false
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun TaskGroupRowPreview() {
-    NotekeaPreviewThemes {
-        TaskGroupRow(TasksPreviewData.row, true, true, {})
     }
 }

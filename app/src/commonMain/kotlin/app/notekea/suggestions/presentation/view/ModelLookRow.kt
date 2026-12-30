@@ -8,11 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.suggestions_model_about
@@ -61,10 +59,4 @@ internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifie
             )
         }
     }
-}
-
-@Preview
-@Composable
-private fun ModelLookRowPreview() {
-    NotekeaPreviewThemes { ModelLookRow(ModelLook.NO_MODEL, {}) }
 }

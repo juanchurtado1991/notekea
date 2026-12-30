@@ -12,11 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.welcome_recent_title
@@ -67,17 +65,6 @@ private fun RecentRows(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
                 { onIntent(WelcomeIntent.OnRemoveRecentVaultClick(path)) },
                 !state.isBusy
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun RecentVaultsSectionPreview() {
-    NotekeaPreviewThemes {
-        RecentVaultsSection(
-            WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults)
-        ) {
         }
     }
 }

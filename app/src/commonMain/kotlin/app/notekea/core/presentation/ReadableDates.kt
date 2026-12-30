@@ -1,12 +1,9 @@
 package app.notekea.core.presentation
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.twoDigits
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.date_long
 import app.notekea.resources.date_short
@@ -19,8 +16,6 @@ import org.jetbrains.compose.resources.stringResource
  * Dates as people read them, in the interface's language (5.2): "Nov 11, 2026" or "11 nov 2026". File names and
  * Obsidian's formats keep MomentFormat, whose names are English or the vault's own.
  */
-
-private val PREVIEW_DATE = CalendarDate(2026, 11, 11)
 
 /** Without the year when [withYear] is false. */
 @Composable
@@ -41,21 +36,3 @@ fun readableMoment(moment: LocalMoment): String = stringResource(
     readableDate(moment.date),
     "${moment.hour.twoDigits()}:${moment.minute.twoDigits()}"
 )
-
-@Preview
-@Composable
-private fun readableDatePreview() {
-    NotekeaPreviewThemes { Text(readableDate(PREVIEW_DATE)) }
-}
-
-@Preview
-@Composable
-private fun readableMomentPreview() {
-    NotekeaPreviewThemes {
-        Text(
-            readableMoment(
-                LocalMoment(PREVIEW_DATE, 15, 58)
-            )
-        )
-    }
-}

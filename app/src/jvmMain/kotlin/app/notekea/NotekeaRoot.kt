@@ -2,7 +2,6 @@ package app.notekea
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -16,7 +15,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.ai.presentation.ModelManagerScreen
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.core.appearance.domain.Appearance
@@ -31,7 +29,6 @@ import app.notekea.core.presentation.designsystem.theme.LocalSystemDarkTheme
 import app.notekea.core.presentation.designsystem.theme.LocalSystemReduceMotion
 import app.notekea.core.presentation.platform.AppEnvironment
 import app.notekea.core.presentation.platform.AppLocale
-import app.notekea.core.presentation.platform.AppVersionDefaults
 import app.notekea.core.presentation.platform.DesktopVideoPlayer
 import app.notekea.core.presentation.platform.LinkOpening
 import app.notekea.core.presentation.platform.LocalAppPreferences
@@ -57,13 +54,9 @@ import app.notekea.shell.presentation.onboarding.OnboardingHost
 import app.notekea.shell.presentation.workspace.WindowDialogsHost
 import app.notekea.sync.presentation.SyncSettingsScreen
 import app.notekea.tree.presentation.view.VaultScope
-import app.notekea.vault.presentation.welcome.WelcomeContent
-import app.notekea.vault.presentation.welcome.WelcomePreviewData
 import app.notekea.vault.presentation.welcome.WelcomeScreen
 import org.koin.compose.viewmodel.koinViewModel
 import java.awt.Cursor
-
-private const val PREVIEW_TEXT = "Every window of the app"
 
 /*
  * Static, so a new language recomposes every scope under it, windows and dialogs included, keeping what they remember:
@@ -230,28 +223,4 @@ private fun WindowContent(host: WindowHost) {
 private fun WithWebBrowser(viewModel: WebBrowserViewModel = koinViewModel(), content: @Composable () -> Unit) {
     val state by viewModel.state.collectAsState()
     CompositionLocalProvider(LocalWebBrowser provides WebBrowserControls(state, viewModel::onIntent), content)
-}
-
-@Preview
-@Composable
-private fun NotekeaAppLocalsPreview() {
-    AppLocals(
-        false,
-        Appearance(),
-        AppVersionDefaults.PREVIEW,
-        { Text(PREVIEW_TEXT) },
-        false
-    )
-}
-
-@Preview
-@Composable
-private fun NotekeaRootPreview() {
-    App {
-        WelcomeContent(
-            WelcomePreviewData.state(),
-            {},
-            { _, _ -> }
-        )
-    }
 }

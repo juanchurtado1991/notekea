@@ -1,16 +1,11 @@
 package app.notekea.editor.presentation.properties
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
-import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.presentation.PropertyLabels
 import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
@@ -67,17 +62,3 @@ internal fun addPropertySections(
 }
 
 private fun heading(text: String) = NotekeaMenuItem(text, {}, isHeading = true)
-
-@Preview
-@Composable
-private fun addPropertySectionsPreview() {
-    NotekeaPreviewThemes {
-        Column {
-            addPropertySections(
-                keys = listOf(KnownProperty.STATUS.key),
-                custom = listOf(CustomProperty("assignee", PropertyType.TEXT)),
-                onIntent = {}
-            ).flatten().forEach { Text(it.label) }
-        }
-    }
-}

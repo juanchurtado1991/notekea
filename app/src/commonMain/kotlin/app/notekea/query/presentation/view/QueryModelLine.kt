@@ -11,12 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.llm.modelNoticeTitle
@@ -24,8 +21,6 @@ import app.notekea.resources.Res
 import app.notekea.resources.model_choose
 import app.notekea.resources.query_describe_needs_model
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 640
 
 /**
  * Replaces "Describe what you want" while the model cannot answer ([readiness]): one quiet line saying why, with Choose
@@ -77,18 +72,6 @@ internal fun QueryModelLine(
             stringResource(Res.string.model_choose),
             onChooseModel,
             colors.primary
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun QueryModelLinePreview() {
-    NotekeaPreviewThemes {
-        QueryModelLine(
-            ModelReadiness.NOT_ENOUGH_MEMORY,
-            {},
-            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

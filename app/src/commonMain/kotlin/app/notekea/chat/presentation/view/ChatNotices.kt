@@ -1,14 +1,9 @@
 package app.notekea.chat.presentation.view
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaBadgeNotice
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.llm.ModelNotice
 import app.notekea.resources.Res
@@ -35,25 +30,5 @@ internal fun ChatNotice(
         )
     } else {
         ModelNotice(status, onModelSettingsOpen, modifier)
-    }
-}
-
-@Preview
-@Composable
-private fun ChatNoticePreview() {
-    NotekeaPreviewThemes {
-        Column {
-            ChatNotice(
-                ModelReadiness.READY,
-                {},
-                Modifier.size(300.dp, 220.dp)
-            )
-
-            ChatNotice(
-                ModelReadiness.NO_MODEL,
-                {},
-                Modifier.size(300.dp, 260.dp)
-            )
-        }
     }
 }

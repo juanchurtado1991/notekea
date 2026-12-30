@@ -3,11 +3,8 @@ package app.notekea.sync.presentation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaStatusRing
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusLabel
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
 import app.notekea.resources.sync_status_auth
@@ -109,16 +106,5 @@ private fun lookOf(status: SyncStatus): Pair<ImageVector, Boolean> = when (statu
 
     is SyncStatus.Conflict -> {
         NotekeaIcons.SyncConflict to true
-    }
-}
-
-@Preview
-@Composable
-private fun SyncStatusItemPreview() {
-    NotekeaPreviewThemes {
-        SyncStatusItem(
-            SyncStatus.Conflict(listOf(RelativePath("Plan.md"))),
-            {}
-        )
     }
 }

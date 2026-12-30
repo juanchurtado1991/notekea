@@ -1,9 +1,7 @@
 package app.notekea.editor.presentation.attachments
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.AttachmentKind
@@ -17,11 +15,8 @@ import app.notekea.core.presentation.designsystem.components.attachments.Notekea
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaFileChip
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaMissingFile
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaVideoCard
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalChartPicture
 import app.notekea.core.presentation.platform.LocalLinkOpening
-import app.notekea.editor.domain.Embed
-import app.notekea.editor.domain.EmbedKind
 import app.notekea.editor.domain.FilesShownHere
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.reading.ReadLink
@@ -144,35 +139,6 @@ internal fun noteLinkOf(path: RelativePath): ReadLink.Note = ReadLink.Note(
     LinkKind.WIKI
 )
 
-@Preview
-@Composable
-private fun AttachmentBlockPreview() {
-    val embed = Embed(
-        0..0,
-        PREVIEW_FILE,
-        EmbedKind.WIKI,
-        true
-    )
-
-    NotekeaPreviewThemes {
-        Column {
-            AttachmentBlock(
-                AttachmentView.File(
-                    embed,
-                    RelativePath(PREVIEW_FILE)
-                ),
-                {}
-            )
-
-            AttachmentBlock(
-                AttachmentView.Missing(embed),
-                {}
-            )
-        }
-    }
-}
-
-private const val PREVIEW_FILE = "attachments/menu.pdf"
 internal const val SECTION_SEPARATOR = " › "
 
 // A file found in the vault: a video's card, a picture, a chart drawn whole, a document's card with its first page, or

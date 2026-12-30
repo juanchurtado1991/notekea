@@ -7,11 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
-private const val PREVIEW_LABEL = "Opening vault"
 private const val SIZE_DP = 16
 private const val STROKE_DP = 2
 
@@ -27,10 +24,4 @@ fun NotekeaProgressIndicator(label: String, modifier: Modifier = Modifier) {
         MaterialTheme.colorScheme.primary,
         STROKE_DP.dp
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaProgressIndicatorPreview() {
-    NotekeaPreviewThemes { NotekeaProgressIndicator(PREVIEW_LABEL) }
 }

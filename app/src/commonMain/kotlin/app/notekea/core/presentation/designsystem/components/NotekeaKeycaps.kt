@@ -9,15 +9,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val CAP_HORIZONTAL_PADDING_DP = 6
 private const val CAP_SPACING_DP = 3
 private const val CAP_VERTICAL_PADDING_DP = 1
-private val PREVIEW_KEYS = listOf("Ctrl", "Shift", "O")
 
 /** One small outlined cap per key (`Ctrl` `Shift` `O`, or `⇧` `⌘` `O` on macOS). */
 @Composable
@@ -47,10 +44,4 @@ fun NotekeaKeycaps(keys: List<String>, modifier: Modifier = Modifier) {
             )
         }
     }
-}
-
-@Preview
-@Composable
-private fun NotekeaKeycapsPreview() {
-    NotekeaPreviewThemes { NotekeaKeycaps(PREVIEW_KEYS) }
 }

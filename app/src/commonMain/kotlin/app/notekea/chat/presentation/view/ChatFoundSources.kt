@@ -2,7 +2,6 @@ package app.notekea.chat.presentation.view
 
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.chat.presentation.model.ChatPreviewData
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourceTrust
@@ -28,9 +26,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledCheckbox
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.web.domain.WebResult
 import app.notekea.resources.Res
 import app.notekea.resources.chat_sources_found
 import app.notekea.resources.chat_sources_hint
@@ -180,30 +176,6 @@ private fun Initial(domain: String) {
             domain.take(1).uppercase(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun ChatFoundSourcesPreview() {
-    NotekeaPreviewThemes {
-        ChatFoundSources(
-            ChatPreviewData.answered.copy(
-                foundSources = listOf(
-                    FoundSource(
-                        WebResult("Tomato under glass", "https://www.fao.org/tomato", ""),
-                        SourceTrust.Trust.TRUSTED
-                    ),
-                    FoundSource(
-                        WebResult("Drip irrigation", "https://www.ucr.ac.cr/drip", ""),
-                        SourceTrust.Trust.NEW
-                    )
-                ),
-                pickedSources = setOf("https://www.fao.org/tomato"),
-                omittedSources = 2
-            ),
-            {}
         )
     }
 }

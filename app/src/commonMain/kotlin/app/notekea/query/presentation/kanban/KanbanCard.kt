@@ -35,15 +35,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.presentation.PropertyValueEditor
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.detectDragsToEnd
@@ -53,9 +49,6 @@ private const val LEFT_ALPHA = 0.35f
 private const val KEY_WIDTH_DP = 64
 private const val ITEM_WIDTH_DP = 120
 private const val TAG_MARK = "#"
-private const val PREVIEW_DAY = 20
-private const val PREVIEW_MONTH = 12
-private const val PREVIEW_YEAR = 2026
 
 /**
  * A note on the board in [column]: a click opens it; a drag hands it to [drag], which draws it above the board while it
@@ -222,49 +215,4 @@ private fun iconOf(property: NoteProperty): ImageVector = when {
     property.value is PropertyValue.Number -> NotekeaIcons.PropertyNumber
     property.value is PropertyValue.Items -> NotekeaIcons.PropertyList
     else -> NotekeaIcons.PropertyText
-}
-
-@Preview
-@Composable
-private fun CardBodyPreview() {
-    NotekeaPreviewThemes {
-        CardBody(
-            BoardCard(
-                RelativePath("Plan the trip.md"),
-                listOf(
-                    NoteProperty(
-                        KnownProperty.DUE.key,
-                        PropertyValue.Date(
-                            CalendarDate(
-                                PREVIEW_YEAR,
-                                PREVIEW_MONTH,
-                                PREVIEW_DAY
-                            )
-                        )
-                    ),
-                    NoteProperty(
-                        "assignee",
-                        PropertyValue.Text("Juan")
-                    )
-                ),
-                listOf("travel")
-            ),
-            {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun KanbanCardPreview() {
-    NotekeaPreviewThemes {
-        KanbanCard(
-            BoardCard(RelativePath("Read Dune.md"), tags = listOf("books")),
-            0,
-            remember { KanbanDrag() },
-            {},
-            {},
-            {}
-        )
-    }
 }

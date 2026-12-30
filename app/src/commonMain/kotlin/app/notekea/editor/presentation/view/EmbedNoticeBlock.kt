@@ -2,15 +2,10 @@ package app.notekea.editor.presentation.view
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaEmbedNotice
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.editor.domain.Embed
-import app.notekea.editor.domain.EmbedKind
 import app.notekea.editor.domain.EmbedProblem
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.attachments.SECTION_SEPARATOR
@@ -27,8 +22,6 @@ import app.notekea.resources.embed_too_deep
 import app.notekea.resources.embed_unreadable_note
 import app.notekea.resources.embedded_note_open
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_TARGET = "Weekend menu"
 
 /**
  * An embedded note that cannot be shown, saying why: a missing note offers Create note, a missing heading or block
@@ -121,24 +114,5 @@ private fun messageOf(
 
     EmbedProblem.TOO_DEEP -> {
         stringResource(Res.string.embed_too_deep, EmbedProblem.MAX_EMBED_DEPTH)
-    }
-}
-
-@Preview
-@Composable
-private fun EmbedNoticeBlockPreview() {
-    NotekeaPreviewThemes {
-        EmbedNoticeBlock(
-            AttachmentView.Notice(
-                Embed(
-                    0..0,
-                    PREVIEW_TARGET,
-                    EmbedKind.WIKI,
-                    true
-                ),
-                EmbedProblem.MISSING_NOTE
-            ),
-            {}
-        )
     }
 }

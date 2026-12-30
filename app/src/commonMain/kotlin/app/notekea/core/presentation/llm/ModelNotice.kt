@@ -1,13 +1,9 @@
 package app.notekea.core.presentation.llm
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaBadgeNotice
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
 import app.notekea.resources.model_choose
@@ -51,16 +47,4 @@ private fun modelNoticeMessage(readiness: ModelReadiness): StringResource = when
     ModelReadiness.NOT_ENOUGH_MEMORY -> Res.string.model_memory_message
     ModelReadiness.FAILED -> Res.string.model_failed_message
     else -> Res.string.model_none_message
-}
-
-@Preview
-@Composable
-private fun ModelNoticePreview() {
-    NotekeaPreviewThemes {
-        ModelNotice(
-            ModelReadiness.NOT_ENOUGH_MEMORY,
-            {},
-            Modifier.size(300.dp, 260.dp)
-        )
-    }
 }

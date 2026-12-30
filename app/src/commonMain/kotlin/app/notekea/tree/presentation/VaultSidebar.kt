@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -17,9 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -28,7 +23,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeade
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSkeletonRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.error_unexpected
@@ -49,7 +43,6 @@ import app.notekea.resources.tree_unsaved_kept
 import app.notekea.resources.tree_untitled_folder
 import app.notekea.resources.tree_untitled_note
 import app.notekea.tree.presentation.model.TreeNotice
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import app.notekea.tree.presentation.view.BookmarksSection
@@ -63,7 +56,6 @@ private const val NAMED_NOTES = 3
 private const val NAME_SEPARATOR = ", "
 private const val NOTICE_SEPARATOR = " "
 private const val NOTICE_VISIBLE_MILLIS = 10_000L
-private const val PREVIEW_HEIGHT_DP = 520
 private val SKELETON_ROWS = listOf(
     0 to 0.55f,
     0 to 0.4f,
@@ -281,56 +273,4 @@ private fun SkeletonTree() {
             NotekeaSkeletonRow(fraction, depth = depth)
         }
     }
-}
-
-@Composable
-private fun SidebarPreviewFrame(state: VaultTreeState) {
-    NotekeaPreviewThemes {
-        Box(
-            Modifier
-                .width(
-                    width = state.preferences.sidebarWidthDp.dp
-                ).height(PREVIEW_HEIGHT_DP.dp)
-        ) { VaultSidebar(state, TreePreviewData.VAULT_NAME, {}) }
-    }
-}
-
-@Preview
-@Composable
-private fun VaultSidebarPreview() {
-    SidebarPreviewFrame(TreePreviewData.state())
-}
-
-@Preview
-@Composable
-private fun VaultSidebarLoadingPreview() {
-    SidebarPreviewFrame(TreePreviewData.state().copy(isLoading = true))
-}
-
-@Preview
-@Composable
-private fun VaultSidebarEmptyPreview() {
-    SidebarPreviewFrame(TreePreviewData.state().copy(rows = emptyList()))
-}
-
-@Preview
-@Composable
-private fun VaultSidebarErrorPreview() {
-    SidebarPreviewFrame(
-        TreePreviewData.state().copy(
-            rows = emptyList(),
-            loadError = NotesError.PermissionDenied(TreePreviewData.VAULT_PATH)
-        )
-    )
-}
-
-@Preview
-@Composable
-private fun VaultSidebarMessagesPreview() {
-    SidebarPreviewFrame(
-        TreePreviewData.state().copy(
-            actionError = NotesError.NameTaken("Arepas.md"),
-            notice = TreeNotice.MovedToVaultTrash("Reading list")
-        )
-    )
 }

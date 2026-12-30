@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,19 +26,12 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 /** The alpha of a callout's color in its card, in rendered Markdown and in the editor. */
 internal const val CALLOUT_BACKGROUND_ALPHA = 0.08f
-private const val PREVIEW_BODY = "Soak the beans overnight, or the soup takes twice as long."
-private const val PREVIEW_TITLE = "Tip"
-private const val PREVIEW_WARNING = "Hot oil"
-private const val PREVIEW_WIDTH_DP = 480
 
 /**
  * A callout card tinted with [color]; with [onToggle] it folds by a click on its header, whose title is then not
@@ -146,29 +138,4 @@ private fun foldToggle(title: String, onToggle: () -> Unit): Modifier {
             role = Role.Button,
             onClick = onToggle
         )
-}
-
-@Preview
-@Composable
-private fun NotekeaCalloutPreview() {
-    NotekeaPreviewThemes {
-        Column(
-            Modifier.width(PREVIEW_WIDTH_DP.dp),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-        ) {
-            NotekeaCallout(
-                PREVIEW_TITLE,
-                NotekeaIcons.CalloutTip,
-                MaterialTheme.colorScheme.primary
-            ) { Text(PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
-
-            NotekeaCallout(
-                PREVIEW_WARNING,
-                NotekeaIcons.CalloutWarning,
-                MaterialTheme.colorScheme.tertiary,
-                isExpanded = false,
-                onToggle = {}
-            ) { Text(PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
-        }
-    }
 }

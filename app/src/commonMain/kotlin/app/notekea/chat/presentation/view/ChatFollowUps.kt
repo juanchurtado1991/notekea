@@ -21,12 +21,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.presentation.model.ChatEntry
-import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.FollowUps
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_follow_up_about
@@ -110,10 +107,4 @@ private fun FollowUpLine(text: String, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis
         )
     }
-}
-
-@Preview
-@Composable
-private fun ChatFollowUpsPreview() {
-    NotekeaPreviewThemes { ChatFollowUps(ChatPreviewData.answered, {}) }
 }

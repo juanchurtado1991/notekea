@@ -4,26 +4,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.markdown.CalloutKind
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaGridSizePicker
 import app.notekea.core.presentation.designsystem.components.markdown.calloutIcon
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.domain.CodeLanguages
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.properties.addPropertySections
 import app.notekea.editor.presentation.toolbar.FormatActions
 import app.notekea.editor.presentation.toolbar.ToolbarFit
 import app.notekea.editor.presentation.toolbar.ToolbarTool
-import app.notekea.editor.presentation.toolbar.formatActions
 import app.notekea.editor.presentation.toolbar.shortcutLabel
 import app.notekea.resources.Res
 import app.notekea.resources.format_attach
@@ -306,17 +302,3 @@ private fun moreItem(
     icon,
     shortcutHint
 )
-
-@Preview
-@Composable
-private fun MoreMenuPreview() {
-    NotekeaPreviewThemes {
-        MoreMenu(
-            formatActions(),
-            PropertyChoices(),
-            EditorPreviewData.platformConventions,
-            {},
-            ToolbarFit.TEXT_ONLY
-        )
-    }
-}

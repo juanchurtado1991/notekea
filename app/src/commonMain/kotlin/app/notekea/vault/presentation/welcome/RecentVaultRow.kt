@@ -1,14 +1,9 @@
 package app.notekea.vault.presentation.welcome
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -16,7 +11,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaListItem
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.elapsedTimeText
 import app.notekea.core.presentation.platform.displayPath
@@ -27,8 +21,6 @@ import app.notekea.resources.welcome_recent_open
 import app.notekea.resources.welcome_recent_remove
 import app.notekea.vault.domain.RecentVaultStatus
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 520
 
 /**
  * A recent vault: its name, its folder as users write it ("~/Notes") and when it was last opened. A vault whose
@@ -127,23 +119,5 @@ private fun MissingVaultActions(enabled: Boolean, onLocate: () -> Unit, onRemove
             style = NotekeaButtonStyle.SECONDARY,
             enabled = enabled
         )
-    }
-}
-
-@Preview
-@Composable
-private fun RecentVaultRowPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            WelcomePreviewData.recentVaults.forEach {
-                RecentVaultRow(
-                    it,
-                    WelcomePreviewData.platformConventions,
-                    {},
-                    {},
-                    {}
-                )
-            }
-        }
     }
 }

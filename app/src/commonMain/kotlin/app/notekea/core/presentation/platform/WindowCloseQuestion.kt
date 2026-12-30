@@ -1,9 +1,7 @@
 package app.notekea.core.presentation.platform
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.close_unsaved_cancel
 import app.notekea.resources.close_unsaved_confirm
@@ -28,10 +26,4 @@ private fun QuestionDialog(onAnswer: (Boolean) -> Unit) {
         { onAnswer(false) },
         isDestructive = true
     )
-}
-
-@Preview
-@Composable
-private fun WindowCloseQuestionPreview() {
-    NotekeaPreviewThemes { QuestionDialog {} }
 }

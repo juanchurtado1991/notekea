@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.HorizontalDivider
@@ -42,21 +41,12 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.TestTags
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PALETTE_WIDTH_DP = 560
 private const val PALETTE_TOP_DP = 72
-private const val PREVIEW_AREPAS = "Arepas"
-private const val PREVIEW_FOLDER = "Recipes"
-private const val PREVIEW_PLACEHOLDER = "Find a note"
-private const val PREVIEW_PREPARE = "Prepare dough"
-private const val PREVIEW_QUERY = "are"
-private const val PREVIEW_HEIGHT_DP = 360
-private const val PREVIEW_WIDTH_DP = 720
 private const val SCRIM_ALPHA = 0.32f
 private const val SHADOW_DP = 8
 
@@ -238,39 +228,6 @@ private fun handlePaletteKey(
     }
 
     return true
-}
-
-@Preview
-@Composable
-private fun NotekeaPalettePreview() {
-    NotekeaPreviewThemes {
-        Box(
-            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
-        ) {
-            NotekeaPalette(
-                PREVIEW_QUERY,
-                {},
-                PREVIEW_PLACEHOLDER,
-                {},
-                {},
-                {}
-            ) {
-                NotekeaPaletteItem(
-                    PREVIEW_AREPAS,
-                    {},
-                    titleHighlights = listOf(0..2),
-                    selected = true,
-                    supportingText = PREVIEW_FOLDER
-                )
-
-                NotekeaPaletteItem(
-                    PREVIEW_PREPARE,
-                    {},
-                    titleHighlights = listOf(3..5)
-                )
-            }
-        }
-    }
 }
 
 @Composable

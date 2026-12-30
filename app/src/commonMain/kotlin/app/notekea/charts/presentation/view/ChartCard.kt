@@ -22,7 +22,6 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
 import app.notekea.core.notes.domain.ChartFile
@@ -30,7 +29,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -194,17 +192,4 @@ private fun CardMenu(path: RelativePath, actions: ChartCardActions) {
         listOf(main, listOf(delete)),
         takesFocus = false
     )
-}
-
-@Preview
-@Composable
-private fun ChartCardPreview() {
-    NotekeaPreviewThemes {
-        ChartCard(
-            RelativePath("charts/Orders.canvas"),
-            chart = ChartSamples.ORDERS,
-            usedBy = 2,
-            actions = ChartCardActions()
-        )
-    }
 }

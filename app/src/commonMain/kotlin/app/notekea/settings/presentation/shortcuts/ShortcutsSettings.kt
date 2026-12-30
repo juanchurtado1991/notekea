@@ -4,15 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaKeycaps
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.keys
 import app.notekea.core.presentation.settings.SettingsSpotlight
@@ -70,13 +67,5 @@ internal fun ShortcutsSettings(
 private fun ShortcutRow(shortcut: AboutShortcut, keys: List<String>) {
     NotekeaSettingsRow(stringResource(shortcut.label)) {
         NotekeaKeycaps(keys)
-    }
-}
-
-@Preview
-@Composable
-private fun ShortcutsSettingsPreview() {
-    NotekeaPreviewThemes {
-        ShortcutsSettings(PreviewPlatformConventions.linux, null)
     }
 }

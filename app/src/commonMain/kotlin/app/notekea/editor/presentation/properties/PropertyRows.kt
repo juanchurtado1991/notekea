@@ -6,7 +6,6 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
@@ -40,10 +38,8 @@ import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
@@ -243,33 +239,3 @@ private fun sourceItem(onSourceShow: () -> Unit) = NotekeaMenuItem(
     onSourceShow,
     NotekeaIcons.Source
 )
-
-@Preview
-@Composable
-private fun PropertyRowPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_ROWS_WIDTH_DP.dp)) {
-            EditorPreviewData.typedProperties.properties.forEach { property ->
-                PropertyRow(
-                    property,
-                    emptyList(),
-                    today = null,
-                    statuses = emptyList(),
-                    onIntent = {}
-                )
-            }
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun AddPropertyRowPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_ROWS_WIDTH_DP.dp)) {
-            AddPropertyRow(PropertyChoices(), {}, {})
-        }
-    }
-}
-
-private const val PREVIEW_ROWS_WIDTH_DP = 640

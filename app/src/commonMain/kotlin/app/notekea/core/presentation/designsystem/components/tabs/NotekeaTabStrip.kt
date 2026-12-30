@@ -27,11 +27,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.chromeSurface
@@ -41,21 +39,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val FADE_WIDTH_DP = 40
-private const val PREVIEW_CLOSE = "Close tab"
-private const val PREVIEW_UNSAVED = "Unsaved changes"
 private const val SETTLE_MILLIS = 500L
 private const val STRIP_HEIGHT_DP = 34
-
-private val PREVIEW_TABS = listOf(
-    NotekeaTabStripItem("a", "Pricing ideas", NotekeaIcons.Note),
-    NotekeaTabStripItem(
-        "b",
-        "2026-10-23",
-        NotekeaIcons.Note,
-        PREVIEW_UNSAVED
-    ),
-    NotekeaTabStripItem("c", "plate.png", NotekeaIcons.ImageFile)
-)
 
 /**
  * Document tabs above an editor pane: a drag along the row reorders ([onReorder]), one off the row reports where it
@@ -295,39 +280,5 @@ private fun SettleTabDrag(targets: TabDropTargets, keys: List<Any>) {
             delay(SETTLE_MILLIS)
             targets.drag = null
         }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaTabStripPreview() {
-    NotekeaPreviewThemes {
-        NotekeaTabStrip(
-            PREVIEW_TABS,
-            1,
-            true,
-            PREVIEW_CLOSE,
-            {},
-            {},
-            { _, _ -> },
-            { _, _ -> }
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaTabStripInactivePreview() {
-    NotekeaPreviewThemes {
-        NotekeaTabStrip(
-            PREVIEW_TABS,
-            0,
-            false,
-            PREVIEW_CLOSE,
-            {},
-            {},
-            { _, _ -> },
-            { _, _ -> }
-        )
     }
 }

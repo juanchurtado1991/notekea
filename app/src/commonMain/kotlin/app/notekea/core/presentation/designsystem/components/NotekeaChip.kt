@@ -21,14 +21,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_REMOVE = "Remove"
-private val PREVIEW_ITEMS = listOf("recipe", "venezuelan", "breakfast")
 
 /**
  * A list item as a pill (a tag, an alias), with a small ✕ when [onRemove] is given, named [removeLabel] for screen
@@ -87,19 +82,5 @@ private fun ChipRemove(onRemove: () -> Unit, removeLabel: String?) {
             Modifier.size(NotekeaDimensions.BadgeIconSize),
             MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaChipPreview() {
-    NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-            PREVIEW_ITEMS.forEach {
-                NotekeaChip(it, onRemove = {}, removeLabel = PREVIEW_REMOVE)
-            }
-
-            NotekeaChip(PREVIEW_REMOVE)
-        }
     }
 }

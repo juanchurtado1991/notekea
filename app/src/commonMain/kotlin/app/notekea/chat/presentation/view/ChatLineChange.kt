@@ -16,13 +16,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.frame.NoteEntries
 import app.notekea.chat.domain.writing.LineEdit
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val REMOVED = "−"
@@ -134,19 +131,4 @@ private fun marked(
     }
 
     append(text.substring(changed.last + 1))
-}
-
-@Preview
-@Composable
-private fun ChatLineChangePreview() {
-    NotekeaPreviewThemes {
-        ChatLineChange(
-            ActionStep(
-                ActionKind.CHANGE_LINE,
-                listOf(RelativePath("Journal/2026-11-20.md")),
-                line = "- 10:00 Interview with Ana",
-                text = "- 16:00 Interview with Ana"
-            )
-        )
-    }
 }

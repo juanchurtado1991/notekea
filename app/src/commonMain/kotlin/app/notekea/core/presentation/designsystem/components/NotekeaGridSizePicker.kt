@@ -19,17 +19,13 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val CELL_DP = 18
 private const val CELL_GAP_DP = 4
 private const val INITIAL_COLUMNS = 3
 private const val INITIAL_ROWS = 2
-private const val PREVIEW_COLUMNS = 8
-private const val PREVIEW_ROWS = 6
 private const val SELECTED_ALPHA = 0.25f
 
 /**
@@ -109,17 +105,4 @@ private fun GridCell(isSelected: Boolean) {
                 RectangleShape
             )
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaGridSizePickerPreview() {
-    NotekeaPreviewThemes {
-        NotekeaGridSizePicker(
-            PREVIEW_COLUMNS,
-            PREVIEW_ROWS,
-            { columns, rows -> "$columns × $rows table" },
-            { _, _ -> }
-        )
-    }
 }

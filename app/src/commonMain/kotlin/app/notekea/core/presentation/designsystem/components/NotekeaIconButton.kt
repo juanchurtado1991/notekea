@@ -5,9 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,17 +23,10 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val MARKED_ALPHA = 0.14f
-private const val PREVIEW_NEW_FOLDER = "New folder"
-private const val PREVIEW_NEW_NOTE = "New note"
-private const val PREVIEW_SHORTCUT = "Ctrl+N"
-private const val PREVIEW_SORT = "Sort by name"
 
 /**
  * Tooltip and screen readers say [label], then [shortcutHint]. With [takesFocus] false a click leaves the keyboard
@@ -97,35 +88,6 @@ fun NotekeaIconButton(
                 label,
                 Modifier.size(NotekeaDimensions.IconSize),
                 iconTint
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaIconButtonPreview() {
-    NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-            NotekeaIconButton(
-                NotekeaIcons.NewNote,
-                PREVIEW_NEW_NOTE,
-                {},
-                shortcutHint = PREVIEW_SHORTCUT
-            )
-
-            NotekeaIconButton(
-                NotekeaIcons.NewFolder,
-                PREVIEW_NEW_FOLDER,
-                {},
-                isMarked = true
-            )
-
-            NotekeaIconButton(
-                NotekeaIcons.SortByName,
-                PREVIEW_SORT,
-                {},
-                enabled = false
             )
         }
     }

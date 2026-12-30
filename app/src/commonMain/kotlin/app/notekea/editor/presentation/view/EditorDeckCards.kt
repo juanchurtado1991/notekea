@@ -28,11 +28,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.domain.DeckBlock
@@ -45,8 +43,6 @@ import app.notekea.resources.deck_card_new
 import org.jetbrains.compose.resources.stringResource
 
 private const val COLUMNS = 2
-private const val PREVIEW_CARDS =
-    "What does KSP generate?::A serializer per DTO\n\nWhich formats?::JSON, YAML and Proto3"
 
 /**
  * The study cards of a deck's block, two to a row: a click edits one in its dialog; its menu adds another or removes
@@ -176,15 +172,5 @@ private fun DeckCardMenu(
             ),
             takesFocus = false
         )
-    }
-}
-
-@Preview
-@Composable
-private fun EditorDeckCardsPreview() {
-    NotekeaPreviewThemes {
-        DeckBlock.of(PREVIEW_CARDS)?.let {
-            EditorDeckCards(it, 0, {})
-        }
     }
 }

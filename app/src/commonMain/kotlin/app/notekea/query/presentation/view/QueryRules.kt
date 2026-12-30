@@ -16,13 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaFieldFrame
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryCatalog
@@ -31,7 +29,6 @@ import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryRuleDrafts
 import app.notekea.query.domain.QueryValueKind
 import app.notekea.query.presentation.model.QueryIntent
-import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.query_add_filter
 import app.notekea.resources.query_choose
@@ -334,22 +331,6 @@ private fun TypedValue(value: String, kind: QueryValueKind, onCommit: (String) -
             isValid = {
                 it.isBlank() || QueryRuleDrafts.fits(it.trim(), kind)
             }
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun QueryRulesPreview() {
-    NotekeaPreviewThemes {
-        val state = QueryPreviewData.state
-
-        QueryRules(
-            state.query.filters,
-            state.catalog,
-            false,
-            {},
-            {}
         )
     }
 }

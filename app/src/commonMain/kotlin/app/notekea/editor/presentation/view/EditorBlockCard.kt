@@ -22,11 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.domain.CardKind
@@ -43,7 +41,6 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Cards with no corner button: a deck, whose study cards have menus of their own, and a divider. */
 private val WITHOUT_BUTTON = setOf(CardKind.DECK, CardKind.DIVIDER)
-private const val PREVIEW_TEXT = "```kotlin\nval servings = 6\n```"
 
 /**
  * A [card] of the note, drawn from its [text]: framed while [isSelected], with its button (none for a deck or a
@@ -157,20 +154,5 @@ private fun CardActions(
                 takesFocus = false
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun EditorBlockCardPreview() {
-    NotekeaPreviewThemes {
-        EditorBlockCard(
-            NoteCard(CardKind.CODE, 0, PREVIEW_TEXT.length),
-            PREVIEW_TEXT,
-            emptyList(),
-            {},
-            null,
-            isSelected = true
-        )
     }
 }

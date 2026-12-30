@@ -16,15 +16,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_MESSAGE = "Notekea is reading your notes. You can keep writing."
-private const val PREVIEW_DISMISS = "Dismiss"
 
 /** A dismissable informational notice (errors use [ErrorBanner]); screen readers read it when it appears. */
 @Composable
@@ -64,19 +58,6 @@ fun NotekeaNotice(
             dismissLabel,
             onDismiss,
             style = NotekeaButtonStyle.SECONDARY
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaNoticePreview() {
-    NotekeaPreviewThemes {
-        NotekeaNotice(
-            PREVIEW_MESSAGE,
-            NotekeaIcons.FeatureAi,
-            PREVIEW_DISMISS,
-            {}
         )
     }
 }

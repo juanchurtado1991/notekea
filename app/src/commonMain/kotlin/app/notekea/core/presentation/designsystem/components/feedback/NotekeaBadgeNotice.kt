@@ -16,12 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val BADGE_DP = 44
 private const val BADGE_ALPHA = 0.14f
@@ -79,20 +76,6 @@ private fun Badge(icon: ImageVector) {
             icon,
             null,
             tint = MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaBadgeNoticePreview() {
-    NotekeaPreviewThemes {
-        NotekeaBadgeNotice(
-            NotekeaIcons.ChatModel,
-            "No AI model yet",
-            "Download a model in Settings to chat with your notes.",
-            Modifier.size(300.dp, 260.dp),
-            "Choose a model"
         )
     }
 }

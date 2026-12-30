@@ -1,9 +1,7 @@
 package app.notekea.chat.presentation.view
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.chat_web_search
 import app.notekea.resources.chat_web_search_hint
@@ -22,10 +20,4 @@ internal fun ChatWebOffer(question: String, onSearch: (String) -> Unit, topic: S
         { onSearch(request) },
         supportingText = replyString(Res.string.chat_web_search_hint)
     )
-}
-
-@Preview
-@Composable
-private fun ChatWebOfferPreview() {
-    NotekeaPreviewThemes { ChatWebOffer("que es ghost serializer", {}) }
 }

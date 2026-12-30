@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -19,17 +18,14 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.graph.presentation.model.GraphPreview
-import app.notekea.graph.presentation.model.GraphPreviewData
 import app.notekea.graph.presentation.model.GraphState
 import app.notekea.resources.Res
 import app.notekea.resources.graph_connected_to
@@ -223,22 +219,5 @@ private fun LinkResult(state: GraphState, onIntent: (GraphIntent) -> Unit) {
                 { onIntent(GraphIntent.OnLinkUndo) }
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun GraphInspectorPreview() {
-    NotekeaPreviewThemes { GraphInspector(GraphPreviewData.state, {}) }
-}
-
-@Preview
-@Composable
-private fun GraphInspectorEmptyPreview() {
-    NotekeaPreviewThemes {
-        GraphInspector(
-            GraphPreviewData.state.copy(preview = null),
-            {}
-        )
     }
 }

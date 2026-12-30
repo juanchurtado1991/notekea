@@ -1,17 +1,9 @@
 package app.notekea.core.presentation.designsystem.components.settings
 
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitch
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-
-private const val PREVIEW_WIDTH_DP = 480
-private const val PREVIEW_LABEL = "Open the last vault at startup"
-private const val PREVIEW_DETAIL = "Or the welcome screen"
 
 /** A [NotekeaSettingsRow] with a switch; a new [spotlitAt] spotlights the row, null never does. */
 @Composable
@@ -31,19 +23,5 @@ fun NotekeaSettingsSwitchRow(
                 label
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaSettingsSwitchRowPreview() {
-    NotekeaPreviewThemes {
-        NotekeaSettingsSwitchRow(
-            PREVIEW_LABEL,
-            true,
-            {},
-            Modifier.width(PREVIEW_WIDTH_DP.dp),
-            PREVIEW_DETAIL
-        )
     }
 }

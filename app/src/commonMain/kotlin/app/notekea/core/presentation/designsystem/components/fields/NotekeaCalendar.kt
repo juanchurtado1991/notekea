@@ -29,13 +29,11 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -50,8 +48,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val DAY_CELL_DP = 32
 private const val DAY_INSET_DP = 2
 private const val MONTH_YEAR_SEPARATOR = " "
-private val PREVIEW_SELECTED = CalendarDate(2026, 10, 14)
-private val PREVIEW_TODAY = CalendarDate(2026, 10, 27)
 
 /**
  * A month calendar with weeks starting on Monday; it opens on [selected]'s month and offers "Today" when [today] is
@@ -240,11 +236,3 @@ private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
 
 /** The first day of the month [by] months after [month]. */
 private fun shifted(month: CalendarDate, by: Int): CalendarDate = month.copy(day = 1).plusMonths(by.toLong())
-
-@Preview
-@Composable
-private fun NotekeaCalendarPreview() {
-    NotekeaPreviewThemes {
-        NotekeaCalendar(PREVIEW_SELECTED, {}, PREVIEW_TODAY)
-    }
-}

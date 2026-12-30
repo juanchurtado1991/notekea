@@ -5,13 +5,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
 private const val RING_DP = 12
 private const val STROKE_DP = 2
-private const val PREVIEW_FRACTION = 0.28f
 
 /** A ring the size of a status bar icon that fills with [fraction] (0 to 1), or spins while it is null. */
 @Composable
@@ -36,10 +33,4 @@ fun NotekeaStatusRing(fraction: Float?, modifier: Modifier = Modifier) {
         colors.outlineVariant,
         gapSize = 0.dp
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaStatusRingPreview() {
-    NotekeaPreviewThemes { NotekeaStatusRing(PREVIEW_FRACTION) }
 }

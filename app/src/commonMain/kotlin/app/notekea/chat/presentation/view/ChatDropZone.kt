@@ -38,11 +38,9 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.TestTags
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -59,7 +57,6 @@ private const val WASH_ALPHA = 0.78f
 private const val GLOW_ALPHA = 0.24f
 private const val ARRIVED_SCALE = 0.82f
 private const val LANDED_SCALE = 0.7f
-private const val PREVIEW_HEIGHT_DP = 420
 
 private val KINDS = listOf("PDF", "DOCX", "PPTX", "XLSX", "EPUB", "MD", "TXT")
 private val ICON_CIRCLE = 56.dp
@@ -217,16 +214,6 @@ private fun Kinds() {
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun ChatDropZonePreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.size(360.dp, PREVIEW_HEIGHT_DP.dp)) {
-            ChatDropZone(true, false)
         }
     }
 }

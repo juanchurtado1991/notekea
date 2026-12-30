@@ -10,12 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaVideoControls
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaVideoFrame
 import app.notekea.core.presentation.designsystem.components.attachments.VideoControlActions
 import app.notekea.core.presentation.designsystem.components.attachments.VideoFrameLabels
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.video_fullscreen
 import app.notekea.resources.video_fullscreen_exit
@@ -125,10 +123,3 @@ private fun labels(): VideoFrameLabels = VideoFrameLabels(
     stringResource(Res.string.video_fullscreen),
     stringResource(Res.string.video_fullscreen_exit)
 )
-
-// The frame as the player fills it, without starting a real player in the preview.
-@Preview
-@Composable
-private fun DesktopVideoPlayerPreview() {
-    NotekeaPreviewThemes { NotekeaVideoFrame({}) {} }
-}

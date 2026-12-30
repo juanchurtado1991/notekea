@@ -1,12 +1,8 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.cards.presentation.StudyContent
 import app.notekea.cards.presentation.StudyEffect
 import app.notekea.cards.presentation.StudyIntent
-import app.notekea.cards.presentation.StudyState
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
@@ -35,10 +31,4 @@ internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState)
             }
         }
     }
-}
-
-@Preview
-@Composable
-private fun FollowStudyPreview() {
-    NotekeaPreviewThemes { StudyContent(StudyState(false), {}) }
 }

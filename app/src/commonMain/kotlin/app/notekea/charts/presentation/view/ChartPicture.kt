@@ -8,11 +8,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartGeometry
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
 private const val PADDING_DP = 12
 
@@ -32,17 +30,5 @@ fun ChartPicture(chart: Chart, description: String, modifier: Modifier = Modifie
         )
 
         drawChart(chart, view, paint, measurer)
-    }
-}
-
-@Preview
-@Composable
-private fun ChartPicturePreview() {
-    NotekeaPreviewThemes {
-        ChartPicture(
-            ChartSamples.ORDERS,
-            "Orders",
-            Modifier.size(320.dp, 200.dp)
-        )
     }
 }

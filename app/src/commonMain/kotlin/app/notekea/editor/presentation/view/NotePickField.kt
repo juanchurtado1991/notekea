@@ -21,12 +21,10 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.percentDecoded
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaFieldLabel
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -89,10 +87,4 @@ internal fun NotePickField(address: String, onClick: () -> Unit, modifier: Modif
             }
         }
     }
-}
-
-@Preview
-@Composable
-private fun NotePickFieldPreview() {
-    NotekeaPreviewThemes { NotePickField("Recipes/Arepas", {}) }
 }

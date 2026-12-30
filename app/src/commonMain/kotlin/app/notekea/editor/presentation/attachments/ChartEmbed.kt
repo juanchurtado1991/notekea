@@ -1,9 +1,7 @@
 package app.notekea.editor.presentation.attachments
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,11 +14,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.attachment_tab_hint
@@ -63,21 +59,6 @@ internal fun ChartEmbed(
                 end = NotekeaDimensions.SpacingM,
                 bottom = NotekeaDimensions.SpacingS
             )
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun ChartEmbedPreview() {
-    NotekeaPreviewThemes {
-        ChartEmbed(
-            RelativePath("Shop/Orders.canvas"),
-            { _, modifier ->
-                val color = MaterialTheme.colorScheme.surfaceContainer
-                Box(modifier.background(color))
-            },
-            {}
         )
     }
 }

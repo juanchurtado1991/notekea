@@ -1,12 +1,9 @@
 package app.notekea.charts.presentation.view
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.charts.presentation.ChartDeletion
 import app.notekea.core.notes.domain.ChartFile
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.chart_delete_confirm
 import app.notekea.resources.chart_delete_message
@@ -43,19 +40,4 @@ fun ChartDeleteDialog(
         onDismiss,
         isDestructive = true
     )
-}
-
-@Preview
-@Composable
-private fun ChartDeleteDialogPreview() {
-    NotekeaPreviewThemes {
-        ChartDeleteDialog(
-            ChartDeletion(
-                RelativePath("Shop/Orders.canvas"),
-                listOf(RelativePath("Shop.md"), RelativePath("Plan.md"))
-            ),
-            {},
-            {}
-        )
-    }
 }

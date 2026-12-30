@@ -22,19 +22,16 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.NewNotePlace
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
-import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.motionTween
@@ -495,17 +492,5 @@ private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
 
     else -> {
         NotekeaIcons.SidePanel
-    }
-}
-
-@Preview
-@Composable
-private fun ChatActionCardPreview() {
-    NotekeaPreviewThemes {
-        ChatActionCard(
-            1,
-            ChatPreviewData.proposed,
-            {}
-        )
     }
 }

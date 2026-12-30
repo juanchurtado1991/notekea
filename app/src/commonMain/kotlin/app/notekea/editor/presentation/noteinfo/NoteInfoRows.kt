@@ -10,15 +10,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.readableDate
 import app.notekea.core.presentation.readableMoment
 import app.notekea.editor.domain.NoteStats
-import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.note_info_created
 import app.notekea.resources.note_info_links
@@ -36,7 +33,6 @@ private const val INFO_ROW_PADDING_DP = 3
 private const val MUTED_ALPHA = 0.5f
 private const val PROGRESS_HEIGHT_DP = 3
 private const val PROGRESS_WIDTH_DP = 56
-private const val PREVIEW_WIDTH_DP = 300
 
 /**
  * Note info's rows as a compact table: words, reading time, links, tags, tasks when there are any, then the file's
@@ -141,16 +137,6 @@ private fun InfoRow(
                     .width(PROGRESS_WIDTH_DP.dp),
                 PROGRESS_HEIGHT_DP.dp
             )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NoteInfoRowsPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NoteInfoRows(EditorPreviewData.info)
         }
     }
 }

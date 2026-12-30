@@ -2,7 +2,6 @@ package app.notekea.settings.presentation.preferences
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.preferences.domain.AppLanguage
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -14,7 +13,6 @@ import app.notekea.core.presentation.designsystem.components.settings.NotekeaSet
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsSwitchRow
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
@@ -129,12 +127,4 @@ private fun nameOf(language: AppLanguage): StringResource = when (language) {
     AppLanguage.SYSTEM -> Res.string.settings_language_system
     AppLanguage.ENGLISH -> Res.string.settings_language_english
     AppLanguage.SPANISH -> Res.string.settings_language_spanish
-}
-
-@Preview
-@Composable
-private fun GeneralSettingsPreview() {
-    NotekeaPreviewThemes {
-        GeneralSettings(AppPreferences(), {}, null)
-    }
 }

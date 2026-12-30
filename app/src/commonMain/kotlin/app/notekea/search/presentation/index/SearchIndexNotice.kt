@@ -2,9 +2,7 @@ package app.notekea.search.presentation.index
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaNotice
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
 import app.notekea.resources.search_index_dismiss
@@ -24,10 +22,4 @@ fun SearchIndexNotice(onIntent: (SearchIndexIntent) -> Unit, modifier: Modifier 
         { onIntent(SearchIndexIntent.OnNoticeDismiss) },
         modifier
     )
-}
-
-@Preview
-@Composable
-private fun SearchIndexNoticePreview() {
-    NotekeaPreviewThemes { SearchIndexNotice({}) }
 }

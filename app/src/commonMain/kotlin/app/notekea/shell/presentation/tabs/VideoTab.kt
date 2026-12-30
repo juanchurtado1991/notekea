@@ -11,10 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalVideoPlayer
 import app.notekea.resources.Res
@@ -58,16 +56,4 @@ private fun CannotPlay() {
         ),
         style = MaterialTheme.typography.bodyMedium
     )
-}
-
-@Preview
-@Composable
-private fun VideoTabPreview() {
-    NotekeaPreviewThemes {
-        VideoTab(
-            RelativePath("attachments/trip.mp4"),
-            "attachments/trip.mp4",
-            {}
-        )
-    }
 }

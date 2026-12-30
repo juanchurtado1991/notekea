@@ -19,21 +19,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val FIELD_VERTICAL_PADDING_DP = 1
-private const val PREVIEW_NAME = "Tomato plan"
-private const val PREVIEW_WIDTH_DP = 220
 
 /**
  * Single-line field that edits a name in place: it selects all when it appears, Enter submits, Esc cancels. Key events
@@ -102,35 +95,4 @@ private fun InlineFieldFrame(isError: Boolean, field: @Composable () -> Unit) {
                 FIELD_VERTICAL_PADDING_DP.dp
             )
     ) { field() }
-}
-
-@Preview
-@Composable
-private fun NotekeaInlineTextFieldPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaInlineTextField(
-                PREVIEW_NAME,
-                {},
-                {},
-                {}
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaInlineTextFieldErrorPreview() {
-    NotekeaPreviewThemes {
-        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaInlineTextField(
-                PREVIEW_NAME,
-                {},
-                {},
-                {},
-                isError = true
-            )
-        }
-    }
 }

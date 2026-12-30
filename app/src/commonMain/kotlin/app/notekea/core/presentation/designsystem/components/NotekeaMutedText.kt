@@ -6,8 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
 @Composable
 fun NotekeaMutedText(
@@ -24,10 +22,4 @@ fun NotekeaMutedText(
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaMutedTextPreview() {
-    NotekeaPreviewThemes { NotekeaMutedText("No notes link here yet") }
 }

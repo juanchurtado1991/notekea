@@ -1,9 +1,7 @@
 package app.notekea.core.presentation.designsystem.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
@@ -28,18 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
-private const val PREVIEW_CANCEL = "Cancel"
-private const val PREVIEW_DELETE = "Delete note"
-private const val PREVIEW_DISABLED = "Disabled"
-private const val PREVIEW_OPEN = "Open folder…"
-private const val PREVIEW_REMOVE = "Remove"
-private const val PREVIEW_SHORTCUT = "Ctrl+O"
 private const val SHORTCUT_HINT_ALPHA = 0.72f
 private val BUTTON_PADDING = PaddingValues(NotekeaDimensions.SpacingM, 0.dp)
 
@@ -181,26 +171,4 @@ private fun ShortcutHint(text: String) {
         style = MaterialTheme.typography.labelMedium,
         color = LocalContentColor.current.copy(SHORTCUT_HINT_ALPHA)
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaButtonPreview() {
-    NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            NotekeaButton(PREVIEW_OPEN, {}, shortcutHint = PREVIEW_SHORTCUT)
-
-            NotekeaButton(PREVIEW_CANCEL, {}, style = NotekeaButtonStyle.SECONDARY)
-
-            NotekeaButton(
-                PREVIEW_DELETE,
-                {},
-                style = NotekeaButtonStyle.DESTRUCTIVE
-            )
-
-            NotekeaButton(PREVIEW_REMOVE, {}, style = NotekeaButtonStyle.TEXT)
-
-            NotekeaButton(PREVIEW_DISABLED, {}, enabled = false)
-        }
-    }
 }

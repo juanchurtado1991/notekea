@@ -5,20 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.llm.nameResource
 import app.notekea.resources.Res
@@ -31,8 +27,6 @@ import app.notekea.resources.models_title
 import app.notekea.resources.models_too_big
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-
-private const val PREVIEW_WIDTH_DP = 480
 
 /** One model size; the featured size is a card, the other sizes plain rows under it. */
 @Composable
@@ -121,31 +115,4 @@ private fun hintOf(size: ModelSize): StringResource = when (size) {
     ModelSize.STANDARD -> Res.string.models_hint_standard
     ModelSize.LARGE -> Res.string.models_hint_large
     ModelSize.LARGEST -> Res.string.models_hint_largest
-}
-
-@Preview
-@Composable
-private fun ModelCardPreview() {
-    NotekeaPreviewThemes {
-        Column(
-            Modifier.width(PREVIEW_WIDTH_DP.dp),
-            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
-        ) {
-            val state = ModelManagerSamples.downloading
-
-            ModelCard(
-                ModelManagerSamples.medium,
-                state,
-                true,
-                {}
-            )
-
-            ModelCard(
-                ModelManagerSamples.large,
-                state,
-                false,
-                {}
-            )
-        }
-    }
 }

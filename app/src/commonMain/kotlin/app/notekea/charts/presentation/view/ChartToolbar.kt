@@ -14,14 +14,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.ChartShape
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaFloatingBar
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.CanvasColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -143,21 +141,4 @@ private fun ShapeMenu(onReshape: (ChartShape) -> Unit) {
         stringResource(Res.string.chart_shape),
         listOf(items)
     )
-}
-
-@Preview
-@Composable
-private fun ChartToolbarPreview() {
-    NotekeaPreviewThemes {
-        ChartToolbar(
-            true,
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            "4"
-        )
-    }
 }

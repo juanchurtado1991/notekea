@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -31,12 +30,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import kotlin.math.roundToInt
 
@@ -136,29 +132,4 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
     )
 
     LaunchedEffect(id) { focus.requestFocus() }
-}
-
-@Preview
-@Composable
-private fun ChartWordsPreview() {
-    val chart = ChartSamples.ORDERS
-    val id = chart.nodes.first().id
-
-    val editing = remember {
-        ChartEditing(chart = { chart }).apply {
-            fit(
-                Size(600f, 400f),
-                1f
-            )
-
-            click(0L, 1L, false, id)
-            click(1L, 1L, false, id)
-        }
-    }
-
-    NotekeaPreviewThemes {
-        Box(Modifier.size(600.dp, 400.dp)) {
-            ChartWords(chart, editing, {})
-        }
-    }
 }

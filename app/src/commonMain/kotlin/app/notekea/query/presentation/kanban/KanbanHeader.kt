@@ -12,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
@@ -21,12 +20,10 @@ import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolButton
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolMenu
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryValueKind
 import app.notekea.query.presentation.model.QueryIntent
-import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.query.presentation.model.QueryState
 import app.notekea.query.presentation.model.QueryView
 import app.notekea.query.presentation.view.QueryBar
@@ -161,13 +158,5 @@ private fun ViewToggle(view: QueryView, onIntent: (QueryIntent) -> Unit) {
                 tint = if (each == view) MaterialTheme.colorScheme.primary else null
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun KanbanHeaderPreview() {
-    NotekeaPreviewThemes {
-        KanbanHeader(QueryPreviewData.state, null, {})
     }
 }

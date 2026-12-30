@@ -3,7 +3,6 @@ package app.notekea.core.presentation.designsystem.components
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,21 +28,8 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaInlineTextField
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_COUNT = "12"
-private const val PREVIEW_FOLDER = "Projects"
-private const val PREVIEW_GARDEN = "Garden"
-private const val PREVIEW_GARDEN_COUNT = "1"
-private const val PREVIEW_LONG = "A very long note title that never fits in the sidebar"
-private const val PREVIEW_NOTE = "Tomato plan"
-private const val PREVIEW_RENAMED = "Tomato plan 2027"
-private const val PREVIEW_WIDTH_DP = 260
 
 /**
  * [isExpanded] is null for leaves. The [selected] row is filled with the theme's color while the tree is [focused],
@@ -216,75 +202,5 @@ private fun Modifier.treeSemantics(
         }
 
         if (isExpanded) collapse(action = toggle) else expand(action = toggle)
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaTreeItemPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaTreeItem(
-                PREVIEW_FOLDER,
-                icon = NotekeaIcons.FolderOpen,
-                depth = 0,
-                onClick = {},
-                isExpanded = true,
-                onToggleExpanded = {},
-                trailingText = PREVIEW_COUNT
-            )
-
-            NotekeaTreeItem(
-                PREVIEW_GARDEN,
-                icon = NotekeaIcons.Folder,
-                depth = 1,
-                onClick = {},
-                isExpanded = false,
-                onToggleExpanded = {},
-                trailingText = PREVIEW_GARDEN_COUNT
-            )
-
-            NotekeaTreeItem(
-                PREVIEW_NOTE,
-                icon = NotekeaIcons.Note,
-                depth = 1,
-                onClick = {},
-                selected = true,
-                focused = true
-            )
-
-            NotekeaTreeItem(PREVIEW_LONG, icon = NotekeaIcons.Note, depth = 1, onClick = {})
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun NotekeaTreeItemRenamingPreview() {
-    NotekeaPreviewThemes {
-        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaTreeItem(
-                PREVIEW_NOTE,
-                icon = NotekeaIcons.Note,
-                depth = 1,
-                onClick = {},
-                labelContent = {
-                    NotekeaInlineTextField(
-                        PREVIEW_RENAMED,
-                        {},
-                        {},
-                        {}
-                    )
-                }
-            )
-
-            NotekeaTreeItem(
-                PREVIEW_LONG,
-                icon = NotekeaIcons.Note,
-                depth = 1,
-                onClick = {},
-                selected = true
-            )
-        }
     }
 }

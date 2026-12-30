@@ -14,16 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-
-private const val PREVIEW_BOLD = "Bold"
-private const val PREVIEW_ITALIC = "Italic"
-private const val PREVIEW_LINK = "Link to a note"
-private const val PREVIEW_MORE = "More"
 
 /**
  * A row of toolbar buttons on the page (the editor's formatting bar): [groups] separated by thin lines in one outlined
@@ -66,32 +57,4 @@ private fun GroupDivider() {
             .height(height = NotekeaDimensions.IconSize + NotekeaDimensions.SpacingXs)
             .background(MaterialTheme.colorScheme.outlineVariant)
     )
-}
-
-@Preview
-@Composable
-private fun NotekeaToolbarGroupsPreview() {
-    NotekeaPreviewThemes {
-        NotekeaToolbarGroups(
-            listOf(
-                {
-                    NotekeaIconButton(NotekeaIcons.Bold, PREVIEW_BOLD, {})
-
-                    NotekeaIconButton(
-                        NotekeaIcons.Italic,
-                        PREVIEW_ITALIC,
-                        {}
-                    )
-                },
-                {
-                    NotekeaIconButton(
-                        NotekeaIcons.NoteLink,
-                        PREVIEW_LINK,
-                        {}
-                    )
-                },
-                { NotekeaIconButton(NotekeaIcons.More, PREVIEW_MORE, {}) }
-            )
-        )
-    }
 }
