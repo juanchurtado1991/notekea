@@ -40,7 +40,7 @@ something out or misread a note. Check what matters in the notes it lists.
 
 | | To write and search notes | To use the chat too |
 |---|---|---|
-| **System** | Windows, Linux (Debian, Ubuntu, Pop!_OS), or a Mac with Apple silicon (M1 or later) | The same |
+| **System** | Windows or Linux (Debian, Ubuntu, Pop!_OS) with a 64-bit Intel or AMD processor, or a Mac with Apple silicon (M1 or later) | The same |
 | **Memory** | 8 GB | 16 GB |
 | **Free disk** | About 1 GB | About 8 GB |
 
@@ -48,7 +48,7 @@ something out or misread a note. Check what matters in the notes it lists.
 - **The chat's model is a separate download**, which Notekea offers you: 6.0 GB (Compact, for 16 GB of memory) or 6.7 GB
   (Standard, for 32 GB, or 16 GB with a graphics card of 10 GB), and 0.4 GB more for the model that sorts what a search
   finds. Notekea looks at your computer and says which one suits it.
-- **Without a graphics card the chat is slow**: an answer may take minutes.
+- **Without a graphics card the chat is slow.**
 
 ## Install
 
@@ -58,7 +58,7 @@ Download the file for your system from the [releases](https://github.com/juanchu
 |---|---|
 | Windows | `Notekea-<version>.msi` |
 | Mac with Apple silicon | `Notekea-<version>.dmg` |
-| Debian, Ubuntu, Pop!_OS | `notekea_<version>.deb` |
+| Debian, Ubuntu, Pop!_OS | `notekea_<version>_amd64.deb` |
 
 ### First launch
 
@@ -73,7 +73,7 @@ app.
   for malicious software. Click **Done**, open **System Settings › Privacy & Security**, scroll down, click **Open
   Anyway** next to Notekea and confirm.
 - **Linux.** Double-click the `.deb` to install it with your software center, which may say it comes from outside its
-  store; or run `sudo apt install ./notekea_<version>.deb`. Then open Notekea from the applications menu.
+  store; or run `sudo apt install ./notekea_<version>_amd64.deb`. Then open Notekea from the applications menu.
 
 To check that a download arrived whole, compare it with `SHA256SUMS.txt`, beside the installers: `sha256sum -c
 SHA256SUMS.txt` on Linux, `shasum -a 256 -c SHA256SUMS.txt` on macOS.
@@ -90,7 +90,11 @@ yours reads nothing in Notekea, look for "Java Access Bridge" in its help: some 
 - **Linux:** `sudo apt remove notekea`, or your software center.
 
 **Your notes are never deleted by this.** Notekea's own folder stays too, and with the AI model it can hold more than 6
-GB. It has your settings, your chats, the search index and what was downloaded. To delete it:
+GB. It has your settings, your chats, the search index and what was downloaded.
+
+**Before you delete that folder, look in its `unsaved` folder.** It keeps text that Notekea could not write into a note.
+If there is something in it, open Notekea, and then the notes named in each `note.txt`: the text comes back. It is also
+in each `unsaved.md`, which any text editor opens. If you delete the folder, that text is lost.
 
 | System | Folder to delete |
 |---|---|

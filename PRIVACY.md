@@ -10,7 +10,7 @@ answers a request on the internet always sees your IP address, as with any websi
 
 | What for | When | What is sent | To whom |
 |---|---|---|---|
-| **Sync** | Only if you connect a repository in Settings → Sync. Then 10 seconds after a change, when the vault opens, and as often as you choose; or only when you click Sync now, if you turn automatic sync off | The files of your vault: your notes with their history, attachments, and what the chat remembers about you (`notekea/Memory.md`) | The Git repository you chose, such as one of yours on GitHub, with the access token you gave |
+| **Sync** | Only if you connect a repository in Settings → Sync, or import a vault from a repository when you open Notekea, which connects it too. Then, by itself, 10 seconds after a change, when the vault opens, and as often as you choose; or only when you click Sync now, if you turn automatic sync off | The files of your vault: your notes with their history, attachments, and what the chat remembers about you (`notekea/Memory.md`) | The Git repository you chose, such as one of yours on GitHub, with the access token you gave |
 | **The AI model** | When you click Download. The first one also brings the model that sorts search results | Only the request for the file | Hugging Face |
 | **FFmpeg**, the tool that prepares videos | The first time you add a video over 100 MB, or open a note that has a video in it | Only the request for the file | Maven Central |
 | **A browser to read web pages** | When you say so, if your computer has no Chrome, Edge or Chromium | Only the request for the file | Google |
@@ -24,8 +24,10 @@ answers a request on the internet always sees your IP address, as with any websi
 **Web pages are read without asking you page by page.** When you ask the chat to search the web, it searches, and reads
 the pages it finds. To choose them yourself first, turn on Settings → Chat memory → Ask before reading web pages.
 
-Pages are read in a browser with no window and an empty profile, deleted afterwards: never your own browser, nor the
-sites where you are signed in. Notekea never opens addresses of your home or office network this way.
+Pages are read with the Chrome, Edge or Chromium installed on your computer, or with the one Notekea downloaded. Notekea
+starts it with no window and with an empty profile of its own, deleted afterwards: it does not use your profile, so it
+has none of your history, cookies, passwords or signed-in sites. Notekea never opens addresses of your home or office
+network this way.
 
 **Showing a note never uses the internet.** An image that a note links from a website is not fetched.
 
