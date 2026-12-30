@@ -46,9 +46,9 @@ El gestor muestra un caso a la vez, y sus pasos como una línea: ✓ los hechos,
    Notekea, ábrela con **Abrir otra bóveda** (abajo a la izquierda) y luego **Abrir carpeta…**.
 3. Algunos casos piden **Reiniciar Notekea QA para este caso**: haz clic, y vuelve en ese mismo caso.
 4. Después del último paso, el gestor muestra lo que deberías haber visto. Haz clic en **Pasó** si lo viste, o en
-   **Falló** si no: escribe **¿Qué viste?**, haz clic en **Agregar una captura** si tomaste una, y en **Guardar e ir
-   al siguiente caso**. Tus últimos pasos en Notekea se agregan solos al reporte. **Saltar este caso** lo deja para
-   después.
+   **Falló** si no: escribe **¿Qué viste?**, haz clic en **Agregar una captura** si tomaste una, y en **Guardar e ir al
+   siguiente caso**. Tus últimos pasos en Notekea se agregan solos al reporte. **Saltar este caso** pasa al siguiente,
+   y en el reporte queda sin hacer; **Caso anterior** vuelve a él.
 
 **Capturas:** pulsa **Impr Pant** y guarda la imagen (la mayoría de los escritorios la guardan en **Imágenes ›
 Capturas de pantalla**); elígela con **Agregar una captura**. Escribe tu distribución y tu escritorio (por ejemplo
@@ -68,4 +68,5 @@ minutos de uso libre: usa Notekea como la usarías de verdad y di si encontraste
 
 Cuando hayas enviado el reporte, puedes desinstalar Notekea QA desde tu centro de software. Sus notas y ajustes eran
 propios: tu Notekea de todos los días, si tienes una, sigue como estaba. Cuando llegue una versión nueva (`m5-rc2`),
-instálala encima de la anterior y repite esta guía: el gestor solo pide lo que falta.
+instálala encima de la anterior y repite esta guía: el gestor empieza de cero con cada versión, y su reporte solo lleva
+lo que probaste en ella.
