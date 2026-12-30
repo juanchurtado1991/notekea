@@ -43,14 +43,14 @@ internal class VaultMove(private val git: Git) {
         point(MOVING, target, repository.exactRef(MOVING)?.objectId)
         change.write()
         point(repository.fullBranch, target, head)
-        forget()
+        forget(MOVING)
     }
 
     fun finish() {
         room.close()
         val target = repository.exactRef(MOVING)?.objectId ?: return
         val isResumed = repository.repositoryState == RepositoryState.SAFE && isAhead(target)
-        if (isResumed) to(target) else forget()
+        if (isResumed) to(target) else forget(MOVING)
     }
 
     val isCutShort: Boolean
@@ -62,7 +62,7 @@ internal class VaultMove(private val git: Git) {
         val change = Change(target, repository.resolve(Constants.HEAD), staying = start.ignoredAlike)
         change.refuseClashes()
         change.write()
-        forget()
+        forget(MOVING)
     }
 
     /** Takes back what a connection brought, the branch left to the caller: what it did not bring is the person's. */
@@ -72,14 +72,19 @@ internal class VaultMove(private val git: Git) {
         change.write()
     }
 
-    /** Only what is not there is written. */
+    val isBringingBack: Boolean
+        get() = repository.exactRef(RETURNING) != null
+
+    /** Only what is not there is written. Cut short, it goes on later: the last note missing would be a deletion. */
     fun bringBack(paths: Set<String>) {
         val head = repository.resolve(Constants.HEAD) ?: return
+        point(RETURNING, head, repository.exactRef(RETURNING)?.objectId)
         val names = VaultNames(vault)
         val missing = paths.filterTo(mutableSetOf()) { names.presenceOf(it) == NotePresence.GONE }
         val change = Change(null, head, only = missing)
         change.refuseClashes()
         change.write()
+        forget(RETURNING)
     }
 
     // A commit made meanwhile with the person's own Git is never left behind.
@@ -97,8 +102,8 @@ internal class VaultMove(private val git: Git) {
         check(result in POINTED) { "$NOT_POINTED ($result)" }
     }
 
-    private fun forget() {
-        val update = repository.updateRef(MOVING)
+    private fun forget(ref: String) {
+        val update = repository.updateRef(ref)
         update.isForceUpdate = true
         update.delete()
     }
@@ -303,6 +308,7 @@ internal class VaultMove(private val git: Git) {
 
     private companion object {
         const val MOVING = "refs/notekea/moving"
+        const val RETURNING = "refs/notekea/returning"
         const val REASON = "Notekea: sync"
         const val NOT_POINTED = "Another program changed this vault's repository"
         const val INDEX_NOT_WRITTEN = "The vault's Git index could not be written"

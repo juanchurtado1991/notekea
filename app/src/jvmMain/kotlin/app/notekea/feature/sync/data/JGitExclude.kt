@@ -29,9 +29,14 @@ internal object JGitExclude {
 
     fun takeBack(git: Git, path: String) {
         val exclude = fileOf(git)
-        val written = exclude.readText()
-        val pattern = NEW_LINE + patternOf(path) + NEW_LINE
-        write(exclude, written.replace(NEW_LINE + MARK + pattern, "").replace(pattern, ""))
+        val pattern = patternOf(path)
+        val lines = exclude.readLines()
+
+        val kept = lines.filterIndexed { index, line ->
+            line != pattern && (line != MARK || lines.getOrNull(index + 1) != pattern)
+        }
+
+        write(exclude, kept.joinToString(NEW_LINE, postfix = NEW_LINE))
     }
 
     fun leftOut(git: Git): Set<String> {

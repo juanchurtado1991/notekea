@@ -49,6 +49,26 @@ class MissingNotesTest : TwoComputers("notekea-missing") {
     }
 
     @Test
+    fun `notes brought back only in part are not deleted elsewhere, and the rest comes back later`() {
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return
+        connected("Trips/Lima.md", "Zoo/Lion.md", "Home.md")
+        File(laptop, "Trips").deleteRecursively()
+        File(laptop, "Zoo/Lion.md").delete()
+        val zoo = File(laptop, "Zoo").toPath()
+        Files.setPosixFilePermissions(zoo, PosixFilePermissions.fromString("r-xr-xr-x"))
+
+        val answered = answer(GoneChoice.BRING_BACK)
+        val returned = laptop.read("Trips/Lima.md") to laptop.read("Zoo/Lion.md")
+        Files.setPosixFilePermissions(zoo, PosixFilePermissions.fromString("rwxr-xr-x"))
+        sync()
+
+        assertEquals(
+            listOf<Any?>(true, "Trips/Lima.md" to null, setOf("Trips/Lima.md", "Zoo/Lion.md", "Home.md")),
+            listOf(answered is Outcome.Failure, returned, shared())
+        )
+    }
+
+    @Test
     fun `notes the person says to delete leave every device`() {
         connected("Trips/Lima.md", "Trips/Rome.md", "Home.md")
         File(laptop, "Trips").deleteRecursively()

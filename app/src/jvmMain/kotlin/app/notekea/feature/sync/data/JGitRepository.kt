@@ -13,8 +13,9 @@ import app.notekea.feature.sync.domain.RepairChoice
 import app.notekea.feature.sync.domain.SyncError
 import app.notekea.feature.sync.domain.UnfinishedSync
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
-import java.nio.file.StandardCopyOption
+import java.nio.file.Path
 import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -116,6 +117,7 @@ class JGitRepository(
     private suspend fun finishMove(git: Git) {
         val move = VaultMove(git)
         if (move.isCutShort) locks.moving { move.finish() }
+        if (move.isBringingBack && !JGitRepair(git).isUnfinished) locks.moving { bringBack(git) }
     }
 
     private fun addressOf(git: Git): String? = git.repository.config.getString(REMOTE, ORIGIN, URL)
@@ -236,8 +238,7 @@ class JGitRepository(
 
         when (choice) {
             ConflictChoice.MINE -> {
-                aside.copy(original.toFile(), aside.freeFile(note.name))
-                Files.move(copy, original, StandardCopyOption.REPLACE_EXISTING)
+                replace(original, copy, aside.freeFile(note.name).toPath())
             }
 
             ConflictChoice.THEIRS -> {
@@ -249,6 +250,18 @@ class JGitRepository(
 
                 FreeFile.moveBeside(copy.toFile(), wanted)
             }
+        }
+    }
+
+    // The note itself goes to the trash, with whatever another program saves in it until then.
+    private fun replace(note: Path, copy: Path, trashed: Path) {
+        Files.move(note, trashed)
+
+        try {
+            Files.move(copy, note)
+        } catch (exception: IOException) {
+            if (!Files.exists(note)) Files.move(trashed, note)
+            throw exception
         }
     }
 
