@@ -4,7 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -64,6 +67,42 @@ class EditorTaskCheckboxTest {
             toggles
         )
     }
+
+    @Test
+    fun `a checked task's box and text stand where an empty one's do, drawn and in the field`() = runComposeUiTest {
+        val buffer = TextFieldState(BESIDE, TextRange(0))
+        showEditor(buffer)
+
+        val places = listOf(0, BESIDE.indexOf("Buy")).map { cursor ->
+            runOnIdle { buffer.edit { selection = TextRange(cursor) } }
+            field().requestFocus()
+            waitForIdle()
+
+            onAllNodes(hasContentDescription("Task")).fetchSemanticsNodes().map { it.boundsInRoot.left } to textStarts()
+        }
+
+        places.forEach { (boxes, texts) ->
+            assertEquals(listOf(2, 2), listOf(boxes.size, texts.size))
+            assertEquals(listOf(1, 1), listOf(boxes.distinct().size, texts.distinct().size), "$boxes $texts")
+        }
+    }
+
+    private fun ComposeUiTest.textStarts(): List<Float> = onAllNodes(hasText("Buy flour", substring = true))
+        .fetchSemanticsNodes()
+        .flatMap { node ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.config
+                .getOrNull(SemanticsActions.GetTextLayoutResult)
+                ?.action
+                ?.invoke(layouts)
+            val layout = layouts.firstOrNull() ?: return@flatMap emptyList()
+            val left = node.boundsInRoot.left
+
+            Regex("Buy")
+                .findAll(layout.layoutInput.text)
+                .map { left + layout.getHorizontalPosition(it.range.first, true) }
+                .toList()
+        }
 
     @Test
     fun `a drawn task's checkbox is at the middle of its text's line`() = runComposeUiTest {
@@ -153,6 +192,7 @@ class EditorTaskCheckboxTest {
     }
 
     companion object {
+        const val BESIDE = "Intro\n\n- [ ] Buy flour\n- [x] Buy flour\n\nEnd"
         private val DRAWN_TASKS = listOf("[ ] Buy flour", "[X] Soak the beans", "[ ] Call the baker", "[x] Pay")
         private const val DRAWN_BODY = "# Groceries\n\n- [ ] Buy flour\n- [X] Soak the beans\n\n## Later\n\nSoon.\n\n" +
             "> [!todo] To do\n> - [ ] Call the baker\n\n1. [x] Pay\n"
